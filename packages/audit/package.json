@@ -88,7 +88,7 @@
     "pg": "^8.23.1",
     "@types/pg": "^8.23.1",
     "@electric-sql/pglite": "0.5.16",
-    "@electric-sql/pglite-socket": "0.2.19",
+    "@electric-sql/pglite-socket": "0.2.20",
     "@ddd-ts-kit/auth": "0.116.0",
     "@ddd-ts-kit/events": "0.116.0",
     "@ddd-ts-kit/knex": "0.116.0",
