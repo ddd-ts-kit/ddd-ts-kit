@@ -68,7 +68,7 @@
   "peerDependencies": {
     "@ddd-ts-kit/di": "0.116.0",
     "@ddd-ts-kit/testing": "0.116.0",
-    "jose": "^6.2.15"
+    "jose": "^6.2.18"
   },
   "peerDependenciesMeta": {
     "@ddd-ts-kit/di": {
@@ -88,7 +88,7 @@
     "@nestjs/common": "^12.5.0",
     "@nestjs/passport": "^12.0.1",
     "@types/passport-jwt": "^4.0.1",
-    "jose": "^6.2.15",
+    "jose": "^6.2.18",
     "jwks-rsa": "^4.1.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1"
