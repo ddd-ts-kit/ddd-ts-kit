@@ -1,4 +1,4 @@
-import { FUNCTION_LINES_CEILING } from '../project/parse-config';
+import { FUNCTION_LINES_CEILING } from '@ddd-ts-kit/architecture';
 import { defineRule } from '../support/rule/define-rule';
 import { codeLines } from '../support/functions/code-lines';
 import { describedFunction } from '../support/functions/described-function';

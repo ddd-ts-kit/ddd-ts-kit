@@ -1,4 +1,4 @@
-import { resolveImport } from '../check/project/resolve-import';
+import { resolveImport } from '@ddd-ts-kit/architecture';
 import type { Config } from '../config';
 
 /** An import of a file of the platform: the file that imports, what it imports, and the context asked about. */

@@ -212,7 +212,8 @@ at least sections 1 and 2, then:
    [Layers and the dependency rule](concepts/layers-and-dependency-rule.md)
 3. the README of the package you change, and of the
    [CLI](../packages/cli/README.md) and the
-   [ESLint plugin](../packages/eslint-plugin/README.md), which hold the rules
+   [ESLint plugin](../packages/eslint-plugin/README.md), which hold the rules, and of
+   [`@ddd-ts-kit/architecture`](../packages/architecture/README.md), which both judge with
 4. [Static analysis and pipeline](tools/static-analysis-and-pipeline.md) and
    [Testing strategy](concepts/testing-strategy.md)
 5. the tools page of the area you touch: it states what was verified and what was not, which

@@ -1,5 +1,4 @@
-import type { ContextLocation } from '../project/location';
-import type { ImportTarget } from '../project/resolve-import';
+import type { ContextLocation, ImportTarget } from '@ddd-ts-kit/architecture';
 import { DECLARATIONS_ENTRY } from '../support/declarations/declaration-reader';
 import { isDeclaredStyle } from '../support/declarations/is-declared-style';
 import { defineRule } from '../support/rule/define-rule';

@@ -1,4 +1,4 @@
-import type { Location } from '../model/location';
+import type { Location } from '@ddd-ts-kit/architecture';
 
 /**
  * Where a value object is declared: `domain/value-objects/` of a context, or a `*.vo.ts` of the

@@ -1,5 +1,5 @@
+import { resolveImport } from '@ddd-ts-kit/architecture';
 import { posix } from 'node:path';
-import { resolveImport } from '../../../check/project/resolve-import';
 import type { Config } from '../../../config';
 
 /** Reads a file of the project; undefined when it holds none. */

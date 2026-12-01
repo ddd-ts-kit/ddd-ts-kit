@@ -1,3 +1,4 @@
+import { toPosix } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import { CliError } from '../../cli-error';
 import type { Arguments } from '../../commands/arguments';
@@ -6,7 +7,6 @@ import { STANDALONE_RULE_IDS } from '../catalogue/standalone-rule-ids';
 import type { CheckResult } from '../engine/check-result';
 import { runCheck } from '../engine/run-check';
 import { loadLooseProject } from '../project/load-loose-project';
-import { toPosix } from '../project/to-posix';
 import { CHECK_FORMATS } from './check-formats';
 import { knownRules } from './known-rules';
 import { printCheck } from './print-check';

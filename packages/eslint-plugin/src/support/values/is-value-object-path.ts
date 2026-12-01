@@ -1,5 +1,4 @@
-import { isTestFile } from '../../project/is-test-file';
-import type { Location } from '../../project/location';
+import { isTestFile, type Location } from '@ddd-ts-kit/architecture';
 
 /**
  * Where a value object is declared: `domain/value-objects/` of a context, or a `*.vo.ts` of the

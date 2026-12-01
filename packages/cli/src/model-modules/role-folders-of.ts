@@ -1,8 +1,8 @@
+import { SHARED_FOLDER, SHARED_FOLDERS } from '@ddd-ts-kit/architecture';
 import type { Workspace } from '../workspace';
 import type { ContextTree } from './context-tree';
 import { foldersOfContext } from './folders-of-context';
 import { intoModule } from './into-module';
-import { SHARED_FOLDER, SHARED_FOLDERS } from './module-layers';
 
 /**
  * Every folder of a context that plays one role, by its path from the project root: the folder

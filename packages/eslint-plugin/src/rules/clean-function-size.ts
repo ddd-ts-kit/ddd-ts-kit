@@ -1,5 +1,5 @@
+import { FUNCTION_LINES_CEILING } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
-import { FUNCTION_LINES_CEILING } from '../project/parse-config';
 import { defineRule } from '../support/rule/define-rule';
 import { codeLines } from '../support/functions/code-lines';
 import { describedFunction } from '../support/functions/described-function';

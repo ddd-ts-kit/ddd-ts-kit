@@ -1,4 +1,4 @@
-import type { Layer } from '../project/layer';
+import type { Layer } from '@ddd-ts-kit/architecture';
 import { defineRule } from '../support/rule/define-rule';
 import { importListener } from '../support/imports/import-listener';
 import { inLayer } from '../support/imports/in-layer';

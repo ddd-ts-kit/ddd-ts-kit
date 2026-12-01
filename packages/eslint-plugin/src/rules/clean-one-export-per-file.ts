@@ -1,7 +1,6 @@
+import { type OnePerFileAllowance, parseOnePerFile } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
-import { parseAllowedFile } from '../project/parse-allowed-file';
-import type { AllowedFile } from '../project/config';
 import type { LintedFile } from '../project/linted-file';
 import { defineRule } from '../support/rule/define-rule';
 import { explainExports } from '../support/exports/explain-exports';
@@ -15,7 +14,7 @@ import { kebabCase } from '../support/kebab-case';
 
 interface Options {
   /** Files whose several exports are one thing, each with the sentence that says why; added to `onePerFile.allow` of the config. */
-  readonly allow?: readonly AllowedFile[];
+  readonly allow?: readonly OnePerFileAllowance[];
   /** Globs of the entry files besides every `index.ts`: the subpath entries of a package. */
   readonly entries?: readonly string[];
 }
@@ -103,9 +102,9 @@ function isIndex(file: LintedFile): boolean {
 }
 
 function isAllowed(file: LintedFile, options: Options): boolean {
-  return globMatcher(
-    [...file.config.onePerFile.allow, ...(options.allow ?? []).flatMap(parseAllowedFile)].map((entry) => entry.file),
-  )(file.path);
+  return globMatcher([...file.config.onePerFile.allow, ...parseOnePerFile(options).allow].map((entry) => entry.file))(
+    file.path,
+  );
 }
 
 interface Misnamed {

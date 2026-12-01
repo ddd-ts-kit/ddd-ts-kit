@@ -1,5 +1,5 @@
+import type { Layer } from '@ddd-ts-kit/architecture';
 import type { Finding } from '../model/finding';
-import type { Layer } from '../model/layer';
 import type { ProjectFacts } from '../model/project';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';

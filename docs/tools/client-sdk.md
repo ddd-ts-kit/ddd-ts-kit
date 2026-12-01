@@ -76,7 +76,7 @@ codes into the types would mean a second generator over theirs, plus their insta
 openapi-typescript, an override of its peer range in every project. The contracts the kit
 writes use a known subset of OpenAPI 3.1 (JSON request bodies, JSON and problem responses,
 component schemas, HTTP and API key schemes), because the kit writes them: a generator of that
-subset is a few hundred lines that the CLI, which has no runtime dependency, can carry.
+subset is a few hundred lines that the CLI, which has no dependency outside the kit, can carry.
 
 ## The decision
 

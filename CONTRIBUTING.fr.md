@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:c0d74c57cfa216a9 -->
+<!-- translation-of: CONTRIBUTING.md sha256:82b07f9d87e7c0cb -->
 
 # Contribuer
 
@@ -140,6 +140,10 @@ bout prend 2,5 à 7 Go, et plusieurs à la fois (plusieurs sessions de code, un 
   request annote chaque ligne qu'elle ajoute (`pipeline/monorepo/asymmetries.mjs`), et dans
   Claude Code le hook de `.claude/settings.json` demande avant toute modification de ces
   fichiers, quel que soit le mode de permission.
+- Ce avec quoi le checker de la CLI et le plugin ESLint jugent tous deux est écrit une fois, dans
+  `packages/architecture` : la lecture de la configuration, la place d'un fichier (`locate`), la
+  cible d'un import, les alias. Il n'importe ni ESLint, ni la CLI, ni un compilateur ; une *spec*
+  qui lui est propre tient chaque décision. Aucun des deux analyseurs n'en garde une copie.
 - Une règle de vérification est un fichier de `packages/cli/src/check/rules/`, nommé d'après son
   id, qui dit tout de la règle : son `id` et sa `description`, sa `severity` par défaut, sa `doc`
   (la raison et les deux exemples que montre `ddd-ts-kit explain`), son `scope` et son `judge`.
@@ -200,7 +204,8 @@ bout prend 2,5 à 7 Go, et plusieurs à la fois (plusieurs sessions de code, un 
   exige.
 - Les packages d'exécution gardent les bibliothèques tierces derrière des dépendances pairs
   (peer dependencies) optionnelles et des points d'entrée par sous-chemin.
-  `@ddd-ts-kit/kernel` et la CLI n'ont aucune dépendance d'exécution.
+  `@ddd-ts-kit/kernel` et `@ddd-ts-kit/architecture` n'ont aucune dépendance d'exécution, et la
+  CLI en a une, `@ddd-ts-kit/architecture`.
 - Les skills restent courtes : elles disent à un agent quoi lancer et quoi décider, et
   renvoient à la référence au lieu de la répéter.
 - Une page de documentation dit ce que fait le code aujourd'hui : un exemple compile avec les

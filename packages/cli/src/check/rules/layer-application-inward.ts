@@ -1,8 +1,7 @@
+import type { Layer, Location } from '@ddd-ts-kit/architecture';
 import { outerEntry } from '../layers/outer-entry';
 import { outsideConcern } from '../layers/outside-concern';
 import type { Flaw } from '../model/flaw';
-import type { Layer } from '../model/layer';
-import type { Location } from '../model/location';
 import type { Project } from '../model/project';
 import type { ResolvedImport } from '../model/resolved-import';
 import type { FileRule } from '../model/rule';

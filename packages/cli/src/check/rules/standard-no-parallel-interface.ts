@@ -1,8 +1,8 @@
+import { parallelNames } from '@ddd-ts-kit/architecture';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
 import { BOUNDARY_NAMES } from '../standard/boundary-names';
-import { parallelNames } from '../standard/parallel-names';
 import { STANDARD_INTERFACES_FIX } from '../standard/standard-interfaces-fix';
 import { standardNamesIn } from '../standard/standard-names-in';
 import { identifier } from '../text/identifier';

@@ -1,4 +1,4 @@
-import { MODULE_LAYERS, TEST_FOLDER } from './module-layers';
+import { MODULE_LAYERS, TEST_FOLDER } from '@ddd-ts-kit/architecture';
 
 /** The folders of the tests a module holds for itself: its specs, its fakes and its builders. */
 const MODULE_TESTS: readonly string[] = ['unit', 'integration', 'fakes', 'builders'];

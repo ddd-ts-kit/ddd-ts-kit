@@ -1,4 +1,4 @@
-import type { Upstream } from './config';
+import type { Upstream } from '@ddd-ts-kit/architecture';
 import { editConfigText } from './edit-config-text';
 import { isRecord } from './values/is-record';
 

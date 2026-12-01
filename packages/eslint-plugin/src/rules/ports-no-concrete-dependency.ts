@@ -1,6 +1,6 @@
+import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import type { LintedFile } from '../project/linted-file';
-import type { ImportTarget } from '../project/resolve-import';
 import type { ClassNode } from '../support/classes/class-name';
 import { constructorOf } from '../support/classes/constructor-of';
 import { ACCESS_DECORATORS } from '../support/declarations/access-decorators';

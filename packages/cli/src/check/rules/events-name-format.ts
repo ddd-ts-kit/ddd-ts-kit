@@ -1,8 +1,8 @@
+import type { ContextLocation } from '@ddd-ts-kit/architecture';
 import { domainEventNames } from '../events/domain-event-names';
 import { eventDeclarations } from '../events/event-declarations';
 import { inDeclaration } from '../events/in-declaration';
 import { isTypeLiteral } from '../events/is-type-literal';
-import type { ContextLocation } from '../model/context-location';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
 import { inContext } from '../support/in-context';

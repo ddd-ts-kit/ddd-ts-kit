@@ -1,6 +1,4 @@
-import { isTestFile } from '../../project/is-test-file';
-import { locate } from '../../project/locate';
-import type { Config } from '../../project/config';
+import { type Config, isTestFile, locate } from '@ddd-ts-kit/architecture';
 
 /** `application/scheduling/*.job.ts` of a context: the one place a job lives. */
 export function isJobFile(config: Config, file: string): boolean {

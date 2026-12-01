@@ -35,6 +35,9 @@ ruleTester.run('tracing-platform-only', tracingPlatformOnly, {
     at('src/apps/billing/main.ts', TRACING),
     at('src/apps/worker/main.ts', API),
     at('lib/infra-platform/tracing.ts', TRACING, MOVED),
+    // A directory of the config is placed as `check` places it: its segments resolved, and one that leads out of the project read as its default.
+    at('lib/infra-platform/tracing.ts', TRACING, { ...MOVED, platformDir: './lib/x/../infra-platform/' }),
+    at('lib/platform/tracing.ts', TRACING, { ...MOVED, platformDir: '../elsewhere' }),
     at('test/e2e/tracing.e2e.spec.ts', "import { installTestTracing } from '@ddd-ts-kit/tracing/testing';"),
     at('scripts/probe.ts', API),
     at('src/platform/observability/tracing.ts', TRACING, MOVED),

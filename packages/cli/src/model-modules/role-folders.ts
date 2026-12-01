@@ -1,5 +1,5 @@
+import { MODULE_LAYERS } from '@ddd-ts-kit/architecture';
 import { ROLES } from '../check/canonical/roles';
-import { MODULE_LAYERS } from './module-layers';
 
 /**
  * The folders a role owns directly under each layer a module holds, read from the canonical tree:

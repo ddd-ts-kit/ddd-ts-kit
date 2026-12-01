@@ -1,8 +1,8 @@
+import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import { DECLARATIONS_ENTRY } from '../declarations/declarations-entry';
 import { outerEntry } from '../layers/outer-entry';
 import { outsideConcern } from '../layers/outside-concern';
 import type { Flaw } from '../model/flaw';
-import type { ImportTarget } from '../model/import-target';
 import type { ResolvedImport } from '../model/resolved-import';
 import type { FileRule } from '../model/rule';
 import { describeTarget } from '../support/describe-target';

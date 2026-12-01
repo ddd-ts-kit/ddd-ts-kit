@@ -1,10 +1,9 @@
+import { type Config, parseConfig, type Severity } from '@ddd-ts-kit/architecture';
 import js from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
 import type { TSESLint } from '@typescript-eslint/utils';
 import tseslint from 'typescript-eslint';
 import { configuredSeverity } from '../project/configured-severity';
-import { parseConfig } from '../project/parse-config';
-import type { Config, Severity } from '../project/config';
 import { findProject } from '../project/find-project';
 import { rules as pluginRules } from '../rules/rules';
 import { docsOf, type DddRule } from '../support/rule/docs-of';

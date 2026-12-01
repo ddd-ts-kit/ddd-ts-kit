@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:a7a1e40637bc6823 -->
+<!-- translation-of: README.md sha256:a099e52c30479566 -->
 
 # Documentation
 
@@ -216,7 +216,8 @@ npx ddd-ts-kit describe billing             # un contexte sous forme de faits : 
    [Les couches et la règle de dépendance](concepts/layers-and-dependency-rule.fr.md)
 3. le README du *package* que vous changez, et ceux de la
    [CLI](../packages/cli/README.fr.md) et du
-   [plugin ESLint](../packages/eslint-plugin/README.fr.md), qui portent les règles
+   [plugin ESLint](../packages/eslint-plugin/README.fr.md), qui portent les règles, et celui de
+   [`@ddd-ts-kit/architecture`](../packages/architecture/README.fr.md), avec lequel les deux jugent
 4. [Analyse statique et pipeline](tools/static-analysis-and-pipeline.fr.md) et
    [Stratégie de test](concepts/testing-strategy.fr.md)
 5. la page d'outils du domaine que vous touchez : elle dit ce qui a été vérifié et ce qui ne

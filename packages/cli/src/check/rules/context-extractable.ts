@@ -1,9 +1,8 @@
+import type { ContextLocation, ImportTarget } from '@ddd-ts-kit/architecture';
 import { CONFIG_FILE } from '../../config';
 import { declaredRoleOf } from '../../declared';
-import type { ContextLocation } from '../model/context-location';
 import type { Finding } from '../model/finding';
 import type { Flaw } from '../model/flaw';
-import type { ImportTarget } from '../model/import-target';
 import type { Project } from '../model/project';
 import type { ResolvedImport } from '../model/resolved-import';
 import type { FileRule } from '../model/rule';

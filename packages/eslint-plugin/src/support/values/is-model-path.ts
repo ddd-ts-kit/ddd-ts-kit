@@ -1,5 +1,4 @@
-import { isTestFile } from '../../project/is-test-file';
-import type { Location } from '../../project/location';
+import { isTestFile, type Location } from '@ddd-ts-kit/architecture';
 
 /**
  * Where a value of the model may be written as a function and is looked for: `domain/` of a

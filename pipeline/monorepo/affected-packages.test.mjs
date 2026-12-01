@@ -16,9 +16,17 @@ test('reads the dependency graph of the workspace from the manifests', () => {
 });
 
 test('a package whose specs replay the sources of another is selected when those sources change', () => {
-  // The classification spec of the ESLint plugin imports the classification of the CLI checker.
-  assert.ok(graph['eslint-plugin'].includes('cli'));
-  assert.ok(select(graph, ['packages/cli/src/check/project/locate.ts']).packages.includes('eslint-plugin'));
+  // The twin specs of the CLI run the rules of the ESLint plugin on the sources its checker judges.
+  assert.ok(graph.cli.includes('eslint-plugin'));
+  assert.ok(select(graph, ['packages/eslint-plugin/src/rules/purity.ts']).packages.includes('cli'));
+});
+
+test('what both analyzers judge with selects the two of them', () => {
+  assert.deepEqual(select(graph, ['packages/architecture/src/project/locate.ts']).packages, [
+    'architecture',
+    'cli',
+    'eslint-plugin',
+  ]);
 });
 
 test('a changed package is selected with every package that depends on it, whichever package changes', () => {
@@ -52,11 +60,14 @@ test('a leaf is selected alone, the kernel selects every package that is built o
     stacks: 'cover',
   });
 
-  // The ESLint plugin does not build on the kernel, but its specs replay the checker of the CLI, which does.
-  assert.deepEqual(select(graph, ['packages/kernel/src/index.ts']).packages, names);
+  // What the two analyzers judge with, and the ESLint plugin, build on no runtime package.
+  assert.deepEqual(
+    select(graph, ['packages/kernel/src/index.ts']).packages,
+    names.filter((name) => name !== 'architecture' && name !== 'eslint-plugin'),
+  );
 });
 
-test('what the specs of the CLI read outside their package selects the CLI and what replays it', () => {
+test('what the specs of the CLI read outside their package selects the CLI', () => {
   for (const file of [
     'docs/ARCHITECTURE.md',
     'pipeline/lefthook.yml',
@@ -64,7 +75,7 @@ test('what the specs of the CLI read outside their package selects the CLI and w
     'plugin/skills/start/SKILL.md',
     'biome.json',
   ]) {
-    assert.deepEqual(select(graph, [file]).packages, ['cli', 'eslint-plugin'], file);
+    assert.deepEqual(select(graph, [file]).packages, ['cli'], file);
   }
 });
 

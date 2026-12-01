@@ -130,6 +130,10 @@ restarted a desktop. Two things bound them:
   instead (a reason too short, or a promise for later, fails), the run of a pull request annotates
   each line it adds (`pipeline/monorepo/asymmetries.mjs`), and in Claude Code the hook of
   `.claude/settings.json` asks before any edit of them, whatever the permission mode.
+- What the checker of the CLI and the ESLint plugin both judge with is written once, in
+  `packages/architecture`: the reading of the config, the place of a file (`locate`), the target
+  of an import, the aliases. It imports neither ESLint, nor the CLI, nor a compiler; a spec of
+  its own holds each decision. Neither analyzer keeps a copy of it.
 - A check rule is one file of `packages/cli/src/check/rules/`, named after its id, that says
   everything about the rule: its `id` and `description`, its default `severity`, its `doc` (the
   reason and the two examples `ddd-ts-kit explain` shows), its `scope` and its `judge`. A `file`
@@ -185,7 +189,8 @@ restarted a desktop. Two things bound them:
   `shownOptions` writes its flags by hand only for forms that exclude each other or a flag it
   requires.
 - Runtime packages keep third-party libraries behind optional peer dependencies and subpath
-  entries. `@ddd-ts-kit/kernel` and the CLI have no runtime dependency.
+  entries. `@ddd-ts-kit/kernel` and `@ddd-ts-kit/architecture` have no runtime dependency, and the
+  CLI has one, `@ddd-ts-kit/architecture`.
 - Skills stay short: they tell an agent what to run and what to decide, and point to the
   reference instead of repeating it.
 - A page of documentation says what the code does today: a sample compiles against the

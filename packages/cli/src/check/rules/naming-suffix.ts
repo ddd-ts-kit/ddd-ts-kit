@@ -1,7 +1,7 @@
+import type { ContextLocation } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import { isDeclarationsFile, routesFile } from '../../declared';
 import { roleOf } from '../canonical/role-of';
-import type { ContextLocation } from '../model/context-location';
 import type { Flaw } from '../model/flaw';
 import type { ProjectFacts } from '../model/project';
 import type { FileRule } from '../model/rule';

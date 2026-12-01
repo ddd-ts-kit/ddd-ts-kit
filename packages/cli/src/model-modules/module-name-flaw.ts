@@ -1,7 +1,7 @@
+import { CONTEXT_FOLDERS, MODULE_LAYERS, SHARED_FOLDER } from '@ddd-ts-kit/architecture';
 import { TECHNICAL_WORDS } from '../check/language/technical-words';
 import { splitWords } from '../naming';
 import { isRoleFolder } from './is-role-folder';
-import { CONTEXT_FOLDERS, MODULE_LAYERS, SHARED_FOLDER } from './module-layers';
 
 /**
  * Words that name a bag, not a part of the model: a module called `shared`, `common` or `core`

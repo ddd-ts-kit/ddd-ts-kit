@@ -1,5 +1,5 @@
+import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESLint, type TSESTree } from '@typescript-eslint/utils';
-import type { ImportTarget } from '../project/resolve-import';
 import type { LintedFile } from '../project/linted-file';
 import { className, type ClassNode } from '../support/classes/class-name';
 import { constructorOf } from '../support/classes/constructor-of';

@@ -1,5 +1,5 @@
 [English](client-sdk.md) · **Français**
-<!-- translation-of: client-sdk.md sha256:0a190a96c642ae63 -->
+<!-- translation-of: client-sdk.md sha256:583b870dc2f8b8f6 -->
 
 # SDK client : un client typé à partir du contrat OpenAPI
 
@@ -81,8 +81,8 @@ leur, plus leur installation, plus, pour openapi-typescript, une surcharge de sa
 dans chaque projet. Les contrats qu'écrit le kit utilisent un sous-ensemble connu d'OpenAPI 3.1
 (corps de requête HTTP en JSON, réponses JSON et *problem*, schémas de composants, schémas de
 sécurité HTTP et clé d'API), puisque c'est le kit qui les écrit : un générateur de ce
-sous-ensemble tient en quelques centaines de lignes, que la CLI, qui n'a aucune dépendance à
-l'exécution, peut porter.
+sous-ensemble tient en quelques centaines de lignes, que la CLI, qui n'a aucune dépendance hors
+du kit, peut porter.
 
 ## La décision
 

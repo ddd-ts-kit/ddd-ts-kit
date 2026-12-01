@@ -1,5 +1,5 @@
+import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import type { TSESTree } from '@typescript-eslint/utils';
-import type { ImportTarget } from '../../project/resolve-import';
 
 /** A name of the file that an import declares, with where it comes from. */
 export interface ImportedBinding {

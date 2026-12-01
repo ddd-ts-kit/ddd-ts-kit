@@ -298,6 +298,7 @@
           "error",
           {
             "entries": [
+              "packages/architecture/src/index.ts",
               "packages/aspects/src/index.ts",
               "packages/aspects/src/decorators.ts",
               "packages/aspects/src/testing.ts",

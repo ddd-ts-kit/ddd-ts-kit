@@ -1,21 +1,15 @@
+import type {
+  Config as ArchitectureConfig,
+  ContextConfig as ArchitectureContextConfig,
+  SdkConfig as ArchitectureSdkConfig,
+} from '@ddd-ts-kit/architecture';
 import type { CommitConfig } from './commit-config';
 import type { Budget } from './budget';
 import type { Coverage } from './coverage';
 import type { Mutation } from './mutation';
-import type { RuleSetting } from './rule-setting';
 import type { Stack } from './stack';
 
-export interface Upstream {
-  readonly context: string;
-  readonly relationship: string;
-}
-
-export interface ContextConfig {
-  readonly classification: string;
-  readonly upstreams: readonly Upstream[];
-  readonly extraDirectories: readonly string[];
-  /** The modules of the model the context is divided into, `contexts.<name>.modules`; empty while it is one piece. */
-  readonly modules: readonly ModuleConfig[];
+export interface ContextConfig extends ArchitectureContextConfig {
   /** True once the context has its own entry point under `apps/<context>/main.ts`. */
   readonly deployable: boolean;
   /** The handles of who owns the context (`@team`, `@person`, an email), written to `CODEOWNERS` by `docs`; none: no line for it. */
@@ -40,44 +34,11 @@ export interface OwnersConfig {
   readonly platform: readonly string[];
 }
 
-/**
- * A module of the model of a context (Evans, Modules): one folder level under `domain/` and
- * `application/`, named in the ubiquitous language of the context.
- */
-export interface ModuleConfig {
-  readonly name: string;
-  /** The classification of the subdomain the module holds; undefined when it is that of its context. */
-  readonly classification?: string;
-}
-
 /** A recorded departure from the defaults: what it relaxes, the decision record that allows it, and why. */
 export interface Deviation {
   readonly what: string;
   readonly adr: string;
   readonly reason: string;
-}
-
-export interface Limits {
-  readonly maxParameters: number;
-  /** At most `FUNCTION_LINES_CEILING`: a higher value is read as the ceiling. */
-  readonly maxFunctionLines: number;
-}
-
-/** A file whose exports are one thing although `clean/one-export-per-file` counts several, and why. */
-export interface OnePerFileAllowance {
-  readonly file: string;
-  readonly reason: string;
-}
-
-export interface OnePerFile {
-  readonly allow: readonly OnePerFileAllowance[];
-}
-
-/** The generic words `naming/business-name` reports: `words` replaces its list, `allow` removes some of them. */
-export interface BusinessNames {
-  /** Undefined: the default list of the rule. */
-  readonly words: readonly string[] | undefined;
-  readonly allow: readonly string[];
 }
 
 /**
@@ -114,26 +75,15 @@ export interface OpenApiConfig {
   readonly documents: readonly OpenApiDocumentConfig[];
 }
 
-export interface Config {
+/**
+ * The whole of `ddd-ts-kit.config.json`: the architecture both analyzers judge with
+ * (`@ddd-ts-kit/architecture`), and what the generators, the guard and the pipeline read besides.
+ */
+export interface Config extends ArchitectureConfig {
   /** The version of the CLI whose `init` wrote the files of the platform, rewritten by `init --force`; none in a project initialised before the key existed. */
   readonly initVersion: string | undefined;
-  readonly sourceRoot: string;
-  readonly contextsDir: string;
-  readonly sharedKernelDir: string;
-  readonly platformDir: string;
-  readonly importAlias: string;
-  /** `none` or `js`: whether an import of a file of the project ends with the extension of the emitted file. Kept as written, `check` reports a wrong value. */
-  readonly importExtension: string;
   readonly stack: Stack;
   readonly contexts: Readonly<Record<string, ContextConfig>>;
-  readonly rules: Readonly<Record<string, RuleSetting>>;
-  readonly domainAllowedPackages: readonly string[];
-  readonly applicationAllowedPackages: readonly string[];
-  readonly publishedLanguageAllowedPackages: readonly string[];
-  /** What a background job imports for the schema of its payload: `@ddd-ts-kit/validation` and the library of `stack.validation`. Derived, never written in the file. */
-  readonly payloadSchemaPackages: readonly string[];
-  readonly limits: Limits;
-  readonly onePerFile: OnePerFile;
   /** The minimum test coverage of each layer, per context: read by the test runner config, lowered only by a recorded deviation. */
   readonly coverage: Coverage;
   /** The time a spec file of each level may take, in milliseconds: held by the reporter of the test runner, raised only by a recorded deviation. */
@@ -160,10 +110,6 @@ export interface Config {
    */
   readonly dependenciesBeforeWrite: boolean;
   readonly deviations: readonly Deviation[];
-  /** Names reported by `standard/no-parallel-interface`, over its defaults: the kernel interface to use instead, or `false` to drop a default. */
-  readonly standardInterfaces: Readonly<Record<string, string | false>>;
-  /** The generic words `naming/business-name` reports, over its defaults. */
-  readonly businessNames: BusinessNames;
   readonly privacy: PrivacyConfig;
   /** True once the project has a worker process under `apps/worker/main.ts`: the API then starts with its jobs off. */
   readonly worker: boolean;
@@ -178,9 +124,7 @@ export interface Config {
 }
 
 /** How the clients of the contract are published: one package per document of the contract, under `clients/<document>`. */
-export interface SdkConfig {
-  /** The package name, `{project}` the name of the project and `{document}` the document (`api` for the whole contract). */
-  readonly name: string;
+export interface SdkConfig extends ArchitectureSdkConfig {
   /** `public` or `restricted`, written to `publishConfig.access`; none: npm decides (scoped packages are restricted). Kept as written, `check` reports a wrong value. */
   readonly access: string | undefined;
 }

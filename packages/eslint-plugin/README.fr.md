@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:782c92d4a06918bb -->
+<!-- translation-of: README.md sha256:66114995713b33f7 -->
 
 # @ddd-ts-kit/eslint-plugin
 
@@ -439,10 +439,12 @@ propres noms de règle.
 | le vrai graphe des dépendances (barrels, cycles, orphelins, dépendances de développement dans le code de production) | dependency-cruiser, configuré par le `.dependency-cruiser.cjs` que `ddd-ts-kit depcruise-config --write` génère à partir de la config | il résout les modules au lieu de classer des chemins |
 
 La CLI continue d'approcher les règles de niveau code par des expressions régulières, sans
-dépendance : c'est la garde qui s'exécute dans un *hook* de l'éditeur après chaque écriture.
-Quand les deux signalent le même identifiant, corrigez le code une fois ; quand ils divergent, ce
-plugin a raison et c'est le *checker* qu'il faut corriger. Un test de ce *package* fige la
-classification des fichiers et des imports par rapport à la CLI sur les mêmes chemins d'exemple.
+analyseur syntaxique : c'est la garde qui s'exécute dans un *hook* de l'éditeur après chaque
+écriture. Quand les deux signalent le même identifiant, corrigez le code une fois ; quand ils
+divergent, ce plugin a raison et c'est le *checker* qu'il faut corriger. Tous deux lisent la
+configuration, la place d'un fichier et la cible d'un import dans
+[`@ddd-ts-kit/architecture`](../architecture/README.fr.md), si bien qu'ils ne divergent jamais
+sur l'endroit où se trouve un fichier.
 
 ## TypeScript 7
 

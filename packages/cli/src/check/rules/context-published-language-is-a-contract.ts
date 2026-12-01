@@ -1,4 +1,4 @@
-import type { ImportTarget } from '../model/import-target';
+import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import type { FileRule } from '../model/rule';
 import { describeTarget } from '../support/describe-target';
 import { inLayer } from '../support/in-layer';

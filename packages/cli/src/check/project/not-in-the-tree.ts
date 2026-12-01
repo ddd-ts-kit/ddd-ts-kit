@@ -1,7 +1,7 @@
+import { isUnder } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import type { Config } from '../../config';
 import { gitIgnored, type Ignored } from './git-ignored';
-import { isUnder } from './is-under';
 import { SKIPPED_DIRECTORIES } from './skipped-directories';
 
 /**

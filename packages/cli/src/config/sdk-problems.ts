@@ -1,5 +1,5 @@
+import { DEFAULT_SDK_NAME } from '@ddd-ts-kit/architecture';
 import type { CommitLimitProblem } from './commit-limit-problems';
-import { DEFAULT_SDK_NAME } from './default-sdk-name';
 import { SDK_ACCESSES } from './sdk-accesses';
 import { isRecord } from './values/is-record';
 

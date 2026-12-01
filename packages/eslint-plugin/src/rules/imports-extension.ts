@@ -1,7 +1,6 @@
+import { aliasRoots, specifierSuffix } from '@ddd-ts-kit/architecture';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
-import { aliasRoots } from '../project/alias-roots';
 import { isJudged } from '../project/is-judged';
-import { specifierSuffix } from '../project/specifier-suffix';
 import { importListener } from '../support/imports/import-listener';
 import { defineRule } from '../support/rule/define-rule';
 

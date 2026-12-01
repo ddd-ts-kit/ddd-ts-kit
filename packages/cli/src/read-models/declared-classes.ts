@@ -1,5 +1,5 @@
+import { resolveImport } from '@ddd-ts-kit/architecture';
 import type { SourceFile } from '../check/model/source-file';
-import { resolveImport } from '../check/project/resolve-import';
 import { escapeRegExp } from '../check/text/escape-reg-exp';
 import type { Config } from '../config';
 import type { DeclaredClass } from './declared-class';

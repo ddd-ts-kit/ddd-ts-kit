@@ -1,5 +1,5 @@
+import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
-import type { ImportTarget } from '../project/resolve-import';
 import { propertyOf } from '../support/calls/property-of';
 import { className, type ClassNode } from '../support/classes/class-name';
 import { constructorOf } from '../support/classes/constructor-of';

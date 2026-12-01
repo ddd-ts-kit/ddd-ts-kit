@@ -427,11 +427,12 @@ config: it runs on a file generated from it, with its own rule names.
 | the tree (`tree/closed`, `tree/context-doc`), names and files (`naming/*` but the code side of `naming/business-name`, which this plugin reads on the syntax tree and fixes, `test/spec-required`, `test/builder-required`), the language (`language/glossary-term`, `language/no-technical-name`), error codes (`errors/code-unique`, `errors/known-code`), `imports/alias-declared`, `schema/no-duplicate-shape`, the config (`config/*`, `context/no-cycle`), `events/defined-in-published-language`, `composition/only-in-module`, `declarations/barrel-current`, `aspects/timeout-covers-delegate`, unique consumer names and job names, one declared class per role file, of `domain-events/transactional-before-commit` the adapters of an `application/ports/` port and the phase of an explicit-style handler, the config side of the ids above (`stack.events`, lowered severities, that a decision record exists) | `ddd-ts-kit check` | they judge the project, the glossary and files that are not sources; ESLint judges one source at a time |
 | the real dependency graph (barrels, cycles, orphans, dev dependencies in production code) | dependency-cruiser, configured by the `.dependency-cruiser.cjs` that `ddd-ts-kit depcruise-config --write` generates from the config | it resolves modules instead of classifying paths |
 
-The CLI keeps approximating the code-level rules with regular expressions, without dependency:
+The CLI keeps approximating the code-level rules with regular expressions, without a parser:
 it is the guard that runs in an editor hook after each write. When both report the same id, fix
-the code once; when they disagree, this plugin is right and the checker is to be fixed. A test
-of this package pins the classification of files and imports against the CLI on the same sample
-paths.
+the code once; when they disagree, this plugin is right and the checker is to be fixed. Both
+read the config, the place of a file and the target of an import from
+[`@ddd-ts-kit/architecture`](../architecture/README.md), so they never disagree on where a
+file is.
 
 ## TypeScript 7
 

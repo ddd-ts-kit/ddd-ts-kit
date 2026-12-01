@@ -1,5 +1,5 @@
+import { type ImportTarget, resolveImport } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
-import { type ImportTarget, resolveImport } from '../project/resolve-import';
 import { isRefusalClass } from '../support/errors/is-refusal-class';
 import { defineRule } from '../support/rule/define-rule';
 

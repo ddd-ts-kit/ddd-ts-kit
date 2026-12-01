@@ -1,6 +1,4 @@
-import { isTestFile } from '../../project/is-test-file';
-import { locate } from '../../project/locate';
-import type { Config } from '../../project/config';
+import { type Config, isTestFile, locate } from '@ddd-ts-kit/architecture';
 
 /** `domain/repositories/*.repository.ts` and `application/ports/*.port.ts` of a context: where a port is declared. */
 export function isPortFile(config: Config, file: string): boolean {

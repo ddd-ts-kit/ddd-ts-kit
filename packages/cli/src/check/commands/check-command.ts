@@ -1,3 +1,4 @@
+import { toPosix } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import { CliError } from '../../cli-error';
 import type { Arguments } from '../../commands/arguments';
@@ -12,7 +13,6 @@ import { summarize } from '../engine/summarize';
 import type { Project } from '../model/project';
 import type { Violation } from '../model/violation';
 import { loadProject } from '../project/load-project';
-import { toPosix } from '../project/to-posix';
 import { changedSince } from './changed-since';
 import { CHECK_FORMATS } from './check-formats';
 import { isReportedSince } from './is-reported-since';

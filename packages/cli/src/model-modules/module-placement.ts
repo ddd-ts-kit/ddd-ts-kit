@@ -1,9 +1,9 @@
+import { MODULE_LAYERS, SHARED_FOLDER, TEST_FOLDER } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import type { Config } from '../config';
 import { intoModule } from './into-module';
 import { isContextLevel } from './is-context-level';
 import { isHeldByShared } from './is-held-by-shared';
-import { MODULE_LAYERS, SHARED_FOLDER, TEST_FOLDER } from './module-layers';
 
 /** The module of the model a command writes in: `--module <module>` for the context it was given. */
 interface AskedModule {

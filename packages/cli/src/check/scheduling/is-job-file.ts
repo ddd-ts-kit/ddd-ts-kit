@@ -1,4 +1,4 @@
-import type { Location } from '../model/location';
+import type { Location } from '@ddd-ts-kit/architecture';
 
 /** A job file: `application/scheduling/*.job.ts` of a context, specs aside. */
 export function isJobFile(file: string, location: Location): boolean {

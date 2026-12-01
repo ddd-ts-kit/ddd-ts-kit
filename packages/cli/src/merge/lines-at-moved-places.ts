@@ -1,4 +1,4 @@
-import { resolveImport } from '../check/project/resolve-import';
+import { resolveImport } from '@ddd-ts-kit/architecture';
 import { scan } from '../check/scan/scan';
 import type { Config } from '../config';
 import type { Workspace } from '../workspace';

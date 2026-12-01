@@ -1,5 +1,5 @@
+import type { Location } from '@ddd-ts-kit/architecture';
 import type { Finding } from '../model/finding';
-import type { Location } from '../model/location';
 import type { Project } from '../model/project';
 import type { ProjectRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';

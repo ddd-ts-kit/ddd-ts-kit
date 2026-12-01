@@ -1,4 +1,4 @@
-import type { ContextLocation } from '../../project/location';
+import type { ContextLocation } from '@ddd-ts-kit/architecture';
 
 /** `application/background/*.background-job.ts` of a context, or of a module of its model: the one place a background job lives. */
 export function isBackgroundJobFile(path: string, location: ContextLocation): boolean {

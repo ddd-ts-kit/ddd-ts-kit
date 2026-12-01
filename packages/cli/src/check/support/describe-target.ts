@@ -1,4 +1,4 @@
-import type { ImportTarget } from '../model/import-target';
+import type { ImportTarget } from '@ddd-ts-kit/architecture';
 
 export function describeTarget(target: ImportTarget): string {
   if (target.kind !== 'file') {

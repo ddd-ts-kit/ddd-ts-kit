@@ -1,4 +1,4 @@
-import type { Location } from '../model/location';
+import type { Location } from '@ddd-ts-kit/architecture';
 
 /** `application/background/*.background-job.ts` of a context, specs aside. */
 export function isBackgroundJobFile(file: string, location: Location): boolean {

@@ -1,0 +1,106 @@
+[English](README.md) · **Français**
+<!-- translation-of: README.md sha256:a0e24bce45f6bb26 -->
+
+# @ddd-ts-kit/architecture
+
+L'architecture d'un projet ddd-ts-kit sous forme de données et de fonctions pures : ce que dit
+`ddd-ts-kit.config.json`, où se trouve un fichier (son contexte, sa couche, son module, un test
+ou non), ce qu'un import atteint. `ddd-ts-kit check` et `@ddd-ts-kit/eslint-plugin` sont deux
+analyseurs des mêmes règles : tous deux jugent avec ce *package*, si bien qu'un fichier est au
+même endroit pour l'un et pour l'autre, et qu'une configuration veut dire la même chose pour
+les deux.
+
+Il ne dépend de rien : ni d'ESLint, ni de la CLI, ni du compilateur TypeScript. Il lit des
+chemins, des chaînes et une valeur JSON déjà analysée, jamais le disque.
+
+```
+npm i @ddd-ts-kit/architecture
+```
+
+Un projet qui installe la CLI ou le plugin ESLint l'a déjà. Installez-le par son nom pour
+construire votre propre outil sur le même modèle : un script du pipeline, une règle d'un autre
+*linter*, une extension d'éditeur.
+
+## Ce qu'il contient
+
+| Export | Ce à quoi il répond |
+|---|---|
+| `parseConfig(raw)` | la `Config` avec laquelle les deux analyseurs jugent, à partir du contenu analysé de `ddd-ts-kit.config.json` |
+| `locate(config, file)` | la `Location` d'un fichier donné par son chemin depuis la racine du projet : un contexte avec sa couche, le chemin en dessous et son module, le noyau partagé, la plateforme, `main.ts`, ou tout le reste |
+| `isTestFile(file, location)` | si un fichier est un test : un `.spec.ts` ou un `.test.ts`, ou tout ce qui se trouve sous le dossier de tests d'un contexte |
+| `resolveImport(config, from, specifier)` | la cible (`ImportTarget`) d'un import : un fichier du projet avec son emplacement, un *package*, ou un module de l'environnement d'exécution |
+| `aliasRoots(config)`, `toAlias(roots, file, suffix)` | les arborescences dont les fichiers s'importent par un alias, et le spécificateur qui nomme un fichier |
+| `specifierSuffix(importExtension)`, `neighbourSuffix(importExtension)` | ce par quoi un import se termine selon `importExtension` |
+| `moduleSplit(path, modules)`, `declaredModules(config, context)` | le module du modèle dans lequel se trouve un chemin d'un contexte, parmi ceux que la configuration déclare |
+| `parallelNames(standardInterfaces)` | les noms d'une copie maison d'une interface standard du noyau, chacun avec ce qu'il faut utiliser à la place |
+
+<!-- checked sample -->
+```ts
+import { isTestFile, locate, parseConfig, resolveImport } from '@ddd-ts-kit/architecture';
+
+const config = parseConfig({
+  contexts: { billing: { classification: 'core', upstreams: ['catalog'] }, catalog: { classification: 'supporting' } },
+});
+
+const handler = 'src/contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts';
+
+const location = locate(config, handler);
+// { area: 'context', context: 'billing', layer: 'application',
+//   inside: ['commands', 'issue-invoice', 'issue-invoice.handler.ts'] }
+
+const isTest = isTestFile(handler, location);
+// false
+
+const target = resolveImport(config, handler, '@/contexts/catalog/domain/aggregates/product.aggregate.js');
+// { kind: 'file', path: 'src/contexts/catalog/domain/aggregates/product.aggregate.ts',
+//   location: { area: 'context', context: 'catalog', layer: 'domain', inside: [...] } }
+
+export const reachesTheDomainOfAnotherContext =
+  !isTest &&
+  location.area === 'context' &&
+  target.kind === 'file' &&
+  target.location.area === 'context' &&
+  target.location.context !== location.context &&
+  target.location.layer === 'domain';
+```
+
+## Ce qu'il lit de la configuration
+
+`parseConfig` est tolérant et ne lève jamais d'erreur : un *linter* ne doit pas s'arrêter sur
+une configuration qu'un autre outil signale. Une valeur absente ou mal formée est lue comme sa
+valeur par défaut, et un répertoire qui sort du projet (absolu, sur un lecteur, au-dessus de la
+racine) comme le répertoire par défaut à l'intérieur ; `ddd-ts-kit check` signale l'un et l'autre
+sous `config/valid`, avec un numéro de ligne.
+
+Il lit ce que lisent les règles : les quatre répertoires, `importAlias` et `importExtension`,
+les contextes avec leurs amonts, leurs répertoires supplémentaires et leurs modules, `rules`, les
+*packages* que chaque couche intérieure peut importer, `limits`, `onePerFile`,
+`standardInterfaces`, `businessNames`, le fait que `sdk` demande des clients, et de `stack` les
+choix dont une règle dépend (`style`, `assembly`, `dependencies`, `refusals`, `schemas`,
+`literals`, `values`, `orm`). La CLI lit le reste du fichier pour ses générateurs, par-dessus
+cette lecture.
+
+## Où se trouve un fichier
+
+`locate` décide d'après le seul chemin : le fichier n'a pas besoin d'exister, ce qui permet à
+une règle de juger la cible d'un import. La description normative de l'arborescence est
+[la référence d'architecture](../../docs/ARCHITECTURE.fr.md).
+
+- Un chemin est posix et relatif à la racine du projet ; `toPosix` convertit le chemin de la
+  plateforme.
+- Sous le répertoire des contextes, le premier dossier est le contexte, le suivant sa couche :
+  `domain`, `application`, `infrastructure`, `presentation`, `published-language`, `test`. Tout
+  autre dossier est `root`, et `<context>.module.ts` est `module`.
+- Dans un contexte divisé en modules, le dossier d'un module déclaré est retiré du chemin :
+  `calendars/domain/aggregates/calendar.aggregate.ts` est `domain/aggregates/calendar.aggregate.ts`
+  du module `calendars`, comme le sont ses *specs* sous `test/unit/calendars/`. `shared/` contient
+  ce qui n'appartient à aucun module, et est retiré de la même façon.
+- La liste des codes et le jeu de permissions d'un contexte sont à sa racine (`billing.codes.ts`)
+  et sont lus comme ils l'étaient dans leur dossier de rôle.
+
+## Limites
+
+- Le *package* contient le modèle et aucun moteur de règles : un verdict est rendu par
+  `ddd-ts-kit check` ou par le plugin ESLint.
+- Il est publié avec le kit, sous sa version, et avant la 1.0 ses exports changent avec les
+  règles qu'ils servent.

@@ -1,6 +1,6 @@
+import type { Layer } from '@ddd-ts-kit/architecture';
 import { DECLARATIONS_ENTRY } from '../declarations/declarations-entry';
 import type { Finding } from '../model/finding';
-import type { Layer } from '../model/layer';
 import type { ResolvedImport } from '../model/resolved-import';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';

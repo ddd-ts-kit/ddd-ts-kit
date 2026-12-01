@@ -1,6 +1,4 @@
-import type { Location } from './location';
-import type { Config } from './config';
-
+import type { Config, Location } from '@ddd-ts-kit/architecture';
 export interface Project {
   readonly root: string;
   readonly config: Config;

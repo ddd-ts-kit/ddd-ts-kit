@@ -1,6 +1,6 @@
+import type { AliasRoot } from '@ddd-ts-kit/architecture';
 import { CliError } from '../cli-error';
 import { CONFIG_FILE } from '../config';
-import type { AliasRoot } from './alias-root';
 
 /** The alias of a directory of the project, without a final slash: what a template puts before the rest of a path. */
 export function directoryAlias(roots: readonly AliasRoot[], directory: string): string {
