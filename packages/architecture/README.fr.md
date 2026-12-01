@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:d7311ee8b78d896f -->
+<!-- translation-of: README.md sha256:8afc573091e188e9 -->
 
 # @ddd-ts-kit/architecture
 
@@ -38,6 +38,7 @@ construire votre propre outil sur le même modèle : un script du pipeline, une 
 | `describeTarget(target)` | comment un constat nomme ce qu'un import atteint |
 | `isPastFact(words)`, `isPastWord(word)` | si le nom d'un événement se lit comme quelque chose qui s'est produit |
 | `parallelNames(standardInterfaces)` | les noms d'une copie maison d'une interface standard du noyau, chacun avec ce qu'il faut utiliser à la place |
+| `outerEntry(layer, specifier, allowed)` | ce que contient un point d'entrée d'un *package* autorisé du kit quand il relève d'une couche extérieure à `domain/` ou à `application/` (un adaptateur, le câblage d'un conteneur, des doublures de test, les points d'entrée du noyau pour l'infrastructure, son point d'entrée d'application pour le domaine), ou rien |
 | `PURITY_TABLES` | pour chaque règle `purity/*`, sa description, sa phrase de correction et ce qu'elle interdit dans `domain/` et `application/` : membres d'un global, appels, constructions, modules, imports nommés |
 | `forbiddenMember`, `forbiddenCall`, `forbiddenConstruction`, `forbiddenNamedImport` | comment un constat nomme un usage qu'une table de pureté interdit, ou rien quand elle l'autorise |
 

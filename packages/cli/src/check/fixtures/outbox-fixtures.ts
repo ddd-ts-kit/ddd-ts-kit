@@ -58,6 +58,7 @@ export const OUTBOX_FIXTURES: readonly Fixture[] = [
     ruleId: 'events/outbox-required',
     name: 'a handler publishing on the in-memory bus',
     expect: { file: HANDLER },
+    also: ['layer/application-inward'],
     files: project(
       handler(
         "import type { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';\nexport class IssueInvoiceHandler {\n  constructor(private readonly bus: InMemoryEventBus) {}\n}\n",

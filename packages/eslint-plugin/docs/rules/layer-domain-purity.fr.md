@@ -1,5 +1,5 @@
 [English](layer-domain-purity.md) · **Français**
-<!-- translation-of: layer-domain-purity.md sha256:bba4b3cedef2b3ae -->
+<!-- translation-of: layer-domain-purity.md sha256:2d0f3251f9810f5c -->
 
 # ddd-ts-kit/layer-domain-purity
 
@@ -14,7 +14,7 @@ Le domaine est la partie du système qui doit survivre à un changement de frame
 ## Signalé
 
 - un *package* hors de `domainAllowedPackages` (par défaut : `@ddd-ts-kit/kernel`)
-- un point d'entrée d'un *package* autorisé du kit qui contient un adaptateur, le câblage d'un conteneur ou des doublures de test (`@ddd-ts-kit/kernel/testing`, `@ddd-ts-kit/auth/jwt`, `/passport`, `/rebac`, `/di`, `/testing`), sauf si `domainAllowedPackages` nomme ce point d'entrée lui-même
+- un point d'entrée d'un *package* autorisé du kit destiné à une couche extérieure, à un adaptateur, au câblage d'un conteneur ou aux doublures de test : tout point d'entrée du noyau sauf sa racine, qui n'exporte que le domaine (`@ddd-ts-kit/kernel/application`, `/infrastructure`, `/event-sourcing`, `/files`, `/read-model`, `/testing`), et `@ddd-ts-kit/auth/jwt`, `/passport`, `/rebac`, `/di`, `/testing`, sauf si `domainAllowedPackages` nomme ce point d'entrée lui-même
 - `@ddd-ts-kit/aspects`, `@ddd-ts-kit/audit`, `@ddd-ts-kit/redis`, `@ddd-ts-kit/s3`, `@ddd-ts-kit/scheduling`, `@ddd-ts-kit/sentry` et `@ddd-ts-kit/tracing`, par n'importe quelle entrée (`.`, `/decorators`, `/testing`, `/node`, ...), avec un message propre : ils appliquent ou enregistrent une préoccupation depuis l'extérieur du modèle
 - dans un projet de style déclaré (`stack.style: "declared"`) : `@ddd-ts-kit/kernel/declarations`, même si `@ddd-ts-kit/kernel` est permis, avec un message propre : le domaine ne déclare rien
 - tout module natif de Node
