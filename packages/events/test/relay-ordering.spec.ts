@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import {
   InMemoryOutboxStore,
   OutboxRelay,

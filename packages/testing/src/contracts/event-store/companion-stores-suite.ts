@@ -1,4 +1,5 @@
-import { CONCURRENCY_CONFLICT, type EventSourcingStores } from '@ddd-ts-kit/kernel';
+import { CONCURRENCY_CONFLICT } from '@ddd-ts-kit/kernel';
+import type { EventSourcingStores } from '@ddd-ts-kit/kernel/event-sourcing';
 import { ContractSuite } from '../contract-suite';
 import { failureOf } from '../../scenarios/failure-of';
 import { codeOf } from '../../scenarios/code-of';

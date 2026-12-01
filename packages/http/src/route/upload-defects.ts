@@ -1,4 +1,4 @@
-import { contentRuleDefects } from '@ddd-ts-kit/kernel';
+import { contentRuleDefects } from '@ddd-ts-kit/kernel/application';
 import type { UploadSpec } from './upload-spec';
 
 /**

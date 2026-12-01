@@ -1,18 +1,8 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import {
-  AcceptEveryFileScanner,
-  Clock,
-  Command,
-  ErrorReporter,
-  FileKeys,
-  FileStaging,
-  FileUpload,
-  IdGenerator,
-  InMemoryFileStorage,
-  TenantFileKeys,
-  type StoredFile,
-} from '@ddd-ts-kit/kernel';
+import type { StoredFile } from '@ddd-ts-kit/kernel';
+import { Clock, Command, ErrorReporter, FileKeys, FileUpload, IdGenerator } from '@ddd-ts-kit/kernel/application';
+import { AcceptEveryFileScanner, FileStaging, InMemoryFileStorage, TenantFileKeys } from '@ddd-ts-kit/kernel/files';
 import { defineContextModule } from '../src';
 import { createTestApplication } from './support/on-container';
 

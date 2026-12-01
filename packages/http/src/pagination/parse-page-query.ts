@@ -1,13 +1,5 @@
-import {
-  cursorPage,
-  err,
-  offsetPage,
-  ok,
-  type PageLimits,
-  type PageRequest,
-  type Result,
-  type Sort,
-} from '@ddd-ts-kit/kernel';
+import { err, ok, type Result } from '@ddd-ts-kit/kernel';
+import { cursorPage, offsetPage, type PageLimits, type PageRequest, type Sort } from '@ddd-ts-kit/kernel/application';
 import type { ValidationIssue } from '@ddd-ts-kit/validation';
 import { isRecord } from '../support/is-record';
 import { issue } from './issue';

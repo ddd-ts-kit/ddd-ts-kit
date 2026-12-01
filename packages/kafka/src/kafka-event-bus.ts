@@ -5,7 +5,7 @@ import type {
   IntegrationEventCallback,
   IntegrationEventSubscriber,
   Subscription,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { BrokerLink } from './connection/broker-link';
 import { clusterOf } from './connection/cluster-of';
 import { Consumption } from './consumption/consumption';

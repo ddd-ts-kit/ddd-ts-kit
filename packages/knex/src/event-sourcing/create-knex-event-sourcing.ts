@@ -1,4 +1,8 @@
-import { postgresEventSourcing, type EventSourcingStores, type EventStoreTablesOptions } from '@ddd-ts-kit/kernel';
+import {
+  postgresEventSourcing,
+  type EventSourcingStores,
+  type EventStoreTablesOptions,
+} from '@ddd-ts-kit/kernel/event-sourcing';
 import { dialectOf } from '../sql/dialect-of';
 import type { KnexContext } from '../unit-of-work/knex-context';
 import { knexSqlRun } from './knex-sql-run';

@@ -1,4 +1,4 @@
-import { safely } from '@ddd-ts-kit/kernel';
+import { safely } from '@ddd-ts-kit/kernel/application';
 import type { NatsConnection, NodeConnectionOptions } from '@nats-io/transport-node';
 import { DEFAULT_STREAM, DEFAULT_SUBJECT_PREFIX, type NatsEventBusOptions } from './nats-event-bus-options';
 import type { ReconnectOptions } from './reconnect-options';

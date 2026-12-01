@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import { eventStoreTablesSql, type EventStoreTablesOptions } from '@ddd-ts-kit/kernel';
+import { eventStoreTablesSql, type EventStoreTablesOptions } from '@ddd-ts-kit/kernel/event-sourcing';
 
 /**
  * Creates the tables of the event store. Call it from a migration of the consuming project

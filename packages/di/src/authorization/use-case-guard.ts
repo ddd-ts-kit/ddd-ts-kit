@@ -1,4 +1,4 @@
-import type { Message, MessageInfo } from '@ddd-ts-kit/kernel';
+import type { Message, MessageInfo } from '@ddd-ts-kit/kernel/application';
 
 /**
  * What the kernel buses ask before anything else, the unit of work included. Unbound, every

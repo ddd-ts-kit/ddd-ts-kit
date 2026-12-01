@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CREDENTIAL_KEYS, REDACTED, SCRUBBED_MESSAGE } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, REDACTED, SCRUBBED_MESSAGE } from '@ddd-ts-kit/kernel/application';
 import { pino } from 'pino';
 import { PinoLogger, correlationMixin, createPinoLogger, credentialRedaction } from '../src';
 import { MemorySink } from './support/memory-sink';

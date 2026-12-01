@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream';
 import { S3Client } from '@aws-sdk/client-s3';
-import { FileError } from '@ddd-ts-kit/kernel';
+import { FileError } from '@ddd-ts-kit/kernel/application';
 import { describe, expect, it } from 'vitest';
 import { S3FileStorage, s3ClientOf } from '../src';
 import { uploadSettled } from '../src/upload-settled';

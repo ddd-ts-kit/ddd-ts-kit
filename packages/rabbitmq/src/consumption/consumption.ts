@@ -1,5 +1,10 @@
 import type { ChannelModel, ConfirmChannel, ConsumeMessage } from 'amqplib';
-import type { EventDelivery, IntegrationEvent, IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel';
+import type {
+  EventDelivery,
+  IntegrationEvent,
+  IntegrationEventCallback,
+  Subscription,
+} from '@ddd-ts-kit/kernel/application';
 import { attemptOf } from '../codec/attempt-of';
 import { decode } from '../codec/decode';
 import { ATTEMPT_HEADER, DEAD_REASON_HEADER, ERROR_CODE_HEADER } from '../codec/headers';

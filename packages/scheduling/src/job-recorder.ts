@@ -7,7 +7,7 @@ import {
   type LogLevel,
   type Logger,
   type Metrics,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { errorCodeOf } from './errors/error-code-of';
 import type { JobRunObserver } from './job-run-observer';
 import { DURATION_HISTOGRAM, RUNS_COUNTER } from './metric-names';

@@ -1,4 +1,4 @@
-import type { StampedRow } from '@ddd-ts-kit/kernel';
+import type { StampedRow } from '@ddd-ts-kit/kernel/application';
 
 interface Read<Row> {
   readonly key: string;

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { EventDelivery } from '@ddd-ts-kit/kernel';
+import type { EventDelivery } from '@ddd-ts-kit/kernel/application';
 import { InvoicingFailed, PLACED, TRACEPARENT, anEvent, unique } from './support/events';
 import { SERVERS, serverOf } from './support/servers';
 import { MAX_ATTEMPTS, Server } from './support/streams';

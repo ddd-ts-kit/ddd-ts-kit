@@ -1,4 +1,4 @@
-import { safely } from '@ddd-ts-kit/kernel';
+import { safely } from '@ddd-ts-kit/kernel/application';
 import { hostname } from 'node:os';
 import { randomBytes } from 'node:crypto';
 import { DEFAULT_PREFIX } from './default-prefix';

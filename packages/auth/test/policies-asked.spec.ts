@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  AuthorizedCommand,
-  FixedClock,
-  InMemoryCommandBus,
-  err,
-  ok,
-  unitOfWorkMiddleware,
-  unitOfWorkOver,
-  type Result,
-} from '@ddd-ts-kit/kernel';
+import { err, ok, type Result } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, unitOfWorkMiddleware, unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import {
   AuthorizationMap,
   ForbiddenError,

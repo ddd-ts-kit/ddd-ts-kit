@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { afterEach, describe, expect, it } from 'vitest';
-import { InMemoryLogger } from '@ddd-ts-kit/kernel';
+import { InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
 import { nestOver, startExpress, startFastify, startHono } from './support/edge-servers';
 import type { RunningServer } from './support/running-server';
 

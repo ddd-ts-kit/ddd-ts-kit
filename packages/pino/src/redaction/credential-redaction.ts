@@ -1,4 +1,4 @@
-import { CREDENTIAL_KEYS, REDACTED, hiddenKeys } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, REDACTED, hiddenKeys } from '@ddd-ts-kit/kernel/application';
 
 /** A value for the `redact` option of pino. */
 export interface CredentialRedaction {

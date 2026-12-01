@@ -1,4 +1,4 @@
-import { recordedEventsOf } from '@ddd-ts-kit/kernel';
+import { recordedEventsOf } from '@ddd-ts-kit/kernel/infrastructure';
 import type { EventSource } from './event-source';
 import { isPromiseLike } from './is-promise-like';
 import type { Recorded } from './recorded';

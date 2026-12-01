@@ -1,4 +1,4 @@
-import type { EnqueuedBy } from '@ddd-ts-kit/kernel';
+import type { EnqueuedBy } from '@ddd-ts-kit/kernel/application';
 import type { JobLease } from './job-lease';
 
 /** A job handed to a worker, with what its run needs. */

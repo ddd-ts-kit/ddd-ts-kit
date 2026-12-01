@@ -1,6 +1,6 @@
 import { sql, type ExtractTablesWithRelations, type TablesRelationalConfig } from 'drizzle-orm';
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import type { SqlRun } from '@ddd-ts-kit/kernel';
+import type { SqlRun } from '@ddd-ts-kit/kernel/read-model';
 import { rowsOf } from '../read-model/rows-of';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';
 

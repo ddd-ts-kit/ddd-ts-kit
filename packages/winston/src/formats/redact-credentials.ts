@@ -1,4 +1,4 @@
-import { CREDENTIAL_KEYS, REDACTED, hiddenKeys, type IsHiddenKey } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, REDACTED, hiddenKeys, type IsHiddenKey } from '@ddd-ts-kit/kernel/application';
 import winston from 'winston';
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, describeToken, override, overrideForTests } from '../src';
 import { createApplication } from './support/on-container';
 import { wiringFailure } from './support/failure';

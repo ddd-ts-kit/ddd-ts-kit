@@ -1,4 +1,4 @@
-import { isTextSearch, type FieldValue, type Predicate, type PredicateTest } from '@ddd-ts-kit/kernel';
+import { isTextSearch, type FieldValue, type Predicate, type PredicateTest } from '@ddd-ts-kit/kernel/application';
 import type { DocumentMapper } from '../mapping/document.mapper';
 import { ignoringCase } from './ignoring-case';
 

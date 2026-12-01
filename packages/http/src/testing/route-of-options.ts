@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { ControllerRoutesOptions } from '../controller/controller-routes-options';
 import type { ExecuteOptions } from '../pipeline/execute-options';
 

@@ -23,7 +23,7 @@ import {
   type FilterOperator,
   type Predicate,
   type PredicateTest,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { columnOf } from './column-of';
 import { likePattern } from './like-pattern';
 

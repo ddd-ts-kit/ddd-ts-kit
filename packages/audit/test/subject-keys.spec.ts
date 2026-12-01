@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  DomainError,
-  FixedExecutionScope,
-  InMemorySubjectKeyStore,
-  NoExecutionContextError,
-  type AuditRecord,
-  type AuditTrail,
-} from '@ddd-ts-kit/kernel';
+import { DomainError } from '@ddd-ts-kit/kernel';
+import { NoExecutionContextError, type AuditRecord, type AuditTrail } from '@ddd-ts-kit/kernel/application';
+import { InMemorySubjectKeyStore } from '@ddd-ts-kit/kernel/event-sourcing';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import {
   InMemoryAuditTrail,
   SUBJECT_ERASURE_ACTION,

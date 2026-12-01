@@ -1,4 +1,4 @@
-import type { ExecutionContext, ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionContext, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import type { Resolvable } from '../builders/resolvable';
 import { resolve } from '../builders/resolve';
 

@@ -1,12 +1,11 @@
+export { CONCURRENCY_CONFLICT, ConcurrencyError } from '@ddd-ts-kit/kernel';
 export {
-  CONCURRENCY_CONFLICT,
-  ConcurrencyError,
   aggregateMapper,
   loadedAt,
   optimisticUpdate,
   schemaNameOf,
   type VersionStep,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 export * from './unit-of-work/type-orm-context';
 export * from './unit-of-work/create-type-orm-unit-of-work';
 export * from './event-sourcing/create-type-orm-event-sourcing';

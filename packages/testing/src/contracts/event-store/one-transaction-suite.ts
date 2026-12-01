@@ -1,9 +1,6 @@
-import {
-  InMemoryDomainEventDispatcher,
-  dispatchingOnSave,
-  type DomainEvent,
-  type IntegrationEvent,
-} from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryDomainEventDispatcher, dispatchingOnSave } from '@ddd-ts-kit/kernel/infrastructure';
 import { ContractSuite } from '../contract-suite';
 import { failureOf } from '../../scenarios/failure-of';
 import { Consignment } from './consignment';

@@ -1,6 +1,6 @@
 import { DefaultNamingStrategy, EntitySchema, type EntitySchemaOptions } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ReadModelTableNotReadyError } from '@ddd-ts-kit/kernel';
+import { ReadModelTableNotReadyError } from '@ddd-ts-kit/kernel/read-model';
 import { TypeOrmReadModelTable, createTypeOrmUnitOfWork, readModelColumns, type ReadModelStamps } from '../src';
 import { createDatabase, type TestDatabase } from './support/database';
 

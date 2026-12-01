@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import type { OutboxRecord } from './outbox-record';
 import type { OutboxStats } from './outbox-stats';
 import type { PersonalEvent } from './personal-event';

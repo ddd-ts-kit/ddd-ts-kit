@@ -1,4 +1,5 @@
-import { DomainError, identifyError, type Logger } from '@ddd-ts-kit/kernel';
+import { DomainError } from '@ddd-ts-kit/kernel';
+import { identifyError, type Logger } from '@ddd-ts-kit/kernel/application';
 import type { RawHeaders } from '../route/raw-headers';
 import { codeOfStatus } from './code-of-status';
 import { createErrorMapper } from './create-error-mapper';

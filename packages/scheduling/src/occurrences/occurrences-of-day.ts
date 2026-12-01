@@ -1,4 +1,4 @@
-import type { ParsedCron } from '@ddd-ts-kit/kernel';
+import type { ParsedCron } from '@ddd-ts-kit/kernel/application';
 import { instantsOfWallTime } from './instants-of-wall-time';
 import { offsetAt } from './offset-at';
 

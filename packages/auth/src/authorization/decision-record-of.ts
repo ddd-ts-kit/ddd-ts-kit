@@ -1,4 +1,4 @@
-import type { MessageInfo } from '@ddd-ts-kit/kernel';
+import type { MessageInfo } from '@ddd-ts-kit/kernel/application';
 import type { CheckRequest } from './check-request';
 import type { Decision } from './decision';
 import type { DecisionRecord } from './decision-record';

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { NoExecutionContextError } from '@ddd-ts-kit/kernel/application';
 import {
-  FixedExecutionScope,
   InMemoryCommandBus,
   InMemoryLogger,
   InMemoryQueryBus,
-  NoExecutionContextError,
   unitOfWorkMiddleware,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import {
   InMemoryAuditTrail,
   UNEXPECTED_ERROR,

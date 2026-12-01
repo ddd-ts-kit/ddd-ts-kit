@@ -1,4 +1,4 @@
-import { safely } from '@ddd-ts-kit/kernel';
+import { safely } from '@ddd-ts-kit/kernel/application';
 import type { ChannelModel, Options } from 'amqplib';
 import { DEFAULT_EXCHANGE, type RabbitMqEventBusOptions } from './rabbit-mq-event-bus-options';
 import type { ReconnectOptions } from './reconnect-options';

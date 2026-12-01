@@ -1,12 +1,7 @@
-import {
-  ConcurrencyError,
-  Criteria,
-  InMemoryUnitOfWork,
-  ProjectionRebuild,
-  defineCriteria,
-  scoped,
-  type EventStamp,
-} from '@ddd-ts-kit/kernel';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+import { Criteria, defineCriteria, scoped, type EventStamp } from '@ddd-ts-kit/kernel/application';
+import { InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
+import { ProjectionRebuild } from '@ddd-ts-kit/kernel/read-model';
 import { SourceOfTruth, criteriaContractRows, type CriteriaContractRow } from '@ddd-ts-kit/testing/contracts';
 import { describe, expect, it } from 'vitest';
 import {

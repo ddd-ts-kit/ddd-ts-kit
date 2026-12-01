@@ -1,4 +1,8 @@
-import type { BackgroundJobExecution, BackgroundJobOptions, BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel';
+import type {
+  BackgroundJobExecution,
+  BackgroundJobOptions,
+  BackgroundJobPayloadSchema,
+} from '@ddd-ts-kit/kernel/application';
 
 /** A background job as a worker receives it. */
 export interface BackgroundJobDefinition {

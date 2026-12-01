@@ -2,18 +2,18 @@ import { Readable } from 'node:stream';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   ERASED_PERSONAL_DATA,
-  FixedExecutionScope,
-  InMemoryFileStorage,
   NoCurrentTenantError,
   NotADataSubjectIdError,
-  NotNullablePersonalColumnError,
   executionContext,
   personalFields,
   systemActor,
   type ErasureMode,
   type ExecutionContext,
   type TenantElevation,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { NotNullablePersonalColumnError } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { personalDataErasureContract } from '@ddd-ts-kit/testing/contracts';
 import { KnexPersonalDataErasure, createKnexUnitOfWork, type TenantTableTarget } from '../src';
 import { boundInAnApplication } from './support/bound-in-an-application';

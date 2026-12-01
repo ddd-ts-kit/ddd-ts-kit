@@ -1,4 +1,4 @@
-import type { JobOptions, JobSchedule, ScheduledJob } from '@ddd-ts-kit/kernel';
+import type { JobOptions, JobSchedule, ScheduledJob } from '@ddd-ts-kit/kernel/application';
 import type { Token } from '@ddd-ts-kit/kernel/declarations';
 import type { Declarer } from './declarer';
 

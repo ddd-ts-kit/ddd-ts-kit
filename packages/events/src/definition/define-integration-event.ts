@@ -1,4 +1,5 @@
-import { err, ok, type IntegrationEvent, type Result } from '@ddd-ts-kit/kernel';
+import { err, ok, type Result } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import type { Schema } from '@ddd-ts-kit/validation';
 import { assertPersonalPayload } from './assert-personal-payload';
 import type { EventMeta } from './event-meta';

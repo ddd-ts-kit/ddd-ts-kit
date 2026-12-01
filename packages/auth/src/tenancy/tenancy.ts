@@ -1,4 +1,4 @@
-import { isSystem, isTenantId, isTenantMember, tenantsOf, type Actor } from '@ddd-ts-kit/kernel';
+import { isSystem, isTenantId, isTenantMember, tenantsOf, type Actor } from '@ddd-ts-kit/kernel/application';
 import type { AccessScope } from '../authorization/access-scope';
 import type { CheckRequest } from '../authorization/check-request';
 import type { ListRequest } from '../authorization/list-request';

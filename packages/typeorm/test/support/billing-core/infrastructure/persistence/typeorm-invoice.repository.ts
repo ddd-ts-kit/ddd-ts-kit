@@ -1,4 +1,5 @@
-import { loadedAt, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { loadedAt } from '@ddd-ts-kit/kernel/infrastructure';
 import { saveTenantAggregate, tenantWhere, type TypeOrmContext } from '../../../../../src';
 import { Invoice } from '../../domain/invoice';
 import type { InvoiceRepository } from '../../domain/repositories/invoice.repository';

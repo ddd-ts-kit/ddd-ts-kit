@@ -1,4 +1,5 @@
-import { RollbackMap, whenCommitted, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { RollbackMap, whenCommitted } from '@ddd-ts-kit/kernel/infrastructure';
 import type { InMemoryRelaySignal } from '../relay/in-memory-relay-signal';
 import { DuplicateOutboxEventError } from './duplicate-outbox-event-error';
 import type { OutboxRecord } from './outbox-record';

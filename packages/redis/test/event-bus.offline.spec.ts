@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { EventSubscribers } from '@ddd-ts-kit/kernel';
+import type { EventSubscribers } from '@ddd-ts-kit/kernel/application';
 import {
   RedisStreamsEventBus,
   streamNamesOf,

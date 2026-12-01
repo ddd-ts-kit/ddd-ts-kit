@@ -1,4 +1,4 @@
-import { isAnonymous, type AuditTrail } from '@ddd-ts-kit/kernel';
+import { isAnonymous, type AuditTrail } from '@ddd-ts-kit/kernel/application';
 import type { AuditSource } from './audit-source';
 import type { GuardRefusalOfARoute } from './guard-refusal-of-a-route';
 import { recordIn } from './record-in';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AuthorizedCommand, Clock, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, type Actor } from '@ddd-ts-kit/kernel/application';
 import { UseCaseDeclarations, UseCaseGuard, contextModule, defineContextModule, kernelModule } from '../src';
 import { createApplication, createTestApplication } from './support/on-container';
 import * as billing from './fixtures/contexts/billing/billing.declarations';

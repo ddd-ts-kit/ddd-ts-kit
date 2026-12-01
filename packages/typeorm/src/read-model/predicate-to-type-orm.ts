@@ -6,7 +6,7 @@ import {
   type FilterOperator,
   type Predicate,
   type PredicateTest,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { likePattern } from './like-pattern';
 
 export interface TypeOrmCriteriaOptions {

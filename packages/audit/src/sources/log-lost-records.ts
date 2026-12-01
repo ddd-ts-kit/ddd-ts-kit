@@ -1,4 +1,4 @@
-import { identifyError, type AuditRecord, type Logger } from '@ddd-ts-kit/kernel';
+import { identifyError, type AuditRecord, type Logger } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The `onLostRecord` of a source that writes to the log: a failure whose entry could not be

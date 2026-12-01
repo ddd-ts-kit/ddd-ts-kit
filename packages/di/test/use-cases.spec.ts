@@ -4,16 +4,14 @@ import {
   Command,
   CommandBus,
   EventBus,
-  FixedClock,
   IdGenerator,
-  InMemoryCommandBus,
-  InMemoryQueryBus,
   IntegrationEventPublisher,
   Query,
   QueryBus,
   UnitOfWork,
-  unitOfWorkOver,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, InMemoryQueryBus, unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { defineContextModule, kernelModule, overrideForTests, type BindingInfo } from '../src';
 import { createApplication } from './support/on-container';
 import { wiringFailure } from './support/failure';

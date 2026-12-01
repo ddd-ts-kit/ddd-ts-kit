@@ -1,4 +1,4 @@
-import { isAnonymous, type Actor, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { isAnonymous, type Actor, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import type { Access } from '../authorization/access';
 import type { AccessQuestion } from '../authorization/access-question';
 import type { AccessScope } from '../authorization/access-scope';

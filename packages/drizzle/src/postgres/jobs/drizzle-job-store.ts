@@ -1,6 +1,6 @@
 import { and, eq, inArray, lt, lte, or, sql, type SQL, type TablesRelationalConfig } from 'drizzle-orm';
 import type { PgQueryResultHKT, PgUpdateSetSource } from 'drizzle-orm/pg-core';
-import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel';
+import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel/application';
 import {
   JobLease,
   tenantKeyOf,

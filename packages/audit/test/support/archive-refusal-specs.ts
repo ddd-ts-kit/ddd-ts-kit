@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import { AuditArchiveRefusedError } from '../../src';
 import { JANUARY, MARCH, clock, recordAt, type ArchiveFixture } from './archive-fixture';
 import { sequencesOf } from './sql-trail-fixture';

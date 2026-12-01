@@ -1,4 +1,4 @@
-import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { Invoice } from '../../../domain/invoice';
 import type { InvoiceRepository } from '../../../domain/repositories/invoice.repository';

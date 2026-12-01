@@ -7,7 +7,7 @@ import type {
   AuditEntryExtensionValues,
   AuditOutcome,
   AuditResource,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { SqlRow } from './sql-row';
 
 /** The mapper: a row comes back as the driver gives it, and leaves as an entry or not at all. */

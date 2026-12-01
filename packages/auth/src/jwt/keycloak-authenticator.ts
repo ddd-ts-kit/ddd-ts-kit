@@ -1,4 +1,4 @@
-import type { SessionExtensionValues } from '@ddd-ts-kit/kernel';
+import type { SessionExtensionValues } from '@ddd-ts-kit/kernel/application';
 import type { JWTPayload } from 'jose';
 import { JwtAuthenticator } from './jwt-authenticator';
 import { keycloakActorOf } from './keycloak-actor-of';

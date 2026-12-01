@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 /** An event that carries personal data, as a declaration names it. */
 export interface PersonalEventUnderContract {

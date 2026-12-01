@@ -1,18 +1,20 @@
 import type { EntitySchemaColumnOptions, ObjectLiteral } from 'typeorm';
+import type {
+  CriteriaPlan,
+  EventStamp,
+  SearchedRows,
+  ReadModelRows,
+  ReadModelTable,
+  ReadModelTableState,
+  StampedRow,
+  TouchedKey,
+} from '@ddd-ts-kit/kernel/application';
 import {
   PostgresReadModelRebuild,
   PostgresTraceColumns,
   type TracedTable,
   ReadModelTableNotReadyError,
-  type CriteriaPlan,
-  type EventStamp,
-  type SearchedRows,
-  type ReadModelRows,
-  type ReadModelTable,
-  type ReadModelTableState,
-  type StampedRow,
-  type TouchedKey,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/read-model';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 import { criteriaToTypeOrm } from './criteria-to-type-orm';
 import { predicateToTypeOrm } from './predicate-to-type-orm';

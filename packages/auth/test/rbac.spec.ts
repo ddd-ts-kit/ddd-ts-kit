@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { anonymousActor, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import { AuthorizationSetupError, RoleBasedAuthorizer, type Permission } from '../src';
 import { authorizerContract } from '../src/testing';
 import { ada, billingPermissions, bob, catalogPermissions, root } from './support/billing';

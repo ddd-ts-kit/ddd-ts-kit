@@ -1,5 +1,5 @@
 import { getTableColumns, sql, type SQL } from 'drizzle-orm';
-import { tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { columnOf } from '../read-model/column-of';
 import type { DrizzleErasureTenant } from './drizzle-personal-data-erasure-options';
 import type { DrizzlePersonalFields } from './drizzle-personal-fields';

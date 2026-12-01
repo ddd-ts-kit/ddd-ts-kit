@@ -1,5 +1,5 @@
 import type { S3Client } from '@aws-sdk/client-s3';
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 
 export interface S3FileStorageOptions {
   /** `s3ClientOf(settings)` builds one for AWS, MinIO, OVHcloud, Scaleway or Cloudflare R2. */

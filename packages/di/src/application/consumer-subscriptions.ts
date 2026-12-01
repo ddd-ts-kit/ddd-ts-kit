@@ -5,7 +5,7 @@ import {
   ProcessedEventStore,
   UnitOfWork,
   type Subscription,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { Token } from '@ddd-ts-kit/kernel/declarations';
 import type { ConsumerRuntime } from '../consumer/consumer-runtime';
 import { Instrumentation, type InstrumentedConsumer } from '../kernel/instrumentation';

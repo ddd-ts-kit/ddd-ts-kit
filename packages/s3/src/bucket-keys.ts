@@ -1,4 +1,4 @@
-import { assertFileKey, isFileKey } from '@ddd-ts-kit/kernel';
+import { assertFileKey, isFileKey } from '@ddd-ts-kit/kernel/application';
 
 /** Turns the keys of the port into the keys of the bucket and back, under the prefix of the connector. */
 export class BucketKeys {

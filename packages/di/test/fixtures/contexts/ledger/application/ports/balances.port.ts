@@ -1,4 +1,4 @@
-import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel/application';
 
 export interface BalanceRow {
   readonly accountId: string;

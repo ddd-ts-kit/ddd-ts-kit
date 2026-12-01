@@ -1,4 +1,4 @@
-import { anonymousActor } from '@ddd-ts-kit/kernel';
+import { anonymousActor } from '@ddd-ts-kit/kernel/application';
 import { ContractSuite, type Awaitable, type ContractRunner } from '@ddd-ts-kit/testing/contracts';
 import type { AccessScope } from '../authorization/access-scope';
 import type { Authorizer } from '../authorization/authorizer';

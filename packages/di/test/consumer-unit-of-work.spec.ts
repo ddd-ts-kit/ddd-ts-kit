@@ -8,7 +8,7 @@ import {
   ProcessedEventStore,
   UnitOfWork,
   type IntegrationEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, fake, kernelModule, overrideForTests, type ContextModule } from '../src';
 import { createApplication, createTestApplication } from './support/on-container';
 import { RecordingSubscriber } from './support/fakes/recording-subscriber';

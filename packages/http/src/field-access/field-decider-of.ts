@@ -1,4 +1,4 @@
-import type { Actor, Clock } from '@ddd-ts-kit/kernel';
+import type { Actor, Clock } from '@ddd-ts-kit/kernel/application';
 import type { FieldDecider } from './field-decider';
 import type { FieldPolicy } from './field-policy';
 import type { FieldQuestion } from './field-question';

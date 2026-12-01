@@ -1,4 +1,4 @@
-import type { AuditEntry } from '@ddd-ts-kit/kernel';
+import type { AuditEntry } from '@ddd-ts-kit/kernel/application';
 import type { ChainHead } from './chain-head';
 
 export function headAfter(entry: AuditEntry): ChainHead {

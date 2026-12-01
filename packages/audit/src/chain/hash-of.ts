@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { AuditEntry } from '@ddd-ts-kit/kernel';
+import type { AuditEntry } from '@ddd-ts-kit/kernel/application';
 import { canonicalize } from './canonicalize';
 
 export type UnsealedEntry = Omit<AuditEntry, 'hash'>;

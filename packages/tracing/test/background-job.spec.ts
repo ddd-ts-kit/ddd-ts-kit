@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { BackgroundJobExecution } from '@ddd-ts-kit/kernel';
+import type { BackgroundJobExecution } from '@ddd-ts-kit/kernel/application';
 import { traceApplication, withSpan } from '../src';
 import { setupTracing, type TestTracing } from './support/setup-tracing';
 

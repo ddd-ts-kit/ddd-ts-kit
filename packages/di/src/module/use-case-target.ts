@@ -1,4 +1,4 @@
-import type { Message } from '@ddd-ts-kit/kernel';
+import type { Message } from '@ddd-ts-kit/kernel/application';
 import type { MessageHandler } from '@ddd-ts-kit/kernel/declarations';
 import type { HandlerTarget } from './handler-target';
 

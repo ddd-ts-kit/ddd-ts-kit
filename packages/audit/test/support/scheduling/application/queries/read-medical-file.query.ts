@@ -1,4 +1,4 @@
-import { AuthorizedQuery, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor } from '@ddd-ts-kit/kernel/application';
 
 export class ReadMedicalFileQuery extends AuthorizedQuery<string> {
   constructor(

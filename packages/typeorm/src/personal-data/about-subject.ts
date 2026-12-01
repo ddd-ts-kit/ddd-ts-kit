@@ -1,5 +1,5 @@
 import type { ObjectLiteral } from 'typeorm';
-import { tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import type { TypeOrmErasureTenant } from './type-orm-personal-data-erasure-options';
 import type { TypeOrmPersonalFields } from './type-orm-personal-fields';
 

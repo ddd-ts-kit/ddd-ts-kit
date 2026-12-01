@@ -1,4 +1,4 @@
-import { CREDENTIAL_KEYS, type LogFields, type LogLevel } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, type LogFields, type LogLevel } from '@ddd-ts-kit/kernel/application';
 import { pino, type DestinationStream, type LoggerOptions } from 'pino';
 import { correlationMixin } from './correlation/correlation-mixin';
 import { PinoLogger, type PinoLoggerOptions } from './pino-logger';

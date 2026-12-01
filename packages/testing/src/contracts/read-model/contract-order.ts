@@ -1,4 +1,6 @@
-import { AggregateRoot, recordedEventsOf, stampOf, type DomainEvent, type EventStamp } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, type DomainEvent } from '@ddd-ts-kit/kernel';
+import { stampOf, type EventStamp } from '@ddd-ts-kit/kernel/application';
+import { recordedEventsOf } from '@ddd-ts-kit/kernel/infrastructure';
 
 /** A fact of the order of the contract, under the last word of its name. */
 class OrderFact implements DomainEvent {

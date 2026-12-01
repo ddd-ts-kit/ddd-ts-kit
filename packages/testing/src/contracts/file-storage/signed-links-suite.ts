@@ -1,4 +1,4 @@
-import { MAX_SIGNED_URL_SECONDS, type SignedUpload } from '@ddd-ts-kit/kernel';
+import { MAX_SIGNED_URL_SECONDS, type SignedUpload } from '@ddd-ts-kit/kernel/application';
 import { PDF, TEXT } from './contents';
 import { tampered } from './tampered';
 import { followWithFetch } from './follow-with-fetch';

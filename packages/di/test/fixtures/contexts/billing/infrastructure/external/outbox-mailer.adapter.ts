@@ -1,4 +1,4 @@
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 import { Adapter, type BindingAspect } from '@ddd-ts-kit/kernel/declarations';
 import { Mailer } from '../../application/ports/mailer.port';
 import { wrappedMailers } from './wrapped-mailers';

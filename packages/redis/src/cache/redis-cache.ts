@@ -1,14 +1,7 @@
 import { inspect } from 'node:util';
 import type { Redis } from 'ioredis';
-import {
-  NoopMetrics,
-  type Cache,
-  type CacheEntryOptions,
-  type CacheKey,
-  type Counter,
-  type Lock,
-  type Metrics,
-} from '@ddd-ts-kit/kernel';
+import type { Cache, CacheEntryOptions, CacheKey, Counter, Lock, Metrics } from '@ddd-ts-kit/kernel/application';
+import { NoopMetrics } from '@ddd-ts-kit/kernel/infrastructure';
 import { namespaced } from '../keys/namespaced';
 import { prefixPattern } from '../keys/prefix-pattern';
 import { conceal } from '../secrecy/conceal';

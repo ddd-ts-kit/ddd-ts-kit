@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import { assertTenantId } from '@ddd-ts-kit/kernel';
+import { assertTenantId } from '@ddd-ts-kit/kernel/application';
 import { builderIn } from '../outbox/builder-in';
 import { TENANT_COLUMN } from '../tenancy/where-tenant';
 import type { AddTenantColumnOptions } from './add-tenant-column-options';

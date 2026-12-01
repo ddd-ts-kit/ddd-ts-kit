@@ -3,7 +3,7 @@ import {
   type IntegrationEvent,
   type ProcessedEventStore,
   type UnitOfWork,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { IntegrationEventDefinition } from '../definition/integration-event-definition';
 import { InvalidEventPayloadError } from '../definition/invalid-event-payload-error';
 import type { EventScopeOptions } from './event-scope-options';

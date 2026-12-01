@@ -1,19 +1,21 @@
 import { and, eq, sql, type ExtractTablesWithRelations, type TablesRelationalConfig } from 'drizzle-orm';
 import { getTableConfig, type PgColumn, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
+import type {
+  CriteriaPlan,
+  EventStamp,
+  SearchedRows,
+  ReadModelRows,
+  ReadModelTable,
+  ReadModelTableState,
+  StampedRow,
+  TouchedKey,
+} from '@ddd-ts-kit/kernel/application';
 import {
   PostgresReadModelRebuild,
   PostgresTraceColumns,
   ReadModelTableNotReadyError,
   type TracedTable,
-  type CriteriaPlan,
-  type EventStamp,
-  type SearchedRows,
-  type ReadModelRows,
-  type ReadModelTable,
-  type ReadModelTableState,
-  type StampedRow,
-  type TouchedKey,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/read-model';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';
 import { tenantCondition } from '../tenancy/tenant-condition';
 import { criteriaToDrizzle } from './criteria-to-drizzle';

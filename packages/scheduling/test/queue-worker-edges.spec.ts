@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { AsyncLocalStorageExecutionScope, FixedClock, executionContext } from '@ddd-ts-kit/kernel';
+import { executionContext } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryJobStore, QueueWorker } from '../src';
 import { aQueueBench } from './support/a-queue-bench';
 import { refuseUnhandledRejections } from './support/refuse-unhandled-rejections';

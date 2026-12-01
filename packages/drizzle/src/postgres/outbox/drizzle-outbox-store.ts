@@ -1,6 +1,6 @@
 import { and, eq, gt, inArray, lt, lte, ne, sql, type TablesRelationalConfig } from 'drizzle-orm';
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import {
   erasedPayloadOf,
   type OutboxRecord,

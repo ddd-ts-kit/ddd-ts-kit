@@ -1,6 +1,7 @@
 import type { Redis } from 'ioredis';
 import { afterAll, describe, expect, it } from 'vitest';
-import { Command, InMemoryCommandBus, InMemoryEventBus, SystemClock, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { Command, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, InMemoryEventBus, SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 import { InMemoryOutboxStore, OutboxRelay, type RelaySignal } from '@ddd-ts-kit/events';
 import { RedisRelaySignal, relayWakeUpMiddleware } from '../src';
 import { SERVERS, aNamespace, closeAll, connect, connectToNothing, serverOf, sleep } from './support/servers';

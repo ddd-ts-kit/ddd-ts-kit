@@ -4,7 +4,7 @@ import {
   type BackgroundJob,
   type BackgroundJobOptions,
   type BackgroundJobPayloadSchema,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { Token } from '@ddd-ts-kit/kernel/declarations';
 import { WiringError } from '../errors/wiring-error';
 import type { BackgroundJobRegistration } from '../wiring/background-job-registration';

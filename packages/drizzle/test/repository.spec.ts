@@ -1,6 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { AggregateRoot, Clock, DomainError, ExecutionScope, FixedClock, loadedAt } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainError } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { loadedAt } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { repositoryContract } from '@ddd-ts-kit/testing/contracts';
 import {

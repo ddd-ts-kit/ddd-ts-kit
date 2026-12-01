@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
-import { FixedClock } from '@ddd-ts-kit/kernel';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { repositoryContract } from '@ddd-ts-kit/testing/contracts';
 import { createDrizzleUnitOfWork } from '../src/postgres';
 import type { Database } from './support/platform/database/database';

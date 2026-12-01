@@ -1,11 +1,5 @@
-import {
-  CommandBus,
-  InMemoryProcessStore,
-  InMemoryUnitOfWork,
-  processTimeoutDuePayload,
-  type Command,
-  type ResultOf,
-} from '@ddd-ts-kit/kernel';
+import { CommandBus, processTimeoutDuePayload, type Command, type ResultOf } from '@ddd-ts-kit/kernel/application';
+import { InMemoryProcessStore, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 import { StoredProcessRunner } from '../../src';
 import { aQueueBench, type QueueBench } from './a-queue-bench';
 import { DunningProcess } from './dunning-process';

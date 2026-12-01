@@ -1,4 +1,4 @@
-import { AuthorizedCommand, AuthorizedQuery, Query, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, AuthorizedQuery, Query, type Actor } from '@ddd-ts-kit/kernel/application';
 import { definePermissions } from '../../src';
 
 export const billingPermissions = definePermissions('billing', {

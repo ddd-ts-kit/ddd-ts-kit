@@ -1,7 +1,8 @@
 import 'reflect-metadata';
 import { Body, Controller, Get, Headers, Inject, Param, Post, Query } from '@nestjs/common';
 import { IsString, MinLength } from 'class-validator';
-import { type Actor, DomainError, ok } from '@ddd-ts-kit/kernel';
+import { DomainError, ok } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { customSchema } from '@ddd-ts-kit/validation';
 import { Authenticated } from '../../src';
 import { CurrentActor, KitRoute, KitRoutes } from '../../src/nest';

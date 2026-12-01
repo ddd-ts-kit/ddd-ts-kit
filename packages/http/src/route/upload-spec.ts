@@ -1,4 +1,4 @@
-import type { ContentRules, TextRule } from '@ddd-ts-kit/kernel';
+import type { ContentRules, TextRule } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The file a route receives, in a `multipart/form-data` request: the field that carries it, the

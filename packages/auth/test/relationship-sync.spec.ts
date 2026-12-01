@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ConflictError, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { ConflictError } from '@ddd-ts-kit/kernel';
+import { UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { fake } from '@ddd-ts-kit/di';
 import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 import { ForbiddenError } from '../src';

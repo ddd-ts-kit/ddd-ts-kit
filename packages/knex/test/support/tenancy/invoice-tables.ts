@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { ownTenantTable, tenantSchemaTable, tenantTable, type KnexContext } from '../../../src';
 import { BILLING } from '../billing-core/infrastructure/persistence/billing-schema';
 import type { InvoiceRow } from '../billing-core/infrastructure/persistence/invoice-row';

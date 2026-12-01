@@ -1,4 +1,4 @@
-import type { FixedClock } from '@ddd-ts-kit/kernel';
+import type { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import type { Scheduler } from '../runtime/scheduler';
 
 interface ScheduledWork {

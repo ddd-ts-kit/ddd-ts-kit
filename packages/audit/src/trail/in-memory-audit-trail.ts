@@ -8,7 +8,7 @@ import {
   type AuditTrail,
   type Page,
   type PageRequest,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { archivablePrefix } from '../archive/archivable-prefix';
 import type { ArchivableAuditTrail } from '../archive/archivable-audit-trail';
 import { archiveEach } from '../archive/archive-each';

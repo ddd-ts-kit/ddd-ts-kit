@@ -1,4 +1,9 @@
-import type { EventBus, IntegrationEvent, IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel';
+import type {
+  EventBus,
+  IntegrationEvent,
+  IntegrationEventCallback,
+  Subscription,
+} from '@ddd-ts-kit/kernel/application';
 
 /**
  * A bus that behaves as a broker does: each consumer gets its own deliveries, a failed one is

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { TENANT_SETTINGS, tenantSettingValues, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { TENANT_SETTINGS, tenantSettingValues } from '@ddd-ts-kit/kernel/infrastructure';
 import type { SqlExecutor } from './sql-executor';
 
 /**

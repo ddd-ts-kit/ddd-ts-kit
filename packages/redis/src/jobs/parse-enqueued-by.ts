@@ -1,4 +1,4 @@
-import { isActor, type EnqueuedBy } from '@ddd-ts-kit/kernel';
+import { isActor, type EnqueuedBy } from '@ddd-ts-kit/kernel/application';
 
 /** Reads who enqueued a job, as the store wrote it. */
 export function parseEnqueuedBy(raw: string): EnqueuedBy {

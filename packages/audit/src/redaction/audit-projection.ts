@@ -1,4 +1,4 @@
-import type { AuditResource } from '@ddd-ts-kit/kernel';
+import type { AuditResource } from '@ddd-ts-kit/kernel/application';
 
 /**
  * What a projector chooses to keep of its subject: values in the clear, values to mask, and

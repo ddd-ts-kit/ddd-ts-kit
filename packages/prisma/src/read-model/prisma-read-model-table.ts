@@ -1,16 +1,14 @@
-import {
-  PostgresReadModelRebuild,
-  PostgresTraceColumns,
-  type TracedTable,
-  type CriteriaPlan,
-  type EventStamp,
-  type SearchedRows,
-  type ReadModelRows,
-  type ReadModelTable,
-  type ReadModelTableState,
-  type StampedRow,
-  type TouchedKey,
-} from '@ddd-ts-kit/kernel';
+import type {
+  CriteriaPlan,
+  EventStamp,
+  SearchedRows,
+  ReadModelRows,
+  ReadModelTable,
+  ReadModelTableState,
+  StampedRow,
+  TouchedKey,
+} from '@ddd-ts-kit/kernel/application';
+import { PostgresReadModelRebuild, PostgresTraceColumns, type TracedTable } from '@ddd-ts-kit/kernel/read-model';
 import type { PrismaRawQueries } from '../outbox/prisma-raw-queries';
 import type { PrismaContext } from '../unit-of-work/prisma-context';
 import { criteriaToPrisma } from './criteria-to-prisma';

@@ -1,4 +1,4 @@
-import type { EnqueuedBy } from '@ddd-ts-kit/kernel';
+import type { EnqueuedBy } from '@ddd-ts-kit/kernel/application';
 
 /** A job as `enqueue` hands it to the store. */
 export interface NewJob {

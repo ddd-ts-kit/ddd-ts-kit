@@ -1,5 +1,5 @@
 import type { ObjectLiteral, SelectQueryBuilder } from 'typeorm';
-import type { CriteriaPlan, Sort } from '@ddd-ts-kit/kernel';
+import type { CriteriaPlan, Sort } from '@ddd-ts-kit/kernel/application';
 import { predicateToTypeOrm, type TypeOrmCriteriaOptions } from './predicate-to-type-orm';
 
 /**

@@ -4,7 +4,7 @@ import {
   type AuthenticationMethod,
   type Session,
   type SessionExtensionValues,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { createRemoteJWKSet, errors, jwtVerify, type JWTPayload, type JWTVerifyGetKey, type KeyInput } from 'jose';
 import type { SessionAuthenticator } from '../authentication/session-authenticator';
 import { InvalidCredentialError } from '../errors/invalid-credential-error';

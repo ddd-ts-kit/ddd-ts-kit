@@ -1,5 +1,5 @@
 import { In, LessThan, type EntityManager, type EntitySchema } from 'typeorm';
-import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel';
+import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel/application';
 import {
   JobLease,
   tenantKeyOf,

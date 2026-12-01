@@ -1,5 +1,6 @@
 import { ROOT_CONTEXT, SpanKind, SpanStatusCode, context, trace } from '@opentelemetry/api';
-import { InMemoryEventBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   captureTraceparent,

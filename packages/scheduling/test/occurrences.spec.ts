@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseJobSchedule, type JobSchedule } from '@ddd-ts-kit/kernel';
+import { parseJobSchedule, type JobSchedule } from '@ddd-ts-kit/kernel/application';
 import { latestOccurrence, nextOccurrence } from '../src';
 
 /** The occurrences that follow an instant, as ISO texts. */

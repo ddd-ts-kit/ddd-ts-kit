@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
-import { CONCURRENCY_CONFLICT } from '@ddd-ts-kit/kernel';
-import type { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { CONCURRENCY_CONFLICT, type Repository } from '@ddd-ts-kit/kernel';
+import type { AggregateRoot } from '@ddd-ts-kit/kernel';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';
 import { ContractSuite } from './contract-suite';

@@ -1,10 +1,10 @@
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
 import {
-  ConcurrencyError,
   tenantScopeOf,
   type ExecutionScope,
   type ProcessStore,
   type StoredProcess,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { PrismaContext } from '../unit-of-work/prisma-context';
 import type { PrismaProcessChange, PrismaProcessDelegate, PrismaProcessKey } from './prisma-process-delegate';
 import { timeoutsOf } from './timeouts-of';

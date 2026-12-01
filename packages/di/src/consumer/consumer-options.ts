@@ -1,4 +1,4 @@
-import type { Actor, IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { Actor, IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 export interface ConsumerOptions {
   /**

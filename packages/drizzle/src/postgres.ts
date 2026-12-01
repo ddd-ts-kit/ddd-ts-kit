@@ -1,12 +1,11 @@
+export { CONCURRENCY_CONFLICT, ConcurrencyError } from '@ddd-ts-kit/kernel';
 export {
-  CONCURRENCY_CONFLICT,
-  ConcurrencyError,
   aggregateMapper,
   loadedAt,
   optimisticUpdate,
   schemaNameOf,
   type VersionStep,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 export * from './postgres/unit-of-work/drizzle-context';
 export * from './postgres/unit-of-work/create-drizzle-unit-of-work';
 export * from './postgres/schema/context-schema';

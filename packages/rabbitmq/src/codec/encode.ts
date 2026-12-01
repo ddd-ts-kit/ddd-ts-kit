@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { CORRELATION_HEADER, EVENT_VERSION_HEADER, TENANT_HEADER, TRACEPARENT_HEADER } from './headers';
 import type { Publication } from './publication';
 

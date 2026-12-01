@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import { tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import type { KnexContext } from '../unit-of-work/knex-context';
 import { tableIn } from './table-in';
 import { tenantSchemaOf } from './tenant-schema-of';

@@ -1,10 +1,7 @@
 import { SpanKind } from '@opentelemetry/api';
-import {
-  unitOfWorkStage,
-  type DomainEvent,
-  type DomainEventDispatcher,
-  type DomainEventPhase,
-} from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import type { DomainEventDispatcher, DomainEventPhase } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkStage } from '@ddd-ts-kit/kernel/infrastructure';
 import { admitDependencySpan } from '../local-root/admit-dependency-span';
 import { inSpan } from '../span/in-span';
 

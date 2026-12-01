@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { err, type BackgroundJob, type BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel';
+import { err } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob, BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel/application';
 import { earlierVersionOf } from '../src';
 
 const refusingAll: BackgroundJobPayloadSchema<{ readonly month: string }> = {

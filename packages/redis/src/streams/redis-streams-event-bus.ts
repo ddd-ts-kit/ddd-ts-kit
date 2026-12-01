@@ -5,7 +5,7 @@ import type {
   IntegrationEventCallback,
   IntegrationEventSubscriber,
   Subscription,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { replay } from './replay';
 import { Consumption } from './consumption';
 import { ConsumerNameRequiredError } from './errors/consumer-name-required-error';

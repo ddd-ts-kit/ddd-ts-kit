@@ -1,4 +1,5 @@
-import { loadedAt, tenantScopeOf, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { loadedAt } from '@ddd-ts-kit/kernel/infrastructure';
 import { jsonColumn, saveTenantAggregate, tenantRow, type KnexContext, type TenantRow } from '../../../../../src';
 import { Invoice } from '../../domain/invoice';
 import type { InvoiceRepository } from '../../domain/repositories/invoice.repository';

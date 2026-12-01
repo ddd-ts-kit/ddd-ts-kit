@@ -1,17 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { err, ok } from '@ddd-ts-kit/kernel';
 import {
-  AsyncLocalStorageExecutionScope,
   CommandBus,
-  FixedClock,
-  InMemoryLogger,
   JobQueue,
   ProcessRunner,
-  err,
-  ok,
   type BackgroundJob,
   type BackgroundJobExecution,
   type BackgroundJobPayloadSchema,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope, InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { Background } from '@ddd-ts-kit/kernel/declarations';
 import { InMemoryJobStore, JobLease, JobStore, QueueWorker } from '@ddd-ts-kit/scheduling';
 import { lazyJobStore } from '../src/kernel/lazy-job-store';

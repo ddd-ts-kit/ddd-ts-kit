@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryEventBus,
-  InMemoryProcessedEventStore,
-  SequentialIdGenerator,
-  ok,
-  type IntegrationEvent,
-} from '@ddd-ts-kit/kernel';
+import { ok } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus, InMemoryProcessedEventStore } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { createEventRegistry, defineIntegrationEvent, subscribeAll } from '@ddd-ts-kit/events';
 import { InMemoryAuditTrail, auditIntegrationEvents, type AuditRecord, type AuditTrail } from '../src';
 import { NOW, ada, requestOf } from './support/fixtures';

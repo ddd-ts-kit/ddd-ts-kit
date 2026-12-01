@@ -23,7 +23,7 @@ import type {
   RateLimiter,
   TenantDirectory,
   UnitOfWork,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { JobStore, QueueWorker, QueueWorkerOptions } from '@ddd-ts-kit/scheduling';
 import type { Instrumentation } from './instrumentation';
 import type { Provided } from './provided';

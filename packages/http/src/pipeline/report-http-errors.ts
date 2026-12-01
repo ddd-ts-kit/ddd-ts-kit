@@ -1,4 +1,4 @@
-import { errorReportOf, reportOnce, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import { errorReportOf, reportOnce, type ErrorReporter } from '@ddd-ts-kit/kernel/application';
 import type { ErrorContext } from './error-context';
 
 /**

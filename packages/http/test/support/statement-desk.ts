@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isUtf8 } from '@ddd-ts-kit/kernel';
+import { isUtf8 } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { Controller, Public, controllerRoutes, type HttpRequest, type IncomingFile, type Route } from '../../src';
 

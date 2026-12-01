@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { InvoicingFailed } from './invoicing-failed';
 
 /** A handler that records what it receives and fails its first `failures` deliveries. */

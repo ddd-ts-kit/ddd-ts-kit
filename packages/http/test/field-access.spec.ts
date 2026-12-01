@@ -1,7 +1,8 @@
 import { writtenText } from '../src/testing';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { AsyncLocalStorageExecutionScope, type Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import {
   Representations,

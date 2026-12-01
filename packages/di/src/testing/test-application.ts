@@ -1,4 +1,4 @@
-import type { Actor, Session } from '@ddd-ts-kit/kernel';
+import type { Actor, Session } from '@ddd-ts-kit/kernel/application';
 import type { Application } from '../application/application';
 import type { Resolve } from '../wiring/resolve';
 import type { TestKernel } from './test-kernel';

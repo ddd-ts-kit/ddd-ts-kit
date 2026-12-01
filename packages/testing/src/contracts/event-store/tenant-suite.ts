@@ -1,5 +1,5 @@
-import type { FixedExecutionScope } from '@ddd-ts-kit/kernel';
-import { executionContext, systemActor, type EventStore, type ExecutionContext } from '@ddd-ts-kit/kernel';
+import type { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
+import { executionContext, systemActor, type EventStore, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
 import { ContractSuite } from '../contract-suite';
 import { failureOf } from '../../scenarios/failure-of';
 import { Consignment } from './consignment';

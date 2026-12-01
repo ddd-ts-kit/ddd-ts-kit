@@ -1,5 +1,5 @@
 import type { PgTable } from 'drizzle-orm/pg-core';
-import type { ErasureMode, RetentionPeriod } from '@ddd-ts-kit/kernel';
+import type { ErasureMode, RetentionPeriod } from '@ddd-ts-kit/kernel/application';
 
 /** A `personalFields` declaration on a Drizzle table, whatever its row type: the table itself, the columns by the keys of its definition. */
 export interface DrizzlePersonalFields {

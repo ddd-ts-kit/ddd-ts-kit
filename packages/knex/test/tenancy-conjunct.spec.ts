@@ -1,6 +1,6 @@
 import type { Knex } from 'knex';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { anExecutionContext, asTenant, scoped } from '@ddd-ts-kit/testing';
 import {
   ClearedTenantConditionError,

@@ -1,5 +1,5 @@
 import type { GlobalConfig, KafkaJS } from '@confluentinc/kafka-javascript';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import type { KafkaDelivery } from './kafka-delivery';
 import type { KafkaFailure } from './kafka-failure';
 import type { ReconnectOptions } from './reconnect-options';

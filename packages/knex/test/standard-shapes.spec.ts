@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
 import {
-  ConcurrencyError,
-  FixedClock,
   InvalidPageRequestError,
   NoCurrentTenantError,
   cursorPage,
   offsetPage,
   type ExecutionScope,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { createKnexUnitOfWork } from '../src';
 import { createDatabase, type TestDatabase } from './support/database';
 import { Invoice } from './support/billing-core/domain/invoice';

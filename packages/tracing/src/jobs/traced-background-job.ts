@@ -1,5 +1,5 @@
 import { SpanKind, context, trace } from '@opentelemetry/api';
-import type { BackgroundJobExecution } from '@ddd-ts-kit/kernel';
+import type { BackgroundJobExecution } from '@ddd-ts-kit/kernel/application';
 import { workAttributes } from '../local-root/work-attributes';
 import { spanContextFromTraceparent } from '../propagation/span-context-from-traceparent';
 import { inSpan } from '../span/in-span';

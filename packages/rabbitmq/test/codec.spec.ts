@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import type { Message, MessageProperties } from 'amqplib';
 import { describe, expect, it } from 'vitest';
 import { attemptOf } from '../src/codec/attempt-of';

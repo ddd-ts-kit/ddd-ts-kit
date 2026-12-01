@@ -1,4 +1,4 @@
-import type { ReadModelRows } from '@ddd-ts-kit/kernel';
+import type { ReadModelRows } from '@ddd-ts-kit/kernel/application';
 import type { Awaitable } from '../awaitable';
 import type { ContractRunner } from '../contract-runner';
 import type { CriteriaContractRow } from '../criteria/criteria-contract-row';

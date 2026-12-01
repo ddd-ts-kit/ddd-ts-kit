@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anonymousActor, systemActor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, systemActor } from '@ddd-ts-kit/kernel/application';
 import { RelationBasedAuthorizer, type RelationTupleStore } from '../src/rebac';
 import { ada, allowed, authorizerWith, bob, docsPermissions, document, fact, schema } from './support/documents';
 

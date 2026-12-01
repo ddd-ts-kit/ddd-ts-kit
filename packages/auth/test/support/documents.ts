@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { definePermissions, type Decision, type Permission, type ResourceRef } from '../../src';
 import {
   InMemoryRelationTupleStore,

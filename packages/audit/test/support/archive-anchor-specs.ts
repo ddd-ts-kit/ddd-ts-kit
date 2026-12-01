@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { InMemoryFileStorage, type FileContent } from '@ddd-ts-kit/kernel';
+import type { FileContent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import { verifyTrail } from '../../src';
 import { entriesOf } from '../../src/testing/entries-of';
 import { FEBRUARY, JANUARY, MARCH, clock, forgedArchive, recordAt, type ArchiveFixture } from './archive-fixture';

@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FixedClock, InMemoryEventBus, stampCreation, tenantScopeOf, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { stampCreation, tenantScopeOf, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { OutboxPublisher, OutboxRelay } from '@ddd-ts-kit/events';
 import {
   PrismaOutboxStore,

@@ -1,5 +1,6 @@
 import type { ObjectLiteral } from 'typeorm';
-import { TableReadModelStore, type CriteriaDefinition } from '@ddd-ts-kit/kernel';
+import type { CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
+import { TableReadModelStore } from '@ddd-ts-kit/kernel/read-model';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 import type { TypeOrmReadModelOptions } from './type-orm-read-model-options';
 import { TypeOrmReadModelTable } from './type-orm-read-model-table';

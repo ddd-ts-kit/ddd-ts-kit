@@ -1,4 +1,4 @@
-import type { EventDelivery, IntegrationEvent, IntegrationEventCallback } from '@ddd-ts-kit/kernel';
+import type { EventDelivery, IntegrationEvent, IntegrationEventCallback } from '@ddd-ts-kit/kernel/application';
 import { failureCode } from '../errors/failure-code';
 
 /**

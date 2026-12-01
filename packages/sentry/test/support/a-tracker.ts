@@ -1,4 +1,4 @@
-import type { ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
 import { close } from '@sentry/node';
 import { initSentry, type InitSentryOptions } from '../../src';
 import { EnvelopeServer } from './envelope-server';

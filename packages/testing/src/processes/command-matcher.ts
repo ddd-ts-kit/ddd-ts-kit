@@ -1,4 +1,4 @@
-import type { Command } from '@ddd-ts-kit/kernel';
+import type { Command } from '@ddd-ts-kit/kernel/application';
 
 type CommandClass = abstract new (...args: never[]) => Command<unknown>;
 

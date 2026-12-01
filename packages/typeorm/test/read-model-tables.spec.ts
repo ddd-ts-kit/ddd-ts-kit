@@ -1,6 +1,6 @@
 import { EntitySchema, type EntitySchemaColumnOptions } from 'typeorm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
 import {
   READ_MODEL_TABLE_SHAPES,

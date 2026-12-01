@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { pgPolicy, type PgColumn, type PgPolicy } from 'drizzle-orm/pg-core';
-import { TENANT_ISOLATION_POLICIES, tenantPolicyExpressions } from '@ddd-ts-kit/kernel';
+import { TENANT_ISOLATION_POLICIES, tenantPolicyExpressions } from '@ddd-ts-kit/kernel/infrastructure';
 
 /**
  * The row-level security policies of a table of tenant data, one per command, declared with the

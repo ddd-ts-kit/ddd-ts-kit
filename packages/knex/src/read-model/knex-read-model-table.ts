@@ -1,16 +1,14 @@
-import {
-  PostgresReadModelRebuild,
-  PostgresTraceColumns,
-  type TracedTable,
-  type CriteriaPlan,
-  type EventStamp,
-  type SearchedRows,
-  type ReadModelRows,
-  type ReadModelTable,
-  type ReadModelTableState,
-  type StampedRow,
-  type TouchedKey,
-} from '@ddd-ts-kit/kernel';
+import type {
+  CriteriaPlan,
+  EventStamp,
+  SearchedRows,
+  ReadModelRows,
+  ReadModelTable,
+  ReadModelTableState,
+  StampedRow,
+  TouchedKey,
+} from '@ddd-ts-kit/kernel/application';
+import { PostgresReadModelRebuild, PostgresTraceColumns, type TracedTable } from '@ddd-ts-kit/kernel/read-model';
 import type { KnexContext } from '../unit-of-work/knex-context';
 import { criteriaToKnex } from './criteria-to-knex';
 import type { KnexReadModelOptions } from './knex-read-model-options';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryCommandBus, InMemoryQueryBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus, InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   AuthorizationMap,
   ForbiddenError,

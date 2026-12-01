@@ -1,12 +1,6 @@
-import {
-  FileKeys,
-  FileStaging,
-  InMemoryCommandBus,
-  UnitOfWork,
-  fileUploadsMiddleware,
-  unitOfWorkMiddleware,
-  type BusMiddleware,
-} from '@ddd-ts-kit/kernel';
+import { FileKeys, UnitOfWork, type BusMiddleware } from '@ddd-ts-kit/kernel/application';
+import { FileStaging, fileUploadsMiddleware } from '@ddd-ts-kit/kernel/files';
+import { InMemoryCommandBus, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { useCaseGuardMiddleware } from '../authorization/use-case-guard-middleware';
 import { useCaseGuardWithinMiddleware } from '../authorization/use-case-guard-within-middleware';
 import type { Resolve } from '../wiring/resolve';

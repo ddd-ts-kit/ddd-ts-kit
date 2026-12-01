@@ -1,5 +1,5 @@
 import type { EntitySchemaColumnOptions } from 'typeorm';
-import type { AuditStamp } from '@ddd-ts-kit/kernel';
+import type { AuditStamp } from '@ddd-ts-kit/kernel/application';
 import { INDEXABLE_LENGTH } from './indexable-length';
 import { INSTANT } from './instant';
 import type { TypeOrmDialect } from './type-orm-dialect';

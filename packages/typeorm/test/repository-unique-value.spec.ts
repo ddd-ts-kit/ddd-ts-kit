@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FixedClock } from '@ddd-ts-kit/kernel';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { repositoryContract } from '@ddd-ts-kit/testing/contracts';
 import { createTypeOrmUnitOfWork, schemaNameOf } from '../src';
 import { createDatabase, type TestDatabase } from './support/database';

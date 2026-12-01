@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Clock, CommandBus, IdGenerator, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { Clock, CommandBus, IdGenerator, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { fake, kernelModule, tokenIdentity, type ContextModule } from '../src';
 import { createApplication, createTestApplication } from './support/on-container';
 import { discoverContext } from '../src/discovery';

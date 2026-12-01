@@ -1,4 +1,4 @@
-import type { Page } from '@ddd-ts-kit/kernel';
+import type { Page } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The items of every page of a search, read page after page as a streamed list is written: give

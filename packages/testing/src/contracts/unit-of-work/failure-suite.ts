@@ -1,4 +1,4 @@
-import { InMemoryUnitOfWork, UnitOfWorkAbortedError, recordedEventsOf } from '@ddd-ts-kit/kernel';
+import { InMemoryUnitOfWork, UnitOfWorkAbortedError, recordedEventsOf } from '@ddd-ts-kit/kernel/infrastructure';
 import { ContractSuite } from '../contract-suite';
 import { failureOf } from '../../scenarios/failure-of';
 import { Parcel } from './parcel';

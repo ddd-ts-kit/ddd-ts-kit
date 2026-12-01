@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock } from '@ddd-ts-kit/kernel';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryOutboxStore, OutboxRelay } from '../src';
 import { at } from './support/events';
 import { FlakyPublisher } from './support/flaky-publisher';

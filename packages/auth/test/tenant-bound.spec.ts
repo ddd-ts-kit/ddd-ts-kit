@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FixedClock, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import {
   ListingNotSupportedError,
   PolicyBasedAuthorizer,

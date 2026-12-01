@@ -1,4 +1,4 @@
-import { tenantReachOf, tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { tenantReachOf, tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 /** The tenant an entry of a fake repository belongs to; none in a repository confined to no tenant. */
 export type Owner = string | undefined;

@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  EventBus,
-  InMemoryMetrics,
-  type EventStamp,
-  type IntegrationEvent,
-  type ReadModelWrite,
-} from '@ddd-ts-kit/kernel';
+import { EventBus, type EventStamp, type IntegrationEvent, type ReadModelWrite } from '@ddd-ts-kit/kernel/application';
+import { InMemoryMetrics } from '@ddd-ts-kit/kernel/infrastructure';
 import { contextModule, kernelModule, override } from '../src';
 import { createApplication } from './support/on-container';
 import * as reporting from './fixtures/contexts/reporting/reporting.declarations';

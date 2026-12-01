@@ -1,4 +1,5 @@
-import { ok, type BackgroundJobType } from '@ddd-ts-kit/kernel';
+import { ok } from '@ddd-ts-kit/kernel';
+import type { BackgroundJobType } from '@ddd-ts-kit/kernel/application';
 
 /**
  * A background job as an earlier version of the code declared it: its name, with a schema that

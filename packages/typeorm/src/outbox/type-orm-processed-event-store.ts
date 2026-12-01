@@ -1,5 +1,5 @@
 import type { EntitySchema } from 'typeorm';
-import type { ProcessedEventStore } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore } from '@ddd-ts-kit/kernel/application';
 import { insertIgnoringConflict } from '../sql/insert-ignoring-conflict';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 import { processedEventEntity } from './processed-event-entity';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { cursorPage, offsetPage, pageOf } from '@ddd-ts-kit/kernel';
+import { cursorPage, offsetPage, pageOf } from '@ddd-ts-kit/kernel/application';
 import { ValidationError } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import {

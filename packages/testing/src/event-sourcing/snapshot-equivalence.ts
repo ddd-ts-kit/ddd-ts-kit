@@ -1,4 +1,5 @@
-import type { AggregateHistory, DomainEvent, SnapshotPolicy } from '@ddd-ts-kit/kernel';
+import type { AggregateHistory, DomainEvent } from '@ddd-ts-kit/kernel';
+import type { SnapshotPolicy } from '@ddd-ts-kit/kernel/event-sourcing';
 
 /** What `expectSnapshotEquivalence` replays, both ways. */
 export interface SnapshotEquivalence<A, E extends DomainEvent, S> {

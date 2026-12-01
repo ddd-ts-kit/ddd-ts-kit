@@ -4,27 +4,28 @@ import {
   Cache,
   CacheInvalidation,
   CachePurgeRequest,
-  InMemoryEventBus,
   ExecutionScope,
-  FixedClock,
-  FixedExecutionScope,
+  Lock,
+  Logger,
+  Metrics,
+  RateLimiter,
+  cacheKey,
+  cacheTag,
+  executionContext,
+  type Actor,
+} from '@ddd-ts-kit/kernel/application';
+import {
+  InMemoryEventBus,
   InMemoryCache,
   InMemoryLock,
   InMemoryLogger,
   InMemoryMetrics,
   InMemoryRateLimiter,
-  Lock,
-  Logger,
-  Metrics,
   NoopLogger,
   NoopMetrics,
-  RateLimiter,
   ScopedActorContext,
-  cacheKey,
-  cacheTag,
-  executionContext,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { defineContextModule, kernelModule, type BindingAspect, type BindingAspectInfo } from '../src';
 import { createApplication, createTestApplication } from './support/on-container';
 

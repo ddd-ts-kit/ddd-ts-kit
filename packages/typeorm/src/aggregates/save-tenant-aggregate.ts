@@ -1,5 +1,6 @@
 import type { EntitySchema, ObjectLiteral } from 'typeorm';
-import { saveAggregateRow, tenantScopeOf, type AggregateSave } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
+import { saveAggregateRow, type AggregateSave } from '@ddd-ts-kit/kernel/infrastructure';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 import { rowStatementsOn } from './row-statements-on';
 

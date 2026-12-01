@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock } from '@ddd-ts-kit/kernel';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryOutboxStore, OutboxRelay, type OutboxRelayFailure } from '../src';
 import { CountingStore } from './support/counting-store';
 import { at } from './support/events';

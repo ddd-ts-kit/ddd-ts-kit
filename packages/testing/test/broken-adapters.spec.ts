@@ -1,13 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  FixedClock,
-  loadedAt,
-  optimisticUpdate,
-  type EventStore,
-  type Lock,
-  type LockHandle,
-  type Repository,
-} from '@ddd-ts-kit/kernel';
+import type { Repository } from '@ddd-ts-kit/kernel';
+import type { EventStore, Lock, LockHandle } from '@ddd-ts-kit/kernel/application';
+import { loadedAt, optimisticUpdate } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryRepository, resetSequences } from '../src';
 import {
   eventStoreUnitOfWorkContract,

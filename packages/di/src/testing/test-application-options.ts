@@ -1,4 +1,4 @@
-import type { Actor, ExecutionContext, Session } from '@ddd-ts-kit/kernel';
+import type { Actor, ExecutionContext, Session } from '@ddd-ts-kit/kernel/application';
 import type { Override } from '../application/override';
 import type { AuthorizationMode } from '../authorization/authorization-mode';
 import type { JobsOptions } from '../jobs/jobs-options';

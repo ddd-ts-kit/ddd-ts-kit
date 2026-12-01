@@ -1,7 +1,5 @@
 import {
-  atCommit,
   pageOf,
-  unitOfWorkStage,
   type AuditEntry,
   type AuditFilter,
   type AuditReader,
@@ -10,8 +8,8 @@ import {
   type AuditTrail,
   type Page,
   type PageRequest,
-  type UnitOfWorkStage,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { atCommit, unitOfWorkStage, type UnitOfWorkStage } from '@ddd-ts-kit/kernel/infrastructure';
 import type { ArchivableAuditTrail } from '../archive/archivable-audit-trail';
 import type { ArchiveOptions } from '../archive/archive-options';
 import type { AuditArchive } from '../archive/audit-archive';

@@ -2,12 +2,11 @@ import type { Knex } from 'knex';
 import {
   ERASED_PERSONAL_DATA,
   NotADataSubjectIdError,
-  NotNullablePersonalColumnError,
   isDataSubjectId,
-  pseudonymisedValueOf,
   type PersonalDataErasure,
   type PersonalDataRetention,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { NotNullablePersonalColumnError, pseudonymisedValueOf } from '@ddd-ts-kit/kernel/infrastructure';
 import { tableIn } from '../tenancy/table-in';
 import type { KnexContext } from '../unit-of-work/knex-context';
 import type { KnexPersonalDataErasureOptions } from './knex-personal-data-erasure-options';

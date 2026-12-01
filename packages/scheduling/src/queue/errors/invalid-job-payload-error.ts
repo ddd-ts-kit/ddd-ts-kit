@@ -1,4 +1,4 @@
-import type { PayloadIssue } from '@ddd-ts-kit/kernel';
+import type { PayloadIssue } from '@ddd-ts-kit/kernel/application';
 import type { ClaimedJob } from '../store/claimed-job';
 import { faultsOf, type PayloadFault } from './faults-of';
 

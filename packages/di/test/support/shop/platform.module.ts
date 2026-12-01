@@ -1,4 +1,4 @@
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule } from '../../../src';
 import { EpochClock } from './epoch-clock';
 

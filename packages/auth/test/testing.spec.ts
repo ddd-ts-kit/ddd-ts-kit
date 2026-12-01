@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { anonymousActor } from '@ddd-ts-kit/kernel';
+import { anonymousActor } from '@ddd-ts-kit/kernel/application';
 import { resetSequences } from '@ddd-ts-kit/testing';
 import { InvalidCredentialError, RoleBasedAuthorizer } from '../src';
 import { AllowAll, DenyAll, FakeAuthenticator, RecordingAuthorizer, anActor, authorizerContract } from '../src/testing';

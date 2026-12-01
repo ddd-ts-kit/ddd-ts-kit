@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel';
+import { executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
 import { AttemptsExhaustedError, UnknownBackgroundJobError } from '../src';
 import { aQueueBench } from './support/a-queue-bench';
 import { CompileStatementsJob, statementsPayload } from './support/statements-job';

@@ -1,14 +1,14 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import {
-  ConcurrencyError,
-  unitOfWorkOver,
-  type Appended,
-  type EventStore,
-  type EventToAppend,
-  type IntegrationEvent,
-  type StoredEvent,
-  type UnitOfWork,
-} from '@ddd-ts-kit/kernel';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+import type {
+  Appended,
+  EventStore,
+  EventToAppend,
+  IntegrationEvent,
+  StoredEvent,
+  UnitOfWork,
+} from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
 import type { EventStoreInUnitOfWork } from '../../src/contracts';
 import { claimed } from './claimed';
 

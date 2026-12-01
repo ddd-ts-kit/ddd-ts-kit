@@ -1,4 +1,5 @@
-import type { DependencyKind, DomainEvent } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import type { DependencyKind } from '@ddd-ts-kit/kernel/application';
 import {
   declarationOf,
   type BackgroundJobDeclaration,

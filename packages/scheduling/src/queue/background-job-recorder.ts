@@ -1,4 +1,4 @@
-import { safely, type LogFields, type LogLevel, type Logger, type Metrics } from '@ddd-ts-kit/kernel';
+import { safely, type LogFields, type LogLevel, type Logger, type Metrics } from '@ddd-ts-kit/kernel/application';
 import { BACKGROUND_DURATION_HISTOGRAM, BACKGROUND_RUNS_COUNTER } from '../metric-names';
 import type { BackgroundJobObserver } from './background-job-observer';
 import type { BackgroundJobOutcome } from './background-job-outcome';

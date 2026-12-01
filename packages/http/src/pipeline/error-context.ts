@@ -1,4 +1,4 @@
-import type { ExecutionContext } from '@ddd-ts-kit/kernel';
+import type { ExecutionContext } from '@ddd-ts-kit/kernel/application';
 import type { Problem } from '../error/problem';
 import type { HttpMethod } from '../route/http-method';
 

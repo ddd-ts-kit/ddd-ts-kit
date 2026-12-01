@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  anonymousActor,
-  type Actor,
-  type ExecutionContext,
-  type Session,
-} from '@ddd-ts-kit/kernel';
+import { anonymousActor, type Actor, type ExecutionContext, type Session } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { UnauthorizedError, defineRoute, executeRoute, type ErrorContext, type RawRequest } from '../src';
 

@@ -1,10 +1,10 @@
 import type { Knex } from 'knex';
+import { assertTenantId } from '@ddd-ts-kit/kernel/application';
 import {
-  assertTenantId,
   EVENT_STORE_TABLES,
   eventStoreTenantColumnSql,
   type EventStoreTablesOptions,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/event-sourcing';
 
 export interface AddEventStoreTenantColumnOptions extends EventStoreTablesOptions {
   /**

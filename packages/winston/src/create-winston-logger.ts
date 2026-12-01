@@ -1,4 +1,4 @@
-import { CREDENTIAL_KEYS, type LogFields, type LogLevel } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, type LogFields, type LogLevel } from '@ddd-ts-kit/kernel/application';
 import winston from 'winston';
 import { correlationFields } from './formats/correlation-fields';
 import { isoTime } from './formats/iso-time';

@@ -1,5 +1,5 @@
 import { In, LessThan, LessThanOrEqual, MoreThan, Not, type EntityManager, type EntitySchema } from 'typeorm';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import {
   erasedPayloadOf,
   type OutboxRecord,

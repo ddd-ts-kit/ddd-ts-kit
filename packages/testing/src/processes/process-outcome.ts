@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { ProcessDecision, ProcessTimeout } from '@ddd-ts-kit/kernel';
+import type { ProcessDecision, ProcessTimeout } from '@ddd-ts-kit/kernel/application';
 import { describeMatcher } from '../scenarios/describe-matcher';
 import { mismatch } from '../scenarios/mismatch';
 import { namingAProperty } from '../scenarios/naming-a-property';

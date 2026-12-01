@@ -1,4 +1,4 @@
-import { TableReadModelStore } from '@ddd-ts-kit/kernel';
+import { TableReadModelStore } from '@ddd-ts-kit/kernel/read-model';
 import type { OpenSearchReadModelOptions } from './open-search-read-model-options';
 import { OpenSearchReadModelTable } from './open-search-read-model-table';
 

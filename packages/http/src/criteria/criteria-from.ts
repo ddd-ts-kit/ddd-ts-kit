@@ -1,4 +1,4 @@
-import type { Criteria, CriteriaDefinition } from '@ddd-ts-kit/kernel';
+import type { Criteria, CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
 import { ValidationError } from '@ddd-ts-kit/validation';
 import type { CriteriaQueryOptions } from './criteria-query-options';
 import { parseCriteriaQuery } from './parse-criteria-query';

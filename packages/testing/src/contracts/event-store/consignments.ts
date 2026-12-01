@@ -1,4 +1,5 @@
-import { EventSerializer, EventSourcedRepository, defineStoredEvent, type EventStore } from '@ddd-ts-kit/kernel';
+import { defineStoredEvent, type EventStore } from '@ddd-ts-kit/kernel/application';
+import { EventSerializer, EventSourcedRepository } from '@ddd-ts-kit/kernel/event-sourcing';
 import { Consignment, type ConsignmentEvent } from './consignment';
 import { ConsignmentRegistered } from './consignment-registered';
 import { ConsignmentWeighed } from './consignment-weighed';

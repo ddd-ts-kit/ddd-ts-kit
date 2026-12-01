@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { Decision } from '../authorization/decision';
 import type { Permission } from '../permissions/permission';
 import type { PolicyContext } from './policy-context';

@@ -1,4 +1,10 @@
-import { isTextSearch, type FieldValue, type Predicate, type PredicateTest, type TextSearch } from '@ddd-ts-kit/kernel';
+import {
+  isTextSearch,
+  type FieldValue,
+  type Predicate,
+  type PredicateTest,
+  type TextSearch,
+} from '@ddd-ts-kit/kernel/application';
 import type { PrismaWhere } from './prisma-criteria';
 
 type Fields = Readonly<Record<string, string>>;

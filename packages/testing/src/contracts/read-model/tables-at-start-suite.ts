@@ -1,9 +1,5 @@
-import {
-  InMemoryLogger,
-  ReadModelTables,
-  ReadModelTablesNotReadyError,
-  type ReadModelInATable,
-} from '@ddd-ts-kit/kernel';
+import { InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
+import { ReadModelTables, ReadModelTablesNotReadyError, type ReadModelInATable } from '@ddd-ts-kit/kernel/read-model';
 import type { Awaitable } from '../awaitable';
 import type { ContractRunner } from '../contract-runner';
 import { failureOf } from '../../scenarios/failure-of';

@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ConcurrencyError, type Repository } from '@ddd-ts-kit/kernel';
 import {
-  AsyncLocalStorageExecutionScope,
-  ConcurrencyError,
   NoCurrentTenantError,
   executionContext,
   systemActor,
   type ExecutionScope,
-  type Repository,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { InMemoryRepository, anExecutionContext, asTenant, oneTenantScope, scoped, snapshots } from '../src';
 import { repositoryContract, tenantIsolationContract } from '../src/contracts';
 import { CollectingRunner } from './support/collecting-runner';

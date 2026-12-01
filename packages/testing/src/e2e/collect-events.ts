@@ -1,4 +1,4 @@
-import type { IntegrationEventSubscriber } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventSubscriber } from '@ddd-ts-kit/kernel/application';
 import type { EventRecorder } from './event-recorder';
 import type { EventType } from './event-type';
 import { SubscribedRecorder } from './subscribed-recorder';

@@ -1,4 +1,4 @@
-import type { ActorAttribute } from '@ddd-ts-kit/kernel';
+import type { ActorAttribute } from '@ddd-ts-kit/kernel/application';
 import type { Claims } from './claims';
 
 /**

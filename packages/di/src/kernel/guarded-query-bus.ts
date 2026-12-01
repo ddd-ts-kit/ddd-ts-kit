@@ -1,4 +1,5 @@
-import { InMemoryQueryBus, type BusMiddleware } from '@ddd-ts-kit/kernel';
+import type { BusMiddleware } from '@ddd-ts-kit/kernel/application';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { useCaseGuardMiddleware } from '../authorization/use-case-guard-middleware';
 import { useCaseGuardWithinMiddleware } from '../authorization/use-case-guard-within-middleware';
 import type { Resolve } from '../wiring/resolve';

@@ -1,5 +1,5 @@
 import { Readable } from 'node:stream';
-import { contentDisposition, type ServedFileStorage } from '@ddd-ts-kit/kernel';
+import { contentDisposition, type ServedFileStorage } from '@ddd-ts-kit/kernel/application';
 import type { FollowedResponse } from './followed-response';
 import { readAll } from './read-all';
 import type { SignedRequest } from './signed-request';

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryCommandBus, InMemorySubjectKeyStore } from '@ddd-ts-kit/kernel';
+import { InMemorySubjectKeyStore } from '@ddd-ts-kit/kernel/event-sourcing';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   InMemoryAuditTrail,
   MaskingSubjectNotAnIdError,

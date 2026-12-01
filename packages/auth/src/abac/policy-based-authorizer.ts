@@ -1,4 +1,4 @@
-import { isAnonymous, type Clock } from '@ddd-ts-kit/kernel';
+import { isAnonymous, type Clock } from '@ddd-ts-kit/kernel/application';
 import type { Authorizer } from '../authorization/authorizer';
 import type { CheckRequest } from '../authorization/check-request';
 import { ALLOWED, deny, type Decision } from '../authorization/decision';

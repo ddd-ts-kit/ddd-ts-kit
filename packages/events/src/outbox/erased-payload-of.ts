@@ -1,4 +1,4 @@
-import { ERASED_PERSONAL_DATA, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { ERASED_PERSONAL_DATA, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import type { PersonalEvent } from './personal-event';
 
 const LIST = '[]';

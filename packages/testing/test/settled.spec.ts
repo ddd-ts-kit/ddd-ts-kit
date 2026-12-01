@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { InMemoryOutboxStore, OutboxPublisher, OutboxRelay } from '@ddd-ts-kit/events';
-import {
-  InMemoryEventBus,
-  SystemClock,
-  type IntegrationEvent,
-  type IntegrationEventPublisher,
-} from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus, SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 import { settled } from '../src/e2e';
 
 const invoiceIssued: IntegrationEvent = {

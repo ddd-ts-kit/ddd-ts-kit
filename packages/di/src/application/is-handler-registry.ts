@@ -1,4 +1,4 @@
-import type { HandlerRegistration, Message, MessageType } from '@ddd-ts-kit/kernel';
+import type { HandlerRegistration, Message, MessageType } from '@ddd-ts-kit/kernel/application';
 import type { AnyMessageHandler } from '../wiring/any-message-handler';
 
 interface HandlerRegistry {

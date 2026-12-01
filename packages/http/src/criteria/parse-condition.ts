@@ -4,7 +4,7 @@ import {
   type FieldValue,
   type FilterNode,
   type FilterOperator,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { coerceValue } from './coerce-value';
 import { splitList } from './split-list';
 

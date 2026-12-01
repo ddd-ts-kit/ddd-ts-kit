@@ -1,4 +1,4 @@
-import type { PersonalDataCopy } from '@ddd-ts-kit/kernel';
+import type { PersonalDataCopy } from '@ddd-ts-kit/kernel/application';
 import type { OutboxStore } from './outbox-store';
 import type { PersonalEvent } from './personal-event';
 

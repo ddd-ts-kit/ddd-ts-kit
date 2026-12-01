@@ -1,4 +1,4 @@
-import type { StampedRow } from '@ddd-ts-kit/kernel';
+import type { StampedRow } from '@ddd-ts-kit/kernel/application';
 
 /**
  * What a stamped row writes, by field. A removed row keeps no data: each of `fields`, the

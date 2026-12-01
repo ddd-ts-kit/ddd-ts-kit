@@ -1,4 +1,4 @@
-import { tenantReachOf, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantReachOf, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import type { PrismaReadModelTenant } from './prisma-read-model-tenant';
 import { quoted } from './quoted';
 

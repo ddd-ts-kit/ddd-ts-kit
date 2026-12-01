@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ReverseExpansionLimitError } from '@ddd-ts-kit/auth/rebac';
-import { anonymousActor, type Actor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import { OpenFgaAuthorizer, type OpenFgaApi, type OpenFgaTupleKey } from '../src';
 import { docsPermissions, schema } from './support/documents';
 import { InMemoryOpenFga } from './support/in-memory-open-fga';

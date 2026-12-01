@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryUnitOfWork } from '@ddd-ts-kit/kernel';
+import { InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 import { InMemoryJobStore } from '@ddd-ts-kit/scheduling';
 import { jobStoreContract } from '../src/contracts';
 

@@ -1,4 +1,4 @@
-import { isTenantId, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { isTenantId, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import type { Entry } from './entry';
 import { ENVELOPE_FIELD } from './entry-fields';
 

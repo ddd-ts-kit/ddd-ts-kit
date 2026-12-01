@@ -1,4 +1,4 @@
-import type { DurationText } from '@ddd-ts-kit/kernel';
+import type { DurationText } from '@ddd-ts-kit/kernel/application';
 import type { CacheScope } from './cache-scope';
 import type { CacheTagSource } from './cache-tag-source';
 import type { EntityTagSource } from './entity-tag-source';

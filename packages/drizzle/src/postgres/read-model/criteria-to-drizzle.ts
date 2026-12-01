@@ -1,6 +1,6 @@
 import { and, asc, desc, sql, type SQL } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
-import type { CriteriaPlan } from '@ddd-ts-kit/kernel';
+import type { CriteriaPlan } from '@ddd-ts-kit/kernel/application';
 import { columnOf } from './column-of';
 import { predicateToDrizzle } from './predicate-to-drizzle';
 

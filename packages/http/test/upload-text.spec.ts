@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import { multipartUploads } from '../src/uploads';
 import { onNestExpress, onNestFastify } from './support/nest-servers';
 import type { RunningServer } from './support/running-server';

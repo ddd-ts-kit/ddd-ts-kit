@@ -1,4 +1,4 @@
-import type { AuditActor, AuditRecord, ExecutionContext } from '@ddd-ts-kit/kernel';
+import type { AuditActor, AuditRecord, ExecutionContext } from '@ddd-ts-kit/kernel/application';
 import type { AuditFact } from './audit-fact';
 import type { AuditSource } from './audit-source';
 

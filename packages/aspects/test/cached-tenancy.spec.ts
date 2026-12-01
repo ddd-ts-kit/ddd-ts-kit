@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryCache,
-  cacheKey,
-  executionContext,
-  tenantCacheKey,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+import { cacheKey, executionContext, tenantCacheKey, type Actor } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope, InMemoryCache } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { AspectRuntimeError, cached, type CachedOptions } from '../src';
 import { runWithAspectRuntime } from '../src/runtime/installed-runtime';
 import { withAspectRuntime } from '../src/testing';

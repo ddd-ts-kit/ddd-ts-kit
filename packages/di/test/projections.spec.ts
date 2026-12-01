@@ -1,19 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { ranked } from '@ddd-ts-kit/kernel';
 import {
   DomainEventDispatcher,
   EventBus,
-  FixedClock,
-  InMemoryDomainEventDispatcher,
-  InMemoryEventBus,
-  InMemoryMetrics,
   IntegrationEventSubscriber,
-  InMemoryReadModelStore,
   Criteria,
-  ranked,
   scoped,
   type IntegrationEvent,
   type ReadModelStore,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryDomainEventDispatcher, InMemoryEventBus, InMemoryMetrics } from '@ddd-ts-kit/kernel/infrastructure';
+import { InMemoryReadModelStore } from '@ddd-ts-kit/kernel/read-model';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import {
   contextModule,
   defineContextModule,

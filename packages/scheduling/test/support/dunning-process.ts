@@ -1,4 +1,4 @@
-import { Command, type ProcessDecision, type ProcessManager } from '@ddd-ts-kit/kernel';
+import { Command, type ProcessDecision, type ProcessManager } from '@ddd-ts-kit/kernel/application';
 
 export interface DunningState {
   readonly invoiceId: string;

@@ -1,9 +1,9 @@
 import {
   executionContextOfEvent,
-  idempotent,
   type IntegrationEvent,
   type IntegrationEventCallback,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { idempotent } from '@ddd-ts-kit/kernel/infrastructure';
 import type { EventContract } from '@ddd-ts-kit/kernel/declarations';
 import type { ConsumerOptions } from './consumer-options';
 import type { ConsumerRuntime } from './consumer-runtime';

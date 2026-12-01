@@ -5,7 +5,7 @@ import {
   type ExecutionScope,
   type Message,
   type MessageInfo,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { Authorizer } from '../authorization/authorizer';
 import type { CheckRequest } from '../authorization/check-request';
 import { deny, type Decision } from '../authorization/decision';

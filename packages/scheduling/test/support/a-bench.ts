@@ -1,12 +1,11 @@
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 import {
   AsyncLocalStorageExecutionScope,
-  FixedClock,
   InMemoryLock,
   InMemoryLogger,
   InMemoryMetrics,
-  SequentialIdGenerator,
-  type Lock,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { ManualJobScheduler, type ManualJobSchedulerOptions } from '../../src/testing';
 
 export interface Bench {

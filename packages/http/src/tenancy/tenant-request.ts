@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { RawHeaders } from '../route/raw-headers';
 
 /** What a resolver reads to name the tenant of a request: who calls, and how the request was addressed. */

@@ -1,4 +1,4 @@
-import type { AuditResource } from '@ddd-ts-kit/kernel';
+import type { AuditResource } from '@ddd-ts-kit/kernel/application';
 
 /** What a masker may read to choose its key: identifiers of the entry being written, and whose the value is. */
 export interface MaskingSubject {

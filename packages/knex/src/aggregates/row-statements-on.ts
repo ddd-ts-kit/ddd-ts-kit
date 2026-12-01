@@ -1,4 +1,5 @@
-import type { RowStatements, TenantScoped } from '@ddd-ts-kit/kernel';
+import type { TenantScoped } from '@ddd-ts-kit/kernel/application';
+import type { RowStatements } from '@ddd-ts-kit/kernel/infrastructure';
 import { auditRow } from '../columns/audit-row';
 import { insertIgnoringConflict } from '../sql/insert-ignoring-conflict';
 import { tableIn } from '../tenancy/table-in';

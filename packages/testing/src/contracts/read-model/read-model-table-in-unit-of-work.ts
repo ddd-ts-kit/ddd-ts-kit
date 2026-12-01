@@ -1,4 +1,4 @@
-import type { UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import type { ReadModelTableUnderContract } from './read-model-table-under-contract';
 
 export interface ReadModelTableInUnitOfWork extends ReadModelTableUnderContract {

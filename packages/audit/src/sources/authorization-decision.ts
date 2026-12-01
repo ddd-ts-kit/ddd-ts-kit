@@ -1,4 +1,4 @@
-import type { AuditResource } from '@ddd-ts-kit/kernel';
+import type { AuditResource } from '@ddd-ts-kit/kernel/application';
 
 /**
  * What the `onDecision` hook of `@ddd-ts-kit/auth` hands over, restated structurally so that

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { DomainError } from '@ddd-ts-kit/kernel';
 import {
-  DomainError,
-  FixedExecutionScope,
   NoExecutionContextError,
   eraseDataSubject,
   type AuditRecord,
   type AuditTrail,
   type PersonalDataCopy,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import {
   InMemoryAuditTrail,
   SUBJECT_ERASURE_ACTION,

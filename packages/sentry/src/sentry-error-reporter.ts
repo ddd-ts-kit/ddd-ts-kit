@@ -1,5 +1,5 @@
 import { inspect } from 'node:util';
-import type { ErrorReport, ErrorReporter, ErrorSeverity } from '@ddd-ts-kit/kernel';
+import type { ErrorReport, ErrorReporter, ErrorSeverity } from '@ddd-ts-kit/kernel/application';
 import { Scope, type NodeClient, type SeverityLevel } from '@sentry/node';
 import { activeTrace } from './event/active-trace';
 import { fingerprintOf } from './event/fingerprint-of';

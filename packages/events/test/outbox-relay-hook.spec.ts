@@ -1,4 +1,4 @@
-import { FixedClock } from '@ddd-ts-kit/kernel';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { InMemoryOutboxStore, OutboxRelay } from '../src';
 import { at } from './support/events';

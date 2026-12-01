@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, InMemoryEventBus } from '@ddd-ts-kit/kernel';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryOutboxStore, InMemoryRelaySignal, OutboxRelay, type OutboxRecord, type RelaySignal } from '../src';
 import { at } from './support/events';
 import { eventually } from './support/eventually';

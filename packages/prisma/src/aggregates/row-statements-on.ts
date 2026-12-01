@@ -1,4 +1,5 @@
-import type { RowStatements, TenantScoped } from '@ddd-ts-kit/kernel';
+import type { TenantScoped } from '@ddd-ts-kit/kernel/application';
+import type { RowStatements } from '@ddd-ts-kit/kernel/infrastructure';
 import { rowsCreated } from '../repository/rows-created';
 import type { PrismaAggregateDelegate } from './prisma-aggregate-delegate';
 

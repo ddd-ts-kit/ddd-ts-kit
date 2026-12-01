@@ -1,5 +1,5 @@
 import { Readable } from 'node:stream';
-import type { AuditEntry } from '@ddd-ts-kit/kernel';
+import type { AuditEntry } from '@ddd-ts-kit/kernel/application';
 import { verifyChain } from '../verify/verify-chain';
 import type { ArchiveOptions } from './archive-options';
 import { archiveKeyOf } from './archive-key-of';

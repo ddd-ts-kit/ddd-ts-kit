@@ -5,7 +5,7 @@ import { type ContractRouterClient, oc, type } from '@orpc/contract';
 import { RPCHandler } from '@orpc/server/fetch';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { expectVersion } from '@ddd-ts-kit/kernel';
+import { expectVersion } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import {
   createErrorMapper,

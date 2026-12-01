@@ -1,4 +1,4 @@
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 import type { Awaitable } from '../awaitable';
 import type { FollowedResponse } from './followed-response';
 import type { SignedRequest } from './signed-request';

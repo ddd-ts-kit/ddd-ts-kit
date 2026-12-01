@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CommandBus, DomainEventDispatcher, FixedClock, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { CommandBus, DomainEventDispatcher, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { DeclaredPolicies, contextModule, fake, kernelModule, type BindingInfo } from '../src';
 import { createApplication, createTestApplication } from './support/on-container';
 import * as billing from './fixtures/contexts/billing/billing.declarations';

@@ -1,6 +1,8 @@
 import { PassThrough } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { CREDENTIAL_KEYS, DomainError, FixedClock, LOG_LEVELS, REDACTED, SCRUBBED_MESSAGE } from '@ddd-ts-kit/kernel';
+import { DomainError } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, LOG_LEVELS, REDACTED, SCRUBBED_MESSAGE } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { StdoutLogger } from '../src';
 
 class OrderAlreadyPaid extends DomainError {

@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
   executionContext,
   inEventScope,
   scopedPublisher,
   systemActor,
   type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import type { Broker } from './support/broker';
 import { BROKERS } from './support/brokers';
 import { PLACED, anEvent } from './support/events';

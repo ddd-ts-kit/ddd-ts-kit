@@ -1,4 +1,5 @@
-import { advisoryLockKey, type AdvisoryLockOptions } from '@ddd-ts-kit/kernel';
+import type { AdvisoryLockOptions } from '@ddd-ts-kit/kernel/application';
+import { advisoryLockKey } from '@ddd-ts-kit/kernel/infrastructure';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 
 /**

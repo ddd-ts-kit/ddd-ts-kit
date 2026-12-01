@@ -4,7 +4,7 @@ import {
   type AuditEntry,
   type AuditReader,
   type AuditSortField,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { AuditCheckpoint } from '../chain/audit-checkpoint';
 import { GENESIS_HASH } from '../chain/genesis-hash';
 import { hashOf } from '../chain/hash-of';

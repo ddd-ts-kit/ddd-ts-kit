@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { EventDelivery } from '@ddd-ts-kit/kernel';
+import type { EventDelivery } from '@ddd-ts-kit/kernel/application';
 import type { Broker } from './support/broker';
 import { BROKERS } from './support/brokers';
 import { MAX_ATTEMPTS } from './support/environment';

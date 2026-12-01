@@ -1,11 +1,6 @@
-import {
-  RollbackMap,
-  loadedAt,
-  optimisticUpdate,
-  type AggregateRoot,
-  type ExecutionScope,
-  type Repository,
-} from '@ddd-ts-kit/kernel';
+import type { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { RollbackMap, loadedAt, optimisticUpdate } from '@ddd-ts-kit/kernel/infrastructure';
 import { UNCONFINED, confinedTo, type Confinement, type Owner } from './confinement';
 import type { SnapshotCodec } from './snapshot-codec';
 

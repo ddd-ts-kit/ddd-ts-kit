@@ -1,16 +1,14 @@
 import type { Redis } from 'ioredis';
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { err, ok } from '@ddd-ts-kit/kernel';
+import type { BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel/application';
 import {
   AsyncLocalStorageExecutionScope,
-  FixedClock,
   InMemoryErrorReporter,
   InMemoryLogger,
   InMemoryUnitOfWork,
-  SequentialIdGenerator,
-  err,
-  ok,
-  type BackgroundJobPayloadSchema,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { QueueWorker, StoredJobQueue } from '@ddd-ts-kit/scheduling';
 import { jobStoreContract } from '@ddd-ts-kit/testing/contracts';
 import { RedisJobStore, reportLostJobs } from '../src';

@@ -1,5 +1,9 @@
 import { SpanKind, context, trace, type Context, type Span } from '@opentelemetry/api';
-import { messagingSystemOf, type IntegrationEvent, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import {
+  messagingSystemOf,
+  type IntegrationEvent,
+  type IntegrationEventPublisher,
+} from '@ddd-ts-kit/kernel/application';
 import { admitDependencySpan } from '../local-root/admit-dependency-span';
 import { contextWithTraceparent } from '../propagation/context-with-traceparent';
 import { traceparentFromContext } from '../propagation/traceparent-from-context';

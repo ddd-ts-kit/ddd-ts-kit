@@ -1,4 +1,4 @@
-import type { Clock, MetricLabels, Metrics } from '@ddd-ts-kit/kernel';
+import type { Clock, MetricLabels, Metrics } from '@ddd-ts-kit/kernel/application';
 import { observed } from './observed';
 
 export interface TimedCall {

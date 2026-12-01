@@ -6,7 +6,7 @@ import {
   Logger,
   QueryBus,
   type MessageInfo,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { describeToken, type BindingAspect, type Token } from '@ddd-ts-kit/kernel/declarations';
 import { QueueWorker } from '@ddd-ts-kit/scheduling';
 import { DeclaredPolicies } from '../authorization/declared-policies';

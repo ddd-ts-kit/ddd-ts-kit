@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anonymousActor, anonymousSession, type Actor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, anonymousSession, type Actor } from '@ddd-ts-kit/kernel/application';
 import { passportPrincipal, type PassportStrategyLike } from '../src/passport';
 
 /** A strategy that lets every request through as the same user. */

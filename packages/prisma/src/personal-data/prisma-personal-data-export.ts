@@ -4,7 +4,7 @@ import {
   personalDataValueOf,
   type PersonalDataExport,
   type PersonalDataRecord,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { PrismaRawQueries } from '../outbox/prisma-raw-queries';
 import type { PrismaContext } from '../unit-of-work/prisma-context';
 import { aboutSubject } from './about-subject';

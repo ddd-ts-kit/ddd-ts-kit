@@ -1,4 +1,4 @@
-import { CommandBus } from '@ddd-ts-kit/kernel';
+import { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule } from '../../../src';
 import { OrderPlaced } from '../ordering/published-language/order-placed';
 import { IssueInvoice } from './application/commands/issue-invoice/issue-invoice.command';

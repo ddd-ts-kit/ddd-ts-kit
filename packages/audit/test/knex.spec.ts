@@ -1,6 +1,7 @@
 import knex, { type Knex } from 'knex';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FixedClock, InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { createKnexUnitOfWork } from '@ddd-ts-kit/knex';
 import { auditArchiveUpgradeStatements } from '../src/drizzle';
 import { KnexAuditTrail, addAuditArchives, createAuditTables, dropAuditTables } from '../src/knex';

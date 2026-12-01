@@ -1,4 +1,4 @@
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule } from '../../../src';
 import { InMemoryStock } from './in-memory-stock';
 import { ReserveStock } from './reserve-stock';

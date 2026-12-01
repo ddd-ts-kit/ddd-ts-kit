@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { Command, anonymousActor, executionContext } from '@ddd-ts-kit/kernel/application';
 import {
-  Command,
   InMemoryCommandBus,
   InMemoryQueryBus,
   InMemoryUnitOfWork,
-  FixedExecutionScope,
-  anonymousActor,
-  executionContext,
   unitOfWorkMiddleware,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import {
   AuthorizationMap,
   AuthorizationSetupError,

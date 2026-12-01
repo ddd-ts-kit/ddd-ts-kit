@@ -1,4 +1,5 @@
-import { unitOfWorkOver, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
 
 /** What takes part in a transaction of the fake unit of work. */
 export interface Transactional {

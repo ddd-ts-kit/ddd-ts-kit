@@ -8,7 +8,7 @@ import {
   type Provided,
   type Resolve,
 } from '@ddd-ts-kit/di';
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Authenticator } from '../authentication/authenticator';
 import { Access } from '../authorization/access';
 import { Authorizer } from '../authorization/authorizer';

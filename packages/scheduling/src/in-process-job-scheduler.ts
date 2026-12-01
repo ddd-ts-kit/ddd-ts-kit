@@ -1,8 +1,6 @@
 import {
   DuplicateJobError,
   InvalidJobScheduleError,
-  NoopLogger,
-  NoopMetrics,
   UnknownJobError,
   type Clock,
   type ExecutionScope,
@@ -15,7 +13,8 @@ import {
   type Logger,
   type Metrics,
   type TenantDirectory,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { NoopLogger, NoopMetrics } from '@ddd-ts-kit/kernel/infrastructure';
 import type { JobCheckpoints } from './job-checkpoints';
 import { JobRecorder } from './job-recorder';
 import type { JobRunObserver } from './job-run-observer';

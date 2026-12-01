@@ -1,4 +1,5 @@
-import { FixedClock, InMemoryEventBus } from '@ddd-ts-kit/kernel';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { describe, expect, it } from 'vitest';
 import { InMemoryOutboxStore, OutboxRelay } from '../src';
 import { at } from './support/events';

@@ -1,4 +1,4 @@
-import type { QueuedJob } from '@ddd-ts-kit/kernel';
+import type { QueuedJob } from '@ddd-ts-kit/kernel/application';
 import type { RedisJobRecord } from './redis-job-record';
 
 /** What a record shows of its job: never the payload, the checkpoint or the actor. */

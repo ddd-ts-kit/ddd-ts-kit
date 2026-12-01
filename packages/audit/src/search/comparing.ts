@@ -1,4 +1,4 @@
-import type { AuditSortField } from '@ddd-ts-kit/kernel';
+import type { AuditSortField } from '@ddd-ts-kit/kernel/application';
 import type { CursorPosition } from './cursor-position';
 import type { SearchOrder } from './search-order';
 

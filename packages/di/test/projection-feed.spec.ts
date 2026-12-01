@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DomainEventDispatcher, ranked } from '@ddd-ts-kit/kernel';
+import { ranked } from '@ddd-ts-kit/kernel';
+import { DomainEventDispatcher } from '@ddd-ts-kit/kernel/application';
 import { contextModule, kernelModule } from '../src';
 import { createApplication, createTestApplication } from './support/on-container';
 import * as ledger from './fixtures/contexts/ledger/ledger.declarations';

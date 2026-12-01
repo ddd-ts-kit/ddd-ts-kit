@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import { generateOpenApi } from '../src/openapi';
 import { openApiOptions } from './support/open-api-options';
 import { UPLOAD, uploadRoutes } from './support/upload-desk';

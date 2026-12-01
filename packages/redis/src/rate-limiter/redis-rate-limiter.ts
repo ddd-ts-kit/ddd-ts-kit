@@ -2,13 +2,13 @@ import { randomBytes } from 'node:crypto';
 import { inspect } from 'node:util';
 import type { Redis } from 'ioredis';
 import {
-  SystemClock,
   rateLimitDecisionOf,
   type Clock,
   type RateLimit,
   type RateLimitDecision,
   type RateLimiter,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 import { namespaced } from '../keys/namespaced';
 import { listOf } from '../replies/list-of';
 import { conceal } from '../secrecy/conceal';

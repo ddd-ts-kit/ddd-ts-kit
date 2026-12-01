@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis';
-import type { EventDelivery, IntegrationEvent, IntegrationEventCallback } from '@ddd-ts-kit/kernel';
+import type { EventDelivery, IntegrationEvent, IntegrationEventCallback } from '@ddd-ts-kit/kernel/application';
 import { bury } from './bury';
 import { decode } from './codec/decode';
 import type { Entry } from './codec/entry';

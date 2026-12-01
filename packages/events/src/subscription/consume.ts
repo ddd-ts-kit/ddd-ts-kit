@@ -1,4 +1,4 @@
-import type { IntegrationEvent, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import type { IntegrationEventDefinition } from '../definition/integration-event-definition';
 import type { EventScopeOptions } from './event-scope-options';
 import type { EventSubscription } from './event-subscription';

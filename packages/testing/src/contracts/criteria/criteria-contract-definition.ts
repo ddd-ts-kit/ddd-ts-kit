@@ -1,4 +1,4 @@
-import { defineCriteria, type CriteriaDefinition } from '@ddd-ts-kit/kernel';
+import { defineCriteria, type CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
 import type { CriteriaContractRow } from './criteria-contract-row';
 
 /** What the read port of the contract accepts: every operator of every type, groups two deep. */

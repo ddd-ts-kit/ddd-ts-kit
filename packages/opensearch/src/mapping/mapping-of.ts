@@ -1,4 +1,4 @@
-import type { FieldType } from '@ddd-ts-kit/kernel';
+import type { FieldType } from '@ddd-ts-kit/kernel/application';
 import { RESERVED } from './reserved-fields';
 import type { StoredField } from './stored-field';
 

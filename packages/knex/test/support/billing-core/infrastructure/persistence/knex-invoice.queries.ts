@@ -9,7 +9,7 @@ import {
   type Page,
   type PageRequest,
   type SortDirection,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { tenantRow, type KnexContext } from '../../../../../src';
 import type { InvoiceQueries, InvoiceSort, InvoiceSummary } from '../../application/ports/invoice-queries.port';
 import { directionOf } from './direction-of';

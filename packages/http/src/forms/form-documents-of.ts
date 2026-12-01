@@ -1,4 +1,4 @@
-import { systemActor } from '@ddd-ts-kit/kernel';
+import { systemActor } from '@ddd-ts-kit/kernel/application';
 import { FieldJudge } from '../field-access/field-judge';
 import type { Route } from '../route/route';
 import type { FormDocument } from './form-document';

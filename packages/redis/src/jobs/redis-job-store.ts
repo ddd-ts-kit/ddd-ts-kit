@@ -1,6 +1,7 @@
 import { inspect } from 'node:util';
 import type { Redis } from 'ioredis';
-import { whenCommitted, type EnqueuedJob, type QueuedJob } from '@ddd-ts-kit/kernel';
+import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel/application';
+import { whenCommitted } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   tenantKeyOf,
   type ClaimedJob,

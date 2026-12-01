@@ -4,7 +4,7 @@ import type {
   AuthenticationStrength,
   Session,
   SessionExtensionValues,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { Claims } from './claims';
 
 export interface SessionClaimOptions<C extends Claims> {

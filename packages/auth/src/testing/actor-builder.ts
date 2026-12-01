@@ -1,4 +1,4 @@
-import type { Actor, ActorAttribute, ActorType } from '@ddd-ts-kit/kernel';
+import type { Actor, ActorAttribute, ActorType } from '@ddd-ts-kit/kernel/application';
 import { Builder, sequence, type Defaults } from '@ddd-ts-kit/testing';
 
 interface ActorProps {

@@ -1,6 +1,6 @@
 import { createApplication as onTsyringe } from '../src/tsyringe';
 import { describe, expect, it } from 'vitest';
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, tokenIdentity, type BindingInfo, type ContextModule } from '../src';
 import { createApplication } from './support/on-container';
 import { EpochClock } from './support/shop/epoch-clock';

@@ -1,4 +1,4 @@
-import { FileError, type FileStorage } from '@ddd-ts-kit/kernel';
+import { FileError, type FileStorage } from '@ddd-ts-kit/kernel/application';
 import { ContractSuite } from '../contract-suite';
 import type { ContractRunner } from '../contract-runner';
 import { chunksOf } from './chunks-of';

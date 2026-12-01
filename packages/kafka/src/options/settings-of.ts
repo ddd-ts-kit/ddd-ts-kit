@@ -1,4 +1,4 @@
-import { safely } from '@ddd-ts-kit/kernel';
+import { safely } from '@ddd-ts-kit/kernel/application';
 import type { KafkaEventBusOptions } from './kafka-event-bus-options';
 import type { ReconnectOptions } from './reconnect-options';
 import type { RetryOptions } from './retry-options';

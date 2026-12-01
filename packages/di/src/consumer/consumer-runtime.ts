@@ -1,4 +1,4 @@
-import type { ExecutionScope, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 
 /** What the application gives every consumer when it starts: each is left out when not bound. */
 export interface ConsumerRuntime {

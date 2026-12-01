@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryProcessStore } from '@ddd-ts-kit/kernel';
+import { InMemoryProcessStore } from '@ddd-ts-kit/kernel/infrastructure';
 import { processStoreContract } from '../src/contracts';
 import { TenantProcesses } from './support/tenant-processes';
 import { TransactionalProcesses } from './support/transactional-processes';

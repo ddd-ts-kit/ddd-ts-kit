@@ -1,4 +1,4 @@
-import type { EnqueuedBy } from '@ddd-ts-kit/kernel';
+import type { EnqueuedBy } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The tenant part of the idempotency key of a job, for a store that keeps it in a column of a

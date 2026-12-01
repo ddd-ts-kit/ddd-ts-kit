@@ -1,5 +1,6 @@
 import type { EntitySchema, ObjectLiteral } from 'typeorm';
-import type { RowStatements, TenantScoped } from '@ddd-ts-kit/kernel';
+import type { TenantScoped } from '@ddd-ts-kit/kernel/application';
+import type { RowStatements } from '@ddd-ts-kit/kernel/infrastructure';
 import { insertIgnoringConflict } from '../sql/insert-ignoring-conflict';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 

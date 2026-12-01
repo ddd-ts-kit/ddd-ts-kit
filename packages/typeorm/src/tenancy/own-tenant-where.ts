@@ -1,4 +1,4 @@
-import { tenantScopeOf, type ExecutionScope, type TenantScoped } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type ExecutionScope, type TenantScoped } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The condition of an update or a delete, spread into its criteria: the one tenant of the work

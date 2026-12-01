@@ -1,13 +1,12 @@
+export { CONCURRENCY_CONFLICT, ConcurrencyError } from '@ddd-ts-kit/kernel';
 export {
-  CONCURRENCY_CONFLICT,
-  ConcurrencyError,
   aggregateMapper,
   loadedAt,
   optimisticUpdate,
   // The name to use in `@@schema("...")` and in the `schemas` list of the datasource.
   schemaNameOf,
   type VersionStep,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 export * from './unit-of-work/prisma-transaction-host';
 export * from './unit-of-work/prisma-transaction-client';
 export * from './unit-of-work/prisma-context';

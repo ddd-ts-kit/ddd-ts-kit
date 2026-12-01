@@ -1,4 +1,4 @@
-import { optimisticUpdate } from '@ddd-ts-kit/kernel';
+import { optimisticUpdate } from '@ddd-ts-kit/kernel/infrastructure';
 import type { Parcel } from './parcel';
 import type { UnitOfWorkUnderContract } from './unit-of-work-under-contract';
 

@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import { executeRoute, signedFileRoutes } from '../src';
 import type { RunningServer } from './support/running-server';
 import { onExpress, onExpressFilesFirst, onFastify, onHono } from './support/upload-desk';

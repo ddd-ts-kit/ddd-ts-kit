@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anonymousActor, type Actor, type Session } from '@ddd-ts-kit/kernel';
+import { anonymousActor, type Actor, type Session } from '@ddd-ts-kit/kernel/application';
 import {
   Controller,
   ForbiddenError,

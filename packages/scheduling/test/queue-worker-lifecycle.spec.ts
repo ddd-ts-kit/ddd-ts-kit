@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryErrorReporter } from '@ddd-ts-kit/kernel';
+import { InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   BACKGROUND_RUNS_COUNTER,
   JobAbortedError,

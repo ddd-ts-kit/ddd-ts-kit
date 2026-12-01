@@ -1,4 +1,4 @@
-import type { Message, MessageInfo, MessageType } from '@ddd-ts-kit/kernel';
+import type { Message, MessageInfo, MessageType } from '@ddd-ts-kit/kernel/application';
 import type { Token } from '@ddd-ts-kit/kernel/declarations';
 import type { Requirement } from '../authorization/requirement';
 import type { AnyMessageHandler } from './any-message-handler';

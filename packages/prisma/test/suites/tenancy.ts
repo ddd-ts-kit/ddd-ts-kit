@@ -1,16 +1,14 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  FixedExecutionScope,
   NoCurrentTenantError,
   executionContext,
   systemActor,
   type ExecutionScope,
   type TenantElevation,
-  ReadModelKeyHeldElsewhereError,
-  writeIfNewer,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { ReadModelKeyHeldElsewhereError, writeIfNewer } from '@ddd-ts-kit/kernel/read-model';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { anExecutionContext, asTenant, scoped } from '@ddd-ts-kit/testing';
 import { tenantIsolationContract, type CriteriaContractRow } from '@ddd-ts-kit/testing/contracts';
 import { ConcurrencyError, PrismaReadModelTable, createPrismaUnitOfWork, ownTenantWhere, tenantWhere } from '../../src';

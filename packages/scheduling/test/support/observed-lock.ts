@@ -1,4 +1,4 @@
-import type { AcquireOptions, Lock, LockHandle } from '@ddd-ts-kit/kernel';
+import type { AcquireOptions, Lock, LockHandle } from '@ddd-ts-kit/kernel/application';
 
 /** A lock that remembers what it was asked, in front of a real one. */
 export class ObservedLock implements Lock {

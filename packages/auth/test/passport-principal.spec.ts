@@ -8,7 +8,7 @@ import { passportJwtSecret } from 'jwks-rsa';
 import { ExtractJwt, Strategy as JwtStrategy } from 'passport-jwt';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { defineRoute, executeRoute, type RawRequest } from '@ddd-ts-kit/http';
-import { anonymousActor, anonymousSession, type Actor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, anonymousSession, type Actor } from '@ddd-ts-kit/kernel/application';
 import { InvalidCredentialError, actorOf, actorOfClaims } from '../src';
 import { passportAuthenticator, passportPrincipal, type PassportStrategyLike } from '../src/passport';
 

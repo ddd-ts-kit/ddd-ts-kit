@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { controllerRoutes, type Route } from '../../src';
 import type { Desk, StoredVisit, Visit } from '../fixtures/controllers/front-desk';
 

@@ -1,6 +1,7 @@
 import { and, eq, type SQL } from 'drizzle-orm';
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import type { RowStatements, TenantScoped } from '@ddd-ts-kit/kernel';
+import type { TenantScoped } from '@ddd-ts-kit/kernel/application';
+import type { RowStatements } from '@ddd-ts-kit/kernel/infrastructure';
 import { insertIgnoringConflict } from '../sql/insert-ignoring-conflict';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';
 import type { AggregateTable } from './aggregate-table';

@@ -1,4 +1,10 @@
-import { errorReportOf, isUnexpectedError, reportOnce, systemActor, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import {
+  errorReportOf,
+  isUnexpectedError,
+  reportOnce,
+  systemActor,
+  type ErrorReporter,
+} from '@ddd-ts-kit/kernel/application';
 import type { JobRunObserver } from './job-run-observer';
 
 /**

@@ -1,4 +1,4 @@
-import type { CriteriaPlan } from '@ddd-ts-kit/kernel';
+import type { CriteriaPlan } from '@ddd-ts-kit/kernel/application';
 import type { DocumentMapper } from '../mapping/document.mapper';
 import { RESERVED } from '../mapping/reserved-fields';
 import { predicateToQuery } from './predicate-to-query';

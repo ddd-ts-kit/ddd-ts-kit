@@ -1,4 +1,4 @@
-import type { Actor, Session } from '@ddd-ts-kit/kernel';
+import type { Actor, Session } from '@ddd-ts-kit/kernel/application';
 import type { SessionAuthenticator } from '../authentication/session-authenticator';
 import { sessionOf } from '../authentication/session-of';
 import { InvalidCredentialError } from '../errors/invalid-credential-error';

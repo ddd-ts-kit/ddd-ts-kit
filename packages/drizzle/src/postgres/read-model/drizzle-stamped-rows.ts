@@ -1,12 +1,7 @@
 import { sql, type SQL, type TablesRelationalConfig } from 'drizzle-orm';
 import type { PgColumn, PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import {
-  tenantScopeOf,
-  type EventStamp,
-  type PostgresTraceColumns,
-  type ReadModelRows,
-  type StampedRow,
-} from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type EventStamp, type ReadModelRows, type StampedRow } from '@ddd-ts-kit/kernel/application';
+import type { PostgresTraceColumns } from '@ddd-ts-kit/kernel/read-model';
 import { reachCondition } from '../tenancy/reach-condition';
 import type { ReadModelTenant } from './read-model-tenant';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';

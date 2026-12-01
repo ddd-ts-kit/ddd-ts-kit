@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { authorizerContract, relationTupleStoreContract } from '@ddd-ts-kit/auth/testing';
 import { authorizationModelOf, modelDrift, OpenFgaAuthorizer, OpenFgaRelationTupleStore } from '../src';
 import { docsPermissions, schema } from './support/documents';

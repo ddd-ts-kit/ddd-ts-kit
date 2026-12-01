@@ -1,4 +1,5 @@
-import { advisoryLockKey, type AdvisoryLockOptions } from '@ddd-ts-kit/kernel';
+import type { AdvisoryLockOptions } from '@ddd-ts-kit/kernel/application';
+import { advisoryLockKey } from '@ddd-ts-kit/kernel/infrastructure';
 import { rawRows } from '../personal-data/raw-rows';
 import type { PrismaLockingContext } from './prisma-locking-context';
 

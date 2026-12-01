@@ -1,4 +1,5 @@
-import { DomainError, REDACTED, SCRUBBED_MESSAGE } from '@ddd-ts-kit/kernel';
+import { DomainError } from '@ddd-ts-kit/kernel';
+import { REDACTED, SCRUBBED_MESSAGE } from '@ddd-ts-kit/kernel/application';
 import type { ErrorEvent, EventHint } from '@sentry/node';
 import { scrubRequest } from './scrub-request';
 import { withoutQuotedValues } from './without-quoted-values';

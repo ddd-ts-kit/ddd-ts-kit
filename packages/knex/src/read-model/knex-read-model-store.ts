@@ -1,4 +1,5 @@
-import { TableReadModelStore, type CriteriaDefinition } from '@ddd-ts-kit/kernel';
+import type { CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
+import { TableReadModelStore } from '@ddd-ts-kit/kernel/read-model';
 import type { KnexContext } from '../unit-of-work/knex-context';
 import type { KnexReadModelOptions } from './knex-read-model-options';
 import { KnexReadModelTable } from './knex-read-model-table';

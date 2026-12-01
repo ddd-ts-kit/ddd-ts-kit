@@ -1,6 +1,6 @@
 import { parse as parseQueryString } from 'node:querystring';
 import { describe, expect, it } from 'vitest';
-import { evaluateCriteria, pageOf, scoped } from '@ddd-ts-kit/kernel';
+import { evaluateCriteria, pageOf, scoped } from '@ddd-ts-kit/kernel/application';
 import { customSchema } from '@ddd-ts-kit/validation';
 import {
   criteriaParameters,

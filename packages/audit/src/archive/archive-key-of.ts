@@ -1,4 +1,4 @@
-import { isFileKey } from '@ddd-ts-kit/kernel';
+import { isFileKey } from '@ddd-ts-kit/kernel/application';
 
 /** `audit-archives/tenant/acme/000000000001-000000000420.ndjson`: one folder per chain, the range in the name, sorted as text. */
 export function archiveKeyOf(chain: string, from: number, to: number): string {

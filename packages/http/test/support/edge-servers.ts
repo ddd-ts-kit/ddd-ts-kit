@@ -7,12 +7,8 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import Fastify from 'fastify';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import {
-  EventStreamTenantError,
-  InvalidTenantIdError,
-  NoCurrentTenantError,
-  type InMemoryLogger,
-} from '@ddd-ts-kit/kernel';
+import { EventStreamTenantError, InvalidTenantIdError, NoCurrentTenantError } from '@ddd-ts-kit/kernel/application';
+import type { InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   mountExpress,
   problemErrorHandler as expressErrorHandler,

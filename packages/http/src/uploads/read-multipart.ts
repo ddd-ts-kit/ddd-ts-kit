@@ -1,6 +1,7 @@
 import { pipeline } from 'node:stream/promises';
 import busboy, { type FileInfo } from 'busboy';
-import { FileError, FileInspection, mediaTypeOf, type ContentExpectation } from '@ddd-ts-kit/kernel';
+import { FileError, mediaTypeOf, type ContentExpectation } from '@ddd-ts-kit/kernel/application';
+import { FileInspection } from '@ddd-ts-kit/kernel/files';
 import type { RawRequest } from '../pipeline/raw-request';
 import type { ReceivedUpload } from '../pipeline/received-upload';
 import type { UploadSpec } from '../route/upload-spec';

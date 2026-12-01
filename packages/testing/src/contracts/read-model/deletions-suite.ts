@@ -1,4 +1,4 @@
-import { ReadModelKeyHeldElsewhereError } from '@ddd-ts-kit/kernel';
+import { ReadModelKeyHeldElsewhereError } from '@ddd-ts-kit/kernel/read-model';
 import type { ContractRunner } from '../contract-runner';
 import { failureOf } from '../../scenarios/failure-of';
 import type { Awaitable } from '../awaitable';

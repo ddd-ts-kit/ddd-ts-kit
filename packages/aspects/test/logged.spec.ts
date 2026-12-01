@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryLogger } from '@ddd-ts-kit/kernel';
+import { InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
 import { AspectRuntimeError, compose, logged } from '../src';
 import { createAspectFakes, withAspectRuntime } from '../src/testing';
 import { lasting } from './support/lasting';
