@@ -1,1 +1,1 @@
-export { kernelEntries, type FileMoves, type KernelEntries } from './kernel-entries';
+export { kernelEntries, type FileMoves } from './kernel-entries';
