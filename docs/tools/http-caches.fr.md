@@ -1,5 +1,5 @@
 [English](http-caches.md) · **Français**
-<!-- translation-of: http-caches.md sha256:1c7ec710becf2f0b -->
+<!-- translation-of: http-caches.md sha256:76cbb226e3c27603 -->
 
 # Caches HTTP : Varnish, Souin, nginx, Fastly, Cloudflare, Bunny
 
@@ -167,7 +167,8 @@ avec la même fonction (`cacheTag`), si bien que les deux se rejoignent toujours
 <!-- checked sample -->
 ```ts
 import { CacheScope, Public, RouteGroup } from '@ddd-ts-kit/http';
-import { cacheTag, type CacheInvalidation, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { cacheTag, type CacheInvalidation } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // présentation : chaque lecture du groupe est gardée une heure par un cache partagé, rangée sous calendar:<calendarId>,
@@ -210,13 +211,8 @@ travail ; l'application d'exemple ajoute la seconde purge :
 import { OutboxRelay, type OutboxStore } from '@ddd-ts-kit/events';
 import { CacheTagHeader } from '@ddd-ts-kit/http';
 import { CloudflareCachePurger, FastlyCachePurger, VarnishCachePurger } from '@ddd-ts-kit/http/purgers';
-import {
-  PurgingPublisher,
-  RepeatedCachePurger,
-  type CachePurger,
-  type Clock,
-  type IntegrationEventPublisher,
-} from '@ddd-ts-kit/kernel';
+import type { CachePurger, Clock, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
+import { PurgingPublisher, RepeatedCachePurger } from '@ddd-ts-kit/kernel/infrastructure';
 
 type CacheInFront = 'varnish' | 'fastly' | 'cloudflare';
 
@@ -270,7 +266,7 @@ documente (un `PURGE` qui nomme les clés dans `Surrogate-Key`) ; le kit ne l'a 
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CachePurgeError } from '@ddd-ts-kit/http/purgers';
-import type { CachePurger } from '@ddd-ts-kit/kernel';
+import type { CachePurger } from '@ddd-ts-kit/kernel/application';
 import { cachePurgerContract } from '@ddd-ts-kit/testing/contracts';
 
 // platform/http-cache/souin-cache-purger.ts

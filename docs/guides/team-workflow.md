@@ -142,7 +142,7 @@ something the consumers can argue about:
 import { z } from 'zod';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 // src/contexts/appointments/published-language/appointment-booked.v1.integration-event.ts
 export const appointmentBookedV1 = defineIntegrationEvent({
@@ -292,7 +292,7 @@ reads an event without it as "unknown", never as "on time":
 import { z } from 'zod';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // Step 2, appointments: published-language/appointment-cancelled.v1.integration-event.ts

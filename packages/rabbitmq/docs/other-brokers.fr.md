@@ -1,5 +1,5 @@
 [English](other-brokers.md) · **Français**
-<!-- translation-of: other-brokers.md sha256:e316a422a4fdb7c8 -->
+<!-- translation-of: other-brokers.md sha256:bce06f20a1b36d8b -->
 
 # Le même fournisseur sur d'autres *brokers*
 
@@ -42,7 +42,7 @@ aucune n'a été publiée ; un gestionnaire en échec n'affame pas les autres et
 <!-- checked sample -->
 ```ts
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { EventBus } from '@ddd-ts-kit/kernel';
+import type { EventBus } from '@ddd-ts-kit/kernel/application';
 import { eventBusContract } from '@ddd-ts-kit/testing/contracts';
 
 // Ce que fournit votre support de test : un bus sur une topologie neuve, et comment l'attendre et le jeter.
@@ -91,7 +91,13 @@ reconnexion, le crochet `onFailure`, les messages empoisonnés et une fermeture 
 
 <!-- checked sample -->
 ```ts
-import type { EventBus, EventDelivery, IntegrationEvent, IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel';
+import type {
+  EventBus,
+  EventDelivery,
+  IntegrationEvent,
+  IntegrationEventCallback,
+  Subscription,
+} from '@ddd-ts-kit/kernel/application';
 
 interface OutgoingMessage {
   readonly body: string;

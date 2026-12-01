@@ -24,7 +24,7 @@ it to the kernel `ErrorReporter`, the one port this package implements.
 
 ```ts
 // platform/observability/errors.ts: imported second, right after platform/observability/tracing.ts
-import { reportProcessFailures } from '@ddd-ts-kit/kernel';
+import { reportProcessFailures } from '@ddd-ts-kit/kernel/infrastructure';
 import { initSentry } from '@ddd-ts-kit/sentry';
 import { loadConfig } from '@/platform/config/load-config';
 
@@ -39,7 +39,8 @@ reportProcessFailures(errors); // uncaughtException and unhandledRejection: repo
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // first
 import { errors } from '@/platform/observability/errors'; // second
-import { DeadLetterReports, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports } from '@ddd-ts-kit/kernel/infrastructure';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { reportHttpErrors } from '@ddd-ts-kit/http';
@@ -116,13 +117,12 @@ The same steps, played by hand against the doubles of the kernel, as a test of t
 
 <!-- checked sample -->
 ```ts
-import {
-  DeadLetterReports,
-  InMemoryErrorReporter,
-  type IntegrationEvent,
-  type IntegrationEventCallback,
-  type IntegrationEventSubscriber,
-} from '@ddd-ts-kit/kernel';
+import type {
+  IntegrationEvent,
+  IntegrationEventCallback,
+  IntegrationEventSubscriber,
+} from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports, InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 
 // A provider reduced to what matters here: it keeps the handler it is given.
 const handlers = new Map<string, IntegrationEventCallback>();
@@ -167,7 +167,8 @@ export const reports = reporter.reports;
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
 
 interface PaymentGateway {
   capture(paymentId: string): Promise<'captured' | 'declined'>;

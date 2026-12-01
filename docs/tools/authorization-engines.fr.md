@@ -1,5 +1,5 @@
 [English](authorization-engines.md) · **Français**
-<!-- translation-of: authorization-engines.md sha256:779e35036a8549b4 -->
+<!-- translation-of: authorization-engines.md sha256:b292934c449cbf4d -->
 
 # Moteurs d'autorisation : dans le processus ou un service dédié
 
@@ -111,7 +111,7 @@ D'après [`@ddd-ts-kit/auth`](../../packages/auth/README.fr.md) :
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
 import { defineSchema, InMemoryRelationTupleStore, RelationBasedAuthorizer, via } from '@ddd-ts-kit/auth/rebac';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 const schedulingPermissions = definePermissions('scheduling', {
   'appointment.cancel': { description: 'Cancel an appointment' },

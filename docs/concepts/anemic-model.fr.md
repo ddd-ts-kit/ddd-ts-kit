@@ -1,5 +1,5 @@
 [English](anemic-model.md) · **Français**
-<!-- translation-of: anemic-model.md sha256:2756a1c906fe892f -->
+<!-- translation-of: anemic-model.md sha256:1be7ddf770bc91dd -->
 
 # Modèle anémique
 
@@ -71,15 +71,8 @@ conséquences :
 <!-- checked sample -->
 ```ts
 // APRÈS : l'agrégat décide, le gestionnaire orchestre
-import {
-  AggregateRoot,
-  AuthorizedCommand,
-  DomainRefusal,
-  Repository,
-  type Clock,
-  type CommandHandler,
-  type DomainEvent,
-} from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal, Repository, type DomainEvent } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Clock, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
 // Écrits dans leurs propres fichiers du contexte (l'agrégat complet est sur la page Agrégats) :
 declare class TimeSlot {

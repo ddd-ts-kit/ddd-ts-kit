@@ -32,16 +32,8 @@ the glossary of the context not yet defining `Empty`; the event from `generate d
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { NamedDomainEvent, 
-  type Actor,
-  AggregateRoot,
-  AuthorizedCommand,
-  type Clock,
-  DomainRefusal,
-  type DomainEvent,
-  type IdGenerator,
-  Repository,
-} from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent, AggregateRoot, DomainRefusal, type DomainEvent, Repository } from '@ddd-ts-kit/kernel';
+import { type Actor, AuthorizedCommand, type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // ordering.permissions.ts: `generate command` declared the permission

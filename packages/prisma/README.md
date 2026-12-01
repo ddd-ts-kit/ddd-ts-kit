@@ -135,7 +135,7 @@ that `Database`. Bind it to both:
 // platform/database/persistence.module.ts
 import { PrismaPg } from '@prisma/adapter-pg';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createPrismaUnitOfWork,
@@ -203,7 +203,7 @@ same guarantee:
 
 <!-- checked sample -->
 ```ts
-import { EventBus, IntegrationEventPublisher, UnitOfWork, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { EventBus, IntegrationEventPublisher, UnitOfWork, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 interface Invoice {
   issue(): void;
@@ -521,7 +521,7 @@ The rule `tenancy/scoped-statement` of the CLI holds the adapters of a `--tenanc
 it, and `generate repository` writes them this way.
 
 ```ts
-import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { optimisticUpdate, ownTenantWhere, rowsCreated, tenantWhere } from '@ddd-ts-kit/prisma';
 
@@ -578,7 +578,7 @@ export abstract class InvoiceQueries {
 
 ```ts
 // contexts/billing-core/infrastructure/persistence/prisma-invoice-queries.reader.ts
-import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { tenantWhere, type TenantWhere } from '@ddd-ts-kit/prisma';
 
@@ -710,7 +710,7 @@ ended on the appointment `a2` at 10:00:
 
 <!-- checked sample -->
 ```ts
-import { Criteria, cursorPage, defineCriteria, planCriteria } from '@ddd-ts-kit/kernel';
+import { Criteria, cursorPage, defineCriteria, planCriteria } from '@ddd-ts-kit/kernel/application';
 import { criteriaToPrisma } from '@ddd-ts-kit/prisma';
 
 interface AppointmentRow {
@@ -957,7 +957,7 @@ disappears with them if it fails. A declared `@IntegrationEventHandler`, or `con
 
 <!-- checked sample -->
 ```ts
-import type { IntegrationEvent, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 
 declare const unitOfWork: UnitOfWork;
 declare const processedEvents: ProcessedEventStore;

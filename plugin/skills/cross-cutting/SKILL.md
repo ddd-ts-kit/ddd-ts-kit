@@ -82,7 +82,7 @@ Before declaring a type for one of these, use the kernel's (`standard/no-paralle
 | audit columns, tenant column | `AuditStamp`, `TenantScoped` | |
 
 Extension is declaration merging in one file of `src/platform/`
-(`declare module '@ddd-ts-kit/kernel' { interface SessionExtensions { ... } }`). A second
+(`declare module '@ddd-ts-kit/kernel/application' { interface SessionExtensions { ... } }`). A second
 `UserContext`, `ILogger` or `PaginatedResult` is a defect.
 
 ## Who may read the execution scope

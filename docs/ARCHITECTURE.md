@@ -265,7 +265,8 @@ command.
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
 import { Authenticated, RouteGroup } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, KitCodes, type Actor } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // presentation/http/invoices.routes.ts: runs before every controller of the group, answers 401
@@ -729,7 +730,8 @@ waits for the commit:
 <!-- checked sample -->
 ```ts
 import type { IntegrationEventDefinition } from '@ddd-ts-kit/events';
-import { IdGenerator, IntegrationEventPublisher, type DomainEvent } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 declare class InvoicePaid implements DomainEvent {
@@ -915,7 +917,8 @@ registration, its constructor is the list of what it is given, and it ends with 
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, AuthorizedCommand, Clock, DomainRefusal, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 declare class Invoice extends AggregateRoot<string> {
@@ -980,7 +983,7 @@ The job of the example application that sends the reminders falling due, every 1
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, systemActor, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, systemActor, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 declare class SendDueRemindersCommand extends AuthorizedCommand<void> {
@@ -1198,7 +1201,13 @@ command, relayed afterwards.
 <!-- checked sample -->
 ```ts
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import { AuthorizedCommand, systemActor, type Actor, type CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedCommand,
+  systemActor,
+  type Actor,
+  type CommandBus,
+  type IntegrationEvent,
+} from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
@@ -1441,7 +1450,7 @@ import { RoleBasedAuthorizer } from '@ddd-ts-kit/auth';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
 import { fake, type ContextModule } from '@ddd-ts-kit/di';
 import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
-import { Command } from '@ddd-ts-kit/kernel';
+import { Command } from '@ddd-ts-kit/kernel/application';
 import { expect, it } from 'vitest';
 
 declare abstract class InvoiceRepository {

@@ -1,5 +1,5 @@
 [English](background-jobs.md) · **Français**
-<!-- translation-of: background-jobs.md sha256:76bc3502e5cd6566 -->
+<!-- translation-of: background-jobs.md sha256:23cf4a377f02ee88 -->
 
 # Jobs en arrière-plan
 
@@ -43,14 +43,14 @@ valeur, et passerait) :
 ```ts
 // scheduling/application/background/clear-calendar.background-job.ts
 import { z } from 'zod';
+import { isRefusal } from '@ddd-ts-kit/kernel';
 import {
   AuthorizedCommand,
-  isRefusal,
   type Actor,
   type BackgroundJob,
   type BackgroundJobExecution,
   type CommandBus,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Background } from '@ddd-ts-kit/kernel/declarations';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -145,7 +145,7 @@ import {
   type BackgroundJob,
   type BackgroundJobExecution,
   type BackgroundJobPayloadSchema,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // le job de l'exemple précédent, et un port de repository du domaine
@@ -258,7 +258,12 @@ retentée par son client, ou une commande envoyée deux fois par un consommateur
 <!-- checked sample -->
 ```ts
 import { randomUUID } from 'node:crypto';
-import type { BackgroundJob, BackgroundJobExecution, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel';
+import type {
+  BackgroundJob,
+  BackgroundJobExecution,
+  BackgroundJobPayloadSchema,
+  JobQueue,
+} from '@ddd-ts-kit/kernel/application';
 
 interface CompileMonthlyReportPayload {
   readonly practiceId: string;
@@ -322,7 +327,7 @@ charge utile, que `enqueue` laisse passer.
 <!-- checked sample -->
 ```ts
 import { expect } from 'vitest';
-import type { BackgroundJob, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel/application';
 import type { TestBackgroundJobs } from '@ddd-ts-kit/di';
 import { earlierVersionOf } from '@ddd-ts-kit/testing';
 
@@ -466,7 +471,8 @@ du calendrier que nomme l'URL.
 ```ts
 // scheduling/application/queries/get-clearance/get-clearance.handler.ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedQuery, DomainRefusal, JobQueue, type Actor, type QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, JobQueue, type Actor, type QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 const permissions = definePermissions('scheduling', { 'calendar.clear': { description: 'Clear calendar' } });

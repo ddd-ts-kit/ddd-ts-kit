@@ -29,7 +29,7 @@ reference.
 
 <!-- checked sample -->
 ```ts
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 import { S3FileStorage, s3ClientOf } from '@ddd-ts-kit/s3';
 
 declare const config: {
@@ -81,7 +81,8 @@ await s3.send(new PutObjectCommand({ Bucket: 'acme-files', Key: `exports/${id}.c
 
 <!-- checked sample -->
 ```ts
-import { FileKeys, FileStorage, type StoredFile } from '@ddd-ts-kit/kernel';
+import type { StoredFile } from '@ddd-ts-kit/kernel';
+import { FileKeys, FileStorage } from '@ddd-ts-kit/kernel/application';
 
 // Write: the port of the kernel; the platform binds S3FileStorage to it, a test InMemoryFileStorage.
 export class ExportAppointments {
@@ -131,7 +132,7 @@ The client sends the file exactly as the link says, with the headers it was give
 
 <!-- checked sample -->
 ```ts
-import type { SignedUpload } from '@ddd-ts-kit/kernel';
+import type { SignedUpload } from '@ddd-ts-kit/kernel/application';
 
 // In the client: the signature covers the content-type, so the headers are sent as they are.
 export async function sendFile(link: SignedUpload, file: Blob): Promise<void> {

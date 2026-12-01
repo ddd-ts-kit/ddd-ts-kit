@@ -1,5 +1,5 @@
 [English](persistence.md) · **Français**
-<!-- translation-of: persistence.md sha256:41209de06e8192c7 -->
+<!-- translation-of: persistence.md sha256:0f535ba4d76a9c0f -->
 
 # Persistance : Drizzle, Knex, Prisma, TypeORM, et quelle base de données
 
@@ -226,7 +226,7 @@ compose de cette façon dans `platform/database/persistence-over.ts`.
 <!-- checked sample -->
 ```ts
 import knex from 'knex';
-import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { createKnexUnitOfWork, KnexOutboxStore, KnexProcessedEventStore } from '@ddd-ts-kit/knex';
 
 const db = knex({ client: 'pg', connection: 'postgres://localhost:5432/app' });

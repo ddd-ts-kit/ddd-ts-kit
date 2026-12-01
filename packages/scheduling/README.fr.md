@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:4b8a83f423ba65bb -->
+<!-- translation-of: README.md sha256:98c568f57593891a -->
 
 # @ddd-ts-kit/scheduling
 
@@ -38,7 +38,7 @@ les *jobs*, les planifications et les instances.
 <!-- checked sample -->
 ```ts
 // src/contexts/billing/application/scheduling/send-payment-reminders.job.ts
-import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 // la commande du cas d'usage, dans application/commands/send-payment-reminders/
@@ -111,14 +111,8 @@ donné au planificateur (option `tenants` ; enregistrer un tel *job* sans elle l
 
 <!-- checked sample -->
 ```ts
-import {
-  InMemoryTenantDirectory,
-  type Clock,
-  type ExecutionScope,
-  type IdGenerator,
-  type JobExecution,
-  type Lock,
-} from '@ddd-ts-kit/kernel';
+import type { Clock, ExecutionScope, IdGenerator, JobExecution, Lock } from '@ddd-ts-kit/kernel/application';
+import { InMemoryTenantDirectory } from '@ddd-ts-kit/kernel/infrastructure';
 import { InProcessJobScheduler } from '@ddd-ts-kit/scheduling';
 
 declare const clock: Clock, lock: Lock, scope: ExecutionScope, ids: IdGenerator;
@@ -201,7 +195,7 @@ fois, ou pour une *spec* qui fige une planification avant son déploiement :
 
 <!-- checked sample -->
 ```ts
-import { describeJobSchedule, parseJobSchedule } from '@ddd-ts-kit/kernel';
+import { describeJobSchedule, parseJobSchedule } from '@ddd-ts-kit/kernel/application';
 import { latestOccurrence, nextOccurrence } from '@ddd-ts-kit/scheduling';
 
 const every15 = parseJobSchedule({ every: '15m' });
@@ -305,7 +299,7 @@ for (const batch of batches) {
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 declare class ArchiveBatch extends AuthorizedCommand {
@@ -452,7 +446,15 @@ grâce, un autre observateur), donnez le vôtre au module kernel :
 
 <!-- checked sample -->
 ```ts
-import { Clock, ErrorReporter, ExecutionScope, IdGenerator, Lock, Logger, Metrics } from '@ddd-ts-kit/kernel';
+import {
+  Clock,
+  ErrorReporter,
+  ExecutionScope,
+  IdGenerator,
+  Lock,
+  Logger,
+  Metrics,
+} from '@ddd-ts-kit/kernel/application';
 import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { InProcessJobScheduler, JobCheckpoints, reportFailedRuns } from '@ddd-ts-kit/scheduling';
@@ -489,7 +491,15 @@ Sans `@ddd-ts-kit/di` :
 
 <!-- checked sample -->
 ```ts
-import type { Clock, ExecutionScope, IdGenerator, Lock, Logger, Metrics, ScheduledJob } from '@ddd-ts-kit/kernel';
+import type {
+  Clock,
+  ExecutionScope,
+  IdGenerator,
+  Lock,
+  Logger,
+  Metrics,
+  ScheduledJob,
+} from '@ddd-ts-kit/kernel/application';
 import { InProcessJobScheduler } from '@ddd-ts-kit/scheduling';
 
 declare const clock: Clock, lock: Lock, scope: ExecutionScope, ids: IdGenerator, logger: Logger, metrics: Metrics;
@@ -592,7 +602,8 @@ l'application :
 
 <!-- checked sample -->
 ```ts
-import { FixedClock, FixedExecutionScope, InMemoryLock, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryLock } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { ManualJobScheduler } from '@ddd-ts-kit/scheduling/testing';
 import { expect } from 'vitest';
 
@@ -650,7 +661,7 @@ import type {
   IdGenerator,
   Logger,
   Metrics,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { InMemoryJobStore, QueueWorker, reportFailedBackgroundJobs, StoredJobQueue } from '@ddd-ts-kit/scheduling';
 import { captureTraceparent } from '@ddd-ts-kit/tracing';
 

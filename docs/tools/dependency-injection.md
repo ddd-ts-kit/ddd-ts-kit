@@ -28,7 +28,7 @@ its constructor, and nothing else:
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor, type Clock, type IdGenerator } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // contexts/appointments/domain/aggregates/appointment.aggregate.ts, reduced to what the sample uses
@@ -125,7 +125,7 @@ bindings:
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, Clock, IdGenerator, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, IdGenerator, type Actor } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Repository, injected } from '@ddd-ts-kit/kernel/declarations';
 import { contextModule, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
@@ -189,7 +189,7 @@ only re-exports the generated declarations of each layer of the context, where t
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, Clock, IdGenerator, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, IdGenerator, type Actor } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
@@ -245,7 +245,8 @@ registrations between markers of `<context>.module.ts`:
 <!-- checked sample -->
 ```ts
 import { definePermissions, requires, type UseCaseDeclaration } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor, type Clock, type IdGenerator, type InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
+import type { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 
 // the classes of the first sample, without their decorators
 declare class Appointment {
@@ -305,7 +306,7 @@ bound under the port class, a frozen clock and sequential identifiers:
 <!-- checked sample -->
 ```ts
 import { anActor } from '@ddd-ts-kit/auth/testing';
-import { AuthorizedCommand, Clock, IdGenerator, type Actor, type CommandHandler } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, IdGenerator, type Actor, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, fake } from '@ddd-ts-kit/di';
 import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 import { expect, it } from 'vitest';

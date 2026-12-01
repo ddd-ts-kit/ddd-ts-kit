@@ -1,5 +1,5 @@
 [English](file-import-export.md) · **Français**
-<!-- translation-of: file-import-export.md sha256:339e8bc70d1786d9 -->
+<!-- translation-of: file-import-export.md sha256:01f3eb531d43bda2 -->
 
 # Import et export de fichiers
 
@@ -80,7 +80,7 @@ import {
   type BackgroundJob,
   type BackgroundJobExecution,
   type CommandBus,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Background } from '@ddd-ts-kit/kernel/declarations';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';

@@ -1,5 +1,5 @@
 [English](identity.md) · **Français**
-<!-- translation-of: identity.md sha256:27716bebf37fe76a -->
+<!-- translation-of: identity.md sha256:26fb2d7c80865420 -->
 
 # Identité : Keycloak ou simple OIDC et JWT
 
@@ -72,7 +72,7 @@ reconnu par un *claim* du fournisseur :
 // platform/auth/authentication/create-authenticator.ts
 import type { Authenticator } from '@ddd-ts-kit/auth';
 import { JwtAuthenticator } from '@ddd-ts-kit/auth/jwt';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { JWTPayload } from 'jose';
 
 interface OidcSettings {
@@ -109,7 +109,7 @@ les adaptateurs HTTP reçoivent sous le nom `resolvePrincipal` :
 // platform/http/server.ts
 import { principalResolver, type Authenticator } from '@ddd-ts-kit/auth';
 import type { ExecuteOptions } from '@ddd-ts-kit/http';
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 declare const authenticator: Authenticator; // l'un des deux ci-dessus, résolu depuis l'application
 declare const executionScope: ExecutionScope;

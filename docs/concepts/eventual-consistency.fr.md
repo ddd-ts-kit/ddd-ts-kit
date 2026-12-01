@@ -1,5 +1,5 @@
 [English](eventual-consistency.md) · **Français**
-<!-- translation-of: eventual-consistency.md sha256:edcb67b8013df6f0 -->
+<!-- translation-of: eventual-consistency.md sha256:83b9f81f461aa261 -->
 
 # La cohérence à terme, expliquée à un responsable produit
 
@@ -136,7 +136,7 @@ tampon, un événement en retard un tampon plus ancien : ni l'un ni l'autre ne c
 
 <!-- checked sample -->
 ```ts
-import { ReadModelStore, stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 // availability : une ligne par créneau, alimentée par les événements d'appointments.
 interface OpenSlotRow {

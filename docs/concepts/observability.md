@@ -69,7 +69,7 @@ import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import type { Route } from '@ddd-ts-kit/http';
 import { mountExpress } from '@ddd-ts-kit/http/express';
-import { ExecutionScope, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { traceApplication, tracedPublisher, tracedRoutes } from '@ddd-ts-kit/tracing';
 import express from 'express';
 
@@ -130,7 +130,7 @@ counted and searched; fields can be filtered.
 
 <!-- checked sample -->
 ```ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 
 declare const logger: Logger;
 declare const appointmentId: string;
@@ -176,7 +176,7 @@ per appointment and takes the metrics backend down. Identifiers belong to logs a
 
 <!-- checked sample -->
 ```ts
-import type { Metrics } from '@ddd-ts-kit/kernel';
+import type { Metrics } from '@ddd-ts-kit/kernel/application';
 
 declare const metrics: Metrics;
 declare const appointmentId: string;
@@ -206,7 +206,7 @@ repositories, which simply throw:
 
 <!-- checked sample -->
 ```ts
-import type { ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
 
 declare const reporter: ErrorReporter;
 declare const sms: { send(phone: string, text: string): Promise<void> };

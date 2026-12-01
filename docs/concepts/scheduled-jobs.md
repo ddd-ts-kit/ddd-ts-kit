@@ -17,7 +17,7 @@ from the instant the run was due, never from the clock.
 <!-- checked sample -->
 ```ts
 // notifications/application/scheduling/send-reminders.job.ts
-import { AuthorizedCommand, systemActor, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, systemActor, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 // The use case, in its own file under application/commands/send-reminders/: the job only sends it.
@@ -406,7 +406,8 @@ and a lock are two instances:
 
 <!-- checked sample -->
 ```ts
-import { FixedClock, FixedExecutionScope, InMemoryLock, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryLock } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { ManualJobScheduler } from '@ddd-ts-kit/scheduling/testing';
 import { expect, it } from 'vitest';
 

@@ -135,7 +135,7 @@ of the adapter: `@Adapter(PaymentGateway, { kind: 'external', aspects: [retry({ 
 <!-- checked sample -->
 ```ts
 // main.ts
-import { Cache, Clock, Logger, Metrics } from '@ddd-ts-kit/kernel';
+import { Cache, Clock, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
 import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { StdoutLogger, aspects, forKinds, installAspectRuntime, logged, retry, timed, timeout, when, type Aspect } from '@ddd-ts-kit/aspects';
@@ -306,7 +306,7 @@ leave that method alone; the inner one runs at each call, and `proceed()` calls 
 <!-- checked sample -->
 ```ts
 import { defineAspect, type Aspect } from '@ddd-ts-kit/aspects';
-import type { Clock, Logger } from '@ddd-ts-kit/kernel';
+import type { Clock, Logger } from '@ddd-ts-kit/kernel/application';
 
 /** Warns when a call lasts longer than the threshold: names from the code and a duration, never the arguments. */
 export function warnWhenSlow(thresholdMs: number, logger: Logger, clock: Clock): Aspect {
@@ -428,7 +428,8 @@ Handlers are not wrapped one by one; the buses are:
 <!-- checked sample -->
 ```ts
 import { loggingMiddleware, metricsMiddleware } from '@ddd-ts-kit/aspects';
-import { InMemoryCommandBus, InMemoryQueryBus, type Logger, type Metrics } from '@ddd-ts-kit/kernel';
+import type { Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare const logger: Logger;
 declare const metrics: Metrics;
@@ -451,7 +452,7 @@ A small adapter of the kernel `Logger` port writing JSON lines:
 <!-- checked sample -->
 ```ts
 import { StdoutLogger } from '@ddd-ts-kit/aspects';
-import { logFieldsOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { logFieldsOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 
 declare const scope: ExecutionScope;

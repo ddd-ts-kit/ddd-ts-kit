@@ -1,5 +1,5 @@
 [English](ports-and-composition.md) · **Français**
-<!-- translation-of: ports-and-composition.md sha256:9e683317ca438529 -->
+<!-- translation-of: ports-and-composition.md sha256:d0dd1972ac884eaf -->
 
 # Ports et composition
 
@@ -86,7 +86,8 @@ typent les paramètres de son constructeur, et nulle part ailleurs :
 <!-- checked sample -->
 ```ts
 // contexts/scheduling/application/commands/book-appointment/book-appointment.handler.ts (simplifié)
-import { AggregateRoot, Clock, Command, IdGenerator, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { Clock, Command, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 declare class Appointment extends AggregateRoot {}
@@ -162,7 +163,7 @@ import { injected } from '@ddd-ts-kit/kernel/declarations';
 import { BookAppointmentHandler } from '@/contexts/scheduling/application/commands/book-appointment/book-appointment.handler';
 import { AppointmentRepository } from '@/contexts/scheduling/domain/repositories/appointment.repository';
 import { CalendarRepository } from '@/contexts/scheduling/domain/repositories/calendar.repository';
-import { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 
 export * from '@/contexts/scheduling/application/commands/book-appointment/book-appointment.command';
 export * from '@/contexts/scheduling/application/commands/book-appointment/book-appointment.handler';
@@ -312,7 +313,7 @@ l'adaptateur dans l'application et un *fake* dans un test, et le gestionnaire ne
 
 <!-- checked sample -->
 ```ts
-import { Query, QueryBus, type QueryHandler } from '@ddd-ts-kit/kernel';
+import { Query, QueryBus, type QueryHandler } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, fake, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication, createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 

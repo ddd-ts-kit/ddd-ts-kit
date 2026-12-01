@@ -1,5 +1,5 @@
 [English](layer-application-inward.md) · **Français**
-<!-- translation-of: layer-application-inward.md sha256:821d093b205975b2 -->
+<!-- translation-of: layer-application-inward.md sha256:2917e7640e826593 -->
 
 # ddd-ts-kit/layer-application-inward
 
@@ -34,7 +34,7 @@ Correct :
 
 ```ts
 // un port est une classe abstraite : le type de la dépendance et son jeton d'injection
-import { Cache, Clock } from '@ddd-ts-kit/kernel';
+import { Cache, Clock } from '@ddd-ts-kit/kernel/application';
 import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';
 import { PaymentGateway } from '@/contexts/billing/application/ports/payment-gateway.port';
 

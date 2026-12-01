@@ -356,7 +356,8 @@ update and the audit stamps. Written out, the guard reads:
 <!-- checked sample -->
 ```ts
 // contexts/appointments/infrastructure/persistence/appointment-versioning.ts
-import { AggregateRoot, optimisticUpdate } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { optimisticUpdate } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare class Appointment extends AggregateRoot<string> {
   private constructor();

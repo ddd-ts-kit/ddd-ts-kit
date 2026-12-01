@@ -63,7 +63,8 @@ result without knowing the handler:
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedQuery, InMemoryQueryBus, type Actor, type BusMiddleware, type Logger } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor, type BusMiddleware, type Logger } from '@ddd-ts-kit/kernel/application';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { QueryHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 const appointmentsPermissions = definePermissions('appointments', {
@@ -246,7 +247,7 @@ whole row of its slot; a cancellation changes the row its booking wrote:
 <!-- checked sample -->
 ```ts
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import { ReadModelStore, stampOf, type IntegrationEvent, type ReadModelWrite } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, stampOf, type IntegrationEvent, type ReadModelWrite } from '@ddd-ts-kit/kernel/application';
 import { On, Projection } from '@ddd-ts-kit/kernel/declarations';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';

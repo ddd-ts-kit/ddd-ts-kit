@@ -73,7 +73,7 @@ to the outbox relay of `platform/events/start-outbox-relay.ts`, which runs
 ```ts
 // platform/messaging.module.ts
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { EventSubscribers, IntegrationEventPublisher, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { EventSubscribers, IntegrationEventPublisher, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore, type IntegrationEventDefinition } from '@ddd-ts-kit/events';
 import { KafkaEventBus } from '@ddd-ts-kit/kafka';
 
@@ -113,7 +113,13 @@ declare const deliveries: { add(value: number, attributes: Record<string, string
 ```ts
 // contexts/billing/application/integration/handlers/invoice-on-order-placed.integration-handler.ts
 import type { IntegrationEventDefinition } from '@ddd-ts-kit/events';
-import { CommandBus, systemActor, type Actor, type Command, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import {
+  CommandBus,
+  systemActor,
+  type Actor,
+  type Command,
+  type IntegrationEvent,
+} from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @IntegrationEventHandler(orderPlaced, { consumer: 'billing.invoice-on-order-placed' })
@@ -140,7 +146,7 @@ declare const IssueInvoice: new (actor: Actor, orderId: string) => Command;
 // main.ts
 import { contextModule, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { OutboxRelay, OutboxStore } from '@ddd-ts-kit/events';
 import { aggregateOf, bus, messagingModule } from '@/platform/messaging.module';
 
@@ -287,7 +293,7 @@ Kafka orders the records of one partition, and the key chooses the partition. So
 // platform/events/create-event-provider.ts
 import { OutboxRelay, type IntegrationEventDefinition, type OutboxStore } from '@ddd-ts-kit/events';
 import { KafkaEventBus } from '@ddd-ts-kit/kafka';
-import type { Clock, IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { Clock, IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 declare const orderPlaced: IntegrationEventDefinition<{ readonly orderId: string }>;
 declare const orderPaid: IntegrationEventDefinition<{ readonly orderId: string; readonly amount: number }>;
@@ -359,7 +365,7 @@ the bus too:
 <!-- checked sample -->
 ```ts
 import type { KafkaEventBus } from '@ddd-ts-kit/kafka';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 declare const bus: KafkaEventBus;
 declare const logger: { warn(message: string, fields: object): void };
@@ -438,7 +444,8 @@ cause is fixed:
 <!-- checked sample -->
 ```ts
 import { KafkaEventBus } from '@ddd-ts-kit/kafka';
-import { DeadLetterReports, type ErrorReporter, type EventSubscribers } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, EventSubscribers } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare const deliveries: { add(value: number, attributes: Record<string, string>): void };
 declare const logger: { warn(message: string, fields: object): void };

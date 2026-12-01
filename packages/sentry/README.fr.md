@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:dfecc690f619411f -->
+<!-- translation-of: README.md sha256:2a0ad5cdfa9bb7fd -->
 
 # @ddd-ts-kit/sentry
 
@@ -27,7 +27,7 @@ confie à l'`ErrorReporter` du noyau, le seul port que ce *package* implémente.
 
 ```ts
 // platform/observability/errors.ts : importé en second, juste après platform/observability/tracing.ts
-import { reportProcessFailures } from '@ddd-ts-kit/kernel';
+import { reportProcessFailures } from '@ddd-ts-kit/kernel/infrastructure';
 import { initSentry } from '@ddd-ts-kit/sentry';
 import { loadConfig } from '@/platform/config/load-config';
 
@@ -42,7 +42,8 @@ reportProcessFailures(errors); // uncaughtException et unhandledRejection : remo
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // en premier
 import { errors } from '@/platform/observability/errors'; // en second
-import { DeadLetterReports, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports } from '@ddd-ts-kit/kernel/infrastructure';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { reportHttpErrors } from '@ddd-ts-kit/http';
@@ -124,13 +125,12 @@ câblage :
 
 <!-- checked sample -->
 ```ts
-import {
-  DeadLetterReports,
-  InMemoryErrorReporter,
-  type IntegrationEvent,
-  type IntegrationEventCallback,
-  type IntegrationEventSubscriber,
-} from '@ddd-ts-kit/kernel';
+import type {
+  IntegrationEvent,
+  IntegrationEventCallback,
+  IntegrationEventSubscriber,
+} from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports, InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 
 // Un fournisseur réduit à ce qui compte ici : il garde le gestionnaire qu'on lui donne.
 const handlers = new Map<string, IntegrationEventCallback>();
@@ -176,7 +176,8 @@ capture qui l'entoure la remonte.
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
 
 interface PaymentGateway {
   capture(paymentId: string): Promise<'captured' | 'declined'>;

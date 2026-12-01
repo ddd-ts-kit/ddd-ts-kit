@@ -69,18 +69,15 @@ hand, with the in-memory pieces of the kernel and the package, so that it runs a
 
 <!-- checked sample -->
 ```ts
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
 import {
-  AuthorizedCommand,
-  DomainRefusal,
-  FixedExecutionScope,
   InMemoryCommandBus,
   InMemoryUnitOfWork,
-  SequentialIdGenerator,
   SystemClock,
-  executionContext,
   unitOfWorkMiddleware,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryAuditTrail, auditMiddleware, auditedFields } from '@ddd-ts-kit/audit';
 
 // the use case: a command and its handler, with no audit call anywhere

@@ -60,7 +60,7 @@ name a permission that exists.
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // contexts/billing/billing.permissions.ts
@@ -109,7 +109,14 @@ for the tenant of a model bound to tenants), and a criteria a caller refines aft
 <!-- checked sample -->
 ```ts
 import { Access, type PermissionSet } from '@ddd-ts-kit/auth';
-import { AuthorizedQuery, scoped, type Actor, type Criteria, type Page, type ScopedCriteria } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedQuery,
+  scoped,
+  type Actor,
+  type Criteria,
+  type Page,
+  type ScopedCriteria,
+} from '@ddd-ts-kit/kernel/application';
 import { QueryHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.issue' | 'invoice.void'>;
@@ -213,7 +220,8 @@ One rule needs the loaded element: a policy, pure and unit-tested, asked by the 
 <!-- checked sample -->
 ```ts
 import { Access, type PermissionSet } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, NotFoundError, type Actor, type Clock } from '@ddd-ts-kit/kernel';
+import { NotFoundError } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Policy } from '@ddd-ts-kit/kernel/declarations';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.issue' | 'invoice.void'>;
@@ -295,7 +303,7 @@ import {
   type ResourceAttributeValues,
   type ResourceRef,
 } from '@ddd-ts-kit/auth';
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.issue' | 'invoice.void'>;
 declare const clock: Clock;
@@ -372,7 +380,7 @@ permission grants it on its type.
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
 import { InMemoryRelationTupleStore, RelationBasedAuthorizer, defineSchema, via } from '@ddd-ts-kit/auth/rebac';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 export const docsPermissions = definePermissions('docs', {
   'document.edit': { description: 'Change a document' },
@@ -516,7 +524,7 @@ A scope limits the client that presents a credential, not the actor: a partner i
 and guard the routes:
 
 ```ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionScopes {
     readonly 'invoices:read': true;
     readonly 'invoices:write': true;

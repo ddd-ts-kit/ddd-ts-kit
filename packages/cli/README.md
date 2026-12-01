@@ -230,7 +230,8 @@ before its `TODO(domain)` is answered; the input of the command is filled in:
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { type Actor, AggregateRoot, AuthorizedCommand, type Clock, type IdGenerator, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { type Actor, AuthorizedCommand, type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 declare class Invoice extends AggregateRoot {
@@ -283,7 +284,8 @@ binds each of them, with its permission and the ports it is given:
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { AggregateRoot, AuthorizedCommand, Clock, type CommandHandler, IdGenerator, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, type CommandHandler, IdGenerator } from '@ddd-ts-kit/kernel/application';
 
 // the classes of the declared sample, without their decorators
 declare class Invoice extends AggregateRoot {}
@@ -405,7 +407,7 @@ injected(WithdrawReminderHandler, [ReminderRepository]);
 
 // src/contexts/notification/infrastructure/infrastructure.declarations.ts
 import { KnexReminderRepository } from '@/contexts/notification/infrastructure/persistence/knex-reminder.repository';
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { KnexContext } from '@ddd-ts-kit/knex';
 
 export * from '@/contexts/notification/infrastructure/persistence/knex-reminder.repository';
@@ -546,7 +548,8 @@ write the save, and nothing after it:
 
 <!-- checked sample -->
 ```ts
-import { type Actor, AggregateRoot, AuthorizedCommand, type Clock, type CommandHandler, DomainRefusal, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal, Repository } from '@ddd-ts-kit/kernel';
+import { type Actor, AuthorizedCommand, type Clock, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
 declare class Invoice extends AggregateRoot {
   /** Makes the invoice final and records InvoiceIssued, which waits in the aggregate. */
@@ -2267,7 +2270,8 @@ write:
 
 <!-- checked sample -->
 ```ts
-import { Clock, FixedClock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 // domain: the instant is a parameter, as in the Reminder aggregate of the example
 export class Reminder {

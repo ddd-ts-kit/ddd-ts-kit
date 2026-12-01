@@ -1,5 +1,5 @@
 [English](event-sourcing.md) · **Français**
-<!-- translation-of: event-sourcing.md sha256:51cede23a558c6a3 -->
+<!-- translation-of: event-sourcing.md sha256:11ced54fd038df8d -->
 
 # Event sourcing, par agrégat
 
@@ -119,18 +119,16 @@ disent les commentaires.
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
+import {
+  NamedDomainEvent,
   DomainRefusal,
-  EventSerializer,
   EventSourcedAggregate,
-  EventSourcedRepository,
-  InMemoryEventStore,
-  defineStoredEvent,
   type AggregateHistory,
   type Appliers,
   type DomainEvent,
-  type StoredEventTypes,
 } from '@ddd-ts-kit/kernel';
+import { defineStoredEvent, type StoredEventTypes } from '@ddd-ts-kit/kernel/application';
+import { EventSerializer, EventSourcedRepository, InMemoryEventStore } from '@ddd-ts-kit/kernel/event-sourcing';
 
 // domain/events : des faits, au passé
 export class AttendanceRecordCreated extends NamedDomainEvent('scheduling.attendance-record.created') {
@@ -336,7 +334,8 @@ qui lit une version 1 comme une version 2 ; les événements déjà stockés res
 <!-- checked sample -->
 ```ts
 // contexts/scheduling/infrastructure/persistence/attendance-record-events.mapper.ts (une entrée)
-import { defineStoredEvent, personalData, NamedDomainEvent, type PersonalValue } from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { defineStoredEvent, personalData, type PersonalValue } from '@ddd-ts-kit/kernel/application';
 
 export class AttendanceRecordCancellationNoted extends NamedDomainEvent('scheduling.attendance-record.cancellation-noted') {
   constructor(
@@ -406,18 +405,20 @@ Tout le mécanisme en quelques lignes, sur les stores en mémoire du kernel :
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
+import { NamedDomainEvent, type DomainEvent } from '@ddd-ts-kit/kernel';
+import {
   ERASED_PERSONAL_DATA,
+  defineStoredEvent,
+  personalData,
+  type PersonalValue,
+  type StoredEventTypes,
+} from '@ddd-ts-kit/kernel/application';
+import {
   EventSerializer,
   InMemoryEventStore,
   InMemorySubjectKeyStore,
   PersonalDataCipher,
-  defineStoredEvent,
-  personalData,
-  type DomainEvent,
-  type PersonalValue,
-  type StoredEventTypes,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/event-sourcing';
 
 export class AttendanceRecordCancellationNoted extends NamedDomainEvent('scheduling.attendance-record.cancellation-noted') {
   constructor(

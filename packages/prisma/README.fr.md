@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:e4e3dbb4cbd8729f -->
+<!-- translation-of: README.md sha256:c04a5aec16a07b72 -->
 
 # @ddd-ts-kit/prisma
 
@@ -140,7 +140,7 @@ et cette `Database`. Liez-le aux deux :
 // platform/database/persistence.module.ts
 import { PrismaPg } from '@prisma/adapter-pg';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createPrismaUnitOfWork,
@@ -209,7 +209,7 @@ même garantie :
 
 <!-- checked sample -->
 ```ts
-import { EventBus, IntegrationEventPublisher, UnitOfWork, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { EventBus, IntegrationEventPublisher, UnitOfWork, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 interface Invoice {
   issue(): void;
@@ -535,7 +535,7 @@ un `OR`, un `NOT` ou une relation, il ne vaut que pour une branche. La règle
 d'un projet `--tenancy shared-table`, et `generate repository` les écrit ainsi.
 
 ```ts
-import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { optimisticUpdate, ownTenantWhere, rowsCreated, tenantWhere } from '@ddd-ts-kit/prisma';
 
@@ -593,7 +593,7 @@ export abstract class InvoiceQueries {
 
 ```ts
 // contexts/billing-core/infrastructure/persistence/prisma-invoice-queries.reader.ts
-import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { tenantWhere, type TenantWhere } from '@ddd-ts-kit/prisma';
 
@@ -730,7 +730,7 @@ s'est terminée sur le rendez-vous `a2` à 10 h :
 
 <!-- checked sample -->
 ```ts
-import { Criteria, cursorPage, defineCriteria, planCriteria } from '@ddd-ts-kit/kernel';
+import { Criteria, cursorPage, defineCriteria, planCriteria } from '@ddd-ts-kit/kernel/application';
 import { criteriaToPrisma } from '@ddd-ts-kit/prisma';
 
 interface AppointmentRow {
@@ -988,7 +988,7 @@ du gestionnaire, et disparaît avec eux s'il échoue. Un `@IntegrationEventHandl
 
 <!-- checked sample -->
 ```ts
-import type { IntegrationEvent, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 
 declare const unitOfWork: UnitOfWork;
 declare const processedEvents: ProcessedEventStore;

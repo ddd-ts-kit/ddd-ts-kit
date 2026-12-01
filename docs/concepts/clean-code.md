@@ -528,15 +528,8 @@ The whole handler of the second version, with what it receives:
 
 <!-- checked sample -->
 ```ts
-import {
-  AggregateRoot,
-  AuthorizedCommand,
-  Clock,
-  IdGenerator,
-  Repository,
-  type Actor,
-  type CommandHandler,
-} from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, IdGenerator, type Actor, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
 // Declared here so that the sample compiles alone; in a project they are files of the domain.
 declare class TimeSlot {
@@ -581,7 +574,9 @@ fakes for you.
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, Clock, FixedClock, IdGenerator, SequentialIdGenerator, type Actor } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { Clock, IdGenerator, type Actor } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { anActor } from '@ddd-ts-kit/auth/testing';
 import { InMemoryRepository } from '@ddd-ts-kit/testing';
 import { describe, expect, it } from 'vitest';

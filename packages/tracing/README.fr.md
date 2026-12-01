@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:4b58791f6366f83c -->
+<!-- translation-of: README.md sha256:2d52d5aa15cd79a1 -->
 
 # @ddd-ts-kit/tracing
 
@@ -123,7 +123,7 @@ deviennent les attributs de la mesure, une étiquette indéfinie laissée de cô
 
 ```ts
 // platform/observability/create-metrics.ts
-import type { Metrics } from '@ddd-ts-kit/kernel';
+import type { Metrics } from '@ddd-ts-kit/kernel/application';
 import { openTelemetryMetrics } from '@ddd-ts-kit/tracing';
 
 export function createMetrics(): Metrics {

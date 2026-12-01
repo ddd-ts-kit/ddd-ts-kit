@@ -1,5 +1,5 @@
 [English](delivery-and-idempotency.md) · **Français**
-<!-- translation-of: delivery-and-idempotency.md sha256:6c3e7a9d7885c0dc -->
+<!-- translation-of: delivery-and-idempotency.md sha256:174fcd16f3097253 -->
 
 # Garanties de livraison et consommateurs idempotents
 
@@ -69,7 +69,7 @@ registre des événements traités et l'unité de travail liés dans le conteneu
 <!-- checked sample -->
 ```ts
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import { Command, CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
@@ -110,7 +110,7 @@ planifié une seule fois :
 <!-- checked sample -->
 ```ts
 import { consume, defineIntegrationEvent } from '@ddd-ts-kit/events';
-import { InMemoryProcessedEventStore, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel';
+import { InMemoryProcessedEventStore, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
 
@@ -196,7 +196,7 @@ fournisseur déduplique :
 
 <!-- checked sample -->
 ```ts
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 // application/ports/sms-sender.port.ts : ce dont notifications a besoin du fournisseur de SMS ;
 // son adaptateur cherche le numéro de téléphone, donc l'événement ne porte aucune donnée personnelle
@@ -247,7 +247,7 @@ qui l'a précédé. Trois façons d'y faire face, de la moins coûteuse à la pl
 
    <!-- checked sample -->
    ```ts
-   import { isNewer, stampOf, type EventStamp, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+   import { isNewer, stampOf, type EventStamp, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
    interface SlotChanged {
      readonly slotId: string;

@@ -1,5 +1,5 @@
 [English](actor-and-execution-scope.md) · **Français**
-<!-- translation-of: actor-and-execution-scope.md sha256:f2868ddf27e5e86c -->
+<!-- translation-of: actor-and-execution-scope.md sha256:354c0ed545e9c0f4 -->
 
 # L'acteur et la portée d'exécution
 
@@ -20,7 +20,7 @@ Un cas d'usage protégé reçoit l'acteur comme une donnée :
 <!-- checked sample -->
 ```ts
 // appointments/application/commands/cancel-appointment/cancel-appointment.command.ts
-import { AuthorizedCommand, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 
 export class CancelAppointment extends AuthorizedCommand {
   constructor(
@@ -127,7 +127,13 @@ la même façon :
 
 <!-- checked sample -->
 ```ts
-import { logFieldsOf, stampCreation, type Clock, type ExecutionScope, type Logger } from '@ddd-ts-kit/kernel';
+import {
+  logFieldsOf,
+  stampCreation,
+  type Clock,
+  type ExecutionScope,
+  type Logger,
+} from '@ddd-ts-kit/kernel/application';
 
 // Injectés dans un adaptateur de l'infrastructure, jamais dans un gestionnaire :
 declare const scope: ExecutionScope;
@@ -186,7 +192,7 @@ ce que les abonnements du kit ouvrent autour d'un consommateur :
 
 <!-- checked sample -->
 ```ts
-import { executionContextOfEvent, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { executionContextOfEvent, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 const booked: IntegrationEvent = {
   id: 'evt-9',
@@ -222,7 +228,7 @@ merging), une fois, dans un fichier de déclarations de sa plateforme :
 
 ```ts
 // src/platform/kernel-extensions.d.ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionExtensions {
     readonly clinicId: string;
   }

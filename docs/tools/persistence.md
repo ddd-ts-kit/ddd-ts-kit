@@ -218,7 +218,7 @@ stores query through `KnexContext`. The example application composes it this way
 <!-- checked sample -->
 ```ts
 import knex from 'knex';
-import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { createKnexUnitOfWork, KnexOutboxStore, KnexProcessedEventStore } from '@ddd-ts-kit/knex';
 
 const db = knex({ client: 'pg', connection: 'postgres://localhost:5432/app' });

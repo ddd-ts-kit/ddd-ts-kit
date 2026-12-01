@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:999737d5a7ac3129 -->
+<!-- translation-of: README.md sha256:2c740ba00c169701 -->
 
 # @ddd-ts-kit/audit
 
@@ -64,15 +64,9 @@ vérification de la chaîne et ce qu'une entrée modifiée lui fait. `InMemoryAu
 
 <!-- checked sample -->
 ```ts
-import {
-  AuthorizedCommand,
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryCommandBus,
-  SequentialIdGenerator,
-  executionContext,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryAuditTrail, auditMiddleware, auditedFields, hmacMasker, masked, verifyChain } from '@ddd-ts-kit/audit';
 
 class RescheduleAppointmentCommand extends AuthorizedCommand {
@@ -188,7 +182,7 @@ celle du noyau : augmentez `@ddd-ts-kit/kernel`, à côté des autres extensions
 (augmenter `@ddd-ts-kit/audit` fonctionne encore) :
 
 ```ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface AuditEntryExtensions {
     readonly region: 'eu' | 'us';
   }
@@ -244,7 +238,7 @@ commandes compte :
 
 ```ts
 // src/platform/audit/audit.ts
-import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { authorizationMiddleware } from '@ddd-ts-kit/auth';
 import { subscribeAll } from '@ddd-ts-kit/events';
 import { auditDecisions, auditIntegrationEvents, auditMiddleware, auditedFields, hmacMasker, masked } from '@ddd-ts-kit/audit';
@@ -396,7 +390,14 @@ et ce qui le remplace :
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, type Actor, type AuditTrail, type Clock, type ExecutionScope, type IdGenerator } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedCommand,
+  type Actor,
+  type AuditTrail,
+  type Clock,
+  type ExecutionScope,
+  type IdGenerator,
+} from '@ddd-ts-kit/kernel/application';
 import { auditRecordOf, auditedFields } from '@ddd-ts-kit/audit';
 
 class CancelAppointmentCommand extends AuthorizedCommand {
@@ -570,7 +571,7 @@ Le store est lié aux deux ports, et le *masker* au sien, chacun sous sa classe 
 
 ```ts
 // src/platform/audit/audit.module.ts
-import { AuditReader, AuditTrail } from '@ddd-ts-kit/kernel';
+import { AuditReader, AuditTrail } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule } from '@ddd-ts-kit/di';
 import { AuditMasker, hmacMasker } from '@ddd-ts-kit/audit';
 import { KnexAuditTrail } from '@ddd-ts-kit/audit/knex';
@@ -596,7 +597,8 @@ d'audit doit se placer entre les deux, le bus est donc fourni par les options :
 
 ```ts
 // src/main.ts
-import { AuditTrail, InMemoryCommandBus, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { AuditTrail } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { UseCaseGuard, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
@@ -1032,7 +1034,7 @@ ci-dessus :
 
 ```ts
 // application/queries/search-audit-entries/search-audit-entries.query.ts
-import { AuthorizedQuery, type AuditEntry, type Page } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type AuditEntry, type Page } from '@ddd-ts-kit/kernel/application';
 
 export class SearchAuditEntriesQuery extends AuthorizedQuery<Page<AuditEntry>> { /* actor, tenantId, filter, page */ }
 
@@ -1044,7 +1046,7 @@ auditMiddleware(trail, { ...source, queries: [SearchAuditEntriesQuery] });
 
 ```ts
 // application/queries/search-audit-entries/search-audit-entries.handler.ts
-import { AuditReader, type AuditEntry, type Page } from '@ddd-ts-kit/kernel';
+import { AuditReader, type AuditEntry, type Page } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @QueryHandler(SearchAuditEntriesQuery)

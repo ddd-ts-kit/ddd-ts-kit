@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:46d9d69c3de1c98f -->
+<!-- translation-of: README.md sha256:82ccd2e7fa2c0878 -->
 
 # @ddd-ts-kit/s3
 
@@ -31,7 +31,7 @@ au bucket, ou de l'API au bucket par parties, et la base de données ne garde qu
 
 <!-- checked sample -->
 ```ts
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 import { S3FileStorage, s3ClientOf } from '@ddd-ts-kit/s3';
 
 declare const config: {
@@ -84,7 +84,8 @@ await s3.send(new PutObjectCommand({ Bucket: 'acme-files', Key: `exports/${id}.c
 
 <!-- checked sample -->
 ```ts
-import { FileKeys, FileStorage, type StoredFile } from '@ddd-ts-kit/kernel';
+import type { StoredFile } from '@ddd-ts-kit/kernel';
+import { FileKeys, FileStorage } from '@ddd-ts-kit/kernel/application';
 
 // Écrire : le port du noyau ; la plateforme y lie S3FileStorage, un test InMemoryFileStorage.
 export class ExportAppointments {
@@ -134,7 +135,7 @@ Le client envoie le fichier exactement comme le dit le lien, avec les en-têtes 
 
 <!-- checked sample -->
 ```ts
-import type { SignedUpload } from '@ddd-ts-kit/kernel';
+import type { SignedUpload } from '@ddd-ts-kit/kernel/application';
 
 // Dans le client : la signature couvre le content-type, les en-têtes sont donc envoyés tels quels.
 export async function sendFile(link: SignedUpload, file: Blob): Promise<void> {

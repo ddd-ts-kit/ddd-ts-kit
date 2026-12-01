@@ -38,7 +38,12 @@ change.
 ```ts
 import { z } from 'zod';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
-import { InMemoryEventBus, InMemoryProcessedEventStore, InMemoryUnitOfWork, SystemClock } from '@ddd-ts-kit/kernel';
+import {
+  InMemoryEventBus,
+  InMemoryProcessedEventStore,
+  InMemoryUnitOfWork,
+  SystemClock,
+} from '@ddd-ts-kit/kernel/infrastructure';
 import {
   consume,
   defineIntegrationEvent,
@@ -212,7 +217,7 @@ never declared `phase: 'after-commit'`: the transaction that would hold its outb
 
 ```ts
 // contexts/ordering/application/integration/publishers/order-placed.publisher.ts
-import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @DomainEventHandler(OrderPlacedEvent)
@@ -276,7 +281,13 @@ export const messagingModule = defineContextModule({
 // main.ts
 import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
-import { Clock, ExecutionScope, Logger, scopedPublisher, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import {
+  Clock,
+  ExecutionScope,
+  Logger,
+  scopedPublisher,
+  type IntegrationEventPublisher,
+} from '@ddd-ts-kit/kernel/application';
 import {
   createEventRegistry,
   OutboxPublisher,
@@ -447,7 +458,7 @@ handler by hand:
 
 ```ts
 // contexts/billing/application/integration/handlers/invoice-on-order-placed.integration-handler.ts
-import { CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { orderPlaced, type OrderPlaced } from '@/contexts/ordering/published-language';
 

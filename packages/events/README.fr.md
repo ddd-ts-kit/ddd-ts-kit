@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:9972c453464f5508 -->
+<!-- translation-of: README.md sha256:1e943f494846f229 -->
 
 # @ddd-ts-kit/events
 
@@ -40,7 +40,12 @@ celui du consommateur ne changent pas.
 ```ts
 import { z } from 'zod';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
-import { InMemoryEventBus, InMemoryProcessedEventStore, InMemoryUnitOfWork, SystemClock } from '@ddd-ts-kit/kernel';
+import {
+  InMemoryEventBus,
+  InMemoryProcessedEventStore,
+  InMemoryUnitOfWork,
+  SystemClock,
+} from '@ddd-ts-kit/kernel/infrastructure';
 import {
   consume,
   defineIntegrationEvent,
@@ -219,7 +224,7 @@ après la validation, jamais pour une commande annulée. Un *publisher* n'est ja
 
 ```ts
 // contexts/ordering/application/integration/publishers/order-placed.publisher.ts
-import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @DomainEventHandler(OrderPlacedEvent)
@@ -284,7 +289,13 @@ export const messagingModule = defineContextModule({
 // main.ts
 import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
-import { Clock, ExecutionScope, Logger, scopedPublisher, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import {
+  Clock,
+  ExecutionScope,
+  Logger,
+  scopedPublisher,
+  type IntegrationEventPublisher,
+} from '@ddd-ts-kit/kernel/application';
 import {
   createEventRegistry,
   OutboxPublisher,
@@ -465,7 +476,7 @@ racine de composition ne construit aucun gestionnaire à la main :
 
 ```ts
 // contexts/billing/application/integration/handlers/invoice-on-order-placed.integration-handler.ts
-import { CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { orderPlaced, type OrderPlaced } from '@/contexts/ordering/published-language';
 

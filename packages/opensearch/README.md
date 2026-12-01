@@ -23,7 +23,8 @@ and [the decision record](../../docs/adr/0008-a-read-model-store-on-opensearch.m
 
 <!-- checked sample -->
 ```ts
-import { AsyncLocalStorageExecutionScope, ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { OpenSearchReadModelStore, fetchTransport } from '@ddd-ts-kit/opensearch';
 
 interface AppointmentRow {
@@ -219,7 +220,7 @@ proves a query OpenSearch answers differently; the specs of a context bind the r
 
 <!-- checked sample -->
 ```ts
-import { defineCriteria } from '@ddd-ts-kit/kernel';
+import { defineCriteria } from '@ddd-ts-kit/kernel/application';
 import { OpenSearchReadModelStore, fetchTransport } from '@ddd-ts-kit/opensearch';
 import { InMemoryOpenSearch, OpenSearchServer } from '@ddd-ts-kit/opensearch/testing';
 

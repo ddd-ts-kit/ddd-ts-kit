@@ -1,5 +1,5 @@
 [English](ports-value-import.md) · **Français**
-<!-- translation-of: ports-value-import.md sha256:56fe341111170bd1 -->
+<!-- translation-of: ports-value-import.md sha256:274b989100748bab -->
 
 # ddd-ts-kit/ports-value-import
 
@@ -19,7 +19,7 @@ La classe abstraite d'un port est une valeur : c'est ce qu'un conteneur lie et r
 Incorrect :
 
 ```ts
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 
 // billing.module.ts, style explicite
 builder.command(IssueInvoiceCommand).handledBy(IssueInvoiceHandler, [Clock]);
@@ -28,7 +28,7 @@ builder.command(IssueInvoiceCommand).handledBy(IssueInvoiceHandler, [Clock]);
 Correct :
 
 ```ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 
 // billing.module.ts, style explicite
 builder.command(IssueInvoiceCommand).handledBy(IssueInvoiceHandler, [Clock]);

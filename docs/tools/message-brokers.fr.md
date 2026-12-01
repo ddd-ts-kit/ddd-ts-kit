@@ -1,5 +1,5 @@
 [English](message-brokers.md) · **Français**
-<!-- translation-of: message-brokers.md sha256:ee2c98965d60284f -->
+<!-- translation-of: message-brokers.md sha256:74f3a636c7b5d883 -->
 
 # Brokers de messages : en processus, RabbitMQ, Kafka, NATS JetStream, Redis Streams
 
@@ -49,7 +49,8 @@ le *broker* derrière lui :
 <!-- checked sample -->
 ```ts
 import { defineIntegrationEvent } from '@ddd-ts-kit/events';
-import { IdGenerator, IntegrationEventPublisher, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
 
@@ -145,7 +146,7 @@ relivraisons :
 <!-- checked sample -->
 ```ts
 import { consume, defineIntegrationEvent } from '@ddd-ts-kit/events';
-import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
 
@@ -240,7 +241,7 @@ gestionnaires, l'outbox et les consommateurs restent tels quels :
 <!-- checked sample -->
 ```ts
 import { KafkaEventBus } from '@ddd-ts-kit/kafka';
-import type { EventBus } from '@ddd-ts-kit/kernel';
+import type { EventBus } from '@ddd-ts-kit/kernel/application';
 import { NatsEventBus } from '@ddd-ts-kit/nats';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 import { RedisStreamsEventBus } from '@ddd-ts-kit/redis/event-bus';

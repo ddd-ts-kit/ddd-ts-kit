@@ -27,7 +27,7 @@ completed by the editor, and a misspelled code does not compile. A string says t
 ```ts
 // presentation/http/appointments/book-appointment/book-appointment.controller.ts
 import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { BookAppointmentBody } from '@/contexts/scheduling/presentation/http/appointments/book-appointment/book-appointment.body';
 import type { BookAppointmentMapper } from '@/contexts/scheduling/presentation/http/appointments/book-appointment/book-appointment.mapper';
@@ -113,7 +113,8 @@ command it sends in one module so that it reads at once (a project keeps one fil
 ```ts
 import { z } from 'zod';
 import { acceptedSchema, Authenticated, Controller, RouteGroup, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, KitCodes, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -231,7 +232,7 @@ write the part it reads in the declaration, and read it with the type its schema
 ```ts
 import { z } from 'zod';
 import { acceptedSchema, Authenticated, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -387,7 +388,7 @@ application decide it from the element the command points at:
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // scheduling.permissions.ts
@@ -415,7 +416,7 @@ Keycloak authenticators fill `Session.scopes` from the `scope` (or `scp`) claim,
 declares its vocabulary by augmenting `SessionScopes`, so a misspelt scope does not compile:
 
 ```ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionScopes {
     readonly 'invoices:read': true;
     readonly 'invoices:write': true;
@@ -562,7 +563,7 @@ handler reads the actor from the execution context. Here, a `PUT` that answers 2
 ```ts
 import { z } from 'zod';
 import { defineRoute } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
 // Declared here for the sample: the command answers whether it created the calendar.

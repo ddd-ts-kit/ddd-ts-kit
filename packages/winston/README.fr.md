@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:d33e12d0a2bd9259 -->
+<!-- translation-of: README.md sha256:16719f51cdd81550 -->
 
 # @ddd-ts-kit/winston
 
@@ -28,7 +28,7 @@ code qui journalise est le même avec `@ddd-ts-kit/pino` ou `StdoutLogger` : voi
 <!-- checked sample -->
 ```ts
 // platform/observability/create-logger.ts
-import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 import { createWinstonLogger, type WinstonLogger } from '@ddd-ts-kit/winston';
 
@@ -49,7 +49,7 @@ export function createLogger(scope: ExecutionScope, settings: LogSettings): Wins
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // en premier
 import { createLogger } from '@/platform/observability/create-logger';
-import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
@@ -100,7 +100,7 @@ formats qu'il veut :
 
 <!-- checked sample -->
 ```ts
-import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 import winston from 'winston';
 import { WinstonLogger, correlationFields, redactCredentials } from '@ddd-ts-kit/winston';
@@ -352,7 +352,7 @@ contrat :
 ```ts
 import { Writable } from 'node:stream';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 import { loggerContract, type LoggedLine } from '@ddd-ts-kit/testing/contracts';
 import { createWinstonLogger } from '@ddd-ts-kit/winston';
 import winston from 'winston';

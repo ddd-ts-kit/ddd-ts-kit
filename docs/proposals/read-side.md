@@ -72,7 +72,15 @@ and describe each read as a criteria:
 
 <!-- checked sample -->
 ```ts
-import { Criteria, ReadModelStore, defineCriteria, offsetPage, scoped, type Page, type ReadScope } from '@ddd-ts-kit/kernel';
+import {
+  Criteria,
+  ReadModelStore,
+  defineCriteria,
+  offsetPage,
+  scoped,
+  type Page,
+  type ReadScope,
+} from '@ddd-ts-kit/kernel/application';
 
 // application/ports/appointment-list.port.ts: the rows of the read model, and what a caller may ask of them
 export interface AppointmentRow {
@@ -274,7 +282,7 @@ for (const row of page.items) {
 
 <!-- checked sample -->
 ```ts
-import { hydrate, type Page } from '@ddd-ts-kit/kernel';
+import { hydrate, type Page } from '@ddd-ts-kit/kernel/application';
 
 interface AppointmentRow {
   readonly id: string;
@@ -373,7 +381,14 @@ port, its fake, and what it does with a late or repeated event:
 
 <!-- checked sample -->
 ```ts
-import { InMemoryReadModelStore, ReadModelStore, defineCriteria, stampOf, type IntegrationEvent, type ReadModelWrite } from '@ddd-ts-kit/kernel';
+import {
+  ReadModelStore,
+  defineCriteria,
+  stampOf,
+  type IntegrationEvent,
+  type ReadModelWrite,
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryReadModelStore } from '@ddd-ts-kit/kernel/read-model';
 import { On, Projection, type EventContract } from '@ddd-ts-kit/kernel/declarations';
 
 // identity/published-language: declared by identity with defineIntegrationEvent, imported here

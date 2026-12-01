@@ -1,5 +1,5 @@
 [English](presentation-layer.md) · **Français**
-<!-- translation-of: presentation-layer.md sha256:e8a995dd51e4108e -->
+<!-- translation-of: presentation-layer.md sha256:affb3b4e8b243f6c -->
 
 # La couche présentation : contrôleurs, groupes de routes, gardes
 
@@ -29,7 +29,7 @@ complétée par l'éditeur, et un code mal orthographié ne compile pas. Une cha
 ```ts
 // presentation/http/appointments/book-appointment/book-appointment.controller.ts
 import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { BookAppointmentBody } from '@/contexts/scheduling/presentation/http/appointments/book-appointment/book-appointment.body';
 import type { BookAppointmentMapper } from '@/contexts/scheduling/presentation/http/appointments/book-appointment/book-appointment.mapper';
@@ -116,7 +116,8 @@ fichier par rôle) :
 ```ts
 import { z } from 'zod';
 import { acceptedSchema, Authenticated, Controller, RouteGroup, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, KitCodes, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -237,7 +238,7 @@ export class ConfirmAppointmentController {
 ```ts
 import { z } from 'zod';
 import { acceptedSchema, Authenticated, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -397,7 +398,7 @@ export class OwnAppointmentGuard implements Guard {
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // scheduling.permissions.ts
@@ -426,7 +427,7 @@ accordé : les authentificateurs JWT et Keycloak remplissent `Session.scopes` à
 qu'un *scope* mal orthographié ne compile pas :
 
 ```ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionScopes {
     readonly 'invoices:read': true;
     readonly 'invoices:write': true;
@@ -577,7 +578,7 @@ gestionnaire lit l'acteur dans le contexte d'exécution. Ici, un `PUT` qui répo
 ```ts
 import { z } from 'zod';
 import { defineRoute } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
 // Déclarés ici pour l'exemple : la commande répond si elle a créé le calendrier.

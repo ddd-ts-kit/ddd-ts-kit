@@ -25,7 +25,7 @@ binds `WinstonLogger` to it once. The code that logs is the same with `@ddd-ts-k
 <!-- checked sample -->
 ```ts
 // platform/observability/create-logger.ts
-import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 import { createWinstonLogger, type WinstonLogger } from '@ddd-ts-kit/winston';
 
@@ -46,7 +46,7 @@ export function createLogger(scope: ExecutionScope, settings: LogSettings): Wins
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // first
 import { createLogger } from '@/platform/observability/create-logger';
-import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
@@ -94,7 +94,7 @@ takes the formats it wants:
 
 <!-- checked sample -->
 ```ts
-import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 import winston from 'winston';
 import { WinstonLogger, correlationFields, redactCredentials } from '@ddd-ts-kit/winston';
@@ -334,7 +334,7 @@ Nothing of this package: the test application binds `InMemoryLogger` of the kern
 ```ts
 import { Writable } from 'node:stream';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 import { loggerContract, type LoggedLine } from '@ddd-ts-kit/testing/contracts';
 import { createWinstonLogger } from '@ddd-ts-kit/winston';
 import winston from 'winston';

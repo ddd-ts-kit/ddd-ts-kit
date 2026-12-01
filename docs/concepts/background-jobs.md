@@ -38,14 +38,14 @@ class-validator, its validation library, as a class of decorated fields without 
 ```ts
 // scheduling/application/background/clear-calendar.background-job.ts
 import { z } from 'zod';
+import { isRefusal } from '@ddd-ts-kit/kernel';
 import {
   AuthorizedCommand,
-  isRefusal,
   type Actor,
   type BackgroundJob,
   type BackgroundJobExecution,
   type CommandBus,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Background } from '@ddd-ts-kit/kernel/declarations';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -140,7 +140,7 @@ import {
   type BackgroundJob,
   type BackgroundJobExecution,
   type BackgroundJobPayloadSchema,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // the job of the previous sample, and a repository port of the domain
@@ -247,7 +247,12 @@ its client, or a command sent twice by a consumer, must find the job it already 
 <!-- checked sample -->
 ```ts
 import { randomUUID } from 'node:crypto';
-import type { BackgroundJob, BackgroundJobExecution, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel';
+import type {
+  BackgroundJob,
+  BackgroundJobExecution,
+  BackgroundJobPayloadSchema,
+  JobQueue,
+} from '@ddd-ts-kit/kernel/application';
 
 interface CompileMonthlyReportPayload {
   readonly practiceId: string;
@@ -309,7 +314,7 @@ lets through.
 <!-- checked sample -->
 ```ts
 import { expect } from 'vitest';
-import type { BackgroundJob, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel/application';
 import type { TestBackgroundJobs } from '@ddd-ts-kit/di';
 import { earlierVersionOf } from '@ddd-ts-kit/testing';
 
@@ -443,7 +448,8 @@ URL names.
 ```ts
 // scheduling/application/queries/get-clearance/get-clearance.handler.ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedQuery, DomainRefusal, JobQueue, type Actor, type QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, JobQueue, type Actor, type QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 const permissions = definePermissions('scheduling', { 'calendar.clear': { description: 'Clear calendar' } });

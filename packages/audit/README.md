@@ -60,15 +60,9 @@ in production a SQL store takes its place and nothing else changes.
 
 <!-- checked sample -->
 ```ts
-import {
-  AuthorizedCommand,
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryCommandBus,
-  SequentialIdGenerator,
-  executionContext,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryAuditTrail, auditMiddleware, auditedFields, hmacMasker, masked, verifyChain } from '@ddd-ts-kit/audit';
 
 class RescheduleAppointmentCommand extends AuthorizedCommand {
@@ -184,7 +178,7 @@ under `extensions`, are optional when read, and must be JSON (a `Date` or a clas
 `@ddd-ts-kit/audit` still works):
 
 ```ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface AuditEntryExtensions {
     readonly region: 'eu' | 'us';
   }
@@ -236,7 +230,7 @@ The order of the command middlewares matters:
 
 ```ts
 // src/platform/audit/audit.ts
-import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { authorizationMiddleware } from '@ddd-ts-kit/auth';
 import { subscribeAll } from '@ddd-ts-kit/events';
 import { auditDecisions, auditIntegrationEvents, auditMiddleware, auditedFields, hmacMasker, masked } from '@ddd-ts-kit/audit';
@@ -384,7 +378,14 @@ replaces it:
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, type Actor, type AuditTrail, type Clock, type ExecutionScope, type IdGenerator } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedCommand,
+  type Actor,
+  type AuditTrail,
+  type Clock,
+  type ExecutionScope,
+  type IdGenerator,
+} from '@ddd-ts-kit/kernel/application';
 import { auditRecordOf, auditedFields } from '@ddd-ts-kit/audit';
 
 class CancelAppointmentCommand extends AuthorizedCommand {
@@ -553,7 +554,7 @@ The store is bound to both ports, and the masker to its own, each under its clas
 
 ```ts
 // src/platform/audit/audit.module.ts
-import { AuditReader, AuditTrail } from '@ddd-ts-kit/kernel';
+import { AuditReader, AuditTrail } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule } from '@ddd-ts-kit/di';
 import { AuditMasker, hmacMasker } from '@ddd-ts-kit/audit';
 import { KnexAuditTrail } from '@ddd-ts-kit/audit/knex';
@@ -579,7 +580,8 @@ the bus is given through the options:
 
 ```ts
 // src/main.ts
-import { AuditTrail, InMemoryCommandBus, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { AuditTrail } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { UseCaseGuard, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
@@ -988,7 +990,7 @@ it as a use case like any other, which makes it protected and audited by the mec
 
 ```ts
 // application/queries/search-audit-entries/search-audit-entries.query.ts
-import { AuthorizedQuery, type AuditEntry, type Page } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type AuditEntry, type Page } from '@ddd-ts-kit/kernel/application';
 
 export class SearchAuditEntriesQuery extends AuthorizedQuery<Page<AuditEntry>> { /* actor, tenantId, filter, page */ }
 
@@ -1000,7 +1002,7 @@ auditMiddleware(trail, { ...source, queries: [SearchAuditEntriesQuery] });
 
 ```ts
 // application/queries/search-audit-entries/search-audit-entries.handler.ts
-import { AuditReader, type AuditEntry, type Page } from '@ddd-ts-kit/kernel';
+import { AuditReader, type AuditEntry, type Page } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @QueryHandler(SearchAuditEntriesQuery)

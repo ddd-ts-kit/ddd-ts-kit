@@ -18,7 +18,7 @@ A use case that is protected receives the actor as data:
 <!-- checked sample -->
 ```ts
 // appointments/application/commands/cancel-appointment/cancel-appointment.command.ts
-import { AuthorizedCommand, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 
 export class CancelAppointment extends AuthorizedCommand {
   constructor(
@@ -120,7 +120,13 @@ adapters use, so a project's own adapter reads the scope the same way:
 
 <!-- checked sample -->
 ```ts
-import { logFieldsOf, stampCreation, type Clock, type ExecutionScope, type Logger } from '@ddd-ts-kit/kernel';
+import {
+  logFieldsOf,
+  stampCreation,
+  type Clock,
+  type ExecutionScope,
+  type Logger,
+} from '@ddd-ts-kit/kernel/application';
 
 // Injected into an adapter of infrastructure, never into a handler:
 declare const scope: ExecutionScope;
@@ -177,7 +183,7 @@ what the kit's subscriptions open around a consumer:
 
 <!-- checked sample -->
 ```ts
-import { executionContextOfEvent, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { executionContextOfEvent, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 const booked: IntegrationEvent = {
   id: 'evt-9',
@@ -212,7 +218,7 @@ platform:
 
 ```ts
 // src/platform/kernel-extensions.d.ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionExtensions {
     readonly clinicId: string;
   }

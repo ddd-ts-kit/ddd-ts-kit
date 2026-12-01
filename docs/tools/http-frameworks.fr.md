@@ -1,5 +1,5 @@
 [English](http-frameworks.md) · **Français**
-<!-- translation-of: http-frameworks.md sha256:4316976074a32920 -->
+<!-- translation-of: http-frameworks.md sha256:26d525f519f31005 -->
 
 # Frameworks HTTP : Express, Fastify, Hono, NestJS
 
@@ -31,7 +31,7 @@ framework :
 // contexts/scheduling/presentation/http/book-appointment.route.ts
 import { z } from 'zod';
 import { acceptedSchema, defineRoute, defineRoutes } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
 // application/commands/book-appointment/book-appointment.command.ts (déclarée ici pour l'exemple)

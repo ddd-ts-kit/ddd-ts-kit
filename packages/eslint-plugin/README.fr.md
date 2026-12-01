@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:cc618b2821586c57 -->
+<!-- translation-of: README.md sha256:782c92d4a06918bb -->
 
 # @ddd-ts-kit/eslint-plugin
 
@@ -128,7 +128,7 @@ Chaque message dit ce qui ne va pas, quoi écrire à la place, et la règle. Un 
 
 ```ts
 // au lieu de
-import type { IdGenerator } from '@ddd-ts-kit/kernel';
+import type { IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { Invoice } from '@/contexts/billing/domain/aggregates/invoice.aggregate.js';
 import type { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository.js';
 import type { IssueInvoice } from '@/contexts/billing/application/commands/issue-invoice/issue-invoice.command.js';
@@ -160,7 +160,7 @@ La correction que nomme le message : le port `Clock`, qu'une *spec* fige avec `F
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, Clock, IdGenerator, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, IdGenerator, type Actor } from '@ddd-ts-kit/kernel/application';
 
 // la commande, l'agrégat et son port de repository, dans leurs propres fichiers
 declare class IssueInvoice extends AuthorizedCommand<string> {

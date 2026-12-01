@@ -48,13 +48,13 @@ the scope, what each answers:
 ```ts
 import {
   executionContext,
-  FixedExecutionScope,
   NoCurrentTenantError,
   systemActor,
   tenantKey,
   tenantReachOf,
   tenantScopeOf,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 
 const inAcme = new FixedExecutionScope(
   executionContext({ correlationId: 'req-42', actor: systemActor('demo'), origin: 'cli', tenantId: 'acme' }),
@@ -137,7 +137,8 @@ a helper that reads the tenant from the scope, reads through `tenantTable`, writ
 <!-- checked sample -->
 ```ts
 // contexts/appointments/infrastructure/persistence/knex-appointment.repository.ts
-import { AggregateRoot, tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import {
   insertIgnoringConflict,
   optimisticUpdate,
@@ -334,7 +335,13 @@ every tenant. Instead:
 <!-- checked sample -->
 ```ts
 // platform/support/appointments-for-a-ticket.ts
-import { acrossTenants, type AuditTrail, type Clock, type ExecutionScope, type IdGenerator } from '@ddd-ts-kit/kernel';
+import {
+  acrossTenants,
+  type AuditTrail,
+  type Clock,
+  type ExecutionScope,
+  type IdGenerator,
+} from '@ddd-ts-kit/kernel/application';
 
 // Resolved from the container by the platform:
 declare const scope: ExecutionScope;

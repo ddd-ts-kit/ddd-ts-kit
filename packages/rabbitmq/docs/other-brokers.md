@@ -40,7 +40,7 @@ when none was published; a failing handler does not starve the others and the ev
 <!-- checked sample -->
 ```ts
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { EventBus } from '@ddd-ts-kit/kernel';
+import type { EventBus } from '@ddd-ts-kit/kernel/application';
 import { eventBusContract } from '@ddd-ts-kit/testing/contracts';
 
 // What your test support provides: a bus on a fresh topology, and how to wait for it and drop it.
@@ -88,7 +88,13 @@ the `onFailure` hook, the poison messages and a graceful close.
 
 <!-- checked sample -->
 ```ts
-import type { EventBus, EventDelivery, IntegrationEvent, IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel';
+import type {
+  EventBus,
+  EventDelivery,
+  IntegrationEvent,
+  IntegrationEventCallback,
+  Subscription,
+} from '@ddd-ts-kit/kernel/application';
 
 interface OutgoingMessage {
   readonly body: string;

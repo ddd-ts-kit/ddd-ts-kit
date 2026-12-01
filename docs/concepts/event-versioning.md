@@ -128,14 +128,14 @@ the same domain event, and a consumer that subscribes to the version it understa
 <!-- checked sample -->
 ```ts
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import { NamedDomainEvent, 
+import { NamedDomainEvent, type DomainEvent } from '@ddd-ts-kit/kernel';
+import {
   Command,
   CommandBus,
-  type DomainEvent,
   type IdGenerator,
   type IntegrationEvent,
   type IntegrationEventPublisher,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler, IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';

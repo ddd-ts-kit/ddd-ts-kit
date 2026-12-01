@@ -1,5 +1,5 @@
 [English](multitenancy.md) · **Français**
-<!-- translation-of: multitenancy.md sha256:07aabf06a3036ebc -->
+<!-- translation-of: multitenancy.md sha256:fdb3f7cf9b0ccbed -->
 
 # Multitenance
 
@@ -53,13 +53,13 @@ d'une élévation. Avec le double de test de la portée, ce que chacun répond :
 ```ts
 import {
   executionContext,
-  FixedExecutionScope,
   NoCurrentTenantError,
   systemActor,
   tenantKey,
   tenantReachOf,
   tenantScopeOf,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 
 const inAcme = new FixedExecutionScope(
   executionContext({ correlationId: 'req-42', actor: systemActor('demo'), origin: 'cli', tenantId: 'acme' }),
@@ -145,7 +145,8 @@ passe par un *helper* qui lit le *tenant* dans la portée, lit par `tenantTable`
 <!-- checked sample -->
 ```ts
 // contexts/appointments/infrastructure/persistence/knex-appointment.repository.ts
-import { AggregateRoot, tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import {
   insertIgnoringConflict,
   optimisticUpdate,
@@ -355,7 +356,13 @@ une brèche dans chaque *tenant*. À la place :
 <!-- checked sample -->
 ```ts
 // platform/support/appointments-for-a-ticket.ts
-import { acrossTenants, type AuditTrail, type Clock, type ExecutionScope, type IdGenerator } from '@ddd-ts-kit/kernel';
+import {
+  acrossTenants,
+  type AuditTrail,
+  type Clock,
+  type ExecutionScope,
+  type IdGenerator,
+} from '@ddd-ts-kit/kernel/application';
 
 // Résolus depuis le conteneur par la plateforme :
 declare const scope: ExecutionScope;

@@ -80,7 +80,8 @@ event of the published language and hands it to the port:
 ```ts
 // contexts/appointments/application/integration/publishers/appointment-booked.publisher.ts
 import type { IntegrationEventDefinition } from '@ddd-ts-kit/events';
-import type { DomainEvent, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // The domain event of the aggregate, and the integration event of the published language:
@@ -129,7 +130,7 @@ import {
   type ExecutionScope,
   type IntegrationEventPublisher,
   type Logger,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 
 declare const store: OutboxStore; // the adapter of the ORM package: it joins the transaction
 declare const broker: IntegrationEventPublisher; // RabbitMQ, Kafka, NATS..., or the in-memory bus

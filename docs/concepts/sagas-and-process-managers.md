@@ -101,14 +101,14 @@ and when the deadline passes first, it expires the appointment at that very inst
 <!-- checked sample -->
 ```ts
 // scheduling/application/processes/confirmation-deadline.process.ts
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
 import {
   AuthorizedCommand,
   systemActor,
   type Actor,
-  type DomainEvent,
   type ProcessDecision,
   type ProcessManager,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 
 // Declared here so that the sample compiles alone; in the example they are files of the context.
 declare class AppointmentBooked implements DomainEvent {
@@ -214,15 +214,15 @@ delivers the timeout.
 
 <!-- checked sample -->
 ```ts
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
 import {
   ProcessRunner,
   processTimeoutDuePayload,
   type BackgroundJob,
   type BackgroundJobExecution,
-  type DomainEvent,
   type ProcessDecision,
   type ProcessTimeoutDue,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Background, DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // Declared here so that the sample compiles alone: the event and the process shown above.
@@ -292,7 +292,7 @@ A step is tested without a store, a queue or a bus:
 <!-- checked sample -->
 ```ts
 import { givenProcess } from '@ddd-ts-kit/testing';
-import type { ProcessDecision } from '@ddd-ts-kit/kernel';
+import type { ProcessDecision } from '@ddd-ts-kit/kernel/application';
 import { describe, it } from 'vitest';
 
 // Declared here so that the sample compiles alone: the process shown above and an event of the spec.

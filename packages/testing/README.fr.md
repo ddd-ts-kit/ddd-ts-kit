@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:88fedbdcf3957028 -->
+<!-- translation-of: README.md sha256:1e8226b3f0fd93bd -->
 
 # @ddd-ts-kit/testing
 
@@ -575,7 +575,8 @@ exécutez le vrai gestionnaire par le bus sur un *fake*, et vérifiez ce qui est
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, Command, Repository, type Clock, type CommandHandler, type IdGenerator } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { Command, type Clock, type CommandHandler, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { createTestBuses, InMemoryRepository, snapshots } from '@ddd-ts-kit/testing';
 import { expect, it } from 'vitest';
 
@@ -744,7 +745,7 @@ construit depuis sa déclaration dans le langage publié, puis `await applicatio
 ```ts
 import type { OutboxStore } from '@ddd-ts-kit/events';
 import { collectEvents, expectStatus, settled, type HttpClient } from '@ddd-ts-kit/testing/e2e';
-import type { IntegrationEventSubscriber } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventSubscriber } from '@ddd-ts-kit/kernel/application';
 import { expect } from 'vitest';
 
 // Du projet : le client de l'application, son outbox et l'endroit où ses événements s'entendent.

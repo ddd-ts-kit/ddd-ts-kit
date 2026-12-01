@@ -62,7 +62,7 @@ Correct:
 
 ```ts
 // application/commands/issue-invoice/issue-invoice.handler.ts
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import type { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';
 
