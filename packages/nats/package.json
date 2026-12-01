@@ -46,8 +46,8 @@
   },
   "devDependencies": {
     "@ddd-ts-kit/testing": "0.116.0",
-    "@nats-io/jetstream": "^3.4.0",
-    "@nats-io/transport-node": "^3.4.0"
+    "@nats-io/jetstream": "^3.5.0",
+    "@nats-io/transport-node": "^3.5.0"
   },
   "peerDependencies": {
     "@nats-io/jetstream": ">=3.0.0 <4",
