@@ -169,6 +169,7 @@ path). A field of another type, the `readonly string[]` of the products for one,
 | commit, then `npx ddd-ts-kit init --force` | rewrites the files `init` owns, keeps the config, records its version as `initVersion` and wires the contexts again. What the generators and the team wrote in those files stays: what each `ddd-ts-kit:*` region holds (a value of a gateway, the settings of a job, a policy, a hand-written fake), the grants of `roles.ts` and the role vocabulary, the database schemas and preview features of the Prisma datasource, the services of `docker-compose.yml`; the tables, the audited events and the read model stores a region does not hold are listed again from the tree (a read model store joins the list of `read-model-tables.ts`, with or without `--force`; one whose constructor is not the generated one is named in a note and among those the start warns of). At the same version `git diff` is empty. What it cannot keep is named in a note, file by file, with the command that writes it again: a region this version no longer holds, a marker left without its partner, a `roles` object it cannot read to its end, which it leaves out whole, the repositories left on the ORM a flag changed. Keeps `README.md`, `AGENTS.md`, `CLAUDE.md`, `src/main.ts`, the pipeline, the Drizzle journal `migrations/meta/_journal.json` and the tables the tests on a server keep their rows of (`test/support/test-database-kept.ts`) as the team's, merges `.gitignore` and `.dockerignore`; refuses, exit 2, while a file it would replace differs from the last commit | after the upgrade, on a clean working tree | the platform files of the new version, the files it kept, and notes | `git diff`, then `npm run verify` |
 | `npx ddd-ts-kit controllers`, `error-factories --plan` then `--apply`, `value-objects` | moves function routes to controllers, error classes to factories, value objects from a `Result` to factories that throw | when the project adopts those forms | the rewritten files and the config key | `npx ddd-ts-kit docs`, `npm run verify` |
 | `npx ddd-ts-kit platform-folders [--place <file>=<folder>]... [--dry-run]` | moves the files of `src/platform/` a project generated flat to their folders (`composition/`, `observability/`, `jobs/`, `auth/authentication/`, `auth/authorization/`, the folder of the model, `audit/search-audit-entries/`), with every import of them and the scripts of package.json | when `doctor` reports `folder src/platform: flat`; the generators and `init --force` keep the flat layout until then | the moved files, the rewritten imports, the files of the team it left flat | `npm run format`, `npm run verify` |
+| `npx ddd-ts-kit kernel-entries [--dry-run]` | takes each name the project imports from `@ddd-ts-kit/kernel` from the entry that exports it: the root keeps the domain alone, a port, a command or a query comes from `/application`, an adapter from `/infrastructure`, `/event-sourcing`, `/files` or `/read-model`, a double from `/testing`. Named imports, `import type`, inline `type`, aliases, statements on several lines and re-exports of names are read, and a name joins the import of its entry the file already holds; `declare module '@ddd-ts-kit/kernel'` names the entry of the interfaces it extends, and `new FileStaging(..)` constructs `StorageFileStaging` | when the compiler no longer finds a name at the root of the kernel, or `layer/domain-purity` and `layer/application-inward` report an entry of the kernel; run again, nothing moves | the rewritten files, each with the names it moved, and what it left with its file and its line (a namespace, `export *`, a dynamic import, a mock of the root) | `npm run format`, `npx ddd-ts-kit lint --fix`, `npm run verify` |
 | `npm run regenerate` | regenerate what derives from the config | after any change of the config | `.dependency-cruiser.cjs`, the generated documents | `npm run verify` |
 
 ## When something is refused
@@ -343,6 +344,7 @@ Usage
   ddd-ts-kit platform-folders [--place <file>=<folder>]... [--dry-run]
   ddd-ts-kit move-to-module <context> <module> <path>... [--dry-run] [--allow-cycle]
   ddd-ts-kit context-layout [<context>...] [--dry-run]
+  ddd-ts-kit kernel-entries [--dry-run]
   ddd-ts-kit affected [--base <git-ref>] [--head <git-ref>] [--format text|json|github|env]
   ddd-ts-kit affected --base <git-ref> --run <script>
   ddd-ts-kit check [paths...] [--rule <id>]... [--format text|json|github|gitlab] [--changed-since <git-ref>] [--explain]
@@ -448,6 +450,16 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    too; what derives from the tree is written again (.dependency-cruiser.cjs, the
                    declarations, the entries of knip), a config of a test runner to align is named, and knip
                    is told of the code lists where they are
+  kernel-entries   takes each name a project imports from @ddd-ts-kit/kernel from the entry that exports it,
+                   under the source root, test/ and scripts/: the root keeps the domain alone, a port, a
+                   command or a query comes from /application, an adapter from /infrastructure,
+                   /event-sourcing, /files or /read-model, a double from /testing. Named imports, import
+                   type, inline type, aliases, statements on several lines and re-exports of names are read; a
+                   statement whose names all go to one entry names that entry, otherwise each name joins the
+                   import of its entry the file already holds, or a new one. declare module of the root names
+                   the entry of the interfaces it extends, and new FileStaging(..) constructs
+                   StorageFileStaging. A namespace, export *, a dynamic import or a mock of the root is
+                   listed, with its file and its line, and left; run again, nothing moves
   controllers      moves the function routes of a project, or of one context, to controller classes: each
                    <name>.route.ts becomes <resource>/<name>/<name>.controller.ts behind the route group of
                    its resource, its schema files and its spec follow; a context is turned whole or not at all

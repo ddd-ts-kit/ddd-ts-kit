@@ -1,4 +1,4 @@
-const KERNEL = '@ddd-ts-kit/kernel';
+import { KERNEL_ENTRY_NAMES } from './kernel-entry-names';
 
 /**
  * The entries of the kernel that hold each name once, its root among them: a spec of the kernel
@@ -6,12 +6,7 @@ const KERNEL = '@ddd-ts-kit/kernel';
  * from the root, until `ddd-ts-kit kernel-entries` moves each to its own. The declarations entry
  * stands apart: its `Repository` is a decorator, not the port.
  */
-const ENTRIES = [
-  KERNEL,
-  ...['application', 'infrastructure', 'event-sourcing', 'files', 'read-model', 'testing'].map(
-    (entry) => `${KERNEL}/${entry}`,
-  ),
-];
+const ENTRIES = Object.keys(KERNEL_ENTRY_NAMES);
 
 /**
  * Whether a name imported from one specifier and from the other is one binding, whatever the

@@ -37,6 +37,7 @@ import { valueObjectsCommand } from './commands/value-objects';
 import { platformFoldersCommand } from './commands/platform-folders';
 import { moveToModuleCommand } from './commands/move-to-module';
 import { contextLayoutCommand } from './commands/context-layout';
+import { kernelEntriesCommand } from './commands/kernel-entries';
 import { affectedCommand } from './commands/affected';
 import { checksCommand } from './commands/checks';
 import { checkFileCommand, explainCommand, rulesCommand } from './commands/check';
@@ -86,6 +87,7 @@ export const COMMANDS: readonly Command[] = [
   platformFoldersCommand,
   moveToModuleCommand,
   contextLayoutCommand,
+  kernelEntriesCommand,
   affectedCommand,
   checksCommand,
   checkFileCommand,

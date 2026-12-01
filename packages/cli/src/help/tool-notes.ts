@@ -158,6 +158,22 @@ export const TOOL_NOTES: readonly Note[] = [
     ],
   },
   {
+    name: 'kernel-entries',
+    command: 'kernel-entries',
+    lines: [
+      'takes each name a project imports from @ddd-ts-kit/kernel from the entry that exports it,',
+      'under the source root, test/ and scripts/: the root keeps the domain alone, a port, a',
+      'command or a query comes from /application, an adapter from /infrastructure,',
+      '/event-sourcing, /files or /read-model, a double from /testing. Named imports, import',
+      'type, inline type, aliases, statements on several lines and re-exports of names are read; a',
+      'statement whose names all go to one entry names that entry, otherwise each name joins the',
+      'import of its entry the file already holds, or a new one. declare module of the root names',
+      'the entry of the interfaces it extends, and new FileStaging(..) constructs',
+      'StorageFileStaging. A namespace, export *, a dynamic import or a mock of the root is',
+      'listed, with its file and its line, and left; run again, nothing moves',
+    ],
+  },
+  {
     name: 'controllers',
     command: 'controllers',
     lines: [

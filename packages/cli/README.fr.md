@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:9a5476452760aba2 -->
+<!-- translation-of: README.md sha256:9669e2dcf6e7ad75 -->
 
 # ddd-ts-kit
 
@@ -127,7 +127,7 @@ peut supprimer, et, s'il a été tué pendant les renommages, les fichiers déj�
 commande complète. Toute commande qui lit les fichiers partagés du projet et les réécrit tient le verrou du projet
 tant qu'elle tourne, `.ddd-ts-kit/lock`, que git ignore : `init` sur un projet déjà initialisé,
 `generate`, `docs`, `sdk`, `drizzle-generate`, `move-to-module`, `context-layout`,
-`platform-folders`, `controllers`, `value-objects`, `error-factories`, `acceptance --lock` et
+`kernel-entries`, `platform-folders`, `controllers`, `value-objects`, `error-factories`, `acceptance --lock` et
 `depcruise-config --write`. Aucune ne le prend pour dire ce qu'elle écrirait (`--dry-run`,
 `--check`). Une deuxième commande attend jusqu'à cinq secondes, puis sort avec le code 2 en nommant
 la commande qui le tient et le correctif, les lancer l'une après l'autre :
@@ -1180,6 +1180,53 @@ ddd-ts-kit value-objects [--dry-run]
 Fait passer les objets-valeurs d'un projet d'un `Result` à des fabriques qui renvoient la valeur
 ou lèvent une erreur (`"stack.valueObjects": "throwing"`). Ce qu'il réécrit, et ce qu'il laisse à
 une personne, est dans [CONFIG.fr.md](../../docs/CONFIG.fr.md#stack).
+
+## kernel-entries
+
+```sh
+ddd-ts-kit kernel-entries [--dry-run]
+```
+
+Prend chaque nom qu'un projet importe de `@ddd-ts-kit/kernel` au point d'entrée qui l'exporte,
+sous la racine des sources, `test/` et `scripts/`. La racine du noyau n'exporte que le domaine
+(`AggregateRoot`, `ValueObject`, `DomainEvent`, les erreurs et les refus, `Result`,
+`StateMachine`, `Repository`, `StoredFile`) : un port, une commande ou une requête vient de
+`@ddd-ts-kit/kernel/application`, un adaptateur de `/infrastructure`, `/event-sourcing`, `/files`
+ou `/read-model`, une doublure de `/testing`. Une seule table donne le point d'entrée de chaque
+nom ; une *spec* la tient aux sources du noyau.
+
+```ts
+// before
+import { AggregateRoot, type Clock, InMemoryCache } from '@ddd-ts-kit/kernel';
+
+// after
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { type Clock } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCache } from '@ddd-ts-kit/kernel/infrastructure';
+```
+
+- **Lu** : les imports nommés, `import type`, un `type` en ligne, un alias (`Clock as Time`),
+  une instruction sur plusieurs lignes, un réexport de noms (`export { Clock } from '..'`), depuis
+  la racine et depuis un point d'entrée qui n'exporte plus le nom.
+- **Écrit** : une instruction dont tous les noms vont au même point d'entrée nomme ce point
+  d'entrée, sa mise en page gardée ; sinon chaque nom rejoint l'import de son point d'entrée que
+  le fichier contient déjà (un type à côté de valeurs sous la forme `type Name`, un nom jamais
+  lié deux fois), ou une nouvelle instruction après celle qu'il quitte.
+- **Avec eux** : `declare module '@ddd-ts-kit/kernel'` nomme le point d'entrée des interfaces
+  qu'il étend (`SessionExtensions`, `LogFields` : `@ddd-ts-kit/kernel/application`), et
+  `new FileStaging(..)` construit `StorageFileStaging` de `@ddd-ts-kit/kernel/files`, puisque
+  `FileStaging` est désormais le port que nomme un cas d'usage.
+- **Laissé, et listé avec son fichier et sa ligne** : un espace de noms
+  (`import * as kernel`), `export *`, un import dynamique ou un *mock* de la racine, un nom que
+  le noyau n'exporte pas, et une instruction qui contient un commentaire ou partage sa ligne
+  quand ses noms vont à plusieurs points d'entrée.
+
+`--dry-run` n'écrit rien et affiche le même rapport ; `--json` le donne sous la forme
+`{ dryRun, rewritten: [{ file, moved: [{ name, to }] }], manual }`. Relancée, la commande n'a
+plus rien à faire. Lancez ensuite le formateur et `ddd-ts-kit lint --fix` (un port désormais
+nommé seulement comme type prend `import type`), puis les vérifications : `layer/domain-purity`
+et `layer/application-inward` tiennent `domain/` à la racine et `application/` à la racine, à
+`/application` et à `/declarations`.
 
 ## controllers
 
