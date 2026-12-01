@@ -34,7 +34,16 @@ runs:
     - name: Install (no run installed this lockfile yet, or the cache was evicted)
       if: steps.modules.outputs.cache-hit != 'true'
       shell: bash
-      run: npm ci
+      # A native module fetches its prebuilt binary from the host of its publisher, which fails
+      # now and then; the build it falls back on has no place on a runner. A failed install is
+      # tried again, twice, before the job says so.
+      run: |
+        for attempt in 1 2 3; do
+          if npm ci; then exit 0; fi
+          echo "::warning::npm ci failed (attempt $attempt of 3)"
+          sleep $((attempt * 20))
+        done
+        exit 1
     # One build per state of the sources, shared the same way. The key holds every input of the
     # compiler, so a hit is the output of these sources and of no others; the build info comes
     # with it, and a later `tsc -b` finds it current.
