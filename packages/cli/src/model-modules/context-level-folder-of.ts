@@ -1,6 +1,6 @@
+import { SHARED_FOLDER } from '@ddd-ts-kit/architecture';
 import type { Workspace } from '../workspace';
 import type { ContextTree } from './context-tree';
-import { SHARED_FOLDER } from './module-layers';
 
 /**
  * Where a context keeps a folder of what belongs to none of its modules (`presentation/http`,

@@ -1,8 +1,6 @@
+import { aliasRoots, specifierSuffix, toAlias } from '@ddd-ts-kit/architecture';
 import { CliError } from '../cli-error';
 import { CONFIG_FILE, type Config } from '../config';
-import { aliasRoots } from './alias-roots';
-import { specifierSuffix } from './specifier-suffix';
-import { toAlias } from './to-alias';
 
 /**
  * How a generated import names a file of the project, given from the project root with or

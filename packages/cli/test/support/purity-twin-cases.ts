@@ -299,4 +299,14 @@ export const PURITY_TWIN_CASES: readonly PurityTwinCase[] = [
     ],
     found: [`${ENVIRONMENT}:3`, `${ENVIRONMENT}:4`],
   },
+  {
+    what: 'an import by name from a module named like a member of every object, which no table lists',
+    layer: 'domain',
+    source: [
+      "import { name } from 'constructor';",
+      "import { valueOf } from 'toString';",
+      'export const read = [name, valueOf];',
+    ],
+    found: [],
+  },
 ];

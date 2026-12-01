@@ -1,4 +1,4 @@
-import type { ContextFile } from './context-file';
+import type { ContextFile } from '@ddd-ts-kit/architecture';
 
 /**
  * Where a file of a context is, relative to it: at the root, unless only the place an earlier

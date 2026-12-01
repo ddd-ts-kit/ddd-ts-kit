@@ -1,5 +1,5 @@
+import type { Location } from '@ddd-ts-kit/architecture';
 import type { Config, Severity } from '../../config';
-import type { Location } from './location';
 import type { SourceFile } from './source-file';
 
 /**

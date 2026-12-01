@@ -1,8 +1,8 @@
+import { locate } from '@ddd-ts-kit/architecture';
 import { defaultSeverity } from '../catalogue/default-severity';
 import { severityOf } from '../catalogue/severity-of';
 import type { Project } from '../model/project';
 import { fileSeverity } from './file-severity';
-import { locate } from './locate';
 import { sourceReader } from './source-reader';
 
 type Asked = 'severity' | 'defaultSeverity' | 'fileSeverity' | 'locate' | 'sourceAt';

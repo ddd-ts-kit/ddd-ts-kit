@@ -1,5 +1,5 @@
+import type { ContextLocation } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
-import type { ContextLocation } from '../project/location';
 import { keyName } from '../support/classes/key-name';
 import { defineRule } from '../support/rule/define-rule';
 import { inContext } from '../support/imports/in-context';

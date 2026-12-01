@@ -1,5 +1,5 @@
+import { GLOBAL_OBJECTS } from '@ddd-ts-kit/architecture';
 import { ASTUtils, AST_NODE_TYPES, TSESLint, type TSESTree } from '@typescript-eslint/utils';
-import { GLOBAL_OBJECTS } from '../purity/reference/global-objects';
 import { propertyName } from './property-name';
 
 /** How many `const` aliases are followed back to what they name: `const a = Date; const b = a;`. */

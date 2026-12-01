@@ -1,4 +1,4 @@
-import type { Config } from '../../project/config';
+import type { Config } from '@ddd-ts-kit/architecture';
 import { GENERIC_WORDS } from './generic-words';
 
 /** The `words` and `allow` options of the rule, which come over `businessNames` of the config. */

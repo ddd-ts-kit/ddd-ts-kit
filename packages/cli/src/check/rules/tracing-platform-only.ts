@@ -1,7 +1,7 @@
+import { isUnder } from '@ddd-ts-kit/architecture';
 import type { ProjectFacts } from '../model/project';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
-import { isUnder } from '../project/is-under';
 
 const TRACING_PACKAGE = '@ddd-ts-kit/tracing';
 const OPEN_TELEMETRY_SCOPE = '@opentelemetry/';

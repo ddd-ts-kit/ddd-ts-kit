@@ -1,7 +1,7 @@
+import { declaredModules } from '@ddd-ts-kit/architecture';
 import { CliError } from '../cli-error';
 import type { Config } from '../config';
 import { readName } from '../naming';
-import { declaredModules } from './declared-modules';
 
 /**
  * The module of the model a command was given, in kebab-case as the config names it; refused,

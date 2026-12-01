@@ -1,5 +1,5 @@
+import type { ContextLocation } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
-import type { ContextLocation } from '../project/location';
 import { className } from '../support/classes/class-name';
 import { type Callable, isCallable } from '../support/classes/is-callable';
 import { memberName } from '../support/classes/member-name';

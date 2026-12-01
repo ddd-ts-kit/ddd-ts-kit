@@ -101,6 +101,27 @@ ruleTester.run('declarations-constructor-injection', declarationsConstructorInje
       ],
     },
     {
+      // A background job is a declared class like any other: its constructor is read.
+      ...at(
+        `${BILLING}/application/background/send-receipt.background-job.ts`,
+        declaring(
+          'Background',
+          "interface Settings {}\n@Background({ name: 'billing.send-receipt', payload: Receipt })\nexport class SendReceiptJob {\n  constructor(private readonly settings: Settings) {}\n}",
+        ),
+        DECLARED,
+      ),
+      errors: [
+        {
+          messageId: 'parameter',
+          data: {
+            name: 'settings',
+            className: 'SendReceiptJob',
+            flaw: 'is typed `Settings`, an interface: only a class exists at run time and can be an injection token',
+          },
+        },
+      ],
+    },
+    {
       ...at(
         JOB,
         declaring(

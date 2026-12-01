@@ -1,5 +1,5 @@
+import { PURITY_TABLES } from '@ddd-ts-kit/architecture';
 import { purityRule } from '../support/purity/purity-rule';
-import { PURITY_TABLES } from '../support/purity/reference/purity-tables';
 
 export const purityNoSystemClock = purityRule(PURITY_TABLES['purity/no-system-clock']);
 

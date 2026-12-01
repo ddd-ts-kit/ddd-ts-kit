@@ -1,6 +1,6 @@
+import { TEST_FOLDER } from '@ddd-ts-kit/architecture';
 import type { ContextTree } from './context-tree';
 import { intoModule } from './into-module';
-import { TEST_FOLDER } from './module-layers';
 
 /**
  * Where the tests of a module of the model go, from the project root, for a folder of the tests

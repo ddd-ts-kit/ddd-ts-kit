@@ -1,4 +1,4 @@
-import type { ProjectDirectory } from './project-directories';
+import type { ProjectDirectory } from '@ddd-ts-kit/architecture';
 
 /** What the kit says of a directory of the config that leads out of the project, with its default inside it as the example. */
 export function leavingDirectoryProblem(

@@ -1,5 +1,5 @@
+import { DECLARED_ROLES } from '@ddd-ts-kit/architecture';
 import { barrelFile } from './barrel-file';
-import { DECLARED_ROLES } from './declared-role';
 import { moduleSplit } from '../model-modules';
 
 /** The layers role files live in: `application`, `infrastructure`, `presentation`. */

@@ -1,11 +1,11 @@
-import type { ContextLocation } from '../model/context-location';
+import { isPortFile } from '@ddd-ts-kit/architecture';
+import type { ContextLocation } from '@ddd-ts-kit/architecture';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
 import { bodilessMembers } from '../ports/bodiless-members';
 import type { ClassShape } from '../structure/class-shape';
 import { inContext } from '../support/in-context';
-import { isPortFile } from '../support/is-port-file';
 
 const LIST_METHOD = /^list(?=[A-Z]|$)/;
 const LIST_CLASS = /^List(?=[A-Z]|$)/;

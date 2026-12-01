@@ -1,7 +1,7 @@
+import { DECLARATION_DECORATORS } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import type { ClassNode } from '../classes/class-name';
 import { propertyName } from '../globals/property-name';
-import { DECLARED_ROLES } from './declared-roles';
 
 /** The entry of the kernel that holds the declaration decorators. */
 export const DECLARATIONS_ENTRY = '@ddd-ts-kit/kernel/declarations';
@@ -9,7 +9,7 @@ export const DECLARATIONS_ENTRY = '@ddd-ts-kit/kernel/declarations';
 /** The entry the decorators of the edge come from: a controller, a guard, a request mapper, a serializer. */
 const EDGE_ENTRY = '@ddd-ts-kit/http';
 
-const DECLARATION_DECORATORS: ReadonlySet<string> = new Set(DECLARED_ROLES.flatMap((role) => role.decorators));
+const DECLARATIONS: ReadonlySet<string> = new Set(DECLARATION_DECORATORS);
 
 /** A declaration decorator a class carries, under the name the kernel exports it with. */
 export interface Declaration {
@@ -60,7 +60,7 @@ export function declarationReader(program: TSESTree.Program): DeclarationReader 
 
     const exported = propertyName(callee);
 
-    return exported !== undefined && DECLARATION_DECORATORS.has(exported) ? exported : undefined;
+    return exported !== undefined && DECLARATIONS.has(exported) ? exported : undefined;
   };
 
   return (node) => node.decorators.flatMap((decorator) => declarationOf(decorator, nameOf));
@@ -74,7 +74,7 @@ function namedDeclaration(specifier: TSESTree.ImportClause): [string, string][] 
   const exported =
     specifier.imported.type === AST_NODE_TYPES.Identifier ? specifier.imported.name : specifier.imported.value;
 
-  return DECLARATION_DECORATORS.has(exported) ? [[specifier.local.name, exported]] : [];
+  return DECLARATIONS.has(exported) ? [[specifier.local.name, exported]] : [];
 }
 
 function declarationOf(

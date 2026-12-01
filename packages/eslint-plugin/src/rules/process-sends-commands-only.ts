@@ -1,4 +1,4 @@
-import type { ImportTarget } from '../project/resolve-import';
+import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import type { LintedFile } from '../project/linted-file';
 import { defineRule } from '../support/rule/define-rule';
 import { importListener } from '../support/imports/import-listener';

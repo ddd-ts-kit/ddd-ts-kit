@@ -1,6 +1,6 @@
+import { resolveImport } from '@ddd-ts-kit/architecture';
 import type { Config } from '../config';
 import type { SourceFile } from '../check/model/source-file';
-import { resolveImport } from '../check/project/resolve-import';
 import type { Scan } from '../check/scan/scan';
 import { matchingBracket } from '../check/text/matching-bracket';
 import { regionsOf } from '../markers';

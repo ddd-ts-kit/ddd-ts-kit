@@ -1,4 +1,4 @@
-import type { ImportTarget } from '../check/model/import-target';
+import type { ImportTarget } from '@ddd-ts-kit/architecture';
 
 /** An entry of `LISTED`, `['<context>', <Store>]`. */
 export interface ListedEntry {

@@ -1,7 +1,7 @@
+import { parseConfig } from '@ddd-ts-kit/architecture';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CONFIG_FILE } from './config-file';
-import { parseConfig } from './parse-config';
 import type { Project } from './linted-file';
 
 const projectsByDirectory = new Map<string, Project | undefined>();

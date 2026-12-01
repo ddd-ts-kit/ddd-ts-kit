@@ -1,17 +1,13 @@
-import type { Config } from '../project/config';
-import type { ContextLocation } from '../project/location';
-import type { ImportTarget } from '../project/resolve-import';
-import type { Layer } from '../project/layer';
+import { describeTarget, isBackgroundJobFile } from '@ddd-ts-kit/architecture';
+import type { Config, ContextLocation, ImportTarget, Layer } from '@ddd-ts-kit/architecture';
 import { DECLARATIONS_ENTRY } from '../support/declarations/declaration-reader';
 import { isDeclaredStyle } from '../support/declarations/is-declared-style';
 import { defineRule } from '../support/rule/define-rule';
-import { describeTarget } from '../support/imports/describe-target';
 import { importListener } from '../support/imports/import-listener';
 import { inLayer } from '../support/imports/in-layer';
 import { OUTSIDE_CONCERN_MESSAGE } from '../support/outside-concerns/outside-concern-message';
 import { judgePackage } from '../support/outside-concerns/judge-package';
 import { OUTER_ENTRY_MESSAGE } from '../support/outside-concerns/outer-entry';
-import { isBackgroundJobFile } from '../support/scheduling/is-background-job-file';
 
 const INWARD: readonly Layer[] = ['domain', 'application', 'published-language'];
 

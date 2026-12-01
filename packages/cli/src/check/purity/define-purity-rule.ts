@@ -1,3 +1,4 @@
+import type { PurityTable } from '@ddd-ts-kit/architecture';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
 import type { RuleDoc } from '../model/rule-doc';
@@ -5,7 +6,6 @@ import type { SourceFile } from '../model/source-file';
 import { inLayers } from '../support/in-layers';
 import { forbiddenNamedImports } from './forbidden-named-imports';
 import { forbiddenUses } from './forbidden-uses';
-import type { PurityTable } from './reference/purity-table';
 
 /**
  * The three purity/* rules share one mechanism: the globals and the modules their table forbids

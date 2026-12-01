@@ -1,4 +1,4 @@
-import { DECLARED_ROLES, type DeclaredRole } from './declared-role';
+import { declaredRoleAt, type DeclaredRole } from '@ddd-ts-kit/architecture';
 import { moduleSplit } from '../model-modules';
 
 /**
@@ -7,15 +7,5 @@ import { moduleSplit } from '../model-modules';
  * for a path already read without its module.
  */
 export function declaredRoleOf(inModule: string, modules: readonly string[]): DeclaredRole | undefined {
-  const file = moduleSplit(inModule, modules).path;
-
-  if (!file.endsWith('.ts') || file.endsWith('.d.ts') || file.endsWith('.spec.ts')) {
-    return undefined;
-  }
-
-  const stem = file.slice(0, -'.ts'.length);
-
-  return DECLARED_ROLES.find(
-    (role) => stem.endsWith(`.${role.suffix}`) && role.folders.some((folder) => file.startsWith(`${folder}/`)),
-  );
+  return declaredRoleAt(moduleSplit(inModule, modules).path);
 }

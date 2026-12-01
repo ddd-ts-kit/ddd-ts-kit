@@ -1,6 +1,6 @@
+import { JAVASCRIPT_GLOBALS } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import { descendants } from '../descendants';
-import { JAVASCRIPT_GLOBALS } from './javascript-globals';
 import { rootName } from './root-name';
 import { unwrapped } from './unwrapped';
 

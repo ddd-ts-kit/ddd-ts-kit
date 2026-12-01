@@ -1,5 +1,5 @@
+import type { Location } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
-import type { Location } from '../../project/location';
 import type { DeclaredValue } from './declared-value';
 
 /** A source of the project: its path from the root, and where it stands. */

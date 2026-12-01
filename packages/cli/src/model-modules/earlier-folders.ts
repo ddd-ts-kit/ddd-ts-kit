@@ -1,5 +1,5 @@
+import { SHARED_FOLDERS, TEST_FOLDER } from '@ddd-ts-kit/architecture';
 import { isHeldByShared } from './is-held-by-shared';
-import { SHARED_FOLDERS, TEST_FOLDER } from './module-layers';
 
 /**
  * The folders at the level of a context divided into modules that are laid out as before its

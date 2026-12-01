@@ -1,4 +1,4 @@
-import { DECLARATION_DECORATORS, DECORATOR_ENTRIES } from '../../declared/declared-role';
+import { DECLARATION_DECORATORS, DECORATOR_ENTRIES } from '@ddd-ts-kit/architecture';
 import type { Scan } from '../scan/scan';
 import { braceDepthAt } from '../text/brace-depth-at';
 import { BRACKETS } from '../text/brackets';

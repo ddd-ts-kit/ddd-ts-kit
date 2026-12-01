@@ -1,7 +1,6 @@
+import { forbiddenNamedImport, type PurityTable } from '@ddd-ts-kit/architecture';
 import type { Scan } from '../scan/scan';
 import type { ForbiddenUse } from './forbidden-use';
-import { forbiddenNamedImport } from './reference/forbidden-named-import';
-import type { PurityTable } from './reference/purity-table';
 
 const NAMED_IMPORT = /(?<![\w$.])import\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^{}]*)\}\s*from\s*(?=['"])/g;
 /** The exported name of each part of an import clause, `type` and what follows `as` left out. */

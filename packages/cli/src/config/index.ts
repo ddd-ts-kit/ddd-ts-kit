@@ -17,21 +17,11 @@ export { COVERAGE_METRICS } from './coverage-metrics';
 export { coverageProblems } from './coverage-problems';
 export { MUTATION_LAYERS } from './mutation-layers';
 export { mutationProblems } from './mutation-problems';
-export type {
-  Config,
-  ContextConfig,
-  OpenApiDocumentConfig,
-  Deviation,
-  Limits,
-  ModuleConfig,
-  Upstream,
-} from './config';
+export type { Limits, ModuleConfig, Upstream } from '@ddd-ts-kit/architecture';
+export type { Config, ContextConfig, OpenApiDocumentConfig, Deviation } from './config';
 export { CONFIG_FILE } from './config-file';
-export { defaultAllowedPackages } from './default-allowed-packages';
-export { DEFAULT_IMPORT_ALIAS } from './default-import-alias';
 export { DEFAULT_IMPORT_EXTENSION } from './default-import-extension';
 export { editConfigText } from './edit-config-text';
-export { FUNCTION_LINES_CEILING } from './function-lines-ceiling';
 export { GUARD_MODES } from './guard-modes';
 export { WORKTREE_MODES } from './worktree-modes';
 export { IMPORT_EXTENSIONS } from './import-extensions';
@@ -39,12 +29,8 @@ export { isControlPlane } from './is-control-plane';
 export { isOneOf } from './is-one-of';
 export { openApiProblems } from './open-api-problems';
 export { parseConfig } from './parse-config';
-export { insideDefaultsOf } from './inside-defaults-of';
-export { leavesProject } from './leaves-project';
 export { leavingDirectoryProblem } from './leaving-directory-problem';
-export { PROJECT_DIRECTORIES } from './project-directories';
 export { projectSeverity } from './project-severity';
-export { DEFAULT_SDK_NAME } from './default-sdk-name';
 export { sdkProblems } from './sdk-problems';
 export { readConfig } from './read-config';
 export { REFERENCE_BUDGET } from './reference-budget';
@@ -53,9 +39,26 @@ export { REFERENCE_MUTATION } from './reference-mutation';
 export { RELATIONSHIPS } from './relationships';
 export { restackConfigText } from './restack-config-text';
 export { serializeConfig } from './serialize-config';
-export { SEVERITIES, type Severity } from './severities';
 export {
   ASSEMBLIES,
+  DEPENDENCY_STATEMENTS,
+  defaultAllowedPackages,
+  DEFAULT_IMPORT_ALIAS,
+  DEFAULT_SDK_NAME,
+  FUNCTION_LINES_CEILING,
+  insideDefaultsOf,
+  leavesProject,
+  LITERAL_FORMS,
+  PROJECT_DIRECTORIES,
+  REFUSAL_FORMS,
+  SCHEMA_FORMS,
+  SEVERITIES,
+  type Severity,
+  STYLES,
+  VALIDATION_STACKS,
+  VALUE_FORMS,
+} from '@ddd-ts-kit/architecture';
+export {
   AUDIT_MODES,
   AUTHN_STACKS,
   AUTHZ_STACKS,
@@ -67,12 +70,9 @@ export {
   SEARCH_STACKS,
   CI_PLATFORMS,
   DATABASE_STACKS,
-  DEPENDENCY_STATEMENTS,
-  REFUSAL_FORMS,
   ROUTE_FORMS,
   REPRESENTATION_MODES,
   FORM_MODES,
-  SCHEMA_FORMS,
   DI_STACKS,
   DOCS_UIS,
   ERROR_REPORTERS,
@@ -85,12 +85,8 @@ export {
   TENANCY_STRATEGIES,
   QUEUE_ORMS,
   QUEUE_STORES,
-  STYLES,
   TEST_STACKS,
-  VALIDATION_STACKS,
   VALUE_OBJECT_FORMS,
-  LITERAL_FORMS,
-  VALUE_FORMS,
   type OrmStack,
   type Stack,
 } from './stack';

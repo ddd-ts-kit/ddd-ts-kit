@@ -1,3 +1,10 @@
+import {
+  forbiddenCall,
+  forbiddenConstruction,
+  forbiddenMember,
+  forbiddenNamedImport,
+  type PurityTable,
+} from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import type { LintedFile } from '../../project/linted-file';
 import { ambientName } from '../globals/ambient-name';
@@ -5,11 +12,6 @@ import { propertyName } from '../globals/property-name';
 import { importListener, type ImportListener } from '../imports/import-listener';
 import { innerLayer } from '../imports/inner-layer';
 import { defineRule, type Report } from '../rule/define-rule';
-import { forbiddenCall } from './reference/forbidden-call';
-import { forbiddenConstruction } from './reference/forbidden-construction';
-import { forbiddenMember } from './reference/forbidden-member';
-import { forbiddenNamedImport } from './reference/forbidden-named-import';
-import type { PurityTable } from './reference/purity-table';
 
 /** The three purity/* rules share one mechanism: forbidden globals and modules in domain/ and application/. */
 export function purityRule(table: PurityTable) {

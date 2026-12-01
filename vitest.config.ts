@@ -44,6 +44,7 @@ class SlowFirstSequencer extends BaseSequencer {
  * integration job runs them on a real server too.
  */
 const FLOORS: Readonly<Record<string, readonly [number, number, number, number]>> = {
+  architecture: [100, 99, 100, 100],
   aspects: [99, 97, 99, 100],
   audit: [100, 95, 100, 100],
   auth: [99, 96, 99, 100],

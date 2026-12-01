@@ -1,6 +1,6 @@
+import { isPortFile } from '@ddd-ts-kit/architecture';
+import { type ContextLocation, resolveImport } from '@ddd-ts-kit/architecture';
 import { ASTUtils, AST_NODE_TYPES, TSESLint, type TSESTree } from '@typescript-eslint/utils';
-import { resolveImport } from '../project/resolve-import';
-import type { ContextLocation } from '../project/location';
 import type { LintedFile } from '../project/linted-file';
 import { calleeName } from '../support/calls/callee-name';
 import { declaredRoleOf } from '../support/declarations/declared-role-of';
@@ -9,7 +9,6 @@ import { defineRule, type Report } from '../support/rule/define-rule';
 import { propertyName } from '../support/globals/property-name';
 import { inContext } from '../support/imports/in-context';
 import { staticString } from '../support/imports/static-string';
-import { isPortFile } from '../support/ports/is-port-file';
 
 type MessageId = 'foreignSchema' | 'foreignTable' | 'mutableBinding' | 'mutableState' | 'foreignWiring' | 'foreignPort';
 type Tell = Report<MessageId>;
@@ -301,7 +300,7 @@ function foreignPorts(file: LintedFile, here: ContextLocation, tell: Tell): TSES
       }
 
       const there = target.location.context;
-      const taken = isPortFile(file.config, target.path) ? node.specifiers : [];
+      const taken = isPortFile(target.path, target.location) ? node.specifiers : [];
 
       for (const specifier of taken) {
         tell({

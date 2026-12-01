@@ -3,7 +3,6 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readStoredShape } from '../src/check/event-sourcing/read-stored-shape';
 import { scan } from '../src/check/scan/scan';
-import { isPastWord } from '../src/naming';
 import { parseConfig } from '../src/config';
 import { writeStoredEventsLock } from '../src/docs/write-stored-events-lock';
 import { Workspace } from '../src/workspace';
@@ -83,11 +82,6 @@ describe('event-sourcing/state-in-apply', () => {
 });
 
 describe('event-sourcing/past-tense', () => {
-  it('knows the regular and the common irregular past participles', () => {
-    expect(['issued', 'Taken', 'withdrawn', 'paid', 'held', 'set', 'sent', 'won'].every(isPastWord)).toBe(true);
-    expect(['issue', 'cancel', 'book', 'show', 'pay'].some(isPastWord)).toBe(false);
-  });
-
   it('judges the events of event-sourced aggregates only', () => {
     const root = projectWith({
       [AGGREGATE]: invoice().replace('InvoicePaid }', 'InvoicePaid, PayInvoice }'),

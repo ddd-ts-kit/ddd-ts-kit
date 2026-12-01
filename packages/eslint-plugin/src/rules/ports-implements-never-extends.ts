@@ -1,3 +1,4 @@
+import { isPortFile } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESLint, type TSESTree } from '@typescript-eslint/utils';
 import { parserOf } from '../support/parse/parser-of';
 import { calleeName } from '../support/calls/callee-name';
@@ -6,7 +7,6 @@ import { declarationReader } from '../support/declarations/declaration-reader';
 import { defineRule, type Report } from '../support/rule/define-rule';
 import { inContext } from '../support/imports/in-context';
 import { importedBindings } from '../support/ports/imported-bindings';
-import { isPortFile } from '../support/ports/is-port-file';
 import { classFinder, type ClassFinder } from '../support/classes/class-finder';
 
 type MessageId = 'notImplemented' | 'extended';
@@ -36,7 +36,10 @@ export const portsImplementsNeverExtends = defineRule<MessageId>({
       const parent = node.superClass?.type === AST_NODE_TYPES.Identifier ? node.superClass : undefined;
       const target = parent === undefined ? undefined : imported.get(parent.name)?.target;
 
-      return parent !== undefined && isAdapterLayer && target?.kind === 'file' && isPortFile(file.config, target.path)
+      return parent !== undefined &&
+        isAdapterLayer &&
+        target?.kind === 'file' &&
+        isPortFile(target.path, target.location)
         ? [parent]
         : [];
     };

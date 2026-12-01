@@ -1,3 +1,4 @@
+import { isPortFile } from '@ddd-ts-kit/architecture';
 import { DECLARED_ROLES, declaredRoleOf } from '../../declared';
 import { classesOf } from '../declarations/classes-of';
 import { DECLARATIONS_ENTRY } from '../declarations/declarations-entry';
@@ -10,7 +11,6 @@ import { importedFrom } from '../support/imported-from';
 import { escapeRegExp } from '../text/escape-reg-exp';
 import { inLayer } from '../support/in-layer';
 import { isDeclaredStyle } from '../support/is-declared-style';
-import { isPortFile } from '../support/is-port-file';
 import { pathInContext } from '../support/path-in-context';
 import { perFile } from '../support/per-file';
 import { WITHOUT_MODULE } from '../../model-modules';

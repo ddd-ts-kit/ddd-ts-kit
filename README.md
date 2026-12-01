@@ -267,6 +267,7 @@ host runs.
 | [`@ddd-ts-kit/testing`](packages/testing) | builders, given/when/then scenarios, contract suites, end-to-end harness |
 | [`@ddd-ts-kit/drizzle`](packages/drizzle), [`knex`](packages/knex), [`prisma`](packages/prisma), [`typeorm`](packages/typeorm) | unit of work, outbox store, read models, tenant isolation, event store |
 | [`@ddd-ts-kit/eslint-plugin`](packages/eslint-plugin) | the code rules on the syntax tree, with presets |
+| [`@ddd-ts-kit/architecture`](packages/architecture) | what the CLI checker and the ESLint plugin both judge with: the config, where a file sits, what an import reaches; no dependency |
 
 Everything talks through ports of the kernel, so each piece is replaceable: another broker, ORM or
 HTTP framework is an adapter that passes the same contract suite. Each package README says its

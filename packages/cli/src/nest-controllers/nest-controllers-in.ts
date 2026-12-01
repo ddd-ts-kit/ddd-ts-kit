@@ -1,5 +1,5 @@
+import { aliasRoots } from '@ddd-ts-kit/architecture';
 import { specifierOf } from '../alias';
-import { aliasRoots } from '../alias/alias-roots';
 import { scan } from '../check/scan/scan';
 import type { ImportRecord } from '../check/scan/import-record';
 import type { ClassShape } from '../check/structure/class-shape';

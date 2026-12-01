@@ -1,5 +1,5 @@
+import { resolveImport } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
-import { resolveImport } from '../../project/resolve-import';
 import type { LintedFile } from '../../project/linted-file';
 import type { ImportedBinding } from './imported-binding';
 

@@ -1,10 +1,10 @@
+import { DECLARATION_DECORATORS } from '@ddd-ts-kit/architecture';
 import { argumentsOf } from '../../check/declarations/arguments-of';
 import { declaredAs } from '../../check/declarations/declared-as';
 import type { Decoration } from '../../check/declarations/decoration';
 import type { Finding } from '../../check/model/finding';
 import type { SourceFile } from '../../check/model/source-file';
 import { splitTopLevel } from '../../check/text/split-top-level';
-import { DECLARATION_DECORATORS } from '../declared-role';
 import type { ClassInjection } from './class-injection';
 import { constructorOf } from './constructor-of';
 import { parameterShape } from './parameter-shape';

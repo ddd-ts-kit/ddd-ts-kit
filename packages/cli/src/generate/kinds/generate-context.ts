@@ -1,3 +1,4 @@
+import { CONTEXT_FOLDERS } from '@ddd-ts-kit/architecture';
 import {
   addContextToConfigText,
   CLASSIFICATIONS,
@@ -12,7 +13,6 @@ import { CliError } from '../../cli-error';
 import { MissingPrerequisite } from '../missing-prerequisite';
 import { parseContextName, type Name } from '../../naming';
 import { TECHNICAL_WORDS } from '../../check/language/technical-words';
-import { CONTEXT_FOLDERS } from '../../model-modules/module-layers';
 import { SHARED_KERNEL } from '../shared-kernel-scope';
 import { PRISMA_MAIN_SCHEMA, prismaSchemaOf } from '../../prisma-schema';
 import type { Workspace } from '../../workspace';

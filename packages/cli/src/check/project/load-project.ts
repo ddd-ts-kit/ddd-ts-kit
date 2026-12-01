@@ -1,3 +1,4 @@
+import { isUnder } from '@ddd-ts-kit/architecture';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readConfig, type Config } from '../../config';
@@ -5,7 +6,6 @@ import type { Project } from '../model/project';
 import type { SourceFile } from '../model/source-file';
 import { assembleProject } from './assemble-project';
 import { isSource } from './is-source';
-import { isUnder } from './is-under';
 import { loadSourceFile } from './load-source-file';
 import { notInTheTree } from './not-in-the-tree';
 import { walkDirectory } from './walk-directory';

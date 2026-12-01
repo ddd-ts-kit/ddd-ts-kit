@@ -1,3 +1,4 @@
+import { toPosix } from '@ddd-ts-kit/architecture';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CliError } from '../../cli-error';
@@ -12,7 +13,6 @@ import { runCheck } from '../engine/run-check';
 import { summarize } from '../engine/summarize';
 import { isSource } from '../project/is-source';
 import { loadProject } from '../project/load-project';
-import { toPosix } from '../project/to-posix';
 import { knownRules } from './known-rules';
 
 /**

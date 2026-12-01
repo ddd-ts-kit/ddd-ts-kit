@@ -1,8 +1,8 @@
+import { isPastFact } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 import { isAggregateFile } from '../support/event-sourcing/is-aggregate-file';
 import { isEventSourcedClass } from '../support/event-sourcing/is-event-sourced-class';
 import { factWords } from '../support/event-sourcing/fact-words';
-import { isPastFact } from '../support/event-sourcing/is-past-fact';
 import { importListener, type ImportedName } from '../support/imports/import-listener';
 import { defineRule } from '../support/rule/define-rule';
 

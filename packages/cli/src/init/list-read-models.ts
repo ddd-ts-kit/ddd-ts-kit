@@ -1,8 +1,8 @@
+import { resolveImport } from '@ddd-ts-kit/architecture';
 import { specifierOf } from '../alias';
 import type { SourceFile } from '../check/model/source-file';
 import { isSource } from '../check/project/is-source';
 import { loadSourceFile } from '../check/project/load-source-file';
-import { resolveImport } from '../check/project/resolve-import';
 import type { Config } from '../config';
 import { ownEntry } from '../config/values/own-entry';
 import { applyWiring } from '../generate/apply-wiring';

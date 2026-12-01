@@ -1,16 +1,15 @@
+import { isPortFile } from '@ddd-ts-kit/architecture';
+import type { ContextLocation, ImportTarget } from '@ddd-ts-kit/architecture';
 import { CONFIG_FILE } from '../../config';
 import { declaredRoleOf } from '../../declared';
-import type { ContextLocation } from '../model/context-location';
 import type { Finding } from '../model/finding';
 import type { Flaw } from '../model/flaw';
-import type { ImportTarget } from '../model/import-target';
 import type { Project } from '../model/project';
 import type { ResolvedImport } from '../model/resolved-import';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
 import { inContext } from '../support/in-context';
 import { isDeclaredStyle } from '../support/is-declared-style';
-import { isPortFile } from '../support/is-port-file';
 import { lineOfSequence } from '../support/line-of-sequence';
 import { pathInContext } from '../support/path-in-context';
 import { reporter } from '../support/reporter';

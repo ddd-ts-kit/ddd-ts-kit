@@ -1,5 +1,4 @@
-import type { ContextLocation } from '../../project/location';
-import type { Layer } from '../../project/layer';
+import type { ContextLocation, Layer } from '@ddd-ts-kit/architecture';
 import type { LintedFile } from '../../project/linted-file';
 
 export function inLayer(file: LintedFile, layer: Layer): ContextLocation | undefined {

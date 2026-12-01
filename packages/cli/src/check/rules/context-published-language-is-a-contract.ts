@@ -1,6 +1,6 @@
-import type { ImportTarget } from '../model/import-target';
+import { describeTarget } from '@ddd-ts-kit/architecture';
+import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import type { FileRule } from '../model/rule';
-import { describeTarget } from '../support/describe-target';
 import { inLayer } from '../support/in-layer';
 
 const FIX =

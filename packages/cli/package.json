@@ -52,7 +52,10 @@
     "build": "tsc -b && node ../../pipeline/monorepo/add-extensions.mjs dist",
     "prepack": "node -e \"require('node:fs').copyFileSync('../../CHANGELOG.md', 'CHANGELOG.md')\"",
     "clean:self": "node dist/bin.js check --clean-only src test",
-    "clean:packages": "node dist/bin.js check --clean-only ../kernel/src ../validation/src ../http/src ../tracing/src ../di/src ../events/src ../testing/src ../s3/src ../drizzle/src ../knex/src ../prisma/src ../typeorm/src ../aspects/src ../rabbitmq/src ../auth/src ../audit/src ../redis/src ../scheduling/src ../pino/src ../winston/src ../sentry/src ../kafka/src ../nats/src ../eslint-plugin/src"
+    "clean:packages": "node dist/bin.js check --clean-only ../architecture/src ../kernel/src ../validation/src ../http/src ../tracing/src ../di/src ../events/src ../testing/src ../s3/src ../drizzle/src ../knex/src ../prisma/src ../typeorm/src ../aspects/src ../rabbitmq/src ../auth/src ../audit/src ../redis/src ../scheduling/src ../pino/src ../winston/src ../sentry/src ../kafka/src ../nats/src ../eslint-plugin/src"
+  },
+  "dependencies": {
+    "@ddd-ts-kit/architecture": "0.116.0"
   },
   "devDependencies": {
     "@ddd-ts-kit/audit": "^0.116.0",

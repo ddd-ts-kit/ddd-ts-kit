@@ -1,8 +1,8 @@
+import type { Location } from '@ddd-ts-kit/architecture';
 import { declaredRoleOf } from '../../declared/declared-role-of';
 import { readInjections } from '../../declared/injection/read-injections';
 import { dependencyLists } from '../declarations/dependency-lists';
 import type { Finding } from '../model/finding';
-import type { Location } from '../model/location';
 import type { ProjectFacts } from '../model/project';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';

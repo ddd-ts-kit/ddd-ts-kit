@@ -1,17 +1,19 @@
-export { declaredModules } from './declared-modules';
+export {
+  declaredModules,
+  MODULE_LAYERS,
+  MODULE_TEST_FOLDERS,
+  moduleFileOf,
+  moduleOfModuleFile,
+  moduleSplit,
+  SHARED_FOLDER,
+  SHARED_FOLDERS,
+  TEST_FOLDER,
+} from '@ddd-ts-kit/architecture';
 export { intoModule } from './into-module';
 export { isContextLevel } from './is-context-level';
 export { isRoleFolder } from './is-role-folder';
 export { foldersOfContext } from './folders-of-context';
-export {
-  MODULE_LAYERS,
-  MODULE_TEST_FOLDERS,
-  SHARED_FOLDER,
-  SHARED_FOLDERS,
-  TEST_FOLDER,
-} from './module-layers';
 export { modulePlacement } from './module-placement';
-export { moduleSplit } from './module-split';
 export { placedImports } from './placed-imports';
 export type { RoleFile } from './role-file';
 export { roleDirectoriesOf } from './role-directories-of';
@@ -23,8 +25,6 @@ export { moduleNameFlaw } from './module-name-flaw';
 export { WITHOUT_MODULE } from './without-module';
 export { modulesByContext, type ModulesByContext } from './modules-by-context';
 export { treeOf, type ContextTree } from './context-tree';
-export { moduleFileOf } from './module-file-of';
-export { moduleOfModuleFile } from './module-of-module-file';
 export { wiringFilesOf } from './wiring-files-of';
 export { wiringTextOf } from './wiring-text-of';
 export { heldFileOf } from './held-file-of';

@@ -1,11 +1,10 @@
+import { isTestFile, locate } from '@ddd-ts-kit/architecture';
 import { describe, expect, it } from 'vitest';
 import { strayEntry } from '../src/check/canonical/stray-entry';
 import { moduleProblems } from '../src/check/configuration/module-problems';
 import { runFixture } from '../src/check/fixtures/run-fixture';
 import { SHARED_FOLDER_FIXTURES } from '../src/check/fixtures/shared-folder-fixtures';
-import { isTestFile } from '../src/check/project/is-test-file';
 import { loadProject } from '../src/check/project/load-project';
-import { locate } from '../src/check/project/locate';
 import { pathInContext } from '../src/check/support/path-in-context';
 import { parseConfig } from '../src/config';
 import { foldersOfContext, moduleNameFlaw, moduleSplit, roleFoldersOf, WITHOUT_MODULE } from '../src/model-modules';

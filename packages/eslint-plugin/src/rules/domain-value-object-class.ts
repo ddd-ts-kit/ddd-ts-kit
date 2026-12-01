@@ -1,3 +1,4 @@
+import { isModelFile, isValueObjectFile } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import type { LintedFile } from '../project/linted-file';
 import { className } from '../support/classes/class-name';
@@ -8,8 +9,6 @@ import { defineRule, type Report } from '../support/rule/define-rule';
 import { answeredObjects } from '../support/values/answered-objects';
 import { exportedBindings } from '../support/values/exported-bindings';
 import { extendsValueObject } from '../support/values/extends-value-object';
-import { isModelPath } from '../support/values/is-model-path';
-import { isValueObjectPath } from '../support/values/is-value-object-path';
 import { returnsPackageType } from '../support/values/returns-package-type';
 import { standsForAValue } from '../support/values/stands-for-a-value';
 
@@ -54,11 +53,11 @@ export const domainValueObjectClass = defineRule<MessageId>({
       return {};
     }
 
-    if (isValueObjectPath(path, location, config.sharedKernelDir)) {
+    if (isValueObjectFile(path, location, config.sharedKernelDir)) {
       return { Program: (program) => judgeValueObjectFile(file, program, report) };
     }
 
-    return isModelPath(path, location, config.sharedKernelDir)
+    return isModelFile(path, location, config.sharedKernelDir)
       ? { Program: (program) => judgeModelFunctions(file, program, report) }
       : {};
   },

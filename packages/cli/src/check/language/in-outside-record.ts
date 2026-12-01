@@ -1,6 +1,6 @@
+import { isOutsidePlace } from '@ddd-ts-kit/architecture';
 import type { SourceFile } from '../model/source-file';
 import type { StringRecord } from '../scan/string-record';
-import { isOutsidePlace } from './is-outside-place';
 import { typeDeclarations } from './type-declarations';
 
 /**

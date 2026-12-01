@@ -1,9 +1,9 @@
+import { isValueObjectFile } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import type { LintedFile } from '../../project/linted-file';
 import type { ClassNode } from '../classes/class-name';
 import { topLevelClasses } from '../classes/top-level-classes';
 import { importedBindings } from '../ports/imported-bindings';
-import { isValueObjectPath } from './is-value-object-path';
 
 /**
  * Whether a class is a value object: it extends `ValueObject` of the kernel, a class of its own
@@ -24,7 +24,7 @@ export function extendsValueObject(file: LintedFile, program: TSESTree.Program, 
     }
 
     if (target?.kind === 'file') {
-      return isValueObjectPath(target.path, target.location, file.config.sharedKernelDir);
+      return isValueObjectFile(target.path, target.location, file.config.sharedKernelDir);
     }
 
     seen.add(current);

@@ -1,3 +1,4 @@
+import { DECLARATION_DECORATORS, DECORATOR_ENTRIES } from '@ddd-ts-kit/architecture';
 import { describe, expect, it } from 'vitest';
 import { permissionSets } from '../src/check/authz/permission-sets';
 import { classesOf } from '../src/check/declarations/classes-of';
@@ -22,7 +23,6 @@ import { drizzleUnscoped } from '../src/check/tenancy/drizzle-unscoped';
 import { rawSqlText } from '../src/check/tenancy/raw-sql-text';
 import { extendsValueObject } from '../src/check/values/extends-value-object';
 import { parseConfig } from '../src/config';
-import { DECLARATION_DECORATORS, DECORATOR_ENTRIES } from '../src/declared/declared-role';
 import { projectWith } from './rules-support';
 
 const CONFIG = parseConfig({ contexts: { billing: { classification: 'core' } } });

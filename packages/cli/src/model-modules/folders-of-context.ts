@@ -1,4 +1,4 @@
-import { SHARED_FOLDER } from './module-layers';
+import { SHARED_FOLDER } from '@ddd-ts-kit/architecture';
 
 /**
  * Every folder at the root of a context that holds files of its layers besides the layers

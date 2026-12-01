@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:fecb3ad579374ce7 -->
+<!-- translation-of: README.md sha256:9c75caa2d38667c8 -->
 
 <div align="center">
 
@@ -277,6 +277,7 @@ liste les skills et dit ce que chaque hôte exécute.
 | [`@ddd-ts-kit/testing`](packages/testing) | builders, scénarios étant donné / quand / alors, suites de contrat, harnais de bout en bout |
 | [`@ddd-ts-kit/drizzle`](packages/drizzle), [`knex`](packages/knex), [`prisma`](packages/prisma), [`typeorm`](packages/typeorm) | unité de travail, stockage de l'outbox, modèles de lecture, isolation des tenants, magasin d'événements |
 | [`@ddd-ts-kit/eslint-plugin`](packages/eslint-plugin) | les règles de code sur l'arbre syntaxique, avec des préréglages |
+| [`@ddd-ts-kit/architecture`](packages/architecture) | ce avec quoi le checker de la CLI et le plugin ESLint jugent tous deux : la configuration, où se trouve un fichier, ce qu'un import atteint ; aucune dépendance |
 
 Tout passe par des ports du kernel, si bien que chaque pièce est remplaçable : un autre broker,
 un autre ORM ou un autre framework HTTP est un adaptateur qui passe la même suite de contrat. Le
