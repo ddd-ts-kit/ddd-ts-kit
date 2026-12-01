@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { AggregateRoot, type DomainEvent } from '../src';
 import {
-  AggregateRoot,
   InMemoryDomainEventDispatcher,
   aggregateMapper,
   appendChanges,
@@ -9,8 +9,7 @@ import {
   optimisticUpdate,
   recordedEventsOf,
   takeRecordedEvents,
-  type DomainEvent,
-} from '../src';
+} from '../src/infrastructure';
 import { Account } from './support/bank/account';
 import { Cart } from './support/shop/cart';
 

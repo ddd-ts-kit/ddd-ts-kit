@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { Readable } from 'node:stream';
 import {
   ERASED_PERSONAL_DATA,
-  InMemoryFileStorage,
-  InMemoryPersonalData,
   InvalidPersonalFieldsError,
   expiredBefore,
   isPersonalDataRetention,
   personalFields,
   purgeExpiredPersonalData,
   type PersonalDataRetention,
-} from '../src';
+} from '../src/application';
+import { InMemoryFileStorage } from '../src/files';
+import { InMemoryPersonalData } from '../src/infrastructure';
 
 interface ContractRow {
   readonly id: string;

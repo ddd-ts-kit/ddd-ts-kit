@@ -3,7 +3,7 @@ import { {{route.nestImports}} } from '@nestjs/common';
 import { {{route.kitImports}} } from '@ddd-ts-kit/http';
 {{/if}}
 import { {{route.bridgeImports}} } from '@ddd-ts-kit/http/nest';
-import { {{route.kernelImports}} } from '@ddd-ts-kit/kernel';
+import { {{route.kernelImports}} } from '@ddd-ts-kit/kernel/application';
 {{route.imports}}
 
 /** Built by Nest with the bus it injects, served by the kit: what each method takes and answers is read from its signature. */

@@ -1,21 +1,16 @@
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { ConcurrencyError, ranked, type DomainEvent } from '../src';
 import {
-  ConcurrencyError,
-  InMemoryReadModelStore,
-  PostgresReadModelRebuild,
   defineCriteria,
   isNewer,
-  ranked,
   stampOf,
-  writeIfNewer,
-  type DomainEvent,
   type EventStamp,
   type IntegrationEvent,
   type ReadModelRows,
-  type SqlRun,
   type StampedRow,
-} from '../src';
+} from '../src/application';
+import { InMemoryReadModelStore, PostgresReadModelRebuild, writeIfNewer, type SqlRun } from '../src/read-model';
 
 interface PatientRow {
   readonly id: string;

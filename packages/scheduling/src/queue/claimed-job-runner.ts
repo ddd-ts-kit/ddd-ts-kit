@@ -5,7 +5,7 @@ import {
   type Clock,
   type ExecutionScope,
   type JobProgress,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { errorCodeOf } from '../errors/error-code-of';
 import { JobAbortedError } from '../errors/job-aborted-error';
 import { JobTimeoutError } from '../errors/job-timeout-error';

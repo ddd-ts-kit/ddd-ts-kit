@@ -1,4 +1,4 @@
-import type { CriteriaDefinition, FieldDeclaration } from '@ddd-ts-kit/kernel';
+import type { CriteriaDefinition, FieldDeclaration } from '@ddd-ts-kit/kernel/application';
 import type { JsonSchema } from '@ddd-ts-kit/validation';
 import { pageRequestParameters } from '../pagination/page-request-parameters';
 import { isRecord } from '../support/is-record';

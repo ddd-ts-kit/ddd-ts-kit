@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
-  InMemoryEventBus,
   executionContext,
   executionContextOfEvent,
   inEventScope,
@@ -14,7 +12,8 @@ import {
   type Actor,
   type ExecutionContext,
   type IntegrationEvent,
-} from '../src';
+} from '../src/application';
+import { AsyncLocalStorageExecutionScope, InMemoryEventBus } from '../src/infrastructure';
 
 const ada: Actor = { id: 'ada', type: 'user', tenantId: 'acme', roles: [], attributes: {} };
 

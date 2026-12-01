@@ -1,4 +1,5 @@
-import { rankOf, stampOf, type DomainEvent, type ReadModelWrite } from '@ddd-ts-kit/kernel';
+import { rankOf, type DomainEvent } from '@ddd-ts-kit/kernel';
+import { stampOf, type ReadModelWrite } from '@ddd-ts-kit/kernel/application';
 import { On, Projection } from '@ddd-ts-kit/kernel/declarations';
 import { AttendanceRecordCancellationNoted } from '@/contexts/scheduling/calendars/domain/events/attendance-record-cancellation-noted.event';
 import { AttendanceRecordCreated } from '@/contexts/scheduling/calendars/domain/events/attendance-record-created.event';

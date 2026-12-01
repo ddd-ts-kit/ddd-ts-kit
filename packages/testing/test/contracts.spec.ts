@@ -1,26 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { UniqueViolationError } from '@ddd-ts-kit/kernel';
+import { evaluateCriteria, type EventStamp, type StampedRow } from '@ddd-ts-kit/kernel/application';
 import {
-  FixedClock,
+  InMemoryCheckpointStore,
+  InMemoryEventStore,
+  InMemorySnapshotStore,
+  InMemorySubjectKeyStore,
+} from '@ddd-ts-kit/kernel/event-sourcing';
+import {
   InMemoryCache,
   InMemoryCachePurger,
   RepeatedCachePurger,
   InMemoryEventBus,
-  InMemoryCheckpointStore,
-  FixedExecutionScope,
-  InMemoryEventStore,
-  InMemorySnapshotStore,
-  InMemorySubjectKeyStore,
   InMemoryLock,
   InMemoryProcessedEventStore,
   InMemoryRateLimiter,
-  InMemoryReadModelStore,
-  InMemoryReadModelTable,
   InMemoryUnitOfWork,
-  evaluateCriteria,
-  UniqueViolationError,
-  type EventStamp,
-  type StampedRow,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { InMemoryReadModelStore, InMemoryReadModelTable } from '@ddd-ts-kit/kernel/read-model';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryOutboxStore } from '@ddd-ts-kit/events';
 import { InMemoryRepository, resetSequences, snapshots } from '../src';
 import {

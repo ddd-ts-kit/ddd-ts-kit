@@ -4,7 +4,7 @@ import { messageFieldsOf } from '../src/generate/kinds/route/message-fields-of';
 import { messagePlan } from '../src/generate/kinds/route/message-plan';
 import type { UseCase } from '../src/generate/kinds/route/use-case';
 
-const CANCEL = `import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+const CANCEL = `import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 
 export class CancelInvoiceCommand extends AuthorizedCommand {
   /** Who cancels, and why. */

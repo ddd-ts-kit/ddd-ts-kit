@@ -13,7 +13,7 @@ const MODULE = `${BILLING}/billing.module.ts`;
 const SPEC = `${BILLING}/test/unit/issue-invoice.handler.spec.ts`;
 
 const DECLARATIONS = "import { CommandHandler, QueryHandler, Repository } from '@ddd-ts-kit/kernel/declarations';";
-const IMPORTED = "import { DomainEventDispatcher } from '@ddd-ts-kit/kernel';";
+const IMPORTED = "import { DomainEventDispatcher } from '@ddd-ts-kit/kernel/application';";
 
 const SAVED =
   'export class IssueInvoiceHandler {\n  async execute(): Promise<string> {\n    await this.invoices.save(invoice);\n\n    return invoice.id;\n  }\n}';
@@ -81,7 +81,10 @@ ruleTester.run('domain-events-dispatched-on-save', domainEventsDispatchedOnSave,
     { ...at(GATEWAY, PULLED), errors: [pulled('infrastructure/external')] },
     { ...at(HANDLER, IMPORTED), errors: [dispatcher('imported', 'application/commands')] },
     {
-      ...at(QUERY_HANDLER, "import type { Clock, DomainEventDispatcher as Dispatcher } from '@ddd-ts-kit/kernel';"),
+      ...at(
+        QUERY_HANDLER,
+        "import type { Clock, DomainEventDispatcher as Dispatcher } from '@ddd-ts-kit/kernel/application';",
+      ),
       errors: [dispatcher('imported', 'application/queries')],
     },
     {

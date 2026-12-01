@@ -1,4 +1,4 @@
-import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { InvoiceIssued } from '../../../domain/events/invoice-issued.event';
 

@@ -1,6 +1,6 @@
 @@imports
 {{#if adapter.needsDatabase}}
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 {{storage.moduleImport}}
 {{/if}}
 import { {{aggregate.pascal}}Repository } from '{{alias.context}}/domain/repositories/{{aggregate.kebab}}.repository{{alias.ext}}';

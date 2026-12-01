@@ -1,4 +1,4 @@
-import type { IntegrationEventCallback } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventCallback } from '@ddd-ts-kit/kernel/application';
 import type { Token } from '@ddd-ts-kit/kernel/declarations';
 import type { ConsumerRuntime } from '../consumer/consumer-runtime';
 import type { Declarer } from './declarer';

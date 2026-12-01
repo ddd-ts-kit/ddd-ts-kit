@@ -1,4 +1,4 @@
-import { personalFields, type PersonalFieldsOptions } from '@ddd-ts-kit/kernel';
+import { personalFields, type PersonalFieldsOptions } from '@ddd-ts-kit/kernel/application';
 import { {{aggregate.tableCamel}} } from '{{alias.context}}/infrastructure/persistence/{{context.kebab}}.schema{{alias.ext}}';
 
 type {{aggregate.pascal}}Row = typeof {{aggregate.tableCamel}}.$inferSelect;

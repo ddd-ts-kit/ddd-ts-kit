@@ -1,9 +1,6 @@
-import {
-  AsyncLocalStorageExecutionScope,
-  ReadModelTables,
-  type ExecutionScope,
-  type ReadModelInATable,
-} from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { ReadModelTables, type ReadModelInATable } from '@ddd-ts-kit/kernel/read-model';
 import type { Persistence } from '{{alias.platform}}/database/persistence{{alias.ext}}';
 // ddd-ts-kit:imports
 // /ddd-ts-kit:imports

@@ -1,4 +1,4 @@
-import type { Page, PageRequest } from '@ddd-ts-kit/kernel';
+import type { Page, PageRequest } from '@ddd-ts-kit/kernel/application';
 
 export interface InvoiceSummary {
   readonly id: string;

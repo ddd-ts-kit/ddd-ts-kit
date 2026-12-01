@@ -1,4 +1,4 @@
-import { personalFields, type PersonalFieldsOptions } from '@ddd-ts-kit/kernel';
+import { personalFields, type PersonalFieldsOptions } from '@ddd-ts-kit/kernel/application';
 import type { PrismaPersonalTable } from '@ddd-ts-kit/prisma';
 
 /** The table as the erasure reaches it, by the names `@@schema` and `@@map` give it: its statements are written on the table, not through the model. */

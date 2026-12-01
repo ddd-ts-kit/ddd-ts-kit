@@ -1,4 +1,4 @@
-import { aggregateMapper } from '@ddd-ts-kit/kernel';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 import { Notification } from '@/contexts/notification/domain/aggregates/notification.aggregate';
 import { NotificationKind } from '@/contexts/notification/domain/value-objects/notification-kind.vo';
 import type {

@@ -1,4 +1,4 @@
-import type { IntegrationEventCallback } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventCallback } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The handlers of one consumer, by event type. A stream may carry several types

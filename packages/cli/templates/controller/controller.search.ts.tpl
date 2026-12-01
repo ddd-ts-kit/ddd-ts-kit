@@ -13,11 +13,12 @@ import {
   type PageBody,
 } from '@ddd-ts-kit/http';
 {{#if search.customSchema}}
-import { err, ok, type QueryBus } from '@ddd-ts-kit/kernel';
+import { err, ok } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { customSchema, type Infer } from '@ddd-ts-kit/validation';
 {{/if}}
 {{#unless search.customSchema}}
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 {{/unless}}
 {{#if validation.zod}}

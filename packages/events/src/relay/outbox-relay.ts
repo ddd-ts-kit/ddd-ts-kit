@@ -4,7 +4,7 @@ import {
   type IntegrationEvent,
   type IntegrationEventPublisher,
   type Metrics,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { OutboxRecord } from '../outbox/outbox-record';
 import type { OutboxStore } from '../outbox/outbox-store';
 import type { ClaimWindow } from './claim-window';

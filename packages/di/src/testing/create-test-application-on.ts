@@ -10,8 +10,6 @@ import {
   EventSubscribers,
   ExecutionScope,
   IdGenerator,
-  InMemoryProcessedEventStore,
-  InMemoryUnitOfWork,
   IntegrationEventPublisher,
   IntegrationEventSubscriber,
   JobQueue,
@@ -25,8 +23,8 @@ import {
   QueryBus,
   RateLimiter,
   UnitOfWork,
-  dispatchingOnSave,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryProcessedEventStore, InMemoryUnitOfWork, dispatchingOnSave } from '@ddd-ts-kit/kernel/infrastructure';
 import { describeToken } from '@ddd-ts-kit/kernel/declarations';
 import { JobStore, QueueWorker, StoredProcessRunner } from '@ddd-ts-kit/scheduling';
 import type { Application } from '../application/application';

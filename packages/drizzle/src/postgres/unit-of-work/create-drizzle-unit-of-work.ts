@@ -1,7 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { ExtractTablesWithRelations, TablesRelationalConfig } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT, PgTransaction, PgTransactionConfig } from 'drizzle-orm/pg-core';
-import { unitOfWorkOver, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
 import type { SqlExecutor } from '../tenancy/sql-executor';
 import type { DrizzleContext } from './drizzle-context';
 

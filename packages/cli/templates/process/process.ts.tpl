@@ -1,4 +1,4 @@
-import type { ProcessDecision, ProcessManager } from '@ddd-ts-kit/kernel';
+import type { ProcessDecision, ProcessManager } from '@ddd-ts-kit/kernel/application';
 
 export interface {{name.pascal}}State {
   readonly id: string;

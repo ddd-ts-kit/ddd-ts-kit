@@ -1,4 +1,4 @@
-import type { AuditRecord } from '@ddd-ts-kit/kernel';
+import type { AuditRecord } from '@ddd-ts-kit/kernel/application';
 import { NOW } from './later';
 
 export function aRecord(id: string): AuditRecord {

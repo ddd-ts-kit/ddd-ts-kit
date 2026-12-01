@@ -9,7 +9,7 @@ import {
   type Lock,
   type LockHandle,
   type ParsedJobSchedule,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { JobAbortedError } from './errors/job-aborted-error';
 import type { Occurrence } from './occurrence';
 import { latestOccurrence } from './occurrences/latest-occurrence';

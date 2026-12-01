@@ -1,4 +1,4 @@
-import type { AuditEntry, AuditRecord } from '@ddd-ts-kit/kernel';
+import type { AuditEntry, AuditRecord } from '@ddd-ts-kit/kernel/application';
 import type { ChainHead } from './chain-head';
 import { hashOf } from './hash-of';
 import { wellFormed } from './well-formed';

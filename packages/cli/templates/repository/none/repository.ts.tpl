@@ -1,4 +1,4 @@
-import { RollbackMap, loadedAt, optimisticUpdate } from '@ddd-ts-kit/kernel';
+import { RollbackMap, loadedAt, optimisticUpdate } from '@ddd-ts-kit/kernel/infrastructure';
 {{#if style.declared}}
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}

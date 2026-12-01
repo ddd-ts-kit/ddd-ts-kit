@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NOT_IMPLEMENTED, UndecidedError, undecided } from '../src';
+import { NOT_IMPLEMENTED, UndecidedError, undecided } from '../src/application';
 
 describe('what a generated stub answers until its decision is written', () => {
   it('refuses by naming what is left to decide', () => {

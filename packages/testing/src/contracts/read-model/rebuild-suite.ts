@@ -1,4 +1,5 @@
-import { ProjectionRebuild, type ProjectionRebuildReport } from '@ddd-ts-kit/kernel';
+import type { ProjectionRebuildReport } from '@ddd-ts-kit/kernel/application';
+import { ProjectionRebuild } from '@ddd-ts-kit/kernel/read-model';
 import type { CriteriaContractRow } from '../criteria/criteria-contract-row';
 import { failureOf } from '../../scenarios/failure-of';
 import type { ReadModelTableInUnitOfWork } from './read-model-table-in-unit-of-work';

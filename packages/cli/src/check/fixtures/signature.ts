@@ -6,7 +6,7 @@ const HANDLER = "'@/contexts/billing/application/commands/issue-invoice/issue-in
 const REPOSITORY = "'@/contexts/billing/domain/repositories/invoice.repository.js'";
 
 const PORTS = [
-  "import type { Clock } from '@ddd-ts-kit/kernel';",
+  "import type { Clock } from '@ddd-ts-kit/kernel/application';",
   `import type { InvoiceRepository } from ${REPOSITORY};`,
 ];
 
@@ -23,7 +23,7 @@ export const SIGNATURE = {
     `import { injected } from ${DECLARATIONS};`,
     `import { IssueInvoiceHandler } from ${HANDLER};`,
     `import { InvoiceRepository } from ${REPOSITORY};`,
-    "import { Clock } from '@ddd-ts-kit/kernel';",
+    "import { Clock } from '@ddd-ts-kit/kernel/application';",
     '',
     `export * from ${COMMAND};`,
     `export * from ${HANDLER};`,
@@ -34,7 +34,7 @@ export const SIGNATURE = {
     `import { injected } from ${DECLARATIONS};`,
     `import { IssueInvoiceHandler } from ${HANDLER};`,
     `import { InvoiceRepository } from ${REPOSITORY};`,
-    "import { Clock } from '@ddd-ts-kit/kernel';",
+    "import { Clock } from '@ddd-ts-kit/kernel/application';",
     '',
     'injected(IssueInvoiceHandler, [InvoiceRepository, Clock]);',
   ),

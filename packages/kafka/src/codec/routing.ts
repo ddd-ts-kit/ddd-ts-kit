@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 /** Where an event goes and under which key. */
 export interface Routing {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus, type Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { RemoveAppointmentDocumentCommand } from '@/contexts/scheduling/calendars/application/commands/remove-appointment-document/remove-appointment-document.command';
 import { RemoveAppointmentDocumentController } from '@/contexts/scheduling/calendars/presentation/http/appointments/remove-appointment-document/remove-appointment-document.controller';
 

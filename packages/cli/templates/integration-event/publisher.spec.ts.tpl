@@ -1,5 +1,6 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { InMemoryEventBus, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { {{publisher.pascal}}Publisher } from '{{alias.context}}/application/integration/publishers/{{publisher.kebab}}.publisher{{alias.ext}}';
 import { {{event.pascal}} } from '{{alias.context}}/domain/events/{{event.kebab}}.event{{alias.ext}}';
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, InMemoryMetrics, TransactionTimeoutError } from '@ddd-ts-kit/kernel';
+import { InMemoryMetrics, TransactionTimeoutError } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { CIRCUIT_OPEN, CircuitOpenError, circuitBreaker, circuitStateGauge, type CircuitStateChange } from '../src';
 import { FlakyGateway } from './support/flaky-gateway';
 import { HeldGateway } from './support/held-gateway';

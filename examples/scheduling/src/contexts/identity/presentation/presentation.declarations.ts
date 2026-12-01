@@ -5,7 +5,7 @@ import { GrantDelegationController } from '@/contexts/identity/presentation/http
 import { OpenPracticeController } from '@/contexts/identity/presentation/http/practices/open-practice/open-practice.controller';
 import { RemoveMemberController } from '@/contexts/identity/presentation/http/practices/remove-member/remove-member.controller';
 import { RevokeDelegationController } from '@/contexts/identity/presentation/http/practices/revoke-delegation/revoke-delegation.controller';
-import { CommandBus } from '@ddd-ts-kit/kernel';
+import { CommandBus } from '@ddd-ts-kit/kernel/application';
 
 export * from '@/contexts/identity/presentation/http/people/register-person/register-person.controller';
 export * from '@/contexts/identity/presentation/http/practices/add-member/add-member.controller';

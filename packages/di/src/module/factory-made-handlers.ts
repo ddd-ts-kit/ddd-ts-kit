@@ -1,4 +1,10 @@
-import type { BackgroundJob, BackgroundJobExecution, JobExecution, Message, ScheduledJob } from '@ddd-ts-kit/kernel';
+import type {
+  BackgroundJob,
+  BackgroundJobExecution,
+  JobExecution,
+  Message,
+  ScheduledJob,
+} from '@ddd-ts-kit/kernel/application';
 import type { IntegrationEventHandler, MessageHandler, Token } from '@ddd-ts-kit/kernel/declarations';
 
 /*

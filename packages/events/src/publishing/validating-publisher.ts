@@ -1,4 +1,8 @@
-import { messagingSystemOf, type IntegrationEvent, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import {
+  messagingSystemOf,
+  type IntegrationEvent,
+  type IntegrationEventPublisher,
+} from '@ddd-ts-kit/kernel/application';
 import { InvalidEventPayloadError } from '../definition/invalid-event-payload-error';
 import type { EventRegistry } from '../registry/event-registry';
 import { UnknownEventError } from './unknown-event-error';

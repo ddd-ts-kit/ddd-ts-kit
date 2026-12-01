@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CONCURRENCY_CONFLICT,
-  ConcurrencyError,
-  DomainError,
-  InMemoryUnitOfWork,
-  isUnexpectedError,
-  NotFoundError,
-  SERVICE_UNAVAILABLE,
-  TransactionConflictError,
-  TransactionTimeoutError,
-} from '../src';
+import { CONCURRENCY_CONFLICT, ConcurrencyError, DomainError, NotFoundError, TransactionConflictError } from '../src';
+import { isUnexpectedError } from '../src/application';
+import { InMemoryUnitOfWork, SERVICE_UNAVAILABLE, TransactionTimeoutError } from '../src/infrastructure';
 
 /** What a unit of work rejects with when its work throws `error`. */
 async function rejectionOf(error: unknown): Promise<unknown> {

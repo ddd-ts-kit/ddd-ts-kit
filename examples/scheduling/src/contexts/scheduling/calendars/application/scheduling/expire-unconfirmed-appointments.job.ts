@@ -1,4 +1,4 @@
-import { type CommandBus, systemActor } from '@ddd-ts-kit/kernel';
+import { type CommandBus, systemActor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 import { ExpireUnconfirmedAppointmentsCommand } from '@/contexts/scheduling/calendars/application/commands/expire-unconfirmed-appointments/expire-unconfirmed-appointments.command';
 

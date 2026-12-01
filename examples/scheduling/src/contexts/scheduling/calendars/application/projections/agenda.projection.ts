@@ -1,4 +1,5 @@
-import { stampOf, type DomainEvent, type EventStamp, type ReadModelWrite } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import { stampOf, type EventStamp, type ReadModelWrite } from '@ddd-ts-kit/kernel/application';
 import { On, Projection } from '@ddd-ts-kit/kernel/declarations';
 import { AppointmentAnnotated } from '@/contexts/scheduling/calendars/domain/events/appointment-annotated.event';
 import { AppointmentBooked } from '@/contexts/scheduling/calendars/domain/events/appointment-booked.event';

@@ -1,4 +1,4 @@
-import { REDACTED, type IsHiddenKey, type LogValue } from '@ddd-ts-kit/kernel';
+import { REDACTED, type IsHiddenKey, type LogValue } from '@ddd-ts-kit/kernel/application';
 
 type Fields = Readonly<Record<string, LogValue>>;
 

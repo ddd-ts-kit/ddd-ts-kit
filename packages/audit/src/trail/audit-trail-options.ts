@@ -1,4 +1,4 @@
-import type { AuditRecord } from '@ddd-ts-kit/kernel';
+import type { AuditRecord } from '@ddd-ts-kit/kernel/application';
 import type { SealingOptions } from '../chain/sealing-options';
 
 export interface AuditTrailOptions {

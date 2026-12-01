@@ -1,4 +1,4 @@
-import type { BusMiddleware } from '@ddd-ts-kit/kernel';
+import type { BusMiddleware } from '@ddd-ts-kit/kernel/application';
 import { recordingAskedPermissions } from '../authorization/asked-permissions';
 import { PolicyDenialIgnoredError } from '../errors/policy-denial-ignored-error';
 import { PolicyNotAskedError } from '../errors/policy-not-asked-error';

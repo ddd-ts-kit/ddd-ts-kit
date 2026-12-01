@@ -1,4 +1,5 @@
-import { FixedClock, FixedExecutionScope, InMemoryCache, InMemoryLogger, InMemoryMetrics } from '@ddd-ts-kit/kernel';
+import { InMemoryCache, InMemoryLogger, InMemoryMetrics } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { ManualScheduler } from './manual-scheduler';
 
 export interface AspectFakes {

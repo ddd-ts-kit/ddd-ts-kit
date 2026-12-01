@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { defineRoute } from '../../src';
 

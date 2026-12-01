@@ -112,7 +112,7 @@ export const LAYER_FIXTURES: readonly Fixture[] = [
     files: project(
       handler(
         [
-          "import type { UseCase } from '@ddd-ts-kit/kernel';",
+          "import type { UseCase } from '@ddd-ts-kit/kernel/application';",
           "import type { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository.js';",
           "import type { ProductListedV1 } from '@/contexts/catalog/published-language/index.js';",
           'export class IssueInvoiceHandler {}',
@@ -309,7 +309,7 @@ function purgeJobAt(file: string, ...imports: readonly string[]) {
   return project({
     [file]: source(
       "import { z } from 'zod';",
-      "import type { BackgroundJob, BackgroundJobExecution, CommandBus } from '@ddd-ts-kit/kernel';",
+      "import type { BackgroundJob, BackgroundJobExecution, CommandBus } from '@ddd-ts-kit/kernel/application';",
       "import { zodSchema } from '@ddd-ts-kit/validation/zod';",
       ...imports,
       '',

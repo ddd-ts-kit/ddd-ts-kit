@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { anActor } from '@ddd-ts-kit/auth/testing';
-import { anonymousActor } from '@ddd-ts-kit/kernel';
+import { anonymousActor } from '@ddd-ts-kit/kernel/application';
 import { declarationOf } from '@ddd-ts-kit/kernel/declarations';
 import { PatientReschedulesUntilNoticePolicy } from '@/contexts/scheduling/calendars/application/authorization/patient-reschedules-until-notice.policy';
 import { anAppointment } from '@/contexts/scheduling/calendars/test/builders/appointment.builder';

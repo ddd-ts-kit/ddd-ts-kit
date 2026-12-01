@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { DomainError } from '@ddd-ts-kit/kernel';
+import { Command, type Actor } from '@ddd-ts-kit/kernel/application';
 import {
   AsyncLocalStorageExecutionScope,
-  Command,
-  DomainError,
   InMemoryCommandBus,
   InMemoryErrorReporter,
   errorReportingMiddleware,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 import { createErrorMapper, defineRoute, executeRoute, reportHttpErrors, type RawRequest } from '../src';
 
 class LedgerUnavailable extends DomainError {

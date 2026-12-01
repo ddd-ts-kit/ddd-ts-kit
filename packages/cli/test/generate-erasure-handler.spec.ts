@@ -18,7 +18,7 @@ describe('generate erasure-handler: a context erases its copy when the platform 
     const handler = read(root, HANDLER);
 
     expect(handler).toContain(
-      "import { dataSubjectErasedV1, type DataSubjectErasedPayload, type IntegrationEvent } from '@ddd-ts-kit/kernel';",
+      "import {\n  dataSubjectErasedV1,\n  type DataSubjectErasedPayload,\n  type IntegrationEvent,\n} from '@ddd-ts-kit/kernel/application';",
     );
 
     expect(handler).toContain(

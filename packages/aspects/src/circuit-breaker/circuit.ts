@@ -1,4 +1,4 @@
-import { safely, type Clock } from '@ddd-ts-kit/kernel';
+import { safely, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CircuitOpenError } from '../errors/circuit-open-error';
 import { isBusinessRefusal } from '../errors/is-business-refusal';
 import type { CircuitBreakerOptions } from './circuit-breaker-options';

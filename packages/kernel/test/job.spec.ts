@@ -10,7 +10,7 @@ import {
   parseJobSchedule,
   type JobOptions,
   type JobSchedule,
-} from '../src';
+} from '../src/application';
 import { DeclarationError, Scheduled, declarationOf, type ScheduledOptions } from '../src/declarations';
 
 /** What refuses a schedule, as the text of its error. */

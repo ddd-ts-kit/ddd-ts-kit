@@ -1,4 +1,4 @@
-import { SaveAfterCommitError } from '@ddd-ts-kit/kernel';
+import { SaveAfterCommitError } from '@ddd-ts-kit/kernel/infrastructure';
 import { ContractSuite } from '../contract-suite';
 import { Parcel } from './parcel';
 import { ShippingBench } from './shipping-bench';

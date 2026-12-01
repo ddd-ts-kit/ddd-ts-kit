@@ -6,7 +6,7 @@ import {
   type HttpRequest,
   type PageBody,
 } from '@ddd-ts-kit/http';
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { SearchNotificationsQuery } from '@/contexts/notification/application/queries/search-notifications/search-notifications.query';
 import type { SearchNotificationsItem } from '@/contexts/notification/application/queries/search-notifications/search-notifications.result';

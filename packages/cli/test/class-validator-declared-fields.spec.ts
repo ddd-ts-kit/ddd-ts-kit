@@ -34,7 +34,7 @@ const SENT_WITHOUT_REASON = [
 
 /** A refund as a team declares it once generated: the invoice in the path, the reason and the amount in the body. */
 const REFUND = [
-  "import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';",
+  "import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';",
   '',
   'export class RefundInvoiceCommand extends AuthorizedCommand {',
   '  constructor(actor: Actor, readonly invoiceId: string, readonly reason: string, readonly refundAmount: number) {',

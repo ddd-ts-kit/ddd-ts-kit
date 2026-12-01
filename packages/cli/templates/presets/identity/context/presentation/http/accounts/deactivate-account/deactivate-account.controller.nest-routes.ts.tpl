@@ -3,7 +3,7 @@ import { Controller, HttpCode, Inject, Post } from '@nestjs/common';
 import type { Accepted } from '@ddd-ts-kit/http';
 {{/if}}
 import { CurrentActor, KitRoute, KitRoutes } from '@ddd-ts-kit/http/nest';
-import { CommandBus, type Actor } from '@ddd-ts-kit/kernel';
+import { CommandBus, type Actor } from '@ddd-ts-kit/kernel/application';
 import { DeactivateAccountCommand } from '{{alias.context}}/application/commands/deactivate-account/deactivate-account.command{{alias.ext}}';
 {{#if schemas.perRoute}}
 import { DeactivateAccountAccepted } from '{{alias.context}}/presentation/http/accounts/deactivate-account/deactivate-account.accepted{{alias.ext}}';

@@ -1,5 +1,6 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { InMemoryEventBus, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { MemberRemovedPublisher } from '{{alias.context}}/application/integration/publishers/member-removed.publisher{{alias.ext}}';
 import { MemberRemoved } from '{{alias.context}}/domain/events/member-removed.event{{alias.ext}}';
 

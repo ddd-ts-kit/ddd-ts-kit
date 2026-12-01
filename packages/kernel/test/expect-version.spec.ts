@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PRECONDITION_FAILED, PreconditionFailedError, expectVersion } from '../src';
+import { PRECONDITION_FAILED, PreconditionFailedError } from '../src';
+import { expectVersion } from '../src/application';
 
 describe('expectVersion', () => {
   const calendar = { id: 'calendar-1', version: 4 };

@@ -56,7 +56,7 @@ export function writeBusinessDecisions(root: string): void {
 
   edit(root, SHIPPING_HANDLER, [
     [
-      /(import \{[^}]*\} from '@ddd-ts-kit\/kernel';\n)/,
+      /(import \{[^}]*\} from '@ddd-ts-kit\/kernel\/application';\n)/,
       "$1import { PrepareParcelCommand } from '@/contexts/shipping/application/commands/prepare-parcel/prepare-parcel.command';\n",
     ],
     // The decision takes the place of the marker and of the refusal the generator left after it.
@@ -80,7 +80,7 @@ export function writeBusinessDecisions(root: string): void {
       / {2}\/\/ TODO\(domain\): a generated handler refuses[^\n]*\n {2}it\('refuses the event[\s\S]*?\n {2}\}\);\n\n {2}it\.todo\('executes the command that follows the upstream fact'\);\n/,
       PREPARES_A_PARCEL,
     ],
-    ["import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel';\n", ''],
+    ["import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel/application';\n", ''],
   ]);
 
   // The handler is written: the scenario of its end-to-end spec waits for nothing, and is generated again without `pending(...)`.
@@ -151,14 +151,14 @@ function writePrepareParcel(root: string): void {
   edit(root, PREPARE_PARCEL, [
     [/^ {4}throw undecided\([^\n]*\n/m, ''],
     // Declared, the handler imports the refusal alone; in a module file, beside the type of its role.
-    [/(?:^import \{ undecided \} from '@ddd-ts-kit\/kernel';\n|\bundecided, )/m, ''],
+    [/(?:^import \{ undecided \} from '@ddd-ts-kit\/kernel\/application';\n|\bundecided, )/m, ''],
   ]);
 
   edit(root, PREPARE_PARCEL_SPEC, [
     [/ {2}\/\/ TODO\(domain\): a generated handler refuses[^\n]*\n/, ''],
     [/it\('is refused until what "prepare parcel" does is written'/, "it('prepares a parcel and answers nothing'"],
     ['rejects.toMatchObject({ code: NOT_IMPLEMENTED })', 'resolves.toBeUndefined()'],
-    [/^import \{ NOT_IMPLEMENTED \} from '@ddd-ts-kit\/kernel';\n/m, ''],
+    [/^import \{ NOT_IMPLEMENTED \} from '@ddd-ts-kit\/kernel\/application';\n/m, ''],
   ]);
 }
 
@@ -179,7 +179,7 @@ function writeTheReactionOfBilling(root: string): void {
       "it('sends no command when an invoice is issued'",
     ],
     ['rejects.toMatchObject({ code: NOT_IMPLEMENTED })', 'resolves.toBeUndefined()'],
-    [/^import \{ NOT_IMPLEMENTED \} from '@ddd-ts-kit\/kernel';\n/m, ''],
+    [/^import \{ NOT_IMPLEMENTED \} from '@ddd-ts-kit\/kernel\/application';\n/m, ''],
   ]);
 }
 

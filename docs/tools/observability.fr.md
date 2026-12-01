@@ -1,5 +1,5 @@
 [English](observability.md) · **Français**
-<!-- translation-of: observability.md sha256:e985271125acfdd7 -->
+<!-- translation-of: observability.md sha256:90ecb434663df4fe -->
 
 # Observabilité : backends de traçage, *loggers* et suivi des erreurs
 
@@ -96,7 +96,8 @@ l'équipe exploite déjà. Les trois implémentent un même port et passent une 
 <!-- checked sample -->
 ```ts
 import { StdoutLogger } from '@ddd-ts-kit/aspects';
-import { AsyncLocalStorageExecutionScope, type Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { createPinoLogger } from '@ddd-ts-kit/pino';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 import { createWinstonLogger } from '@ddd-ts-kit/winston';
@@ -143,7 +144,7 @@ L'adaptateur du kit est le même pour les deux : seul le DSN change.
 
 <!-- checked sample -->
 ```ts
-import { reportProcessFailures } from '@ddd-ts-kit/kernel';
+import { reportProcessFailures } from '@ddd-ts-kit/kernel/infrastructure';
 import { initSentry } from '@ddd-ts-kit/sentry';
 
 // Ce que la configuration validée a lu de SENTRY_DSN, SENTRY_ENVIRONMENT et SENTRY_RELEASE.
@@ -251,7 +252,7 @@ pour cette page :
 
 <!-- checked sample -->
 ```ts
-import type { Metrics } from '@ddd-ts-kit/kernel';
+import type { Metrics } from '@ddd-ts-kit/kernel/application';
 import { metrics as openTelemetry } from '@opentelemetry/api';
 import { PrometheusExporter } from '@opentelemetry/exporter-prometheus';
 import { MeterProvider } from '@opentelemetry/sdk-metrics';
@@ -283,7 +284,7 @@ modifient `http` et les pilotes au moment où ils sont chargés.
 ```ts
 import { StdoutLogger } from '@ddd-ts-kit/aspects';
 import { kernelModule } from '@ddd-ts-kit/di';
-import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { initSentry } from '@ddd-ts-kit/sentry';
 import { openTelemetryMetrics, traceApplication, traceLogFields } from '@ddd-ts-kit/tracing';
 

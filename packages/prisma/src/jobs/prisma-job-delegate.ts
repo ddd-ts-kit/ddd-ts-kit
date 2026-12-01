@@ -1,4 +1,4 @@
-import type { QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import type { QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 import type { PrismaJsonInput } from '../outbox/prisma-json-input';
 
 /**

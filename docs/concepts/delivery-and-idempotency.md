@@ -61,7 +61,7 @@ processed-event store and the unit of work bound in the container:
 <!-- checked sample -->
 ```ts
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import { Command, CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
@@ -102,7 +102,7 @@ scheduled once:
 <!-- checked sample -->
 ```ts
 import { consume, defineIntegrationEvent } from '@ddd-ts-kit/events';
-import { InMemoryProcessedEventStore, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel';
+import { InMemoryProcessedEventStore, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
 
@@ -183,7 +183,7 @@ gives the outside call a key the provider deduplicates on:
 
 <!-- checked sample -->
 ```ts
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 // application/ports/sms-sender.port.ts: what notifications needs from the SMS provider;
 // its adapter looks the phone number up, so the event carries no personal data
@@ -231,7 +231,7 @@ preceded it. Three ways to cope, cheapest first:
 
    <!-- checked sample -->
    ```ts
-   import { isNewer, stampOf, type EventStamp, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+   import { isNewer, stampOf, type EventStamp, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
    interface SlotChanged {
      readonly slotId: string;

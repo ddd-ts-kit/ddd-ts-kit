@@ -1,5 +1,5 @@
 import { SpanKind, type Span } from '@opentelemetry/api';
-import { isUnexpectedError, type BusMiddleware } from '@ddd-ts-kit/kernel';
+import { isUnexpectedError, type BusMiddleware } from '@ddd-ts-kit/kernel/application';
 import { inSpan } from '../span/in-span';
 import { markSpanFailed } from '../span/mark-span-failed';
 import { OUTCOME_ATTRIBUTE } from '../span/outcome-attribute';

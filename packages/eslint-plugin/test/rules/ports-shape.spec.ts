@@ -171,7 +171,7 @@ ruleTester.run('ports-implements-never-extends', portsImplementsNeverExtends, {
     at(MODULE, 'class Registry {}\nbuilder.bind(Registry).toClass(Registry);'),
     at(
       MODULE,
-      "import { Clock } from '@ddd-ts-kit/kernel';\nimport { SystemClock } from 'some-package';\nbuilder.bind(Clock).toClass(SystemClock);",
+      "import { Clock } from '@ddd-ts-kit/kernel/application';\nimport { SystemClock } from 'some-package';\nbuilder.bind(Clock).toClass(SystemClock);",
     ),
     at(
       MODULE,

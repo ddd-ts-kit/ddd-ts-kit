@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Criteria, PersonalDataCipher, eraseDataSubject, scoped } from '@ddd-ts-kit/kernel';
+import { Criteria, eraseDataSubject, scoped } from '@ddd-ts-kit/kernel/application';
+import { PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
 import type { AttendanceEntry } from '@/contexts/scheduling/calendars/application/ports/attendance-history.port';
 import { AttendanceRecord } from '@/contexts/scheduling/calendars/domain/aggregates/attendance-record.aggregate';
 import { EventStoreAttendanceRecordRepository } from '@/contexts/scheduling/calendars/infrastructure/persistence/event-store-attendance-record.repository';

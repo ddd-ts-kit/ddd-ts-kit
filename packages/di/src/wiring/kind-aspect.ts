@@ -1,4 +1,4 @@
-import type { DependencyKind } from '@ddd-ts-kit/kernel';
+import type { DependencyKind } from '@ddd-ts-kit/kernel/application';
 import type { BindingAspect } from '@ddd-ts-kit/kernel/declarations';
 import type { Resolve } from './resolve';
 

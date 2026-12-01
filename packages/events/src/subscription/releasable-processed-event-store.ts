@@ -1,4 +1,4 @@
-import type { ProcessedEventStore } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore } from '@ddd-ts-kit/kernel/application';
 
 /**
  * A processed-event store that can take a mark back. A store that is not transactional needs

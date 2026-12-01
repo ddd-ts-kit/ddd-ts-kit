@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { ForbiddenError } from '../error/forbidden-error';
 import type { FieldDecider } from '../field-access/field-decider';
 import type { FormRequirement } from './form-requirement';

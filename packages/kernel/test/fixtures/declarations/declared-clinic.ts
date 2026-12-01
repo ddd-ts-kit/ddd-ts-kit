@@ -1,4 +1,4 @@
-import { CommandBus } from '../../../src';
+import { CommandBus } from '../../../src/application';
 import { injected } from '../../../src/declarations';
 import { WelcomeOnPatientRegistered } from './contexts/clinic/application/integration/handlers/welcome-on-patient-registered.integration-handler';
 

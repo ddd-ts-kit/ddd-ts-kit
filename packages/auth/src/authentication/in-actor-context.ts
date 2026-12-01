@@ -1,4 +1,4 @@
-import type { ActorContext } from '@ddd-ts-kit/kernel';
+import type { ActorContext } from '@ddd-ts-kit/kernel/application';
 import { actorOf } from './actor-of';
 
 interface WithPrincipal {

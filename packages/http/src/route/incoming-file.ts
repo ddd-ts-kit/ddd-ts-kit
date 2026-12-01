@@ -1,4 +1,4 @@
-import type { ReceivedFile } from '@ddd-ts-kit/kernel';
+import type { ReceivedFile } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The file of an upload as a handler receives it: still streaming, checked on its way, the

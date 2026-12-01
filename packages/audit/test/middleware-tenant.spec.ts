@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryCommandBus, type Message } from '@ddd-ts-kit/kernel';
+import type { Message } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { InMemoryAuditTrail, auditMiddleware } from '../src';
 import { aSource, ada } from './support/fixtures';
 import { aRescheduling } from './support/scheduling/a-rescheduling';

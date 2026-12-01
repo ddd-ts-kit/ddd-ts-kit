@@ -1,4 +1,4 @@
-import { cacheKey, type Cache, type CacheKey } from '@ddd-ts-kit/kernel';
+import { cacheKey, type Cache, type CacheKey } from '@ddd-ts-kit/kernel/application';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';
 import { ContractSuite } from './contract-suite';

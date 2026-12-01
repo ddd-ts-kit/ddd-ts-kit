@@ -198,7 +198,7 @@ example (`ada` assists the calendar of Dr Grace, which holds appointment 42):
 <!-- checked sample -->
 ```ts
 import type { Permission } from '@ddd-ts-kit/auth';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { OpenFgaAuthorizer, OpenFgaRelationTupleStore } from '@ddd-ts-kit/openfga';
 
 declare const tuples: OpenFgaRelationTupleStore;

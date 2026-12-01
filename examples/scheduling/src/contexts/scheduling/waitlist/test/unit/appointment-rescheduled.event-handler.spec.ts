@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { OfferFreedSlotCommand } from '@/contexts/scheduling/waitlist/application/commands/offer-freed-slot/offer-freed-slot.command';
 import { AppointmentRescheduledEventHandler } from '@/contexts/scheduling/waitlist/application/event-handlers/appointment-rescheduled.event-handler';
 import { AppointmentRescheduled } from '@/contexts/scheduling/calendars/domain/events/appointment-rescheduled.event';

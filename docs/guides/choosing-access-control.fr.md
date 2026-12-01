@@ -1,5 +1,5 @@
 [English](choosing-access-control.md) · **Français**
-<!-- translation-of: choosing-access-control.md sha256:01ab9bc8d57a2935 -->
+<!-- translation-of: choosing-access-control.md sha256:e9ed4518f404f2a5 -->
 
 # Choisir le contrôle d'accès, avec des préréglages commentés
 
@@ -64,7 +64,7 @@ ne peut nommer qu'une permission qui existe.
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // contexts/billing/billing.permissions.ts
@@ -115,7 +115,14 @@ critères qu'un appelant affine ensuite gardent la restriction.
 <!-- checked sample -->
 ```ts
 import { Access, type PermissionSet } from '@ddd-ts-kit/auth';
-import { AuthorizedQuery, scoped, type Actor, type Criteria, type Page, type ScopedCriteria } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedQuery,
+  scoped,
+  type Actor,
+  type Criteria,
+  type Page,
+  type ScopedCriteria,
+} from '@ddd-ts-kit/kernel/application';
 import { QueryHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.issue' | 'invoice.void'>;
@@ -220,7 +227,8 @@ gestionnaire interroge.
 <!-- checked sample -->
 ```ts
 import { Access, type PermissionSet } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, NotFoundError, type Actor, type Clock } from '@ddd-ts-kit/kernel';
+import { NotFoundError } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Policy } from '@ddd-ts-kit/kernel/declarations';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.issue' | 'invoice.void'>;
@@ -302,7 +310,7 @@ import {
   type ResourceAttributeValues,
   type ResourceRef,
 } from '@ddd-ts-kit/auth';
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.issue' | 'invoice.void'>;
 declare const clock: Clock;
@@ -381,7 +389,7 @@ parent. Une relation dérivée nommée d'après une permission l'accorde sur son
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
 import { InMemoryRelationTupleStore, RelationBasedAuthorizer, defineSchema, via } from '@ddd-ts-kit/auth/rebac';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 export const docsPermissions = definePermissions('docs', {
   'document.edit': { description: 'Change a document' },
@@ -531,7 +539,7 @@ avec `invoices:read` ne peut pas émettre de facture, quoi que puisse faire son 
 Déclarez le vocabulaire une fois, et protégez les routes par une garde :
 
 ```ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionScopes {
     readonly 'invoices:read': true;
     readonly 'invoices:write': true;

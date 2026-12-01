@@ -1,4 +1,4 @@
-import type { Metrics } from '@ddd-ts-kit/kernel';
+import type { Metrics } from '@ddd-ts-kit/kernel/application';
 import { metricsOr } from '../runtime/metrics-or';
 import type { CircuitStateChange } from './circuit-state-change';
 import type { CircuitState } from './circuit-state';

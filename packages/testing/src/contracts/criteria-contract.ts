@@ -7,7 +7,7 @@ import {
   type Page,
   type ReadScopeMapping,
   type ScopedCriteria,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';
 import { ContractSuite } from './contract-suite';

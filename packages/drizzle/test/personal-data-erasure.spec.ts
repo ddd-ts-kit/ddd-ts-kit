@@ -4,18 +4,18 @@ import type { PgQueryResultHKT, PgTable } from 'drizzle-orm/pg-core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   ERASED_PERSONAL_DATA,
-  FixedExecutionScope,
-  InMemoryFileStorage,
   NoCurrentTenantError,
   NotADataSubjectIdError,
-  NotNullablePersonalColumnError,
   executionContext,
   personalFields,
   systemActor,
   type ErasureMode,
   type ExecutionContext,
   type TenantElevation,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { NotNullablePersonalColumnError } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { personalDataErasureContract } from '@ddd-ts-kit/testing/contracts';
 import { DrizzlePersonalDataErasure, createDrizzleUnitOfWork } from '../src/postgres';
 import { createDatabase } from './support/database';

@@ -1,5 +1,5 @@
 import { defineIntegrationEvent } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { AppointmentCompletedV1Payload } from '@/contexts/scheduling/published-language/appointment-completed.v1.payload';
 

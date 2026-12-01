@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { NoteNoShowCommand } from '@/contexts/scheduling/calendars/application/commands/note-no-show/note-no-show.command';
 import { AppointmentMarkedNoShowEventHandler } from '@/contexts/scheduling/calendars/application/event-handlers/appointment-marked-no-show.event-handler';
 import { AppointmentMarkedNoShow } from '@/contexts/scheduling/calendars/domain/events/appointment-marked-no-show.event';

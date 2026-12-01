@@ -82,7 +82,7 @@ run on node-postgres in production and on PGlite in the tests, the connection be
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createDrizzleUnitOfWork,
@@ -409,7 +409,8 @@ The table, then the repository. It reads through `tenantCondition` and writes th
 ```ts
 import { and, eq } from 'drizzle-orm';
 import { index, integer, text, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { AggregateRoot, Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import {
   auditColumns,
@@ -539,7 +540,7 @@ import {
   type Page,
   type PageRequest,
   type SortDirection,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { contextSchema, DrizzleContext, tenantColumn, tenantCondition } from '@ddd-ts-kit/drizzle/postgres';
 
@@ -698,7 +699,7 @@ drizzle-kit generates them, and the unit of work sets the tenant of each transac
 // contexts/billing-core/infrastructure/persistence/invoices.ts
 import { integer, text } from 'drizzle-orm/pg-core';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import {
   contextSchema,
   createDrizzleUnitOfWork,
@@ -756,7 +757,13 @@ table of a read model plans the criteria, then hands the plan to the translator:
 ```ts
 import { and, eq } from 'drizzle-orm';
 import { text, timestamp, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { defineCriteria, pageOfPlan, planCriteria, type Page, type ScopedCriteria } from '@ddd-ts-kit/kernel';
+import {
+  defineCriteria,
+  pageOfPlan,
+  planCriteria,
+  type Page,
+  type ScopedCriteria,
+} from '@ddd-ts-kit/kernel/application';
 import { contextSchema, criteriaToDrizzle, DrizzleContext, readModelColumns } from '@ddd-ts-kit/drizzle/postgres';
 
 // application/ports/appointment-list.port.ts: the row, and what a caller may filter and sort by
@@ -843,7 +850,7 @@ The adapter of a read model port extends `DrizzleReadModelStore` and adds nothin
 <!-- checked sample -->
 ```ts
 import { text, timestamp, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { ReadModelStore, type CriteriaDefinition } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, type CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { contextSchema, DrizzleContext, DrizzleReadModelStore, readModelColumns } from '@ddd-ts-kit/drizzle/postgres';
 

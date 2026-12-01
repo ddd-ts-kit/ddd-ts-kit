@@ -1,4 +1,6 @@
-import { InMemoryFileStorage, FixedClock, type AuditRecord } from '@ddd-ts-kit/kernel';
+import type { AuditRecord } from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { ContractSuite, type ContractRunner } from '@ddd-ts-kit/testing/contracts';
 import type { ArchivableAuditTrail } from '../archive/archivable-audit-trail';
 import { verifyTrail } from '../verify/verify-trail';

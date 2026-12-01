@@ -1,4 +1,4 @@
-import { type Clock, type IdGenerator } from '@ddd-ts-kit/kernel';
+import { type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { Calendar } from '@/contexts/scheduling/calendars/domain/aggregates/calendar.aggregate';
 import { UnknownPractitioner } from '@/contexts/scheduling/calendars/domain/errors/unknown-practitioner.error';

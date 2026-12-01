@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import {
-  AsyncLocalStorageExecutionScope,
-  anonymousActor,
-  executionContext,
-  type Actor,
-  type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+import { anonymousActor, executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import {
   TenantMember,

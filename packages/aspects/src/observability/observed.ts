@@ -1,4 +1,4 @@
-import { identifyError, safely, type Clock, type ErrorIdentity } from '@ddd-ts-kit/kernel';
+import { identifyError, safely, type Clock, type ErrorIdentity } from '@ddd-ts-kit/kernel/application';
 import { isBusinessRefusal } from '../errors/is-business-refusal';
 
 export interface CallOutcome {

@@ -24,9 +24,9 @@ export abstract class ILogger { abstract info(message: string): void; }
 export class CronScheduler {}
 // shared-kernel/user-context.ts
 export interface UserContext { userId: string; tenantId: string; plan: string }`,
-    good: `import type { Logger, ExecutionContext } from '@ddd-ts-kit/kernel';
+    good: `import type { Logger, ExecutionContext } from '@ddd-ts-kit/kernel/application';
 // platform/kernel-extensions.ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface ExecutionContextExtensions { plan: string }
 }
 // infrastructure/external/pino.logger.ts

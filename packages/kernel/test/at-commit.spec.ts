@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryUnitOfWork, afterCommit, atCommit, unitOfWorkOver, type CommitStep } from '../src';
+import { InMemoryUnitOfWork, afterCommit, atCommit, unitOfWorkOver, type CommitStep } from '../src/infrastructure';
 
 function journaled(journal: string[], name: string, fails = false): CommitStep {
   return {

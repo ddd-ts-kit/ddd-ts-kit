@@ -1,4 +1,5 @@
-import { unitOfWorkOver, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
 
 /** Stands for a database transaction: what was written inside `run` is kept only if it succeeds. */
 export class StagingUnitOfWork implements UnitOfWork {

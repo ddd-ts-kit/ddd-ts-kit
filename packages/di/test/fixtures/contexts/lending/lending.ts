@@ -1,10 +1,5 @@
-import {
-  AggregateRoot,
-  Command,
-  IntegrationEventPublisher,
-  Repository as RepositoryPort,
-  type DomainEvent,
-} from '@ddd-ts-kit/kernel';
+import { AggregateRoot, type DomainEvent, Repository as RepositoryPort } from '@ddd-ts-kit/kernel';
+import { Command, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, DomainEventHandler, Repository } from '@ddd-ts-kit/kernel/declarations';
 
 export class LoanOpened implements DomainEvent {

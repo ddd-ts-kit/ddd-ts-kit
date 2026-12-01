@@ -1,5 +1,5 @@
 import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { AddExceptionCommand } from '@/contexts/scheduling/calendars/application/commands/add-exception/add-exception.command';
 import { AddExceptionParams } from '@/contexts/scheduling/calendars/presentation/http/calendars/add-exception/add-exception.params';

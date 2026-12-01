@@ -6,7 +6,7 @@ import {
   type JobRun,
   type Lock,
   type TenantDirectory,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { JobLockUnavailableError } from './errors/job-lock-unavailable-error';
 import { JobTimeoutError } from './errors/job-timeout-error';
 import type { JobRecorder } from './job-recorder';

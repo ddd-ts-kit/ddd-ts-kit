@@ -1,4 +1,4 @@
-import type { UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import type { Awaitable } from '../awaitable';
 import type { OutboxStoreUnderContract } from '../outbox-store-contract';
 

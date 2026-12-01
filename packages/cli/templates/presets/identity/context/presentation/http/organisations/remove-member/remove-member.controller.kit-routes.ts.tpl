@@ -5,7 +5,7 @@ import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@dd
 {{#if schemas.perRoute}}
 import { Controller, type HttpRequest } from '@ddd-ts-kit/http';
 {{/if}}
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { RemoveMemberCommand } from '{{alias.context}}/application/commands/remove-member/remove-member.command{{alias.ext}}';
 import { RemoveMemberParams } from '{{alias.context}}/presentation/http/organisations/remove-member/remove-member.params{{alias.ext}}';
@@ -22,7 +22,7 @@ import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@dd
 {{#if schemas.perRoute}}
 import { Controller, type HttpRequest } from '@ddd-ts-kit/http';
 {{/if}}
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { RemoveMemberCommand } from '{{alias.context}}/application/commands/remove-member/remove-member.command{{alias.ext}}';

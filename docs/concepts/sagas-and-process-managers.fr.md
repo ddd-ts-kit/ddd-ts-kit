@@ -1,5 +1,5 @@
 [English](sagas-and-process-managers.md) · **Français**
-<!-- translation-of: sagas-and-process-managers.md sha256:06a26214234cae97 -->
+<!-- translation-of: sagas-and-process-managers.md sha256:9ecb37295f587ca0 -->
 
 # Sagas et gestionnaires de processus
 
@@ -113,14 +113,14 @@ quand l'échéance passe la première, elle fait expirer le rendez-vous à cet i
 <!-- checked sample -->
 ```ts
 // scheduling/application/processes/confirmation-deadline.process.ts
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
 import {
   AuthorizedCommand,
   systemActor,
   type Actor,
-  type DomainEvent,
   type ProcessDecision,
   type ProcessManager,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 
 // Déclarés ici pour que l'exemple compile seul ; dans l'exemple, ce sont des fichiers du contexte.
 declare class AppointmentBooked implements DomainEvent {
@@ -232,15 +232,15 @@ arrière-plan qui livre le délai d'expiration.
 
 <!-- checked sample -->
 ```ts
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
 import {
   ProcessRunner,
   processTimeoutDuePayload,
   type BackgroundJob,
   type BackgroundJobExecution,
-  type DomainEvent,
   type ProcessDecision,
   type ProcessTimeoutDue,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Background, DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // Déclarés ici pour que l'exemple compile seul : l'événement et le processus montrés plus haut.
@@ -310,7 +310,7 @@ Une étape se teste sans stockage, sans file et sans bus :
 <!-- checked sample -->
 ```ts
 import { givenProcess } from '@ddd-ts-kit/testing';
-import type { ProcessDecision } from '@ddd-ts-kit/kernel';
+import type { ProcessDecision } from '@ddd-ts-kit/kernel/application';
 import { describe, it } from 'vitest';
 
 // Déclarés ici pour que l'exemple compile seul : le processus montré plus haut et un événement de la spec.

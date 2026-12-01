@@ -55,7 +55,7 @@ that it is public. The middleware reads these declarations; the handler does not
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, Query, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Query, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Public, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // appointments.permissions.ts: data owned by the context, in its words.
@@ -110,15 +110,8 @@ the authorizer with it.
 <!-- checked sample -->
 ```ts
 import { Access, definePermissions, definePolicy } from '@ddd-ts-kit/auth';
-import {
-  AggregateRoot,
-  AuthorizedCommand,
-  Clock,
-  NotFoundError,
-  Repository,
-  type Actor,
-  type CommandHandler,
-} from '@ddd-ts-kit/kernel';
+import { AggregateRoot, NotFoundError, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, type Actor, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
 // Declared here so that the sample compiles alone; in a project they are files of the context.
 declare class Appointment extends AggregateRoot {
@@ -223,7 +216,7 @@ is still page 2.
 <!-- checked sample -->
 ```ts
 import { Access, definePermissions, type AccessScope } from '@ddd-ts-kit/auth';
-import { AuthorizedQuery, type Actor, type QueryHandler } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor, type QueryHandler } from '@ddd-ts-kit/kernel/application';
 
 const appointmentsPermissions = definePermissions('appointments', {
   'appointment.read': { description: 'Read appointments' },
@@ -363,7 +356,7 @@ Assembled by hand, that combination is two objects; `authorizationModule` of
 ```ts
 import { definePermissions, definePolicy, PolicyAccess, RoleBasedAuthorizer } from '@ddd-ts-kit/auth';
 import { anActor } from '@ddd-ts-kit/auth/testing';
-import { FixedClock } from '@ddd-ts-kit/kernel';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 const appointmentsPermissions = definePermissions('appointments', {
   'appointment.book': { description: 'Book an appointment for a client' },

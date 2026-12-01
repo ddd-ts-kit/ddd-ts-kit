@@ -1,4 +1,4 @@
-import type { UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import type { InvoiceRepository } from '../billing-core/domain/repositories/invoice.repository';
 
 /**

@@ -7,7 +7,7 @@ import {
   type Page,
   type PageRequest,
   type SortDirection,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { tenantWhere, type TenantWhere } from '../../../../../src';
 import type { Prisma } from '../../../../generated/client/client';
 import type { Database } from '../../../platform/database/database';

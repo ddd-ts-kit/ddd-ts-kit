@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { AuditEntry } from '@ddd-ts-kit/kernel';
+import type { AuditEntry } from '@ddd-ts-kit/kernel/application';
 import { canonicalize } from '../chain/canonicalize';
 
 /** The file of an archive: one canonical JSON per entry and per line, and its SHA-256. */

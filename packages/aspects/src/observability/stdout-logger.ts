@@ -8,7 +8,7 @@ import {
   type LogFields,
   type LogLevel,
   type Logger,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { clockOr } from '../runtime/clock-or';
 import { withoutCredentials } from './without-credentials';
 

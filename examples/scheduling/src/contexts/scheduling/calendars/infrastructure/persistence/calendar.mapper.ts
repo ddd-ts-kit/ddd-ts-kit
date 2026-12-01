@@ -1,4 +1,4 @@
-import { aggregateMapper } from '@ddd-ts-kit/kernel';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 import { Calendar } from '@/contexts/scheduling/calendars/domain/aggregates/calendar.aggregate';
 import {
   AppointmentType,

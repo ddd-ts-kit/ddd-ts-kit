@@ -5,7 +5,7 @@ import {
   SaveAfterCommitError,
   announceDomainEvents,
   unitOfWorkStage,
-} from '../src';
+} from '../src/infrastructure';
 
 /**
  * The guarantee the spec of every reaction of a project leans on, proven here once: a project

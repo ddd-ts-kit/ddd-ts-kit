@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:073169573fd25a25 -->
+<!-- translation-of: README.md sha256:635e940b9c28f491 -->
 
 # @ddd-ts-kit/opensearch
 
@@ -25,7 +25,8 @@ et [la décision](../../docs/adr/0008-a-read-model-store-on-opensearch.fr.md) co
 
 <!-- checked sample -->
 ```ts
-import { AsyncLocalStorageExecutionScope, ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { OpenSearchReadModelStore, fetchTransport } from '@ddd-ts-kit/opensearch';
 
 interface AppointmentRow {
@@ -233,7 +234,7 @@ qu'OpenSearch répond autrement ; les specs d'un contexte lient le port de lectu
 
 <!-- checked sample -->
 ```ts
-import { defineCriteria } from '@ddd-ts-kit/kernel';
+import { defineCriteria } from '@ddd-ts-kit/kernel/application';
 import { OpenSearchReadModelStore, fetchTransport } from '@ddd-ts-kit/opensearch';
 import { InMemoryOpenSearch, OpenSearchServer } from '@ddd-ts-kit/opensearch/testing';
 

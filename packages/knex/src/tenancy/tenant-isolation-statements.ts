@@ -1,4 +1,4 @@
-import { TENANT_ISOLATION_POLICIES, tenantPolicyExpressions } from '@ddd-ts-kit/kernel';
+import { TENANT_ISOLATION_POLICIES, tenantPolicyExpressions } from '@ddd-ts-kit/kernel/infrastructure';
 import type { TenantTableTarget } from './tenant-table-target';
 import { TENANT_COLUMN } from './where-tenant';
 

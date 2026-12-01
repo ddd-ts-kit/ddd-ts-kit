@@ -5,7 +5,7 @@ import {
   IntegrationEventSubscriber,
   JobScheduler,
   QueryBus,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { describeToken, type Token } from '@ddd-ts-kit/kernel/declarations';
 import { WiringError } from '../errors/wiring-error';
 import { sameToken } from '../token/same-token';

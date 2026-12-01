@@ -1,4 +1,4 @@
-import { personalFields, type PersonalFieldsOptions } from '@ddd-ts-kit/kernel';
+import { personalFields, type PersonalFieldsOptions } from '@ddd-ts-kit/kernel/application';
 import { SCHEDULING_SCHEMA } from '@/contexts/scheduling/shared/infrastructure/persistence/scheduling.schema';
 import type { AppointmentRow } from '@/contexts/scheduling/calendars/infrastructure/persistence/appointment-row.schema';
 

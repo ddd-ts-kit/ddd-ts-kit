@@ -1,17 +1,11 @@
 import { OutboxRelay, type OutboxStore{{#if events.wakeable}}, type RelaySignal{{/if}} } from '@ddd-ts-kit/events';
 {{#if errors.none}}
-import { SystemClock, type IntegrationEventPublisher, type Logger, type Metrics } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventPublisher, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 {{#if errors.sentry}}
-import {
-  DeadLetterReports,
-  NoopErrorReporter,
-  SystemClock,
-  type ErrorReporter,
-  type IntegrationEventPublisher,
-  type Logger,
-  type Metrics,
-} from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, IntegrationEventPublisher, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports, NoopErrorReporter, SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 {{#if broker.kafka}}
 import { aggregateKeyOf } from '{{alias.platform}}/events/aggregate-key-of{{alias.ext}}';

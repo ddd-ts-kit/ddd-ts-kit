@@ -1,4 +1,4 @@
-import { saveAggregateRow, type AggregateSave } from '@ddd-ts-kit/kernel';
+import { saveAggregateRow, type AggregateSave } from '@ddd-ts-kit/kernel/infrastructure';
 import type { PrismaAggregateDelegate } from './prisma-aggregate-delegate';
 import { rowStatementsOn } from './row-statements-on';
 

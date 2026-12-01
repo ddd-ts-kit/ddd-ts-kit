@@ -1,7 +1,7 @@
 @@imports
 {{#if adapter.needsDatabase}}
 {{#if tenant.scoped}}
-import { ExecutionScope } from '@ddd-ts-kit/kernel';
+import { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{storage.moduleImport}}
 {{/if}}

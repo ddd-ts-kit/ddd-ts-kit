@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { LogFields } from '@ddd-ts-kit/kernel';
+import type { LogFields } from '@ddd-ts-kit/kernel/application';
 import { loggerContract, type LoggerContractSetup } from '@ddd-ts-kit/testing/contracts';
 import { pino, type Logger } from 'pino';
 import { PinoLogger, correlationMixin, createPinoLogger, credentialRedaction } from '../src';
 import { loggedLine } from './support/logged-line';
 import { MemorySink } from './support/memory-sink';
 
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface LogFields {
     parcelId?: string;
   }

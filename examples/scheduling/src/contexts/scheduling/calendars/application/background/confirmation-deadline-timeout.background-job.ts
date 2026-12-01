@@ -4,7 +4,7 @@ import {
   type BackgroundJob,
   type BackgroundJobExecution,
   type ProcessTimeoutDue,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Background } from '@ddd-ts-kit/kernel/declarations';
 import { ConfirmationDeadlineProcess } from '@/contexts/scheduling/calendars/application/processes/confirmation-deadline.process';
 

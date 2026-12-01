@@ -1,4 +1,4 @@
-import { defineCriteria, type Page, type ScopedCriteria } from '@ddd-ts-kit/kernel';
+import { defineCriteria, type Page, type ScopedCriteria } from '@ddd-ts-kit/kernel/application';
 import type { OccupancyFiguresProps } from '@/contexts/analytics/domain/value-objects/occupancy-figures.vo';
 
 /** The occupancy of a calendar over a day, under the key `<calendarId>.<day>`. */

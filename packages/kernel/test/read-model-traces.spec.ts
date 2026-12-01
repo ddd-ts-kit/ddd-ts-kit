@@ -1,19 +1,21 @@
 import { describe, expect, it } from 'vitest';
+import { ConcurrencyError } from '../src';
 import {
-  InMemoryReadModelStore,
-  InMemoryReadModelTable,
-  InMemoryUnitOfWork,
-  ProjectionRebuild,
-  ConcurrencyError,
-  ReadModelKeyHeldElsewhereError,
-  writeIfNewer,
   type ReadModelRows,
   defineCriteria,
   pageOf,
   type EventStamp,
   type ReadModelSource,
   type StampedRow,
-} from '../src';
+} from '../src/application';
+import { InMemoryUnitOfWork } from '../src/infrastructure';
+import {
+  InMemoryReadModelStore,
+  InMemoryReadModelTable,
+  ProjectionRebuild,
+  ReadModelKeyHeldElsewhereError,
+  writeIfNewer,
+} from '../src/read-model';
 
 interface RoomRow {
   readonly id: string;

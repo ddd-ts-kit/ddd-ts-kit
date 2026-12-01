@@ -1,4 +1,4 @@
-import type { DependencyKind } from '@ddd-ts-kit/kernel';
+import type { DependencyKind } from '@ddd-ts-kit/kernel/application';
 import type { BindingAspect, Token } from '@ddd-ts-kit/kernel/declarations';
 import type { BindingSource } from './binding-source';
 import type { Declarer } from './declarer';

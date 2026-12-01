@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { Command, InMemoryCommandBus, InMemoryUnitOfWork, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { Command } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, InMemoryUnitOfWork, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { ContractSuite } from '../contract-suite';
 import { Parcel } from './parcel';
 import { ShippingBench } from './shipping-bench';

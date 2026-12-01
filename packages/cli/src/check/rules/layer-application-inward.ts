@@ -37,7 +37,7 @@ import { RedisCache } from '@ddd-ts-kit/redis';
 import { retry } from '@ddd-ts-kit/aspects';
 import { passportAuthenticator } from '@ddd-ts-kit/auth/passport';`,
     good: `// application/commands/issue-invoice/issue-invoice.handler.ts
-import { Cache, Clock } from '@ddd-ts-kit/kernel';
+import { Cache, Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';`,
   },

@@ -1,4 +1,4 @@
-import type { BusMiddleware } from '@ddd-ts-kit/kernel';
+import type { BusMiddleware } from '@ddd-ts-kit/kernel/application';
 import type { Resolve } from '../wiring/resolve';
 import { UseCaseGuard } from './use-case-guard';
 

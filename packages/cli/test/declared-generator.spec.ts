@@ -46,7 +46,7 @@ describe('a context generated in the declared style', () => {
       '@CommandHandler(IssueInvoiceCommand)\nexport class IssueInvoiceHandler implements CommandHandler<IssueInvoiceCommand> {\n  constructor(\n    private readonly invoiceRepository: InvoiceRepository,\n    private readonly ids: IdGenerator,\n    private readonly clock: Clock,\n  ) {}',
     );
 
-    expect(handler).toContain("import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel';");
+    expect(handler).toContain("import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';");
 
     expect(handler).toContain(
       "import type { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';",

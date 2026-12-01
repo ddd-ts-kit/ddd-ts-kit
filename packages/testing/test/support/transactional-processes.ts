@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { ConcurrencyError, type StoredProcess } from '@ddd-ts-kit/kernel';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+import type { StoredProcess } from '@ddd-ts-kit/kernel/application';
 import type { ProcessStoreUnderContract } from '../../src/contracts';
 
 /**

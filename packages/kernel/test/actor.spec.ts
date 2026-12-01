@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageActorContext,
   AuthorizedCommand,
   AuthorizedQuery,
   Command,
-  FixedActorContext,
-  InMemoryCommandBus,
   NoCurrentActorError,
-  AsyncLocalStorageExecutionScope,
-  ScopedActorContext,
-  SequentialIdGenerator,
   anonymousActor,
   isActor,
   isActored,
@@ -19,7 +13,14 @@ import {
   systemActor,
   type Actor,
   type ActorContext,
-} from '../src';
+} from '../src/application';
+import {
+  AsyncLocalStorageActorContext,
+  InMemoryCommandBus,
+  AsyncLocalStorageExecutionScope,
+  ScopedActorContext,
+} from '../src/infrastructure';
+import { FixedActorContext, SequentialIdGenerator } from '../src/testing';
 
 const ada: Actor = { id: 'ada', type: 'user', tenantId: 'acme', roles: ['author'], attributes: { team: 'core' } };
 const bob: Actor = { id: 'bob', type: 'user', roles: [], attributes: {} };

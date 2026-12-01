@@ -1,8 +1,8 @@
 {{#if readModel.injected}}
-import { undecided, type ReadModelWrite } from '@ddd-ts-kit/kernel';
+import { undecided, type ReadModelWrite } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless readModel.injected}}
-import { undecided } from '@ddd-ts-kit/kernel';
+import { undecided } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 import { On, Projection } from '@ddd-ts-kit/kernel/declarations';
 import { {{event.definition}}, type {{event.typeName}} } from '{{alias.contexts}}/{{publisher.kebab}}/published-language{{alias.index}}';

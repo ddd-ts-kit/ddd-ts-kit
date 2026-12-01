@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Authorizer } from '@ddd-ts-kit/auth';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
 import { anActor } from '@ddd-ts-kit/auth/testing';
-import { Criteria, offsetPage } from '@ddd-ts-kit/kernel';
+import { Criteria, offsetPage } from '@ddd-ts-kit/kernel/application';
 import type { AgendaEntry } from '@/contexts/scheduling/calendars/application/ports/agenda.port';
 import { SearchAppointmentsQuery } from '@/contexts/scheduling/calendars/application/queries/search-appointments/search-appointments.query';
 import { anAgendaEntry } from '@/contexts/scheduling/calendars/test/builders/agenda-entry.builder';

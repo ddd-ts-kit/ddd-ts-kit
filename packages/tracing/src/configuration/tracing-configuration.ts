@@ -1,4 +1,4 @@
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 export interface TracingConfiguration {
   /** Dependency spans sharing one name allowed under one local root. */

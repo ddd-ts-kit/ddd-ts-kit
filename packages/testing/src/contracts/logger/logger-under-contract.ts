@@ -1,4 +1,4 @@
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import type { Awaitable } from '../awaitable';
 import type { LoggedLine } from './logged-line';
 

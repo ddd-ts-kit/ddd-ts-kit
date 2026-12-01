@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryQueryBus, planCriteria, scoped } from '@ddd-ts-kit/kernel';
+import { planCriteria, scoped } from '@ddd-ts-kit/kernel/application';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { agendaCriteria } from '@/contexts/scheduling/calendars/application/ports/agenda.port';
 import { SearchAppointmentsQuery } from '@/contexts/scheduling/calendars/application/queries/search-appointments/search-appointments.query';
 import { SearchAppointmentsController } from '@/contexts/scheduling/calendars/presentation/http/appointments/search-appointments/search-appointments.controller';

@@ -1,4 +1,4 @@
-import type { CriteriaDefinition, FieldType } from '@ddd-ts-kit/kernel';
+import type { CriteriaDefinition, FieldType } from '@ddd-ts-kit/kernel/application';
 import type { OpenSearchTransport } from '../transport/open-search-transport';
 import type { OpenSearchTenancy } from './open-search-tenancy';
 

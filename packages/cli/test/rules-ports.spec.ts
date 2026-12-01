@@ -135,7 +135,7 @@ describe('dependency lists', () => {
 
     const inline = projectWith({
       [HANDLER]: handler(
-        "import { type Clock, IdGenerator } from '@ddd-ts-kit/kernel';",
+        "import { type Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';",
         '[\n  IdGenerator,\n  Clock,\n]',
       ),
     });

@@ -4,17 +4,17 @@ import { describe, expect, it } from '{{tests.module}}';
 import { AuthorizationMap, RoleBasedAuthorizer, authorizationMiddleware, requires } from '@ddd-ts-kit/auth';
 import { anActor } from '@ddd-ts-kit/auth/testing';
 {{/if}}
+{{#if access.protected}}
+import { KitCodes } from '@ddd-ts-kit/kernel';
+{{/if}}
 import {
   AcceptEveryFileScanner,
   FileStaging,
-  InMemoryErrorReporter,
   InMemoryFileStorage,
-{{#if access.protected}}
-  KitCodes,
-{{/if}}
   TenantFileKeys,
   fileUploadsMiddleware,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/files';
+import { InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 import { createTestBuses } from '@ddd-ts-kit/testing';
 {{#if access.protected}}
 import { {{context.camel}}Permissions } from '{{alias.context}}/{{context.kebab}}.permissions{{alias.ext}}';

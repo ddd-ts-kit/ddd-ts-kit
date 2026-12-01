@@ -12,7 +12,8 @@ import { KnexSchedulingPersonalDataErasure } from '@/contexts/scheduling/calenda
 import { KnexSchedulingPersonalDataExport } from '@/contexts/scheduling/calendars/infrastructure/persistence/knex-scheduling-personal-data-export.repository';
 import { TupleSchedulingRelationships } from '@/contexts/scheduling/calendars/infrastructure/persistence/tuple-scheduling-relationships.repository';
 import { RelationTupleStore } from '@ddd-ts-kit/auth/rebac';
-import { Clock, EventStore, ExecutionScope, FileStorage, PersonalDataCipher, SnapshotStore } from '@ddd-ts-kit/kernel';
+import { Clock, EventStore, ExecutionScope, FileStorage, SnapshotStore } from '@ddd-ts-kit/kernel/application';
+import { PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
 import { KnexContext } from '@ddd-ts-kit/knex';
 
 export * from '@/contexts/scheduling/calendars/infrastructure/external/in-process-person-directory.gateway';

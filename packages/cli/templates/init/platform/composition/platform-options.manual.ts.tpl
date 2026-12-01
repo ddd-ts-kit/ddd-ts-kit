@@ -1,21 +1,21 @@
 {{#if errors.sentry}}
 {{#if files.any}}
-import type { ErrorReporter, FileStorage, JobSettings } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, FileStorage, JobSettings } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless files.any}}
-import type { ErrorReporter, JobSettings } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, JobSettings } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{/if}}
 {{#unless errors.sentry}}
 {{#if files.any}}
-import type { FileStorage, JobSettings } from '@ddd-ts-kit/kernel';
+import type { FileStorage, JobSettings } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless files.any}}
-import type { JobSettings } from '@ddd-ts-kit/kernel';
+import type { JobSettings } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{/unless}}
 {{#if persistence.hasDatabase}}
-import type { ReadModelTablesAtStart } from '@ddd-ts-kit/kernel';
+import type { ReadModelTablesAtStart } from '@ddd-ts-kit/kernel/read-model';
 {{/if}}
 import type { QueueWorkerOptions } from '@ddd-ts-kit/scheduling';
 import type { ConsumerTrace } from '@ddd-ts-kit/tracing';

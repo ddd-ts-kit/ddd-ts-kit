@@ -1,4 +1,4 @@
-import { Clock, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { Clock, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule } from '../../../src';
 import { CancelOrder } from './application/commands/cancel-order/cancel-order.command';
 import { CancelOrderHandler } from './application/commands/cancel-order/cancel-order.handler';

@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis';
-import type { IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel/application';
 import { GroupReader } from './group-reader';
 import type { Settings } from './options/settings';
 import type { ServerLink } from './server-link';

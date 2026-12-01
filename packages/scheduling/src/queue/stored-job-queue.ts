@@ -14,7 +14,7 @@ import {
   type IdGenerator,
   type JobQueue,
   type QueuedJob,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { InvalidEnqueueError } from './errors/invalid-enqueue-error';
 import { InvalidEnqueuedPayloadError } from './errors/invalid-enqueued-payload-error';
 import type { JobStore } from './store/job-store';

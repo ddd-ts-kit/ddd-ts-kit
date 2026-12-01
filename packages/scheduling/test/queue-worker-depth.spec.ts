@@ -1,10 +1,5 @@
-import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  InMemoryLogger,
-  InMemoryMetrics,
-  SequentialIdGenerator,
-} from '@ddd-ts-kit/kernel';
+import { AsyncLocalStorageExecutionScope, InMemoryLogger, InMemoryMetrics } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { describe, expect, it } from 'vitest';
 import { InMemoryJobStore, type JobStoreStats, QueueWorker, StoredJobQueue } from '../src';
 import { ManualJobTimers } from '../src/testing';

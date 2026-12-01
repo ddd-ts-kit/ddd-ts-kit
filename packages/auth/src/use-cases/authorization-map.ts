@@ -1,4 +1,4 @@
-import type { Message } from '@ddd-ts-kit/kernel';
+import type { Message } from '@ddd-ts-kit/kernel/application';
 import { AuthorizationSetupError } from '../errors/authorization-setup-error';
 import type { UseCaseDeclaration } from './use-case-declaration';
 

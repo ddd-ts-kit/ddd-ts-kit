@@ -1,5 +1,5 @@
 import { createServer } from 'node:net';
-import { defineCriteria } from '@ddd-ts-kit/kernel';
+import { defineCriteria } from '@ddd-ts-kit/kernel/application';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { OpenSearchReadModelStore, OpenSearchRequestError, OpenSearchUnavailableError, fetchTransport } from '../src';
 import { OpenSearchServer } from '../src/testing/open-search-server';

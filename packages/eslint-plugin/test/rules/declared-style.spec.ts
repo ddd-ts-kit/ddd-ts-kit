@@ -151,11 +151,15 @@ ruleTester.run('authz-in-application in the declared style', authzInApplication,
       REPOSITORY,
       declaring(
         'Repository',
-        "import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';\nimport { Authorizer, RoleBasedAuthorizer } from '@ddd-ts-kit/auth';",
+        "import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';\nimport { Authorizer, RoleBasedAuthorizer } from '@ddd-ts-kit/auth';",
       ),
       DECLARED,
     ),
-    at(ROUTE, declaring('type DeclaredClass', "import { CommandBus } from '@ddd-ts-kit/kernel';"), DECLARED),
+    at(
+      ROUTE,
+      declaring('type DeclaredClass', "import { CommandBus } from '@ddd-ts-kit/kernel/application';"),
+      DECLARED,
+    ),
     at(REPOSITORY, declaring('Requires, Public, Policy', "import { Access } from '@ddd-ts-kit/auth';"), EXPLICIT),
     at(ROUTE, declaring('Requires, Public, Policy', '')),
     at(SPEC, declaring('Requires, Policy', "import { Access } from '@ddd-ts-kit/auth';"), DECLARED),
@@ -212,7 +216,7 @@ ruleTester.run('layer-application-inward in the declared style', layerApplicatio
       HANDLER,
       declaring(
         'CommandHandler, type DeclaredClass',
-        "import { Clock, DomainEventDispatcher, IdGenerator } from '@ddd-ts-kit/kernel';",
+        "import { Clock, DomainEventDispatcher, IdGenerator } from '@ddd-ts-kit/kernel/application';",
       ),
       DECLARED,
     ),
@@ -227,7 +231,7 @@ ruleTester.run('layer-application-inward in the declared style', layerApplicatio
       errors: [{ messageId: 'package', data: { name: '@ddd-ts-kit/kernel', context: 'billing' } }],
     },
     {
-      ...at(HANDLER, "import type { Clock } from '@ddd-ts-kit/kernel';", {
+      ...at(HANDLER, "import type { Clock } from '@ddd-ts-kit/kernel/application';", {
         ...DECLARED,
         applicationAllowedPackages: ['decimal.js'],
       }),

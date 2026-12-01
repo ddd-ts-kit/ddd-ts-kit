@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { Readable } from 'node:stream';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import { followServed, followWithFetch } from '../src/contracts';
 import { readAll } from '../src/contracts/file-storage/read-all';
 import { tampered } from '../src/contracts/file-storage/tampered';

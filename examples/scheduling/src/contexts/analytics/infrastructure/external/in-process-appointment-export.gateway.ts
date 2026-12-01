@@ -1,4 +1,4 @@
-import { pageOf, type Page, type StampedRow } from '@ddd-ts-kit/kernel';
+import { pageOf, type Page, type StampedRow } from '@ddd-ts-kit/kernel/application';
 import { Gateway } from '@ddd-ts-kit/kernel/declarations';
 import { AppointmentExportContract, type ExportedAppointment } from '@/contexts/scheduling/published-language';
 import { AppointmentExportGateway } from '@/contexts/analytics/application/ports/appointment-export-gateway.port';

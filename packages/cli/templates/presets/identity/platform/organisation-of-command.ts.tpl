@@ -1,4 +1,4 @@
-import type { Message } from '@ddd-ts-kit/kernel';
+import type { Message } from '@ddd-ts-kit/kernel/application';
 import { ChangeMemberRoleCommand } from '{{alias.context}}/application/commands/change-member-role/change-member-role.command{{alias.ext}}';
 import { GrantDelegationCommand } from '{{alias.context}}/application/commands/grant-delegation/grant-delegation.command{{alias.ext}}';
 import { InviteMemberCommand } from '{{alias.context}}/application/commands/invite-member/invite-member.command{{alias.ext}}';

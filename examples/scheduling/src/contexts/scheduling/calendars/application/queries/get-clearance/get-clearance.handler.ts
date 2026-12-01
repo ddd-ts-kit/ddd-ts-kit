@@ -1,4 +1,4 @@
-import type { JobQueue } from '@ddd-ts-kit/kernel';
+import type { JobQueue } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler } from '@ddd-ts-kit/kernel/declarations';
 import { ClearCalendarBackgroundJob } from '@/contexts/scheduling/calendars/application/background/clear-calendar.background-job';
 import { GetClearanceQuery } from '@/contexts/scheduling/calendars/application/queries/get-clearance/get-clearance.query';

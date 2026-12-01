@@ -1,4 +1,4 @@
-import { tenantReachOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { tenantReachOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 /** The condition on `tenantId` a read spreads into its `where`: one tenant, the tenants of an elevation, or nothing under an elevation over every tenant. */
 export interface TenantWhere {

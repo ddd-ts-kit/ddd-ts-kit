@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
 export const {{event.camel}}V{{event.version}} = defineIntegrationEvent({

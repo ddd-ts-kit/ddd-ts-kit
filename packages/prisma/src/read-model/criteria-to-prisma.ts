@@ -1,4 +1,4 @@
-import type { CriteriaPlan } from '@ddd-ts-kit/kernel';
+import type { CriteriaPlan } from '@ddd-ts-kit/kernel/application';
 import { predicateToPrisma } from './predicate-to-prisma';
 import type { PrismaCriteria } from './prisma-criteria';
 

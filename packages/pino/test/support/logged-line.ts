@@ -1,4 +1,4 @@
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 import type { LoggedLine } from '@ddd-ts-kit/testing/contracts';
 
 /** A record of the kit format as the contract reads it: `level` by name, `message`, then the fields. */

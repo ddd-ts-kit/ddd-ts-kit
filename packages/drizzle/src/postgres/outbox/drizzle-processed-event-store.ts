@@ -1,6 +1,6 @@
 import type { TablesRelationalConfig } from 'drizzle-orm';
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import type { ProcessedEventStore } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore } from '@ddd-ts-kit/kernel/application';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';
 import { processedEventsTable, type ProcessedEventsTable } from './processed-events-table';
 

@@ -1,5 +1,5 @@
 import type { KafkaJS } from '@confluentinc/kafka-javascript';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { encode } from '../codec/encode';
 import type { OutgoingRecord } from '../codec/outgoing-record';
 import type { Routing } from '../codec/routing';

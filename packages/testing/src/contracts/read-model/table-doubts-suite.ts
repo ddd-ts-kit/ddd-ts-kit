@@ -1,4 +1,5 @@
-import { InMemoryLogger, ReadModelTables, ReadModelTablesNotReadyError } from '@ddd-ts-kit/kernel';
+import { InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
+import { ReadModelTables, ReadModelTablesNotReadyError } from '@ddd-ts-kit/kernel/read-model';
 import { failureOf } from '../../scenarios/failure-of';
 import { READ_MODEL_TABLE_SHAPES as TABLES } from './read-model-table-shapes';
 import { ReadModelTablesSuite } from './read-model-tables-suite';

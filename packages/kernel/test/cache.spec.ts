@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, InMemoryCache, cacheKey } from '../src';
+import { cacheKey } from '../src/application';
+import { InMemoryCache } from '../src/infrastructure';
+import { FixedClock } from '../src/testing';
 
 interface Quote {
   readonly pair: string;

@@ -1,3 +1,4 @@
+import type { DomainEvent } from '../../../src';
 import {
   AuthorizedCommand,
   Clock,
@@ -6,9 +7,8 @@ import {
   Query,
   type Actor,
   type CommandBus,
-  type DomainEvent,
   type IntegrationEvent,
-} from '../../../src';
+} from '../../../src/application';
 import {
   Adapter,
   CommandHandler,

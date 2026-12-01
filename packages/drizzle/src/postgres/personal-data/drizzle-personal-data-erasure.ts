@@ -3,12 +3,11 @@ import { getTableConfig, type PgColumn, type PgQueryResultHKT } from 'drizzle-or
 import {
   ERASED_PERSONAL_DATA,
   NotADataSubjectIdError,
-  NotNullablePersonalColumnError,
   isDataSubjectId,
-  pseudonymisedValueOf,
   type PersonalDataErasure,
   type PersonalDataRetention,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { NotNullablePersonalColumnError, pseudonymisedValueOf } from '@ddd-ts-kit/kernel/infrastructure';
 import { columnOf } from '../read-model/column-of';
 import { rowsOf } from '../read-model/rows-of';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';

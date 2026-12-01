@@ -1,4 +1,5 @@
-import { CONCURRENCY_CONFLICT, type EventStore } from '@ddd-ts-kit/kernel';
+import { CONCURRENCY_CONFLICT } from '@ddd-ts-kit/kernel';
+import type { EventStore } from '@ddd-ts-kit/kernel/application';
 import { ContractSuite } from '../contract-suite';
 import { failureOf } from '../../scenarios/failure-of';
 import { eventOf } from './event-of';

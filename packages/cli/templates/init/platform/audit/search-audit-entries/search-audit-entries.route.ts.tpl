@@ -1,6 +1,7 @@
 import { actorOf } from '@ddd-ts-kit/auth';
 import { defineRoute, pageRequestFrom, pageResponse, pageSchemaOf, type Route } from '@ddd-ts-kit/http';
-import { KitCodes, type QueryBus } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { auditEntriesFilterOf } from '{{alias.platform}}/audit/search-audit-entries/audit-entries-filter-of{{alias.ext}}';
 import { auditEntriesParameters, auditPageLimits } from '{{alias.platform}}/audit/search-audit-entries/audit-entries-parameters{{alias.ext}}';
 import { auditEntrySchema } from '{{alias.platform}}/audit/search-audit-entries/audit-entry-view{{alias.ext}}';

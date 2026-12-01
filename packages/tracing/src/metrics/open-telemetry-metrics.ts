@@ -1,4 +1,4 @@
-import type { Counter, Gauge, Histogram, MetricLabels, Metrics } from '@ddd-ts-kit/kernel';
+import type { Counter, Gauge, Histogram, MetricLabels, Metrics } from '@ddd-ts-kit/kernel/application';
 import { type Attributes, type Meter, metrics } from '@opentelemetry/api';
 
 export interface OpenTelemetryMetricsOptions {

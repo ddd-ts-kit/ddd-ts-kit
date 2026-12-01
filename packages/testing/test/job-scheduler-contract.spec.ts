@@ -1,12 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  InMemoryLock,
-  SequentialIdGenerator,
-  type JobDefinition,
-  type JobRun,
-} from '@ddd-ts-kit/kernel';
+import type { JobDefinition, JobRun } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope, InMemoryLock } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { ManualJobScheduler } from '@ddd-ts-kit/scheduling/testing';
 import { jobSchedulerContract, type JobSchedulerUnderContract } from '../src/contracts';
 import { CollectingRunner } from './support/collecting-runner';

@@ -1,5 +1,5 @@
 import { CacheScope, Controller, Public, type HttpRequest } from '@ddd-ts-kit/http';
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { GetOpeningHoursQuery } from '@/contexts/scheduling/calendars/application/queries/get-opening-hours/get-opening-hours.query';
 import { GetOpeningHoursParams } from '@/contexts/scheduling/calendars/presentation/http/calendars/get-opening-hours/get-opening-hours.params';

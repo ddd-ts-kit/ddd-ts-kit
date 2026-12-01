@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  AdvisoryLockOutsideUnitOfWorkError,
-  FixedExecutionScope,
-  NoCurrentTenantError,
-  advisoryLockKey,
-  executionContext,
-  type Actor,
-} from '../src';
+import { NoCurrentTenantError, executionContext, type Actor } from '../src/application';
+import { AdvisoryLockOutsideUnitOfWorkError, advisoryLockKey } from '../src/infrastructure';
+import { FixedExecutionScope } from '../src/testing';
 
 const inside = { inTransaction: () => true };
 const outside = { inTransaction: () => false };

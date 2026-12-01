@@ -1,5 +1,5 @@
 {{#if access.protected}}
-import { AuthorizedCommand, FileUpload, type Actor, type ReceivedFile } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, FileUpload, type Actor, type ReceivedFile } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 {{access.useCasePermissionsImport}}
@@ -23,7 +23,7 @@ export class {{name.pascal}}Command extends AuthorizedCommand<string> {
 }
 {{/if}}
 {{#if access.public}}
-import { Command, FileUpload, type ReceivedFile } from '@ddd-ts-kit/kernel';
+import { Command, FileUpload, type ReceivedFile } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { Public } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}

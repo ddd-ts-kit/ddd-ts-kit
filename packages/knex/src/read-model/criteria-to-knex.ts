@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import type { CriteriaPlan } from '@ddd-ts-kit/kernel';
+import type { CriteriaPlan } from '@ddd-ts-kit/kernel/application';
 import { columnOf } from './column-of';
 import { predicateToKnex } from './predicate-to-knex';
 

@@ -1,4 +1,4 @@
-import type { EnqueuedBy, JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import type { EnqueuedBy, JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 import type { JsonDocument } from '../columns/json-document';
 
 /** The table of the background jobs as TypeORM returns it. */

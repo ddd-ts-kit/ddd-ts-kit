@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, InMemoryLock, type JobExecution, type Lock } from '@ddd-ts-kit/kernel';
+import type { JobExecution, Lock } from '@ddd-ts-kit/kernel/application';
+import { InMemoryLock } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { aBench } from './support/a-bench';
 import { MINUTE } from './support/durations';
 import { EXPORT, REMINDERS } from './support/job-names';

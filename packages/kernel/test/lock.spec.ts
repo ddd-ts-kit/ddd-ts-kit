@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, InMemoryLock } from '../src';
+import { InMemoryLock } from '../src/infrastructure';
+import { FixedClock } from '../src/testing';
 
 const NOW = new Date('2026-03-01T10:00:00.000Z');
 const HELD = { ttlMs: 1_000 };

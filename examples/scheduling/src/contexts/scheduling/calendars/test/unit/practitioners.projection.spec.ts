@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
 import { AllowAll } from '@ddd-ts-kit/auth/testing';
-import { Criteria, scoped } from '@ddd-ts-kit/kernel';
+import { Criteria, scoped } from '@ddd-ts-kit/kernel/application';
 import { practiceMemberAddedV1, practiceMemberRemovedV1 } from '@/contexts/identity/published-language';
 import type { PractitionerEntry } from '@/contexts/scheduling/calendars/application/ports/practitioner-directory.port';
 import { aSchedulingWorld } from '@/contexts/scheduling/shared/test/worlds/scheduling.world';

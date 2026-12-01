@@ -7,7 +7,7 @@ import {
   type MessageInfo,
   type MessageType,
   type UnitOfWork,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { AuditMasker } from '../redaction/audit-masker';
 import type { AuditedMessage } from '../redaction/audited-message';
 import { changesOf } from '../redaction/changes-of';

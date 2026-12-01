@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import {
   AuditArchiveNotStoredError,
   AuditArchiveRefusedError,

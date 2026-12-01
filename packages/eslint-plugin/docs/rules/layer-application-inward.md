@@ -33,7 +33,7 @@ Correct:
 
 ```ts
 // a port is an abstract class: the type of the dependency and its injection token
-import { Cache, Clock } from '@ddd-ts-kit/kernel';
+import { Cache, Clock } from '@ddd-ts-kit/kernel/application';
 import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';
 import { PaymentGateway } from '@/contexts/billing/application/ports/payment-gateway.port';
 

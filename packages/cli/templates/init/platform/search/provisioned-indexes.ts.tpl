@@ -1,4 +1,4 @@
-import type { CriteriaDefinition, Logger } from '@ddd-ts-kit/kernel';
+import type { CriteriaDefinition, Logger } from '@ddd-ts-kit/kernel/application';
 import {
   OpenSearchReadModelStore,
   type OpenSearchReadModelOptions,

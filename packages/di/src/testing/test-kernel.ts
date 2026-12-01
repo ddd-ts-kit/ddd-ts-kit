@@ -1,7 +1,4 @@
 import type {
-  FixedActorContext,
-  FixedClock,
-  FixedExecutionScope,
   InMemoryCache,
   InMemoryCacheInvalidation,
   InMemoryCommandBus,
@@ -14,8 +11,13 @@ import type {
   InMemoryProcessStore,
   InMemoryQueryBus,
   InMemoryRateLimiter,
+} from '@ddd-ts-kit/kernel/infrastructure';
+import type {
+  FixedActorContext,
+  FixedClock,
+  FixedExecutionScope,
   SequentialIdGenerator,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/testing';
 import type { StoredJobQueue } from '@ddd-ts-kit/scheduling';
 import type { TestBackgroundJobs } from './test-background-jobs';
 import type { TestJobs } from './test-jobs';

@@ -1,4 +1,4 @@
-import type { AuditEntry } from '@ddd-ts-kit/kernel';
+import type { AuditEntry } from '@ddd-ts-kit/kernel/application';
 import { identifier, joined, sql, type Sql } from './sql';
 
 const COLUMNS = [

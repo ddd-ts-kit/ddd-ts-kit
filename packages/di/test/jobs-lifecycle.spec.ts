@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   CommandBus,
   ExecutionScope,
-  InMemoryEventBus,
   JobScheduler,
   type ExecutionContext,
   type IntegrationEventSubscriber,
   type ScheduledJob,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { Scheduled } from '@ddd-ts-kit/kernel/declarations';
 import { contextModule, defineContextModule, fake, kernelModule, override } from '../src';
 import { createApplication, createTestApplication } from './support/on-container';

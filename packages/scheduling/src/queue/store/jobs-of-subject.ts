@@ -1,4 +1,4 @@
-import type { PersonalDataCopy } from '@ddd-ts-kit/kernel';
+import type { PersonalDataCopy } from '@ddd-ts-kit/kernel/application';
 import type { JobStore } from './job-store';
 
 /**

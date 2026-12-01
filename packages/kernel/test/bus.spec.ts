@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  Command,
-  DuplicateHandlerError,
-  HandlerNotFoundError,
-  InMemoryCommandBus,
-  InMemoryQueryBus,
-  InMemoryUnitOfWork,
-  Query,
-  unitOfWorkMiddleware,
-  type CommandHandler,
-} from '../src';
+import { Command, DuplicateHandlerError, HandlerNotFoundError, Query, type CommandHandler } from '../src/application';
+import { InMemoryCommandBus, InMemoryQueryBus, InMemoryUnitOfWork, unitOfWorkMiddleware } from '../src/infrastructure';
 
 class PlaceOrder extends Command<string> {
   constructor(readonly sku: string) {

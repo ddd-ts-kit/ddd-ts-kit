@@ -1,4 +1,9 @@
-import { NAMED_ONLY_MEDIA_TYPES, SIGNED_MEDIA_TYPES, TEXT_MEDIA_TYPES, contentRuleDefects } from '@ddd-ts-kit/kernel';
+import {
+  NAMED_ONLY_MEDIA_TYPES,
+  SIGNED_MEDIA_TYPES,
+  TEXT_MEDIA_TYPES,
+  contentRuleDefects,
+} from '@ddd-ts-kit/kernel/application';
 import { describe, expect, it } from 'vitest';
 import { KIT_CONTENT_TYPES, NAMED_ONLY_CONTENT_TYPES } from '../src/check/files/kit-content-types';
 import { uploadContentDefects } from '../src/check/files/upload-content-defects';

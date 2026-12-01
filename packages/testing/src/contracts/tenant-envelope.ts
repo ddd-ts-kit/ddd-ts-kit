@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { fullEnvelope } from './full-envelope';
 
 /** The full envelope of a fact that belongs to a tenant: what a transport of a multi-tenant project carries. */

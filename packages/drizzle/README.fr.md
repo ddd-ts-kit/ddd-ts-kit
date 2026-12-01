@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:76ed1bd8f79a70e5 -->
+<!-- translation-of: README.md sha256:ead0f49b778eb145 -->
 
 # @ddd-ts-kit/drizzle
 
@@ -87,7 +87,7 @@ cette `Database`. Liez-le aux deux :
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createDrizzleUnitOfWork,
@@ -422,7 +422,8 @@ les deux conditions de l'[Isolation des tenants](#isolation-des-tenants) :
 ```ts
 import { and, eq } from 'drizzle-orm';
 import { index, integer, text, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { AggregateRoot, Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import {
   auditColumns,
@@ -553,7 +554,7 @@ import {
   type Page,
   type PageRequest,
   type SortDirection,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { contextSchema, DrizzleContext, tenantColumn, tenantCondition } from '@ddd-ts-kit/drizzle/postgres';
 
@@ -718,7 +719,7 @@ et l'unité de travail fixe le *tenant* de chaque transaction.
 // contexts/billing-core/infrastructure/persistence/invoices.ts
 import { integer, text } from 'drizzle-orm/pg-core';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import {
   contextSchema,
   createDrizzleUnitOfWork,
@@ -778,7 +779,13 @@ traducteur :
 ```ts
 import { and, eq } from 'drizzle-orm';
 import { text, timestamp, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { defineCriteria, pageOfPlan, planCriteria, type Page, type ScopedCriteria } from '@ddd-ts-kit/kernel';
+import {
+  defineCriteria,
+  pageOfPlan,
+  planCriteria,
+  type Page,
+  type ScopedCriteria,
+} from '@ddd-ts-kit/kernel/application';
 import { contextSchema, criteriaToDrizzle, DrizzleContext, readModelColumns } from '@ddd-ts-kit/drizzle/postgres';
 
 // application/ports/appointment-list.port.ts : la ligne, et ce par quoi un appelant peut filtrer et trier
@@ -866,7 +873,7 @@ en reçoit `get`, `upsertIfNewer`, `updateIfNewer`, `delete` et `search`.
 <!-- checked sample -->
 ```ts
 import { text, timestamp, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { ReadModelStore, type CriteriaDefinition } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, type CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { contextSchema, DrizzleContext, DrizzleReadModelStore, readModelColumns } from '@ddd-ts-kit/drizzle/postgres';
 

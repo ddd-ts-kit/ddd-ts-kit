@@ -1,5 +1,5 @@
 [English](bounded-context.md) · **Français**
-<!-- translation-of: bounded-context.md sha256:db6fddb764229fc8 -->
+<!-- translation-of: bounded-context.md sha256:ee3e22aad70d5ead -->
 
 # Contexte délimité
 
@@ -155,7 +155,7 @@ d'intégration versionné doté d'un schéma, et laissez le consommateur constru
 <!-- checked sample -->
 ```ts
 import { defineIntegrationEvent } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
 

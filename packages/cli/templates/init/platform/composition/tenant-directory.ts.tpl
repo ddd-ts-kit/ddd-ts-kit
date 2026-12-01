@@ -1,4 +1,5 @@
-import { InMemoryTenantDirectory, type TenantDirectory } from '@ddd-ts-kit/kernel';
+import type { TenantDirectory } from '@ddd-ts-kit/kernel/application';
+import { InMemoryTenantDirectory } from '@ddd-ts-kit/kernel/infrastructure';
 import type { Persistence } from '{{alias.platform}}/database/persistence{{alias.ext}}';
 
 /**

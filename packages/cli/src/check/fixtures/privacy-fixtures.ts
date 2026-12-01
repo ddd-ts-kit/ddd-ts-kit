@@ -99,7 +99,7 @@ export const PRIVACY_FIXTURES: readonly Fixture[] = [
         '});',
       ),
       [DECLARATION]: source(
-        "import { personalFields } from '@ddd-ts-kit/kernel';",
+        "import { personalFields } from '@ddd-ts-kit/kernel/application';",
         '',
         "export const InvoicePersonalFields = personalFields(invoices, { subject: 'id', fields: ['customerEmail'], erasure: 'row' });",
       ),
@@ -201,7 +201,7 @@ export const PRIVACY_FIXTURES: readonly Fixture[] = [
       [INTEGRATION_HANDLER]: CONSUMER,
       [INTEGRATION_HANDLER_SPEC]: SAMPLES.SPEC,
       [ERASURE]: source(
-        "import { PersonalDataErasure } from '@ddd-ts-kit/kernel';",
+        "import { PersonalDataErasure } from '@ddd-ts-kit/kernel/application';",
         '',
         'export abstract class BillingPersonalDataErasure extends PersonalDataErasure {}',
       ),
@@ -216,7 +216,7 @@ export const PRIVACY_FIXTURES: readonly Fixture[] = [
       [INTEGRATION_HANDLER]: CONSUMER,
       [INTEGRATION_HANDLER_SPEC]: SAMPLES.SPEC,
       [`${BILLING}/application/integration/handlers/data-subject-erased.integration-handler.ts`]: source(
-        "import { dataSubjectErasedV1 } from '@ddd-ts-kit/kernel';",
+        "import { dataSubjectErasedV1 } from '@ddd-ts-kit/kernel/application';",
         '',
         'export class DataSubjectErasedIntegrationHandler {',
         '  static readonly eventType = dataSubjectErasedV1.type;',
@@ -328,7 +328,7 @@ function knexTable(...columns: string[]): string {
 
 function declaration(options: string): string {
   return source(
-    "import { personalFields } from '@ddd-ts-kit/kernel';",
+    "import { personalFields } from '@ddd-ts-kit/kernel/application';",
     '',
     `export const InvoicePersonalFields = personalFields({ schema: 'billing', table: 'invoices' }, ${options});`,
   );

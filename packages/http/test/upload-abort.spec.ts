@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { connect, type AddressInfo } from 'node:net';
 import { PassThrough } from 'node:stream';
 import { afterEach, describe, expect, it } from 'vitest';
-import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import { multipartUploads } from '../src/uploads';
 
 const SPEC = { field: 'document', maxBytes: 10_000_000, mediaTypes: ['application/pdf'] };

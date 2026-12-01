@@ -5,13 +5,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { afterEach, beforeEach, describe, expect, it } from '{{tests.module}}';
 {{/unless}}
 {{#if adapter.needsDatabase}}
-import {
-  FixedClock,
-  FixedExecutionScope,
-  executionContext,
-  type Actor,
-  type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+import { executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 {{/if}}
 {{#if tenant.scoped}}
 import { repositoryContract, tenantIsolationContract } from '@ddd-ts-kit/testing/contracts';

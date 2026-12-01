@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  Clock,
-  CommandBus,
-  FixedClock,
-  IntegrationEventPublisher,
-  UnitOfWork,
-  unitOfWorkOver,
-} from '@ddd-ts-kit/kernel';
+import { Clock, CommandBus, IntegrationEventPublisher, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { fake, kernelModule } from '../src';
 import { createTestApplication } from './support/on-container';
 import { InvoiceLedger } from './support/billing/application/ports/invoice-ledger.port';

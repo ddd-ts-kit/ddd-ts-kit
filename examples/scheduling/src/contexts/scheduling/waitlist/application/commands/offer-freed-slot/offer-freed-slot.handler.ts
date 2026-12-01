@@ -1,4 +1,4 @@
-import { type Clock, type IdGenerator } from '@ddd-ts-kit/kernel';
+import { type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { Appointment } from '@/contexts/scheduling/calendars/domain/aggregates/appointment.aggregate';
 import type { Calendar } from '@/contexts/scheduling/calendars/domain/aggregates/calendar.aggregate';

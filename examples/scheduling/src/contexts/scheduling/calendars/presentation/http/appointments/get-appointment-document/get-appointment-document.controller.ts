@@ -1,5 +1,5 @@
 import { Controller, type HttpRequest } from '@ddd-ts-kit/http';
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { GetAppointmentDocumentQuery } from '@/contexts/scheduling/calendars/application/queries/get-appointment-document/get-appointment-document.query';
 import { AppointmentsRoutes } from '@/contexts/scheduling/shared/presentation/http/appointments.routes';

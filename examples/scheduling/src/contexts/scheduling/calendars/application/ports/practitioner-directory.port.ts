@@ -1,4 +1,4 @@
-import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel/application';
 
 /** A practitioner of a practice, under the key `<practiceId>.<practitionerId>`. */
 export type PractitionerEntry = {

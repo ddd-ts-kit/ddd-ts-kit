@@ -1,4 +1,4 @@
-import { SCRUBBED_MESSAGE, errorReportOf } from '@ddd-ts-kit/kernel';
+import { SCRUBBED_MESSAGE, errorReportOf } from '@ddd-ts-kit/kernel/application';
 import { addBreadcrumb, getIsolationScope, type ErrorEvent } from '@sentry/node';
 import { afterEach, describe, expect, it } from 'vitest';
 import { scrubEvent, scrubRequest } from '../src';

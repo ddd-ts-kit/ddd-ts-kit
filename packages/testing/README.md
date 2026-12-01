@@ -567,7 +567,8 @@ run the real handler through the bus on a fake, and assert what is true afterwar
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, Command, Repository, type Clock, type CommandHandler, type IdGenerator } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { Command, type Clock, type CommandHandler, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { createTestBuses, InMemoryRepository, snapshots } from '@ddd-ts-kit/testing';
 import { expect, it } from 'vitest';
 
@@ -734,7 +735,7 @@ declaration in the published language, then `await application.settled()`.
 ```ts
 import type { OutboxStore } from '@ddd-ts-kit/events';
 import { collectEvents, expectStatus, settled, type HttpClient } from '@ddd-ts-kit/testing/e2e';
-import type { IntegrationEventSubscriber } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventSubscriber } from '@ddd-ts-kit/kernel/application';
 import { expect } from 'vitest';
 
 // From the project: the client of the application, its outbox and where its events are heard.

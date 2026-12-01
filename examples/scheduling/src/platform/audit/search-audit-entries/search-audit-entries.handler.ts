@@ -1,5 +1,5 @@
 import type { AuditEntry, AuditReader } from '@ddd-ts-kit/audit';
-import type { Page, QueryHandler, TenantElevation } from '@ddd-ts-kit/kernel';
+import type { Page, QueryHandler, TenantElevation } from '@ddd-ts-kit/kernel/application';
 import type { Audit } from '@/platform/audit/create-audit';
 import type { SearchAuditEntriesQuery } from '@/platform/audit/search-audit-entries/search-audit-entries.query';
 

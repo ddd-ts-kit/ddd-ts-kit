@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { ranked } from '@ddd-ts-kit/kernel';
+import { Criteria, scoped } from '@ddd-ts-kit/kernel/application';
 import {
   CatchUpSubscription,
-  Criteria,
   EventSerializer,
   EventStoreProjectionRebuild,
   InMemoryCheckpointStore,
   InMemoryEventStore,
   InMemorySnapshotStore,
   InMemorySubjectKeyStore,
-  InMemoryUnitOfWork,
   PersonalDataCipher,
-  ranked,
-  scoped,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/event-sourcing';
+import { InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 import { applyingProjection } from '@ddd-ts-kit/kernel/declarations';
 import type { AttendanceEntry } from '@/contexts/scheduling/calendars/application/ports/attendance-history.port';
 import { AttendanceHistoryProjection } from '@/contexts/scheduling/calendars/application/projections/attendance-history.projection';

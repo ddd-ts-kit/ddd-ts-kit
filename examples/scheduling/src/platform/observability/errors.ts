@@ -1,4 +1,4 @@
-import { reportProcessFailures } from '@ddd-ts-kit/kernel';
+import { reportProcessFailures } from '@ddd-ts-kit/kernel/infrastructure';
 import { initSentry } from '@ddd-ts-kit/sentry';
 import { loadConfig } from '@/platform/config/load-config';
 

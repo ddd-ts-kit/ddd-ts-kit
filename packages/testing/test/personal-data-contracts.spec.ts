@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryPersonalData, personalFields, type ErasureMode } from '@ddd-ts-kit/kernel';
+import { personalFields, type ErasureMode } from '@ddd-ts-kit/kernel/application';
+import { InMemoryPersonalData } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   personalDataErasureContract,
   personalDataExportContract,

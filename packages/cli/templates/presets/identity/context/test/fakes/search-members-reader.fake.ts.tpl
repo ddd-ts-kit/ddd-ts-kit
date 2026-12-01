@@ -1,4 +1,4 @@
-import { pageOf, type PageRequest } from '@ddd-ts-kit/kernel';
+import { pageOf, type PageRequest } from '@ddd-ts-kit/kernel/application';
 import type { SearchMembersReader } from '{{alias.context}}/application/ports/search-members-reader.port{{alias.ext}}';
 import type {
   SearchMembersItem,

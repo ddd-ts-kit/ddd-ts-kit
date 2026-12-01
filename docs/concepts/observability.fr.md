@@ -1,5 +1,5 @@
 [English](observability.md) · **Français**
-<!-- translation-of: observability.md sha256:48600057c05004ba -->
+<!-- translation-of: observability.md sha256:971ffe9051b5d762 -->
 
 # Observabilité
 
@@ -75,7 +75,7 @@ import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import type { Route } from '@ddd-ts-kit/http';
 import { mountExpress } from '@ddd-ts-kit/http/express';
-import { ExecutionScope, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { traceApplication, tracedPublisher, tracedRoutes } from '@ddd-ts-kit/tracing';
 import express from 'express';
 
@@ -140,7 +140,7 @@ constants se comptent et se recherchent ; les champs se filtrent.
 
 <!-- checked sample -->
 ```ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 
 declare const logger: Logger;
 declare const appointmentId: string;
@@ -190,7 +190,7 @@ de métriques. Les identifiants appartiennent aux journaux et aux traces.
 
 <!-- checked sample -->
 ```ts
-import type { Metrics } from '@ddd-ts-kit/kernel';
+import type { Metrics } from '@ddd-ts-kit/kernel/application';
 
 declare const metrics: Metrics;
 declare const appointmentId: string;
@@ -222,7 +222,7 @@ agrégats ou les *repositories*, qui se contentent de lever une erreur :
 
 <!-- checked sample -->
 ```ts
-import type { ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
 
 declare const reporter: ErrorReporter;
 declare const sms: { send(phone: string, text: string): Promise<void> };

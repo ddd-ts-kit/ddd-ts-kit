@@ -1,4 +1,4 @@
-import { JobScheduler } from '@ddd-ts-kit/kernel';
+import { JobScheduler } from '@ddd-ts-kit/kernel/application';
 import { definitionOf } from '../jobs/definition-of';
 import type { EffectiveJob } from '../jobs/effective-job';
 import { Instrumentation } from '../kernel/instrumentation';

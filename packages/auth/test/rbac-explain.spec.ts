@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anonymousActor, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import { RoleBasedAuthorizer, TenantBoundAuthorizer, traceText, type CheckRequest } from '../src';
 import { ada, billingPermissions, bob } from './support/billing';
 

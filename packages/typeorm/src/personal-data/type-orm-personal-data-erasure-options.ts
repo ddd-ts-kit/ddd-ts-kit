@@ -1,4 +1,4 @@
-import type { ExecutionScope, FileStorage } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, FileStorage } from '@ddd-ts-kit/kernel/application';
 import type { TypeOrmPersonalFields } from './type-orm-personal-fields';
 
 export interface TypeOrmErasureTenant {

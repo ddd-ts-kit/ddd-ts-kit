@@ -1,5 +1,5 @@
 [English](invariants-permissions-validation.md) · **Français**
-<!-- translation-of: invariants-permissions-validation.md sha256:570a58919dd6fe15 -->
+<!-- translation-of: invariants-permissions-validation.md sha256:2cbabb74adf83f49 -->
 
 # Invariants, permissions et validation
 
@@ -63,7 +63,7 @@ n'est accessible par défaut (`authz/declared`).
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // appointments.permissions.ts
@@ -94,7 +94,8 @@ qui interroge chaque politique de la permission, puis l'*authorizer*.
 <!-- checked sample -->
 ```ts
 import { Access, definePermissions, type PolicyContext } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, DomainRefusal, isAuthenticated, type Actor, type Clock } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, isAuthenticated, type Actor, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Policy } from '@ddd-ts-kit/kernel/declarations';
 
 const permissions = definePermissions('appointments', {
@@ -273,7 +274,7 @@ Les deux erreurs qui mettent l'accès dans le modèle, à côté de ce qu'il fau
 
 <!-- checked sample -->
 ```ts
-import { isAuthenticated, type Actor } from '@ddd-ts-kit/kernel';
+import { isAuthenticated, type Actor } from '@ddd-ts-kit/kernel/application';
 
 declare function forbidden(): Error;
 

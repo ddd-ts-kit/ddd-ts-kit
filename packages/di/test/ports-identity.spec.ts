@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Clock, CommandBus, FixedClock, QueryBus } from '@ddd-ts-kit/kernel';
+import { Clock, CommandBus, QueryBus } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { defineContextModule, describeToken, kernelModule, tokenIdentity } from '../src';
 import { createApplication } from './support/on-container';
 import { wiringFailure } from './support/failure';

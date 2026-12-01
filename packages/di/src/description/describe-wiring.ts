@@ -1,4 +1,4 @@
-import { backgroundJobPolicy, describeJobSchedule, type MessageInfo } from '@ddd-ts-kit/kernel';
+import { backgroundJobPolicy, describeJobSchedule, type MessageInfo } from '@ddd-ts-kit/kernel/application';
 import { describeToken } from '@ddd-ts-kit/kernel/declarations';
 import type { EffectiveJob } from '../jobs/effective-job';
 import type { TokenSet } from '../token/token-set';

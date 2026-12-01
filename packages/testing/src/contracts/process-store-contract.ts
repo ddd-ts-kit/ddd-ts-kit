@@ -1,11 +1,11 @@
 import {
-  AsyncLocalStorageExecutionScope,
   NoCurrentTenantError,
   executionContext,
   systemActor,
   type ExecutionScope,
   type StoredProcess,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { asTenant } from '../execution/as-tenant';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';

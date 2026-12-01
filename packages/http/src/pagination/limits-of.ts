@@ -1,4 +1,4 @@
-import { DEFAULT_PAGE_LIMITS, type PageLimits } from '@ddd-ts-kit/kernel';
+import { DEFAULT_PAGE_LIMITS, type PageLimits } from '@ddd-ts-kit/kernel/application';
 
 export function limitsOf(options: Partial<PageLimits>): PageLimits {
   return {

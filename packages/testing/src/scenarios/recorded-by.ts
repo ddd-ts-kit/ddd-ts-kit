@@ -1,4 +1,5 @@
-import { recordedEventsOf, type DomainEvent } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import { recordedEventsOf } from '@ddd-ts-kit/kernel/infrastructure';
 import type { EventSource } from './event-source';
 
 /**

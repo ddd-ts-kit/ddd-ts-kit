@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 
 /** SHA-256 of a file as the storage gives it back, in lower-case hexadecimal; undefined when the storage has none under the key. */
 export async function storedDigest(files: FileStorage, key: string): Promise<string | undefined> {

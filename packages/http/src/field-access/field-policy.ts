@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 /**
  * A rule about one element that decides a field, as `definePolicy` of `@ddd-ts-kit/auth` writes

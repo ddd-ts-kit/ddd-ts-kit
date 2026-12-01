@@ -1,4 +1,4 @@
-import { tenantReachOf, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantReachOf, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import type { IndexNames } from '../naming/index-names';
 import type { AliasOfIndex } from './index-provisioning';
 import type { OpenSearchTenancy } from './open-search-tenancy';

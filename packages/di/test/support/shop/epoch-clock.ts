@@ -1,4 +1,4 @@
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 
 export class EpochClock implements Clock {
   now(): Date {

@@ -35,7 +35,7 @@ and timeout (`schedule(work, delayMs)`); this one knows jobs, schedules and inst
 <!-- checked sample -->
 ```ts
 // src/contexts/billing/application/scheduling/send-payment-reminders.job.ts
-import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 // the command of the use case, in application/commands/send-payment-reminders/
@@ -104,14 +104,8 @@ it throws `InvalidJobScheduleError`):
 
 <!-- checked sample -->
 ```ts
-import {
-  InMemoryTenantDirectory,
-  type Clock,
-  type ExecutionScope,
-  type IdGenerator,
-  type JobExecution,
-  type Lock,
-} from '@ddd-ts-kit/kernel';
+import type { Clock, ExecutionScope, IdGenerator, JobExecution, Lock } from '@ddd-ts-kit/kernel/application';
+import { InMemoryTenantDirectory } from '@ddd-ts-kit/kernel/infrastructure';
 import { InProcessJobScheduler } from '@ddd-ts-kit/scheduling';
 
 declare const clock: Clock, lock: Lock, scope: ExecutionScope, ids: IdGenerator;
@@ -191,7 +185,7 @@ that pins a schedule before it is deployed:
 
 <!-- checked sample -->
 ```ts
-import { describeJobSchedule, parseJobSchedule } from '@ddd-ts-kit/kernel';
+import { describeJobSchedule, parseJobSchedule } from '@ddd-ts-kit/kernel/application';
 import { latestOccurrence, nextOccurrence } from '@ddd-ts-kit/scheduling';
 
 const every15 = parseJobSchedule({ every: '15m' });
@@ -293,7 +287,7 @@ for (const batch of batches) {
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 declare class ArchiveBatch extends AuthorizedCommand {
@@ -434,7 +428,15 @@ another observer), give the kernel module yours:
 
 <!-- checked sample -->
 ```ts
-import { Clock, ErrorReporter, ExecutionScope, IdGenerator, Lock, Logger, Metrics } from '@ddd-ts-kit/kernel';
+import {
+  Clock,
+  ErrorReporter,
+  ExecutionScope,
+  IdGenerator,
+  Lock,
+  Logger,
+  Metrics,
+} from '@ddd-ts-kit/kernel/application';
 import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { InProcessJobScheduler, JobCheckpoints, reportFailedRuns } from '@ddd-ts-kit/scheduling';
@@ -470,7 +472,15 @@ Without `@ddd-ts-kit/di`:
 
 <!-- checked sample -->
 ```ts
-import type { Clock, ExecutionScope, IdGenerator, Lock, Logger, Metrics, ScheduledJob } from '@ddd-ts-kit/kernel';
+import type {
+  Clock,
+  ExecutionScope,
+  IdGenerator,
+  Lock,
+  Logger,
+  Metrics,
+  ScheduledJob,
+} from '@ddd-ts-kit/kernel/application';
 import { InProcessJobScheduler } from '@ddd-ts-kit/scheduling';
 
 declare const clock: Clock, lock: Lock, scope: ExecutionScope, ids: IdGenerator, logger: Logger, metrics: Metrics;
@@ -568,7 +578,8 @@ job never called and the run still `succeeded`. `runJob` of the e2e support thro
 
 <!-- checked sample -->
 ```ts
-import { FixedClock, FixedExecutionScope, InMemoryLock, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryLock } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { ManualJobScheduler } from '@ddd-ts-kit/scheduling/testing';
 import { expect } from 'vitest';
 
@@ -624,7 +635,7 @@ import type {
   IdGenerator,
   Logger,
   Metrics,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { InMemoryJobStore, QueueWorker, reportFailedBackgroundJobs, StoredJobQueue } from '@ddd-ts-kit/scheduling';
 import { captureTraceparent } from '@ddd-ts-kit/tracing';
 

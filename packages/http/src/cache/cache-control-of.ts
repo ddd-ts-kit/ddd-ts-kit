@@ -1,4 +1,4 @@
-import type { DurationText } from '@ddd-ts-kit/kernel';
+import type { DurationText } from '@ddd-ts-kit/kernel/application';
 import { cacheSeconds } from './cache-seconds';
 import type { CachePolicy } from './cache-policy';
 import { CacheScope } from './cache-scope';

@@ -1,4 +1,4 @@
-import { InMemoryReadModelStore } from '@ddd-ts-kit/kernel';
+import { InMemoryReadModelStore } from '@ddd-ts-kit/kernel/read-model';
 import {
   practitionerCriteria,
   type PractitionerDirectory,

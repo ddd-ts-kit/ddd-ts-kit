@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { advisoryLockKey, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { advisoryLockKey } from '@ddd-ts-kit/kernel/infrastructure';
 import type { AdvisoryLockUnderContract } from '../../src/contracts';
 
 /** Advisory locks as PostgreSQL holds them, in memory: by transaction, until it ends. */

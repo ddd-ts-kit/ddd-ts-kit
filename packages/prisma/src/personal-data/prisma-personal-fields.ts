@@ -1,4 +1,4 @@
-import type { ErasureMode, RetentionPeriod } from '@ddd-ts-kit/kernel';
+import type { ErasureMode, RetentionPeriod } from '@ddd-ts-kit/kernel/application';
 import type { PrismaPersonalTable } from './prisma-personal-table';
 
 /** A `personalFields` declaration on a Prisma model, whatever its row type: its table, the columns by their SQL names (`@map`). */

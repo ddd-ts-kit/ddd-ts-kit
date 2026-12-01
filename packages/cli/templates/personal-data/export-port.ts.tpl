@@ -1,4 +1,4 @@
-import { PersonalDataExport } from '@ddd-ts-kit/kernel';
+import { PersonalDataExport } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The right of access and to portability, for what {{context.kebab}} keeps of a person in clear: the columns its

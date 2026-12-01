@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  InMemoryErrorReporter,
-  err,
-  ok,
-  type BackgroundJob,
-  type BackgroundJobPayloadSchema,
-} from '@ddd-ts-kit/kernel';
+import { err, ok } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob, BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel/application';
+import { InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 import { InvalidEnqueuedPayloadError, InvalidJobPayloadError, QueueWorker, reportFailedBackgroundJobs } from '../src';
 import { aQueueBench } from './support/a-queue-bench';
 import { refuseUnhandledRejections } from './support/refuse-unhandled-rejections';

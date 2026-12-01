@@ -2,16 +2,14 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   ConcurrencyError,
   ConflictError,
-  FileError,
-  INVALID_CRITERIA,
-  INVALID_PAGE_REQUEST,
   InvariantViolation,
   type KitCode,
   KitCodes,
   NotFoundError,
   PRECONDITION_FAILED,
-  SERVICE_UNAVAILABLE,
 } from '../src';
+import { FileError, INVALID_CRITERIA, INVALID_PAGE_REQUEST } from '../src/application';
+import { SERVICE_UNAVAILABLE } from '../src/infrastructure';
 import { refusalCodesOfSources } from './support/refusal-codes-of-sources';
 
 describe('the code list of the kit', () => {

@@ -1,10 +1,11 @@
 @@imports
 {{#if upstream.known}}
-import { CommandBus } from '@ddd-ts-kit/kernel';
+import { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { {{upstream.definition}} as {{name.camel}}Definition } from '{{alias.contexts}}/{{upstream.kebab}}/published-language{{alias.index}}';
 {{/if}}
 {{#unless upstream.known}}
-import { CommandBus, EventSubscribers, ExecutionScope, ProcessedEventStore, idempotent, inEventScope } from '@ddd-ts-kit/kernel';
+import { CommandBus, EventSubscribers, ExecutionScope, ProcessedEventStore, inEventScope } from '@ddd-ts-kit/kernel/application';
+import { idempotent } from '@ddd-ts-kit/kernel/infrastructure';
 {{/unless}}
 import { {{name.pascal}}IntegrationHandler } from '{{alias.context}}/application/integration/handlers/{{name.kebab}}.integration-handler{{alias.ext}}';
 @@registrations

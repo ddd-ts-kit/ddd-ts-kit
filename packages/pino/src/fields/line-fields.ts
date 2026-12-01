@@ -4,7 +4,7 @@ import {
   type IsHiddenKey,
   type LogFields,
   type LogValue,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { withoutCredentialsAtTop } from '../redaction/without-credentials-at-top';
 
 /**

@@ -1,7 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { readModelStoreContract, type CriteriaContractRow } from '@ddd-ts-kit/testing/contracts';
 import type { Knex } from 'knex';
-import { AsyncLocalStorageExecutionScope, ReadModelTableNotReadyError } from '@ddd-ts-kit/kernel';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { ReadModelTableNotReadyError } from '@ddd-ts-kit/kernel/read-model';
 import { asTenant } from '@ddd-ts-kit/testing';
 import { KnexReadModelTable, createKnexUnitOfWork, readModelColumns, type KnexReadModelOptions } from '../src';
 import { createDatabase, type TestDatabase } from './support/database';

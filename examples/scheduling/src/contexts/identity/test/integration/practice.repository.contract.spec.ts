@@ -1,11 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import {
-  FixedClock,
-  FixedExecutionScope,
-  executionContext,
-  type Actor,
-  type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+import { executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { repositoryContract, tenantIsolationContract } from '@ddd-ts-kit/testing/contracts';
 import type { Practice } from '@/contexts/identity/domain/aggregates/practice.aggregate';
 import { DisplayName } from '@/contexts/identity/domain/value-objects/display-name.vo';

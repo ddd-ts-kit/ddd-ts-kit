@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, createErrorMapper, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { errorStatuses } from '@/platform/http/error-statuses';
 import { ConfirmAppointmentCommand } from '@/contexts/scheduling/calendars/application/commands/confirm-appointment/confirm-appointment.command';
 import { AppointmentAlreadyConfirmed } from '@/contexts/scheduling/calendars/domain/errors/appointment-already-confirmed.error';

@@ -38,7 +38,7 @@ application binds the three Redis adapters on one connection, each under its own
 <!-- checked sample -->
 ```ts
 import { kernelModule } from '@ddd-ts-kit/di';
-import { Metrics } from '@ddd-ts-kit/kernel';
+import { Metrics } from '@ddd-ts-kit/kernel/application';
 import { RedisCache, RedisLock, RedisRateLimiter, connectRedis } from '@ddd-ts-kit/redis';
 
 declare const redisUrl: string;
@@ -141,7 +141,7 @@ the gateway itself knows nothing of it:
 <!-- checked sample -->
 ```ts
 import { cached } from '@ddd-ts-kit/aspects';
-import type { Cache } from '@ddd-ts-kit/kernel';
+import type { Cache } from '@ddd-ts-kit/kernel/application';
 
 interface WorkingHours {
   readonly practitionerId: string;
@@ -189,7 +189,8 @@ use case, which depends on the port and refuses with a code of its own:
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, RateLimiter } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { RateLimiter } from '@ddd-ts-kit/kernel/application';
 
 // contexts/appointments/appointments.codes.ts
 export const AppointmentsCodes = { TooManyBookingAttempts: 'TOO_MANY_BOOKING_ATTEMPTS' } as const;
@@ -252,7 +253,7 @@ token of the holder that wrote it last, and a holder whose lock expired changes 
 
 <!-- checked sample -->
 ```ts
-import type { LockHandle } from '@ddd-ts-kit/kernel';
+import type { LockHandle } from '@ddd-ts-kit/kernel/application';
 
 interface Database {
   execute(sql: string, values: readonly unknown[]): Promise<{ readonly rowCount: number }>;
@@ -288,7 +289,7 @@ what was already sent:
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare function sendTodaysReminders(): Promise<void>; // idempotent: a reminder already sent is skipped
 

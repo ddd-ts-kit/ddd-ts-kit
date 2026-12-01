@@ -1,5 +1,5 @@
 import { Controller, withFieldAccess, type HttpRequest } from '@ddd-ts-kit/http';
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { GetAppointmentQuery } from '@/contexts/scheduling/calendars/application/queries/get-appointment/get-appointment.query';
 import type { GetAppointmentResult } from '@/contexts/scheduling/calendars/application/queries/get-appointment/get-appointment.result';

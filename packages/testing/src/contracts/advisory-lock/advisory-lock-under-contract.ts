@@ -1,4 +1,4 @@
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 /** What the contract takes its locks through: the two helpers of an ORM package on one database. */
 export interface AdvisoryLockUnderContract {

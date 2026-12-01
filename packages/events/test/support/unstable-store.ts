@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import type { OutboxRecord, OutboxStats, OutboxStore, PersonalEvent } from '../../src';
 
 class StoreUnavailable extends Error {

@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { RouteResponse } from '../pipeline/route-response';
 import type { Route } from '../route/route';
 import type { SentRequest } from './sent-request';

@@ -1,4 +1,4 @@
-import type { ExecutionScope, FileStorage } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, FileStorage } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { KnexContext, KnexPersonalDataErasure } from '@ddd-ts-kit/knex';
 import { SchedulingPersonalDataErasure } from '@/contexts/scheduling/calendars/application/ports/scheduling-personal-data-erasure.port';

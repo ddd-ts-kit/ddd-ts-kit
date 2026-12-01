@@ -1,17 +1,14 @@
 import { InMemoryRelationTupleStore, RelationTupleStore, SchemaCheckedTupleStore } from '@ddd-ts-kit/auth/rebac';
 import { defineContextModule } from '@ddd-ts-kit/di';
+import { CheckpointStore, EventStore, SnapshotStore, SubjectKeyStore } from '@ddd-ts-kit/kernel/application';
 import {
-  CheckpointStore,
-  EventStore,
   InMemoryCheckpointStore,
   InMemoryEventStore,
   InMemorySnapshotStore,
   InMemorySubjectKeyStore,
   PersonalDataCipher,
-  SnapshotStore,
-  SubjectKeyStore,
-} from '@ddd-ts-kit/kernel';
-import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/event-sourcing';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import { KnexContext } from '@ddd-ts-kit/knex';
 import { relationshipSchema } from '@/platform/auth/relationships/relationship-schema';
 import { bindFiles } from '@/platform/files/bind-files';

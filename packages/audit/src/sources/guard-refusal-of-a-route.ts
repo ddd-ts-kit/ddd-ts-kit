@@ -1,4 +1,4 @@
-import type { ExecutionContext } from '@ddd-ts-kit/kernel';
+import type { ExecutionContext } from '@ddd-ts-kit/kernel/application';
 
 /**
  * What the `onGuardRefusal` hook of `@ddd-ts-kit/http` hands over, restated structurally so that

@@ -27,7 +27,10 @@ ruleTester.run('imports-alias-only', importsAliasOnly, {
   valid: [
     at(HANDLER, `import { IssueInvoiceCommand } from '${COMMAND}';\nimport { Invoice } from '${AGGREGATE}';`),
     at(HANDLER, `export * from '${COMMAND}';\nconst later = import('${AGGREGATE}');`),
-    at(HANDLER, "import { Clock } from '@ddd-ts-kit/kernel';\nimport path from 'node:path';\nimport { z } from 'zod';"),
+    at(
+      HANDLER,
+      "import { Clock } from '@ddd-ts-kit/kernel/application';\nimport path from 'node:path';\nimport { z } from 'zod';",
+    ),
     at(E2E, "import { startApplication } from '$test/e2e/support/start-application.js';"),
     at('scripts/openapi.ts', "import { composeApplication } from '@/platform/composition/compose-application.js';"),
     at('src/platform/database/database.ts', "import { PrismaClient } from '$generated/prisma/client.js';", WITH_PRISMA),

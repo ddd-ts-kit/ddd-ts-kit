@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, SequentialIdGenerator, type ExecutionContext } from '@ddd-ts-kit/kernel';
+import type { ExecutionContext } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { InProcessJobScheduler } from '../src';
 import { ManualJobTimers } from '../src/testing';
 import { aBench } from './support/a-bench';

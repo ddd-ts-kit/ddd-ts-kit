@@ -83,7 +83,8 @@ parameters, and nowhere else:
 <!-- checked sample -->
 ```ts
 // contexts/scheduling/application/commands/book-appointment/book-appointment.handler.ts (simplified)
-import { AggregateRoot, Clock, Command, IdGenerator, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { Clock, Command, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 declare class Appointment extends AggregateRoot {}
@@ -157,7 +158,7 @@ import { injected } from '@ddd-ts-kit/kernel/declarations';
 import { BookAppointmentHandler } from '@/contexts/scheduling/application/commands/book-appointment/book-appointment.handler';
 import { AppointmentRepository } from '@/contexts/scheduling/domain/repositories/appointment.repository';
 import { CalendarRepository } from '@/contexts/scheduling/domain/repositories/calendar.repository';
-import { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 
 export * from '@/contexts/scheduling/application/commands/book-appointment/book-appointment.command';
 export * from '@/contexts/scheduling/application/commands/book-appointment/book-appointment.handler';
@@ -299,7 +300,7 @@ adapter in the application and a fake in a test, and the handler does not change
 
 <!-- checked sample -->
 ```ts
-import { Query, QueryBus, type QueryHandler } from '@ddd-ts-kit/kernel';
+import { Query, QueryBus, type QueryHandler } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, fake, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication, createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 

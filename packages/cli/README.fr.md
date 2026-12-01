@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:18371e6c7e7efb14 -->
+<!-- translation-of: README.md sha256:9a5476452760aba2 -->
 
 # ddd-ts-kit
 
@@ -253,7 +253,8 @@ que son `TODO(domain)` soit traité ; l'entrée de la commande est remplie :
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { type Actor, AggregateRoot, AuthorizedCommand, type Clock, type IdGenerator, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { type Actor, AuthorizedCommand, type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 declare class Invoice extends AggregateRoot {
@@ -306,7 +307,8 @@ du contexte lie chacune d'elles, avec sa permission et les ports qu'elle reçoit
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { AggregateRoot, AuthorizedCommand, Clock, type CommandHandler, IdGenerator, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, type CommandHandler, IdGenerator } from '@ddd-ts-kit/kernel/application';
 
 // les classes de l'exemple déclaré, sans leurs décorateurs
 declare class Invoice extends AggregateRoot {}
@@ -430,7 +432,7 @@ injected(WithdrawReminderHandler, [ReminderRepository]);
 
 // src/contexts/notification/infrastructure/infrastructure.declarations.ts
 import { KnexReminderRepository } from '@/contexts/notification/infrastructure/persistence/knex-reminder.repository';
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { KnexContext } from '@ddd-ts-kit/knex';
 
 export * from '@/contexts/notification/infrastructure/persistence/knex-reminder.repository';
@@ -575,7 +577,8 @@ async execute(command: IssueInvoiceCommand): Promise<void> {
 
 <!-- checked sample -->
 ```ts
-import { type Actor, AggregateRoot, AuthorizedCommand, type Clock, type CommandHandler, DomainRefusal, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal, Repository } from '@ddd-ts-kit/kernel';
+import { type Actor, AuthorizedCommand, type Clock, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
 declare class Invoice extends AggregateRoot {
   /** Rend la facture définitive et enregistre InvoiceIssued, qui attend dans l'agrégat. */
@@ -2422,7 +2425,8 @@ isDue(): boolean {
 
 <!-- checked sample -->
 ```ts
-import { Clock, FixedClock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 // domaine : l'instant est un paramètre, comme dans l'agrégat Reminder de l'exemple
 export class Reminder {

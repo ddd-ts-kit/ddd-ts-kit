@@ -13,12 +13,13 @@ export const filesPortNotConnector: FileRule = {
   severity: 'error',
   doc: {
     why: 'Where files live is a choice of the platform: a directory in development, the memory in the tests, a bucket in a deployment. A handler or an aggregate that names a connector has made that choice for every environment, and its tests no longer run on the memory connector. The port says what is needed, streams in and out, signed links, and the platform binds the connector of each environment.',
-    bad: `import { LocalFileStorage } from '@ddd-ts-kit/kernel';
+    bad: `import { LocalFileStorage } from '@ddd-ts-kit/kernel/files';
 
 export class AttachReceiptHandler {
   private readonly files = new LocalFileStorage({ directory: 'files' });
 }`,
-    good: `import type { FileKeys, FileStaging } from '@ddd-ts-kit/kernel';
+    good: `import type { FileKeys } from '@ddd-ts-kit/kernel/application';
+import type { FileStaging } from '@ddd-ts-kit/kernel/files';
 
 export class AttachReceiptHandler {
   constructor(private readonly staging: FileStaging, private readonly keys: FileKeys) {}

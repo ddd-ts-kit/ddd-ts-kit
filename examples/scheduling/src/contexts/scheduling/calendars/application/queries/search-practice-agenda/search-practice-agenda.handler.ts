@@ -1,5 +1,5 @@
 import { Access } from '@ddd-ts-kit/auth';
-import { scoped } from '@ddd-ts-kit/kernel';
+import { scoped } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler } from '@ddd-ts-kit/kernel/declarations';
 import { schedulingPermissions } from '@/contexts/scheduling/scheduling.permissions';
 import type { Agenda } from '@/contexts/scheduling/calendars/application/ports/agenda.port';

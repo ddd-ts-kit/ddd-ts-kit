@@ -1,4 +1,4 @@
-import type { MessageInfo } from '@ddd-ts-kit/kernel';
+import type { MessageInfo } from '@ddd-ts-kit/kernel/application';
 
 /**
  * A handler answered with a success while no question on the permission of its use case, which a

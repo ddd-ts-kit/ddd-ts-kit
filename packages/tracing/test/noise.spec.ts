@@ -13,7 +13,8 @@ import {
   withSpan,
   type EndedSpan,
 } from '../src';
-import { InMemoryDomainEventDispatcher, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryDomainEventDispatcher } from '@ddd-ts-kit/kernel/infrastructure';
 import { expectSpanTree, installTestTracing, type TestTracing } from '../src/testing';
 import { aClinic } from './support/clinic/a-clinic';
 

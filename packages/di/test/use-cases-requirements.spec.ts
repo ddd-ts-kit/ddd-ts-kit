@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CommandBus } from '@ddd-ts-kit/kernel';
+import { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, kernelModule, override } from '../src';
 import { createApplication } from './support/on-container';
 import { wiringFailure } from './support/failure';

@@ -30,7 +30,7 @@ export class InvoiceIssuedPublisher {
 Correct:
 
 ```ts
-import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 
 export class InvoiceIssuedPublisher {
   constructor(private readonly publisher: IntegrationEventPublisher, private readonly ids: IdGenerator) {}

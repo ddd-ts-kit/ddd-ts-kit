@@ -1,4 +1,5 @@
-import { unitOfWorkOver, type UnitOfWork } from '../../../src';
+import type { UnitOfWork } from '../../../src/application';
+import { unitOfWorkOver } from '../../../src/infrastructure';
 
 /**
  * A unit of work as a project writes its own, on `unitOfWorkOver`: its transaction notes itself

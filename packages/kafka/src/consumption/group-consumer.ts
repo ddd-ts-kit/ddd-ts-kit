@@ -1,5 +1,5 @@
 import type { KafkaJS } from '@confluentinc/kafka-javascript';
-import type { IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel/application';
 import type { BrokerLink } from '../connection/broker-link';
 import type { Rebalance } from '../connection/rebalance';
 import { reasonOf } from '../errors/reason-of';

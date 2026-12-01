@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { readModelStoreContract, type CriteriaContractRow } from '@ddd-ts-kit/testing/contracts';
-import { AsyncLocalStorageExecutionScope, ReadModelTableNotReadyError } from '@ddd-ts-kit/kernel';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { ReadModelTableNotReadyError } from '@ddd-ts-kit/kernel/read-model';
 import { asTenant } from '@ddd-ts-kit/testing';
 import { PrismaReadModelTable, createPrismaUnitOfWork, type PrismaReadModelOptions } from '../../src';
 import type { Prisma } from '../generated/client/client';

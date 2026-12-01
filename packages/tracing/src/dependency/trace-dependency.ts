@@ -1,5 +1,5 @@
 import type { Attributes } from '@opentelemetry/api';
-import type { DependencyKind } from '@ddd-ts-kit/kernel';
+import type { DependencyKind } from '@ddd-ts-kit/kernel/application';
 import { tracingConfiguration } from '../configuration/configure-tracing';
 import { constructorName } from '../span/constructor-name';
 import type { Method } from './method';

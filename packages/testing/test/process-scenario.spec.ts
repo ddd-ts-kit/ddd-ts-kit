@@ -1,6 +1,6 @@
 import { AssertionError } from 'node:assert';
 import { describe, expect, it } from 'vitest';
-import { Command, type ProcessDecision } from '@ddd-ts-kit/kernel';
+import { Command, type ProcessDecision } from '@ddd-ts-kit/kernel/application';
 import { givenProcess } from '../src';
 
 interface Dunning {

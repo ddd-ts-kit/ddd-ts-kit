@@ -1,4 +1,5 @@
-import { FixedClock, type AuditTrail } from '@ddd-ts-kit/kernel';
+import type { AuditTrail } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import type { ArchivableAuditTrail, AuditArchive } from '../../src';
 import type { AuditTrailUnderContract } from '../../src/testing';
 import { aRecord } from './sql-trail-fixture';

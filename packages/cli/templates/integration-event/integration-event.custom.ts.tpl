@@ -1,5 +1,6 @@
 import { defineIntegrationEvent } from '@ddd-ts-kit/events';
-import { err, ok, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { err, ok } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { customSchema } from '@ddd-ts-kit/validation';
 import type { {{event.pascal}}V{{event.version}}Payload } from '{{alias.context}}/published-language/{{event.kebab}}.v{{event.version}}.payload{{alias.ext}}';
 

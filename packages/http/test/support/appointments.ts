@@ -1,4 +1,4 @@
-import { defineCriteria } from '@ddd-ts-kit/kernel';
+import { defineCriteria } from '@ddd-ts-kit/kernel/application';
 
 export interface AppointmentRow {
   readonly id: string;

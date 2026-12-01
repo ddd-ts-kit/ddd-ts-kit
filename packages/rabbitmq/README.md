@@ -33,7 +33,7 @@ same thing reads:
 ```ts
 // platform/messaging.module.ts
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { EventSubscribers, IntegrationEventPublisher, type Logger, type Metrics } from '@ddd-ts-kit/kernel';
+import { EventSubscribers, IntegrationEventPublisher, type Logger, type Metrics } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 
@@ -64,7 +64,7 @@ export const messagingModule = defineContextModule({
 
 <!-- checked sample -->
 ```ts
-import { Command, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -106,7 +106,7 @@ export class InvoiceOnOrderPlacedIntegrationHandler {
 // main.ts
 import { contextModule, kernelModule, type ContextModule, type DeclaredSource } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { OutboxRelay, OutboxStore } from '@ddd-ts-kit/events';
 import type { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 
@@ -158,7 +158,7 @@ process.on('SIGTERM', async () => {
 <!-- checked sample -->
 ```ts
 import { consume, defineIntegrationEvent, subscribeAll } from '@ddd-ts-kit/events';
-import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';

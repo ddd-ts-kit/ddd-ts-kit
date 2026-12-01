@@ -6,7 +6,7 @@ import {
   type OnDecision,
   type UseCaseDeclaration,
 } from '@ddd-ts-kit/auth';
-import type { BusMiddleware, ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { BusMiddleware, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The guard both buses ask before any handler. The buses exist before the contexts are wired,

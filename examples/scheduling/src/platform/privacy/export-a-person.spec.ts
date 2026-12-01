@@ -1,19 +1,16 @@
 import { PERSONAL_DATA_EXPORT_ACTION } from '@ddd-ts-kit/audit';
 import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryLogger,
   NotADataSubjectIdError,
   PERSONAL_DATA_EXPORT_FORMAT,
-  SequentialIdGenerator,
   UnknownDataSubjectError,
   executionContext,
   offsetPage,
   type Actor,
   type EventStamp,
   type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope, InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createAudit, type Audit } from '@/platform/audit/create-audit';
 import { openTestDatabase, type TestDatabase } from '@/platform/database/open-test-database';

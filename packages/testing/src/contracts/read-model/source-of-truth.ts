@@ -1,4 +1,4 @@
-import { pageOf, type Page, type ReadModelSource, type StampedRow } from '@ddd-ts-kit/kernel';
+import { pageOf, type Page, type ReadModelSource, type StampedRow } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The fake of the context a read model is rebuilt from: rows by key, exported two at a time,

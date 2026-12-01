@@ -1,5 +1,5 @@
 [English](authentication-and-authorization.md) · **Français**
-<!-- translation-of: authentication-and-authorization.md sha256:d87c64b8fdf0414d -->
+<!-- translation-of: authentication-and-authorization.md sha256:0e178a7c5d481474 -->
 
 # Authentification et autorisation
 
@@ -60,7 +60,7 @@ les répète pas.
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, Query, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Query, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Public, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // appointments.permissions.ts : des données qui appartiennent au contexte, dans ses mots.
@@ -116,15 +116,8 @@ seule commande : il faut d'abord charger le rendez-vous. Une telle règle est un
 <!-- checked sample -->
 ```ts
 import { Access, definePermissions, definePolicy } from '@ddd-ts-kit/auth';
-import {
-  AggregateRoot,
-  AuthorizedCommand,
-  Clock,
-  NotFoundError,
-  Repository,
-  type Actor,
-  type CommandHandler,
-} from '@ddd-ts-kit/kernel';
+import { AggregateRoot, NotFoundError, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, type Actor, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
 // Déclarés ici pour que l'exemple compile seul ; dans un projet, ce sont des fichiers du contexte.
 declare class Appointment extends AggregateRoot {
@@ -231,7 +224,7 @@ ne lit donc que les lignes de ce client, et la page 2 reste la page 2.
 <!-- checked sample -->
 ```ts
 import { Access, definePermissions, type AccessScope } from '@ddd-ts-kit/auth';
-import { AuthorizedQuery, type Actor, type QueryHandler } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor, type QueryHandler } from '@ddd-ts-kit/kernel/application';
 
 const appointmentsPermissions = definePermissions('appointments', {
   'appointment.read': { description: 'Read appointments' },
@@ -378,7 +371,7 @@ Assemblée à la main, cette combinaison tient en deux objets ; `authorizationMo
 ```ts
 import { definePermissions, definePolicy, PolicyAccess, RoleBasedAuthorizer } from '@ddd-ts-kit/auth';
 import { anActor } from '@ddd-ts-kit/auth/testing';
-import { FixedClock } from '@ddd-ts-kit/kernel';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 const appointmentsPermissions = definePermissions('appointments', {
   'appointment.book': { description: 'Book an appointment for a client' },

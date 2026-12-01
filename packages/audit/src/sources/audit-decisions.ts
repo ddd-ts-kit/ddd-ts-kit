@@ -1,4 +1,4 @@
-import type { AuditTrail } from '@ddd-ts-kit/kernel';
+import type { AuditTrail } from '@ddd-ts-kit/kernel/application';
 import type { AllowedReads } from './allowed-reads';
 import { auditRecordOf } from './audit-record-of';
 import type { AuditSource } from './audit-source';

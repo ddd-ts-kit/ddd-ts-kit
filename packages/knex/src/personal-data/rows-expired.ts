@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import { expiredBefore, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { expiredBefore, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { tableIn } from '../tenancy/table-in';
 import { TENANT_COLUMN } from '../tenancy/where-tenant';
 import type { KnexContext } from '../unit-of-work/knex-context';

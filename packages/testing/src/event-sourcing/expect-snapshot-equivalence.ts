@@ -1,14 +1,14 @@
 import { AssertionError } from 'node:assert';
 import { isDeepStrictEqual } from 'node:util';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
 import {
   StoredEventData,
   isStoredData,
   isStoredList,
   storedDataOf,
-  type DomainEvent,
   type StoredData,
   type StoredJson,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { SnapshotEquivalence } from './snapshot-equivalence';
 
 /**

@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:ed88079c12e1f87f -->
+<!-- translation-of: README.md sha256:899d44d2433123e0 -->
 
 # Exemples
 
@@ -89,7 +89,7 @@ les anciens décorateurs, comme le fait l'exemple) :
 <!-- checked sample: legacy-decorators -->
 ```ts
 import { definePermissions, type PolicyContext } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, isAuthenticated, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, isAuthenticated, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Policy, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // Déclarée ici pour que l'extrait compile seul : dans l'exemple, c'est l'agrégat.
@@ -153,7 +153,8 @@ qui a pris fin.
 <!-- checked sample: legacy-decorators -->
 ```ts
 import { Access, definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, DomainRefusal, ValueObject, type Clock } from '@ddd-ts-kit/kernel';
+import { DomainRefusal, ValueObject } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // Déclarés ici pour que l'extrait compile seul : dans l'exemple, ce sont des fichiers du contexte.

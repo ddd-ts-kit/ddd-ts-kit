@@ -1,5 +1,5 @@
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { saveAggregateRow, type AggregateSave } from '@ddd-ts-kit/kernel';
+import { saveAggregateRow, type AggregateSave } from '@ddd-ts-kit/kernel/infrastructure';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';
 import type { AggregateTable } from './aggregate-table';
 import { rowStatementsOn } from './row-statements-on';

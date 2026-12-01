@@ -1,4 +1,4 @@
-import type { ExecutionContext } from '@ddd-ts-kit/kernel';
+import type { ExecutionContext } from '@ddd-ts-kit/kernel/application';
 
 /**
  * How far a request went, told by each step as it passes: the error hook says who was refused

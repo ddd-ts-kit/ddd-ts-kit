@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock } from '../src';
+import { FixedClock } from '../src/testing';
 
 const NOON = '2026-03-01T12:00:00.000Z';
 

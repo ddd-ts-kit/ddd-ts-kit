@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import { executeRoute, type Route } from '../src';
 import { multipartUploads } from '../src/uploads';
 import type { RunningServer } from './support/running-server';

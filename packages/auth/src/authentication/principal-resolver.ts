@@ -1,4 +1,4 @@
-import type { Session } from '@ddd-ts-kit/kernel';
+import type { Session } from '@ddd-ts-kit/kernel/application';
 import type { Authenticator } from './authenticator';
 import { bearerCredential } from './bearer-credential';
 import type { HeaderValues } from './header-values';

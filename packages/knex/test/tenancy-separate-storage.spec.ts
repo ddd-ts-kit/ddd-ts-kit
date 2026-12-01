@@ -1,11 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import knex, { type Knex } from 'knex';
-import {
-  AsyncLocalStorageExecutionScope,
-  InMemoryTenantDirectory,
-  InvalidTenantIdError,
-  NoCurrentTenantError,
-} from '@ddd-ts-kit/kernel';
+import { InvalidTenantIdError, NoCurrentTenantError } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope, InMemoryTenantDirectory } from '@ddd-ts-kit/kernel/infrastructure';
 import { anExecutionContext, asTenant, scoped } from '@ddd-ts-kit/testing';
 import { tenantIsolationContract } from '@ddd-ts-kit/testing/contracts';
 import {

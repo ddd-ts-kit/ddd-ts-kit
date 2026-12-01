@@ -1,4 +1,4 @@
-import { anonymousSession, isActor, type Actor, type Session } from '@ddd-ts-kit/kernel';
+import { anonymousSession, isActor, type Actor, type Session } from '@ddd-ts-kit/kernel/application';
 import { sessionOf } from '../authentication/session-of';
 import { InvalidCredentialError } from '../errors/invalid-credential-error';
 import type { PassportPrincipalOptions } from './passport-principal-options';

@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
-  InMemorySubjectKeyStore,
   NotADataSubjectIdError,
   UnknownDataSubjectError,
   eraseDataSubject,
@@ -10,7 +8,9 @@ import {
   isDataSubjectId,
   systemActor,
   type ProjectionToRebuild,
-} from '../src';
+} from '../src/application';
+import { InMemorySubjectKeyStore } from '../src/event-sourcing';
+import { AsyncLocalStorageExecutionScope } from '../src/infrastructure';
 
 describe('eraseDataSubject, the key and the rebuilds', () => {
   it('destroys the key of the subject, then rebuilds every projection fed by the store', async () => {

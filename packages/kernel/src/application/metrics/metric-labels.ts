@@ -3,7 +3,7 @@
  * identifier, never user input. An undefined label is left out. A project declares its
  * well-known labels by declaration merging:
  *
- *     declare module '@ddd-ts-kit/kernel' {
+ *     declare module '@ddd-ts-kit/kernel/application' {
  *       interface MetricLabels { region?: 'eu' | 'us' | undefined }
  *     }
  */

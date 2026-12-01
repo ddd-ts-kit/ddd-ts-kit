@@ -1,4 +1,4 @@
-import { anonymousActor } from '@ddd-ts-kit/kernel';
+import { anonymousActor } from '@ddd-ts-kit/kernel/application';
 import type { Authenticator } from '../authentication/authenticator';
 import { InvalidCredentialError } from '../errors/invalid-credential-error';
 import { passportPrincipal } from './passport-principal';

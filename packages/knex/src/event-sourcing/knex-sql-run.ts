@@ -1,4 +1,4 @@
-import type { SqlRun } from '@ddd-ts-kit/kernel';
+import type { SqlRun } from '@ddd-ts-kit/kernel/read-model';
 import { recordsOf } from '../read-model/records-of';
 import type { KnexContext } from '../unit-of-work/knex-context';
 

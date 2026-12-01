@@ -1,4 +1,9 @@
-import { NotADataSubjectIdError, isDataSubjectId, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import {
+  NotADataSubjectIdError,
+  isDataSubjectId,
+  type Clock,
+  type ExecutionScope,
+} from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { KnexContext } from '@ddd-ts-kit/knex';
 import { NotificationPersonalDataErasure } from '@/contexts/notification/application/ports/notification-personal-data-erasure.port';

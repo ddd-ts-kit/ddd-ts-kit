@@ -1,4 +1,4 @@
-import type { JobDefinition, JobDescription, JobRun, JobScheduler, JobSettings } from '@ddd-ts-kit/kernel';
+import type { JobDefinition, JobDescription, JobRun, JobScheduler, JobSettings } from '@ddd-ts-kit/kernel/application';
 
 type Run = JobDefinition['run'];
 

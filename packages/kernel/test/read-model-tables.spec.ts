@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { defineCriteria, type ReadModelTableState } from '../src/application';
+import { InMemoryLogger } from '../src/infrastructure';
 import {
-  InMemoryLogger,
   InMemoryReadModelStore,
   ReadModelTableNotReadyError,
   ReadModelTables,
   ReadModelTablesNotReadyError,
-  defineCriteria,
-  type ReadModelTableState,
-} from '../src';
+} from '../src/read-model';
 
 const AGENDA: ReadModelTableState = {
   schema: 'scheduling',

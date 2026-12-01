@@ -39,7 +39,7 @@ ruleTester.run('domain-value-object-class, the functions of the model', domainVa
     classes('src/shared-kernel/presentation/money.schema.ts', PLAIN),
     classes(
       'src/shared-kernel/storable-stamp.ts',
-      "import type { EventStamp } from '@ddd-ts-kit/kernel';\nexport function storableStamp(stamp: EventStamp): EventStamp { return { eventId: stamp.eventId, occurredAt: new Date(0), version: 1 }; }",
+      "import type { EventStamp } from '@ddd-ts-kit/kernel/application';\nexport function storableStamp(stamp: EventStamp): EventStamp { return { eventId: stamp.eventId, occurredAt: new Date(0), version: 1 }; }",
     ),
     classes(
       'src/shared-kernel/storable-stamp.ts',

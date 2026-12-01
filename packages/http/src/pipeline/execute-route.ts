@@ -1,4 +1,4 @@
-import type { ExecutionContext } from '@ddd-ts-kit/kernel';
+import type { ExecutionContext } from '@ddd-ts-kit/kernel/application';
 import { createErrorMapper } from '../error/create-error-mapper';
 import { toProblem } from '../error/to-problem';
 import type { Problem } from '../error/problem';

@@ -1,4 +1,8 @@
-import { postgresEventSourcing, type EventSourcingStores, type EventStoreTablesOptions } from '@ddd-ts-kit/kernel';
+import {
+  postgresEventSourcing,
+  type EventSourcingStores,
+  type EventStoreTablesOptions,
+} from '@ddd-ts-kit/kernel/event-sourcing';
 import type { PrismaRawQueries } from '../outbox/prisma-raw-queries';
 import type { PrismaContext } from '../unit-of-work/prisma-context';
 

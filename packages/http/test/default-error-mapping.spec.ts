@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { undecided } from '@ddd-ts-kit/kernel';
+import { undecided } from '@ddd-ts-kit/kernel/application';
 import { DEFAULT_ERROR_MAPPING, createErrorMapper, toProblem } from '../src';
 
 describe('the default error mapping', () => {

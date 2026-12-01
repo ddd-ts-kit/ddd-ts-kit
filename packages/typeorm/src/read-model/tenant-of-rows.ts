@@ -1,4 +1,4 @@
-import { tenantReachOf, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantReachOf, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import type { TypeOrmReadModelTenant } from './type-orm-read-model-tenant';
 
 /** A condition on the tenant column, for the query builder: its clause and the parameters it names. */

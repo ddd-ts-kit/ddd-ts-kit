@@ -1,5 +1,11 @@
 import type { AccessScope } from '@ddd-ts-kit/auth';
-import { InvalidPageRequestError, decodeCursor, encodeCursor, pageOf, type PageRequest } from '@ddd-ts-kit/kernel';
+import {
+  InvalidPageRequestError,
+  decodeCursor,
+  encodeCursor,
+  pageOf,
+  type PageRequest,
+} from '@ddd-ts-kit/kernel/application';
 import type { SearchNotificationsReader } from '@/contexts/notification/application/ports/search-notifications-reader.port';
 import type {
   SearchNotificationsItem,

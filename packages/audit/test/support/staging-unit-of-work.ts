@@ -1,4 +1,5 @@
-import { unitOfWorkOver, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
 
 /**
  * The fake of a transactional store: what is written during `run` is staged and only applied

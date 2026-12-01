@@ -3,7 +3,6 @@ import { pipeline } from 'node:stream/promises';
 import { describe, expect, it } from 'vitest';
 import {
   FileError,
-  FileInspection,
   NAMED_ONLY_MEDIA_TYPES,
   SIGNED_MEDIA_TYPES,
   TEXT_MEDIA_TYPES,
@@ -12,7 +11,8 @@ import {
   contentRuleOf,
   isUtf8,
   type ContentExpectation,
-} from '../src';
+} from '../src/application';
+import { FileInspection } from '../src/files';
 
 const bytes = (text: string) => new Uint8Array(Buffer.from(text, 'latin1'));
 /** A bank export as Windows writes it: accented letters and the euro sign as single bytes. */

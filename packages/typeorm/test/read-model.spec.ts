@@ -1,14 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { readModelStoreContract, type CriteriaContractRow } from '@ddd-ts-kit/testing/contracts';
-import {
-  AsyncLocalStorageExecutionScope,
-  Criteria,
-  FixedExecutionScope,
-  ReadModelTableNotReadyError,
-  defineCriteria,
-  scoped,
-  type TenantScoped,
-} from '@ddd-ts-kit/kernel';
+import { Criteria, defineCriteria, scoped, type TenantScoped } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { ReadModelTableNotReadyError } from '@ddd-ts-kit/kernel/read-model';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
 import { EntitySchema } from 'typeorm';
 import {

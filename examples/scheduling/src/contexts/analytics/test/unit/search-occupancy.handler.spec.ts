@@ -5,7 +5,7 @@ import { anActor } from '@ddd-ts-kit/auth/testing';
 import { contextModule, fake } from '@ddd-ts-kit/di';
 import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 import * as analyticsDeclarations from '@/contexts/analytics/analytics.declarations';
-import { Criteria, offsetPage } from '@ddd-ts-kit/kernel';
+import { Criteria, offsetPage } from '@ddd-ts-kit/kernel/application';
 import { createAuthorizer } from '@/platform/auth/authorization/create-authorizer';
 import { platformTestModule } from '@/platform/composition/platform-test.module';
 import { OccupancyReader, type Occupancy } from '@/contexts/analytics/application/ports/occupancy-reader.port';

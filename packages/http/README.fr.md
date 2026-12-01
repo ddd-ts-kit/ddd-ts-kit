@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:5267bd6b2d861de6 -->
+<!-- translation-of: README.md sha256:980dda6ff882651c -->
 
 # @ddd-ts-kit/http
 
@@ -23,7 +23,7 @@ le cas d'usage décide.
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { defineRoute, defineRoutes } from '@ddd-ts-kit/http';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -104,7 +104,8 @@ ne produisent pas, ou un autre corps que la réponse déclarée, est une erreur 
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import { AuthorizedCommand, KitCodes, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Authenticated, Controller, RouteGroup, controllerRoutes, type HttpRequest } from '@ddd-ts-kit/http';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -270,7 +271,7 @@ route et de chaque contrôleur est écrite avec lui, et avec un bus enregistreur
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Authenticated, Controller, RouteGroup, controllerRoutes, type HttpRequest } from '@ddd-ts-kit/http';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -517,7 +518,8 @@ tous les autres événements au *broker* :
 <!-- checked sample -->
 ```ts
 import { OutboxRelay, type OutboxStore } from '@ddd-ts-kit/events';
-import { PurgingPublisher, type Clock, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { Clock, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
+import { PurgingPublisher } from '@ddd-ts-kit/kernel/infrastructure';
 import { VarnishCachePurger } from '@ddd-ts-kit/http/purgers';
 
 declare const store: OutboxStore;
@@ -674,7 +676,7 @@ démarre :
 ```ts
 import { auditGuardRefusals } from '@ddd-ts-kit/audit';
 import { CacheTagHeader, createErrorMapper, type ExecuteOptions } from '@ddd-ts-kit/http';
-import type { AuditTrail, Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import type { AuditTrail, Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { tracedRoutes } from '@ddd-ts-kit/tracing';
 
 declare function authenticate(raw: unknown): Promise<unknown>;
@@ -736,7 +738,7 @@ gestionnaire en `context.execution` :
 ```ts
 import { principalResolver, type Authenticator } from '@ddd-ts-kit/auth';
 import type { ExecuteOptions } from '@ddd-ts-kit/http';
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 declare const authenticator: Authenticator;
 declare const app: { resolve<T>(token: abstract new (...args: never) => T): T };
@@ -814,7 +816,7 @@ ce sont des ports, résolus par leur classe :
 import { defineContextModule, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { ErrorMapper, createErrorMapper, type ExecuteOptions } from '@ddd-ts-kit/http';
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 declare const orderingModule: ContextModule; // le module d'un contexte délimité
 
@@ -852,7 +854,7 @@ décroissant).
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import type { Page, PageRequest } from '@ddd-ts-kit/kernel';
+import type { Page, PageRequest } from '@ddd-ts-kit/kernel/application';
 import { defineRoute, pageQuerySchema, pageResponse, pageSchemaOf } from '@ddd-ts-kit/http';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -1289,7 +1291,7 @@ généré par la CLI les écrit dans `openapi/forms/<operationId>.json` à côt�
 ```ts
 import express from 'express';
 import type { ExecuteOptions, Route } from '@ddd-ts-kit/http';
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { mountExpress, problemErrorHandler, problemNotFoundHandler } from '@ddd-ts-kit/http/express';
 
 declare const routes: readonly Route[]; // defineRoutes(...), controllerRoutes(...)
@@ -1336,7 +1338,7 @@ jamais le message ni le corps : un refus comme avertissement, une panne comme er
 ```ts
 import Fastify from 'fastify';
 import type { ExecuteOptions, Route } from '@ddd-ts-kit/http';
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { fastifyRoutes, mountFastify, problemErrorHandler, problemNotFoundHandler } from '@ddd-ts-kit/http/fastify';
 
 declare const routes: readonly Route[];
@@ -1370,7 +1372,7 @@ JSON de Fastify. `problemNotFoundHandler` répond à un chemin qu'aucune route n
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import type { ExecuteOptions, Route } from '@ddd-ts-kit/http';
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { mountHono, problemErrorHandler, problemNotFoundHandler } from '@ddd-ts-kit/http/hono';
 
 declare const routes: readonly Route[];
@@ -1470,7 +1472,7 @@ route.
 ```ts
 import { Body, Controller, Inject, Module, Param, Post } from '@nestjs/common';
 import { IsString, MinLength } from 'class-validator';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { Authenticated, type ExecuteOptions } from '@ddd-ts-kit/http';
 import { createControllersModule, CurrentActor, KitRoute, KitRoutes } from '@ddd-ts-kit/http/nest';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
@@ -1816,7 +1818,13 @@ poids maximal et les types de média autorisés, que le document OpenAPI énonce
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import { AuthorizedCommand, FileUpload, type Actor, type CommandBus, type ReceivedFile } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedCommand,
+  FileUpload,
+  type Actor,
+  type CommandBus,
+  type ReceivedFile,
+} from '@ddd-ts-kit/kernel/application';
 import {
   acceptedSchema,
   Authenticated,
@@ -1921,7 +1929,7 @@ pas transmis : les navigateurs n'en envoient pas, et busboy ne l'expose pas.
 <!-- checked sample -->
 ```ts
 import type { UploadSpec } from '@ddd-ts-kit/http';
-import { isUtf8 } from '@ddd-ts-kit/kernel';
+import { isUtf8 } from '@ddd-ts-kit/kernel/application';
 
 /** The statement of a bank: a CSV under the names browsers give it, in UTF-8 or in a single-byte encoding. */
 export const statement: UploadSpec = {

@@ -1,4 +1,4 @@
-import type { AuditChange, AuditChanges, AuditScalar } from '@ddd-ts-kit/kernel';
+import type { AuditChange, AuditChanges, AuditScalar } from '@ddd-ts-kit/kernel/application';
 import type { AuditMasker } from './audit-masker';
 import type { AuditProjection } from './audit-projection';
 import type { MaskingSubject } from './masking-subject';

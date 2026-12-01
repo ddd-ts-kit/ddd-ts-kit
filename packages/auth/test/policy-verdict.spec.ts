@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock } from '@ddd-ts-kit/kernel';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { AuthorizationSetupError, PolicyAccess, definePolicy, type Policy } from '../src';
 import { Article, author, publishingPermissions } from './support/articles';
 

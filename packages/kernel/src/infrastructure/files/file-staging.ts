@@ -12,7 +12,7 @@ import type { PendingUpload } from '../../application/files/pending-upload';
 import type { PendingUploadLink } from '../../application/files/pending-upload-link';
 import type { PutOptions } from '../../application/files/put-options';
 import { STAGING_PREFIX, stagedKeyOf } from '../../application/files/staged-key-of';
-import type { StoredFile } from '../../application/files/stored-file';
+import type { StoredFile } from '../../domain/stored-file';
 import type { UploadUrlOptions } from '../../application/files/upload-url-options';
 import type { ErrorReporter } from '../../application/ports/error-reporter';
 import type { FileScanner } from '../../application/ports/file-scanner';

@@ -1,4 +1,4 @@
-import { type CommandBus, systemActor } from '@ddd-ts-kit/kernel';
+import { type CommandBus, systemActor } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { AppointmentMarkedNoShow } from '@/contexts/scheduling/calendars/domain/events/appointment-marked-no-show.event';
 import { NoteNoShowCommand } from '@/contexts/scheduling/calendars/application/commands/note-no-show/note-no-show.command';

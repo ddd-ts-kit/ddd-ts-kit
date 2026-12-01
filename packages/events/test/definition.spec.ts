@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { InvalidEventDefinitionError, InvalidEventPayloadError, defineIntegrationEvent, type PayloadOf } from '../src';
 import { at, invoiceIssued, orderPlacedV1, shipmentSent } from './support/events';
 

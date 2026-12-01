@@ -65,7 +65,7 @@ describe('init: the read model tables the application lists, checked before a st
 
     const tables = platform(root, LIST);
 
-    expect(tables.match(/from '@ddd-ts-kit\/kernel';/g)).toHaveLength(1);
+    expect(tables.match(/from '@ddd-ts-kit\/kernel\/read-model';/g)).toHaveLength(1);
     expect(tables).toContain("  ['billing', KnexInvoiceSummaries],\n  ['billing', KnexOpenInvoices],\n");
   });
 
@@ -108,7 +108,7 @@ describe('init: the check of the listed read model tables, at the start and from
       );
 
       expect(module).toContain('  readonly readModelTables?: ReadModelTablesAtStart;');
-      expect(module.match(/import \{[^}]*\bLogger\b[^}]*\} from '@ddd-ts-kit\/kernel';/g)).toHaveLength(1);
+      expect(module.match(/import \{[^}]*\bLogger\b[^}]*\} from '@ddd-ts-kit\/kernel\/application';/g)).toHaveLength(1);
     }
 
     const explicit = platform(initProject('--style', 'explicit'), 'composition/platform.module.ts');

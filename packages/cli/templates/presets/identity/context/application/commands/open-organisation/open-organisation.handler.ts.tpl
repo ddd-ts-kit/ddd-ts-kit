@@ -1,9 +1,9 @@
-import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}
 {{#unless style.declared}}
-import type { CommandHandler } from '@ddd-ts-kit/kernel';
+import type { CommandHandler } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 import { Member } from '{{alias.context}}/domain/aggregates/member.aggregate{{alias.ext}}';
 import { Organisation } from '{{alias.context}}/domain/aggregates/organisation.aggregate{{alias.ext}}';

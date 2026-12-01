@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { unitOfWorkOver, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
 import type { PrismaContext } from './prisma-context';
 import type { PrismaTransactionHost } from './prisma-transaction-host';
 

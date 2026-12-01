@@ -1,6 +1,6 @@
 import type { FileSource } from '../files/file-source';
 import type { SignedDownload } from '../files/signed-download';
-import type { StoredFile } from '../files/stored-file';
+import type { StoredFile } from '../../domain/stored-file';
 import { FileStorage } from './file-storage';
 
 /**

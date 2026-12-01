@@ -1,6 +1,6 @@
 import knex from 'knex';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { READ_MODEL_TABLE_SHAPES, readModelTablesContract } from '@ddd-ts-kit/testing/contracts';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
 import { KnexReadModelTable, createKnexUnitOfWork } from '../src';

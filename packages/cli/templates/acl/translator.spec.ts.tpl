@@ -1,5 +1,5 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel';
+import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel/application';
 import { {{name.pascal}}Translator } from '{{alias.context}}/infrastructure/anti-corruption/{{name.kebab}}.translator{{alias.ext}}';
 
 describe('Translating the model of {{name.title}}', () => {

@@ -2,13 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   CommandBus,
   EventBus,
-  InMemoryCommandBus,
-  InMemoryEventBus,
   IntegrationEventSubscriber,
   type IntegrationEvent,
   type IntegrationEventCallback,
   type Subscription,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   UnreadableEventError,
   defineContextModule,

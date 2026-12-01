@@ -1,4 +1,4 @@
-import type { EventStamp, FieldDeclaration, FieldType, FieldValue } from '@ddd-ts-kit/kernel';
+import type { EventStamp, FieldDeclaration, FieldType, FieldValue } from '@ddd-ts-kit/kernel/application';
 import { isJsonObject } from '../store/is-json-object';
 import { decimalKey } from './decimal-key';
 import { mappingOf } from './mapping-of';

@@ -5,7 +5,7 @@ import {
   InMemoryUnitOfWork,
   announceDomainEvents,
   unitOfWorkStage,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 import { CalendarAppointmentTypeDefinedEventHandler } from '@/contexts/scheduling/calendars/application/event-handlers/calendar-appointment-type-defined.event-handler';
 import { CalendarAppointmentTypeDefined } from '@/contexts/scheduling/calendars/domain/events/calendar-appointment-type-defined.event';
 

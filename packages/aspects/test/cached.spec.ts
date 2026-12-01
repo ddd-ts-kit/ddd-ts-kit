@@ -1,12 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import {
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryCache,
-  InMemoryMetrics,
-  cacheKey,
-  type Cache,
-} from '@ddd-ts-kit/kernel';
+import { cacheKey, type Cache } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCache, InMemoryMetrics } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import {
   AspectNotAllowedError,
   cached,

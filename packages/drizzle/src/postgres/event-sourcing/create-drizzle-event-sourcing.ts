@@ -1,6 +1,10 @@
 import type { ExtractTablesWithRelations, TablesRelationalConfig } from 'drizzle-orm';
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { postgresEventSourcing, type EventSourcingStores, type EventStoreTablesOptions } from '@ddd-ts-kit/kernel';
+import {
+  postgresEventSourcing,
+  type EventSourcingStores,
+  type EventStoreTablesOptions,
+} from '@ddd-ts-kit/kernel/event-sourcing';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';
 import { drizzleSqlRun } from './drizzle-sql-run';
 

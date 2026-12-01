@@ -1,4 +1,4 @@
-import { InvalidPageRequestError } from '@ddd-ts-kit/kernel';
+import { InvalidPageRequestError } from '@ddd-ts-kit/kernel/application';
 import type { CursorPosition } from './cursor-position';
 
 export function decodeCursor(cursor: string): CursorPosition {

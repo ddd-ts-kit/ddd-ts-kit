@@ -20,17 +20,16 @@ import {
   EventBus,
   ExecutionScope,
   FileStorage,
-  InMemoryFileStorage,
-  InMemoryTenantDirectory,
   Logger,
   Metrics,
-  PublishedCacheInvalidation,
   QueryBus,
   RateLimiter,
   scopedPublisher,
   type IntegrationEventPublisher,
   type IntegrationEventSubscriber,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { InMemoryTenantDirectory, PublishedCacheInvalidation } from '@ddd-ts-kit/kernel/infrastructure';
 import { tracedPublisher } from '@ddd-ts-kit/tracing';
 import { auditModule } from '@/platform/audit/audit.module';
 import { SearchAuditEntriesController } from '@/platform/audit/search-audit-entries/search-audit-entries.controller';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler, declarationOf } from '@ddd-ts-kit/kernel/declarations';
 import type { PayloadOf } from '../src';
 import { orderPlacedV1 } from './support/events';

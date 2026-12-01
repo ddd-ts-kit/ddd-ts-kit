@@ -1,5 +1,5 @@
 [English](ubiquitous-language.md) · **Français**
-<!-- translation-of: ubiquitous-language.md sha256:c6db2a360bcc9cfe -->
+<!-- translation-of: ubiquitous-language.md sha256:4b08e31ef46a2b5f -->
 
 # Langage omniprésent
 
@@ -132,7 +132,8 @@ métier qui lui serait propre.
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, DomainRefusal, type Actor, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { DomainRefusal, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 export const appointmentsPermissions = definePermissions('appointments', {
@@ -433,7 +434,13 @@ une règle du `Reminder`, pas du gestionnaire.
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedCommand,
+  CommandBus,
+  systemActor,
+  type Actor,
+  type IntegrationEvent,
+} from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler, type EventContract } from '@ddd-ts-kit/kernel/declarations';
 
 // Le contrat du contexte amont : dans un projet, importé de appointments/published-language.

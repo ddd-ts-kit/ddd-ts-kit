@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
   CachePurgeRequest,
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryCacheInvalidation,
-  InMemoryCachePurger,
-  InMemoryEventBus,
-  PublishedCacheInvalidation,
   NoCurrentTenantError,
-  PurgingPublisher,
-  RepeatedCachePurger,
-  SequentialIdGenerator,
   cacheTag,
   executionContext,
   tenantCacheTags,
   type CachePurger,
   type IntegrationEvent,
-} from '../src';
+} from '../src/application';
+import {
+  InMemoryCacheInvalidation,
+  InMemoryCachePurger,
+  InMemoryEventBus,
+  PublishedCacheInvalidation,
+  PurgingPublisher,
+  RepeatedCachePurger,
+} from '../src/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '../src/testing';
 
 const now = new Date('2026-03-02T09:00:00.000Z');
 

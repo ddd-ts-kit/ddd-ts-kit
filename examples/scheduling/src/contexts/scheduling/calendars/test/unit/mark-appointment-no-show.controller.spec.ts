@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, createErrorMapper, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { errorStatuses } from '@/platform/http/error-statuses';
 import { MarkAppointmentNoShowCommand } from '@/contexts/scheduling/calendars/application/commands/mark-appointment-no-show/mark-appointment-no-show.command';
 import { AppointmentEnded } from '@/contexts/scheduling/calendars/domain/errors/appointment-ended.error';

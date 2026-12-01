@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anonymousActor } from '@ddd-ts-kit/kernel';
+import { anonymousActor } from '@ddd-ts-kit/kernel/application';
 import { traceText } from '../src/rebac';
 import { ada, authorizerWith, docsPermissions, document, fact } from './support/documents';
 

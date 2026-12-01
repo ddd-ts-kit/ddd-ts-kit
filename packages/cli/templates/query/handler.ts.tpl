@@ -1,7 +1,7 @@
 {{#if access.policy}}
 import type { Access } from '@ddd-ts-kit/auth';
 {{/if}}
-import type { QueryHandler } from '@ddd-ts-kit/kernel';
+import type { QueryHandler } from '@ddd-ts-kit/kernel/application';
 {{#if access.policy}}
 {{access.useCasePermissionsImport}}
 {{/if}}

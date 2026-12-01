@@ -1,4 +1,4 @@
-import { Criteria, scoped, type ReadModelStore } from '@ddd-ts-kit/kernel';
+import { Criteria, scoped, type ReadModelStore } from '@ddd-ts-kit/kernel/application';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';
 import { ContractSuite } from './contract-suite';

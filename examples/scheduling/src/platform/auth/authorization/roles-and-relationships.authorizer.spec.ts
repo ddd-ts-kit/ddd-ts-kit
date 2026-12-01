@@ -6,7 +6,7 @@ import {
   type RelationTuple,
 } from '@ddd-ts-kit/auth/rebac';
 import { anActor } from '@ddd-ts-kit/auth/testing';
-import { anonymousActor, systemActor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, systemActor } from '@ddd-ts-kit/kernel/application';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { relationshipSchema } from '@/platform/auth/relationships/relationship-schema';
 import { roleGrants } from '@/platform/auth/authorization/role-grants';

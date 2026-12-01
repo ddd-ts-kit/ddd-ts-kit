@@ -1,7 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   ERASED_PERSONAL_DATA,
-  FixedExecutionScope,
   NoCurrentTenantError,
   NotADataSubjectIdError,
   executionContext,
@@ -9,7 +8,8 @@ import {
   systemActor,
   type ExecutionContext,
   type TenantElevation,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { personalDataExportContract } from '@ddd-ts-kit/testing/contracts';
 import {
   PrismaPersonalDataExport,

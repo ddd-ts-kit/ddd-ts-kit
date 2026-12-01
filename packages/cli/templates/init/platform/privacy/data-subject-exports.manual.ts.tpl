@@ -1,4 +1,4 @@
-import type { PersonalDataExport } from '@ddd-ts-kit/kernel';
+import type { PersonalDataExport } from '@ddd-ts-kit/kernel/application';
 import type { Platform } from '{{alias.platform}}/composition/platform{{alias.ext}}';
 // ddd-ts-kit:imports
 // /ddd-ts-kit:imports

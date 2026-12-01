@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import type { OutboxStoreUnderContract } from '../../src/contracts';
 
 type ClaimedRecord = Awaited<ReturnType<OutboxStoreUnderContract['claimBatch']>>[number];

@@ -10,7 +10,7 @@ import {
   type Explanation,
   type ListRequest,
 } from '@ddd-ts-kit/auth';
-import { isAnonymous, type Actor } from '@ddd-ts-kit/kernel';
+import { isAnonymous, type Actor } from '@ddd-ts-kit/kernel/application';
 
 const notGranted = 'NOT_GRANTED';
 

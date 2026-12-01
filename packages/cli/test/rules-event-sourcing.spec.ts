@@ -105,7 +105,7 @@ describe('event-sourcing/past-tense', () => {
 
 describe('event-sourcing/store-behind-repository', () => {
   it('reports the store in the domain and the use cases, and leaves infrastructure and the composition alone', () => {
-    const store = lines("import { EventStore, type SnapshotStore } from '@ddd-ts-kit/kernel';");
+    const store = lines("import { EventStore, type SnapshotStore } from '@ddd-ts-kit/kernel/application';");
 
     const root = projectWith({
       [`${BILLING}/domain/services/ledger.service.ts`]: store,
@@ -130,7 +130,7 @@ describe('event-sourcing/projection-never-appends', () => {
   it('judges a class declared with @Projection wherever it lives', () => {
     const root = projectWith({
       [`${BILLING}/application/event-handlers/invoice-paid.event-handler.ts`]: lines(
-        "import { EventSourcedRepository } from '@ddd-ts-kit/kernel';",
+        "import { EventSourcedRepository } from '@ddd-ts-kit/kernel/event-sourcing';",
         "@Projection('billing.invoice-list')",
         'export class InvoiceList {}',
       ),

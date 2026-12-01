@@ -1,5 +1,6 @@
 import { InMemoryOutboxStore } from '@ddd-ts-kit/events';
-import { AggregateRoot, InMemoryUnitOfWork, atCommit } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { InMemoryUnitOfWork, atCommit } from '@ddd-ts-kit/kernel/infrastructure';
 import type { UnitOfWorkUnderContract } from '../../src/contracts';
 import { InMemoryRepository } from '../../src';
 

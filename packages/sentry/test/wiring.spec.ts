@@ -1,4 +1,4 @@
-import { Command, CommandBus, ErrorReporter } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, ErrorReporter } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { afterEach, expect, it } from 'vitest';

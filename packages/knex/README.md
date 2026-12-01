@@ -158,7 +158,7 @@ to pass to `knex.schema.createSchemaIfNotExists`, `knex.schema.withSchema` and
 // platform/database/persistence.module.ts
 import knex from 'knex';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createKnexUnitOfWork,
@@ -473,7 +473,7 @@ export async function up(knex: Knex): Promise<void> {
 ```
 
 ```ts
-import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { auditRow, tenantRow, type AuditRow, type TenantRow } from '@ddd-ts-kit/knex';
 
 interface InvoiceRow extends VersionedInvoice, TenantRow, AuditRow {}
@@ -530,7 +530,7 @@ export abstract class InvoiceQueries {
 
 ```ts
 // contexts/billing-core/infrastructure/persistence/knex-invoice-queries.reader.ts
-import { ExecutionScope, encodeCursor, pageOf, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, encodeCursor, pageOf, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 
 @Repository(InvoiceQueries)

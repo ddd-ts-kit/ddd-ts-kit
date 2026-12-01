@@ -1,4 +1,4 @@
-import type { AuditRecord } from '@ddd-ts-kit/kernel';
+import type { AuditRecord } from '@ddd-ts-kit/kernel/application';
 import { aRecord } from './a-record';
 
 export function inTenant(id: string, tenantId: string): AuditRecord {

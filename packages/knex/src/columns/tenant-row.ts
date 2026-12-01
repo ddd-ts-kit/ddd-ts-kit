@@ -1,4 +1,4 @@
-import type { TenantScoped } from '@ddd-ts-kit/kernel';
+import type { TenantScoped } from '@ddd-ts-kit/kernel/application';
 
 export interface TenantRow {
   tenant_id: string;

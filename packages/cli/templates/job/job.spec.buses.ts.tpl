@@ -1,5 +1,5 @@
 import { describe, expect, it } from '{{tests.module}}';
-import type { Message } from '@ddd-ts-kit/kernel';
+import type { Message } from '@ddd-ts-kit/kernel/application';
 {{#unless world.through}}
 import { createTestBuses } from '@ddd-ts-kit/testing';
 {{/unless}}

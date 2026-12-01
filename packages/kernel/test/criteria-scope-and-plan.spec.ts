@@ -7,7 +7,7 @@ import {
   evaluateCriteria,
   planCriteria,
   scoped,
-} from '../src';
+} from '../src/application';
 import { appointments, row, type AppointmentRow } from './support/appointments';
 
 describe('scoped and planCriteria', () => {

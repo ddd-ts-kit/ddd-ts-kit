@@ -1,5 +1,5 @@
 [English](domain-events-dispatched-on-save.md) · **Français**
-<!-- translation-of: domain-events-dispatched-on-save.md sha256:8737ca0a75ea5658 -->
+<!-- translation-of: domain-events-dispatched-on-save.md sha256:8f65dab415958d41 -->
 
 # ddd-ts-kit/domain-events-dispatched-on-save
 
@@ -20,7 +20,7 @@ Incorrect :
 
 ```ts
 // src/contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts
-import { Clock, DomainEventDispatcher } from '@ddd-ts-kit/kernel';
+import { Clock, DomainEventDispatcher } from '@ddd-ts-kit/kernel/application';
 
 @CommandHandler(IssueInvoice)
 export class IssueInvoiceHandler {
@@ -45,7 +45,7 @@ Correct :
 
 ```ts
 // src/contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 
 @CommandHandler(IssueInvoice)
 export class IssueInvoiceHandler {

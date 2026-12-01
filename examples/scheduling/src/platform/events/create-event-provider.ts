@@ -1,4 +1,5 @@
-import { DeadLetterReports, NoopErrorReporter, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports, NoopErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 import { RedisStreamsEventBus } from '@ddd-ts-kit/redis/event-bus';
 import type { AppConfig } from '@/platform/config/app-config';
 import type { EventProvider } from '@/platform/events/event-provider';

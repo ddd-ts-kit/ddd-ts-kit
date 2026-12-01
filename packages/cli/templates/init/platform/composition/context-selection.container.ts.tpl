@@ -1,7 +1,7 @@
 {{#if http.any}}
 import type { ContextModule } from '@ddd-ts-kit/di';
 import type { Route } from '@ddd-ts-kit/http';
-import type { CommandBus, QueryBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus, QueryBus } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless http.any}}
 import type { ContextModule } from '@ddd-ts-kit/di';

@@ -84,7 +84,7 @@ Bind it to both:
 // platform/database/persistence.module.ts
 import { DataSource } from 'typeorm';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createTypeOrmUnitOfWork,
@@ -351,7 +351,7 @@ insert as it is, and the columns have the same names in every project (`created_
 export or the audit package be written once.
 
 ```ts
-import type { AuditStamp, TenantScoped } from '@ddd-ts-kit/kernel';
+import type { AuditStamp, TenantScoped } from '@ddd-ts-kit/kernel/application';
 import { auditColumns, schemaNameOf, tenantColumn } from '@ddd-ts-kit/typeorm';
 
 interface InvoiceRow extends VersionedInvoice, TenantScoped, AuditStamp {}
@@ -385,7 +385,7 @@ its top. The rule `tenancy/scoped-statement` of the CLI holds the adapters of a 
 project to it, and `generate repository` writes them this way.
 
 ```ts
-import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { insertIgnoringConflict, optimisticUpdate, ownTenantWhere, tenantWhere } from '@ddd-ts-kit/typeorm';
 
@@ -441,7 +441,7 @@ export abstract class InvoiceQueries {
 ```ts
 // contexts/billing-core/infrastructure/persistence/type-orm-invoice-queries.reader.ts
 import { LessThan, MoreThan, type FindOptionsWhere } from 'typeorm';
-import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { tenantWhere, type TenantWhere } from '@ddd-ts-kit/typeorm';
 
@@ -722,7 +722,7 @@ The options of the outbox store, and the relay that reads it:
 <!-- checked sample -->
 ```ts
 import { OutboxRelay } from '@ddd-ts-kit/events';
-import type { Clock, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { Clock, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { outboxEntity, TypeOrmOutboxStore, type TypeOrmUnitOfWork } from '@ddd-ts-kit/typeorm';
 
 // From the composition root: createTypeOrmUnitOfWork(dataSource), the broker adapter, the clock.

@@ -19,7 +19,7 @@ Incorrect:
 
 ```ts
 // src/contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts
-import { Clock, DomainEventDispatcher } from '@ddd-ts-kit/kernel';
+import { Clock, DomainEventDispatcher } from '@ddd-ts-kit/kernel/application';
 
 @CommandHandler(IssueInvoice)
 export class IssueInvoiceHandler {
@@ -44,7 +44,7 @@ Correct:
 
 ```ts
 // src/contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 
 @CommandHandler(IssueInvoice)
 export class IssueInvoiceHandler {

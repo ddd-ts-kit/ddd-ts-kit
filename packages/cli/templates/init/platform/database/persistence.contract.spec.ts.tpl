@@ -1,11 +1,13 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from '{{tests.module}}';
 {{#if queue.processTable}}
-import { FixedExecutionScope, executionContext, systemActor } from '@ddd-ts-kit/kernel';
+import { executionContext, systemActor } from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 {{/if}}
 {{#unless queue.processTable}}
 {{#if tenancy.any}}
 {{#if eventSourcing.on}}
-import { FixedExecutionScope, executionContext, systemActor } from '@ddd-ts-kit/kernel';
+import { executionContext, systemActor } from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 {{/if}}
 {{/if}}
 {{/unless}}

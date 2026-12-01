@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { unitOfWorkOver, type IntegrationEvent, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
 import type { UnitOfWorkUnderContract } from '../../src/contracts';
 import { claimed } from './claimed';
 

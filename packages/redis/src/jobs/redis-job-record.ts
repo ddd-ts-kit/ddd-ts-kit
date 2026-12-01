@@ -1,4 +1,4 @@
-import type { JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import type { JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 
 /** A job as the Redis store keeps it: instants in epoch milliseconds, JSON values as texts. */
 export interface RedisJobRecord {

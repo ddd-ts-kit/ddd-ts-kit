@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { RegisterPersonCommand } from '@/contexts/identity/application/commands/register-person/register-person.command';
 import { InvalidDisplayName } from '@/contexts/identity/domain/errors/invalid-display-name.error';
 import { InvalidEmail } from '@/contexts/identity/domain/errors/invalid-email.error';

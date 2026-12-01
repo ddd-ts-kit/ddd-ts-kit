@@ -1,4 +1,4 @@
-import type { Criteria, ReadScope } from '@ddd-ts-kit/kernel';
+import type { Criteria, ReadScope } from '@ddd-ts-kit/kernel/application';
 import type { CriteriaContractRow } from './criteria-contract-row';
 
 /** One line of the contract: a read, and the ids it answers, in order. */

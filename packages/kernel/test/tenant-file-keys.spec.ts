@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  FileError,
-  FixedClock,
-  FixedExecutionScope,
-  InvalidTenantIdError,
-  SequentialIdGenerator,
-  TenantFileKeys,
-  executionContext,
-  isFileKey,
-  systemActor,
-} from '../src';
+import { FileError, InvalidTenantIdError, executionContext, isFileKey, systemActor } from '../src/application';
+import { TenantFileKeys } from '../src/files';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '../src/testing';
 
 const clock = new FixedClock(new Date('2026-03-01T10:00:00.000Z'));
 

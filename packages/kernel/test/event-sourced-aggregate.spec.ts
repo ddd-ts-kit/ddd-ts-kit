@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryEventStore, appendChanges, takeRecordedEvents, type DomainEvent } from '../src';
+import type { DomainEvent } from '../src';
+import { InMemoryEventStore } from '../src/event-sourcing';
+import { appendChanges, takeRecordedEvents } from '../src/infrastructure';
 import { AT, Account, AccountOpened, MoneyDeposited, Overdraft, type AccountEvent } from './support/bank/account';
 
 describe('EventSourcedAggregate', () => {

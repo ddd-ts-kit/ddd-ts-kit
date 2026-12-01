@@ -1,4 +1,4 @@
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 
 export class CreateDocument extends AuthorizedCommand<string> {
   constructor(

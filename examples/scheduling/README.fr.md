@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:396d20345f991c5d -->
+<!-- translation-of: README.md sha256:c8dab2a10dcfd9eb -->
 
 # Scheduling : l'application d'exemple de ddd-ts-kit
 
@@ -267,7 +267,7 @@ PostgreSQL, `knex-relation-tuple-store.ts`, derrière le même port) :
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
 import { defineSchema, InMemoryRelationTupleStore, RelationBasedAuthorizer, via } from '@ddd-ts-kit/auth/rebac';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 const schedulingPermissions = definePermissions('scheduling', {
   'appointment.book': { description: 'Book appointment' },
@@ -330,7 +330,7 @@ dont le gestionnaire a besoin ; les vrais fichiers sont sous
 <!-- checked sample: legacy-decorators -->
 ```ts
 import { Access, definePermissions, type PolicyContext } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, isAuthenticated, type Actor, type Clock } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, isAuthenticated, type Actor, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Policy, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // Le domaine de scheduling, réduit à ce dont ce cas a besoin.
@@ -470,7 +470,8 @@ la réponse et la purge se rejoignent toujours
 
 <!-- checked sample: legacy-decorators -->
 ```ts
-import { cacheTag, type CacheInvalidation, type DomainEvent } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import { cacheTag, type CacheInvalidation } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 export class CalendarOpeningHoursSet implements DomainEvent {

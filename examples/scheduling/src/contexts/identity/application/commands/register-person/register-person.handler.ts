@@ -1,4 +1,4 @@
-import { type Clock } from '@ddd-ts-kit/kernel';
+import { type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { Person } from '@/contexts/identity/domain/aggregates/person.aggregate';
 import type { PersonRepository } from '@/contexts/identity/domain/repositories/person.repository';

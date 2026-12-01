@@ -1,13 +1,9 @@
 import { Readable } from 'node:stream';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
-import {
-  ERASED_PERSONAL_DATA,
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryFileStorage,
-  type EventStamp,
-} from '@ddd-ts-kit/kernel';
+import { ERASED_PERSONAL_DATA, type EventStamp } from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { AttachedDocument } from '@/contexts/scheduling/calendars/domain/value-objects/attached-document.vo';
 import { Cancellation } from '@/contexts/scheduling/calendars/domain/value-objects/cancellation.vo';
 import { KnexAppointmentRepository } from '@/contexts/scheduling/calendars/infrastructure/persistence/knex-appointment.repository';

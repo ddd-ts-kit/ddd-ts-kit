@@ -5,7 +5,7 @@ import {
   InMemoryUnitOfWork,
   announceDomainEvents,
   unitOfWorkStage,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 import { CalendarTimeOffAddedEventHandler } from '@/contexts/scheduling/calendars/application/event-handlers/calendar-time-off-added.event-handler';
 import { CalendarTimeOffAdded } from '@/contexts/scheduling/calendars/domain/events/calendar-time-off-added.event';
 

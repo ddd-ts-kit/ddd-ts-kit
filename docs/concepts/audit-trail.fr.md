@@ -1,5 +1,5 @@
 [English](audit-trail.md) · **Français**
-<!-- translation-of: audit-trail.md sha256:80499dfa7e0e05aa -->
+<!-- translation-of: audit-trail.md sha256:03452c8081efd620 -->
 
 # Journal d'audit
 
@@ -76,18 +76,15 @@ tel quel :
 
 <!-- checked sample -->
 ```ts
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
 import {
-  AuthorizedCommand,
-  DomainRefusal,
-  FixedExecutionScope,
   InMemoryCommandBus,
   InMemoryUnitOfWork,
-  SequentialIdGenerator,
   SystemClock,
-  executionContext,
   unitOfWorkMiddleware,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryAuditTrail, auditMiddleware, auditedFields } from '@ddd-ts-kit/audit';
 
 // le cas d'usage : une commande et son gestionnaire, sans aucun appel d'audit

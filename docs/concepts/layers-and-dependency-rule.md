@@ -43,16 +43,8 @@ lives in:
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { NamedDomainEvent, 
-  AggregateRoot,
-  AuthorizedCommand,
-  DomainRefusal,
-  Repository,
-  type Actor,
-  type Clock,
-  type DomainEvent,
-  type IdGenerator,
-} from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent, AggregateRoot, DomainRefusal, Repository, type DomainEvent } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // domain/: imports nothing but the kernel

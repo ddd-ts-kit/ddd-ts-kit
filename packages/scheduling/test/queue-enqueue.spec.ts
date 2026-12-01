@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { executionContext, InMemoryUnitOfWork, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { executionContext, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 import { InvalidEnqueueError, StoredJobQueue } from '../src';
 import { aQueueBench } from './support/a-queue-bench';
 import { CompileStatementsJob } from './support/statements-job';

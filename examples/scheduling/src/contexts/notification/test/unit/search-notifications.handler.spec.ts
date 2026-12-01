@@ -5,7 +5,7 @@ import { anActor } from '@ddd-ts-kit/auth/testing';
 import { contextModule, fake } from '@ddd-ts-kit/di';
 import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 import * as notificationDeclarations from '@/contexts/notification/notification.declarations';
-import { cursorPage, offsetPage } from '@ddd-ts-kit/kernel';
+import { cursorPage, offsetPage } from '@ddd-ts-kit/kernel/application';
 import { platformTestModule } from '@/platform/composition/platform-test.module';
 import { notificationPermissions } from '@/contexts/notification/notification.permissions';
 import { SearchNotificationsReader } from '@/contexts/notification/application/ports/search-notifications-reader.port';

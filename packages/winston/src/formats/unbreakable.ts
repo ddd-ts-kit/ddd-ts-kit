@@ -1,4 +1,4 @@
-import { UNWRITABLE_FIELDS } from '@ddd-ts-kit/kernel';
+import { UNWRITABLE_FIELDS } from '@ddd-ts-kit/kernel/application';
 import winston from 'winston';
 import { isoTime } from './iso-time';
 

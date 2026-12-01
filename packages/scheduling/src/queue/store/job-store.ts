@@ -1,4 +1,4 @@
-import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel';
+import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel/application';
 import type { ClaimRequest } from './claim-request';
 import type { ClaimedJob } from './claimed-job';
 import type { JobFailure } from './job-failure';

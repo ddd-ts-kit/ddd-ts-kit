@@ -1,4 +1,5 @@
-import { NoopLogger, type ExecutionScope, type LogLevel, type Logger } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, LogLevel, Logger } from '@ddd-ts-kit/kernel/application';
+import { NoopLogger } from '@ddd-ts-kit/kernel/infrastructure';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 import { createWinstonLogger } from '@ddd-ts-kit/winston';
 

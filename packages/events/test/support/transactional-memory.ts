@@ -1,4 +1,4 @@
-import type { UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
 
 interface MemoryState {
   readonly processed: Set<string>;

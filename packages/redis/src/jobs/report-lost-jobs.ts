@@ -1,4 +1,4 @@
-import { errorReportOf, identifyError, type ErrorReporter, type Logger } from '@ddd-ts-kit/kernel';
+import { errorReportOf, identifyError, type ErrorReporter, type Logger } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The `onLostJob` of a `RedisJobStore` a composition root wires: a job a committed command

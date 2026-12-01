@@ -1,4 +1,4 @@
-import { stampOf, type IntegrationEvent, type ReadModelWrite } from '@ddd-ts-kit/kernel';
+import { stampOf, type IntegrationEvent, type ReadModelWrite } from '@ddd-ts-kit/kernel/application';
 import { On, Projection } from '@ddd-ts-kit/kernel/declarations';
 import { OrderPlaced, type OrderPlacedPayload } from '../../../billing/published-language/order-placed';
 import { CustomerForgotten } from '../../domain/events/customer-forgotten.event';

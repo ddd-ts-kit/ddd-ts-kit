@@ -126,7 +126,7 @@ nothing. `ReadModelStore.upsertIfNewer` makes that comparison for every write:
 
 <!-- checked sample -->
 ```ts
-import { ReadModelStore, stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 // availability: one row per slot, fed by the events of appointments.
 interface OpenSlotRow {

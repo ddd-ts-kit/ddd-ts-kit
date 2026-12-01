@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasScope, type Session } from '../src';
+import { hasScope, type Session } from '../src/application';
 
 const granted: Session = {
   id: 'session-1',

@@ -1,6 +1,6 @@
 import type { Access } from '@ddd-ts-kit/auth';
 import { Representations, fieldDeciderOf, type FieldDecider } from '@ddd-ts-kit/http';
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 
 /** How the answers of the application are presented, the same for the server, the forms and the contract. */
 export interface Presentation {

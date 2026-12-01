@@ -1,10 +1,6 @@
-import {
-  AdvisoryLockOutsideUnitOfWorkError,
-  FixedExecutionScope,
-  NoCurrentTenantError,
-  executionContext,
-  type ExecutionScope,
-} from '@ddd-ts-kit/kernel';
+import { NoCurrentTenantError, executionContext, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { AdvisoryLockOutsideUnitOfWorkError } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import type { AdvisoryLockUnderContract } from './advisory-lock/advisory-lock-under-contract';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';

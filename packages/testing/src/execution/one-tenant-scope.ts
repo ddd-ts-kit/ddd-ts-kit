@@ -1,4 +1,4 @@
-import { FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { anExecutionContext } from './an-execution-context';
 
 /**

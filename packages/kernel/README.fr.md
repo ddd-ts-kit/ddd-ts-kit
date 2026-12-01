@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:0cd38c85fd4eb805 -->
+<!-- translation-of: README.md sha256:ff5a96aec59719df -->
 
 # @ddd-ts-kit/kernel
 
@@ -12,10 +12,23 @@ politiques.
 npm i @ddd-ts-kit/kernel
 ```
 
-Trois points d'entrée : `@ddd-ts-kit/kernel` (les blocs de base, les ports, les interfaces
-standard et leurs doubles), `@ddd-ts-kit/kernel/declarations` (les décorateurs par lesquels une
-classe dit ce qu'elle est, voir « Déclarations ») et `@ddd-ts-kit/kernel/testing` (les bus
-enregistreurs d'une *spec*, voir « La *spec* d'une réaction »).
+Un point d'entrée par couche et par sujet d'infrastructure, et un nom n'en habite qu'un :
+
+| Point d'entrée | Ce qu'il contient | Importé par |
+|---|---|---|
+| `@ddd-ts-kit/kernel` | les motifs tactiques du domaine : `AggregateRoot`, `Entity`, `ValueObject`, `DomainEvent`, `EventSourcedAggregate`, les erreurs et les refus, `Result`, `StateMachine`, `Repository`, `StoredFile`. Il n'importe aucun module intégré de Node, aucun *package* et aucun fichier d'un autre point d'entrée | `domain/`, et chaque couche au-dessus |
+| `@ddd-ts-kit/kernel/application` | ce avec quoi s'écrivent un cas d'usage et ses ports : les ports (`Clock`, `UnitOfWork`, `Logger`, ...), `Command` et `Query`, l'acteur, la session, le contexte d'exécution, la pagination, les critères, les *jobs*, le cloisonnement par locataire, les données personnelles, les types des fichiers et des événements stockés. Il ne charge aucun module intégré de Node | `application/`, et les couches qui l'appellent |
+| `@ddd-ts-kit/kernel/declarations` | les décorateurs par lesquels une classe dit ce qu'elle est (voir « Déclarations ») | `application/`, `infrastructure/`, `presentation/` |
+| `@ddd-ts-kit/kernel/infrastructure` | les adaptateurs à un seul processus (`InMemoryCommandBus`, `InMemoryUnitOfWork`, `InMemoryCache`, `SystemClock`, `UuidGenerator`, les `Noop*`), l'unité de travail et les événements de domaine à l'enregistrement, `aggregateMapper`, `optimisticUpdate`, les portées `AsyncLocalStorage` | `infrastructure/` et la plateforme |
+| `@ddd-ts-kit/kernel/event-sourcing` | les *event stores* (`InMemoryEventStore`, `PostgresEventStore`), `EventSourcedRepository`, `EventSerializer`, `PersonalDataCipher`, les instantanés, les points de reprise, `CatchUpSubscription` | `infrastructure/` et la plateforme |
+| `@ddd-ts-kit/kernel/files` | les connecteurs de stockage de fichiers (`LocalFileStorage`, `InMemoryFileStorage`), `FileStaging`, `FileInspection`, `TenantFileKeys`, `fileUploadsMiddleware` | la plateforme, et un cas d'usage pour le type de `FileStaging` |
+| `@ddd-ts-kit/kernel/read-model` | les *stores* de modèle de lecture (`TableReadModelStore`, `InMemoryReadModelStore`, `ShadowReadModelStore`), `ProjectionRebuild`, `ReadModelTables` | `infrastructure/` et la plateforme |
+| `@ddd-ts-kit/kernel/testing` | les doubles d'une *spec* : `FixedClock`, `SequentialIdGenerator`, `FixedActorContext`, `FixedExecutionScope`, `RecordingCommandBus`, `RecordingQueryBus` (voir « La *spec* d'une réaction ») | les tests |
+
+Jusqu'à la prochaine version, la racine exporte aussi les noms des autres points d'entrée, les
+déclarations et les bus enregistreurs mis à part ; elle ne gardera ensuite que le domaine.
+Importez dès maintenant chaque nom depuis son point d'entrée : `ddd-ts-kit init` et `generate`
+l'écrivent déjà ainsi.
 
 ![Le domaine et l'application d'un contexte délimité importent le noyau ; le noyau déclare les ports sous forme de classes abstraites ; ses propres doubles, les packages d'adaptateurs du kit et l'infrastructure du contexte les implémentent ; la plateforme lie une implémentation à chaque port au démarrage](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kernel-ports-and-implementations.fr.svg)
 
@@ -63,7 +76,8 @@ chacun son propre fichier, et `ddd-ts-kit generate` les écrit) :
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, DomainRefusal, Entity, ValueObject, NamedDomainEvent, recordedEventsOf } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal, Entity, ValueObject, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { recordedEventsOf } from '@ddd-ts-kit/kernel/infrastructure';
 
 // Les codes du contexte, dans <context>.codes.ts, et ses refus, une classe chacun (voir « Erreurs du domaine »).
 export const OrderingCodes = {
@@ -511,13 +525,12 @@ en place :
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
-  AggregateRoot,
+import { NamedDomainEvent, AggregateRoot, type DomainEvent } from '@ddd-ts-kit/kernel';
+import {
   InMemoryDomainEventDispatcher,
   InMemoryUnitOfWork,
   dispatchingOnSave,
-  type DomainEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 
 class CartOpened extends NamedDomainEvent('shop.cart.opened') {}
 
@@ -618,7 +631,8 @@ gestionnaire. `RecordingQueryBus` fait de même pour les requêtes. Les *specs* 
 
 <!-- checked sample -->
 ```ts
-import { Command, type CommandBus, type DomainEvent } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import { Command, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { RecordingCommandBus } from '@ddd-ts-kit/kernel/testing';
 
 class ScheduleReminderCommand extends Command {
@@ -709,7 +723,7 @@ export abstract class OrderRepository extends Repository<Order> {
 
 ```ts
 // contexts/ordering/application/commands/place-order/place-order.handler.ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { OrderRepository } from '@/contexts/ordering/domain/repositories/order.repository';
 import { PlaceOrder } from '@/contexts/ordering/application/commands/place-order/place-order.command';
@@ -727,7 +741,7 @@ export class PlaceOrderHandler implements CommandHandler<PlaceOrder> {
 
 ```ts
 // contexts/ordering/infrastructure/persistence/knex-order.repository.ts
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { Database } from '@/contexts/ordering/application/ports/database.port';
 import { OrderRepository } from '@/contexts/ordering/domain/repositories/order.repository';
@@ -776,7 +790,7 @@ une classe en mémoire ou un simple littéral objet tient lieu de port sans cér
 
 <!-- checked sample -->
 ```ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { Adapter } from '@ddd-ts-kit/kernel/declarations';
 
 interface Money {
@@ -902,7 +916,8 @@ signatures dans les sources pour le fichier généré du contexte, qui les enreg
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, Clock, Command, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { Clock, Command } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, injected, injectedDependencies } from '@ddd-ts-kit/kernel/declarations';
 
 declare class Order extends AggregateRoot {
@@ -1209,14 +1224,9 @@ Les deux bouts, avec l'implémentation qui suit la chaîne d'appels asynchrones 
 
 <!-- checked sample -->
 ```ts
-import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  executionContext,
-  stampCreation,
-  tenantScopeOf,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+import { executionContext, stampCreation, tenantScopeOf, type Actor } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 const scope = new AsyncLocalStorageExecutionScope();
 const clock = new FixedClock(new Date('2026-01-05T09:00:00Z'));
@@ -1376,7 +1386,9 @@ d'exécution, jamais passés à la main.
 
 <!-- checked sample -->
 ```ts
-import { FixedClock, InMemoryCache, cacheKey } from '@ddd-ts-kit/kernel';
+import { cacheKey } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCache } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 interface Quote {
   readonly pair: string;
@@ -1432,7 +1444,7 @@ au mieux, remontée à `onFailure`. `InMemoryCacheInvalidation` retient les *tag
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare function exportEverything(): Promise<void>;
 
@@ -1649,7 +1661,8 @@ pourquoi et comment :
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, type RateLimiter } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import type { RateLimiter } from '@ddd-ts-kit/kernel/application';
 
 export const IdentityCodes = { TooManyResetAttempts: 'TOO_MANY_RESET_ATTEMPTS' } as const;
 
@@ -1713,7 +1726,7 @@ Une seule forme pour chaque recherche, en deux variantes :
 
 <!-- checked sample -->
 ```ts
-import { cursorPage, offsetPage } from '@ddd-ts-kit/kernel';
+import { cursorPage, offsetPage } from '@ddd-ts-kit/kernel/application';
 
 declare const cursor: string; // le nextCursor de la page précédente
 
@@ -1798,7 +1811,7 @@ des critères décrivent une lecture.
 <!-- checked sample -->
 ```ts
 // contexts/scheduling/application/ports/appointment-list.port.ts
-import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel/application';
 
 export interface AppointmentRow {
   readonly id: string;
@@ -1939,7 +1952,7 @@ Ce que cela signifie sur quatre lignes, exécutées en mémoire avec la sémanti
 
 <!-- checked sample -->
 ```ts
-import { Criteria, defineCriteria, evaluateCriteria, scoped } from '@ddd-ts-kit/kernel';
+import { Criteria, defineCriteria, evaluateCriteria, scoped } from '@ddd-ts-kit/kernel/application';
 
 interface BookingRow {
   readonly id: string;
@@ -2040,7 +2053,7 @@ contexte.
 
 ```ts
 // contexts/scheduling/application/projections/appointment-list.projection.ts
-import { stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { On, Projection } from '@ddd-ts-kit/kernel/declarations';
 
 @Projection('scheduling.appointment-list')
@@ -2386,9 +2399,9 @@ de sa plateforme :
 
 ```ts
 // src/platform/kernel-extensions.d.ts
-import '@ddd-ts-kit/kernel';
+import '@ddd-ts-kit/kernel/application';
 
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionExtensions {
     readonly plan: 'free' | 'team';
   }

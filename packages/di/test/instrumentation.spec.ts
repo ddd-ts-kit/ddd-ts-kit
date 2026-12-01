@@ -4,12 +4,12 @@ import {
   DomainEventDispatcher,
   ErrorReporter,
   ExecutionScope,
-  InMemoryErrorReporter,
   IntegrationEventPublisher,
   JobScheduler,
   QueryBus,
   type IntegrationEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 import { UseCaseGuard, defineContextModule, kernelModule, type BindingAspect, type Instrumentation } from '../src';
 import { createApplication } from './support/on-container';
 import { GetOrder } from './support/ordering/application/queries/get-order/get-order.query';

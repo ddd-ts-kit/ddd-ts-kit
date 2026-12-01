@@ -6,7 +6,7 @@ import type {
   IntegrationEventCallback,
   IntegrationEventSubscriber,
   Subscription,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { ATTEMPT_HEADER } from './codec/headers';
 import { republication } from './codec/republication';
 import { BrokerLink } from './connection/broker-link';

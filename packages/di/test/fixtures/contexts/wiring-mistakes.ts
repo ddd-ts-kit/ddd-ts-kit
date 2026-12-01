@@ -1,12 +1,12 @@
 import {
   Clock,
   CommandBus,
-  FixedClock,
   IdGenerator,
   systemActor,
   type Command,
   type IntegrationEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import {
   Adapter,
   CommandHandler,

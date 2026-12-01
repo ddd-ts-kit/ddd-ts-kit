@@ -28,18 +28,12 @@ import {
 {{#if files.http}}
   FileStorage,
 {{/if}}
-{{#if files.any}}
-  InMemoryFileStorage,
-{{/if}}
 {{#unless broker.external}}
   IntegrationEventSubscriber,
 {{/unless}}
   JobScheduler,
   Logger,
   Metrics,
-{{#if httpCache.perTenant}}
-  PublishedCacheInvalidation,
-{{/if}}
 {{#if cache.rateLimit}}
   RateLimiter,
 {{/if}}
@@ -53,7 +47,13 @@ import {
 {{#if broker.external}}
   type IntegrationEventSubscriber,
 {{/if}}
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+{{#if files.any}}
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+{{/if}}
+{{#if httpCache.perTenant}}
+import { PublishedCacheInvalidation } from '@ddd-ts-kit/kernel/infrastructure';
+{{/if}}
 import { tracedPublisher } from '@ddd-ts-kit/tracing';
 {{#if audit.on}}
 import { auditModule } from '{{alias.platform}}/audit/audit.module{{alias.ext}}';

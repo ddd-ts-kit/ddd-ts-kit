@@ -32,7 +32,7 @@ import {
   {{#if errors.sentry}}
   type ErrorReporter,
   {{/if}}
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless broker.external}}
 {{#if errors.sentry}}
@@ -50,27 +50,28 @@ import {
   RateLimiter,
   UnitOfWork,
   type ErrorReporter,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless errors.sentry}}
-import { Cache, {{#if queue.processTable}}ExecutionScope, {{/if}}Lock, Metrics, ProcessedEventStore, {{#if queue.processTable}}ProcessStore, {{/if}}RateLimiter, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { Cache, {{#if queue.processTable}}ExecutionScope, {{/if}}Lock, Metrics, ProcessedEventStore, {{#if queue.processTable}}ProcessStore, {{/if}}RateLimiter, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{/unless}}
 {{/if}}
 {{#unless cache.redis}}
-import { {{#if broker.external}}EventSubscribers, {{/if}}ProcessedEventStore, UnitOfWork{{#if errors.sentry}}, type ErrorReporter{{/if}} } from '@ddd-ts-kit/kernel';
+import { {{#if broker.external}}EventSubscribers, {{/if}}ProcessedEventStore, UnitOfWork{{#if errors.sentry}}, type ErrorReporter{{/if}} } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{#unless cache.redis}}
 {{#if queue.processTable}}
-import { ExecutionScope, ProcessStore } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, ProcessStore } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{/unless}}
 {{#if persistence.hasDatabase}}
-import { Logger, type ReadModelTablesAtStart } from '@ddd-ts-kit/kernel';
+import { Logger } from '@ddd-ts-kit/kernel/application';
+import type { ReadModelTablesAtStart } from '@ddd-ts-kit/kernel/read-model';
 {{/if}}
 {{#unless persistence.hasDatabase}}
 {{#if queue.redis}}
-import { Logger } from '@ddd-ts-kit/kernel';
+import { Logger } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{/unless}}
 {{#if queue.stored}}

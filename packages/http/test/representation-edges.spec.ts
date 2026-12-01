@@ -11,7 +11,7 @@ import {
   type RouteResponse,
   type Route,
 } from '../src';
-import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { iteratedWithin } from '../src/pipeline/iterated-within';
 import { SchemaNode } from '../src/schema/schema-node';
 

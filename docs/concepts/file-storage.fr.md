@@ -1,5 +1,5 @@
 [English](file-storage.md) · **Français**
-<!-- translation-of: file-storage.md sha256:8ef64291bab7f5c2 -->
+<!-- translation-of: file-storage.md sha256:9f9d61e1d6b40e2c -->
 
 # Stockage de fichiers
 
@@ -84,18 +84,15 @@ réunis en un seul bloc) ; câblé à la main, `create-files.ts` construit les m
 ```ts
 import { defineContextModule, type ContextModule } from '@ddd-ts-kit/di';
 import {
-  AcceptEveryFileScanner,
   Clock,
   ErrorReporter,
   ExecutionScope,
   FileKeys,
   FileScanner,
-  FileStaging,
   FileStorage,
   IdGenerator,
-  PurgeStagedFiles,
-  TenantFileKeys,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AcceptEveryFileScanner, FileStaging, PurgeStagedFiles, TenantFileKeys } from '@ddd-ts-kit/kernel/files';
 
 export function filesModule(storage: FileStorage): ContextModule {
   return defineContextModule({
@@ -136,7 +133,13 @@ import {
   type HttpRequest,
   type IncomingFile,
 } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, FileUpload, type Actor, type CommandBus, type ReceivedFile } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedCommand,
+  FileUpload,
+  type Actor,
+  type CommandBus,
+  type ReceivedFile,
+} from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
@@ -209,7 +212,9 @@ promotion :
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, DomainRefusal, type Clock, type FileStaging, type FileUpload, type StoredFile } from '@ddd-ts-kit/kernel';
+import { DomainRefusal, type StoredFile } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Clock, type FileUpload } from '@ddd-ts-kit/kernel/application';
+import type { FileStaging } from '@ddd-ts-kit/kernel/files';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 declare class AttachDocumentCommand extends AuthorizedCommand<string> {
@@ -320,7 +325,7 @@ mal.
 <!-- checked sample -->
 ```ts
 import { Controller, Public, type HttpRequest, type IncomingFile } from '@ddd-ts-kit/http';
-import { Command, isUtf8, type CommandBus } from '@ddd-ts-kit/kernel';
+import { Command, isUtf8, type CommandBus } from '@ddd-ts-kit/kernel/application';
 
 declare class ImportStatementCommand extends Command<void> {
   constructor(file: IncomingFile);
@@ -382,7 +387,9 @@ Les deux commandes, réduites à ce qu'elles font des fichiers :
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, type FileKeys, type FileStaging, type PendingUpload, type SignedUpload, type StoredFile } from '@ddd-ts-kit/kernel';
+import { DomainRefusal, type StoredFile } from '@ddd-ts-kit/kernel';
+import type { FileKeys, PendingUpload, SignedUpload } from '@ddd-ts-kit/kernel/application';
+import type { FileStaging } from '@ddd-ts-kit/kernel/files';
 
 declare class NoUploadAwaited extends DomainRefusal {
   readonly code: 'NO_UPLOAD_AWAITED';
@@ -460,7 +467,8 @@ est l'autorisation, avec `nosniff` et `no-store`.
 
 <!-- checked sample -->
 ```ts
-import type { FileStorage, StoredFile } from '@ddd-ts-kit/kernel';
+import type { StoredFile } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 
 /** Cinq minutes : assez pour un clic, assez peu pour qu'un lien copié dans un courriel n'ouvre bientôt plus rien. */
 const LINK_SECONDS = 300;
@@ -513,7 +521,7 @@ La première et la dernière règle, côte à côte :
 
 <!-- checked sample -->
 ```ts
-import type { FileKeys, ReceivedFile } from '@ddd-ts-kit/kernel';
+import type { FileKeys, ReceivedFile } from '@ddd-ts-kit/kernel/application';
 
 declare const keys: FileKeys;
 declare const received: ReceivedFile;

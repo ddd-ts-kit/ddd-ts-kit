@@ -102,7 +102,7 @@ From [`@ddd-ts-kit/auth`](../../packages/auth/README.md):
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
 import { defineSchema, InMemoryRelationTupleStore, RelationBasedAuthorizer, via } from '@ddd-ts-kit/auth/rebac';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 const schedulingPermissions = definePermissions('scheduling', {
   'appointment.cancel': { description: 'Cancel an appointment' },

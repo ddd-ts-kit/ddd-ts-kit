@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { assertWritable } from '../src/field-access/assert-writable';
 import type { FieldDecider } from '../src/field-access/field-decider';
 import { FieldJudge } from '../src/field-access/field-judge';

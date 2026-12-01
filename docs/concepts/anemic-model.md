@@ -65,15 +65,8 @@ Everything a domain expert would call a rule is in the handler. The consequences
 <!-- checked sample -->
 ```ts
 // AFTER: the aggregate decides, the handler orchestrates
-import {
-  AggregateRoot,
-  AuthorizedCommand,
-  DomainRefusal,
-  Repository,
-  type Clock,
-  type CommandHandler,
-  type DomainEvent,
-} from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal, Repository, type DomainEvent } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Clock, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
 // Written in their own files of the context (the whole aggregate is on the Aggregates page):
 declare class TimeSlot {

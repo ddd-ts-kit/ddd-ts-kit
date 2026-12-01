@@ -320,7 +320,8 @@ A handler then reads as the use case:
 <!-- checked sample -->
 ```ts
 // contexts/appointments/application/commands/cancel-appointment/cancel-appointment.handler.ts
-import { AggregateRoot, AuthorizedCommand, DomainRefusal, Repository, type Actor, type Clock } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // from the domain and the command file of the use case, declared here so that the sample stands alone

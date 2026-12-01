@@ -1,4 +1,4 @@
-import type { LogFields, LogLevel } from '@ddd-ts-kit/kernel';
+import type { LogFields, LogLevel } from '@ddd-ts-kit/kernel/application';
 
 /** What the suite asks of the logger it is about to exercise. */
 export interface LoggerContractSetup {

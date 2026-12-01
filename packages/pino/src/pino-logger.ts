@@ -5,7 +5,7 @@ import {
   type LogFields,
   type LogLevel,
   type Logger,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { Logger as Pino } from 'pino';
 import { lineFields } from './fields/line-fields';
 import { holdWhileFlushing } from './hold-while-flushing';

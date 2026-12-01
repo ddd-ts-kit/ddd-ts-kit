@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:cdf16b8048155c8c -->
+<!-- translation-of: README.md sha256:cd2a86f66feac516 -->
 
 # @ddd-ts-kit/pino
 
@@ -32,7 +32,7 @@ jamais un point d'appel.
 <!-- checked sample -->
 ```ts
 // platform/observability/create-logger.ts
-import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel/application';
 import { createPinoLogger, type PinoLogger } from '@ddd-ts-kit/pino';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 
@@ -53,7 +53,7 @@ export function createLogger(scope: ExecutionScope, settings: LogSettings): Pino
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // en premier
 import { createLogger } from '@/platform/observability/create-logger';
-import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
@@ -104,7 +104,7 @@ pièces qu'il veut :
 
 <!-- checked sample -->
 ```ts
-import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { pino } from 'pino';
 import { PinoLogger, correlationMixin, credentialRedaction } from '@ddd-ts-kit/pino';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
@@ -139,7 +139,7 @@ corrélation y sont déjà : `fields` les ajoute.
 <!-- checked sample -->
 ```ts
 // infrastructure/carrier/carrier-gateway.ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 
 interface Carrier {
   readonly name: string;
@@ -180,7 +180,7 @@ personnelle ne se glisse dans le texte.
 
 <!-- checked sample -->
 ```ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 
 declare const logger: Logger;
 declare const order: { readonly id: string; readonly customerEmail: string; readonly lines: readonly unknown[] };
@@ -384,7 +384,7 @@ contrat :
 <!-- checked sample -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 import { createPinoLogger } from '@ddd-ts-kit/pino';
 import { loggerContract, type LoggedLine } from '@ddd-ts-kit/testing/contracts';
 

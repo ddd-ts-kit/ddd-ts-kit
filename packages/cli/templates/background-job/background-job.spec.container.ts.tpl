@@ -14,7 +14,7 @@ import { holdersOf } from '@ddd-ts-kit/auth/testing';
 {{spec.diPlain}}
 {{spec.contextImports}}
 {{/unless}}
-import type { Message } from '@ddd-ts-kit/kernel';
+import type { Message } from '@ddd-ts-kit/kernel/application';
 import { earlierVersionOf } from '@ddd-ts-kit/testing';
 {{#unless world.through}}
 import { platformTestModule } from '{{alias.platform}}/composition/platform-test.module{{alias.ext}}';

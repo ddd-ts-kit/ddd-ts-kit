@@ -1,6 +1,6 @@
 import type { Redis } from 'ioredis';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { cacheKey } from '@ddd-ts-kit/kernel';
+import { cacheKey } from '@ddd-ts-kit/kernel/application';
 import { RedisCache, RedisLock } from '../src';
 import { SERVERS, aNamespace, closeAll, connect, serverOf, sleep } from './support/servers';
 

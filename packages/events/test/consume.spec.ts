@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
-  InMemoryEventBus,
-  InMemoryProcessedEventStore,
-  InMemoryUnitOfWork,
   executionContext,
   scopedPublisher,
   systemActor,
@@ -11,7 +7,13 @@ import {
   type ExecutionContext,
   type IntegrationEvent,
   type ProcessedEventStore,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import {
+  AsyncLocalStorageExecutionScope,
+  InMemoryEventBus,
+  InMemoryProcessedEventStore,
+  InMemoryUnitOfWork,
+} from '@ddd-ts-kit/kernel/infrastructure';
 import {
   InMemoryOutboxStore,
   InvalidEventPayloadError,

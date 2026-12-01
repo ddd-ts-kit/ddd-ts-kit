@@ -1,4 +1,4 @@
-import type { Actor, ExecutionScope, IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { Actor, ExecutionScope, IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 /** How a consumed event becomes the execution context of its handler. */
 export interface EventScopeOptions {

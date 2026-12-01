@@ -1,4 +1,4 @@
-import type { Message } from '@ddd-ts-kit/kernel';
+import type { Message } from '@ddd-ts-kit/kernel/application';
 import type { MessageHandler, PermissionRef } from '@ddd-ts-kit/kernel/declarations';
 import type { RequirementOptions } from '../authorization/requirement-options';
 import type { HandlerTarget } from './handler-target';

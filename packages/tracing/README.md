@@ -119,7 +119,7 @@ the measurement, an undefined label left out.
 
 ```ts
 // platform/observability/create-metrics.ts
-import type { Metrics } from '@ddd-ts-kit/kernel';
+import type { Metrics } from '@ddd-ts-kit/kernel/application';
 import { openTelemetryMetrics } from '@ddd-ts-kit/tracing';
 
 export function createMetrics(): Metrics {

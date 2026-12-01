@@ -6,7 +6,7 @@ import {
   type Actor,
   type ExecutionContext,
   type Session,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { RawHeaders } from '../route/raw-headers';
 
 export interface RequestExecution {

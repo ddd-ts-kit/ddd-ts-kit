@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { err, ok, type BackgroundJob, type BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel';
+import { err, ok } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob, BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel/application';
 import { Background } from '@ddd-ts-kit/kernel/declarations';
 import { defineContextModule, type ModuleBuilder } from '../src';
 import { createApplication, createTestApplication } from './support/on-container';

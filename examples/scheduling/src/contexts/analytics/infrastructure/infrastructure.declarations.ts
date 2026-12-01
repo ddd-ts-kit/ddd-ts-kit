@@ -3,7 +3,7 @@ import { InProcessAppointmentExportGateway } from '@/contexts/analytics/infrastr
 import { KnexOccupancyReader } from '@/contexts/analytics/infrastructure/persistence/knex-occupancy-reader.repository';
 import { KnexOutcomeRegister } from '@/contexts/analytics/infrastructure/persistence/knex-outcome-register.repository';
 import { AppointmentExportContract } from '@/contexts/scheduling/published-language';
-import { ExecutionScope } from '@ddd-ts-kit/kernel';
+import { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { KnexContext } from '@ddd-ts-kit/knex';
 
 export * from '@/contexts/analytics/infrastructure/external/in-process-appointment-export.gateway';

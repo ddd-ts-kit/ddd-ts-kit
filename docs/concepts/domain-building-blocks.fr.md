@@ -1,5 +1,5 @@
 [English](domain-building-blocks.md) · **Français**
-<!-- translation-of: domain-building-blocks.md sha256:e36581055067ac3d -->
+<!-- translation-of: domain-building-blocks.md sha256:998f71a185192e24 -->
 
 # Événements du domaine, services du domaine, repositories et fabriques
 
@@ -338,7 +338,8 @@ Un gestionnaire se lit alors comme le cas d'usage :
 <!-- checked sample -->
 ```ts
 // contexts/appointments/application/commands/cancel-appointment/cancel-appointment.handler.ts
-import { AggregateRoot, AuthorizedCommand, DomainRefusal, Repository, type Actor, type Clock } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // venus du domaine et du fichier de commande du cas d'usage, déclarés ici pour que l'exemple se suffise à lui-même

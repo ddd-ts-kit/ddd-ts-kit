@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 import winston from 'winston';
 import { WinstonLogger, createWinstonLogger } from '../src';
 import { MemorySink } from './support/memory-sink';

@@ -1,15 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { AsyncLocalStorageExecutionScope, InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
 import {
-  AsyncLocalStorageExecutionScope,
-  InMemoryLogger,
   defineCriteria,
   executionContext,
   type CriteriaDefinition,
   type ExecutionScope,
   type Logger,
   type TenantDirectory,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { REPO_ROOT } from '../helpers';
 import { initProject } from './init-project';
 

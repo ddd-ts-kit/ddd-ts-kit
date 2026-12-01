@@ -5,10 +5,11 @@ import type { OutboxStore, RelaySignal } from '@ddd-ts-kit/events';
 import type { OutboxStore } from '@ddd-ts-kit/events';
 {{/unless}}
 {{#if eventSourcing.on}}
-import type { EventSourcingStores, {{#if tenancy.any}}ExecutionScope, {{/if}}ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { {{#if tenancy.any}}ExecutionScope, {{/if}}ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import type { EventSourcingStores } from '@ddd-ts-kit/kernel/event-sourcing';
 {{/if}}
 {{#unless eventSourcing.on}}
-import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 
 /** Where state lives and how a command is made atomic. The composition root binds each member to its port. */

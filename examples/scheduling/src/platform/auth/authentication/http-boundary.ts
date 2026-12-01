@@ -13,7 +13,7 @@ import {
   type TenantResolver,
   type UploadReader,
 } from '@ddd-ts-kit/http';
-import type { Clock, ErrorReporter, ExecutionScope, Logger, Session } from '@ddd-ts-kit/kernel';
+import type { Clock, ErrorReporter, ExecutionScope, Logger, Session } from '@ddd-ts-kit/kernel/application';
 import { multipartUploads } from '@ddd-ts-kit/http/uploads';
 import { tracedRoutes } from '@ddd-ts-kit/tracing';
 import { principalOf } from '@/platform/auth/authentication/principal-of';

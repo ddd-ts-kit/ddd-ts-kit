@@ -1,7 +1,7 @@
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { DrizzleReadModelStore } from '@ddd-ts-kit/drizzle/postgres';
 {{#if tenant.scoped}}
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#if style.declared}}
 import { Repository } from '@ddd-ts-kit/kernel/declarations';

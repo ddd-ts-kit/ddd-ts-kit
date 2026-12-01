@@ -7,7 +7,7 @@ import { mediaTypeOf } from '../../application/files/media-type-of';
 import type { SignedDownload } from '../../application/files/signed-download';
 import type { SignedUpload } from '../../application/files/signed-upload';
 import type { SignedUrl } from '../../application/files/signed-url';
-import type { StoredFile } from '../../application/files/stored-file';
+import type { StoredFile } from '../../domain/stored-file';
 import type { UploadUrlOptions } from '../../application/files/upload-url-options';
 import { ServedFileStorage } from '../../application/ports/served-file-storage';
 import { SystemClock } from '../clock/system-clock';

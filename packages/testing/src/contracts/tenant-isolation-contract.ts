@@ -1,10 +1,7 @@
-import {
-  AsyncLocalStorageExecutionScope,
-  NoCurrentTenantError,
-  executionContext,
-  systemActor,
-} from '@ddd-ts-kit/kernel';
-import type { AggregateRoot, ExecutionContext, ExecutionScope, Repository, TenantElevation } from '@ddd-ts-kit/kernel';
+import { NoCurrentTenantError, executionContext, systemActor } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import type { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import type { ExecutionContext, ExecutionScope, TenantElevation } from '@ddd-ts-kit/kernel/application';
 import { asTenant } from '../execution/as-tenant';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';

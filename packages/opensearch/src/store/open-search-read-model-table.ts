@@ -7,7 +7,7 @@ import {
   type SearchedRows,
   type StampedRow,
   type TouchedKey,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { UnsupportedRebuildError } from '../errors/unsupported-rebuild-error';
 import { DocumentMapper } from '../mapping/document.mapper';
 import { RESERVED } from '../mapping/reserved-fields';

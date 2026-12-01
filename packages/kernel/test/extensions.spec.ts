@@ -15,7 +15,7 @@ import {
  * What a project writes once, in a declaration file of its platform. This spec imports the
  * kernel by its package name, as a project does: the augmentation targets the published types.
  */
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionExtensions {
     readonly plan: 'free' | 'team';
   }

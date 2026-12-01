@@ -21,7 +21,7 @@ A use case that reads "the current actor" from the air works behind an HTTP requ
 Incorrect:
 
 ```ts
-import { stampCreation, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { stampCreation, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 export class VoidInvoiceHandler {
   constructor(private readonly invoices: InvoiceRepository, private readonly scope: ExecutionScope) {}

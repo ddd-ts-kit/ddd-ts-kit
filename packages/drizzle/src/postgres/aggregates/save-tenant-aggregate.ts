@@ -1,5 +1,6 @@
 import type { PgColumn, PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { saveAggregateRow, tenantScopeOf, type AggregateSave } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
+import { saveAggregateRow, type AggregateSave } from '@ddd-ts-kit/kernel/infrastructure';
 import { ownTenantCondition } from '../tenancy/own-tenant-condition';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';
 import type { AggregateTable } from './aggregate-table';

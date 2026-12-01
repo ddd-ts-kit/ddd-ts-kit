@@ -1,4 +1,5 @@
-import { NoopErrorReporter, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
+import { NoopErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   contextLinesIntegration,
   initWithoutDefaultIntegrations,

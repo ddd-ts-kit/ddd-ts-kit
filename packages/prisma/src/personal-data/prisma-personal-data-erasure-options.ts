@@ -1,4 +1,4 @@
-import type { ExecutionScope, FileStorage } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, FileStorage } from '@ddd-ts-kit/kernel/application';
 import type { PrismaPersonalFields } from './prisma-personal-fields';
 
 export interface PrismaErasureTenant {

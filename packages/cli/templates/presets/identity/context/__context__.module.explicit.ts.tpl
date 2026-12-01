@@ -4,7 +4,8 @@ import type { Type } from '@nestjs/common';
 import { {{context.camel}}Controllers } from '{{alias.context}}/{{context.kebab}}.controllers{{alias.ext}}';
 {{/if}}
 import type { Route } from '@ddd-ts-kit/http';
-import type { Actored, DomainEvent, Message } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import type { Actored, Message } from '@ddd-ts-kit/kernel/application';
 import type { Platform } from '{{alias.platform}}/composition/platform{{alias.ext}}';
 import type { IdentityProviderAdmin } from '{{alias.context}}/application/ports/identity-provider-admin.port{{alias.ext}}';
 // ddd-ts-kit:imports

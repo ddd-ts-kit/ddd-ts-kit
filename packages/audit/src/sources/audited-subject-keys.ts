@@ -1,4 +1,10 @@
-import type { AuditRecord, AuditTrail, ExecutionContext, SubjectKey, SubjectKeyStore } from '@ddd-ts-kit/kernel';
+import type {
+  AuditRecord,
+  AuditTrail,
+  ExecutionContext,
+  SubjectKey,
+  SubjectKeyStore,
+} from '@ddd-ts-kit/kernel/application';
 import type { AuditSource } from './audit-source';
 import { failureReason } from './failure-reason';
 import { recordIn } from './record-in';

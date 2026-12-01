@@ -1,6 +1,6 @@
 import { parse as parseQueryString } from 'node:querystring';
 import { describe, expect, it } from 'vitest';
-import { type Criteria, type FilterNode } from '@ddd-ts-kit/kernel';
+import { type Criteria, type FilterNode } from '@ddd-ts-kit/kernel/application';
 import { ValidationError } from '@ddd-ts-kit/validation';
 import { criteriaFrom } from '../src';
 import { appointments, type AppointmentRow } from './support/appointments';

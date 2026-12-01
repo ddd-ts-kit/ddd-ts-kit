@@ -11,7 +11,7 @@ const TYPEORM_READ_MODEL = `${PATHS.BILLING}/infrastructure/persistence/type-orm
 
 /** Every statement on the manager confined: the where spreads a helper, the row handed to insertIgnoringConflict names its tenant. */
 const TYPEORM_SCOPED = `import { insertIgnoringConflict, ownTenantWhere, tenantWhere } from '@ddd-ts-kit/typeorm';
-import { tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 
 export class TypeOrmInvoiceRepository {
   findById(id: string) {

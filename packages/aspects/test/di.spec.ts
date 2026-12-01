@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { defineContextModule, kernelModule, type Decorate } from '@ddd-ts-kit/di';
 import { createApplication, createTestApplication } from '@ddd-ts-kit/di/tsyringe';
-import {
-  Cache,
-  Clock,
-  FixedExecutionScope,
-  InMemoryLogger,
-  InMemoryMetrics,
-  Logger,
-  Metrics,
-} from '@ddd-ts-kit/kernel';
+import { Cache, Clock, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { InMemoryLogger, InMemoryMetrics } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import {
   aspects,
   cached,

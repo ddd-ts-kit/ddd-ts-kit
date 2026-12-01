@@ -1,4 +1,5 @@
-import { ConcurrencyError, tenantScopeOf, type ExecutionScope, type StoredProcess } from '@ddd-ts-kit/kernel';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type ExecutionScope, type StoredProcess } from '@ddd-ts-kit/kernel/application';
 import type { ProcessStoreUnderContract } from '../../src/contracts';
 
 /**

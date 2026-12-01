@@ -1,5 +1,6 @@
 import { personalEventsInOutbox } from '@ddd-ts-kit/events';
-import { NotADataSubjectIdError, PersonalDataCipher, UnknownDataSubjectError } from '@ddd-ts-kit/kernel';
+import { NotADataSubjectIdError, UnknownDataSubjectError } from '@ddd-ts-kit/kernel/application';
+import { PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
 import { jobsOfSubject } from '@ddd-ts-kit/scheduling';
 import { layFoundations } from '@/platform/composition/lay-foundations';
 import { Environment } from '@/platform/config/environment';

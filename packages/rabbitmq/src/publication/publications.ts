@@ -1,5 +1,5 @@
 import type { ChannelModel, ConfirmChannel } from 'amqplib';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { within } from '../connection/within';
 import { encode } from '../codec/encode';
 import { BrokerUnavailableError } from '../errors/broker-unavailable-error';

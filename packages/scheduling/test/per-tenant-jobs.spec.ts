@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  InMemoryTenantDirectory,
-  InvalidJobScheduleError,
-  TenantDirectory,
-  type JobExecution,
-} from '@ddd-ts-kit/kernel';
+import { InvalidJobScheduleError, TenantDirectory, type JobExecution } from '@ddd-ts-kit/kernel/application';
+import { InMemoryTenantDirectory } from '@ddd-ts-kit/kernel/infrastructure';
 import { aBench } from './support/a-bench';
 import { LedgerClosed } from './support/ledger-closed';
 import { MINUTE } from './support/durations';

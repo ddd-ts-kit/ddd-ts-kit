@@ -125,7 +125,8 @@ all words of the glossary above; none of them coins a business term of its own.
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, DomainRefusal, type Actor, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { DomainRefusal, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 export const appointmentsPermissions = definePermissions('appointments', {
@@ -415,7 +416,13 @@ upstream and sends a command in its own words. When the reminder is due is a rul
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedCommand,
+  CommandBus,
+  systemActor,
+  type Actor,
+  type IntegrationEvent,
+} from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler, type EventContract } from '@ddd-ts-kit/kernel/declarations';
 
 // The contract of the upstream: in a project, imported from appointments/published-language.

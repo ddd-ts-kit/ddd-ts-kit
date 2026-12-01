@@ -1,5 +1,5 @@
 [English](aggregates.md) · **Français**
-<!-- translation-of: aggregates.md sha256:15e523b6e1ba185e -->
+<!-- translation-of: aggregates.md sha256:8a918d66eda3ae2d -->
 
 # Agrégats
 
@@ -367,7 +367,8 @@ l'insertion, la mise à jour et les tampons d'audit. Écrite en entier, la garde
 <!-- checked sample -->
 ```ts
 // contexts/appointments/infrastructure/persistence/appointment-versioning.ts
-import { AggregateRoot, optimisticUpdate } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { optimisticUpdate } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare class Appointment extends AggregateRoot<string> {
   private constructor();

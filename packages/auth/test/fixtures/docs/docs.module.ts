@@ -1,5 +1,5 @@
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IdGenerator } from '@ddd-ts-kit/kernel';
+import { IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { docsPermissions } from './application/authorization/docs.permissions';
 import { CreateDocument } from './application/commands/create-document/create-document.command';
 import { CreateDocumentHandler } from './application/commands/create-document/create-document.handler';

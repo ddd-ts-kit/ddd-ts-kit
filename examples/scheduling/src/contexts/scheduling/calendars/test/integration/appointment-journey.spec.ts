@@ -2,15 +2,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { FakeAuthenticator, anActor } from '@ddd-ts-kit/auth/testing';
 import { contextModule } from '@ddd-ts-kit/di';
 import { executeRoute, type RouteResponse } from '@ddd-ts-kit/http';
-import {
-  Criteria,
-  FixedExecutionScope,
-  PersonalDataCipher,
-  SystemClock,
-  executionContext,
-  scoped,
-  systemActor,
-} from '@ddd-ts-kit/kernel';
+import { Criteria, executionContext, scoped, systemActor } from '@ddd-ts-kit/kernel/application';
+import { PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
+import { SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import * as schedulingDeclarations from '@/contexts/scheduling/scheduling.declarations';
 import { composeApplication, type Application } from '@/platform/composition/compose-application';
 import { openTestDatabase, type TestDatabase } from '@/platform/database/open-test-database';

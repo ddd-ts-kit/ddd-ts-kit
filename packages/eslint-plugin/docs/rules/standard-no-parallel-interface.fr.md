@@ -1,5 +1,5 @@
 [English](standard-no-parallel-interface.md) · **Français**
-<!-- translation-of: standard-no-parallel-interface.md sha256:da89e58ddf2a5df6 -->
+<!-- translation-of: standard-no-parallel-interface.md sha256:6fc95e527a4c883f -->
 
 # ddd-ts-kit/standard-no-parallel-interface
 
@@ -51,10 +51,10 @@ export interface UserContext {
 Correct :
 
 ```ts
-import type { ExecutionContext, Logger } from '@ddd-ts-kit/kernel';
+import type { ExecutionContext, Logger } from '@ddd-ts-kit/kernel/application';
 
 // src/platform/kernel-extensions.ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface ExecutionContextExtensions {
     plan: string;
   }

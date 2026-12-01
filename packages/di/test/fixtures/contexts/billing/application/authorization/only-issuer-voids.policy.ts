@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { Policy } from '@ddd-ts-kit/kernel/declarations';
 import type { Invoice } from '../../domain/invoice';
 import { permissions } from './billing.permissions';

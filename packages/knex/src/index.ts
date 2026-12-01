@@ -1,12 +1,11 @@
+export { CONCURRENCY_CONFLICT, ConcurrencyError } from '@ddd-ts-kit/kernel';
 export {
-  CONCURRENCY_CONFLICT,
-  ConcurrencyError,
   aggregateMapper,
   loadedAt,
   optimisticUpdate,
   schemaNameOf,
   type VersionStep,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 export * from './unit-of-work/knex-context';
 export * from './unit-of-work/create-knex-unit-of-work';
 export * from './event-sourcing/add-event-store-tenant-column';

@@ -1,4 +1,4 @@
-import { ErrorReporter } from '@ddd-ts-kit/kernel';
+import { ErrorReporter } from '@ddd-ts-kit/kernel/application';
 import type { Resolve } from '../wiring/resolve';
 
 /**

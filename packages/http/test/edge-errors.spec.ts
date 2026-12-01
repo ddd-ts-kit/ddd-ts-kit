@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import express from 'express';
 import { afterEach, describe, expect, it } from 'vitest';
-import { InMemoryLogger } from '@ddd-ts-kit/kernel';
+import { InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
 import { problemErrorHandler as expressErrorHandler } from '../src/express';
 import {
   CHALLENGE,

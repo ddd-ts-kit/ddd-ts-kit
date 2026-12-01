@@ -1,4 +1,9 @@
-import { ERASED_PERSONAL_DATA, expiredBefore, type PersonalDataRetention, type Retention } from '@ddd-ts-kit/kernel';
+import {
+  ERASED_PERSONAL_DATA,
+  expiredBefore,
+  type PersonalDataRetention,
+  type Retention,
+} from '@ddd-ts-kit/kernel/application';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';
 import { ContractSuite } from './contract-suite';

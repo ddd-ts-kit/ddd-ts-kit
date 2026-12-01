@@ -1,4 +1,5 @@
-import { TableReadModelStore, type CriteriaDefinition } from '@ddd-ts-kit/kernel';
+import type { CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
+import { TableReadModelStore } from '@ddd-ts-kit/kernel/read-model';
 import type { PrismaRawQueries } from '../outbox/prisma-raw-queries';
 import type { PrismaContext } from '../unit-of-work/prisma-context';
 import type { PrismaReadModelOptions } from './prisma-read-model-options';

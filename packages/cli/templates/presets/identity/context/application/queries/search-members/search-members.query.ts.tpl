@@ -1,4 +1,4 @@
-import { AuthorizedQuery, type Actor, type PageRequest } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor, type PageRequest } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}

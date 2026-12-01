@@ -1,19 +1,14 @@
+import { executionContext, type ExecutionContext, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import {
-  FixedActorContext,
-  FixedClock,
-  FixedExecutionScope,
   InMemoryCommandBus,
   InMemoryDomainEventDispatcher,
   InMemoryEventBus,
   InMemoryQueryBus,
   InMemoryUnitOfWork,
-  SequentialIdGenerator,
   dispatchingOnSave,
   unitOfWorkMiddleware,
-  executionContext,
-  type ExecutionContext,
-  type IntegrationEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedActorContext, FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { testEpoch } from './test-epoch';
 
 export interface TestBusesOptions {

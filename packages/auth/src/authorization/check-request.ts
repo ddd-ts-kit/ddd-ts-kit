@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { Permission } from '../permissions/permission';
 import type { AuthorizationContext } from './authorization-context';
 import type { ResourceRef } from './resource-ref';

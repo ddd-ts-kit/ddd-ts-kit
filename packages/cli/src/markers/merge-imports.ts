@@ -1,3 +1,4 @@
+import { shareOneBinding } from '../kernel-entries/share-one-binding';
 import { LINE_WIDTH } from '../layout';
 import { boundBy, type ImportStatement, ImportStatements } from '../source-text';
 
@@ -58,10 +59,16 @@ function withLine(pieces: readonly Piece[], held: readonly ImportStatement[], li
     return [...pieces];
   }
 
-  const wanted = ImportStatements.of(line).all[0];
+  const read = ImportStatements.of(line).all[0];
+
+  if (read === undefined) {
+    return [...pieces, line];
+  }
+
+  const wanted = isNamedOnly(read) ? withoutBoundElsewhere(read, [...held, ...statementsOf(pieces)]) : read;
 
   if (wanted === undefined) {
-    return [...pieces, line];
+    return [...pieces];
   }
 
   const twin = isNamedOnly(wanted)
@@ -78,6 +85,43 @@ function withLine(pieces: readonly Piece[], held: readonly ImportStatement[], li
     ? [...pieces]
     : [...pieces, isNamedOnly(wanted) ? wanted : line];
 }
+
+const statementsOf = (pieces: readonly Piece[]): ImportStatement[] =>
+  pieces.filter((piece): piece is ImportStatement => typeof piece !== 'string');
+
+/**
+ * The statement without the names another entry of the same package already brings to the file,
+ * where the two entries name one binding: a module file written when the kernel had one entry
+ * keeps naming a port from its root. A name bound as a type only does not stand for its value.
+ * The same name from two other modules is two things: both stay. Undefined when nothing is left.
+ */
+function withoutBoundElsewhere(
+  wanted: ImportStatement,
+  present: readonly ImportStatement[],
+): ImportStatement | undefined {
+  const elsewhere = present.filter((statement) => shareOneBinding(statement.specifier, wanted.specifier));
+  const named = wanted.named.filter((name) => !elsewhere.some((statement) => bindsFor(statement, wanted, name)));
+
+  if (named.length === wanted.named.length) {
+    return wanted;
+  }
+
+  return named.length === 0 ? undefined : { ...wanted, named };
+}
+
+function bindsFor(statement: ImportStatement, wanted: ImportStatement, name: string): boolean {
+  const asType = wanted.typeOnly || isTypeBinding(name);
+
+  const bindings = [...statement.whole, ...statement.named].filter(
+    (binding) => asType || !(statement.typeOnly || isTypeBinding(binding)),
+  );
+
+  return boundBy({ whole: [], named: bindings }).includes(localOf(name));
+}
+
+const isTypeBinding = (binding: string): boolean => binding.startsWith('type ');
+
+const localOf = (binding: string): string => binding.split(/\s+/).at(-1) ?? '';
 
 const sameSource = (left: ImportStatement, right: ImportStatement): boolean =>
   left.typeOnly === right.typeOnly && left.specifier === right.specifier;

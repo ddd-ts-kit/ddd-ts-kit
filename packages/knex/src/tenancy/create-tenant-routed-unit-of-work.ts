@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Knex } from 'knex';
-import { tenantScopeOf, unitOfWorkOver, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
 import type { KnexUnitOfWork } from '../unit-of-work/create-knex-unit-of-work';
 import { CrossTenantUnitOfWorkError } from './cross-tenant-unit-of-work-error';
 import { StatementOutsideUnitOfWorkError } from './statement-outside-unit-of-work-error';

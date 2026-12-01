@@ -27,7 +27,7 @@ The route is written once, as data plus a handler, and knows no framework:
 // contexts/scheduling/presentation/http/book-appointment.route.ts
 import { z } from 'zod';
 import { acceptedSchema, defineRoute, defineRoutes } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
 // application/commands/book-appointment/book-appointment.command.ts (declared here for the sample)

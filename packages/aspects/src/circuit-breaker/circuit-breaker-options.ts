@@ -1,4 +1,4 @@
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 import type { StateScope } from '../state/state-scope';
 import type { CircuitStateChange } from './circuit-state-change';
 

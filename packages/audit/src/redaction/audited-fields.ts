@@ -1,4 +1,4 @@
-import type { AuditResource, Message, MessageType } from '@ddd-ts-kit/kernel';
+import type { AuditResource, Message, MessageType } from '@ddd-ts-kit/kernel/application';
 import type { AuditProjection } from './audit-projection';
 import type { AuditedField } from './audited-field';
 import type { AuditedMessage } from './audited-message';

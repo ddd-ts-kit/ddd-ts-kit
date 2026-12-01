@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dispatchingOnSave, takeRecordedEvents, type DomainEvent } from '../src';
+import type { DomainEvent } from '../src';
+import { dispatchingOnSave, takeRecordedEvents } from '../src/infrastructure';
 import { aBench } from './support/shop/a-bench';
 import { Cart } from './support/shop/cart';
 import { InMemoryCarts } from './support/shop/in-memory-carts';

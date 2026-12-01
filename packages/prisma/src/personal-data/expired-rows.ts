@@ -1,4 +1,4 @@
-import { expiredBefore } from '@ddd-ts-kit/kernel';
+import { expiredBefore } from '@ddd-ts-kit/kernel/application';
 import type { Condition } from './about-subject';
 import type { PrismaErasureTenant } from './prisma-personal-data-erasure-options';
 import type { PrismaPersonalFields } from './prisma-personal-fields';

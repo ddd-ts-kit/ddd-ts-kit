@@ -1,4 +1,4 @@
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 
 export interface VerifyTrailOptions {
   /**

@@ -1,4 +1,4 @@
-import type { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import type { CacheTagHeader } from '../cache/cache-tag-header';
 import type { ErrorMapper } from '../error/error-mapper';
 import type { FieldDecider } from '../field-access/field-decider';

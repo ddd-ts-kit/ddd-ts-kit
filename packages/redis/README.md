@@ -34,7 +34,9 @@ reports in `application/`, name the port:
 
 <!-- checked sample -->
 ```ts
-import { Cache, FixedClock, InMemoryCache, cacheKey, type CacheKey } from '@ddd-ts-kit/kernel';
+import { Cache, cacheKey, type CacheKey } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCache } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 interface Quote {
   readonly pair: string;
@@ -138,7 +140,7 @@ name (`redis.client`, `const { client } = redis`) and leaves it out of a spread 
 
 <!-- checked sample -->
 ```ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { redisHealth, type RedisConnection } from '@ddd-ts-kit/redis';
 
 declare const redis: RedisConnection;
@@ -159,7 +161,7 @@ export async function logStartup(): Promise<void> {
 <!-- checked sample -->
 ```ts
 // src/main.ts
-import { Cache, Lock, Metrics, RateLimiter } from '@ddd-ts-kit/kernel';
+import { Cache, Lock, Metrics, RateLimiter } from '@ddd-ts-kit/kernel/application';
 import { contextModule, defineContextModule, kernelModule, type DeclaredSource } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { RedisCache, RedisLock, RedisRateLimiter, type RedisConnection } from '@ddd-ts-kit/redis';
@@ -210,7 +212,7 @@ only, so cache the shape the value really has after the round trip:
 
 <!-- checked sample -->
 ```ts
-import { cacheKey, type Cache } from '@ddd-ts-kit/kernel';
+import { cacheKey, type Cache } from '@ddd-ts-kit/kernel/application';
 
 declare const cache: Cache;
 
@@ -254,7 +256,7 @@ When a popular entry expires, every request that misses it computes it again at 
 
 <!-- checked sample -->
 ```ts
-import { cacheKey, type CacheKey } from '@ddd-ts-kit/kernel';
+import { cacheKey, type CacheKey } from '@ddd-ts-kit/kernel/application';
 import { RedisCache, RedisLock, type RedisConnection } from '@ddd-ts-kit/redis';
 
 declare const redis: RedisConnection;
@@ -299,7 +301,7 @@ interface LockHandle { readonly key: string; readonly fencingToken: number; rele
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare const lock: Lock;
 declare function exportEverything(): Promise<void>;
@@ -363,7 +365,7 @@ server and starts again if that server loses its data, so it is not a proof eith
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare const lock: Lock;
 declare function buildReport(): Promise<string>;
@@ -460,7 +462,10 @@ written in the use case:
 
 <!-- checked sample -->
 ```ts
-import { Command, DomainRefusal, FixedClock, InMemoryRateLimiter, RateLimiter, type CommandHandler } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { Command, RateLimiter, type CommandHandler } from '@ddd-ts-kit/kernel/application';
+import { InMemoryRateLimiter } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 export class RequestPasswordReset extends Command {
   constructor(readonly accountId: string) {
@@ -520,7 +525,8 @@ processes: the process that committed a command notifies, a relay in any other p
 
 <!-- checked sample -->
 ```ts
-import { InMemoryCommandBus, SystemClock, unitOfWorkMiddleware, type IntegrationEventPublisher, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventPublisher, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, SystemClock, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { OutboxRelay, type OutboxStore } from '@ddd-ts-kit/events';
 import { RedisRelaySignal, relayWakeUpMiddleware, type RedisConnection } from '@ddd-ts-kit/redis';
 
@@ -587,7 +593,15 @@ streams; each consuming context subscribes through the bus under its own name.
 <!-- checked sample -->
 ```ts
 // main.ts
-import { Command, SystemClock, type CommandBus, type Logger, type Metrics, type ProcessedEventStore, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import {
+  Command,
+  type CommandBus,
+  type Logger,
+  type Metrics,
+  type ProcessedEventStore,
+  type UnitOfWork,
+} from '@ddd-ts-kit/kernel/application';
+import { SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   OutboxPublisher,
   OutboxRelay,
@@ -662,7 +676,7 @@ process.on('SIGTERM', async () => {
   its own name:
 
   ```ts
-  import { EventSubscribers } from '@ddd-ts-kit/kernel';
+  import { EventSubscribers } from '@ddd-ts-kit/kernel/application';
 
   const app = createApplication({
     modules: [
@@ -824,7 +838,8 @@ or poison entry is.
 
 <!-- checked sample -->
 ```ts
-import { DeadLetterReports, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports } from '@ddd-ts-kit/kernel/infrastructure';
 import { RedisStreamsEventBus } from '@ddd-ts-kit/redis/event-bus';
 
 declare const config: { readonly redisUrl: string };
@@ -1027,7 +1042,7 @@ and Dragonfly sees every key a script touches declared.
 
 <!-- checked sample -->
 ```ts
-import type { ErrorReporter, Logger } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, Logger } from '@ddd-ts-kit/kernel/application';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { RedisJobStore, reportLostJobs, type RedisConnection } from '@ddd-ts-kit/redis';
 
@@ -1065,7 +1080,8 @@ of your own (another client library, another store) is held to the same:
 <!-- checked sample -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FixedClock, type Cache, type Clock, type Lock, type RateLimiter } from '@ddd-ts-kit/kernel';
+import type { Cache, Clock, Lock, RateLimiter } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { cacheContract, lockContract, rateLimiterContract } from '@ddd-ts-kit/testing/contracts';
 
 // Your adapters, under test: each call answers a fresh one.

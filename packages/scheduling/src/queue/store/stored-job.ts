@@ -1,4 +1,4 @@
-import type { EnqueuedBy, JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import type { EnqueuedBy, JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 
 /** A job as the in-memory store keeps it. */
 export interface StoredJob {

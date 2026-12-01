@@ -136,7 +136,7 @@ ruleTester.run('presentation-guard-at-the-edge', presentationGuardAtTheEdge, {
     {
       ...at(
         'src/platform/http/guards/tenant.guard.ts',
-        "import { CommandBus, UnitOfWork as Work } from '@ddd-ts-kit/kernel';\nimport Repository from 'somewhere';\nimport * as InvoiceRepository from '@/x';",
+        "import { CommandBus, UnitOfWork as Work } from '@ddd-ts-kit/kernel/application';\nimport Repository from 'somewhere';\nimport * as InvoiceRepository from '@/x';",
       ),
       errors: [
         { messageId: 'reachesName', data: { name: 'CommandBus' } },

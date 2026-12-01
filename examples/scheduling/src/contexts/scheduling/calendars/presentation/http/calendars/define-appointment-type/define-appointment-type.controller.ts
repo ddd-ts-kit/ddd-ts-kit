@@ -1,5 +1,5 @@
 import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { DefineAppointmentTypeCommand } from '@/contexts/scheduling/calendars/application/commands/define-appointment-type/define-appointment-type.command';
 import { DefineAppointmentTypeParams } from '@/contexts/scheduling/calendars/presentation/http/calendars/define-appointment-type/define-appointment-type.params';

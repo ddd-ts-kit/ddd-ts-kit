@@ -1,4 +1,5 @@
-import { EventSerializer, EventSourcedRepository, type EventStore, type PersonalDataCipher } from '@ddd-ts-kit/kernel';
+import type { EventStore } from '@ddd-ts-kit/kernel/application';
+import { EventSerializer, EventSourcedRepository, type PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
 {{#if style.declared}}
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}

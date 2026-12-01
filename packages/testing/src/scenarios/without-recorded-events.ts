@@ -1,4 +1,4 @@
-import { takeRecordedEvents } from '@ddd-ts-kit/kernel';
+import { takeRecordedEvents } from '@ddd-ts-kit/kernel/infrastructure';
 import type { EventSource } from './event-source';
 
 /**

@@ -1,4 +1,4 @@
-import { decodeCursor, encodeCursor, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { decodeCursor, encodeCursor, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { KnexContext, tenantTable } from '@ddd-ts-kit/knex';
 import {

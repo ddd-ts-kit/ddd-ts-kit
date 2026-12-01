@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  AggregateRoot,
-  ConcurrencyError,
-  FixedClock,
-  FixedExecutionScope,
-  executionContext,
-  loadedAt,
-  saveAggregateRow,
-  type RowStatements,
-} from '../src';
+import { AggregateRoot, ConcurrencyError } from '../src';
+import { executionContext } from '../src/application';
+import { loadedAt, saveAggregateRow, type RowStatements } from '../src/infrastructure';
+import { FixedClock, FixedExecutionScope } from '../src/testing';
 
 class Invoice extends AggregateRoot {
   constructor(id: string) {

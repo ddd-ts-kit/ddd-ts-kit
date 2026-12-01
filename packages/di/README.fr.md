@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:0d40ebbc33d451ee -->
+<!-- translation-of: README.md sha256:c4917624287165cc -->
 
 # @ddd-ts-kit/di
 
@@ -51,7 +51,7 @@ la même chose sans fichier de module.
 <!-- checked sample -->
 ```ts
 // src/main.ts : une application entière dans un seul fichier, à lire de haut en bas.
-import { Clock, Command, CommandBus, IdGenerator, type CommandHandler } from '@ddd-ts-kit/kernel';
+import { Clock, Command, CommandBus, IdGenerator, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
@@ -120,7 +120,7 @@ et tourne sur un kernel déterministe, une horloge figée et des identifiants `i
 ```ts
 // src/contexts/ordering/test/unit/place-order.handler.spec.ts
 import { expect, it } from 'vitest';
-import { Command } from '@ddd-ts-kit/kernel';
+import { Command } from '@ddd-ts-kit/kernel/application';
 import { fake, type ContextModule } from '@ddd-ts-kit/di';
 import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 
@@ -183,7 +183,7 @@ export abstract class PaymentGateway {
 
 ```ts
 // contexts/billing/application/commands/issue-invoice/issue-invoice.command.ts
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 @Requires(permissions['invoice.issue'], {
@@ -198,7 +198,7 @@ export class IssueInvoice extends AuthorizedCommand<string> {
 
 ```ts
 // contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts
-import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @CommandHandler(IssueInvoice)
@@ -240,7 +240,7 @@ export class GetInvoiceHandler implements QueryHandler<GetInvoice> { /* ... */ }
 
 ```ts
 // contexts/billing/application/integration/handlers/invoice-on-order-placed.integration-handler.ts
-import { CommandBus, systemActor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { CommandBus, systemActor, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { OrderPlaced, type OrderPlacedPayload } from '@/contexts/ordering/published-language';
 
@@ -256,7 +256,7 @@ export class InvoiceOnOrderPlaced implements IntegrationEventHandler<OrderPlaced
 
 ```ts
 // contexts/billing/application/integration/publishers/invoice-issued.publisher.ts
-import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @DomainEventHandler(InvoiceIssued)
@@ -272,7 +272,7 @@ export class InvoiceIssuedPublisher implements DomainEventHandler<InvoiceIssued>
 
 ```ts
 // contexts/billing/infrastructure/persistence/knex-invoice.repository.ts
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 
 @Repository(InvoiceRepository)
@@ -292,7 +292,7 @@ C'est tout le contexte. Il s'assemble en une ligne, de l'une de deux manières.
 
 ```ts
 // main.ts, par découverte : aucun fichier du contexte ne nomme ses classes
-import { CommandBus } from '@ddd-ts-kit/kernel';
+import { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { discoverContext } from '@ddd-ts-kit/di/discovery';
@@ -321,7 +321,7 @@ classe, une ligne qui dit ce que prend un constructeur, et un module fait à par
 
 <!-- checked sample -->
 ```ts
-import { Command, CommandBus, IdGenerator } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Gateway, Public, injected } from '@ddd-ts-kit/kernel/declarations';
 import { contextModule, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
@@ -409,7 +409,7 @@ export class CaptureInvoiceHandler {
 
 <!-- checked sample -->
 ```ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 
 export abstract class PaymentGateway {
   abstract capture(invoiceId: string): Promise<string>;
@@ -765,7 +765,7 @@ mêmes classes abstraites, dans les mêmes fichiers.
 
 ```ts
 // contexts/ordering/ordering.module.ts
-import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule } from '@ddd-ts-kit/di';
 import { PaymentCaptured } from '@/contexts/billing/published-language';
 
@@ -794,7 +794,7 @@ d'abonnement.
 
 ```ts
 // main.ts
-import { CommandBus } from '@ddd-ts-kit/kernel';
+import { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
@@ -1065,7 +1065,7 @@ composition complète :
 
 ```ts
 // main.ts
-import { EventSubscribers, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { EventSubscribers, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { discoverContext } from '@ddd-ts-kit/di/discovery';
@@ -1165,7 +1165,7 @@ rien d'autre ne l'enregistre.
 
 ```ts
 // contexts/billing/application/scheduling/send-reminders.job.ts
-import { CommandBus, systemActor } from '@ddd-ts-kit/kernel';
+import { CommandBus, systemActor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 @Scheduled('billing.send-reminders', { cron: '0 7 * * 1-5', timeZone: 'Europe/Paris' })
@@ -1487,7 +1487,8 @@ enregistrez l'agrégat, et arrêtez-vous là :
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, Clock, Command, Repository, type CommandHandler, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { Clock, Command, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
 export class InvoiceIssued extends NamedDomainEvent('billing.invoice.issued') {}
 

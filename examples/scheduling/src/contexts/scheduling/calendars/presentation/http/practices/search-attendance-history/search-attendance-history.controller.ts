@@ -6,7 +6,7 @@ import {
   type HttpRequest,
   type PageBody,
 } from '@ddd-ts-kit/http';
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import {

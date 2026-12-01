@@ -1,5 +1,5 @@
 import { {{route.httpImports}} } from '@ddd-ts-kit/http';
-import type { {{route.busType}} } from '@ddd-ts-kit/kernel';
+import type { {{route.busType}} } from '@ddd-ts-kit/kernel/application';
 {{#if route.declaresSchema}}
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 {{/if}}

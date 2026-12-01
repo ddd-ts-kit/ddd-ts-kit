@@ -1,4 +1,5 @@
-import { advisoryLockKey, type AdvisoryLockOptions } from '@ddd-ts-kit/kernel';
+import type { AdvisoryLockOptions } from '@ddd-ts-kit/kernel/application';
+import { advisoryLockKey } from '@ddd-ts-kit/kernel/infrastructure';
 import type { KnexContext } from '../unit-of-work/knex-context';
 
 /**

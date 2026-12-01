@@ -1,4 +1,4 @@
-import { FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import type { AspectRuntime } from '../runtime/aspect-runtime';
 import { runWithAspectRuntime } from '../runtime/installed-runtime';
 

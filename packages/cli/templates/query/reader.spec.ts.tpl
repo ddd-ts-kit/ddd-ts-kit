@@ -2,7 +2,7 @@ import { describe, expect, it } from '{{tests.module}}';
 {{#if access.protected}}
 import { anActor } from '@ddd-ts-kit/auth/testing';
 {{/if}}
-import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel';
+import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel/application';
 import { {{name.pascal}}Query } from '{{alias.context}}/application/queries/{{name.kebab}}/{{name.kebab}}.query{{alias.ext}}';
 import { InMemory{{name.pascal}}Reader } from '{{alias.context}}/infrastructure/persistence/{{reader.file}}{{alias.ext}}';
 

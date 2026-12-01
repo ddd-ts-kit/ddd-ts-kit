@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  InMemoryLogger,
-  InMemoryMetrics,
-  LOG_LEVELS,
-  NoopLogger,
-  NoopMetrics,
-  type Logger,
-  type Metrics,
-} from '../src';
+import { LOG_LEVELS, type Logger, type Metrics } from '../src/application';
+import { InMemoryLogger, InMemoryMetrics, NoopLogger, NoopMetrics } from '../src/infrastructure';
 
 describe('InMemoryLogger', () => {
   it('records entries as data, one per call, in order', () => {

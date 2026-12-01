@@ -1,5 +1,5 @@
 [English](events-outbox-required.md) · **Français**
-<!-- translation-of: events-outbox-required.md sha256:310afb4b98dd97fa -->
+<!-- translation-of: events-outbox-required.md sha256:d5f27b4ae00265e4 -->
 
 # ddd-ts-kit/events-outbox-required
 
@@ -31,7 +31,7 @@ export class InvoiceIssuedPublisher {
 Correct :
 
 ```ts
-import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 
 export class InvoiceIssuedPublisher {
   constructor(private readonly publisher: IntegrationEventPublisher, private readonly ids: IdGenerator) {}

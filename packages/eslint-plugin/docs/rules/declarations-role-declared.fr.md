@@ -1,5 +1,5 @@
 [English](declarations-role-declared.md) · **Français**
-<!-- translation-of: declarations-role-declared.md sha256:a325a3f29d8ff0b1 -->
+<!-- translation-of: declarations-role-declared.md sha256:33d673a69649ddf5 -->
 
 # ddd-ts-kit/declarations-role-declared
 
@@ -63,7 +63,7 @@ Correct :
 
 ```ts
 // application/commands/issue-invoice/issue-invoice.handler.ts
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import type { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';
 

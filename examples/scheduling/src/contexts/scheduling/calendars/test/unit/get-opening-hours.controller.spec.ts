@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CacheTagHeader, controllerRoute, createErrorMapper, executeRoute, type RawHeaders } from '@ddd-ts-kit/http';
-import { InMemoryQueryBus } from '@ddd-ts-kit/kernel';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { errorStatuses } from '@/platform/http/error-statuses';
 import { UnknownCalendar } from '@/contexts/scheduling/calendars/domain/errors/unknown-calendar.error';
 import { GetOpeningHoursQuery } from '@/contexts/scheduling/calendars/application/queries/get-opening-hours/get-opening-hours.query';

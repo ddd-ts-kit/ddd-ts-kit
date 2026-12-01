@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemorySubjectKeyStore, eraseDataSubject, type ProjectionToRebuild } from '../src';
+import { eraseDataSubject, type ProjectionToRebuild } from '../src/application';
+import { InMemorySubjectKeyStore } from '../src/event-sourcing';
 
 function projection(name: string, order: string[]): ProjectionToRebuild {
   return {

@@ -50,10 +50,10 @@ export interface UserContext {
 Correct:
 
 ```ts
-import type { ExecutionContext, Logger } from '@ddd-ts-kit/kernel';
+import type { ExecutionContext, Logger } from '@ddd-ts-kit/kernel/application';
 
 // src/platform/kernel-extensions.ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface ExecutionContextExtensions {
     plan: string;
   }

@@ -1,5 +1,5 @@
 @@imports
-import { undecided } from '@ddd-ts-kit/kernel';
+import { undecided } from '@ddd-ts-kit/kernel/application';
 import { {{name.pascal}}Contract } from '{{alias.contexts}}/{{upstream.kebab}}/published-language{{alias.index}}';
 @@registrations
 // TODO(platform): bind the implementation {{upstream.kebab}} gives of {{name.pascal}}Contract in place of this refusal.

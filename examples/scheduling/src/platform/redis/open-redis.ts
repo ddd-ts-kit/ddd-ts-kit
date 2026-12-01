@@ -1,4 +1,4 @@
-import type { Cache, Lock, Metrics, RateLimiter } from '@ddd-ts-kit/kernel';
+import type { Cache, Lock, Metrics, RateLimiter } from '@ddd-ts-kit/kernel/application';
 import {
   RedisCache,
   RedisLock,

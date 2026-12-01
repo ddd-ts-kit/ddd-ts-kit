@@ -1,9 +1,11 @@
 import { loggingMiddleware, metricsMiddleware } from '@ddd-ts-kit/aspects';
 {{#if errors.none}}
-import { InMemoryQueryBus, type BusMiddleware } from '@ddd-ts-kit/kernel';
+import type { BusMiddleware } from '@ddd-ts-kit/kernel/application';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 {{#if errors.sentry}}
-import { InMemoryQueryBus, errorReportingMiddleware, type BusMiddleware } from '@ddd-ts-kit/kernel';
+import type { BusMiddleware } from '@ddd-ts-kit/kernel/application';
+import { InMemoryQueryBus, errorReportingMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 import type { Foundations } from '{{alias.platform}}/composition/lay-foundations{{alias.ext}}';
 

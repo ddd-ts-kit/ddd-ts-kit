@@ -1,4 +1,4 @@
-export type { DependencyKind } from '@ddd-ts-kit/kernel';
+export type { DependencyKind } from '@ddd-ts-kit/kernel/application';
 export {
   traceApplication,
   type TraceApplicationOptions,

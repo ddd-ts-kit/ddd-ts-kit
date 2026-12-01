@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:92f20476aa327756 -->
+<!-- translation-of: README.md sha256:888f054c7c075bba -->
 
 # @ddd-ts-kit/auth
 
@@ -65,7 +65,8 @@ import {
   requires,
   type DecisionRecord,
 } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, InMemoryCommandBus, anonymousActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, anonymousActor, type Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 
 // 1. Les permissions du contexte, comme des données.
 const billingPermissions = definePermissions('billing', {
@@ -149,7 +150,7 @@ production.
 <!-- checked sample -->
 ```ts
 // contexts/billing/application/commands/void-invoice/void-invoice.command.ts
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 
 export class VoidInvoice extends AuthorizedCommand {
   constructor(
@@ -175,7 +176,7 @@ Le style explicite l'écrit dans `<context>.module.ts` :
 // contexts/billing/billing.module.ts
 import { Access } from '@ddd-ts-kit/auth';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 
 export const billingModule = defineContextModule({
   name: 'billing',
@@ -435,7 +436,7 @@ export const voidInvoiceRoute = (commandBus: CommandBus) =>
 ```ts
 // platform/http/server.ts
 import { Authenticator, principalResolver } from '@ddd-ts-kit/auth';
-import { ExecutionScope } from '@ddd-ts-kit/kernel';
+import { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 const options = {
   resolvePrincipal: principalResolver(app.resolve(Authenticator)), // renvoie une Session
@@ -840,7 +841,7 @@ import {
   type PermissionSet,
   type ResourceAttributes,
 } from '@ddd-ts-kit/auth';
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.void'>;
 declare const clock: Clock;
@@ -952,7 +953,7 @@ membres de finance voient le dossier reports, et reports est le parent du docume
 ```ts
 import type { PermissionSet } from '@ddd-ts-kit/auth';
 import type { InMemoryRelationTupleStore, RelationBasedAuthorizer } from '@ddd-ts-kit/auth/rebac';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 // le schéma, le magasin et l'autorisateur du bloc précédent
 declare const docsPermissions: PermissionSet<'docs', 'document.edit' | 'document.view' | 'folder.view'>;
@@ -1190,7 +1191,7 @@ noyau :
 
 ```ts
 // contexts/billing/infrastructure/persistence/drizzle-invoice.repository.ts
-import { stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 
 @Repository(InvoiceRepository)
 export class DrizzleInvoiceRepository implements InvoiceRepository {
@@ -1401,7 +1402,7 @@ politique nommée, et la route ne fait que construire la commande.
 <!-- checked sample -->
 ```ts
 import { definePermissions, definePolicy, requires } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 
 declare class Invoice {
   readonly issuedBy: string;

@@ -1,4 +1,4 @@
-import type { DurationText } from '@ddd-ts-kit/kernel';
+import type { DurationText } from '@ddd-ts-kit/kernel/application';
 
 const SECONDS_PER_UNIT: Readonly<Record<string, number>> = { s: 1, m: 60, h: 3_600, d: 86_400 };
 const MILLISECONDS_PER_SECOND = 1_000;

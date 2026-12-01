@@ -1,4 +1,4 @@
-import type { QueuedJob } from '@ddd-ts-kit/kernel';
+import type { QueuedJob } from '@ddd-ts-kit/kernel/application';
 import type { StoredJob } from './stored-job';
 
 /** What a stored job shows of itself: never its payload, its checkpoint or its actor. */

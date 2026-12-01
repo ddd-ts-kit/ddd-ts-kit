@@ -47,7 +47,7 @@ injected(IssueInvoiceHandler, [InvoiceRepository]);
 export * from '@/contexts/billing/application/commands/issue-invoice/issue-invoice.handler';`,
     good: `// application/application.declarations.ts, rewritten by \`ddd-ts-kit generate\`, \`ddd-ts-kit docs\` and \`npm run dev\`
 import { injected } from '@ddd-ts-kit/kernel/declarations';
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { IssueInvoiceHandler } from '@/contexts/billing/application/commands/issue-invoice/issue-invoice.handler';
 import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';
 

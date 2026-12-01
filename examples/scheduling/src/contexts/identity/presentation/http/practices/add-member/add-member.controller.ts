@@ -1,5 +1,5 @@
 import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { AddMemberCommand } from '@/contexts/identity/application/commands/add-member/add-member.command';
 import { AddMemberParams } from '@/contexts/identity/presentation/http/practices/add-member/add-member.params';

@@ -1,6 +1,6 @@
 export { describeToken, tokenIdentity, type Token } from '@ddd-ts-kit/kernel/declarations';
 export { WiringError, type WiringErrorCode } from './errors/wiring-error';
-export type { DependencyKind } from '@ddd-ts-kit/kernel';
+export type { DependencyKind } from '@ddd-ts-kit/kernel/application';
 export type {
   BindingAspect,
   BindingAspectInfo,

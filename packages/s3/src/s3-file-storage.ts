@@ -10,11 +10,10 @@ import {
 } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import type { StoredFile } from '@ddd-ts-kit/kernel';
 import {
   FileError,
-  FileInspection,
   FileStorage,
-  SystemClock,
   assertExpiry,
   contentDisposition,
   mediaTypeOf,
@@ -27,9 +26,10 @@ import {
   type PutOptions,
   type SignedUpload,
   type SignedUrl,
-  type StoredFile,
   type UploadUrlOptions,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FileInspection } from '@ddd-ts-kit/kernel/files';
+import { SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 import { BucketKeys } from './bucket-keys';
 import { isMissing } from './is-missing';
 import { listObjects } from './list-objects';

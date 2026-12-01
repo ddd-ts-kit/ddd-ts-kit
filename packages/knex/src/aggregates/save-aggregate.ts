@@ -1,4 +1,4 @@
-import { saveAggregateRow, type AggregateSave } from '@ddd-ts-kit/kernel';
+import { saveAggregateRow, type AggregateSave } from '@ddd-ts-kit/kernel/infrastructure';
 import type { KnexContext } from '../unit-of-work/knex-context';
 import type { AggregateTable } from './aggregate-table';
 import { rowStatementsOn } from './row-statements-on';

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { EventBus, EventSubscribers, IntegrationEventSubscriber, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import {
+  EventBus,
+  EventSubscribers,
+  IntegrationEventSubscriber,
+  type IntegrationEvent,
+} from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, kernelModule } from '../src';
 import { createApplication, createTestApplication } from './support/on-container';
 import { RecordingSubscriber } from './support/fakes/recording-subscriber';

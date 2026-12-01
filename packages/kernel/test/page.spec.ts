@@ -12,7 +12,7 @@ import {
   type Page,
   type PageRequest,
   type Sort,
-} from '../src';
+} from '../src/application';
 
 type OrderField = 'placedAt' | 'total';
 

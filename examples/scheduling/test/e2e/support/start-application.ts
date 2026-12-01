@@ -3,14 +3,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { RelationTupleStore, type RelationTuple } from '@ddd-ts-kit/auth/rebac';
 import { VarnishCachePurger } from '@ddd-ts-kit/http/purgers';
-import {
-  InMemoryCachePurger,
-  PurgingPublisher,
-  type CachePurger,
-  type ErrorReporter,
-  type IntegrationEvent,
-  type IntegrationEventSubscriber,
-} from '@ddd-ts-kit/kernel';
+import type {
+  CachePurger,
+  ErrorReporter,
+  IntegrationEvent,
+  IntegrationEventSubscriber,
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryCachePurger, PurgingPublisher } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   createHttpClient,
   settled,

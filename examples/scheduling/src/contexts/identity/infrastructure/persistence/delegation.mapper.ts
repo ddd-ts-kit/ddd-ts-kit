@@ -1,4 +1,4 @@
-import { aggregateMapper } from '@ddd-ts-kit/kernel';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 import { Delegation } from '@/contexts/identity/domain/aggregates/delegation.aggregate';
 import { Desk } from '@/contexts/identity/domain/value-objects/desk.vo';
 import type {

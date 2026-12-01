@@ -1,4 +1,5 @@
-import { isAnonymous, ok } from '@ddd-ts-kit/kernel';
+import { ok } from '@ddd-ts-kit/kernel';
+import { isAnonymous } from '@ddd-ts-kit/kernel/application';
 import { customSchema, parseOrThrow } from '@ddd-ts-kit/validation';
 import { UnauthorizedError } from '../error/unauthorized-error';
 import type { FieldDecider } from '../field-access/field-decider';

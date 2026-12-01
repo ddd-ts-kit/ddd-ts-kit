@@ -14,7 +14,7 @@ import { defineRoutes, type Route } from '@ddd-ts-kit/http';
 {{#if routes.nest}}
 import type { Type } from '@nestjs/common';
 import { type NestControllers, nestControllers } from '@ddd-ts-kit/http/nest';
-import { CommandBus, QueryBus } from '@ddd-ts-kit/kernel';
+import { CommandBus, QueryBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 {{/if}}
 {{#if audit.archive}}
@@ -26,7 +26,7 @@ import { VerifyAuditTrail } from '@ddd-ts-kit/audit';
 {{/if}}
 {{/unless}}
 {{#if files.any}}
-import { PurgeStagedFiles } from '@ddd-ts-kit/kernel';
+import { PurgeStagedFiles } from '@ddd-ts-kit/kernel/files';
 {{/if}}
 {{#if cache.rateLimit}}
 import type {
@@ -35,10 +35,15 @@ import type {
   JobScheduler,
   Logger,
   RateLimiter,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless cache.rateLimit}}
-import type { IntegrationEventPublisher, IntegrationEventSubscriber, JobScheduler, Logger } from '@ddd-ts-kit/kernel';
+import type {
+  IntegrationEventPublisher,
+  IntegrationEventSubscriber,
+  JobScheduler,
+  Logger,
+} from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{#if audit.route}}
 import { auditModule } from '{{alias.platform}}/audit/audit.module{{alias.ext}}';

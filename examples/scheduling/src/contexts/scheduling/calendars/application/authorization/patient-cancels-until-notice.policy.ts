@@ -1,5 +1,5 @@
 import type { PolicyContext } from '@ddd-ts-kit/auth';
-import { isAuthenticated, type Actor } from '@ddd-ts-kit/kernel';
+import { isAuthenticated, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Policy } from '@ddd-ts-kit/kernel/declarations';
 import { Appointment } from '@/contexts/scheduling/calendars/domain/aggregates/appointment.aggregate';
 import { schedulingPermissions } from '@/contexts/scheduling/scheduling.permissions';

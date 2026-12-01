@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { HydrationTimeoutError, defineCriteria, hydrate, pageOf, type Page } from '../src';
+import { HydrationTimeoutError, defineCriteria, hydrate, pageOf, type Page } from '../src/application';
 
 interface AppointmentRow {
   readonly id: string;

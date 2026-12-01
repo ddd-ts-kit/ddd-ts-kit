@@ -1,4 +1,4 @@
-import { undecided } from '@ddd-ts-kit/kernel';
+import { undecided } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { {{name.pascal}}Reader } from '{{alias.context}}/application/ports/{{name.kebab}}-reader.port{{alias.ext}}';

@@ -1,4 +1,4 @@
-export { AuditReader, AuditTrail } from '@ddd-ts-kit/kernel';
+export { AuditReader, AuditTrail } from '@ddd-ts-kit/kernel/application';
 export type {
   AuditActor,
   AuditCategory,
@@ -15,7 +15,7 @@ export type {
   AuditScalar,
   AuditSortField,
   MaskedValue,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 export type { AuditCheckpoint } from './chain/audit-checkpoint';
 export { canonicalize } from './chain/canonicalize';
 export { GLOBAL_CHAIN, chainOfTenant } from './chain/chain-of-tenant';

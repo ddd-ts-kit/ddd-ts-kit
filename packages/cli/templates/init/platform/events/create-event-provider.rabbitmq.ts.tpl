@@ -1,5 +1,6 @@
 {{#if errors.broker}}
-import { DeadLetterReports, NoopErrorReporter, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports, NoopErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 import type { AppConfig } from '{{alias.platform}}/config/app-config{{alias.ext}}';

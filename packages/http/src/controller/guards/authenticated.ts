@@ -1,4 +1,4 @@
-import { isAnonymous } from '@ddd-ts-kit/kernel';
+import { isAnonymous } from '@ddd-ts-kit/kernel/application';
 import { UnauthorizedError } from '../../error/unauthorized-error';
 import type { GuardAdmission } from '../guard-admission';
 import type { Guard } from '../guard';

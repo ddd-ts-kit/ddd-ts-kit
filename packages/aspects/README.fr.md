@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:d859d4d0ee4c0920 -->
+<!-- translation-of: README.md sha256:10b6d4234f0d02ea -->
 
 # @ddd-ts-kit/aspects
 
@@ -139,7 +139,7 @@ déclaration de l'adaptateur : `@Adapter(PaymentGateway, { kind: 'external', asp
 <!-- checked sample -->
 ```ts
 // main.ts
-import { Cache, Clock, Logger, Metrics } from '@ddd-ts-kit/kernel';
+import { Cache, Clock, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
 import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { StdoutLogger, aspects, forKinds, installAspectRuntime, logged, retry, timed, timeout, when, type Aspect } from '@ddd-ts-kit/aspects';
@@ -317,7 +317,7 @@ chaque appel, et `proceed()` appelle ce qui est à l'intérieur :
 <!-- checked sample -->
 ```ts
 import { defineAspect, type Aspect } from '@ddd-ts-kit/aspects';
-import type { Clock, Logger } from '@ddd-ts-kit/kernel';
+import type { Clock, Logger } from '@ddd-ts-kit/kernel/application';
 
 /** Avertit quand un appel dure plus que le seuil : des noms issus du code et une durée, jamais les arguments. */
 export function warnWhenSlow(thresholdMs: number, logger: Logger, clock: Clock): Aspect {
@@ -442,7 +442,8 @@ Les gestionnaires ne sont pas enveloppés un par un ; ce sont les bus qui le son
 <!-- checked sample -->
 ```ts
 import { loggingMiddleware, metricsMiddleware } from '@ddd-ts-kit/aspects';
-import { InMemoryCommandBus, InMemoryQueryBus, type Logger, type Metrics } from '@ddd-ts-kit/kernel';
+import type { Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare const logger: Logger;
 declare const metrics: Metrics;
@@ -466,7 +467,7 @@ Un petit adaptateur du port `Logger` du noyau qui écrit des lignes JSON :
 <!-- checked sample -->
 ```ts
 import { StdoutLogger } from '@ddd-ts-kit/aspects';
-import { logFieldsOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { logFieldsOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 
 declare const scope: ExecutionScope;

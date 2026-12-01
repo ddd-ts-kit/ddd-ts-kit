@@ -1,4 +1,5 @@
-import { executionContext, isSession, withActor, type FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { executionContext, isSession, withActor } from '@ddd-ts-kit/kernel/application';
+import type { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import type { Application } from '../application/application';
 import { delegatingApplications } from '../application/delegating-applications';
 import type { TestApplication } from './test-application';

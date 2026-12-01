@@ -1,5 +1,5 @@
 [English](domain-events-transactional-before-commit.md) · **Français**
-<!-- translation-of: domain-events-transactional-before-commit.md sha256:9a978f4c0a72e179 -->
+<!-- translation-of: domain-events-transactional-before-commit.md sha256:3a1a9044fd8ad866 -->
 
 # ddd-ts-kit/domain-events-transactional-before-commit
 
@@ -31,7 +31,7 @@ Incorrect :
 
 ```ts
 // src/contexts/billing/application/event-handlers/invoice-issued.event-handler.ts
-import { Cache } from '@ddd-ts-kit/kernel';
+import { Cache } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';
 

@@ -1,10 +1,10 @@
 import type { Access } from '@ddd-ts-kit/auth';
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { QueryHandler } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}
 {{#unless style.declared}}
-import type { QueryHandler } from '@ddd-ts-kit/kernel';
+import type { QueryHandler } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 import type { DelegationRepository } from '{{alias.context}}/domain/repositories/delegation.repository{{alias.ext}}';
 import type { MemberRepository } from '{{alias.context}}/domain/repositories/member.repository{{alias.ext}}';

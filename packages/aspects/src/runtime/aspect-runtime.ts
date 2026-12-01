@@ -1,4 +1,4 @@
-import type { Cache, Clock, ExecutionScope, Logger, Metrics } from '@ddd-ts-kit/kernel';
+import type { Cache, Clock, ExecutionScope, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
 import type { Scheduler } from './scheduler';
 
 /**

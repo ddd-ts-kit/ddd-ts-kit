@@ -1,5 +1,5 @@
 import type { Route } from '@ddd-ts-kit/http';
-import type { CommandBus, QueryBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus, QueryBus } from '@ddd-ts-kit/kernel/application';
 // ddd-ts-kit:imports
 // /ddd-ts-kit:imports
 

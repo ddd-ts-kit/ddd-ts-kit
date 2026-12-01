@@ -1,4 +1,5 @@
-import { FixedExecutionScope, executionContext, type Actor } from '@ddd-ts-kit/kernel';
+import { executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 
 export const ada: Actor = { id: 'ada', type: 'user', tenantId: 'acme', roles: [], attributes: {} };
 export const bob: Actor = { id: 'bob', type: 'user', tenantId: 'acme', roles: [], attributes: {} };

@@ -6,7 +6,7 @@ import {
   type HttpRequest,
   type PageBody,
 } from '@ddd-ts-kit/http';
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { AuditRoutes } from '@/platform/audit/audit.routes';
 import { auditEntriesFilterOf } from '@/platform/audit/search-audit-entries/audit-entries-filter-of';
 import {

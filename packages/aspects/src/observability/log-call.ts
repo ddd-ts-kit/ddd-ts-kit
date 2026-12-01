@@ -1,4 +1,4 @@
-import { safely, type Clock, type LogFields, type LogLevel, type Logger } from '@ddd-ts-kit/kernel';
+import { safely, type Clock, type LogFields, type LogLevel, type Logger } from '@ddd-ts-kit/kernel/application';
 import { observed } from './observed';
 
 export interface LoggedCall {

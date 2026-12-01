@@ -3,15 +3,17 @@ import { actorOf } from '@ddd-ts-kit/auth';
 {{/if}}
 import { {{#if route.sharedAccepted}}acceptedSchema, {{/if}}defineRoute, type Route } from '@ddd-ts-kit/http';
 {{#if route.usesSchema}}
-import { err, {{#if route.protected}}KitCodes, {{/if}}ok, type {{route.busType}} } from '@ddd-ts-kit/kernel';
+import { err{{#if route.protected}}, KitCodes{{/if}}, ok } from '@ddd-ts-kit/kernel';
+import type { {{route.busType}} } from '@ddd-ts-kit/kernel/application';
 import { customSchema } from '@ddd-ts-kit/validation';
 {{/if}}
 {{#unless route.usesSchema}}
 {{#if route.protected}}
-import { KitCodes, type {{route.busType}} } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel';
+import type { {{route.busType}} } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless route.protected}}
-import type { {{route.busType}} } from '@ddd-ts-kit/kernel';
+import type { {{route.busType}} } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{/unless}}
 {{route.useCaseImport}}

@@ -1,8 +1,8 @@
 {{#unless handler.afterCommit}}
-import { undecided, type CommandBus } from '@ddd-ts-kit/kernel';
+import { undecided, type CommandBus } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{#if handler.afterCommit}}
-import { undecided } from '@ddd-ts-kit/kernel';
+import { undecided } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { {{event.pascal}} } from '{{alias.context}}/domain/events/{{event.kebab}}.event{{alias.ext}}';

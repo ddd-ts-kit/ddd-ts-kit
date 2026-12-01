@@ -1,4 +1,4 @@
-import type { Clock, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { Clock, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import type { OrderRepository } from '../../../domain/repositories/order.repository';
 import { OrderPlaced } from '../../../published-language/order-placed';
 import type { PlaceOrder } from './place-order.command';

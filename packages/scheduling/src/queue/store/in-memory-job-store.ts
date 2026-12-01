@@ -1,4 +1,5 @@
-import { whenCommitted, type EnqueuedJob, type QueuedJob } from '@ddd-ts-kit/kernel';
+import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel/application';
+import { whenCommitted } from '@ddd-ts-kit/kernel/infrastructure';
 import type { ClaimRequest } from './claim-request';
 import type { ClaimedJob } from './claimed-job';
 import type { JobFailure } from './job-failure';

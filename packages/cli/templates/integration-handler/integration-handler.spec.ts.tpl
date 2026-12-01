@@ -1,5 +1,5 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel';
+import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel/application';
 import { RecordingCommandBus } from '@ddd-ts-kit/kernel/testing';
 {{#if upstream.known}}
 import { {{upstream.definition}} } from '{{alias.contexts}}/{{upstream.kebab}}/published-language{{alias.index}}';

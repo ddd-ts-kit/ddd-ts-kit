@@ -1,4 +1,5 @@
-import type { EventSourcingStores, EventStore } from '@ddd-ts-kit/kernel';
+import type { EventStore } from '@ddd-ts-kit/kernel/application';
+import type { EventSourcingStores } from '@ddd-ts-kit/kernel/event-sourcing';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';
 import { CompanionStoresSuite } from './event-store/companion-stores-suite';

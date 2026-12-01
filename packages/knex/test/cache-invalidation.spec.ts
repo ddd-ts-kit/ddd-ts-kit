@@ -1,18 +1,16 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import { cacheTag } from '@ddd-ts-kit/kernel/application';
 import {
-  FixedClock,
-  FixedExecutionScope,
   InMemoryCachePurger,
   InMemoryDomainEventDispatcher,
   InMemoryEventBus,
   PublishedCacheInvalidation,
   PurgingPublisher,
-  SequentialIdGenerator,
   announceDomainEvents,
-  cacheTag,
   unitOfWorkStage,
-  type DomainEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { OutboxPublisher, OutboxRelay } from '@ddd-ts-kit/events';
 import { KnexOutboxStore, createKnexUnitOfWork, createOutboxTables } from '../src';
 import { createDatabase, type TestDatabase } from './support/database';

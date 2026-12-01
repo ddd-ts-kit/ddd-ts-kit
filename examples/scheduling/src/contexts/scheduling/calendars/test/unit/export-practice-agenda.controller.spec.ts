@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Representations, controllerRoute, executeRoute } from '@ddd-ts-kit/http';
 import { writtenText } from '@ddd-ts-kit/http/testing';
-import { InMemoryQueryBus, type Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { SearchPracticeAgendaQuery } from '@/contexts/scheduling/calendars/application/queries/search-practice-agenda/search-practice-agenda.query';
 import { ExportPracticeAgendaController } from '@/contexts/scheduling/calendars/presentation/http/practices/export-practice-agenda/export-practice-agenda.controller';
 import { AgendaEntrySerializer } from '@/contexts/scheduling/shared/presentation/http/shared/agenda-entry.serializer';

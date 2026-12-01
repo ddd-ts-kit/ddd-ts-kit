@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createEventRegistry, generateEventCatalog, type AnyIntegrationEventDefinition } from '@ddd-ts-kit/events';
 import { generateAsyncApi } from '@ddd-ts-kit/events/asyncapi';
 {{#if privacy.on}}
-import { dataSubjectErasedV1 } from '@ddd-ts-kit/kernel';
+import { dataSubjectErasedV1 } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 import { contractFormat, stringifyContract } from 'ddd-ts-kit/dist/contracts.js';
 

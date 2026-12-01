@@ -1,5 +1,5 @@
 import { SpanKind } from '@opentelemetry/api';
-import type { JobExecution } from '@ddd-ts-kit/kernel';
+import type { JobExecution } from '@ddd-ts-kit/kernel/application';
 import { workAttributes } from '../local-root/work-attributes';
 import { inSpan } from '../span/in-span';
 import { OUTCOME_ATTRIBUTE } from '../span/outcome-attribute';

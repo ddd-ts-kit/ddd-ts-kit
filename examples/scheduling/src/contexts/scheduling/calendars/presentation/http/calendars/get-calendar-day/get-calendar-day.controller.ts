@@ -1,5 +1,5 @@
 import { CacheScope, Controller, type HttpRequest } from '@ddd-ts-kit/http';
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { GetCalendarDayQuery } from '@/contexts/scheduling/calendars/application/queries/get-calendar-day/get-calendar-day.query';
 import { GetCalendarDayParams } from '@/contexts/scheduling/calendars/presentation/http/calendars/get-calendar-day/get-calendar-day.params';

@@ -1,11 +1,6 @@
-import {
-  loadedAt,
-  optimisticUpdate,
-  tenantReachOf,
-  tenantScopeOf,
-  type ExecutionScope,
-  type Repository,
-} from '@ddd-ts-kit/kernel';
+import type { Repository } from '@ddd-ts-kit/kernel';
+import { tenantReachOf, tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { loadedAt, optimisticUpdate } from '@ddd-ts-kit/kernel/infrastructure';
 import { Order, type OrderSnapshot } from './order';
 
 interface StoredOrder {

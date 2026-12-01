@@ -7,7 +7,7 @@ import { SLOW } from './stacks';
 
 const MODULE = 'src/contexts/billing/billing.module.ts';
 
-const IMPORT = "import { defineCriteria } from '@ddd-ts-kit/kernel';";
+const IMPORT = "import { defineCriteria } from '@ddd-ts-kit/kernel/application';";
 
 /** A store declared by the context as it is wired by hand: the platform knows its name before the start. */
 const DECLARED = [

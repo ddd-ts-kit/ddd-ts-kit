@@ -1,4 +1,8 @@
-import { postgresEventSourcing, type EventSourcingStores, type EventStoreTablesOptions } from '@ddd-ts-kit/kernel';
+import {
+  postgresEventSourcing,
+  type EventSourcingStores,
+  type EventStoreTablesOptions,
+} from '@ddd-ts-kit/kernel/event-sourcing';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 
 /**

@@ -1,7 +1,7 @@
 import { Controller, Inject, {{route.nestMethod}} } from '@nestjs/common';
 import { {{upload.kitImports}} } from '@ddd-ts-kit/http';
 import { {{upload.bridgeImports}} } from '@ddd-ts-kit/http/nest';
-import { {{upload.kernelImports}} } from '@ddd-ts-kit/kernel';
+import { {{upload.kernelImports}} } from '@ddd-ts-kit/kernel/application';
 {{route.imports}}
 
 /** Built by Nest with the bus it injects, served by the kit: the file is streamed and checked by the kit, never parsed by Nest. */

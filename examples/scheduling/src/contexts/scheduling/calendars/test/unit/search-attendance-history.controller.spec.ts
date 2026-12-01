@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryQueryBus, planCriteria, scoped } from '@ddd-ts-kit/kernel';
+import { planCriteria, scoped } from '@ddd-ts-kit/kernel/application';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   attendanceHistoryCriteria,
   type AttendanceEntry,

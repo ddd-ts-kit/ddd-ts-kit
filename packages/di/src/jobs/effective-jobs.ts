@@ -5,7 +5,7 @@ import {
   type JobOptions,
   type JobSchedule,
   type JobSettings,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { WiringError } from '../errors/wiring-error';
 import type { JobRegistration } from '../wiring/job-registration';
 import { whereOf } from '../wiring/where-of';

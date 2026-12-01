@@ -1,4 +1,5 @@
-import { saveAggregateRow, tenantScopeOf, type AggregateSave } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
+import { saveAggregateRow, type AggregateSave } from '@ddd-ts-kit/kernel/infrastructure';
 import { tenantWhere } from '../tenancy/tenant-where';
 import type { PrismaAggregateDelegate } from './prisma-aggregate-delegate';
 import { rowStatementsOn } from './row-statements-on';

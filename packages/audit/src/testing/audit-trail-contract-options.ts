@@ -1,4 +1,4 @@
-import type { AuditEntry } from '@ddd-ts-kit/kernel';
+import type { AuditEntry } from '@ddd-ts-kit/kernel/application';
 import type { Awaitable } from '@ddd-ts-kit/testing/contracts';
 import type { AuditTrailUnderContract } from './audit-trail-under-contract';
 

@@ -1,4 +1,4 @@
-import { FileError } from '@ddd-ts-kit/kernel';
+import { FileError } from '@ddd-ts-kit/kernel/application';
 
 /**
  * Waits for the stream that feeds an upload and for the upload, and rejects with the failure

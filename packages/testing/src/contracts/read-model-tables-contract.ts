@@ -1,4 +1,4 @@
-import type { ReadModelInATable } from '@ddd-ts-kit/kernel';
+import type { ReadModelInATable } from '@ddd-ts-kit/kernel/read-model';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';
 import type { ReadModelTableShape } from './read-model/read-model-table-shape';

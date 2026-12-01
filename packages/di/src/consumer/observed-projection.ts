@@ -1,4 +1,4 @@
-import { Clock, Metrics, type MetricLabels } from '@ddd-ts-kit/kernel';
+import { Clock, Metrics, type MetricLabels } from '@ddd-ts-kit/kernel/application';
 import type { Resolve } from '../wiring/resolve';
 
 export interface ProjectedEvent {

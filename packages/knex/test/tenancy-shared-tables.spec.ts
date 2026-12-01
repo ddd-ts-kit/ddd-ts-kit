@@ -1,10 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import {
-  AsyncLocalStorageExecutionScope,
-  NoCurrentTenantError,
-  ReadModelKeyHeldElsewhereError,
-  writeIfNewer,
-} from '@ddd-ts-kit/kernel';
+import { NoCurrentTenantError } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { ReadModelKeyHeldElsewhereError, writeIfNewer } from '@ddd-ts-kit/kernel/read-model';
 import { anExecutionContext, asTenant, scoped } from '@ddd-ts-kit/testing';
 import { tenantIsolationContract } from '@ddd-ts-kit/testing/contracts';
 import type { CriteriaContractRow } from '@ddd-ts-kit/testing/contracts';

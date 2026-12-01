@@ -1,5 +1,6 @@
 import { and, eq } from 'drizzle-orm';
-import { loadedAt, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { loadedAt } from '@ddd-ts-kit/kernel/infrastructure';
 import { saveTenantAggregate } from '../../../../../src/postgres';
 import type { Database } from '../../../platform/database/database';
 import { Invoice } from '../../domain/invoice';

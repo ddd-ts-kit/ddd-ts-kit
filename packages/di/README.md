@@ -48,7 +48,7 @@ file.
 <!-- checked sample -->
 ```ts
 // src/main.ts: a whole application in one file, read from top to bottom.
-import { Clock, Command, CommandBus, IdGenerator, type CommandHandler } from '@ddd-ts-kit/kernel';
+import { Clock, Command, CommandBus, IdGenerator, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
@@ -117,7 +117,7 @@ a deterministic kernel, a frozen clock and identifiers `id-1`, `id-2`...:
 ```ts
 // src/contexts/ordering/test/unit/place-order.handler.spec.ts
 import { expect, it } from 'vitest';
-import { Command } from '@ddd-ts-kit/kernel';
+import { Command } from '@ddd-ts-kit/kernel/application';
 import { fake, type ContextModule } from '@ddd-ts-kit/di';
 import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 
@@ -179,7 +179,7 @@ export abstract class PaymentGateway {
 
 ```ts
 // contexts/billing/application/commands/issue-invoice/issue-invoice.command.ts
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 @Requires(permissions['invoice.issue'], {
@@ -194,7 +194,7 @@ export class IssueInvoice extends AuthorizedCommand<string> {
 
 ```ts
 // contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts
-import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @CommandHandler(IssueInvoice)
@@ -235,7 +235,7 @@ export class GetInvoiceHandler implements QueryHandler<GetInvoice> { /* ... */ }
 
 ```ts
 // contexts/billing/application/integration/handlers/invoice-on-order-placed.integration-handler.ts
-import { CommandBus, systemActor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { CommandBus, systemActor, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { OrderPlaced, type OrderPlacedPayload } from '@/contexts/ordering/published-language';
 
@@ -251,7 +251,7 @@ export class InvoiceOnOrderPlaced implements IntegrationEventHandler<OrderPlaced
 
 ```ts
 // contexts/billing/application/integration/publishers/invoice-issued.publisher.ts
-import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @DomainEventHandler(InvoiceIssued)
@@ -267,7 +267,7 @@ export class InvoiceIssuedPublisher implements DomainEventHandler<InvoiceIssued>
 
 ```ts
 // contexts/billing/infrastructure/persistence/knex-invoice.repository.ts
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 
 @Repository(InvoiceRepository)
@@ -287,7 +287,7 @@ That is the whole context. It is assembled in one line, in one of two ways.
 
 ```ts
 // main.ts, discovered: no file of the context names its classes
-import { CommandBus } from '@ddd-ts-kit/kernel';
+import { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { discoverContext } from '@ddd-ts-kit/di/discovery';
@@ -316,7 +316,7 @@ what a constructor takes, and a module made from the classes.
 
 <!-- checked sample -->
 ```ts
-import { Command, CommandBus, IdGenerator } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Gateway, Public, injected } from '@ddd-ts-kit/kernel/declarations';
 import { contextModule, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
@@ -403,7 +403,7 @@ write one abstract class, which is both:
 
 <!-- checked sample -->
 ```ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 
 export abstract class PaymentGateway {
   abstract capture(invoiceId: string): Promise<string>;
@@ -745,7 +745,7 @@ in the same files.
 
 ```ts
 // contexts/ordering/ordering.module.ts
-import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule } from '@ddd-ts-kit/di';
 import { PaymentCaptured } from '@/contexts/billing/published-language';
 
@@ -773,7 +773,7 @@ Nothing else is needed: no manual registration on a bus, no subscription code.
 
 ```ts
 // main.ts
-import { CommandBus } from '@ddd-ts-kit/kernel';
+import { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
@@ -1029,7 +1029,7 @@ Discovery, a broker and a database, with no helper of your own. The complete com
 
 ```ts
 // main.ts
-import { EventSubscribers, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { EventSubscribers, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, kernelModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { discoverContext } from '@ddd-ts-kit/di/discovery';
@@ -1127,7 +1127,7 @@ else registers it.
 
 ```ts
 // contexts/billing/application/scheduling/send-reminders.job.ts
-import { CommandBus, systemActor } from '@ddd-ts-kit/kernel';
+import { CommandBus, systemActor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 @Scheduled('billing.send-reminders', { cron: '0 7 * * 1-5', timeZone: 'Europe/Paris' })
@@ -1425,7 +1425,8 @@ save the aggregate, and stop there:
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, Clock, Command, Repository, type CommandHandler, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { Clock, Command, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
 export class InvoiceIssued extends NamedDomainEvent('billing.invoice.issued') {}
 

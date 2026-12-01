@@ -1,4 +1,4 @@
-import type { RateLimit, RateLimiter } from '@ddd-ts-kit/kernel';
+import type { RateLimit, RateLimiter } from '@ddd-ts-kit/kernel/application';
 
 const tooManyRequests = 429;
 

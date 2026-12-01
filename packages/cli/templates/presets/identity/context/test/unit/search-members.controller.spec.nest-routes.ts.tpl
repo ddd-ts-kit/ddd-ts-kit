@@ -1,7 +1,7 @@
 import { describe, expect, it } from '{{tests.module}}';
 import { nestControllerRoute } from '@ddd-ts-kit/http/nest';
 import { routeOf } from '@ddd-ts-kit/http/testing';
-import { pageOf, type Actor } from '@ddd-ts-kit/kernel';
+import { pageOf, type Actor } from '@ddd-ts-kit/kernel/application';
 import { RecordingQueryBus } from '@ddd-ts-kit/kernel/testing';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { SearchMembersQuery } from '{{alias.context}}/application/queries/search-members/search-members.query{{alias.ext}}';

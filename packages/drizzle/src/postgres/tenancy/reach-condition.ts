@@ -1,5 +1,5 @@
 import { sql, type SQL } from 'drizzle-orm';
-import { tenantReachOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { tenantReachOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 /** The condition of a read on a tenant column given as SQL: the tenant of the work, or the tenants of an elevation. */
 export function reachCondition(column: SQL, scope: ExecutionScope): SQL {

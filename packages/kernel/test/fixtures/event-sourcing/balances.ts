@@ -1,4 +1,4 @@
-import { ReadModelStore, defineCriteria, stampOf, type ReadModelWrite } from '../../../src';
+import { ReadModelStore, defineCriteria, stampOf, type ReadModelWrite } from '../../../src/application';
 import { On, Projection } from '../../../src/declarations';
 import { MoneyDeposited, MoneyWithdrawn } from '../../support/bank/account';
 

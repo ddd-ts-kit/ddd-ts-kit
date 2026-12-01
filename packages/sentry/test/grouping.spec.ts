@@ -1,4 +1,4 @@
-import { errorReportOf } from '@ddd-ts-kit/kernel';
+import { errorReportOf } from '@ddd-ts-kit/kernel/application';
 import { afterEach, describe, expect, it } from 'vitest';
 import { aTracker, type Tracker } from './support/a-tracker';
 

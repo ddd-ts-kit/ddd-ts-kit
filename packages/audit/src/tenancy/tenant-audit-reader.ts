@@ -8,7 +8,7 @@ import {
   type ExecutionScope,
   type Page,
   type PageRequest,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 
 /**
  * The trail as a tenant may read it: every search is confined to the tenant of the work in

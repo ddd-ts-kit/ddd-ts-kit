@@ -1,4 +1,4 @@
-import { stampOf, type ReadModelWrite } from '@ddd-ts-kit/kernel';
+import { stampOf, type ReadModelWrite } from '@ddd-ts-kit/kernel/application';
 import { On, Projection } from '@ddd-ts-kit/kernel/declarations';
 import { MoneyMoved } from '../../domain/events/money-moved.event';
 import { Balances } from '../ports/balances.port';

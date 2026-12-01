@@ -50,7 +50,7 @@ export class IssueInvoiceHandler implements CommandHandler<IssueInvoiceCommand> 
 Correct:
 
 ```ts
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import type { InvoiceSettings } from '@/contexts/billing/application/ports/invoice-settings.port';
 import type { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';

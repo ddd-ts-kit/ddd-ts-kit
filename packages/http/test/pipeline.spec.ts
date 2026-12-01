@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { DomainError, InvariantViolation, NotFoundError, TransactionTimeoutError } from '@ddd-ts-kit/kernel';
+import { DomainError, InvariantViolation, NotFoundError } from '@ddd-ts-kit/kernel';
+import { TransactionTimeoutError } from '@ddd-ts-kit/kernel/infrastructure';
 import { ValidationError } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import {

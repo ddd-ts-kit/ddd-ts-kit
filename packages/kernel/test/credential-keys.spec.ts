@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CREDENTIAL_KEYS, hiddenKeys, isCredentialKey } from '../src';
+import { CREDENTIAL_KEYS, hiddenKeys, isCredentialKey } from '../src/application';
 
 describe('isCredentialKey', () => {
   it('names every key of CREDENTIAL_KEYS, whatever its case', () => {

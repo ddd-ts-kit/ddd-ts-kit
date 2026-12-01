@@ -11,7 +11,7 @@ import {
   type ExecutionContext,
   type IntegrationEvent,
   type Session,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, kernelModule } from '../src';
 import { createApplication, createTestApplication } from './support/on-container';
 import { PlaceOrder } from './support/ordering/application/commands/place-order/place-order.command';

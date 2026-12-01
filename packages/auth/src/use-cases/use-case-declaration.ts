@@ -1,4 +1,4 @@
-import type { Message, MessageType } from '@ddd-ts-kit/kernel';
+import type { Message, MessageType } from '@ddd-ts-kit/kernel/application';
 import type { AuthorizationContext } from '../authorization/authorization-context';
 import type { ResourceRef } from '../authorization/resource-ref';
 import type { Permission } from '../permissions/permission';

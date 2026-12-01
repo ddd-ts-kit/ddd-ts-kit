@@ -1,4 +1,4 @@
-import type { LogLevel } from '@ddd-ts-kit/kernel';
+import type { LogLevel } from '@ddd-ts-kit/kernel/application';
 
 /** One entry as the sink received it, whatever the format of the adapter. */
 export interface LoggedLine {

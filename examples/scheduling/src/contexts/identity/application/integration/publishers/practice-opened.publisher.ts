@@ -1,4 +1,4 @@
-import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { PracticeOpened } from '@/contexts/identity/domain/events/practice-opened.event';
 import { practiceOpenedV1 } from '@/contexts/identity/published-language/practice-opened.v1.integration-event';

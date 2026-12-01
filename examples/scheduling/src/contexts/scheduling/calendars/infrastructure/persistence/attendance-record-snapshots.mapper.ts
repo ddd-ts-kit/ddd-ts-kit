@@ -1,4 +1,4 @@
-import type { SnapshotPolicy } from '@ddd-ts-kit/kernel';
+import type { SnapshotPolicy } from '@ddd-ts-kit/kernel/event-sourcing';
 import type {
   AttendanceRecord,
   AttendanceRecordState,

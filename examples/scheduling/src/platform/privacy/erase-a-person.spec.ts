@@ -1,22 +1,19 @@
 import { Readable } from 'node:stream';
 import { SUBJECT_ERASURE_ACTION } from '@ddd-ts-kit/audit';
+import type { StoredFile } from '@ddd-ts-kit/kernel';
 import {
-  AsyncLocalStorageExecutionScope,
   ERASED_PERSONAL_DATA,
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryFileStorage,
-  InMemoryLogger,
-  PersonalDataCipher,
-  SequentialIdGenerator,
   UnknownDataSubjectError,
   executionContext,
   offsetPage,
   type Actor,
   type EventStamp,
   type ExecutionContext,
-  type StoredFile,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { AsyncLocalStorageExecutionScope, InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createAudit, type Audit } from '@/platform/audit/create-audit';
 import { openTestDatabase, type TestDatabase } from '@/platform/database/open-test-database';

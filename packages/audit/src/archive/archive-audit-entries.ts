@@ -1,4 +1,4 @@
-import type { Clock, FileStorage, ScheduledJob } from '@ddd-ts-kit/kernel';
+import type { Clock, FileStorage, ScheduledJob } from '@ddd-ts-kit/kernel/application';
 import type { ArchivableAuditTrail } from './archivable-audit-trail';
 
 /** A year online: the reviews of a year read the trail without its archives. */

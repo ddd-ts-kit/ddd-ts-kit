@@ -1,4 +1,4 @@
-import type { PersonalDataErasure } from '@ddd-ts-kit/kernel';
+import type { PersonalDataErasure } from '@ddd-ts-kit/kernel/application';
 // ddd-ts-kit:imports
 // /ddd-ts-kit:imports
 

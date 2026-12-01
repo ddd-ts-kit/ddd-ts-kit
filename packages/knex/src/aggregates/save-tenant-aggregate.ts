@@ -1,4 +1,5 @@
-import { saveAggregateRow, tenantScopeOf, type AggregateSave } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
+import { saveAggregateRow, type AggregateSave } from '@ddd-ts-kit/kernel/infrastructure';
 import type { TenantTableTarget } from '../tenancy/tenant-table-target';
 import type { KnexContext } from '../unit-of-work/knex-context';
 import { rowStatementsOn } from './row-statements-on';

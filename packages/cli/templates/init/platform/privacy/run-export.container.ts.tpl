@@ -6,7 +6,6 @@ import {
   Clock,
 {{#if eventSourcing.on}}
   EventStore,
-  EventStorePersonalDataExport,
 {{/if}}
   ExecutionScope,
 {{#if audit.on}}
@@ -24,7 +23,10 @@ import {
   type Actor,
   type PersonalDataExport,
   type PersonalDataExportDocument,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+{{#if eventSourcing.on}}
+import { EventStorePersonalDataExport } from '@ddd-ts-kit/kernel/event-sourcing';
+{{/if}}
 import { dataSubjectExports } from '{{alias.platform}}/privacy/data-subject-exports{{alias.ext}}';
 
 export interface ExportRequest {

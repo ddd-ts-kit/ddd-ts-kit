@@ -1,4 +1,4 @@
-import { contentDisposition, type ServedFileStorage, type SignedDownload } from '@ddd-ts-kit/kernel';
+import { contentDisposition, type ServedFileStorage, type SignedDownload } from '@ddd-ts-kit/kernel/application';
 import { ForbiddenError } from '../error/forbidden-error';
 import { headerOf } from '../route/header-of';
 import type { RouteInput } from '../route/route-input';

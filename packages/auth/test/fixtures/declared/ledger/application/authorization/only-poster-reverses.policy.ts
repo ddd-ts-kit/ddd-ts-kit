@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { Policy } from '@ddd-ts-kit/kernel/declarations';
 import type { Entry } from '../../domain/entry';
 import { ledgerPermissions } from './ledger.permissions';

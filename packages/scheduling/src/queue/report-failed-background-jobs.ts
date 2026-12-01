@@ -1,4 +1,4 @@
-import { errorReportOf, isUnexpectedError, reportOnce, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import { errorReportOf, isUnexpectedError, reportOnce, type ErrorReporter } from '@ddd-ts-kit/kernel/application';
 import type { BackgroundJobObserver } from './background-job-observer';
 
 /**

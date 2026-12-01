@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { outboxStoreContract, processedEventStoreContract } from '@ddd-ts-kit/testing/contracts';
 import {
   PrismaOutboxStore,

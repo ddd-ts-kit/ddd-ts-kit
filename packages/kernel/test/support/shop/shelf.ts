@@ -1,4 +1,5 @@
-import { optimisticUpdate, unitOfWorkOver, type UnitOfWork } from '../../../src';
+import type { UnitOfWork } from '../../../src/application';
+import { optimisticUpdate, unitOfWorkOver } from '../../../src/infrastructure';
 import type { Cart } from './cart';
 
 /** The versions of the carts in a store whose transaction really rolls back: what it wrote is undone. */

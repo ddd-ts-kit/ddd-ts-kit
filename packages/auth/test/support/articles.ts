@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { definePermissions, definePolicy } from '../../src';
 
 export const publishingPermissions = definePermissions('publishing', {

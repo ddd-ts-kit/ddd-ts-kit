@@ -1,4 +1,6 @@
-import { ConcurrencyError, type CatchUpSubscription, type Logger } from '@ddd-ts-kit/kernel';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
+import type { CatchUpSubscription } from '@ddd-ts-kit/kernel/event-sourcing';
 
 export interface CatchUpOptions {
   readonly subscriptions: readonly CatchUpSubscription[];

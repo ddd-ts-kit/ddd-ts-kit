@@ -1,5 +1,5 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { dataSubjectErasedV1 } from '@ddd-ts-kit/kernel';
+import { dataSubjectErasedV1 } from '@ddd-ts-kit/kernel/application';
 import { DataSubjectErasedIntegrationHandler } from '{{alias.context}}/application/integration/handlers/data-subject-erased.integration-handler{{alias.ext}}';
 import { {{personal.names.fake}} } from '{{alias.context}}/test/fakes/{{personal.names.portKebab}}.fake{{alias.ext}}';
 

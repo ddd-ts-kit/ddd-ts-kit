@@ -2,20 +2,21 @@ import {
   CommandBus,
   ErrorReporter,
   ExecutionScope,
-  FixedClock,
+  JobScheduler,
+  Logger,
+  Metrics,
+  QueryBus,
+  scopedPublisher,
+  type EventBus,
+} from '@ddd-ts-kit/kernel/application';
+import {
   InMemoryCommandBus,
   InMemoryErrorReporter,
   InMemoryEventBus,
   InMemoryLock,
   InMemoryLogger,
-  JobScheduler,
-  Logger,
-  Metrics,
-  QueryBus,
-  SequentialIdGenerator,
-  scopedPublisher,
-  type EventBus,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryAuditTrail, auditMiddleware } from '@ddd-ts-kit/audit';
 import { UseCaseGuard, defineContextModule, kernelModule, type Application, type ContextModule } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';

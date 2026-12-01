@@ -1,5 +1,5 @@
 import { {{upload.httpImports}} } from '@ddd-ts-kit/http';
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 {{route.imports}}
 
 @Controller({

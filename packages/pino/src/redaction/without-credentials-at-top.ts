@@ -1,4 +1,4 @@
-import { REDACTED, type IsHiddenKey } from '@ddd-ts-kit/kernel';
+import { REDACTED, type IsHiddenKey } from '@ddd-ts-kit/kernel/application';
 
 /**
  * Hides, in fields the adapter owns, the value of every key that is hidden, whatever its case:

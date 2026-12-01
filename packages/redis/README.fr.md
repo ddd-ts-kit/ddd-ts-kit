@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:d890ff2e58a62971 -->
+<!-- translation-of: README.md sha256:85a22756cdd49b08 -->
 
 # @ddd-ts-kit/redis
 
@@ -35,7 +35,9 @@ signale dans `application/`, nommez le port :
 
 <!-- checked sample -->
 ```ts
-import { Cache, FixedClock, InMemoryCache, cacheKey, type CacheKey } from '@ddd-ts-kit/kernel';
+import { Cache, cacheKey, type CacheKey } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCache } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 interface Quote {
   readonly pair: string;
@@ -141,7 +143,7 @@ donne son `client` par son nom (`redis.client`, `const { client } = redis`) et l
 
 <!-- checked sample -->
 ```ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { redisHealth, type RedisConnection } from '@ddd-ts-kit/redis';
 
 declare const redis: RedisConnection;
@@ -162,7 +164,7 @@ export async function logStartup(): Promise<void> {
 <!-- checked sample -->
 ```ts
 // src/main.ts
-import { Cache, Lock, Metrics, RateLimiter } from '@ddd-ts-kit/kernel';
+import { Cache, Lock, Metrics, RateLimiter } from '@ddd-ts-kit/kernel/application';
 import { contextModule, defineContextModule, kernelModule, type DeclaredSource } from '@ddd-ts-kit/di';
 import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { RedisCache, RedisLock, RedisRateLimiter, type RedisConnection } from '@ddd-ts-kit/redis';
@@ -214,7 +216,7 @@ l'aller-retour :
 
 <!-- checked sample -->
 ```ts
-import { cacheKey, type Cache } from '@ddd-ts-kit/kernel';
+import { cacheKey, type Cache } from '@ddd-ts-kit/kernel/application';
 
 declare const cache: Cache;
 
@@ -260,7 +262,7 @@ Quand une entrée populaire expire, chaque requête qui la manque la recalcule a
 
 <!-- checked sample -->
 ```ts
-import { cacheKey, type CacheKey } from '@ddd-ts-kit/kernel';
+import { cacheKey, type CacheKey } from '@ddd-ts-kit/kernel/application';
 import { RedisCache, RedisLock, type RedisConnection } from '@ddd-ts-kit/redis';
 
 declare const redis: RedisConnection;
@@ -306,7 +308,7 @@ interface LockHandle { readonly key: string; readonly fencingToken: number; rele
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare const lock: Lock;
 declare function exportEverything(): Promise<void>;
@@ -374,7 +376,7 @@ donc pas une preuve non plus.
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare const lock: Lock;
 declare function buildReport(): Promise<string>;
@@ -472,7 +474,10 @@ passe par heure) dépend du port `RateLimiter` du noyau et reçoit l'adaptateur 
 
 <!-- checked sample -->
 ```ts
-import { Command, DomainRefusal, FixedClock, InMemoryRateLimiter, RateLimiter, type CommandHandler } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { Command, RateLimiter, type CommandHandler } from '@ddd-ts-kit/kernel/application';
+import { InMemoryRateLimiter } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 export class RequestPasswordReset extends Command {
   constructor(readonly accountId: string) {
@@ -535,7 +540,8 @@ réveille.
 
 <!-- checked sample -->
 ```ts
-import { InMemoryCommandBus, SystemClock, unitOfWorkMiddleware, type IntegrationEventPublisher, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventPublisher, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, SystemClock, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { OutboxRelay, type OutboxStore } from '@ddd-ts-kit/events';
 import { RedisRelaySignal, relayWakeUpMiddleware, type RedisConnection } from '@ddd-ts-kit/redis';
 
@@ -605,7 +611,15 @@ dans les flux ; chaque contexte consommateur s'abonne par le bus, sous son propr
 <!-- checked sample -->
 ```ts
 // main.ts
-import { Command, SystemClock, type CommandBus, type Logger, type Metrics, type ProcessedEventStore, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import {
+  Command,
+  type CommandBus,
+  type Logger,
+  type Metrics,
+  type ProcessedEventStore,
+  type UnitOfWork,
+} from '@ddd-ts-kit/kernel/application';
+import { SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   OutboxPublisher,
   OutboxRelay,
@@ -680,7 +694,7 @@ process.on('SIGTERM', async () => {
   lit sous son propre nom :
 
   ```ts
-  import { EventSubscribers } from '@ddd-ts-kit/kernel';
+  import { EventSubscribers } from '@ddd-ts-kit/kernel/application';
 
   const app = createApplication({
     modules: [
@@ -853,7 +867,8 @@ retentée n'est pas remontée, une entrée morte ou empoisonnée l'est.
 
 <!-- checked sample -->
 ```ts
-import { DeadLetterReports, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports } from '@ddd-ts-kit/kernel/infrastructure';
 import { RedisStreamsEventBus } from '@ddd-ts-kit/redis/event-bus';
 
 declare const config: { readonly redisUrl: string };
@@ -1071,7 +1086,7 @@ touche.
 
 <!-- checked sample -->
 ```ts
-import type { ErrorReporter, Logger } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, Logger } from '@ddd-ts-kit/kernel/application';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { RedisJobStore, reportLostJobs, type RedisConnection } from '@ddd-ts-kit/redis';
 
@@ -1113,7 +1128,8 @@ Un adaptateur à vous (une autre bibliothèque cliente, un autre store) est tenu
 <!-- checked sample -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FixedClock, type Cache, type Clock, type Lock, type RateLimiter } from '@ddd-ts-kit/kernel';
+import type { Cache, Clock, Lock, RateLimiter } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { cacheContract, lockContract, rateLimiterContract } from '@ddd-ts-kit/testing/contracts';
 
 // Vos adaptateurs, sous test : chaque appel en répond un neuf.

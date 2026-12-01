@@ -1,20 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { CONCURRENCY_CONFLICT } from '../src';
+import type { StoredEvent } from '../src/application';
 import {
-  CONCURRENCY_CONFLICT,
   CatchUpSubscription,
   EventSerializer,
   EventSourcedRepository,
   EventStoreProjectionRebuild,
   InMemoryCheckpointStore,
   InMemoryEventStore,
-  InMemoryReadModelTable,
   InMemorySubjectKeyStore,
-  InMemoryUnitOfWork,
   PersonalDataCipher,
-  ShadowReadModelStore,
-  TableReadModelStore,
-  type StoredEvent,
-} from '../src';
+} from '../src/event-sourcing';
+import { InMemoryUnitOfWork } from '../src/infrastructure';
+import { InMemoryReadModelTable, ShadowReadModelStore, TableReadModelStore } from '../src/read-model';
 import { applyingProjection, declarationOf } from '../src/declarations';
 import { Account, type AccountEvent, type AccountState } from './support/bank/account';
 import { accountEvents } from './support/bank/account-events';

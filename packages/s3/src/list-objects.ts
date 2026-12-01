@@ -1,5 +1,5 @@
 import { ListObjectsV2Command, type S3Client } from '@aws-sdk/client-s3';
-import type { ListedFile } from '@ddd-ts-kit/kernel';
+import type { ListedFile } from '@ddd-ts-kit/kernel/application';
 
 /** Every object under the prefix, page after page, with the key of the bucket. */
 export async function* listObjects(client: S3Client, bucket: string, prefix: string): AsyncIterable<ListedFile> {

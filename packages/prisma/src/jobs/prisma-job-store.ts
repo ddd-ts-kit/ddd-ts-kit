@@ -1,4 +1,4 @@
-import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel';
+import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel/application';
 import {
   tenantKeyOf,
   type ClaimedJob,

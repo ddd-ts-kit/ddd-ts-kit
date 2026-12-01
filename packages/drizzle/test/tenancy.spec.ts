@@ -3,15 +3,9 @@ import { PGlite } from '@electric-sql/pglite';
 import type { SQL } from 'drizzle-orm';
 import { PgDialect, getTableConfig } from 'drizzle-orm/pg-core';
 import { drizzle, type PgliteQueryResultHKT } from 'drizzle-orm/pglite';
-import {
-  AsyncLocalStorageExecutionScope,
-  InvalidTenantIdError,
-  NoCurrentTenantError,
-  TENANT_ISOLATION_POLICIES,
-  type UnitOfWork,
-  ReadModelKeyHeldElsewhereError,
-  writeIfNewer,
-} from '@ddd-ts-kit/kernel';
+import { InvalidTenantIdError, NoCurrentTenantError, type UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope, TENANT_ISOLATION_POLICIES } from '@ddd-ts-kit/kernel/infrastructure';
+import { ReadModelKeyHeldElsewhereError, writeIfNewer } from '@ddd-ts-kit/kernel/read-model';
 import { anExecutionContext, asTenant, scoped } from '@ddd-ts-kit/testing';
 import { tenantIsolationContract, type CriteriaContractRow } from '@ddd-ts-kit/testing/contracts';
 import {

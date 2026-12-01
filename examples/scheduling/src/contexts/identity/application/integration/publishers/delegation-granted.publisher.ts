@@ -1,4 +1,4 @@
-import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { DelegationGranted } from '@/contexts/identity/domain/events/delegation-granted.event';
 import { delegationGrantedV1 } from '@/contexts/identity/published-language/delegation-granted.v1.integration-event';

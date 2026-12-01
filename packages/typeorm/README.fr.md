@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:d7b365a4990ca135 -->
+<!-- translation-of: README.md sha256:0a8703d5a3d5987f -->
 
 # @ddd-ts-kit/typeorm
 
@@ -90,7 +90,7 @@ exécutent leurs requêtes. Liez-le aux deux :
 // platform/database/persistence.module.ts
 import { DataSource } from 'typeorm';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createTypeOrmUnitOfWork,
@@ -365,7 +365,7 @@ s'étale tel quel dans une insertion, et les colonnes portent les mêmes noms da
 d'écrire une seule fois un tableau de bord, un export ou le *package* d'audit.
 
 ```ts
-import type { AuditStamp, TenantScoped } from '@ddd-ts-kit/kernel';
+import type { AuditStamp, TenantScoped } from '@ddd-ts-kit/kernel/application';
 import { auditColumns, schemaNameOf, tenantColumn } from '@ddd-ts-kit/typeorm';
 
 interface InvoiceRow extends VersionedInvoice, TenantScoped, AuditStamp {}
@@ -400,7 +400,7 @@ sommet. La règle `tenancy/scoped-statement` de la CLI y tient les adaptateurs d
 et `generate repository` les écrit ainsi.
 
 ```ts
-import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { insertIgnoringConflict, optimisticUpdate, ownTenantWhere, tenantWhere } from '@ddd-ts-kit/typeorm';
 
@@ -457,7 +457,7 @@ export abstract class InvoiceQueries {
 ```ts
 // contexts/billing-core/infrastructure/persistence/type-orm-invoice-queries.reader.ts
 import { LessThan, MoreThan, type FindOptionsWhere } from 'typeorm';
-import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { tenantWhere, type TenantWhere } from '@ddd-ts-kit/typeorm';
 
@@ -751,7 +751,7 @@ Les options du store de l'outbox, et le relais qui le lit :
 <!-- checked sample -->
 ```ts
 import { OutboxRelay } from '@ddd-ts-kit/events';
-import type { Clock, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { Clock, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { outboxEntity, TypeOrmOutboxStore, type TypeOrmUnitOfWork } from '@ddd-ts-kit/typeorm';
 
 // Depuis la racine de composition : createTypeOrmUnitOfWork(dataSource), l'adaptateur du broker, l'horloge.

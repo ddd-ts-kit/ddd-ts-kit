@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RoleBasedAuthorizer } from '@ddd-ts-kit/auth';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
 import { anActor } from '@ddd-ts-kit/auth/testing';
-import { Criteria } from '@ddd-ts-kit/kernel';
+import { Criteria } from '@ddd-ts-kit/kernel/application';
 import { schedulingPermissions } from '@/contexts/scheduling/scheduling.permissions';
 import type { AttendanceEntry } from '@/contexts/scheduling/calendars/application/ports/attendance-history.port';
 import { SearchAttendanceHistoryQuery } from '@/contexts/scheduling/calendars/application/queries/search-attendance-history/search-attendance-history.query';

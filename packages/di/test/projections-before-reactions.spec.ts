@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { contextModule, defineContextModule, type ContextModule } from '../src';
 import { createTestApplication } from './support/on-container';
 import { OrderPlaced } from './fixtures/contexts/billing/published-language/order-placed';

@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { bigint, boolean, pgSchema, text, timestamp, type PgColumn, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
 import {
   READ_MODEL_TABLE_SHAPES,

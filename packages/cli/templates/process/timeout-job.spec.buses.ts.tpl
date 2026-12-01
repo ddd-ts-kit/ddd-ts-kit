@@ -1,5 +1,6 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { InMemoryProcessStore, type BackgroundJob } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob } from '@ddd-ts-kit/kernel/application';
+import { InMemoryProcessStore } from '@ddd-ts-kit/kernel/infrastructure';
 import { InMemoryJobStore, QueueWorker, StoredJobQueue, StoredProcessRunner } from '@ddd-ts-kit/scheduling';
 {{#unless world.through}}
 import { createTestBuses } from '@ddd-ts-kit/testing';

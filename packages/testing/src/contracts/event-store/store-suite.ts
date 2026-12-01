@@ -1,4 +1,4 @@
-import type { EventStore } from '@ddd-ts-kit/kernel';
+import type { EventStore } from '@ddd-ts-kit/kernel/application';
 import { ContractSuite } from '../contract-suite';
 import { eventOf } from './event-of';
 

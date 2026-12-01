@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:b58808992c692171 -->
+<!-- translation-of: README.md sha256:bb051b9417cb425a -->
 
 # @ddd-ts-kit/openfga
 
@@ -200,7 +200,7 @@ de l'exemple (`ada` assiste l'agenda du Dr Grace, qui contient le rendez-vous 42
 <!-- checked sample -->
 ```ts
 import type { Permission } from '@ddd-ts-kit/auth';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { OpenFgaAuthorizer, OpenFgaRelationTupleStore } from '@ddd-ts-kit/openfga';
 
 declare const tuples: OpenFgaRelationTupleStore;

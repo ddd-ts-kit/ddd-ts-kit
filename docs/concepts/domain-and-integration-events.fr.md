@@ -1,5 +1,5 @@
 [English](domain-and-integration-events.md) · **Français**
-<!-- translation-of: domain-and-integration-events.md sha256:9e8da82dc6c7f55b -->
+<!-- translation-of: domain-and-integration-events.md sha256:1c3e713dae6780b2 -->
 
 # Événements du domaine et événements d'intégration
 
@@ -147,7 +147,8 @@ La déclaration complète est dans [Concevoir la charge utile](#concevoir-la-cha
    <!-- checked sample -->
    ```ts
    // contexts/scheduling/application/commands/book-appointment/book-appointment.handler.ts (simplifié)
-   import { AggregateRoot, Clock, Command, IdGenerator, Repository } from '@ddd-ts-kit/kernel';
+      import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+   import { Clock, Command, IdGenerator } from '@ddd-ts-kit/kernel/application';
    import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
    interface Slot {
@@ -198,7 +199,8 @@ La déclaration complète est dans [Concevoir la charge utile](#concevoir-la-cha
    <!-- checked sample -->
    ```ts
    // contexts/scheduling/application/integration/publishers/appointment-booked.publisher.ts (simplifié)
-   import { IdGenerator, IntegrationEventPublisher, type DomainEvent } from '@ddd-ts-kit/kernel';
+      import type { DomainEvent } from '@ddd-ts-kit/kernel';
+   import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
    import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
    import type { IntegrationEventDefinition } from '@ddd-ts-kit/events';
 
@@ -267,7 +269,13 @@ La déclaration complète est dans [Concevoir la charge utile](#concevoir-la-cha
    <!-- checked sample -->
    ```ts
    // contexts/notification/application/integration/handlers/scheduling-appointment-booked.integration-handler.ts (simplifié)
-   import { AuthorizedCommand, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+      import {
+     AuthorizedCommand,
+     CommandBus,
+     systemActor,
+     type Actor,
+     type IntegrationEvent,
+   } from '@ddd-ts-kit/kernel/application';
    import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
    import type { IntegrationEventDefinition } from '@ddd-ts-kit/events';
 
@@ -380,15 +388,13 @@ les adaptateurs des ORM, si bien que quelques lignes montrent quand chaque phase
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
-  AggregateRoot,
+import { NamedDomainEvent, AggregateRoot, Repository, type DomainEvent } from '@ddd-ts-kit/kernel';
+import {
   InMemoryDomainEventDispatcher,
   InMemoryUnitOfWork,
-  Repository,
   dispatchingOnSave,
   unitOfWorkStage,
-  type DomainEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 
 class SlotHeld extends NamedDomainEvent('scheduling.slot.held') {}
 
@@ -549,7 +555,8 @@ aucune portée est refusée avant le gestionnaire (`UnscopedUnitOfWorkError`).
 <!-- checked sample -->
 ```ts
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { unitOfWorkOver, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
 
 /** Le pilote du projet : commence, appelle, valide quand le travail est résolu, annule quand il est rejeté. */
 interface Ledger {

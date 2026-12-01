@@ -1,4 +1,4 @@
-import { InvalidJobScheduleError } from '@ddd-ts-kit/kernel';
+import { InvalidJobScheduleError } from '@ddd-ts-kit/kernel/application';
 import { WiringError } from '../errors/wiring-error';
 
 /** Reads a schedule or a policy of the job, and says which job when it cannot be read. */

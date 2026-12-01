@@ -63,13 +63,13 @@ import {
   CacheInvalidation,
   Clock,
   CommandBus,
-  FileStaging,
   FileStorage,
   IdGenerator,
   IntegrationEventPublisher,
   JobQueue,
   ProcessRunner,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FileStaging } from '@ddd-ts-kit/kernel/files';
 
 export * from '@/contexts/scheduling/calendars/application/authorization/patient-cancels-until-notice.policy';
 export * from '@/contexts/scheduling/calendars/application/authorization/patient-reschedules-until-notice.policy';

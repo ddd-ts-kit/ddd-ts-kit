@@ -1,5 +1,5 @@
 import type { EntitySchema } from 'typeorm';
-import type { ErasureMode, RetentionPeriod } from '@ddd-ts-kit/kernel';
+import type { ErasureMode, RetentionPeriod } from '@ddd-ts-kit/kernel/application';
 
 /** A `personalFields` declaration on a TypeORM entity, whatever its row type: the entity schema itself, the columns by the properties of the entity. */
 export interface TypeOrmPersonalFields {

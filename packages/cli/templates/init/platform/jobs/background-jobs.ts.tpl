@@ -1,4 +1,4 @@
-import type { BackgroundJob, BackgroundJobOptions, BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob, BackgroundJobOptions, BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel/application';
 import type { BackgroundJobRun } from '@ddd-ts-kit/scheduling';
 
 /** A background job class: named by its static `jobName`, built from what its constructor takes, its stored payload read with its static `payload`. */

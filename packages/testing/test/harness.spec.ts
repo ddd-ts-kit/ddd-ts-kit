@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   Command,
   Query,
-  unitOfWorkMiddleware,
   type CommandHandler,
   type IntegrationEventPublisher,
   type QueryHandler,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { ConcurrencyError, InMemoryRepository, createTestBuses, recordedBy, snapshots, type TestBuses } from '../src';
 import { Order, at, type OrderSnapshot } from './support/order';
 

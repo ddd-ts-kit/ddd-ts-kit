@@ -37,7 +37,7 @@ ruleTester.run('context-extractable', contextExtractable, {
     at(`${BILLING}/test/fakes/rates.fake.ts`, 'export let calls = 0;', CONFIG),
     at(
       MODULE,
-      "import { Clock } from '@ddd-ts-kit/kernel';\nimport { PlatformDatabase } from '@/platform/database/platform-database.port.js';\nimport { productListedV1 } from '@/contexts/catalog/published-language/index.js';\nbuilder.bind(InvoiceRepository).toClass(Repo, [PlatformDatabase, Clock]);\nbuilder.on(productListedV1, { consumer: 'billing.x' }).handledBy(Handler, [resolve(Clock)]);",
+      "import { Clock } from '@ddd-ts-kit/kernel/application';\nimport { PlatformDatabase } from '@/platform/database/platform-database.port.js';\nimport { productListedV1 } from '@/contexts/catalog/published-language/index.js';\nbuilder.bind(InvoiceRepository).toClass(Repo, [PlatformDatabase, Clock]);\nbuilder.on(productListedV1, { consumer: 'billing.x' }).handledBy(Handler, [resolve(Clock)]);",
       CONFIG,
     ),
     at(

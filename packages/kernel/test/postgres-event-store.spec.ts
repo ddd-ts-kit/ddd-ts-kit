@@ -1,15 +1,14 @@
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { ConcurrencyError } from '../src';
+import { UnreadableEventError, type EventToAppend } from '../src/application';
 import {
-  ConcurrencyError,
   PostgresSubjectKeyStore,
-  UnreadableEventError,
   eventStoreTablesSql,
   postgresEventSourcing,
   type EventSourcingStores,
-  type EventToAppend,
-  type SqlRun,
-} from '../src';
+} from '../src/event-sourcing';
+import type { SqlRun } from '../src/read-model';
 import { isAppendConflict } from '../src/infrastructure/event-sourcing/postgres/is-append-conflict';
 import { storedDataFrom } from '../src/infrastructure/event-sourcing/postgres/stored-data-from';
 

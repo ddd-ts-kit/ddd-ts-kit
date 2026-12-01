@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
-import { Criteria, offsetPage, ranked, scoped, FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { ranked } from '@ddd-ts-kit/kernel';
+import { Criteria, offsetPage, scoped } from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import type { AgendaEntry } from '@/contexts/scheduling/calendars/application/ports/agenda.port';
 import { AgendaProjection } from '@/contexts/scheduling/calendars/application/projections/agenda.projection';
 import { AppointmentBooked } from '@/contexts/scheduling/calendars/domain/events/appointment-booked.event';

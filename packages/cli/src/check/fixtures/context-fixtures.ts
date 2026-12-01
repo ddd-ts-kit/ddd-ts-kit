@@ -59,7 +59,7 @@ export const CONTEXT_FIXTURES: readonly Fixture[] = [
     name: 'a declaration built on the kernel envelope and the schema library of the project',
     expect: 'pass',
     files: project({
-      [PUBLISHED]: `import type { IntegrationEvent } from '@ddd-ts-kit/kernel';\n${DECLARE}${declaration('billing.invoice.issued')}export type InvoiceIssuedV1 = IntegrationEvent<{ readonly invoiceId: string }>;\n`,
+      [PUBLISHED]: `import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';\n${DECLARE}${declaration('billing.invoice.issued')}export type InvoiceIssuedV1 = IntegrationEvent<{ readonly invoiceId: string }>;\n`,
       [`${BILLING}/published-language/index.ts`]:
         "export * from '@/contexts/billing/published-language/invoice-issued.v1.integration-event.js';\n",
     }),

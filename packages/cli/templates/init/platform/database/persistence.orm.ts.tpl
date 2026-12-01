@@ -1,5 +1,8 @@
 import type { OutboxStore } from '@ddd-ts-kit/events';
-import type { {{#if eventSourcing.on}}EventSourcingStores, {{/if}}{{#if queue.processTable}}ExecutionScope, {{/if}}{{#unless queue.processTable}}{{#if tenancy.any}}{{#if eventSourcing.on}}ExecutionScope, {{/if}}{{/if}}{{/unless}}ProcessedEventStore, {{#if queue.processTable}}ProcessStore, {{/if}}UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { {{#if queue.processTable}}ExecutionScope, {{/if}}{{#unless queue.processTable}}{{#if tenancy.any}}{{#if eventSourcing.on}}ExecutionScope, {{/if}}{{/if}}{{/unless}}ProcessedEventStore{{#if queue.processTable}}, ProcessStore{{/if}}, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+{{#if eventSourcing.on}}
+import type { EventSourcingStores } from '@ddd-ts-kit/kernel/event-sourcing';
+{{/if}}
 {{#if queue.database}}
 import type { JobStore } from '@ddd-ts-kit/scheduling';
 {{/if}}

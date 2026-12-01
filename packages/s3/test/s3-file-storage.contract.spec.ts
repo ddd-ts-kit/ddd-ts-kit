@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { ListMultipartUploadsCommand } from '@aws-sdk/client-s3';
-import { FileError } from '@ddd-ts-kit/kernel';
+import { FileError } from '@ddd-ts-kit/kernel/application';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { S3FileStorage } from '../src';
 import { fileStorageContract } from '../src/testing';

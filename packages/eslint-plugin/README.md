@@ -125,7 +125,7 @@ system clock, in `src/contexts/billing/application/commands/issue-invoice/issue-
 
 ```ts
 // instead of
-import type { IdGenerator } from '@ddd-ts-kit/kernel';
+import type { IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { Invoice } from '@/contexts/billing/domain/aggregates/invoice.aggregate.js';
 import type { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository.js';
 import type { IssueInvoice } from '@/contexts/billing/application/commands/issue-invoice/issue-invoice.command.js';
@@ -157,7 +157,7 @@ The fix the message names: the `Clock` port, which a spec fixes with `FixedClock
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, Clock, IdGenerator, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, IdGenerator, type Actor } from '@ddd-ts-kit/kernel/application';
 
 // the command, the aggregate and its repository port, in their own files
 declare class IssueInvoice extends AuthorizedCommand<string> {

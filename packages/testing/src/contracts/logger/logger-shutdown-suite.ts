@@ -1,4 +1,5 @@
-import { DomainError, SCRUBBED_MESSAGE } from '@ddd-ts-kit/kernel';
+import { DomainError } from '@ddd-ts-kit/kernel';
+import { SCRUBBED_MESSAGE } from '@ddd-ts-kit/kernel/application';
 import type { ContractRunner } from '../contract-runner';
 import { ContractSuite } from '../contract-suite';
 import type { CreateLogger } from './create-logger';

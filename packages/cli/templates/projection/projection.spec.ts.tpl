@@ -1,5 +1,5 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel';
+import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel/application';
 import { {{event.definition}} } from '{{alias.contexts}}/{{publisher.kebab}}/published-language{{alias.index}}';
 import { {{name.pascal}}Projection } from '{{alias.context}}/application/projections/{{name.kebab}}.projection{{alias.ext}}';
 {{#if readModel.injected}}

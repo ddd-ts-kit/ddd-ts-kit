@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { PersonalDataCipher } from '@ddd-ts-kit/kernel';
+import { PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
 import { repositoryContract } from '@ddd-ts-kit/testing/contracts';
 import { AttendanceRecord } from '@/contexts/scheduling/calendars/domain/aggregates/attendance-record.aggregate';
 import { EventStoreAttendanceRecordRepository } from '@/contexts/scheduling/calendars/infrastructure/persistence/event-store-attendance-record.repository';

@@ -81,18 +81,15 @@ one piece); wired by hand, `create-files.ts` builds the same objects:
 ```ts
 import { defineContextModule, type ContextModule } from '@ddd-ts-kit/di';
 import {
-  AcceptEveryFileScanner,
   Clock,
   ErrorReporter,
   ExecutionScope,
   FileKeys,
   FileScanner,
-  FileStaging,
   FileStorage,
   IdGenerator,
-  PurgeStagedFiles,
-  TenantFileKeys,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AcceptEveryFileScanner, FileStaging, PurgeStagedFiles, TenantFileKeys } from '@ddd-ts-kit/kernel/files';
 
 export function filesModule(storage: FileStorage): ContextModule {
   return defineContextModule({
@@ -133,7 +130,13 @@ import {
   type HttpRequest,
   type IncomingFile,
 } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, FileUpload, type Actor, type CommandBus, type ReceivedFile } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedCommand,
+  FileUpload,
+  type Actor,
+  type CommandBus,
+  type ReceivedFile,
+} from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
@@ -203,7 +206,9 @@ The handler therefore never sees bytes. It records the reference and asks for th
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, DomainRefusal, type Clock, type FileStaging, type FileUpload, type StoredFile } from '@ddd-ts-kit/kernel';
+import { DomainRefusal, type StoredFile } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Clock, type FileUpload } from '@ddd-ts-kit/kernel/application';
+import type { FileStaging } from '@ddd-ts-kit/kernel/files';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 declare class AttachDocumentCommand extends AuthorizedCommand<string> {
@@ -310,7 +315,7 @@ that expects UTF-8 would otherwise receive, without a refusal, a file it decodes
 <!-- checked sample -->
 ```ts
 import { Controller, Public, type HttpRequest, type IncomingFile } from '@ddd-ts-kit/http';
-import { Command, isUtf8, type CommandBus } from '@ddd-ts-kit/kernel';
+import { Command, isUtf8, type CommandBus } from '@ddd-ts-kit/kernel/application';
 
 declare class ImportStatementCommand extends Command<void> {
   constructor(file: IncomingFile);
@@ -370,7 +375,9 @@ The two commands, reduced to what they do with the files:
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, type FileKeys, type FileStaging, type PendingUpload, type SignedUpload, type StoredFile } from '@ddd-ts-kit/kernel';
+import { DomainRefusal, type StoredFile } from '@ddd-ts-kit/kernel';
+import type { FileKeys, PendingUpload, SignedUpload } from '@ddd-ts-kit/kernel/application';
+import type { FileStaging } from '@ddd-ts-kit/kernel/files';
 
 declare class NoUploadAwaited extends DomainRefusal {
   readonly code: 'NO_UPLOAD_AWAITED';
@@ -446,7 +453,8 @@ the memory connector are answered by the application itself, `signedFileRoutes` 
 
 <!-- checked sample -->
 ```ts
-import type { FileStorage, StoredFile } from '@ddd-ts-kit/kernel';
+import type { StoredFile } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 
 /** Five minutes: long enough for a click, short enough that a link copied into a mail soon grants nothing. */
 const LINK_SECONDS = 300;
@@ -496,7 +504,7 @@ The first and the last rule, side by side:
 
 <!-- checked sample -->
 ```ts
-import type { FileKeys, ReceivedFile } from '@ddd-ts-kit/kernel';
+import type { FileKeys, ReceivedFile } from '@ddd-ts-kit/kernel/application';
 
 declare const keys: FileKeys;
 declare const received: ReceivedFile;

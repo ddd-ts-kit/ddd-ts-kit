@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CommandBus, InMemoryEventBus, RollbackMap } from '@ddd-ts-kit/kernel';
+import { CommandBus } from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus, RollbackMap } from '@ddd-ts-kit/kernel/infrastructure';
 import { contextModule, defineContextModule, fake, kernelModule, type Application, type BindingAspect } from '../src';
 import { createApplication, createTestApplication } from './support/on-container';
 import { TransactionalJournal } from './support/fakes/transactional-journal';

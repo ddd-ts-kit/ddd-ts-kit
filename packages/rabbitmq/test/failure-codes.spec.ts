@@ -1,4 +1,4 @@
-import type { EventDelivery, IntegrationEventCallback } from '@ddd-ts-kit/kernel';
+import type { EventDelivery, IntegrationEventCallback } from '@ddd-ts-kit/kernel/application';
 import { describe, expect, it } from 'vitest';
 import { failureOf } from '../src/consumption/failure-of';
 import { track } from '../src/consumption/track';

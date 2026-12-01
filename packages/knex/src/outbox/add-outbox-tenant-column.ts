@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import { assertTenantId } from '@ddd-ts-kit/kernel';
+import { assertTenantId } from '@ddd-ts-kit/kernel/application';
 import { builderIn } from './builder-in';
 import type { OutboxTablesOptions } from './outbox-tables-options';
 import { INDEXABLE_LENGTH } from '../columns/indexable-length';

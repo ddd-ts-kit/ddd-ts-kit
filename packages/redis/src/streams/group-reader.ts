@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis';
-import type { IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel/application';
 import { closeRedis } from '../connection/close-redis';
 import { claimDue, type RedeliverySettings } from './claim-due';
 import { entriesByStream } from './codec/entries-by-stream';

@@ -1,4 +1,4 @@
-import type { IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel/application';
 import type { ConsumerBinding } from '../topology/consumer-binding';
 import type { GroupConsumer } from './group-consumer';
 

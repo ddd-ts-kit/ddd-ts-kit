@@ -1,4 +1,4 @@
-import type { ReadModelTable } from '@ddd-ts-kit/kernel';
+import type { ReadModelTable } from '@ddd-ts-kit/kernel/application';
 import type { ReadModelTableShape } from './read-model-table-shape';
 
 /** What the contract reads the tables of a database through: the read model table of an ORM package, on one database. */

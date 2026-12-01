@@ -1,4 +1,4 @@
-import { REDACTED } from '@ddd-ts-kit/kernel';
+import { REDACTED } from '@ddd-ts-kit/kernel/application';
 
 /*
  * Each form in which a driver quotes a value of the statement it ran, as drizzle-orm 0.45, pg 8,

@@ -1,4 +1,4 @@
-import type { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { KnexContext, saveTenantAggregate, tenantTable } from '@ddd-ts-kit/knex';
 import type { Waitlist } from '@/contexts/scheduling/waitlist/domain/aggregates/waitlist.aggregate';

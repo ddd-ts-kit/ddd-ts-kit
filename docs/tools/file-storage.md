@@ -44,7 +44,8 @@ the routes that answer the links of a served storage:
 <!-- checked sample -->
 ```ts
 import { signedFileRoutes, type Route } from '@ddd-ts-kit/http';
-import { LocalFileStorage, ServedFileStorage, type FileStorage } from '@ddd-ts-kit/kernel';
+import { ServedFileStorage, type FileStorage } from '@ddd-ts-kit/kernel/application';
+import { LocalFileStorage } from '@ddd-ts-kit/kernel/files';
 import { S3FileStorage, s3ClientOf, type S3Settings } from '@ddd-ts-kit/s3';
 
 // platform/files/open-files.ts with stack.storage: local (FILES_DIRECTORY, FILES_PUBLIC_URL, FILES_SIGNING_SECRET)
@@ -190,7 +191,7 @@ once. Then the contract suite runs against the emulator, in the integration spec
 <!-- checked sample -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 import { fileStorageContract } from '@ddd-ts-kit/testing/contracts';
 
 // platform/files/gcs-file-storage.ts, the connector above
