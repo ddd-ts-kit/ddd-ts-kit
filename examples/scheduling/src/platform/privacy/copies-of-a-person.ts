@@ -1,4 +1,4 @@
-import type { Clock, ExecutionScope, FileStorage, PersonalDataErasure } from '@ddd-ts-kit/kernel';
+import type { Clock, ExecutionScope, FileStorage, PersonalDataErasure } from '@ddd-ts-kit/kernel/application';
 import type { Persistence } from '@/platform/database/persistence';
 import { KnexIdentityPersonalDataErasure } from '@/contexts/identity/infrastructure/persistence/knex-identity-personal-data-erasure.repository';
 import { KnexNotificationPersonalDataErasure } from '@/contexts/notification/infrastructure/persistence/knex-notification-personal-data-erasure.repository';

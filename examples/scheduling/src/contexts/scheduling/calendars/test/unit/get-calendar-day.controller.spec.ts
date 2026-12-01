@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute, type Route } from '@ddd-ts-kit/http';
-import { InMemoryQueryBus, type QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { GetCalendarDayQuery } from '@/contexts/scheduling/calendars/application/queries/get-calendar-day/get-calendar-day.query';
 import type { GetCalendarDayResult } from '@/contexts/scheduling/calendars/application/queries/get-calendar-day/get-calendar-day.result';
 import { UnknownCalendar } from '@/contexts/scheduling/calendars/domain/errors/unknown-calendar.error';

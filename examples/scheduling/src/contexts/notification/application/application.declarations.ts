@@ -19,7 +19,7 @@ import { SendDueRemindersJob } from '@/contexts/notification/application/schedul
 import { NotificationRepository } from '@/contexts/notification/domain/repositories/notification.repository';
 import { ReminderRepository } from '@/contexts/notification/domain/repositories/reminder.repository';
 import { Access } from '@ddd-ts-kit/auth';
-import { Clock, CommandBus, IdGenerator } from '@ddd-ts-kit/kernel';
+import { Clock, CommandBus, IdGenerator } from '@ddd-ts-kit/kernel/application';
 
 export * from '@/contexts/notification/application/commands/plan-reminder/plan-reminder.command';
 export * from '@/contexts/notification/application/commands/plan-reminder/plan-reminder.handler';

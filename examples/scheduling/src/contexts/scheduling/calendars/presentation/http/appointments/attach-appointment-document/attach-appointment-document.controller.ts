@@ -1,5 +1,5 @@
 import { acceptedSchema, Controller, type Accepted, type HttpRequest, type IncomingFile } from '@ddd-ts-kit/http';
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { AttachAppointmentDocumentCommand } from '@/contexts/scheduling/calendars/application/commands/attach-appointment-document/attach-appointment-document.command';
 import { AppointmentsRoutes } from '@/contexts/scheduling/shared/presentation/http/appointments.routes';

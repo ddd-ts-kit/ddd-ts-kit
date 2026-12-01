@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createAspectFakes, withAspectRuntime } from '@ddd-ts-kit/aspects/testing';
-import { InMemoryLogger } from '@ddd-ts-kit/kernel';
+import { InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
 import { RemoteMailer } from '@/contexts/notification/infrastructure/external/remote-mailer.adapter';
 import { aNotification } from '@/contexts/notification/test/builders/notification.builder';
 import { FakeMailer } from '@/contexts/notification/test/fakes/mailer.fake';

@@ -1,4 +1,4 @@
-import type { Page, StampedRow } from '@ddd-ts-kit/kernel';
+import type { Page, StampedRow } from '@ddd-ts-kit/kernel/application';
 import type { Outcome } from '@/contexts/analytics/application/ports/outcome-register.port';
 
 /** What scheduling states of its appointments now: the source the outcomes are rebuilt from. */

@@ -10,7 +10,7 @@ import {
   type OffsetPageRequest,
   type PageRequest,
   type SortDirection,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { KnexContext, tenantTable } from '@ddd-ts-kit/knex';
 import { SearchNotificationsReader } from '@/contexts/notification/application/ports/search-notifications-reader.port';

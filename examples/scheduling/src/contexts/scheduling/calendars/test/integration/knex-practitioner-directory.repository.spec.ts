@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
-import { Criteria, scoped, FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { Criteria, scoped } from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import type { PractitionerEntry } from '@/contexts/scheduling/calendars/application/ports/practitioner-directory.port';
 import { KnexPractitionerDirectory } from '@/contexts/scheduling/calendars/infrastructure/persistence/knex-practitioner-directory.repository';
 import { storableStamp } from '@/shared-kernel/storable-stamp';

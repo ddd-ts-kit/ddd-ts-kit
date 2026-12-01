@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { RevokeDelegationCommand } from '@/contexts/identity/application/commands/revoke-delegation/revoke-delegation.command';
 import { DelegationNotActive } from '@/contexts/identity/domain/errors/delegation-not-active.error';
 import { UnknownDelegation } from '@/contexts/identity/domain/errors/unknown-delegation.error';

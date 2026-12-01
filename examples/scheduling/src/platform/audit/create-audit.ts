@@ -21,7 +21,7 @@ import {
   type Logger,
   type SubjectKeyStore,
   type TenantElevation,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { Persistence } from '@/platform/database/persistence';
 import { AUDIT_SCHEMA } from '@/platform/database/schema';
 import { auditPermissions } from '@/platform/audit/audit.permissions';

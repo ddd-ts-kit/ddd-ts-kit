@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { DefineAppointmentTypeCommand } from '@/contexts/scheduling/calendars/application/commands/define-appointment-type/define-appointment-type.command';
 import { InvalidAppointmentType } from '@/contexts/scheduling/calendars/domain/errors/invalid-appointment-type.error';
 import { DefineAppointmentTypeController } from '@/contexts/scheduling/calendars/presentation/http/calendars/define-appointment-type/define-appointment-type.controller';

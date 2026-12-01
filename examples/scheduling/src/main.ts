@@ -3,7 +3,8 @@ import { tracing } from '@/platform/observability/tracing';
 // Imported second on purpose: a failure while the rest of the application loads is already reported.
 import { errors } from '@/platform/observability/errors';
 import { VarnishCachePurger } from '@ddd-ts-kit/http/purgers';
-import { PersonalDataCipher, PurgingPublisher, RepeatedCachePurger } from '@ddd-ts-kit/kernel';
+import { PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
+import { PurgingPublisher, RepeatedCachePurger } from '@ddd-ts-kit/kernel/infrastructure';
 import { createAuthenticator } from '@/platform/auth/authentication/create-authenticator';
 import { composeApplication } from '@/platform/composition/compose-application';
 import { loadConfig } from '@/platform/config/load-config';

@@ -1,5 +1,5 @@
 import type { AuditEntry, AuditFilter, AuditSortField } from '@ddd-ts-kit/audit';
-import { AuthorizedQuery, type Actor, type Page, type PageRequest } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor, type Page, type PageRequest } from '@ddd-ts-kit/kernel/application';
 
 /** What a reader of the trail may narrow the search by; the tenant is a network, which the read is elevated over. */
 export type AuditEntriesFilter = Pick<AuditFilter, 'actorId' | 'action' | 'outcome' | 'correlationId' | 'tenantId'>;

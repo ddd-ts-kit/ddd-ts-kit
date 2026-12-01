@@ -1,4 +1,4 @@
-import { NotADataSubjectIdError, UnknownDataSubjectError } from '@ddd-ts-kit/kernel';
+import { NotADataSubjectIdError, UnknownDataSubjectError } from '@ddd-ts-kit/kernel/application';
 import { layFoundations } from '@/platform/composition/lay-foundations';
 import { Environment } from '@/platform/config/environment';
 import { readNetworks } from '@/platform/config/read-networks';

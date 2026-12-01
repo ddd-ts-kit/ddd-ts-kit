@@ -1,5 +1,5 @@
 import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { JoinWaitlistCommand } from '@/contexts/scheduling/waitlist/application/commands/join-waitlist/join-waitlist.command';
 import { JoinWaitlistParams } from '@/contexts/scheduling/waitlist/presentation/http/calendars/join-waitlist/join-waitlist.params';

@@ -1,4 +1,4 @@
-import { aggregateMapper } from '@ddd-ts-kit/kernel';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 import { Practice } from '@/contexts/identity/domain/aggregates/practice.aggregate';
 import { Membership } from '@/contexts/identity/domain/value-objects/membership.vo';
 import { Role } from '@/contexts/identity/domain/value-objects/role.vo';

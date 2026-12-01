@@ -5,7 +5,7 @@ import {
   InMemoryUnitOfWork,
   announceDomainEvents,
   unitOfWorkStage,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 import { CalendarExceptionAddedEventHandler } from '@/contexts/scheduling/calendars/application/event-handlers/calendar-exception-added.event-handler';
 import { CalendarExceptionAdded } from '@/contexts/scheduling/calendars/domain/events/calendar-exception-added.event';
 

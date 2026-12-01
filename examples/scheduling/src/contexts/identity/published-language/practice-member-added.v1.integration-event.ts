@@ -1,5 +1,5 @@
 import { defineIntegrationEvent } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { PracticeMemberAddedV1Payload } from '@/contexts/identity/published-language/practice-member-added.v1.payload';
 

@@ -1,4 +1,4 @@
-import type { ExecutionScope, PersonalDataExport } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, PersonalDataExport } from '@ddd-ts-kit/kernel/application';
 import type { Persistence } from '@/platform/database/persistence';
 import { KnexIdentityPersonalDataExport } from '@/contexts/identity/infrastructure/persistence/knex-identity-personal-data-export.repository';
 import { KnexNotificationPersonalDataExport } from '@/contexts/notification/infrastructure/persistence/knex-notification-personal-data-export.repository';

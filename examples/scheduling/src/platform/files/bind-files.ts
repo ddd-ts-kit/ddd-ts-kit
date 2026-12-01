@@ -1,16 +1,14 @@
 import type { ModuleBuilder } from '@ddd-ts-kit/di';
 import {
-  AcceptEveryFileScanner,
   Clock,
   ErrorReporter,
   ExecutionScope,
   FileKeys,
   FileScanner,
-  FileStaging,
   FileStorage,
   IdGenerator,
-  TenantFileKeys,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AcceptEveryFileScanner, FileStaging, TenantFileKeys } from '@ddd-ts-kit/kernel/files';
 
 /**
  * The ports of files on a storage: the keys generated on the server, under the tenant when there

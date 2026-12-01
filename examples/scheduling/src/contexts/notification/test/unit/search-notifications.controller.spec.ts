@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryQueryBus, type PageRequest } from '@ddd-ts-kit/kernel';
+import type { PageRequest } from '@ddd-ts-kit/kernel/application';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { SearchNotificationsQuery } from '@/contexts/notification/application/queries/search-notifications/search-notifications.query';
 import type {
   SearchNotificationsItem,

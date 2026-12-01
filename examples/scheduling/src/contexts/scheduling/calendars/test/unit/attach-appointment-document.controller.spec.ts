@@ -1,7 +1,8 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus, type Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { AttachAppointmentDocumentCommand } from '@/contexts/scheduling/calendars/application/commands/attach-appointment-document/attach-appointment-document.command';
 import { AttachAppointmentDocumentController } from '@/contexts/scheduling/calendars/presentation/http/appointments/attach-appointment-document/attach-appointment-document.controller';
 

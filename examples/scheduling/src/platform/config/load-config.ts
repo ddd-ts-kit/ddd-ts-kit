@@ -1,4 +1,4 @@
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 import type { AppConfig } from '@/platform/config/app-config';
 import { Environment, type Variables } from '@/platform/config/environment';
 import { readFiles } from '@/platform/config/read-files';

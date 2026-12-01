@@ -1,4 +1,4 @@
-import type { LogLevel, RateLimit } from '@ddd-ts-kit/kernel';
+import type { LogLevel, RateLimit } from '@ddd-ts-kit/kernel/application';
 import type { ResilienceSettings } from '@/platform/resilience/resilience-settings';
 import type { FilesConfig } from '@/platform/config/read-files';
 import type { TracingConfig } from '@/platform/config/read-tracing';

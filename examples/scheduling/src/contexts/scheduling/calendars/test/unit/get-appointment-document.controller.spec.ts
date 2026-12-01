@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryQueryBus, type Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { GetAppointmentDocumentQuery } from '@/contexts/scheduling/calendars/application/queries/get-appointment-document/get-appointment-document.query';
 import { GetAppointmentDocumentController } from '@/contexts/scheduling/calendars/presentation/http/appointments/get-appointment-document/get-appointment-document.controller';
 

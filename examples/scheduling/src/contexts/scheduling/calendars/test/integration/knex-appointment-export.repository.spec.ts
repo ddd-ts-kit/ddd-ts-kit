@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FixedClock, FixedExecutionScope, executionContext, systemActor } from '@ddd-ts-kit/kernel';
+import { executionContext, systemActor } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import type { Appointment } from '@/contexts/scheduling/calendars/domain/aggregates/appointment.aggregate';
 import { KnexAppointmentExport } from '@/contexts/scheduling/calendars/infrastructure/persistence/knex-appointment-export.repository';
 import { KnexAppointmentRepository } from '@/contexts/scheduling/calendars/infrastructure/persistence/knex-appointment.repository';

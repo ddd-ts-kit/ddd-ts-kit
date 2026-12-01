@@ -1,4 +1,4 @@
-import { systemActor, type ProcessDecision, type ProcessManager } from '@ddd-ts-kit/kernel';
+import { systemActor, type ProcessDecision, type ProcessManager } from '@ddd-ts-kit/kernel/application';
 import { ExpireUnconfirmedAppointmentsCommand } from '@/contexts/scheduling/calendars/application/commands/expire-unconfirmed-appointments/expire-unconfirmed-appointments.command';
 import type { AppointmentBooked } from '@/contexts/scheduling/calendars/domain/events/appointment-booked.event';
 

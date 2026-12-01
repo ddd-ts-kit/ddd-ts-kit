@@ -6,7 +6,7 @@ import {
   type ExecutionScope,
   type Page,
   type ScopedCriteria,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { KnexContext, criteriaToKnex, derivedTable, predicateToKnex, tenantTable } from '@ddd-ts-kit/knex';
 import {

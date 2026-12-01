@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CatchUpSubscription,
-  ConcurrencyError,
-  InMemoryCheckpointStore,
-  InMemoryEventStore,
-  InMemoryLogger,
-  InMemoryUnitOfWork,
-  type StoredEvent,
-  type UnitOfWork,
-} from '@ddd-ts-kit/kernel';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+import type { StoredEvent, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { CatchUpSubscription, InMemoryCheckpointStore, InMemoryEventStore } from '@ddd-ts-kit/kernel/event-sourcing';
+import { InMemoryLogger, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 import { startCatchUp } from '@/platform/event-store/start-catch-up';
 
 const at = new Date('2026-03-02T09:00:00.000Z');

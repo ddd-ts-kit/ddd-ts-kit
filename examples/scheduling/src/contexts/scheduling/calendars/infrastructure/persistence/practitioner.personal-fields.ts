@@ -1,4 +1,4 @@
-import { personalFields, type PersonalFieldsOptions } from '@ddd-ts-kit/kernel';
+import { personalFields, type PersonalFieldsOptions } from '@ddd-ts-kit/kernel/application';
 import { SCHEDULING_SCHEMA } from '@/contexts/scheduling/shared/infrastructure/persistence/scheduling.schema';
 
 /** A row of the practitioner directory, as far as a person is concerned. */

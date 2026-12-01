@@ -1,4 +1,4 @@
-import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { Delegation } from '@/contexts/identity/domain/aggregates/delegation.aggregate';
 import { DelegationAlreadyActive } from '@/contexts/identity/domain/errors/delegation-already-active.error';

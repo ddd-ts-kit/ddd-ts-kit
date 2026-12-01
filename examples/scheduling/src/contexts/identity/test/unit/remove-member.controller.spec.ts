@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { RemoveMemberCommand } from '@/contexts/identity/application/commands/remove-member/remove-member.command';
 import { NotAMember } from '@/contexts/identity/domain/errors/not-a-member.error';
 import { PracticeLeftUnmanaged } from '@/contexts/identity/domain/errors/practice-left-unmanaged.error';

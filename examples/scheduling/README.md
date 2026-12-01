@@ -254,7 +254,7 @@ PostgreSQL, `knex-relation-tuple-store.ts`, behind the same port):
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
 import { defineSchema, InMemoryRelationTupleStore, RelationBasedAuthorizer, via } from '@ddd-ts-kit/auth/rebac';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 const schedulingPermissions = definePermissions('scheduling', {
   'appointment.book': { description: 'Book appointment' },
@@ -318,7 +318,7 @@ declarations the handler needs; the real files are under
 <!-- checked sample: legacy-decorators -->
 ```ts
 import { Access, definePermissions, type PolicyContext } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, isAuthenticated, type Actor, type Clock } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, isAuthenticated, type Actor, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Policy, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // The domain of scheduling, reduced to what this case needs.
@@ -456,7 +456,8 @@ the purge always meet (`application/event-handlers/calendar-opening-hours-set.ev
 
 <!-- checked sample: legacy-decorators -->
 ```ts
-import { cacheTag, type CacheInvalidation, type DomainEvent } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import { cacheTag, type CacheInvalidation } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 export class CalendarOpeningHoursSet implements DomainEvent {

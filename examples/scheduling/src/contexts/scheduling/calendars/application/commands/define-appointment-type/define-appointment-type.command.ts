@@ -1,4 +1,4 @@
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 import { schedulingPermissions } from '@/contexts/scheduling/scheduling.permissions';
 import type { AppointmentTypeProps } from '@/contexts/scheduling/calendars/domain/value-objects/appointment-type.vo';

@@ -6,7 +6,7 @@ import {
   type HttpRequest,
   type PageBody,
 } from '@ddd-ts-kit/http';
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { agendaCriteria } from '@/contexts/scheduling/calendars/application/ports/agenda.port';
 import { SearchPracticeAgendaQuery } from '@/contexts/scheduling/calendars/application/queries/search-practice-agenda/search-practice-agenda.query';

@@ -3,23 +3,21 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { executionContext, stagedKeyOf, type BusMiddleware } from '@ddd-ts-kit/kernel/application';
 import {
   AcceptEveryFileScanner,
   FileStaging,
-  FixedClock,
-  FixedExecutionScope,
+  LocalFileStorage,
+  TenantFileKeys,
+  fileUploadsMiddleware,
+} from '@ddd-ts-kit/kernel/files';
+import {
   InMemoryCommandBus,
   InMemoryErrorReporter,
-  LocalFileStorage,
-  SequentialIdGenerator,
-  TenantFileKeys,
   atCommit,
-  executionContext,
-  fileUploadsMiddleware,
-  stagedKeyOf,
   unitOfWorkMiddleware,
-  type BusMiddleware,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { anActor } from '@ddd-ts-kit/auth/testing';
 import { AttachAppointmentDocumentCommand } from '@/contexts/scheduling/calendars/application/commands/attach-appointment-document/attach-appointment-document.command';
 import { AttachAppointmentDocumentHandler } from '@/contexts/scheduling/calendars/application/commands/attach-appointment-document/attach-appointment-document.handler';

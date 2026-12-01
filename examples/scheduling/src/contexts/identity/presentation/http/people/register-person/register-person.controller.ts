@@ -1,5 +1,5 @@
 import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { RegisterPersonCommand } from '@/contexts/identity/application/commands/register-person/register-person.command';
 import { RegisterPersonBody } from '@/contexts/identity/presentation/http/people/register-person/register-person.body';

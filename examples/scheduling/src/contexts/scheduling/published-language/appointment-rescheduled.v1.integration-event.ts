@@ -1,5 +1,5 @@
 import { defineIntegrationEvent } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { AppointmentRescheduledV1Payload } from '@/contexts/scheduling/published-language/appointment-rescheduled.v1.payload';
 

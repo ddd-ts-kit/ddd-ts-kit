@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { AddTimeOffCommand } from '@/contexts/scheduling/calendars/application/commands/add-time-off/add-time-off.command';
 import { TimeOffCoversAppointments } from '@/contexts/scheduling/calendars/domain/errors/time-off-covers-appointments.error';
 import { AddTimeOffController } from '@/contexts/scheduling/calendars/presentation/http/calendars/add-time-off/add-time-off.controller';

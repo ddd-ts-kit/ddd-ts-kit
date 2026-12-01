@@ -1,4 +1,4 @@
-import { aggregateMapper } from '@ddd-ts-kit/kernel';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 import { Reminder } from '@/contexts/notification/domain/aggregates/reminder.aggregate';
 import type {
   ReminderColumns,

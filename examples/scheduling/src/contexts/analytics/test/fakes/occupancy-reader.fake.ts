@@ -1,4 +1,11 @@
-import { Criteria, cursorPage, evaluateCriteria, scoped, type Page, type ScopedCriteria } from '@ddd-ts-kit/kernel';
+import {
+  Criteria,
+  cursorPage,
+  evaluateCriteria,
+  scoped,
+  type Page,
+  type ScopedCriteria,
+} from '@ddd-ts-kit/kernel/application';
 import {
   occupancyCriteria,
   type Occupancy,

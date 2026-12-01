@@ -1,13 +1,7 @@
 import { ForbiddenError } from '@ddd-ts-kit/auth';
 import { UseCaseGuard, type Resolve } from '@ddd-ts-kit/di';
-import {
-  Command,
-  ErrorReporter,
-  NoopErrorReporter,
-  UnitOfWork,
-  executionContext,
-  type Session,
-} from '@ddd-ts-kit/kernel';
+import { Command, ErrorReporter, UnitOfWork, executionContext, type Session } from '@ddd-ts-kit/kernel/application';
+import { NoopErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 import { anActor } from '@ddd-ts-kit/auth/testing';
 import { aSession } from '@ddd-ts-kit/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';

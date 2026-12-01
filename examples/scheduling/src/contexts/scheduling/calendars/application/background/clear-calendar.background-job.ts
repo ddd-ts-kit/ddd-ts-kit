@@ -1,11 +1,6 @@
 import { IsArray, IsNotEmpty, IsString } from 'class-validator';
-import {
-  isRefusal,
-  type Actor,
-  type BackgroundJob,
-  type BackgroundJobExecution,
-  type CommandBus,
-} from '@ddd-ts-kit/kernel';
+import { isRefusal } from '@ddd-ts-kit/kernel';
+import type { Actor, BackgroundJob, BackgroundJobExecution, CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Background } from '@ddd-ts-kit/kernel/declarations';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';

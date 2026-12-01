@@ -1,5 +1,5 @@
 import { defineIntegrationEvent } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { DelegationRevokedV1Payload } from '@/contexts/identity/published-language/delegation-revoked.v1.payload';
 

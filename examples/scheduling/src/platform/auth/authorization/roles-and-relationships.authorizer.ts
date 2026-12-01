@@ -11,7 +11,7 @@ import {
   type Explanation,
   type ListRequest,
 } from '@ddd-ts-kit/auth';
-import { isAnonymous, isSystem, type Actor } from '@ddd-ts-kit/kernel';
+import { isAnonymous, isSystem, type Actor } from '@ddd-ts-kit/kernel/application';
 import type { RoleGrant } from '@/platform/auth/authorization/role-grant';
 
 /** What decides when no role does: it must be able to enumerate, and to explain itself. */

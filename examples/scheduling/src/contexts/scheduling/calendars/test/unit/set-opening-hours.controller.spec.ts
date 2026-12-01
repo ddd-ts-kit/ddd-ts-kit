@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute, type RawHeaders } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus, expectVersion } from '@ddd-ts-kit/kernel';
+import { expectVersion } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { SetOpeningHoursCommand } from '@/contexts/scheduling/calendars/application/commands/set-opening-hours/set-opening-hours.command';
 import { InvalidRange } from '@/contexts/scheduling/calendars/domain/errors/invalid-range.error';
 import { SetOpeningHoursController } from '@/contexts/scheduling/calendars/presentation/http/calendars/set-opening-hours/set-opening-hours.controller';

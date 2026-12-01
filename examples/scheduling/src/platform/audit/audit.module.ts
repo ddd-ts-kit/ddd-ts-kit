@@ -1,7 +1,7 @@
 import { AuditReader, AuditTrail } from '@ddd-ts-kit/audit';
 import { defineContextModule, type ContextModule } from '@ddd-ts-kit/di';
 import { subscribeAll } from '@ddd-ts-kit/events';
-import { EventSubscribers, SubjectKeyStore } from '@ddd-ts-kit/kernel';
+import { EventSubscribers, SubjectKeyStore } from '@ddd-ts-kit/kernel/application';
 import { auditPermissions } from '@/platform/audit/audit.permissions';
 import type { Audit } from '@/platform/audit/create-audit';
 import { SearchAuditEntriesHandler } from '@/platform/audit/search-audit-entries/search-audit-entries.handler';

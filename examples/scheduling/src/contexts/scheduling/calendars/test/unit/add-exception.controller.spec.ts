@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { AddExceptionCommand } from '@/contexts/scheduling/calendars/application/commands/add-exception/add-exception.command';
 import { InvalidDay } from '@/contexts/scheduling/calendars/domain/errors/invalid-day.error';
 import { AddExceptionController } from '@/contexts/scheduling/calendars/presentation/http/calendars/add-exception/add-exception.controller';

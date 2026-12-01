@@ -1,5 +1,5 @@
 import { Access } from '@ddd-ts-kit/auth';
-import { type Clock } from '@ddd-ts-kit/kernel';
+import { type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { UnknownAppointment } from '@/contexts/scheduling/calendars/domain/errors/unknown-appointment.error';
 import type { AppointmentRepository } from '@/contexts/scheduling/calendars/domain/repositories/appointment.repository';

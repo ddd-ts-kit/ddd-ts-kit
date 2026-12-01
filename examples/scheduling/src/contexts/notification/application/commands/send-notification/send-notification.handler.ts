@@ -1,4 +1,4 @@
-import { type Clock, type IdGenerator } from '@ddd-ts-kit/kernel';
+import { type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { Notification } from '@/contexts/notification/domain/aggregates/notification.aggregate';
 import { ContactUnknown } from '@/contexts/notification/domain/errors/contact-unknown.error';

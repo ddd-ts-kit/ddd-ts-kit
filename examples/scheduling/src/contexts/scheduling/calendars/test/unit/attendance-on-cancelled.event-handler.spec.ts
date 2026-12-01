@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { NoteCancellationCommand } from '@/contexts/scheduling/calendars/application/commands/note-cancellation/note-cancellation.command';
 import { AttendanceOnCancelledEventHandler } from '@/contexts/scheduling/calendars/application/event-handlers/attendance-on-cancelled.event-handler';
 import { AppointmentCancelled } from '@/contexts/scheduling/calendars/domain/events/appointment-cancelled.event';

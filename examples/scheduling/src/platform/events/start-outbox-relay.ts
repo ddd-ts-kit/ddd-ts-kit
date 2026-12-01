@@ -1,13 +1,6 @@
 import { OutboxRelay, type OutboxStore, type RelaySignal } from '@ddd-ts-kit/events';
-import {
-  DeadLetterReports,
-  NoopErrorReporter,
-  SystemClock,
-  type ErrorReporter,
-  type IntegrationEventPublisher,
-  type Logger,
-  type Metrics,
-} from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, IntegrationEventPublisher, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports, NoopErrorReporter, SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 
 export interface OutboxRelayOptions {
   readonly store: OutboxStore;

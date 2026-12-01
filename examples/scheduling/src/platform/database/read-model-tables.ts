@@ -1,9 +1,6 @@
-import {
-  AsyncLocalStorageExecutionScope,
-  ReadModelTables,
-  type ExecutionScope,
-  type ReadModelInATable,
-} from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { ReadModelTables, type ReadModelInATable } from '@ddd-ts-kit/kernel/read-model';
 import type { Persistence } from '@/platform/database/persistence';
 // ddd-ts-kit:imports
 import { KnexOutcomeRegister } from '@/contexts/analytics/infrastructure/persistence/knex-outcome-register.repository';

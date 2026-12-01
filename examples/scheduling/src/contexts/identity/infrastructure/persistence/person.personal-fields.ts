@@ -1,4 +1,4 @@
-import { personalFields, type PersonalFieldsOptions } from '@ddd-ts-kit/kernel';
+import { personalFields, type PersonalFieldsOptions } from '@ddd-ts-kit/kernel/application';
 import { IDENTITY_SCHEMA } from '@/contexts/identity/infrastructure/persistence/identity.schema';
 import type { PersonRow } from '@/contexts/identity/infrastructure/persistence/person-row.schema';
 

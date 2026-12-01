@@ -1,5 +1,5 @@
 import { ForbiddenError } from '@ddd-ts-kit/auth';
-import { isImpersonated, type BusMiddleware, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { isImpersonated, type BusMiddleware, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 /** The reason of the refusal, as a client and the logs read it. */
 const IMPERSONATION_READ_ONLY = 'IMPERSONATION_READ_ONLY';

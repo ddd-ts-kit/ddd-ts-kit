@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryQueryBus } from '@ddd-ts-kit/kernel';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { SearchOccupancyQuery } from '@/contexts/analytics/application/queries/search-occupancy/search-occupancy.query';
 import { SearchOccupancyController } from '@/contexts/analytics/presentation/http/practices/search-occupancy/search-occupancy.controller';
 import { anOccupancy } from '@/contexts/analytics/test/builders/occupancy.builder';

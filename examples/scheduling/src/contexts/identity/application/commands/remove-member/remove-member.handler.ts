@@ -1,4 +1,4 @@
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { UnknownPractice } from '@/contexts/identity/domain/errors/unknown-practice.error';
 import type { PracticeRepository } from '@/contexts/identity/domain/repositories/practice.repository';

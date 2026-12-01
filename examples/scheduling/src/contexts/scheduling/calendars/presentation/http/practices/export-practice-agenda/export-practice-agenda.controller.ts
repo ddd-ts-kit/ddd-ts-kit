@@ -1,5 +1,5 @@
 import { Controller, everyPage, streamSchemaOf, type HttpRequest } from '@ddd-ts-kit/http';
-import { Criteria, cursorPage, type QueryBus } from '@ddd-ts-kit/kernel';
+import { Criteria, cursorPage, type QueryBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import type { AgendaEntry } from '@/contexts/scheduling/calendars/application/ports/agenda.port';
 import { SearchPracticeAgendaQuery } from '@/contexts/scheduling/calendars/application/queries/search-practice-agenda/search-practice-agenda.query';

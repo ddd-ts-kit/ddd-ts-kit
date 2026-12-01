@@ -1,4 +1,4 @@
-import { scoped } from '@ddd-ts-kit/kernel';
+import { scoped } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler } from '@ddd-ts-kit/kernel/declarations';
 import { AttendanceRecord } from '@/contexts/scheduling/calendars/domain/aggregates/attendance-record.aggregate';
 import type { AttendanceHistory } from '@/contexts/scheduling/calendars/application/ports/attendance-history.port';

@@ -1,4 +1,4 @@
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { KnexContext, KnexPersonalDataErasure } from '@ddd-ts-kit/knex';
 import { IdentityPersonalDataErasure } from '@/contexts/identity/application/ports/identity-personal-data-erasure.port';

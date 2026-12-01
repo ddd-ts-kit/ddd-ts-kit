@@ -3,7 +3,7 @@ import {
   InMemorySnapshotStore,
   InMemorySubjectKeyStore,
   PersonalDataCipher,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/event-sourcing';
 import type { AttendanceRecord } from '@/contexts/scheduling/calendars/domain/aggregates/attendance-record.aggregate';
 import type { AttendanceRecordRepository } from '@/contexts/scheduling/calendars/domain/repositories/attendance-record.repository';
 import { EventStoreAttendanceRecordRepository } from '@/contexts/scheduling/calendars/infrastructure/persistence/event-store-attendance-record.repository';

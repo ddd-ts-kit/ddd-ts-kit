@@ -1,4 +1,4 @@
-import { AuthorizedQuery, type Actor, type Criteria } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor, type Criteria } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 import { schedulingPermissions } from '@/contexts/scheduling/scheduling.permissions';
 import type { AttendanceEntry } from '@/contexts/scheduling/calendars/application/ports/attendance-history.port';

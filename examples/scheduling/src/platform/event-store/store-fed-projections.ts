@@ -4,7 +4,7 @@ import {
   EventStoreProjectionRebuild,
   type EventStoreRebuildReport,
   type PersonalDataCipher,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/event-sourcing';
 import { applyingProjection } from '@ddd-ts-kit/kernel/declarations';
 import type { Persistence } from '@/platform/database/persistence';
 import type { AttendanceRecordEvent } from '@/contexts/scheduling/calendars/domain/aggregates/attendance-record.aggregate';

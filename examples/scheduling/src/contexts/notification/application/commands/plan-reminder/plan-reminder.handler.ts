@@ -1,4 +1,4 @@
-import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { Reminder } from '@/contexts/notification/domain/aggregates/reminder.aggregate';
 import type { ReminderRepository } from '@/contexts/notification/domain/repositories/reminder.repository';

@@ -1,4 +1,4 @@
-import type { Metrics } from '@ddd-ts-kit/kernel';
+import type { Metrics } from '@ddd-ts-kit/kernel/application';
 import { openTelemetryMetrics } from '@ddd-ts-kit/tracing';
 
 // On the meter provider `initTracing` registered (`tracing.ts`, imported first by main.ts): the

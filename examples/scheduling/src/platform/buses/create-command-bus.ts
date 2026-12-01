@@ -1,13 +1,7 @@
 import { loggingMiddleware, metricsMiddleware } from '@ddd-ts-kit/aspects';
 import { UseCaseGuard, type Resolve } from '@ddd-ts-kit/di';
-import {
-  ErrorReporter,
-  InMemoryCommandBus,
-  UnitOfWork,
-  errorReportingMiddleware,
-  unitOfWorkMiddleware,
-  type BusMiddleware,
-} from '@ddd-ts-kit/kernel';
+import { ErrorReporter, UnitOfWork, type BusMiddleware } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, errorReportingMiddleware, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { relayWakeUpMiddleware } from '@ddd-ts-kit/redis';
 import { stagingUploads } from '@/platform/files/staging-uploads';
 import type { Foundations } from '@/platform/composition/lay-foundations';

@@ -1,4 +1,4 @@
-import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { DelegationRevoked } from '@/contexts/identity/domain/events/delegation-revoked.event';
 import { delegationRevokedV1 } from '@/contexts/identity/published-language/delegation-revoked.v1.integration-event';

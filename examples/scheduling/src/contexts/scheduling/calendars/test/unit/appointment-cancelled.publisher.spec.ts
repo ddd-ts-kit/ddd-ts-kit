@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryEventBus, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { AppointmentCancelledPublisher } from '@/contexts/scheduling/calendars/application/integration/publishers/appointment-cancelled.publisher';
 import { AppointmentCancelled } from '@/contexts/scheduling/calendars/domain/events/appointment-cancelled.event';
 import { Cancellation } from '@/contexts/scheduling/calendars/domain/value-objects/cancellation.vo';

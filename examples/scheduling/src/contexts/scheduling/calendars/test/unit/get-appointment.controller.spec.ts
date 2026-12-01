@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, createErrorMapper, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryQueryBus } from '@ddd-ts-kit/kernel';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { errorStatuses } from '@/platform/http/error-statuses';
 import { GetAppointmentQuery } from '@/contexts/scheduling/calendars/application/queries/get-appointment/get-appointment.query';
 import { UnknownAppointment } from '@/contexts/scheduling/calendars/domain/errors/unknown-appointment.error';

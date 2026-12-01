@@ -1,4 +1,5 @@
-import { LocalFileStorage, type FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
+import { LocalFileStorage } from '@ddd-ts-kit/kernel/files';
 import type { FilesConfig } from '@/platform/config/read-files';
 
 /**

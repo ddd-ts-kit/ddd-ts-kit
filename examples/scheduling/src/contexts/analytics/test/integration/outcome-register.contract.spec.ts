@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
-import { Criteria, scoped, FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { Criteria, scoped } from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { storableStamp } from '@/shared-kernel/storable-stamp';
 import { openTestDatabase, type TestDatabase } from '@/platform/database/open-test-database';
 import type { Outcome, OutcomeRegister } from '@/contexts/analytics/application/ports/outcome-register.port';

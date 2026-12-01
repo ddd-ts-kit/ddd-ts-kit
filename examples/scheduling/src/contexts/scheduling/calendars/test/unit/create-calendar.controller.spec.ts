@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { CreateCalendarCommand } from '@/contexts/scheduling/calendars/application/commands/create-calendar/create-calendar.command';
 import { UnknownPractitioner } from '@/contexts/scheduling/calendars/domain/errors/unknown-practitioner.error';
 import { CreateCalendarController } from '@/contexts/scheduling/calendars/presentation/http/calendars/create-calendar/create-calendar.controller';

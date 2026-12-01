@@ -1,4 +1,9 @@
-import { defineStoredEvent, personalData, type PersonalValue, type StoredEventTypes } from '@ddd-ts-kit/kernel';
+import {
+  defineStoredEvent,
+  personalData,
+  type PersonalValue,
+  type StoredEventTypes,
+} from '@ddd-ts-kit/kernel/application';
 import type { AttendanceRecordEvent } from '@/contexts/scheduling/calendars/domain/aggregates/attendance-record.aggregate';
 import { AttendanceRecordCancellationNoted } from '@/contexts/scheduling/calendars/domain/events/attendance-record-cancellation-noted.event';
 import { AttendanceRecordCreated } from '@/contexts/scheduling/calendars/domain/events/attendance-record-created.event';

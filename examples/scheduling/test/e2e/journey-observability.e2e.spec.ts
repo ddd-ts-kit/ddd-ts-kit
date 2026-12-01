@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryErrorReporter } from '@ddd-ts-kit/kernel';
+import { InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 import { expectProblem, expectStatus, type HttpClient } from '@ddd-ts-kit/testing/e2e';
 import { expectSpanTree, installTestTracing, type ExpectedSpan, type SpanNode } from '@ddd-ts-kit/tracing/testing';
 import type { LogSettings } from '@/platform/observability/create-logger';

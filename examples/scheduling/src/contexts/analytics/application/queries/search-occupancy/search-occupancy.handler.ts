@@ -1,5 +1,5 @@
 import { Access } from '@ddd-ts-kit/auth';
-import { scoped } from '@ddd-ts-kit/kernel';
+import { scoped } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler } from '@ddd-ts-kit/kernel/declarations';
 import { analyticsPermissions } from '@/contexts/analytics/analytics.permissions';
 import type { OccupancyReader } from '@/contexts/analytics/application/ports/occupancy-reader.port';

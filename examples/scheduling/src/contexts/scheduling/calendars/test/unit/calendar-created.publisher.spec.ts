@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryEventBus, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { CalendarCreatedPublisher } from '@/contexts/scheduling/calendars/application/integration/publishers/calendar-created.publisher';
 import { CalendarCreated } from '@/contexts/scheduling/calendars/domain/events/calendar-created.event';
 

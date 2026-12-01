@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryQueryBus } from '@ddd-ts-kit/kernel';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { GetClearanceQuery } from '@/contexts/scheduling/calendars/application/queries/get-clearance/get-clearance.query';
 import { UnknownClearance } from '@/contexts/scheduling/calendars/domain/errors/unknown-clearance.error';
 import { GetClearanceController } from '@/contexts/scheduling/calendars/presentation/http/calendars/get-clearance/get-clearance.controller';

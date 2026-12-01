@@ -12,7 +12,6 @@ import {
   Lock,
   Logger,
   Metrics,
-  PersonalDataCipher,
   ProcessStore,
   ProcessedEventStore,
   RateLimiter,
@@ -20,8 +19,9 @@ import {
   SubjectKeyStore,
   UnitOfWork,
   type ErrorReporter,
-  type ReadModelTablesAtStart,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
+import type { ReadModelTablesAtStart } from '@ddd-ts-kit/kernel/read-model';
 import { KnexContext } from '@ddd-ts-kit/knex';
 import { JobStore } from '@ddd-ts-kit/scheduling';
 import type { ConsumerTrace } from '@ddd-ts-kit/tracing';

@@ -7,7 +7,7 @@ import { AppointmentCancelledEventHandler } from '@/contexts/scheduling/waitlist
 import { AppointmentExpiredEventHandler } from '@/contexts/scheduling/waitlist/application/event-handlers/appointment-expired.event-handler';
 import { AppointmentRescheduledEventHandler } from '@/contexts/scheduling/waitlist/application/event-handlers/appointment-rescheduled.event-handler';
 import { WaitlistRepository } from '@/contexts/scheduling/waitlist/domain/repositories/waitlist.repository';
-import { Clock, CommandBus, IdGenerator } from '@ddd-ts-kit/kernel';
+import { Clock, CommandBus, IdGenerator } from '@ddd-ts-kit/kernel/application';
 
 export * from '@/contexts/scheduling/waitlist/application/commands/join-waitlist/join-waitlist.command';
 export * from '@/contexts/scheduling/waitlist/application/commands/join-waitlist/join-waitlist.handler';

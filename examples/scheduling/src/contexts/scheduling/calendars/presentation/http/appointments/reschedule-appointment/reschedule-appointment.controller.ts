@@ -1,5 +1,5 @@
 import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import type { Actor, CommandBus } from '@ddd-ts-kit/kernel';
+import type { Actor, CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { RescheduleAppointmentCommand } from '@/contexts/scheduling/calendars/application/commands/reschedule-appointment/reschedule-appointment.command';
 import { RescheduleAppointmentParams } from '@/contexts/scheduling/calendars/presentation/http/appointments/reschedule-appointment/reschedule-appointment.params';

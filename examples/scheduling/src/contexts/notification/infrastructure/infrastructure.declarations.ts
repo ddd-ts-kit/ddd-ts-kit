@@ -6,7 +6,7 @@ import { KnexNotificationPersonalDataExport } from '@/contexts/notification/infr
 import { KnexNotificationRepository } from '@/contexts/notification/infrastructure/persistence/knex-notification.repository';
 import { KnexReminderRepository } from '@/contexts/notification/infrastructure/persistence/knex-reminder.repository';
 import { KnexSearchNotificationsReader } from '@/contexts/notification/infrastructure/persistence/knex-search-notifications-reader.repository';
-import { Clock, ExecutionScope, Logger } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, Logger } from '@ddd-ts-kit/kernel/application';
 import { KnexContext } from '@ddd-ts-kit/knex';
 
 export * from '@/contexts/notification/infrastructure/external/remote-mailer.adapter';

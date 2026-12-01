@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RoleBasedAuthorizer } from '@ddd-ts-kit/auth';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { appointmentExpiredV1 } from '@/contexts/scheduling/published-language';
 import { notificationPermissions } from '@/contexts/notification/notification.permissions';
 import { SchedulingAppointmentExpiredIntegrationHandler } from '@/contexts/notification/application/integration/handlers/scheduling-appointment-expired.integration-handler';

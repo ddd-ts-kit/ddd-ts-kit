@@ -1,4 +1,4 @@
-import { type Clock } from '@ddd-ts-kit/kernel';
+import { type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { PersonNotRegistered } from '@/contexts/identity/domain/errors/person-not-registered.error';
 import { UnknownPractice } from '@/contexts/identity/domain/errors/unknown-practice.error';

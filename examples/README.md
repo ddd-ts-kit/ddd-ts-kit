@@ -85,7 +85,7 @@ use the legacy decorators, as the example does):
 <!-- checked sample: legacy-decorators -->
 ```ts
 import { definePermissions, type PolicyContext } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, isAuthenticated, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, isAuthenticated, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Policy, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // Declared here so that the sample compiles alone: in the example, it is the aggregate.
@@ -149,7 +149,8 @@ appointment that has ended.
 <!-- checked sample: legacy-decorators -->
 ```ts
 import { Access, definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, DomainRefusal, ValueObject, type Clock } from '@ddd-ts-kit/kernel';
+import { DomainRefusal, ValueObject } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // Declared here so that the sample compiles alone: they are files of the context in the example.

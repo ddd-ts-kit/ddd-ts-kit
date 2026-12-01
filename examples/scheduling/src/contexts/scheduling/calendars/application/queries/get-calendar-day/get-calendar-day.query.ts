@@ -1,4 +1,4 @@
-import { AuthorizedQuery, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 import { schedulingPermissions } from '@/contexts/scheduling/scheduling.permissions';
 import type { GetCalendarDayResult } from '@/contexts/scheduling/calendars/application/queries/get-calendar-day/get-calendar-day.result';

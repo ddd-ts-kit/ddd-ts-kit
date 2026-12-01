@@ -1,5 +1,5 @@
 import { Access } from '@ddd-ts-kit/auth';
-import { Criteria, offsetPage, scoped, type ReadScope } from '@ddd-ts-kit/kernel';
+import { Criteria, offsetPage, scoped, type ReadScope } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler } from '@ddd-ts-kit/kernel/declarations';
 import type { Calendar } from '@/contexts/scheduling/calendars/domain/aggregates/calendar.aggregate';
 import { InvalidDay } from '@/contexts/scheduling/calendars/domain/errors/invalid-day.error';

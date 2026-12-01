@@ -1,4 +1,4 @@
-import { AuthorizedQuery, type Actor, type Criteria } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor, type Criteria } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 import { analyticsPermissions } from '@/contexts/analytics/analytics.permissions';
 import type { Occupancy } from '@/contexts/analytics/application/ports/occupancy-reader.port';

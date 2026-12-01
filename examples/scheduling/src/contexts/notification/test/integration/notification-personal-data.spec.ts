@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
-import { FixedClock, FixedExecutionScope, NotADataSubjectIdError } from '@ddd-ts-kit/kernel';
+import { NotADataSubjectIdError } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import type { Contact } from '@/contexts/notification/application/ports/contacts.port';
 import { KnexContacts } from '@/contexts/notification/infrastructure/persistence/knex-contacts.repository';
 import { KnexNotificationPersonalDataErasure } from '@/contexts/notification/infrastructure/persistence/knex-notification-personal-data-erasure.repository';

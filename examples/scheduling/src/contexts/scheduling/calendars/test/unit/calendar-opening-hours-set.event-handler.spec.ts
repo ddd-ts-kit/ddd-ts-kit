@@ -5,7 +5,7 @@ import {
   InMemoryUnitOfWork,
   announceDomainEvents,
   unitOfWorkStage,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 import { CalendarOpeningHoursSetEventHandler } from '@/contexts/scheduling/calendars/application/event-handlers/calendar-opening-hours-set.event-handler';
 import { CalendarOpeningHoursSet } from '@/contexts/scheduling/calendars/domain/events/calendar-opening-hours-set.event';
 

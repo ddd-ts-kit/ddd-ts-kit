@@ -1,13 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AccessScope } from '@ddd-ts-kit/auth';
-import {
-  FixedClock,
-  FixedExecutionScope,
-  cursorPage,
-  executionContext,
-  offsetPage,
-  systemActor,
-} from '@ddd-ts-kit/kernel';
+import { cursorPage, executionContext, offsetPage, systemActor } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import type { SearchNotificationsReader } from '@/contexts/notification/application/ports/search-notifications-reader.port';
 import type { Notification } from '@/contexts/notification/domain/aggregates/notification.aggregate';
 import { KnexSearchNotificationsReader } from '@/contexts/notification/infrastructure/persistence/knex-search-notifications-reader.repository';

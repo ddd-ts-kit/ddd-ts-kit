@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { JoinWaitlistCommand } from '@/contexts/scheduling/waitlist/application/commands/join-waitlist/join-waitlist.command';
 import { AlreadyWaiting } from '@/contexts/scheduling/waitlist/domain/errors/already-waiting.error';
 import { JoinWaitlistController } from '@/contexts/scheduling/waitlist/presentation/http/calendars/join-waitlist/join-waitlist.controller';
