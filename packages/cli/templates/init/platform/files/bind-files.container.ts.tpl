@@ -27,7 +27,5 @@ export function bindFiles(builder: ModuleBuilder, storage: FileStorage): void {
 
   builder
     .bind(FileStaging)
-    .toFactory(
-      (resolve) => new StorageFileStaging(resolve(FileStorage), resolve(FileScanner), resolve(ErrorReporter)),
-    );
+    .toFactory((resolve) => new StorageFileStaging(resolve(FileStorage), resolve(FileScanner), resolve(ErrorReporter)));
 }
