@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { FileError, stagedKeyOf, type PendingUpload } from '../src/application';
-import { FileStaging, InMemoryFileStorage } from '../src/files';
+import { InMemoryFileStorage, StorageFileStaging } from '../src/files';
 import { InMemoryErrorReporter } from '../src/infrastructure';
 
 const PDF = new Uint8Array(Buffer.from('%PDF-1.7\n%%EOF\n'));
@@ -13,7 +13,7 @@ function aDesk() {
 
   return {
     storage,
-    staging: new FileStaging(storage, { scan: async () => ({ accepted: true }) }, new InMemoryErrorReporter()),
+    staging: new StorageFileStaging(storage, { scan: async () => ({ accepted: true }) }, new InMemoryErrorReporter()),
   };
 }
 
@@ -25,7 +25,7 @@ const codeOf = (work: Promise<unknown>) =>
 
 const tokenOf = (url: string) => new URL(url).searchParams.get('token') ?? '';
 
-describe('FileStaging, for a file sent straight to the storage', () => {
+describe('StorageFileStaging, for a file sent straight to the storage', () => {
   it('signs a link for the client and answers the grant the server keeps: key, cap and media types', async () => {
     const { staging } = aDesk();
 

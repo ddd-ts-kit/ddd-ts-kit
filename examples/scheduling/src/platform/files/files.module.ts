@@ -1,6 +1,6 @@
 import { defineContextModule, type ContextModule } from '@ddd-ts-kit/di';
-import { Clock, type FileStorage } from '@ddd-ts-kit/kernel/application';
-import { FileStaging, PurgeStagedFiles } from '@ddd-ts-kit/kernel/files';
+import { Clock, FileStaging, type FileStorage } from '@ddd-ts-kit/kernel/application';
+import { PurgeStagedFiles } from '@ddd-ts-kit/kernel/files';
 import { bindFiles } from '@/platform/files/bind-files';
 
 /**

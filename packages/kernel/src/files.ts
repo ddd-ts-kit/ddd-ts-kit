@@ -1,6 +1,6 @@
 export * from './infrastructure/files/accept-every-file-scanner';
 export * from './infrastructure/files/file-inspection';
-export * from './infrastructure/files/file-staging';
+export * from './infrastructure/files/storage-file-staging';
 export * from './infrastructure/files/file-uploads-middleware';
 export * from './infrastructure/files/in-memory-file-storage';
 export * from './infrastructure/files/local-file-storage';

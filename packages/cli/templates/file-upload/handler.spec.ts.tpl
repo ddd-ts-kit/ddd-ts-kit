@@ -9,8 +9,8 @@ import { KitCodes } from '@ddd-ts-kit/kernel';
 {{/if}}
 import {
   AcceptEveryFileScanner,
-  FileStaging,
   InMemoryFileStorage,
+  StorageFileStaging,
   TenantFileKeys,
   fileUploadsMiddleware,
 } from '@ddd-ts-kit/kernel/files';
@@ -67,7 +67,7 @@ function aFile() {
 function arrange() {
   const { commandBus, clock, ids } = createTestBuses({ idPrefix: 'file' });
   const storage = new InMemoryFileStorage({ clock });
-  const staging = new FileStaging(storage, new AcceptEveryFileScanner(), new InMemoryErrorReporter());
+  const staging = new StorageFileStaging(storage, new AcceptEveryFileScanner(), new InMemoryErrorReporter());
 
   const keys = new TenantFileKeys(ids, clock);
 

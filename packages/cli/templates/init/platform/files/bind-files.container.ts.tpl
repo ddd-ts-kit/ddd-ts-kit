@@ -5,10 +5,11 @@ import {
   ExecutionScope,
   FileKeys,
   FileScanner,
+  FileStaging,
   FileStorage,
   IdGenerator,
 } from '@ddd-ts-kit/kernel/application';
-import { AcceptEveryFileScanner, FileStaging, TenantFileKeys } from '@ddd-ts-kit/kernel/files';
+import { AcceptEveryFileScanner, StorageFileStaging, TenantFileKeys } from '@ddd-ts-kit/kernel/files';
 
 /**
  * The ports of files on a storage: the keys generated on the server, under the tenant when there
@@ -26,5 +27,7 @@ export function bindFiles(builder: ModuleBuilder, storage: FileStorage): void {
 
   builder
     .bind(FileStaging)
-    .toFactory((resolve) => new FileStaging(resolve(FileStorage), resolve(FileScanner), resolve(ErrorReporter)));
+    .toFactory(
+      (resolve) => new StorageFileStaging(resolve(FileStorage), resolve(FileScanner), resolve(ErrorReporter)),
+    );
 }

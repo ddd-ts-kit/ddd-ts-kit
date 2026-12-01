@@ -147,6 +147,7 @@ export * from './application/ports/event-subscribers';
 export * from './application/ports/execution-scope';
 export * from './application/ports/file-keys';
 export * from './application/ports/file-scanner';
+export * from './application/ports/file-staging';
 export * from './application/ports/file-storage';
 export * from './application/ports/id-generator';
 export * from './application/ports/integration-event-publisher';

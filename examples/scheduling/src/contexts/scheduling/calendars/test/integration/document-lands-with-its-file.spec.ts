@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { executionContext, stagedKeyOf, type BusMiddleware } from '@ddd-ts-kit/kernel/application';
 import {
   AcceptEveryFileScanner,
-  FileStaging,
+  StorageFileStaging,
   LocalFileStorage,
   TenantFileKeys,
   fileUploadsMiddleware,
@@ -86,7 +86,7 @@ async function arrange(...inside: readonly BusMiddleware[]) {
   const { unitOfWork, database: context } = database.persistence;
   const appointments = new KnexAppointmentRepository(context, scope, clock);
   const storage = new LocalFileStorage({ directory });
-  const staging = new FileStaging(storage, new AcceptEveryFileScanner(), new InMemoryErrorReporter());
+  const staging = new StorageFileStaging(storage, new AcceptEveryFileScanner(), new InMemoryErrorReporter());
   const keys = new TenantFileKeys(new SequentialIdGenerator('file'), clock, scope);
 
   await unitOfWork.run(() => appointments.save(anAppointment().identifiedBy('appointment-1').build()));

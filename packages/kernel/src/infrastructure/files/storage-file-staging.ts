@@ -16,44 +16,31 @@ import type { StoredFile } from '../../domain/stored-file';
 import type { UploadUrlOptions } from '../../application/files/upload-url-options';
 import type { ErrorReporter } from '../../application/ports/error-reporter';
 import type { FileScanner } from '../../application/ports/file-scanner';
+import { FileStaging } from '../../application/ports/file-staging';
 import type { FileStorage } from '../../application/ports/file-storage';
 import { afterCommit } from '../domain-events/after-commit';
 import { atCommit } from '../domain-events/at-commit';
 import { FileInspection } from './file-inspection';
 
 /**
- * Keeps the storage consistent with the database, which a write to the storage cannot join in a
- * transaction. A file is staged first (under `staging/`, scanned, where nothing reads), before
- * the unit of work opens when it comes from a client. The handler records its reference, under
- * its final key, in the aggregate it saves, and asks for `promoteOnCommit`: the file moves to its
- * key as the last step of the transaction, and back to `staging/` if the transaction rolls back.
- * So a committed row never points into `staging/`, and every staged file is an orphan (a refused
- * command, a rollback, an upload never confirmed) that `purge` removes on a schedule.
+ * The staging of files over a `FileStorage`: what is staged sits under `staging/` of the storage,
+ * a promotion is a move, registered with the unit of work in progress.
  */
-export class FileStaging {
-  static {
-    Object.defineProperty(this, 'tokenKey', { value: 'kernel.FileStaging' });
-  }
-
+export class StorageFileStaging extends FileStaging {
   constructor(
     private readonly storage: FileStorage,
     private readonly scanner: FileScanner,
     private readonly reporter: ErrorReporter,
-  ) {}
+  ) {
+    super();
+  }
 
-  /** Writes the content under the staged key, then has it scanned; a refused file is removed and `FILE_REJECTED` thrown. */
   async stage(key: string, content: FileSource, options: PutOptions): Promise<StoredFile> {
     const staged = await this.storage.put(stagedKeyOf(assertFinalKey(key)), content, options);
 
     return this.scanned({ ...staged, key });
   }
 
-  /**
-   * A request the client sends the file with, straight to the staged key, and the grant to keep
-   * on the server (on the aggregate that awaits the file) for `confirm` to read back. The grant
-   * carries the text rule and the content rules stated with the accepted media types; an accepted
-   * type no content could prove is a defect of the caller, thrown here and never signed.
-   */
   async uploadUrl(
     key: string,
     options: UploadUrlOptions & Pick<ContentExpectation, 'accepted' | 'text' | 'contentRules'>,
@@ -76,11 +63,6 @@ export class FileStaging {
     return { link, pending: { key, mediaType: mediaTypeOf(mediaType), accepted, maxBytes, ...rules } };
   }
 
-  /**
-   * Reads a file uploaded straight to the staged key of a grant the server kept: its size against
-   * the cap of the grant, its media type on its bytes, its checksum, the scan. A file that fails
-   * is discarded.
-   */
   async confirm(pending: PendingUpload): Promise<StoredFile> {
     const { key, maxBytes } = pending;
     const content = await this.storage.get(stagedKeyOf(assertFinalKey(key)));
@@ -104,16 +86,10 @@ export class FileStaging {
     });
   }
 
-  /**
-   * Moves the staged file to its key as the last step of the unit of work in progress, so that
-   * the commit and the file land together: a promotion that fails rolls the command back, and a
-   * transaction that rolls back after it returns the file to `staging/`. At once outside of any.
-   */
   promoteOnCommit(key: string): Promise<void> {
     return atCommit({ apply: () => this.promote(key), undo: () => this.returnToStaging(key) });
   }
 
-  /** Moves the staged file to its key. Promoting twice is not an error; a key staged nowhere and stored nowhere is `FILE_NOT_FOUND`. */
   async promote(key: string): Promise<void> {
     if ((await this.storage.stat(stagedKeyOf(assertFinalKey(key)))) !== undefined) {
       await this.storage.move(stagedKeyOf(key), key);
@@ -126,7 +102,6 @@ export class FileStaging {
     }
   }
 
-  /** Deletes a stored file once the unit of work in progress has committed, the one its aggregate no longer references; a failure is reported. */
   deleteAfterCommit(key: string): Promise<void> {
     return afterCommit(async () => {
       await this.storage.delete(key).catch((error: unknown) => {
@@ -135,15 +110,10 @@ export class FileStaging {
     });
   }
 
-  /** Removes a staged file, one a command will not record. */
   discard(key: string): Promise<void> {
     return this.storage.delete(stagedKeyOf(key));
   }
 
-  /**
-   * Removes the staged files older than the instant; answers how many. Each is an orphan: no
-   * committed row points into `staging/`, since a promotion lands with its commit.
-   */
   async purge(olderThan: Date): Promise<number> {
     let purged = 0;
 
