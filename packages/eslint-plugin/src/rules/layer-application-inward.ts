@@ -7,7 +7,7 @@ import { importListener } from '../support/imports/import-listener';
 import { inLayer } from '../support/imports/in-layer';
 import { OUTSIDE_CONCERN_MESSAGE } from '../support/outside-concerns/outside-concern-message';
 import { judgePackage } from '../support/outside-concerns/judge-package';
-import { OUTER_ENTRY_MESSAGE } from '../support/outside-concerns/outer-entry';
+import { OUTER_ENTRY_MESSAGE } from '../support/outside-concerns/outer-entry-message';
 
 const INWARD: readonly Layer[] = ['domain', 'application', 'published-language'];
 
@@ -44,7 +44,7 @@ export const layerApplicationInward = defineRule<'package' | 'entry' | 'outsideC
       }
 
       if (target.kind === 'package') {
-        const judgment = judgePackage('The application layer', { name: target.name, specifier }, allowed);
+        const judgment = judgePackage('application', { name: target.name, specifier }, allowed);
 
         if (judgment !== undefined) {
           report({ node, messageId: judgment.messageId, data: { ...judgment.data, context: here.context } });

@@ -2,7 +2,7 @@ import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { StoredFile } from '../src';
 import { Command, FileUpload } from '../src/application';
-import { FileStaging, InMemoryFileStorage, TenantFileKeys, fileUploadsMiddleware } from '../src/files';
+import { InMemoryFileStorage, StorageFileStaging, TenantFileKeys, fileUploadsMiddleware } from '../src/files';
 import { InMemoryCommandBus, InMemoryErrorReporter, unitOfWorkMiddleware, unitOfWorkOver } from '../src/infrastructure';
 import { FixedClock, SequentialIdGenerator } from '../src/testing';
 
@@ -28,7 +28,7 @@ function aBus() {
 
   const desk = {
     keys: new TenantFileKeys(new SequentialIdGenerator('file'), new FixedClock(new Date('2026-03-01T10:00:00.000Z'))),
-    staging: new FileStaging(storage, { scan: async () => ({ accepted: true }) }, new InMemoryErrorReporter()),
+    staging: new StorageFileStaging(storage, { scan: async () => ({ accepted: true }) }, new InMemoryErrorReporter()),
   };
 
   const seenWhenTheTransactionBegan: string[][] = [];

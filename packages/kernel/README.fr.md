@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:ff5a96aec59719df -->
+<!-- translation-of: README.md sha256:99d7780bb2df8086 -->
 
 # @ddd-ts-kit/kernel
 
@@ -21,14 +21,15 @@ Un point d'entrée par couche et par sujet d'infrastructure, et un nom n'en habi
 | `@ddd-ts-kit/kernel/declarations` | les décorateurs par lesquels une classe dit ce qu'elle est (voir « Déclarations ») | `application/`, `infrastructure/`, `presentation/` |
 | `@ddd-ts-kit/kernel/infrastructure` | les adaptateurs à un seul processus (`InMemoryCommandBus`, `InMemoryUnitOfWork`, `InMemoryCache`, `SystemClock`, `UuidGenerator`, les `Noop*`), l'unité de travail et les événements de domaine à l'enregistrement, `aggregateMapper`, `optimisticUpdate`, les portées `AsyncLocalStorage` | `infrastructure/` et la plateforme |
 | `@ddd-ts-kit/kernel/event-sourcing` | les *event stores* (`InMemoryEventStore`, `PostgresEventStore`), `EventSourcedRepository`, `EventSerializer`, `PersonalDataCipher`, les instantanés, les points de reprise, `CatchUpSubscription` | `infrastructure/` et la plateforme |
-| `@ddd-ts-kit/kernel/files` | les connecteurs de stockage de fichiers (`LocalFileStorage`, `InMemoryFileStorage`), `FileStaging`, `FileInspection`, `TenantFileKeys`, `fileUploadsMiddleware` | la plateforme, et un cas d'usage pour le type de `FileStaging` |
+| `@ddd-ts-kit/kernel/files` | les connecteurs de stockage de fichiers (`LocalFileStorage`, `InMemoryFileStorage`), `StorageFileStaging`, `FileInspection`, `TenantFileKeys`, `fileUploadsMiddleware` | la plateforme |
 | `@ddd-ts-kit/kernel/read-model` | les *stores* de modèle de lecture (`TableReadModelStore`, `InMemoryReadModelStore`, `ShadowReadModelStore`), `ProjectionRebuild`, `ReadModelTables` | `infrastructure/` et la plateforme |
 | `@ddd-ts-kit/kernel/testing` | les doubles d'une *spec* : `FixedClock`, `SequentialIdGenerator`, `FixedActorContext`, `FixedExecutionScope`, `RecordingCommandBus`, `RecordingQueryBus` (voir « La *spec* d'une réaction ») | les tests |
 
-Jusqu'à la prochaine version, la racine exporte aussi les noms des autres points d'entrée, les
-déclarations et les bus enregistreurs mis à part ; elle ne gardera ensuite que le domaine.
-Importez dès maintenant chaque nom depuis son point d'entrée : `ddd-ts-kit init` et `generate`
-l'écrivent déjà ainsi.
+La racine n'exporte que le domaine, et un nom vit dans un seul point d'entrée.
+`ddd-ts-kit check` et le plugin ESLint y tiennent les couches (`layer/domain-purity`,
+`layer/application-inward`) : `domain/` n'importe que la racine, `application/` la racine,
+`/application` et `/declarations`. Un projet écrit quand la racine exportait tous les noms se
+déplace en une commande, `npx ddd-ts-kit kernel-entries`.
 
 ![Le domaine et l'application d'un contexte délimité importent le noyau ; le noyau déclare les ports sous forme de classes abstraites ; ses propres doubles, les packages d'adaptateurs du kit et l'infrastructure du contexte les implémentent ; la plateforme lie une implémentation à chaque port au démarrage](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kernel-ports-and-implementations.fr.svg)
 
@@ -56,7 +57,7 @@ avec une bibliothèque.
 | *Jobs* planifiés | `JobScheduler`, `ScheduledJob`, `JobExecution`, `JobSchedule`, `JobOptions`, `JobDefinition`, `JobRun`, `JobDescription`, `parseJobSchedule`, `describeJobSchedule`, `jobPolicy`, `executionContextOfJob` |
 | *Jobs* en arrière-plan | `JobQueue`, `BackgroundJob`, `BackgroundJobExecution`, `BackgroundJobPayloadSchema`, `processTimeoutDuePayload`, `EnqueueOptions`, `QueuedJob`, `QueuedJobStatus`, `backgroundJobPolicy`, `retryDelayMs`, `executionContextOfBackgroundJob`, `whenCommitted` (voir « JobQueue ») |
 | Gestionnaires de processus | `ProcessManager`, `ProcessDecision`, `ProcessRunner`, `ProcessStore`, `InMemoryProcessStore`, `UnreadableProcessStateError` (voir « ProcessRunner et ProcessStore ») |
-| Fichiers | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (voir « FileStorage, StoredFile, FileScanner ») |
+| Fichiers | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `StorageFileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (voir « FileStorage, StoredFile, FileScanner ») |
 | Multitenance | `tenantScopeOf`, `tenantReachOf`, `acrossTenants`, `tenantKey`, `tenantCacheKey`, `isTenantId`, `TenantDirectory`, `InMemoryTenantDirectory` (voir « Multitenance ») |
 | *Event sourcing* | `EventSourcedAggregate`, `EventStore`, `defineStoredEvent`, `EventSerializer`, `EventSourcedRepository`, `SnapshotPolicy`, `personalData`, `PersonalDataCipher`, `CatchUpSubscription`, `EventStoreProjectionRebuild`, `InMemoryEventStore`, `PostgresEventStore` (voir « Event sourcing ») |
 | Données personnelles | `personalFields`, `PersonalDataErasure`, `PersonalDataExport`, `eraseDataSubject`, `exportDataSubject`, `PersonalDataExportDocument`, `inEachTenant`, `recordsInEachTenant`, `isDataSubjectId`, `PersonalDataRecord`, `InMemoryPersonalData` (voir « Données personnelles ») |
@@ -1508,9 +1509,10 @@ d'une vérification de contenu, appelé sur le fichier en transit avant qu'il so
 refus : `FILE_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `FILE_NOT_FOUND`, `INVALID_FILE_KEY`,
 `FILE_REJECTED`, `INVALID_FILE_URL_EXPIRY`.
 
-Une écriture dans le stockage n'est pas annulée avec une transaction.
-`FileStaging(storage, scanner, reporter)` donne l'ordre qui garde les deux cohérents, chaque
-étape une seule fois :
+Une écriture dans le stockage n'est pas annulée avec une transaction. Le port `FileStaging`,
+qu'un cas d'usage nomme depuis `@ddd-ts-kit/kernel/application`, donne l'ordre qui garde les
+deux cohérents, chaque étape une seule fois ; `StorageFileStaging(storage, scanner, reporter)` de
+`@ddd-ts-kit/kernel/files` l'implémente au-dessus d'un `FileStorage`, et la plateforme le lie :
 
 - `stage(key, content, options)` écrit sous `staging/<key>` et analyse ; un fichier refusé est
   supprimé (`FILE_REJECTED`). Un fichier venu d'un client voyage dans sa commande sous forme de

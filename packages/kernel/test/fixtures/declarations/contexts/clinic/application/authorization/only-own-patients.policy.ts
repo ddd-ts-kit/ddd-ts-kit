@@ -1,4 +1,4 @@
-import type { Actor } from '../../../../../../../src';
+import type { Actor } from '../../../../../../../src/application';
 import { Policy } from '../../../../../../../src/declarations';
 import type { Visit } from '../../domain/visit';
 import { scheduleVisits } from './clinic.permissions';

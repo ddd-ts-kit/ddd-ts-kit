@@ -49,6 +49,8 @@ export const SHARDS = [
     'event-sourced.spec.ts': 63,
     // A read model as generated, with its contract on the test database, on Drizzle and on Knex (measured on a workstation).
     'read-model.spec.ts': 27,
+    // A project written back as before the entries of the kernel, moved by kernel-entries, type-checked and analysed on two wirings (measured on a workstation).
+    'kernel-entries-moved.spec.ts': 26,
   },
   {
     'first-class.spec.ts': 209,

@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:06508c7c46a46cdc -->
+<!-- translation-of: commands.md sha256:0a1ac116a067336d -->
 
 # Quelle commande, quand
 
@@ -174,6 +174,7 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 | *commit*, puis `npx ddd-ts-kit init --force` | réécrit les fichiers que possède `init`, garde la configuration, y inscrit sa version en `initVersion` et recâble les contextes. Ce que les générateurs et l'équipe ont écrit dans ces fichiers reste : le contenu de chaque région `ddd-ts-kit:*` (la valeur d'une passerelle, les réglages d'un *job*, une *policy*, un *fake* écrit à la main), les droits de `roles.ts` et le vocabulaire des rôles, les schémas de base et les *preview features* de la *datasource* Prisma, les services de `docker-compose.yml` ; les tables, les événements audités et les registres de modèle de lecture qu'une région ne porte pas sont relistés depuis l'arbre (un registre de modèle de lecture rejoint la liste de `read-model-tables.ts`, avec ou sans `--force` ; celui dont le constructeur n'est pas celui que le générateur écrit est nommé dans une note et parmi ceux dont le démarrage avertit). À version égale, `git diff` est vide. Ce qu'il ne peut pas garder est nommé dans une note, fichier par fichier, avec la commande qui le réécrit : une région que cette version ne porte plus, un marqueur resté sans son partenaire, un objet `roles` qu'il ne lit pas jusqu'au bout et qu'il laisse de côté en entier, les *repositories* restés sur l'ORM qu'un *flag* a changé. Garde `README.md`, `AGENTS.md`, `CLAUDE.md`, `src/main.ts`, le *pipeline*, le journal Drizzle `migrations/meta/_journal.json` et les tables dont les tests sur un serveur gardent les lignes (`test/support/test-database-kept.ts`) comme ceux de l'équipe, fusionne `.gitignore` et `.dockerignore` ; refuse, code 2, tant qu'un fichier à remplacer diffère du dernier *commit* | après la mise à jour, sur un arbre de travail propre | les fichiers de plateforme de la nouvelle version, les fichiers gardés, et des notes | `git diff`, puis `npm run verify` |
 | `npx ddd-ts-kit controllers`, `error-factories --plan` puis `--apply`, `value-objects` | déplace les routes en fonctions vers des contrôleurs, les classes d'erreur vers des fabriques, les objets-valeurs d'un `Result` vers des fabriques qui lèvent une erreur | quand le projet adopte ces formes | les fichiers réécrits et la clé de configuration | `npx ddd-ts-kit docs`, `npm run verify` |
 | `npx ddd-ts-kit platform-folders [--place <file>=<folder>]... [--dry-run]` | déplace les fichiers de `src/platform/` qu'un projet a générés à plat vers leurs dossiers (`composition/`, `observability/`, `jobs/`, `auth/authentication/`, `auth/authorization/`, le dossier du modèle, `audit/search-audit-entries/`), avec chaque import qui les nomme et les scripts de package.json | quand `doctor` signale `folder src/platform: flat` ; les générateurs et `init --force` gardent le rangement à plat jusque-là | les fichiers déplacés, les imports réécrits, les fichiers de l'équipe laissés à plat | `npm run format`, `npm run verify` |
+| `npx ddd-ts-kit kernel-entries [--dry-run]` | prend chaque nom que le projet importe de `@ddd-ts-kit/kernel` au point d'entrée qui l'exporte : la racine ne garde que le domaine, un port, une commande ou une requête vient de `/application`, un adaptateur de `/infrastructure`, `/event-sourcing`, `/files` ou `/read-model`, une doublure de `/testing`. Les imports nommés, `import type`, `type` en ligne, les alias, les instructions sur plusieurs lignes et les réexports de noms sont lus, et un nom rejoint l'import de son point d'entrée que le fichier contient déjà ; `declare module '@ddd-ts-kit/kernel'` nomme le point d'entrée des interfaces qu'il étend, et `new FileStaging(..)` construit `StorageFileStaging` | quand le compilateur ne trouve plus un nom à la racine du noyau, ou que `layer/domain-purity` et `layer/application-inward` signalent un point d'entrée du noyau ; relancée, la commande ne déplace rien | les fichiers réécrits, chacun avec les noms déplacés, et ce qu'elle a laissé, avec son fichier et sa ligne (un espace de noms, `export *`, un import dynamique, un *mock* de la racine) | `npm run format`, `npx ddd-ts-kit lint --fix`, `npm run verify` |
 | `npm run regenerate` | régénère ce qui découle de la configuration | après tout changement de la configuration | `.dependency-cruiser.cjs`, les documents générés | `npm run verify` |
 
 ## Quand quelque chose est refusé
@@ -353,6 +354,7 @@ Usage
   ddd-ts-kit platform-folders [--place <file>=<folder>]... [--dry-run]
   ddd-ts-kit move-to-module <context> <module> <path>... [--dry-run] [--allow-cycle]
   ddd-ts-kit context-layout [<context>...] [--dry-run]
+  ddd-ts-kit kernel-entries [--dry-run]
   ddd-ts-kit affected [--base <git-ref>] [--head <git-ref>] [--format text|json|github|env]
   ddd-ts-kit affected --base <git-ref> --run <script>
   ddd-ts-kit check [paths...] [--rule <id>]... [--format text|json|github|gitlab] [--changed-since <git-ref>] [--explain]
@@ -458,6 +460,16 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    too; what derives from the tree is written again (.dependency-cruiser.cjs, the
                    declarations, the entries of knip), a config of a test runner to align is named, and knip
                    is told of the code lists where they are
+  kernel-entries   takes each name a project imports from @ddd-ts-kit/kernel from the entry that exports it,
+                   under the source root, test/ and scripts/: the root keeps the domain alone, a port, a
+                   command or a query comes from /application, an adapter from /infrastructure,
+                   /event-sourcing, /files or /read-model, a double from /testing. Named imports, import
+                   type, inline type, aliases, statements on several lines and re-exports of names are read; a
+                   statement whose names all go to one entry names that entry, otherwise each name joins the
+                   import of its entry the file already holds, or a new one. declare module of the root names
+                   the entry of the interfaces it extends, and new FileStaging(..) constructs
+                   StorageFileStaging. A namespace, export *, a dynamic import or a mock of the root is
+                   listed, with its file and its line, and left; run again, nothing moves
   controllers      moves the function routes of a project, or of one context, to controller classes: each
                    <name>.route.ts becomes <resource>/<name>/<name>.controller.ts behind the route group of
                    its resource, its schema files and its spec follow; a context is turned whole or not at all

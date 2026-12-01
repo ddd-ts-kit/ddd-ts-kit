@@ -50,6 +50,7 @@ export const FILES_FIXTURES: readonly Fixture[] = [
     ruleId: 'files/port-not-connector',
     name: 'a port of the application that names the local connector',
     expect: { file: PORT },
+    also: ['layer/application-inward'],
     files: project({
       [PORT]:
         "import type { LocalFileStorage } from '@ddd-ts-kit/kernel/files';\nexport abstract class PaymentGateway {\n  abstract receipts(): LocalFileStorage;\n}\n",
@@ -59,6 +60,7 @@ export const FILES_FIXTURES: readonly Fixture[] = [
     ruleId: 'files/port-not-connector',
     name: 'a repository port of the domain that names the in-memory connector',
     expect: { file: REPOSITORY_PORT },
+    also: ['layer/domain-purity'],
     files: project({
       [REPOSITORY_PORT]:
         "import type { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';\nexport abstract class InvoiceRepository {\n  abstract receipts(): InMemoryFileStorage;\n}\n",

@@ -143,7 +143,7 @@ ruleTester.run('authz-in-application', authzInApplication, {
     ),
     at(
       ROUTE,
-      "import { resolveSession, sessionOf, type SessionAuthenticator } from '@ddd-ts-kit/auth';\nimport type { Session } from '@ddd-ts-kit/kernel';",
+      "import { resolveSession, sessionOf, type SessionAuthenticator } from '@ddd-ts-kit/auth';\nimport type { Session } from '@ddd-ts-kit/kernel/application';",
     ),
     at(HANDLER, "import type { ExecutionContext, Session } from '@ddd-ts-kit/kernel/application';"),
     at(AGGREGATE, "import type { Session } from '../value-objects/session.vo.js';"),

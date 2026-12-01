@@ -1,4 +1,4 @@
-import type { CommandBus, IntegrationEvent } from '../../../../../../../../src';
+import type { CommandBus, IntegrationEvent } from '../../../../../../../../src/application';
 import { IntegrationEventHandler } from '../../../../../../../../src/declarations';
 import { PatientRegistered, type PatientRegisteredPayload } from '../../../published-language/patient-registered';
 import { RequestCallback } from '../../commands/request-callback/request-callback.command';

@@ -9,7 +9,7 @@ import { decoratorModes, removeCompiled } from './support/decorator-modes';
 
 type Billing = typeof import('./fixtures/contexts/billing/billing.declarations');
 type Reporting = typeof import('./fixtures/contexts/reporting/reporting.declarations');
-type Kernel = typeof import('@ddd-ts-kit/kernel');
+type Kernel = typeof import('@ddd-ts-kit/kernel/application') & typeof import('@ddd-ts-kit/kernel/testing');
 
 const FIXTURES = path.join(import.meta.dirname, 'fixtures');
 const BILLING = 'contexts/billing';

@@ -181,7 +181,7 @@ ruleTester.run('context-extractable in the declared style', contextExtractable, 
   valid: [
     at(
       HANDLER,
-      `import { CommandHandler } from '${DECLARATIONS}';\nimport { Clock, DomainEventDispatcher } from '@ddd-ts-kit/kernel';\nimport { Access } from '@ddd-ts-kit/auth';\nimport { InvoiceRepository } from '../../../domain/repositories/invoice.repository.js';\nimport { PaymentGateway } from '../../ports/payment-gateway.port.js';\nimport { Database } from '@/platform/database/database.port.js';`,
+      `import { CommandHandler } from '${DECLARATIONS}';\nimport { Clock, DomainEventDispatcher } from '@ddd-ts-kit/kernel/application';\nimport { Access } from '@ddd-ts-kit/auth';\nimport { InvoiceRepository } from '../../../domain/repositories/invoice.repository.js';\nimport { PaymentGateway } from '../../ports/payment-gateway.port.js';\nimport { Database } from '@/platform/database/database.port.js';`,
       DECLARED,
     ),
     at(INTEGRATION_HANDLER, `import { productListedV1, type ProductListedV1 } from ${CATALOG_LANGUAGE};`, DECLARED),

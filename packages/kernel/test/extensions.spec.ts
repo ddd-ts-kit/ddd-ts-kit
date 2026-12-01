@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  InMemoryLogger,
-  InMemoryMetrics,
   anonymousSession,
   errorReportOf,
   executionContext,
@@ -9,7 +7,8 @@ import {
   type Actor,
   type ActorAttribute,
   type Session,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryLogger, InMemoryMetrics } from '@ddd-ts-kit/kernel/infrastructure';
 
 /*
  * What a project writes once, in a declaration file of its platform. This spec imports the

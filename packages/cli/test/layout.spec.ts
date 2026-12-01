@@ -116,7 +116,7 @@ describe('a rendered source file', () => {
 describe('the imports of a region', () => {
   const region = (inside: string): string => `// ddd-ts-kit:imports\n${inside}// /ddd-ts-kit:imports\n`;
 
-  // A module file written before the kernel had entries names its ports from the root, which still exports them.
+  // A module file written before the kernel had entries names its ports from the root, until `ddd-ts-kit kernel-entries` moves them.
   it('never bind a name the region already binds from another module: what a generator adds joins what the file imports', () => {
     const held = "import { Clock, CommandBus } from '@ddd-ts-kit/kernel';\n";
 

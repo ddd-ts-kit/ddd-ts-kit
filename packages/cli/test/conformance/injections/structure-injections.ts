@@ -14,6 +14,10 @@ const MANAGER = `${NOTIFICATION}/domain/services/reminder-manager.service.ts`;
 const SECOND = `${PATHS.SCHEDULING}/published-language/appointment-expired.v1.second.integration-event.ts`;
 const DOCUMENT_HANDLER = `${PATHS.SCHEDULING}/calendars/application/queries/get-appointment-document/get-appointment-document.handler.ts`;
 const DOCUMENT_CONTROLLER = `${PATHS.SCHEDULING}/calendars/presentation/http/appointments/attach-appointment-document/attach-appointment-document.controller.ts`;
+
+const CONNECTOR_ENTRY =
+  'a connector is exported by the files entry of the kernel alone: a use case cannot name one without importing an entry its layer is refused.';
+
 const TWO_EXPORTS = 'Two exported classes in one file break the rule of the role and the rule of every file at once.';
 
 const DECLARED_TWICE = `import { defineIntegrationEvent } from '@ddd-ts-kit/events';
@@ -319,6 +323,8 @@ export const STRUCTURE_INJECTIONS: readonly Injection[] = [
         rule: 'declarations/barrel-current',
         reason: 'the constructor names another class than the list the generated file of the context registers for it',
       },
+      { tool: 'checker', rule: 'layer/application-inward', reason: CONNECTOR_ENTRY },
+      { tool: 'eslint', rule: 'ddd-ts-kit/layer-application-inward', reason: CONNECTOR_ENTRY },
     ],
   },
   {

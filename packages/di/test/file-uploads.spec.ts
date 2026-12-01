@@ -1,8 +1,21 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { StoredFile } from '@ddd-ts-kit/kernel';
-import { Clock, Command, ErrorReporter, FileKeys, FileUpload, IdGenerator } from '@ddd-ts-kit/kernel/application';
-import { AcceptEveryFileScanner, FileStaging, InMemoryFileStorage, TenantFileKeys } from '@ddd-ts-kit/kernel/files';
+import {
+  Clock,
+  Command,
+  ErrorReporter,
+  FileKeys,
+  FileStaging,
+  FileUpload,
+  IdGenerator,
+} from '@ddd-ts-kit/kernel/application';
+import {
+  AcceptEveryFileScanner,
+  InMemoryFileStorage,
+  StorageFileStaging,
+  TenantFileKeys,
+} from '@ddd-ts-kit/kernel/files';
 import { defineContextModule } from '../src';
 import { createTestApplication } from './support/on-container';
 
@@ -38,7 +51,9 @@ describe('a command that carries a file, through the command bus of the applicat
 
         builder
           .bind(FileStaging)
-          .toFactory((resolve) => new FileStaging(storage, new AcceptEveryFileScanner(), resolve(ErrorReporter)));
+          .toFactory(
+            (resolve) => new StorageFileStaging(storage, new AcceptEveryFileScanner(), resolve(ErrorReporter)),
+          );
 
         builder.command(AttachDocument).handledBy(AttachDocumentHandler, []);
       },

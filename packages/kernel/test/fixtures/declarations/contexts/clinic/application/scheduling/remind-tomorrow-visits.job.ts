@@ -1,4 +1,4 @@
-import { CommandBus } from '../../../../../../../src';
+import { CommandBus } from '../../../../../../../src/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '../../../../../../../src/declarations';
 import { RequestCallback } from '../commands/request-callback/request-callback.command';
 

@@ -112,10 +112,10 @@ describe('the controller written for a function route', () => {
 
     const together = named(
       '[KitCodes.Unauthorized, KitCodes.Forbidden]',
-      "import { KitCodes, type QueryBus } from '@ddd-ts-kit/kernel';\n",
+      "import { KitCodes, type Result } from '@ddd-ts-kit/kernel';\n",
     );
 
-    expect(together).toContain("import type { QueryBus } from '@ddd-ts-kit/kernel';");
+    expect(together).toContain("import type { Result } from '@ddd-ts-kit/kernel';");
     expect(together).not.toContain('KitCodes');
 
     const valued = named(

@@ -64,7 +64,7 @@ export async function withReference(knex: Knex): Promise<void> {
 | `StoredFile` | what an aggregate keeps: `key`, `size`, `mediaType`, `checksum`; never the provider, the bucket or a URL |
 | `FileKeys` | names files on the server: `tenants/<tenant>/<area>/<year>/<month>/<id>` |
 | `FileScanner` | the check a file passes before it is accepted: an antivirus, a parser, a policy on archives |
-| `FileStaging` | the order of a write: stage and scan, promote with the commit, delete after it, purge |
+| `FileStaging` | the order of a write: stage and scan, promote with the commit, delete after it, purge; a port, which `StorageFileStaging` of `@ddd-ts-kit/kernel/files` implements over a `FileStorage` |
 | `FileUpload` | the file a command carries: received from the client, staged by the bus before the transaction |
 
 The domain and the use cases name these ports and nothing else (`files/port-not-connector`):
@@ -86,10 +86,16 @@ import {
   ExecutionScope,
   FileKeys,
   FileScanner,
+  FileStaging,
   FileStorage,
   IdGenerator,
 } from '@ddd-ts-kit/kernel/application';
-import { AcceptEveryFileScanner, FileStaging, PurgeStagedFiles, TenantFileKeys } from '@ddd-ts-kit/kernel/files';
+import {
+  AcceptEveryFileScanner,
+  PurgeStagedFiles,
+  StorageFileStaging,
+  TenantFileKeys,
+} from '@ddd-ts-kit/kernel/files';
 
 export function filesModule(storage: FileStorage): ContextModule {
   return defineContextModule({
@@ -104,7 +110,9 @@ export function filesModule(storage: FileStorage): ContextModule {
         .toFactory((resolve) => new TenantFileKeys(resolve(IdGenerator), resolve(Clock), resolve(ExecutionScope)));
       builder
         .bind(FileStaging)
-        .toFactory((resolve) => new FileStaging(resolve(FileStorage), resolve(FileScanner), resolve(ErrorReporter)));
+        .toFactory(
+          (resolve) => new StorageFileStaging(resolve(FileStorage), resolve(FileScanner), resolve(ErrorReporter)),
+        );
       // every hour, the staged files older than a day are removed
       builder.job('files.purge-staged', { every: '1h', tenancy: 'global' }).handledBy(PurgeStagedFiles, [FileStaging, Clock]);
     },
@@ -207,8 +215,7 @@ The handler therefore never sees bytes. It records the reference and asks for th
 <!-- checked sample -->
 ```ts
 import { DomainRefusal, type StoredFile } from '@ddd-ts-kit/kernel';
-import { AuthorizedCommand, type Clock, type FileUpload } from '@ddd-ts-kit/kernel/application';
-import type { FileStaging } from '@ddd-ts-kit/kernel/files';
+import { AuthorizedCommand, type Clock, type FileStaging, type FileUpload } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 declare class AttachDocumentCommand extends AuthorizedCommand<string> {
@@ -376,8 +383,7 @@ The two commands, reduced to what they do with the files:
 <!-- checked sample -->
 ```ts
 import { DomainRefusal, type StoredFile } from '@ddd-ts-kit/kernel';
-import type { FileKeys, PendingUpload, SignedUpload } from '@ddd-ts-kit/kernel/application';
-import type { FileStaging } from '@ddd-ts-kit/kernel/files';
+import type { FileKeys, FileStaging, PendingUpload, SignedUpload } from '@ddd-ts-kit/kernel/application';
 
 declare class NoUploadAwaited extends DomainRefusal {
   readonly code: 'NO_UPLOAD_AWAITED';

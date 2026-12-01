@@ -18,8 +18,7 @@ export const filesPortNotConnector: FileRule = {
 export class AttachReceiptHandler {
   private readonly files = new LocalFileStorage({ directory: 'files' });
 }`,
-    good: `import type { FileKeys } from '@ddd-ts-kit/kernel/application';
-import type { FileStaging } from '@ddd-ts-kit/kernel/files';
+    good: `import type { FileKeys, FileStaging } from '@ddd-ts-kit/kernel/application';
 
 export class AttachReceiptHandler {
   constructor(private readonly staging: FileStaging, private readonly keys: FileKeys) {}

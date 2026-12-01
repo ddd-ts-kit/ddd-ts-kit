@@ -1,4 +1,4 @@
-import { ReadModelStore } from '../../../../../../../src';
+import { ReadModelStore } from '../../../../../../../src/application';
 
 export interface PatientRow {
   readonly id: string;

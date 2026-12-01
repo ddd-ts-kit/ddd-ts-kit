@@ -16,7 +16,7 @@ export const OUTBOX_FIXTURES: readonly Fixture[] = [
       [PUBLISHER]:
         "import type { IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';\nexport class InvoiceIssuedPublisher {\n  constructor(private readonly publisher: IntegrationEventPublisher) {}\n}\n",
       [PLATFORM_MODULE]:
-        "import { OutboxPublisher } from '@ddd-ts-kit/events';\nimport { InMemoryEventBus } from '@ddd-ts-kit/kernel';\nexport const bus = new InMemoryEventBus();\nexport const platform = { eventPublisher: new OutboxPublisher(store), relayTarget: bus };\n",
+        "import { OutboxPublisher } from '@ddd-ts-kit/events';\nimport { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';\nexport const bus = new InMemoryEventBus();\nexport const platform = { eventPublisher: new OutboxPublisher(store), relayTarget: bus };\n",
       'src/platform/events/outbox-relay.ts': 'export const outboxRelay = new OutboxRelay({ store, publisher: bus });\n',
     }),
   },
@@ -58,6 +58,7 @@ export const OUTBOX_FIXTURES: readonly Fixture[] = [
     ruleId: 'events/outbox-required',
     name: 'a handler publishing on the in-memory bus',
     expect: { file: HANDLER },
+    also: ['layer/application-inward'],
     files: project(
       handler(
         "import type { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';\nexport class IssueInvoiceHandler {\n  constructor(private readonly bus: InMemoryEventBus) {}\n}\n",

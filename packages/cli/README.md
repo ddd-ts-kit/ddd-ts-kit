@@ -119,7 +119,7 @@ killed while renaming, the files already in place, which the same command comple
 Every command that reads the shared files of the project and writes them back holds the lock of
 the project while it runs, `.ddd-ts-kit/lock`, which git ignores: `init` on a project already
 initialised, `generate`, `docs`, `sdk`, `drizzle-generate`, `move-to-module`, `context-layout`,
-`platform-folders`, `controllers`, `value-objects`, `error-factories`, `acceptance --lock` and
+`kernel-entries`, `platform-folders`, `controllers`, `value-objects`, `error-factories`, `acceptance --lock` and
 `depcruise-config --write`. None takes it to say what it would write (`--dry-run`, `--check`). A
 second one waits up to five seconds, then exits 2 naming the command that holds it and the fix,
 run them one after the other:
@@ -1115,6 +1115,50 @@ ddd-ts-kit value-objects [--dry-run]
 Moves the value objects of a project from a `Result` to factories that return the value or
 throw (`"stack.valueObjects": "throwing"`). What it rewrites, and what it leaves to a person, is
 in [CONFIG.md](../../docs/CONFIG.md#stack).
+
+## kernel-entries
+
+```sh
+ddd-ts-kit kernel-entries [--dry-run]
+```
+
+Takes each name a project imports from `@ddd-ts-kit/kernel` from the entry that exports it, under
+the source root, `test/` and `scripts/`. The root of the kernel exports the domain alone
+(`AggregateRoot`, `ValueObject`, `DomainEvent`, the errors and refusals, `Result`,
+`StateMachine`, `Repository`, `StoredFile`): a port, a command or a query comes from
+`@ddd-ts-kit/kernel/application`, an adapter from `/infrastructure`, `/event-sourcing`, `/files`
+or `/read-model`, a double from `/testing`. One table gives the entry of each name; a spec holds
+it to the sources of the kernel.
+
+```ts
+// before
+import { AggregateRoot, type Clock, InMemoryCache } from '@ddd-ts-kit/kernel';
+
+// after
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { type Clock } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCache } from '@ddd-ts-kit/kernel/infrastructure';
+```
+
+- **Read**: named imports, `import type`, an inline `type`, an alias (`Clock as Time`), a
+  statement on several lines, a re-export of names (`export { Clock } from '..'`), from the root
+  and from an entry that no longer exports the name.
+- **Written**: a statement whose names all go to one entry names that entry, its layout kept;
+  otherwise each name joins the import of its entry the file already holds (a type beside values
+  as `type Name`, a name never bound twice), or a new statement after the one it leaves.
+- **With them**: `declare module '@ddd-ts-kit/kernel'` names the entry of the interfaces it
+  extends (`SessionExtensions`, `LogFields`: `@ddd-ts-kit/kernel/application`), and
+  `new FileStaging(..)` constructs `StorageFileStaging` of `@ddd-ts-kit/kernel/files`, since
+  `FileStaging` is now the port a use case names.
+- **Left, and listed with its file and its line**: a namespace (`import * as kernel`),
+  `export *`, a dynamic import or a mock of the root, a name the kernel does not export, and a
+  statement that holds a comment or shares its line when its names go to several entries.
+
+`--dry-run` writes nothing and prints the same report; `--json` gives it as
+`{ dryRun, rewritten: [{ file, moved: [{ name, to }] }], manual }`. Run again, it has nothing to
+do. Then run the formatter and `ddd-ts-kit lint --fix` (a port now named as a type alone takes
+`import type`), and the checks: `layer/domain-purity` and `layer/application-inward` hold
+`domain/` to the root and `application/` to the root, `/application` and `/declarations`.
 
 ## controllers
 

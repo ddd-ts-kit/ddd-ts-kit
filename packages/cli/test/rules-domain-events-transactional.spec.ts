@@ -161,7 +161,7 @@ describe('domain-events/transactional-before-commit, ports, phases and where a d
     const elsewhere = `${BILLING}/application/commands/issue-invoice/invoice-issued.reaction.ts`;
 
     const handler = lines(
-      "import * as kernel from '@ddd-ts-kit/kernel';",
+      "import * as kernel from '@ddd-ts-kit/kernel/application';",
       "import { Cache, type Lock } from '@ddd-ts-kit/kernel/application';",
       DECLARATIONS,
       '',

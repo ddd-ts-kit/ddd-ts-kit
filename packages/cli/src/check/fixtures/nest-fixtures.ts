@@ -62,7 +62,7 @@ export const NEST_FIXTURES: readonly Fixture[] = [
     expect: { file: PLATFORM_CONTROLLER },
     files: project({
       [PLATFORM_CONTROLLER]:
-        "import { Controller } from '@nestjs/common';\nimport type { CommandBus } from '@ddd-ts-kit/kernel';\n\n@Controller('invoices')\nexport class InvoicesController {\n  constructor(readonly commands: CommandBus) {}\n}\n",
+        "import { Controller } from '@nestjs/common';\nimport type { CommandBus } from '@ddd-ts-kit/kernel/application';\n\n@Controller('invoices')\nexport class InvoicesController {\n  constructor(readonly commands: CommandBus) {}\n}\n",
     }),
   },
 ];

@@ -16,7 +16,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     expect: 'pass',
     files: project({
       [ROUTE]:
-        "import { actorOf } from '@ddd-ts-kit/auth';\nimport type { Actor } from '@ddd-ts-kit/kernel';\n\nexport const issueInvoiceRoute = (principal: unknown): Actor => actorOf(principal);\n",
+        "import { actorOf } from '@ddd-ts-kit/auth';\nimport type { Actor } from '@ddd-ts-kit/kernel/application';\n\nexport const issueInvoiceRoute = (principal: unknown): Actor => actorOf(principal);\n",
       ...handler(
         'export class IssueInvoiceHandler {\n  async execute(command: IssueInvoiceCommand): Promise<void> {\n    await this.access.authorize(command.actor, permission, command);\n  }\n}\n',
       ),
@@ -54,6 +54,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     ruleId: 'authz/in-application',
     name: 'an aggregate that tests the roles of the actor',
     expect: { file: AGGREGATE },
+    also: ['layer/domain-purity'],
     files: project(
       aggregate(
         "import type { Actor } from '@ddd-ts-kit/kernel/application';\nexport class Invoice {\n  issue(actor: Actor): boolean {\n    return actor.roles.includes('accountant');\n  }\n}\n",
@@ -66,13 +67,14 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     expect: 'pass',
     files: project({
       [ROUTE]:
-        "import { resolveSession, sessionOf, type SessionAuthenticator } from '@ddd-ts-kit/auth';\nimport type { Session } from '@ddd-ts-kit/kernel';\n\nexport const issueInvoiceRoute = (authenticator: SessionAuthenticator, credential: string): Promise<Session> => resolveSession(authenticator, credential);\nexport { sessionOf };\n",
+        "import { resolveSession, sessionOf, type SessionAuthenticator } from '@ddd-ts-kit/auth';\nimport type { Session } from '@ddd-ts-kit/kernel/application';\n\nexport const issueInvoiceRoute = (authenticator: SessionAuthenticator, credential: string): Promise<Session> => resolveSession(authenticator, credential);\nexport { sessionOf };\n",
     }),
   },
   {
     ruleId: 'authz/in-application',
     name: 'an aggregate handed the session',
     expect: { file: AGGREGATE },
+    also: ['layer/domain-purity'],
     files: project(
       aggregate(
         "import type { Session } from '@ddd-ts-kit/kernel/application';\nexport class Invoice {\n  issue(session: Session): string {\n    return session.id;\n  }\n}\n",
@@ -83,6 +85,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     ruleId: 'authz/in-application',
     name: 'an aggregate handed the execution context',
     expect: { file: AGGREGATE },
+    also: ['layer/domain-purity'],
     files: project(
       aggregate(
         "import type { ExecutionContext } from '@ddd-ts-kit/kernel/application';\nexport class Invoice {\n  issue(context: ExecutionContext): string {\n    return context.correlationId;\n  }\n}\n",
@@ -117,7 +120,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     ruleId: 'authz/actor-explicit',
     name: 'an aggregate handed the actor context',
     expect: { file: AGGREGATE },
-    also: ['authz/in-application'],
+    also: ['authz/in-application', 'layer/domain-purity'],
     files: project(
       aggregate(
         "import type { ActorContext } from '@ddd-ts-kit/kernel/application';\nexport class Invoice {\n  issue(actors: ActorContext): string | undefined {\n    return actors.current()?.id;\n  }\n}\n",

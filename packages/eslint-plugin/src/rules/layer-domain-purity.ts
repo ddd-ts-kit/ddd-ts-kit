@@ -7,7 +7,7 @@ import { importListener } from '../support/imports/import-listener';
 import { inLayer } from '../support/imports/in-layer';
 import { OUTSIDE_CONCERN_MESSAGE } from '../support/outside-concerns/outside-concern-message';
 import { judgePackage } from '../support/outside-concerns/judge-package';
-import { OUTER_ENTRY_MESSAGE } from '../support/outside-concerns/outer-entry';
+import { OUTER_ENTRY_MESSAGE } from '../support/outside-concerns/outer-entry-message';
 
 type MessageId =
   | 'package'
@@ -51,7 +51,7 @@ export const layerDomainPurity = defineRule<MessageId>({
       if (declares && specifier === DECLARATIONS_ENTRY) {
         report({ node, messageId: 'declarations' });
       } else if (target.kind === 'package') {
-        const judgment = judgePackage('The domain', { name: target.name, specifier }, allowed);
+        const judgment = judgePackage('domain', { name: target.name, specifier }, allowed);
 
         if (judgment !== undefined) {
           report({ node, ...judgment });

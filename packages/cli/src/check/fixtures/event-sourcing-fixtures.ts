@@ -20,6 +20,7 @@ const STORE = 'event-sourcing/store-behind-repository';
 const UPCASTER = 'event-sourcing/upcaster-required';
 
 const KERNEL = "'@ddd-ts-kit/kernel'";
+const APPLICATION = "'@ddd-ts-kit/kernel/application'";
 const ISSUED_EVENT = "import { InvoiceIssued } from '@/contexts/billing/domain/events/invoice-issued.event.js';";
 const PRESENT_EVENT = `${BILLING}/domain/events/issue-invoice.event.ts`;
 const CODEC = `${BILLING}/infrastructure/persistence/invoice-events.mapper.ts`;
@@ -121,7 +122,7 @@ const STORE_BEHIND_REPOSITORY: readonly Fixture[] = [
         ),
       ),
       [STORE_ADAPTER]: source(
-        `import { EventStore } from ${KERNEL};`,
+        `import { EventStore } from ${APPLICATION};`,
         '',
         'export class EventStoreInvoiceRepository {',
         '  constructor(private readonly store: EventStore) {}',
@@ -136,7 +137,7 @@ const STORE_BEHIND_REPOSITORY: readonly Fixture[] = [
     files: project(
       handler(
         source(
-          `import { EventStore } from ${KERNEL};`,
+          `import { EventStore } from ${APPLICATION};`,
           '',
           'export class IssueInvoiceHandler {',
           '  constructor(private readonly store: EventStore) {}',
@@ -278,7 +279,7 @@ function invoice(command: readonly string[], apply: readonly string[], event = I
 /** The codec of the invoice: its data and the types it declares beside, then the entry of `billing.invoice.issued` with what the fixture declares. */
 function codec(data: string, entry: readonly string[], beside = ''): string {
   return source(
-    `import { defineStoredEvent, type PersonalValue } from ${KERNEL};`,
+    `import { defineStoredEvent, type PersonalValue } from ${APPLICATION};`,
     ISSUED_EVENT,
     '',
     `interface InvoiceIssuedData {\n  ${data}\n}`,

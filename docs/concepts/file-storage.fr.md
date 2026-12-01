@@ -1,5 +1,5 @@
 [English](file-storage.md) · **Français**
-<!-- translation-of: file-storage.md sha256:9f9d61e1d6b40e2c -->
+<!-- translation-of: file-storage.md sha256:4264d8f691844234 -->
 
 # Stockage de fichiers
 
@@ -67,7 +67,7 @@ export async function withReference(knex: Knex): Promise<void> {
 | `StoredFile` | ce que garde un agrégat : `key`, `size`, `mediaType`, `checksum` ; jamais le fournisseur, le *bucket* ni une URL |
 | `FileKeys` | nomme les fichiers sur le serveur : `tenants/<tenant>/<area>/<year>/<month>/<id>` |
 | `FileScanner` | le contrôle qu'un fichier passe avant d'être accepté : un antivirus, un analyseur, une politique sur les archives |
-| `FileStaging` | l'ordre d'une écriture : mettre en attente et analyser, promouvoir avec la validation, supprimer après elle, purger |
+| `FileStaging` | l'ordre d'une écriture : mettre en attente et analyser, promouvoir avec la validation, supprimer après elle, purger ; un port, que `StorageFileStaging` de `@ddd-ts-kit/kernel/files` implémente au-dessus d'un `FileStorage` |
 | `FileUpload` | le fichier que porte une commande : reçu du client, mis en attente par le bus avant la transaction |
 
 Le domaine et les cas d'usage nomment ces ports et rien d'autre (`files/port-not-connector`) :
@@ -89,10 +89,16 @@ import {
   ExecutionScope,
   FileKeys,
   FileScanner,
+  FileStaging,
   FileStorage,
   IdGenerator,
 } from '@ddd-ts-kit/kernel/application';
-import { AcceptEveryFileScanner, FileStaging, PurgeStagedFiles, TenantFileKeys } from '@ddd-ts-kit/kernel/files';
+import {
+  AcceptEveryFileScanner,
+  PurgeStagedFiles,
+  StorageFileStaging,
+  TenantFileKeys,
+} from '@ddd-ts-kit/kernel/files';
 
 export function filesModule(storage: FileStorage): ContextModule {
   return defineContextModule({
@@ -107,7 +113,9 @@ export function filesModule(storage: FileStorage): ContextModule {
         .toFactory((resolve) => new TenantFileKeys(resolve(IdGenerator), resolve(Clock), resolve(ExecutionScope)));
       builder
         .bind(FileStaging)
-        .toFactory((resolve) => new FileStaging(resolve(FileStorage), resolve(FileScanner), resolve(ErrorReporter)));
+        .toFactory(
+          (resolve) => new StorageFileStaging(resolve(FileStorage), resolve(FileScanner), resolve(ErrorReporter)),
+        );
       // toutes les heures, les fichiers en attente depuis plus d'un jour sont supprimés
       builder.job('files.purge-staged', { every: '1h', tenancy: 'global' }).handledBy(PurgeStagedFiles, [FileStaging, Clock]);
     },
@@ -213,8 +221,7 @@ promotion :
 <!-- checked sample -->
 ```ts
 import { DomainRefusal, type StoredFile } from '@ddd-ts-kit/kernel';
-import { AuthorizedCommand, type Clock, type FileUpload } from '@ddd-ts-kit/kernel/application';
-import type { FileStaging } from '@ddd-ts-kit/kernel/files';
+import { AuthorizedCommand, type Clock, type FileStaging, type FileUpload } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 declare class AttachDocumentCommand extends AuthorizedCommand<string> {
@@ -388,8 +395,7 @@ Les deux commandes, réduites à ce qu'elles font des fichiers :
 <!-- checked sample -->
 ```ts
 import { DomainRefusal, type StoredFile } from '@ddd-ts-kit/kernel';
-import type { FileKeys, PendingUpload, SignedUpload } from '@ddd-ts-kit/kernel/application';
-import type { FileStaging } from '@ddd-ts-kit/kernel/files';
+import type { FileKeys, FileStaging, PendingUpload, SignedUpload } from '@ddd-ts-kit/kernel/application';
 
 declare class NoUploadAwaited extends DomainRefusal {
   readonly code: 'NO_UPLOAD_AWAITED';

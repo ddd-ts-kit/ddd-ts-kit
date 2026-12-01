@@ -1,4 +1,4 @@
-import type { FileStaging } from '@ddd-ts-kit/kernel/files';
+import type { FileStaging } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { {{name.pascal}}Command } from '{{alias.context}}/application/commands/{{name.kebab}}/{{name.kebab}}.command{{alias.ext}}';
 
