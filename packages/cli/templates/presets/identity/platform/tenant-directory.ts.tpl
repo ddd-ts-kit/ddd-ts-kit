@@ -1,4 +1,4 @@
-import type { TenantDirectory } from '@ddd-ts-kit/kernel';
+import type { TenantDirectory } from '@ddd-ts-kit/kernel/application';
 import type { Persistence } from '{{alias.platform}}/database/persistence{{alias.ext}}';
 import { {{preset.adapter.pascal}}OrganisationTenantDirectory } from '{{alias.context}}/infrastructure/persistence/{{preset.adapter.kebab}}-organisation-tenant-directory.reader{{alias.ext}}';
 

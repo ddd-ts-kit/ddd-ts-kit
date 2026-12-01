@@ -1,4 +1,8 @@
-import { dataSubjectErasedV1, type DataSubjectErasedPayload, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import {
+  dataSubjectErasedV1,
+  type DataSubjectErasedPayload,
+  type IntegrationEvent,
+} from '@ddd-ts-kit/kernel/application';
 import type { {{personal.names.port}} } from '{{alias.context}}/application/ports/{{personal.names.portKebab}}.port{{alias.ext}}';
 
 /**

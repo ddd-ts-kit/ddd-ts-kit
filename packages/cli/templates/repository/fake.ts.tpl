@@ -1,5 +1,5 @@
 {{#if tenant.scoped}}
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { InMemoryRepository, oneTenantScope, snapshots } from '@ddd-ts-kit/testing';
 {{/if}}
 {{#unless tenant.scoped}}

@@ -3,7 +3,7 @@
 import { Access } from '@ddd-ts-kit/auth';
 {{/if}}
 {{#if command.births}}
-import { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#if command.hasAggregate}}
 import { {{aggregate.pascal}}Repository } from '{{alias.context}}/domain/repositories/{{aggregate.kebab}}.repository{{alias.ext}}';

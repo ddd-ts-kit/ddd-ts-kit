@@ -1,5 +1,6 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { InMemoryEventBus, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { MemberRoleChangedPublisher } from '{{alias.context}}/application/integration/publishers/member-role-changed.publisher{{alias.ext}}';
 import { MemberRoleChanged } from '{{alias.context}}/domain/events/member-role-changed.event{{alias.ext}}';
 import { MemberRole } from '{{alias.context}}/domain/vocabularies/member-role.vocabulary{{alias.ext}}';

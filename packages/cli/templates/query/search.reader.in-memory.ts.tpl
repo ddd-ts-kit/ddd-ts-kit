@@ -1,5 +1,11 @@
 import type { AccessScope } from '@ddd-ts-kit/auth';
-import { InvalidPageRequestError, decodeCursor, encodeCursor, pageOf, type PageRequest } from '@ddd-ts-kit/kernel';
+import {
+  InvalidPageRequestError,
+  decodeCursor,
+  encodeCursor,
+  pageOf,
+  type PageRequest,
+} from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { {{name.pascal}}Reader } from '{{alias.context}}/application/ports/{{name.kebab}}-reader.port{{alias.ext}}';

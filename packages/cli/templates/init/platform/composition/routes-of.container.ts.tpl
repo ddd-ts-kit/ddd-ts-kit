@@ -10,7 +10,7 @@ import { controllerRoutes, defineRoutes, type Route } from '@ddd-ts-kit/http';
 {{#unless routes.mountsControllers}}
 import { defineRoutes, type Route } from '@ddd-ts-kit/http';
 {{/unless}}
-import { CommandBus, QueryBus } from '@ddd-ts-kit/kernel';
+import { CommandBus, QueryBus } from '@ddd-ts-kit/kernel/application';
 {{#if audit.functionRoute}}
 import { searchAuditEntriesRoute } from '{{alias.platform}}/audit/search-audit-entries/search-audit-entries.route{{alias.ext}}';
 {{/if}}

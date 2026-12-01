@@ -12,7 +12,7 @@ const ROUTES_OF = 'src/platform/composition/routes-of.ts';
 const EXECUTED_SPEC = [
   "import { describe, expect, it } from 'vitest';",
   "import { executeRoute } from '@ddd-ts-kit/http';",
-  "import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';",
+  "import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';",
   "import { CancelInvoiceCommand } from '@/contexts/billing/application/commands/cancel-invoice/cancel-invoice.command';",
   "import { cancelInvoiceRoute } from '@/contexts/billing/presentation/http/cancel-invoice.route';",
   '',
@@ -79,7 +79,7 @@ describe('controllers, on a declared project of function routes', () => {
     expect(controller).not.toContain('UNAUTHORIZED');
     expect(controller).toContain('errors: [],');
     expect(controller).not.toContain('KitCodes');
-    expect(controller).toContain("import type { CommandBus } from '@ddd-ts-kit/kernel';");
+    expect(controller).toContain("import type { CommandBus } from '@ddd-ts-kit/kernel/application';");
 
     expect(read(root, `${HTTP}/invoices.routes.ts`)).toBe(
       "import { Authenticated, RouteGroup } from '@ddd-ts-kit/http';\nimport { KitCodes } from '@ddd-ts-kit/kernel';\n\n@RouteGroup({ prefix: '/invoices', tags: ['billing'], guards: [Authenticated], errors: [KitCodes.Forbidden] })\nexport class InvoicesRoutes {}\n",

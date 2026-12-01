@@ -1,10 +1,11 @@
 import { {{route.httpImports}} } from '@ddd-ts-kit/http';
 {{#if route.usesSchema}}
-import { err, ok, type {{route.busType}} } from '@ddd-ts-kit/kernel';
+import { err, ok } from '@ddd-ts-kit/kernel';
+import type { {{route.busType}} } from '@ddd-ts-kit/kernel/application';
 import { customSchema{{#if route.usesInfer}}, type Infer{{/if}} } from '@ddd-ts-kit/validation';
 {{/if}}
 {{#unless route.usesSchema}}
-import type { {{route.busType}} } from '@ddd-ts-kit/kernel';
+import type { {{route.busType}} } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{route.imports}}
 

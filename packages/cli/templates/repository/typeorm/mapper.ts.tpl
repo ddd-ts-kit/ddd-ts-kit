@@ -1,4 +1,4 @@
-import { aggregateMapper } from '@ddd-ts-kit/kernel';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 import { {{aggregate.pascal}} } from '{{alias.context}}/domain/aggregates/{{aggregate.kebab}}.aggregate{{alias.ext}}';
 import type { {{aggregate.pascal}}Columns, {{aggregate.pascal}}Row } from '{{alias.context}}/infrastructure/persistence/{{aggregate.kebab}}-row.schema{{alias.ext}}';
 

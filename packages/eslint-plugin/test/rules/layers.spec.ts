@@ -145,7 +145,7 @@ ruleTester.run('layer-application-inward', layerApplicationInward, {
       ...SAMPLE_CONFIG,
       stack: { validation: 'class-validator' },
     }),
-    at(HANDLER, "import type { Clock } from '@ddd-ts-kit/kernel';"),
+    at(HANDLER, "import type { Clock } from '@ddd-ts-kit/kernel/application';"),
     at(HANDLER, "import { Permission } from '@ddd-ts-kit/auth';"),
     at(HANDLER, "import type { RelationTuple } from '@ddd-ts-kit/auth/rebac';", {
       ...SAMPLE_CONFIG,
@@ -155,7 +155,7 @@ ruleTester.run('layer-application-inward', layerApplicationInward, {
     at(HANDLER, "import type { PaymentGateway } from '../../ports/payment-gateway.port.js';"),
     at(HANDLER, "import type { ProductListedV1 } from '@/contexts/catalog/published-language/index.js';"),
     at(HANDLER, "import { Money } from '@/shared-kernel/money.vo.js';"),
-    at(HANDLER, "import type { Cache, Logger } from '@ddd-ts-kit/kernel';"),
+    at(HANDLER, "import type { Cache, Logger } from '@ddd-ts-kit/kernel/application';"),
     at(
       `${BILLING}/test/unit/issue-invoice.handler.spec.ts`,
       "import { InMemoryAuditTrail } from '@ddd-ts-kit/audit/testing';",

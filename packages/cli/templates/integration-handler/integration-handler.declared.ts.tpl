@@ -1,4 +1,4 @@
-import { systemActor, undecided, type CommandBus } from '@ddd-ts-kit/kernel';
+import { systemActor, undecided, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { {{upstream.definition}}, type {{upstream.eventType}} } from '{{alias.contexts}}/{{upstream.kebab}}/published-language{{alias.index}}';
 

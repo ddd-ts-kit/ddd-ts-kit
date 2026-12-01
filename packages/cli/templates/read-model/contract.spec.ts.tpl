@@ -1,7 +1,8 @@
 {{#if adapter.needsDatabase}}
 {{#if tenant.scoped}}
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from '{{tests.module}}';
-import { FixedExecutionScope, executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel';
+import { executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 {{/if}}
 {{#unless tenant.scoped}}
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from '{{tests.module}}';

@@ -12,28 +12,28 @@ ruleTester.run('authz-actor-explicit', authzActorExplicit, {
   valid: [
     at(
       HANDLER,
-      "import type { Actor } from '@ddd-ts-kit/kernel';\nclass VoidInvoiceHandler { constructor(private readonly invoices: InvoiceRepository, private readonly access: Access) {} async execute(command: VoidInvoice) { return command.actor.id; } }",
+      "import type { Actor } from '@ddd-ts-kit/kernel/application';\nclass VoidInvoiceHandler { constructor(private readonly invoices: InvoiceRepository, private readonly access: Access) {} async execute(command: VoidInvoice) { return command.actor.id; } }",
     ),
     at(
       ADAPTER,
-      "import type { ActorContext } from '@ddd-ts-kit/kernel';\nclass Repo { constructor(private readonly actors: ActorContext) {} }",
+      "import type { ActorContext } from '@ddd-ts-kit/kernel/application';\nclass Repo { constructor(private readonly actors: ActorContext) {} }",
     ),
     at(
       ADAPTER,
-      "import { stampCreation, tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel';\nclass Repo { constructor(private readonly scope: ExecutionScope) {} row() { return { ...stampCreation(this.scope, clock), ...tenantScopeOf(this.scope), id: this.scope.require().correlationId }; } }",
+      "import { stampCreation, tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';\nclass Repo { constructor(private readonly scope: ExecutionScope) {} row() { return { ...stampCreation(this.scope, clock), ...tenantScopeOf(this.scope), id: this.scope.require().correlationId }; } }",
     ),
-    at(ROUTE, "import { ActorContext, ExecutionScope } from '@ddd-ts-kit/kernel';"),
+    at(ROUTE, "import { ActorContext, ExecutionScope } from '@ddd-ts-kit/kernel/application';"),
     at(
       MODULE,
-      "import { ActorContext, ExecutionScope } from '@ddd-ts-kit/kernel';\nbuilder.bind(InvoiceRepository).toClass(Repo, [ActorContext, ExecutionScope]);",
+      "import { ActorContext, ExecutionScope } from '@ddd-ts-kit/kernel/application';\nbuilder.bind(InvoiceRepository).toClass(Repo, [ActorContext, ExecutionScope]);",
     ),
     at(
       'src/platform/http/scope.ts',
-      "import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';\nconst context = scope.current();",
+      "import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';\nconst context = scope.current();",
     ),
     at(
       SPEC,
-      "import { FixedActorContext, FixedExecutionScope, type ActorContext, type ExecutionScope } from '@ddd-ts-kit/kernel';\nconst context = scope.require();",
+      "import type { ActorContext, ExecutionScope } from '@ddd-ts-kit/kernel/application';\nimport { FixedActorContext, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';\nconst context = scope.require();",
     ),
     at(HANDLER, 'const context = options.actorContext;'),
     at(
@@ -57,18 +57,21 @@ ruleTester.run('authz-actor-explicit', authzActorExplicit, {
   ],
   invalid: [
     {
-      ...at(HANDLER, "import type { ActorContext } from '@ddd-ts-kit/kernel';"),
+      ...at(HANDLER, "import type { ActorContext } from '@ddd-ts-kit/kernel/application';"),
       errors: [{ messageId: 'imported', data: { name: 'ActorContext', layer: 'application' } }],
     },
     {
-      ...at(HANDLER, "import { ActorContext as Current } from '@ddd-ts-kit/kernel';"),
+      ...at(HANDLER, "import { ActorContext as Current } from '@ddd-ts-kit/kernel/application';"),
       errors: [{ messageId: 'imported', data: { name: 'ActorContext', layer: 'application' } }],
     },
     {
       ...at(AGGREGATE, "import { AsyncLocalStorage } from 'node:async_hooks';"),
       errors: [{ messageId: 'imported', data: { name: 'AsyncLocalStorage', layer: 'domain' } }],
     },
-    { ...at(HANDLER, "export { ScopedActorContext } from '@ddd-ts-kit/kernel';"), errors: [{ messageId: 'imported' }] },
+    {
+      ...at(HANDLER, "export { ScopedActorContext } from '@ddd-ts-kit/kernel/infrastructure';"),
+      errors: [{ messageId: 'imported' }],
+    },
     {
       ...at(HANDLER, 'const storage = new hooks.AsyncLocalStorage<Actor>();'),
       errors: [{ messageId: 'used', data: { name: 'AsyncLocalStorage', layer: 'application' } }],
@@ -92,20 +95,20 @@ ruleTester.run('authz-actor-explicit', authzActorExplicit, {
       errors: [{ messageId: 'injected' }],
     },
     {
-      ...at(HANDLER, "import type { ExecutionScope } from '@ddd-ts-kit/kernel';"),
+      ...at(HANDLER, "import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';"),
       errors: [{ messageId: 'imported', data: { name: 'ExecutionScope', layer: 'application' } }],
     },
     {
       ...at(
         HANDLER,
-        "import { ExecutionScope } from '@ddd-ts-kit/kernel';\nimport { AsyncLocalStorageExecutionScope, ScopedActorContext } from '@ddd-ts-kit/kernel';",
+        "import { ExecutionScope } from '@ddd-ts-kit/kernel/application';\nimport { AsyncLocalStorageExecutionScope, ScopedActorContext } from '@ddd-ts-kit/kernel';",
       ),
       errors: [{ messageId: 'imported' }, { messageId: 'imported' }, { messageId: 'imported' }],
     },
     {
       ...at(
         HANDLER,
-        "import { ExecutionScope } from '@ddd-ts-kit/kernel';\nimport { CommandHandler } from '@ddd-ts-kit/kernel/declarations';\n@CommandHandler(IssueInvoiceCommand, [InvoiceRepository, ExecutionScope])\nexport class IssueInvoiceHandler {}",
+        "import { ExecutionScope } from '@ddd-ts-kit/kernel/application';\nimport { CommandHandler } from '@ddd-ts-kit/kernel/declarations';\n@CommandHandler(IssueInvoiceCommand, [InvoiceRepository, ExecutionScope])\nexport class IssueInvoiceHandler {}",
       ),
       errors: [{ messageId: 'imported', data: { name: 'ExecutionScope', layer: 'application' } }],
     },
@@ -139,7 +142,10 @@ ruleTester.run('authz-actor-explicit', authzActorExplicit, {
       errors: [{ messageId: 'read', data: { read: 'ambient.current', layer: 'domain' } }],
     },
     {
-      ...at(HANDLER, "import { stampCreation, stampUpdate as touch, tenantScopeOf } from '@ddd-ts-kit/kernel';"),
+      ...at(
+        HANDLER,
+        "import { stampCreation, stampUpdate as touch, tenantScopeOf } from '@ddd-ts-kit/kernel/application';",
+      ),
       errors: [
         { messageId: 'helper', data: { name: 'stampCreation', layer: 'application' } },
         { messageId: 'helper', data: { name: 'stampUpdate', layer: 'application' } },

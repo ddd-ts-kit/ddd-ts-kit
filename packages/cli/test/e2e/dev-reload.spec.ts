@@ -103,7 +103,7 @@ describe.runIf(SLOW)('npm run dev, when a dependency is added to a constructor',
       write(
         root,
         HANDLER,
-        `import type { Clock } from '@ddd-ts-kit/kernel';\n${probed(
+        `import type { Clock } from '@ddd-ts-kit/kernel/application';\n${probed(
           generated,
           '  constructor(private readonly clock: Clock) {}\n\n',
           '`given a clock that reads ${typeof this.clock.now()}`',

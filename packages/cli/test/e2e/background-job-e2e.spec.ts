@@ -72,8 +72,8 @@ function enqueueOnRequest(root: string, wiring: Wiring): void {
   edit(
     root,
     REQUEST,
-    /^(import (?:type )?\{[^}]*\} from '@ddd-ts-kit\/kernel(?:\/declarations)?';\n)/,
-    `$1import { JobQueue } from '@ddd-ts-kit/kernel';\nimport { VoidInvoiceBackgroundJob } from '@/${JOB.slice('src/'.length)}';\n`,
+    /^(import (?:type )?\{[^}]*\} from '@ddd-ts-kit\/kernel(?:\/application|\/declarations)?';\n)/,
+    `$1import { JobQueue } from '@ddd-ts-kit/kernel/application';\nimport { VoidInvoiceBackgroundJob } from '@/${JOB.slice('src/'.length)}';\n`,
   );
 
   edit(
@@ -91,8 +91,8 @@ function enqueueOnRequest(root: string, wiring: Wiring): void {
     edit(
       root,
       MODULE,
-      "import { CommandBus } from '@ddd-ts-kit/kernel';",
-      "import { CommandBus, JobQueue } from '@ddd-ts-kit/kernel';",
+      "import { CommandBus } from '@ddd-ts-kit/kernel/application';",
+      "import { CommandBus, JobQueue } from '@ddd-ts-kit/kernel/application';",
     );
   } else {
     edit(root, MODULE, 'new RequestCancellationHandler()', 'new RequestCancellationHandler(platform.jobQueue)');

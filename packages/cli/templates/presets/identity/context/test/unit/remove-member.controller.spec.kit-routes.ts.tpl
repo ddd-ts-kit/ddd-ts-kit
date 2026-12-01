@@ -1,6 +1,6 @@
 import { describe, expect, it } from '{{tests.module}}';
 import { routeOf } from '@ddd-ts-kit/http/testing';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { RecordingCommandBus } from '@ddd-ts-kit/kernel/testing';
 import { RemoveMemberCommand } from '{{alias.context}}/application/commands/remove-member/remove-member.command{{alias.ext}}';
 import { RemoveMemberController } from '{{alias.context}}/presentation/http/organisations/remove-member/remove-member.controller{{alias.ext}}';

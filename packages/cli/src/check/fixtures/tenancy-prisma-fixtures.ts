@@ -11,7 +11,7 @@ const PRISMA_READ_MODEL = `${PATHS.BILLING}/infrastructure/persistence/prisma-in
 
 /** Every statement on the client confined: the where spreads a helper, inline or through a local, the created row names its tenant. */
 const PRISMA_SCOPED = `import { ownTenantWhere, tenantWhere } from '@ddd-ts-kit/prisma';
-import { tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 
 export class PrismaInvoiceRepository {
   findById(id: string) {

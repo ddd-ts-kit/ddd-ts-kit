@@ -74,7 +74,7 @@ describe('scheduled jobs in the platform', () => {
     );
 
     expect(settings.match(/^import /gm)).toHaveLength(1);
-    expect(settings).toContain("import type { JobSettings } from '@ddd-ts-kit/kernel';");
+    expect(settings).toContain("import type { JobSettings } from '@ddd-ts-kit/kernel/application';");
   });
 
   it('switches one job off by its variable, and leaves the others as they were declared', async () => {

@@ -1,16 +1,8 @@
 {{#unless audit.on}}
 import type { OnDecision } from '@ddd-ts-kit/auth';
 {{/unless}}
-import {
-  AsyncLocalStorageExecutionScope,
-  SystemClock,
-  UuidGenerator,
-  type Clock,
-  type ExecutionScope,
-  type IdGenerator,
-  type Logger,
-  type Metrics,
-} from '@ddd-ts-kit/kernel';
+import type { Clock, ExecutionScope, IdGenerator, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope, SystemClock, UuidGenerator } from '@ddd-ts-kit/kernel/infrastructure';
 import { traceApplication, type ConsumerTrace, type TracedApplication } from '@ddd-ts-kit/tracing';
 {{#if audit.on}}
 import { createAudit, type Audit } from '{{alias.platform}}/audit/create-audit{{alias.ext}}';

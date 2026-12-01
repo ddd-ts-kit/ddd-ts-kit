@@ -66,7 +66,7 @@ describe('the declarations of a context generated in the declared style', () => 
     expect(application.split('\n')[0]).toBe("import { injected } from '@ddd-ts-kit/kernel/declarations';");
 
     expect(application).toContain(
-      "import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher, ProcessRunner } from '@ddd-ts-kit/kernel';",
+      "import {\n  Clock,\n  CommandBus,\n  IdGenerator,\n  IntegrationEventPublisher,\n  ProcessRunner,\n} from '@ddd-ts-kit/kernel/application';",
     );
 
     expect(application.trimEnd().split('\n').at(-1)).toMatch(/^injected\(/);

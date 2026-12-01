@@ -22,7 +22,7 @@ const BEFORE = 'runs before the commit and depends on';
 describe('domain-events/transactional-before-commit', () => {
   it('refuses a before-commit handler what no rollback undoes: five kernel ports, an adapter, another context, the platform, a package', () => {
     const imports = [
-      "import { Cache, EventBus, JobScheduler, Lock, RateLimiter } from '@ddd-ts-kit/kernel';",
+      "import { Cache, EventBus, JobScheduler, Lock, RateLimiter } from '@ddd-ts-kit/kernel/application';",
       "import { SmtpMailer } from '../../infrastructure/external/smtp-mailer.adapter.js';",
       "import { Carrier } from '../../../shipping/application/ports/carrier.port.js';",
       "import { Database } from '../../../../platform/database.js';",
@@ -56,7 +56,7 @@ describe('domain-events/transactional-before-commit', () => {
 
   it('lets a before-commit handler depend on its domain, the other kernel ports, the auth package and application helpers', () => {
     const imports = [
-      "import { ActorContext, Clock, CommandBus, ExecutionScope, IdGenerator, IntegrationEventPublisher, Logger, Metrics, QueryBus } from '@ddd-ts-kit/kernel';",
+      "import { ActorContext, Clock, CommandBus, ExecutionScope, IdGenerator, IntegrationEventPublisher, Logger, Metrics, QueryBus } from '@ddd-ts-kit/kernel/application';",
       "import { Authorizer } from '@ddd-ts-kit/auth';",
       "import { InvoiceRepository } from '../../domain/repositories/invoice.repository.js';",
       "import { Pricing } from '../../domain/services/pricing.service.js';",
@@ -134,7 +134,7 @@ describe('domain-events/transactional-before-commit, ports, phases and where a d
 
   it('judges an after-commit handler on the outbox publisher alone', () => {
     const imports = [
-      "import { Cache, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';",
+      "import { Cache, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';",
       MAILER,
       "import { Redis } from 'ioredis';",
     ];
@@ -162,7 +162,7 @@ describe('domain-events/transactional-before-commit, ports, phases and where a d
 
     const handler = lines(
       "import * as kernel from '@ddd-ts-kit/kernel';",
-      "import { Cache, type Lock } from '@ddd-ts-kit/kernel';",
+      "import { Cache, type Lock } from '@ddd-ts-kit/kernel/application';",
       DECLARATIONS,
       '',
       '@DomainEventHandler(InvoiceIssued, [Cache])',
@@ -231,7 +231,7 @@ describe('domain-events/transactional-before-commit, explicit style and scope', 
     const publisher = lines('export class InvoiceIssuedPublisher {', '  async handle(): Promise<void> {}', '}');
 
     const module = lines(
-      "import { EventBus, IdGenerator } from '@ddd-ts-kit/kernel';",
+      "import { EventBus, IdGenerator } from '@ddd-ts-kit/kernel/application';",
       "import { InvoiceIssuedPublisher } from './application/integration/publishers/invoice-issued.publisher.js';",
       '',
       "builder.bind(InvoiceIssuedPublisher).toClass(InvoiceIssuedPublisher, [EventBus, IdGenerator]).as('domain-event-handler');",
@@ -243,7 +243,7 @@ describe('domain-events/transactional-before-commit, explicit style and scope', 
   });
 
   it('does not judge tests, classes that handle no domain event, nor files outside a context', () => {
-    const handler = declared(["import { Cache } from '@ddd-ts-kit/kernel';"], ['Cache']);
+    const handler = declared(["import { Cache } from '@ddd-ts-kit/kernel/application';"], ['Cache']);
 
     const files = {
       [`${BILLING}/test/unit/invoice-issued.event-handler.spec.ts`]: handler,
@@ -259,7 +259,10 @@ describe('domain-events/transactional-before-commit, explicit style and scope', 
 
   it('leaves the adapters of a port to the whole project, says what to write instead, and obeys the config and a suppression', () => {
     const root = projectWith({
-      [EVENT_HANDLER]: declared(["import { Cache } from '@ddd-ts-kit/kernel';", MAILER], ['Cache', 'Mailer']),
+      [EVENT_HANDLER]: declared(
+        ["import { Cache } from '@ddd-ts-kit/kernel/application';", MAILER],
+        ['Cache', 'Mailer'],
+      ),
       [EXTERNAL]: ADAPTER,
     });
 
@@ -283,7 +286,7 @@ describe('domain-events/transactional-before-commit, explicit style and scope', 
 });
 
 const PLAIN = lines(
-  "import type { Cache } from '@ddd-ts-kit/kernel';",
+  "import type { Cache } from '@ddd-ts-kit/kernel/application';",
   '',
   'export class InvoiceIssuedEventHandler {',
   '  constructor(private readonly cache: Cache) {}',

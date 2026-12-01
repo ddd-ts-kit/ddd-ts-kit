@@ -1,4 +1,4 @@
-import { InMemoryReadModelStore } from '@ddd-ts-kit/kernel';
+import { InMemoryReadModelStore } from '@ddd-ts-kit/kernel/read-model';
 {{#if style.declared}}
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { {{name.pascal}}, {{name.camel}}Criteria, type {{name.pascal}}Row } from '{{alias.context}}/application/ports/{{name.kebab}}.port{{alias.ext}}';

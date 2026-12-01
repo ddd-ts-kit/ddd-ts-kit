@@ -1,14 +1,12 @@
-import {
-  AcceptEveryFileScanner,
-  FileStaging,
-  TenantFileKeys,
-  type Clock,
-  type ErrorReporter,
-  type ExecutionScope,
-  type FileKeys,
-  type FileStorage,
-  type IdGenerator,
-} from '@ddd-ts-kit/kernel';
+import type {
+  Clock,
+  ErrorReporter,
+  ExecutionScope,
+  FileKeys,
+  FileStorage,
+  IdGenerator,
+} from '@ddd-ts-kit/kernel/application';
+import { AcceptEveryFileScanner, FileStaging, TenantFileKeys } from '@ddd-ts-kit/kernel/files';
 
 /** Where files live, the keys they are stored under and the staging that keeps them consistent with the database. */
 export interface Files {

@@ -88,11 +88,11 @@ export const STANDARD_FIXTURES: readonly Fixture[] = [
     files: project(
       {
         [ADAPTER]:
-          "import type { Logger, Page } from '@ddd-ts-kit/kernel';\nexport class InMemoryInvoiceRepository {\n  constructor(private readonly logger: Logger) {}\n\n  async search(): Promise<Page<string>> {\n    return { items: [] };\n  }\n}\n",
+          "import type { Logger, Page } from '@ddd-ts-kit/kernel/application';\nexport class InMemoryInvoiceRepository {\n  constructor(private readonly logger: Logger) {}\n\n  async search(): Promise<Page<string>> {\n    return { items: [] };\n  }\n}\n",
         [`${BILLING}/infrastructure/external/pino.logger.ts`]:
-          "import type { Logger } from '@ddd-ts-kit/kernel';\n\nexport class PinoLogger implements Logger {}\n",
+          "import type { Logger } from '@ddd-ts-kit/kernel/application';\n\nexport class PinoLogger implements Logger {}\n",
         [`${BILLING}/infrastructure/external/cache.service.ts`]:
-          "import type { Cache } from '@ddd-ts-kit/kernel';\n\nexport class CacheService implements Cache {}\n",
+          "import type { Cache } from '@ddd-ts-kit/kernel/application';\n\nexport class CacheService implements Cache {}\n",
         [`${BILLING}/presentation/http/request-context.dto.ts`]:
           "import { type ILogger } from '@/contexts/billing/presentation/http/legacy.js';\n\nexport interface RequestContext {\n  readonly logger: ILogger;\n}\n",
         'src/platform/current-user.ts': 'export interface CurrentUser {\n  readonly id: string;\n}\n',

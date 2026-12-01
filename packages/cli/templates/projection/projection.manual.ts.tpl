@@ -1,4 +1,4 @@
-import { undecided } from '@ddd-ts-kit/kernel';
+import { undecided } from '@ddd-ts-kit/kernel/application';
 import { type {{event.typeName}} } from '{{alias.contexts}}/{{publisher.kebab}}/published-language{{alias.index}}';
 
 {{#if readModel.known}}

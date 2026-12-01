@@ -8,7 +8,7 @@ import { platformPath } from '../../platform-path';
 
 const REGION = 'system-grants';
 const SYSTEM_OPERATES = /operator:\s*\[[^\]]*'system'/;
-const IS_SYSTEM_IMPORT = "import { isSystem } from '@ddd-ts-kit/kernel';";
+const IS_SYSTEM_IMPORT = "import { isSystem } from '@ddd-ts-kit/kernel/application';";
 
 export interface SystemGrant {
   /** The generator wrote the grant in the authorization model of the platform. */

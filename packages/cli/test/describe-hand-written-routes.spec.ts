@@ -21,7 +21,7 @@ export class BrokenRoutes {}
 
 /** A controller that sends a query built elsewhere: the use case is read from its class name, the kind from the bus it holds. */
 const CONTROLLER = `import { Controller } from '@ddd-ts-kit/http';
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { AdminRoutes } from '@/contexts/billing/presentation/http/admin.routes';
 import { searchInvoicesQueryOf } from './search-invoices.mapper';
 

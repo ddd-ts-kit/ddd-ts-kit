@@ -14,7 +14,7 @@ export const OUTBOX_FIXTURES: readonly Fixture[] = [
     expect: 'pass',
     files: project({
       [PUBLISHER]:
-        "import type { IntegrationEventPublisher } from '@ddd-ts-kit/kernel';\nexport class InvoiceIssuedPublisher {\n  constructor(private readonly publisher: IntegrationEventPublisher) {}\n}\n",
+        "import type { IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';\nexport class InvoiceIssuedPublisher {\n  constructor(private readonly publisher: IntegrationEventPublisher) {}\n}\n",
       [PLATFORM_MODULE]:
         "import { OutboxPublisher } from '@ddd-ts-kit/events';\nimport { InMemoryEventBus } from '@ddd-ts-kit/kernel';\nexport const bus = new InMemoryEventBus();\nexport const platform = { eventPublisher: new OutboxPublisher(store), relayTarget: bus };\n",
       'src/platform/events/outbox-relay.ts': 'export const outboxRelay = new OutboxRelay({ store, publisher: bus });\n',
@@ -60,7 +60,7 @@ export const OUTBOX_FIXTURES: readonly Fixture[] = [
     expect: { file: HANDLER },
     files: project(
       handler(
-        "import type { InMemoryEventBus } from '@ddd-ts-kit/kernel';\nexport class IssueInvoiceHandler {\n  constructor(private readonly bus: InMemoryEventBus) {}\n}\n",
+        "import type { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';\nexport class IssueInvoiceHandler {\n  constructor(private readonly bus: InMemoryEventBus) {}\n}\n",
       ),
     ),
   },
@@ -70,7 +70,7 @@ export const OUTBOX_FIXTURES: readonly Fixture[] = [
     expect: { file: HANDLER },
     files: project(
       handler(
-        "import type { EventBus } from '@ddd-ts-kit/kernel';\nexport class IssueInvoiceHandler {\n  constructor(private readonly bus: EventBus) {}\n}\n",
+        "import type { EventBus } from '@ddd-ts-kit/kernel/application';\nexport class IssueInvoiceHandler {\n  constructor(private readonly bus: EventBus) {}\n}\n",
       ),
     ),
   },
@@ -81,7 +81,7 @@ export const OUTBOX_FIXTURES: readonly Fixture[] = [
     also: ['domain-events/transactional-before-commit'],
     files: project({
       [PUBLISHER]:
-        "import type { EventBus } from '@ddd-ts-kit/kernel';\nexport class InvoiceIssuedPublisher {\n  constructor(private readonly bus: EventBus) {}\n}\n",
+        "import type { EventBus } from '@ddd-ts-kit/kernel/application';\nexport class InvoiceIssuedPublisher {\n  constructor(private readonly bus: EventBus) {}\n}\n",
     }),
   },
   {
@@ -90,7 +90,7 @@ export const OUTBOX_FIXTURES: readonly Fixture[] = [
     expect: { file: PLATFORM_MODULE },
     files: project({
       [PLATFORM_MODULE]:
-        "import { InMemoryEventBus } from '@ddd-ts-kit/kernel';\nexport const bus = new InMemoryEventBus();\nexport const platform = { eventPublisher: bus };\n",
+        "import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';\nexport const bus = new InMemoryEventBus();\nexport const platform = { eventPublisher: bus };\n",
     }),
   },
   {

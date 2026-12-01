@@ -1,4 +1,4 @@
-import { aggregateMapper } from '@ddd-ts-kit/kernel';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 import { Account } from '{{alias.context}}/domain/aggregates/account.aggregate{{alias.ext}}';
 import { DisplayName } from '{{alias.context}}/domain/value-objects/display-name.vo{{alias.ext}}';
 import { EmailAddress } from '{{alias.context}}/domain/value-objects/email-address.vo{{alias.ext}}';

@@ -94,20 +94,26 @@ ruleTester.run('event-sourcing-past-tense', eventSourcingPastTense, {
 
 ruleTester.run('event-sourcing-store-behind-repository', eventSourcingStoreBehindRepository, {
   valid: [
-    at(ADAPTER, "import { EventSourcedRepository, EventStore } from '@ddd-ts-kit/kernel';"),
+    at(
+      ADAPTER,
+      "import { EventStore } from '@ddd-ts-kit/kernel/application';\nimport { EventSourcedRepository } from '@ddd-ts-kit/kernel/event-sourcing';",
+    ),
     at(HANDLER, "import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';"),
-    at(`${BILLING}/billing.module.ts`, "import { EventStore } from '@ddd-ts-kit/kernel';"),
+    at(`${BILLING}/billing.module.ts`, "import { EventStore } from '@ddd-ts-kit/kernel/application';"),
   ],
   invalid: [
     {
-      ...at(HANDLER, "import { EventStore, type CheckpointStore, Clock } from '@ddd-ts-kit/kernel';"),
+      ...at(HANDLER, "import { EventStore, type CheckpointStore, Clock } from '@ddd-ts-kit/kernel/application';"),
       errors: [
         { messageId: 'store', data: { name: 'EventStore', layer: 'application' } },
         { messageId: 'store', data: { name: 'CheckpointStore', layer: 'application' } },
       ],
     },
     {
-      ...at(`${BILLING}/domain/services/ledger.service.ts`, "import { EventSerializer } from '@ddd-ts-kit/kernel';"),
+      ...at(
+        `${BILLING}/domain/services/ledger.service.ts`,
+        "import { EventSerializer } from '@ddd-ts-kit/kernel/event-sourcing';",
+      ),
       errors: [{ messageId: 'store', data: { name: 'EventSerializer', layer: 'domain' } }],
     },
   ],
@@ -115,20 +121,23 @@ ruleTester.run('event-sourcing-store-behind-repository', eventSourcingStoreBehin
 
 ruleTester.run('event-sourcing-projection-never-appends', eventSourcingProjectionNeverAppends, {
   valid: [
-    at(PROJECTION, "import { stampOf } from '@ddd-ts-kit/kernel';\nexport class InvoiceListProjection {}"),
-    at(HANDLER, "import { EventStore } from '@ddd-ts-kit/kernel';\nexport class PayInvoiceHandler {}"),
+    at(PROJECTION, "import { stampOf } from '@ddd-ts-kit/kernel/application';\nexport class InvoiceListProjection {}"),
+    at(HANDLER, "import { EventStore } from '@ddd-ts-kit/kernel/application';\nexport class PayInvoiceHandler {}"),
     at(
       PROJECTION,
       "import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';\n@Projection('billing.invoice-list')\nexport class InvoiceListProjection {}",
     ),
     at(
       'src/platform/events/projector.ts',
-      "import { EventStore } from '@ddd-ts-kit/kernel';\nexport class Projector {}",
+      "import { EventStore } from '@ddd-ts-kit/kernel/application';\nexport class Projector {}",
     ),
   ],
   invalid: [
     {
-      ...at(PROJECTION, "import { EventStore } from '@ddd-ts-kit/kernel';\nexport class InvoiceListProjection {}"),
+      ...at(
+        PROJECTION,
+        "import { EventStore } from '@ddd-ts-kit/kernel/application';\nexport class InvoiceListProjection {}",
+      ),
       errors: [{ messageId: 'appends', data: { name: 'EventStore' } }],
     },
     {

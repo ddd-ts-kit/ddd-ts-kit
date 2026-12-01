@@ -3,7 +3,7 @@ import { Body, Controller, Inject, Put } from '@nestjs/common';
 import type { Accepted } from '@ddd-ts-kit/http';
 {{/if}}
 import { CurrentActor, KitRoute, KitRoutes } from '@ddd-ts-kit/http/nest';
-import { CommandBus, type Actor } from '@ddd-ts-kit/kernel';
+import { CommandBus, type Actor } from '@ddd-ts-kit/kernel/application';
 import { ProvisionAccountCommand } from '{{alias.context}}/application/commands/provision-account/provision-account.command{{alias.ext}}';
 import { ProvisionAccountBody } from '{{alias.context}}/presentation/http/accounts/provision-account/provision-account.body{{alias.ext}}';
 {{#if schemas.perRoute}}

@@ -118,13 +118,19 @@ describe('the imports of a region', () => {
 
   it('take one name per line once the statement no longer fits, and merge into it afterwards', () => {
     const names = ['Clock', 'ExecutionScope', 'IdGenerator', 'DomainEventDispatcher', 'IntegrationEventPublisher'];
-    const first = `import { ${names.join(', ')} } from '@ddd-ts-kit/kernel';`;
-    const once = insertInRegion(region(`${first}\n`), 'imports', "import { CommandBus } from '@ddd-ts-kit/kernel';");
-    const twice = insertInRegion(once ?? '', 'imports', "import { Cache } from '@ddd-ts-kit/kernel';");
+    const first = `import { ${names.join(', ')} } from '@ddd-ts-kit/kernel/application';`;
+
+    const once = insertInRegion(
+      region(`${first}\n`),
+      'imports',
+      "import { CommandBus } from '@ddd-ts-kit/kernel/application';",
+    );
+
+    const twice = insertInRegion(once ?? '', 'imports', "import { Cache } from '@ddd-ts-kit/kernel/application';");
     const broken = [...names, 'CommandBus'].map((name) => `  ${name},\n`).join('');
 
-    expect(once).toBe(region(`import {\n${broken}} from '@ddd-ts-kit/kernel';\n`));
-    expect(twice).toBe(region(`import {\n${broken}  Cache,\n} from '@ddd-ts-kit/kernel';\n`));
+    expect(once).toBe(region(`import {\n${broken}} from '@ddd-ts-kit/kernel/application';\n`));
+    expect(twice).toBe(region(`import {\n${broken}  Cache,\n} from '@ddd-ts-kit/kernel/application';\n`));
   });
 
   it('keep a single name on its line, whatever its length', () => {

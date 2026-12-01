@@ -35,7 +35,7 @@ const KNEX_UNSCOPED = `export class KnexInvoiceRepository {
 `;
 
 const DRIZZLE_SCOPED = `import { ownTenantCondition, tenantCondition } from '@ddd-ts-kit/drizzle/postgres';
-import { tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 
 export class DrizzleInvoiceRepository {
   findById(id: string) {

@@ -2,7 +2,7 @@
 {{#if access.policy}}
 import type { Access } from '@ddd-ts-kit/auth';
 {{/if}}
-import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { {{aggregate.pascal}} } from '{{alias.context}}/domain/aggregates/{{aggregate.kebab}}.aggregate{{alias.ext}}';
 import type { {{aggregate.pascal}}Repository } from '{{alias.context}}/domain/repositories/{{aggregate.kebab}}.repository{{alias.ext}}';
@@ -39,7 +39,7 @@ export class {{name.pascal}}Handler implements CommandHandler<{{name.pascal}}Com
 {{#if access.policy}}
 import type { Access } from '@ddd-ts-kit/auth';
 {{/if}}
-import { undecided } from '@ddd-ts-kit/kernel';
+import { undecided } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import type { {{aggregate.pascal}}Repository } from '{{alias.context}}/domain/repositories/{{aggregate.kebab}}.repository{{alias.ext}}';
 import { {{name.pascal}}Command } from '{{alias.context}}/application/commands/{{name.kebab}}/{{name.kebab}}.command{{alias.ext}}';
@@ -77,7 +77,7 @@ export class {{name.pascal}}Handler implements CommandHandler<{{name.pascal}}Com
 {{#if access.policy}}
 import type { Access } from '@ddd-ts-kit/auth';
 {{/if}}
-import { undecided } from '@ddd-ts-kit/kernel';
+import { undecided } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { {{name.pascal}}Command } from '{{alias.context}}/application/commands/{{name.kebab}}/{{name.kebab}}.command{{alias.ext}}';
 

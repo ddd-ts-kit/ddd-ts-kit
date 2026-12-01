@@ -29,7 +29,7 @@ function ok(root: string, ...args: string[]): ReturnType<typeof report> {
 const CANCEL_ROUTE = ['route', 'billing', 'CancelInvoice', '--method', 'DELETE', '--path', '/invoices/:invoiceId'];
 
 /** A command of twelve fields, whose required list the formatter would not keep on one line. */
-const NOTIFY = `import { Command } from '@ddd-ts-kit/kernel';
+const NOTIFY = `import { Command } from '@ddd-ts-kit/kernel/application';
 
 export class NotifyCustomerCommand extends Command<void> {
   constructor(

@@ -1,7 +1,7 @@
 import { {{search.nestImports}} } from '@nestjs/common';
 import { {{search.kitImports}} } from '@ddd-ts-kit/http';
 import { CurrentActor, KitRoute, KitRoutes } from '@ddd-ts-kit/http/nest';
-import { QueryBus, type Actor } from '@ddd-ts-kit/kernel';
+import { QueryBus, type Actor } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 {{route.imports}}

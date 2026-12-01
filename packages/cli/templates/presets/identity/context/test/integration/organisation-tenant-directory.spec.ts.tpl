@@ -5,17 +5,17 @@ import { createApplication } from '{{di.entry}}';
 {{/if}}
 {{#if di.container}}
 import {
-  FixedClock,
-  FixedExecutionScope,
   executionContext,
   JobScheduler,
   type Actor,
   type JobExecution,
   type ScheduledJob,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 {{/if}}
 {{#unless di.container}}
-import { FixedClock, FixedExecutionScope, executionContext, type Actor } from '@ddd-ts-kit/kernel';
+import { executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 {{/unless}}
 {{#if di.container}}
 import { Scheduled } from '@ddd-ts-kit/kernel/declarations';

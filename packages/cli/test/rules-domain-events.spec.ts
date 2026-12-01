@@ -10,7 +10,7 @@ const INTEGRATION_HANDLER = `${BILLING}/application/integration/handlers/product
 const ADAPTER = `${BILLING}/infrastructure/persistence/pg-invoice.repository.ts`;
 const MAPPER = `${BILLING}/infrastructure/persistence/invoice.mapper.ts`;
 const GATEWAY = `${BILLING}/infrastructure/external/stripe-payment.gateway.ts`;
-const IMPORTED = "import { Clock, DomainEventDispatcher } from '@ddd-ts-kit/kernel';";
+const IMPORTED = "import { Clock, DomainEventDispatcher } from '@ddd-ts-kit/kernel/application';";
 const DECLARATIONS = "import { CommandHandler, Repository } from '@ddd-ts-kit/kernel/declarations';";
 const PULLED = 'const events = takeRecordedEvents(invoice);';
 

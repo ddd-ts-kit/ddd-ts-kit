@@ -1,5 +1,5 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel';
+import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel/application';
 {{#unless handler.afterCommit}}
 import { RecordingCommandBus } from '@ddd-ts-kit/kernel/testing';
 {{/unless}}

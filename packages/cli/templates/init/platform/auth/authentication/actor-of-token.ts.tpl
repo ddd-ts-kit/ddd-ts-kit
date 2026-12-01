@@ -1,5 +1,5 @@
 import { InvalidCredentialError, actorOfClaims } from '@ddd-ts-kit/auth';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The actor the payload of a verified token stands for, as the kit reads claims: `sub`, the roles

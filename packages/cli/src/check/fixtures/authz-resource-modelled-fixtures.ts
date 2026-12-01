@@ -278,7 +278,7 @@ function requiring(
               `context: { relations: { operator: ['user'] }, derived: { ${context} } }`,
             ),
       [COMMAND]: source(
-        "import { AuthorizedCommand } from '@ddd-ts-kit/kernel';",
+        "import { AuthorizedCommand } from '@ddd-ts-kit/kernel/application';",
         "import { Requires } from '@ddd-ts-kit/kernel/declarations';",
         "import { billingPermissions } from '@/contexts/billing/billing.permissions.js';",
         '',
@@ -301,7 +301,7 @@ function searching(context = "context: { relations: { operator: ['user'] } }"): 
         context,
       ),
       [QUERY]: source(
-        "import { AuthorizedQuery } from '@ddd-ts-kit/kernel';",
+        "import { AuthorizedQuery } from '@ddd-ts-kit/kernel/application';",
         "import { Requires } from '@ddd-ts-kit/kernel/declarations';",
         "import { billingPermissions } from '@/contexts/billing/billing.permissions.js';",
         '',

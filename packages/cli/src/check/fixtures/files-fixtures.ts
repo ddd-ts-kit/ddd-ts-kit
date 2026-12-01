@@ -13,7 +13,7 @@ const LOOSE = `${BILLING}/infrastructure/persistence/loose-invoices.reader.ts`;
 
 /** An adapter as the guidance writes it: the store extended, its options asked of the platform, a field of the row named `transport`. */
 const SEARCH_ADAPTER = [
-  "import { defineCriteria } from '@ddd-ts-kit/kernel';",
+  "import { defineCriteria } from '@ddd-ts-kit/kernel/application';",
   "import { OpenSearchReadModelStore, UnprovisionedIndexError } from '@ddd-ts-kit/opensearch';",
   "import type { SearchIndexes } from '@/platform/search/search-indexes.js';",
   '',
@@ -41,9 +41,9 @@ export const FILES_FIXTURES: readonly Fixture[] = [
     expect: 'pass',
     files: project({
       [PORT]:
-        "import type { FileStorage, StoredFile } from '@ddd-ts-kit/kernel';\nexport abstract class PaymentGateway {\n  abstract receipts(): FileStorage;\n\n  abstract lastReceipt(): StoredFile;\n}\n",
+        "import type { StoredFile } from '@ddd-ts-kit/kernel';\nimport type { FileStorage } from '@ddd-ts-kit/kernel/application';\nexport abstract class PaymentGateway {\n  abstract receipts(): FileStorage;\n\n  abstract lastReceipt(): StoredFile;\n}\n",
       [SPEC]:
-        "import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';\nexport const storage = new InMemoryFileStorage();\n",
+        "import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';\nexport const storage = new InMemoryFileStorage();\n",
     }),
   },
   {
@@ -52,7 +52,7 @@ export const FILES_FIXTURES: readonly Fixture[] = [
     expect: { file: PORT },
     files: project({
       [PORT]:
-        "import type { LocalFileStorage } from '@ddd-ts-kit/kernel';\nexport abstract class PaymentGateway {\n  abstract receipts(): LocalFileStorage;\n}\n",
+        "import type { LocalFileStorage } from '@ddd-ts-kit/kernel/files';\nexport abstract class PaymentGateway {\n  abstract receipts(): LocalFileStorage;\n}\n",
     }),
   },
   {
@@ -61,7 +61,7 @@ export const FILES_FIXTURES: readonly Fixture[] = [
     expect: { file: REPOSITORY_PORT },
     files: project({
       [REPOSITORY_PORT]:
-        "import type { InMemoryFileStorage } from '@ddd-ts-kit/kernel';\nexport abstract class InvoiceRepository {\n  abstract receipts(): InMemoryFileStorage;\n}\n",
+        "import type { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';\nexport abstract class InvoiceRepository {\n  abstract receipts(): InMemoryFileStorage;\n}\n",
     }),
   },
   {

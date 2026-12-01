@@ -3,7 +3,7 @@ import { Controller, Delete, Inject, Param } from '@nestjs/common';
 import type { Accepted } from '@ddd-ts-kit/http';
 {{/if}}
 import { CurrentActor, KitRoute, KitRoutes } from '@ddd-ts-kit/http/nest';
-import { CommandBus, type Actor } from '@ddd-ts-kit/kernel';
+import { CommandBus, type Actor } from '@ddd-ts-kit/kernel/application';
 import { RevokeDelegationCommand } from '{{alias.context}}/application/commands/revoke-delegation/revoke-delegation.command{{alias.ext}}';
 import { RevokeDelegationParams } from '{{alias.context}}/presentation/http/organisations/revoke-delegation/revoke-delegation.params{{alias.ext}}';
 {{#if schemas.perRoute}}

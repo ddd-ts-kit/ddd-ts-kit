@@ -1,12 +1,12 @@
 {{#if validation.zod}}
 import { z } from 'zod';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 {{/if}}
 {{#if validation.classValidator}}
 import { defineIntegrationEvent } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { MemberJoinedV1Payload } from '{{alias.context}}/published-language/member-joined.v1.payload{{alias.ext}}';
 {{/if}}

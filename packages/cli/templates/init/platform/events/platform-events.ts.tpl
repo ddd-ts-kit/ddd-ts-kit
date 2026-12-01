@@ -2,10 +2,11 @@
 import { OutboxPublisher } from '@ddd-ts-kit/events';
 {{/if}}
 {{#if httpCache.varnish}}
-import { PublishedCacheInvalidation, scopedPublisher } from '@ddd-ts-kit/kernel';
+import { scopedPublisher } from '@ddd-ts-kit/kernel/application';
+import { PublishedCacheInvalidation } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 {{#unless httpCache.varnish}}
-import { scopedPublisher } from '@ddd-ts-kit/kernel';
+import { scopedPublisher } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 import { tracedPublisher, tracedSubscriber } from '@ddd-ts-kit/tracing';
 import type { Foundations } from '{{alias.platform}}/composition/lay-foundations{{alias.ext}}';

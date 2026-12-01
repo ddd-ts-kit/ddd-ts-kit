@@ -1,5 +1,5 @@
 import type { AuditEntry, AuditReader } from '@ddd-ts-kit/audit';
-import type { Page, QueryHandler } from '@ddd-ts-kit/kernel';
+import type { Page, QueryHandler } from '@ddd-ts-kit/kernel/application';
 import type { SearchAuditEntriesQuery } from '{{alias.platform}}/audit/search-audit-entries/search-audit-entries.query{{alias.ext}}';
 
 export class SearchAuditEntriesHandler implements QueryHandler<SearchAuditEntriesQuery> {

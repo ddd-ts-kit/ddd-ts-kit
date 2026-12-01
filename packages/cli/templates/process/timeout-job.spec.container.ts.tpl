@@ -5,7 +5,7 @@ import { authorizationModule } from '@ddd-ts-kit/auth/di';
 {{spec.diPlain}}
 {{spec.contextImports}}
 {{/unless}}
-import { ProcessRunner } from '@ddd-ts-kit/kernel';
+import { ProcessRunner } from '@ddd-ts-kit/kernel/application';
 {{#unless world.through}}
 import { platformTestModule } from '{{alias.platform}}/composition/platform-test.module{{alias.ext}}';
 {{/unless}}

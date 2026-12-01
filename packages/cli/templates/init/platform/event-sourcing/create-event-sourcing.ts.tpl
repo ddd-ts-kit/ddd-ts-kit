@@ -1,7 +1,12 @@
 {{#if audit.on}}
 import { auditedSubjectKeys, type AuditSource } from '@ddd-ts-kit/audit';
 {{/if}}
-import { PersonalDataCipher, type EventSourcingStores{{#if tenancy.any}}{{#unless audit.on}}, type ExecutionScope{{/unless}}{{/if}} } from '@ddd-ts-kit/kernel';
+{{#if tenancy.any}}
+{{#unless audit.on}}
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
+{{/unless}}
+{{/if}}
+import { PersonalDataCipher, type EventSourcingStores } from '@ddd-ts-kit/kernel/event-sourcing';
 {{#if audit.on}}
 import type { Audit } from '{{alias.platform}}/audit/create-audit{{alias.ext}}';
 {{/if}}

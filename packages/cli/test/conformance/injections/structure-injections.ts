@@ -303,8 +303,8 @@ export const STRUCTURE_INJECTIONS: readonly Injection[] = [
     changes: [
       {
         file: DOCUMENT_HANDLER,
-        from: "import type { FileStorage } from '@ddd-ts-kit/kernel';",
-        to: "import type { LocalFileStorage } from '@ddd-ts-kit/kernel';",
+        from: "import type { FileStorage } from '@ddd-ts-kit/kernel/application';",
+        to: "import type { LocalFileStorage } from '@ddd-ts-kit/kernel/files';",
       },
       {
         file: DOCUMENT_HANDLER,

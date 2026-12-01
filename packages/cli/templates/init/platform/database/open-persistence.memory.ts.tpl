@@ -8,14 +8,13 @@ import { InMemoryOutboxStore } from '@ddd-ts-kit/events';
 import {
   InMemoryCheckpointStore,
   InMemoryEventStore,
-  InMemoryProcessedEventStore,
   InMemorySnapshotStore,
   InMemorySubjectKeyStore,
-  InMemoryUnitOfWork,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/event-sourcing';
+import { InMemoryProcessedEventStore, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 {{#unless eventSourcing.on}}
-import { InMemoryProcessedEventStore, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel';
+import { InMemoryProcessedEventStore, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 {{/unless}}
 import type { Persistence } from '{{alias.platform}}/database/persistence{{alias.ext}}';
 

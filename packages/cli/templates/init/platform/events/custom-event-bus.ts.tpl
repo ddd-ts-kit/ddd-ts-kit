@@ -1,10 +1,10 @@
-import {
-  InMemoryEventBus,
-  type EventBus,
-  type IntegrationEvent,
-  type IntegrationEventCallback,
-  type Subscription,
-} from '@ddd-ts-kit/kernel';
+import type {
+  EventBus,
+  IntegrationEvent,
+  IntegrationEventCallback,
+  Subscription,
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
 
 /**
  * The adapter of the `EventBus` port for your broker or queue service. This stub delivers in

@@ -18,8 +18,11 @@ import { anActor, holdersOf } from '@ddd-ts-kit/auth/testing';
 {{/unless}}
 {{spec.contextImports}}
 {{/unless}}
-{{#if spec.readsKernel}}
-import { {{spec.kernelNames}} } from '@ddd-ts-kit/kernel';
+{{#if spec.namesKitCodes}}
+import { KitCodes } from '@ddd-ts-kit/kernel';
+{{/if}}
+{{#if spec.refusesUntilWritten}}
+import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless world.through}}
 import { platformTestModule } from '{{alias.platform}}/composition/platform-test.module{{alias.ext}}';

@@ -173,7 +173,7 @@ export const BEHAVIOUR_INJECTIONS: readonly Injection[] = [
       {
         file: ROUTE,
         where: 'start',
-        to: "import type { CommandBus } from '@ddd-ts-kit/kernel';\n",
+        to: "import type { CommandBus } from '@ddd-ts-kit/kernel/application';\n",
       },
       {
         file: ROUTE,

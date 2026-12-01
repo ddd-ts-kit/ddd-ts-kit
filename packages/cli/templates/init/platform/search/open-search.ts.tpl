@@ -1,8 +1,8 @@
 {{#if tenancy.any}}
-import type { ExecutionScope, Logger, TenantDirectory } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, Logger, TenantDirectory } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless tenancy.any}}
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 import {
   OpenSearchUnavailableError,

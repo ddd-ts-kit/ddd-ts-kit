@@ -1,4 +1,4 @@
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 import { S3FileStorage, s3ClientOf } from '@ddd-ts-kit/s3';
 import type { FilesConfig } from '{{alias.platform}}/config/read-files{{alias.ext}}';
 

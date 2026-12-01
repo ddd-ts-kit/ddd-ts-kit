@@ -1,6 +1,6 @@
 @@imports
 {{#if tenant.scoped}}
-import type { TenantScoped } from '@ddd-ts-kit/kernel';
+import type { TenantScoped } from '@ddd-ts-kit/kernel/application';
 import { readModelColumns, tenantColumn, type ReadModelStamps } from '@ddd-ts-kit/typeorm';
 {{/if}}
 {{#unless tenant.scoped}}

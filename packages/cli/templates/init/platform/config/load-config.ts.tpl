@@ -4,10 +4,10 @@ import { isIP } from 'node:net';
 {{/unless}}
 {{/if}}
 {{#if tenancy.any}}
-import { LOG_LEVELS, isTenantId } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS, isTenantId } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless tenancy.any}}
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 import type { AppConfig } from '{{alias.platform}}/config/app-config{{alias.ext}}';
 import { Environment, type Variables } from '{{alias.platform}}/config/environment{{alias.ext}}';

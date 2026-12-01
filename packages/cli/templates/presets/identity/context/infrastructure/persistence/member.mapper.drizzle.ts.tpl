@@ -1,4 +1,5 @@
-import { aggregateMapper, type AuditStamp } from '@ddd-ts-kit/kernel';
+import type { AuditStamp } from '@ddd-ts-kit/kernel/application';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 import { Member } from '{{alias.context}}/domain/aggregates/member.aggregate{{alias.ext}}';
 import type { members } from '{{alias.context}}/infrastructure/persistence/{{context.kebab}}.schema{{alias.ext}}';
 

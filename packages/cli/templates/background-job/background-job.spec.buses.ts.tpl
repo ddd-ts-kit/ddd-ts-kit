@@ -1,5 +1,5 @@
 import { describe, expect, it } from '{{tests.module}}';
-import type { BackgroundJob, Message } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob, Message } from '@ddd-ts-kit/kernel/application';
 import { InMemoryJobStore, QueueWorker, StoredJobQueue } from '@ddd-ts-kit/scheduling';
 {{#if world.through}}
 import { earlierVersionOf } from '@ddd-ts-kit/testing';

@@ -3,25 +3,22 @@ import { ErrorMapper } from '@ddd-ts-kit/http';
 {{/if}}
 {{#if eventSourcing.on}}
 import { defineContextModule, type ModuleBuilder } from '@ddd-ts-kit/di';
+import { CheckpointStore, EventStore, SnapshotStore, SubjectKeyStore } from '@ddd-ts-kit/kernel/application';
 import {
-  CheckpointStore,
-  EventStore,
   InMemoryCheckpointStore,
   InMemoryEventStore,
-{{#if files.any}}
-  InMemoryFileStorage,
-{{/if}}
   InMemorySnapshotStore,
   InMemorySubjectKeyStore,
   PersonalDataCipher,
-  SnapshotStore,
-  SubjectKeyStore,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/event-sourcing';
+{{#if files.any}}
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+{{/if}}
 {{/if}}
 {{#unless eventSourcing.on}}
 import { defineContextModule } from '@ddd-ts-kit/di';
 {{#if files.any}}
-import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 {{/if}}
 {{/unless}}
 {{#if http.any}}

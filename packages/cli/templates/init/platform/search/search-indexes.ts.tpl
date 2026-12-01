@@ -1,4 +1,4 @@
-import type { CriteriaDefinition } from '@ddd-ts-kit/kernel';
+import type { CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
 import type { OpenSearchReadModelOptions } from '@ddd-ts-kit/opensearch';
 
 /** What a store may add to its name and its definition: the other fields of its rows, a write seen by the next search, the settings of its index. */

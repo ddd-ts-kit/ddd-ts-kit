@@ -56,7 +56,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     expect: { file: AGGREGATE },
     files: project(
       aggregate(
-        "import type { Actor } from '@ddd-ts-kit/kernel';\nexport class Invoice {\n  issue(actor: Actor): boolean {\n    return actor.roles.includes('accountant');\n  }\n}\n",
+        "import type { Actor } from '@ddd-ts-kit/kernel/application';\nexport class Invoice {\n  issue(actor: Actor): boolean {\n    return actor.roles.includes('accountant');\n  }\n}\n",
       ),
     ),
   },
@@ -75,7 +75,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     expect: { file: AGGREGATE },
     files: project(
       aggregate(
-        "import type { Session } from '@ddd-ts-kit/kernel';\nexport class Invoice {\n  issue(session: Session): string {\n    return session.id;\n  }\n}\n",
+        "import type { Session } from '@ddd-ts-kit/kernel/application';\nexport class Invoice {\n  issue(session: Session): string {\n    return session.id;\n  }\n}\n",
       ),
     ),
   },
@@ -85,7 +85,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     expect: { file: AGGREGATE },
     files: project(
       aggregate(
-        "import type { ExecutionContext } from '@ddd-ts-kit/kernel';\nexport class Invoice {\n  issue(context: ExecutionContext): string {\n    return context.correlationId;\n  }\n}\n",
+        "import type { ExecutionContext } from '@ddd-ts-kit/kernel/application';\nexport class Invoice {\n  issue(context: ExecutionContext): string {\n    return context.correlationId;\n  }\n}\n",
       ),
     ),
   },
@@ -95,12 +95,12 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     expect: 'pass',
     files: project({
       [COMMAND]:
-        "import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';\nexport class IssueInvoiceCommand extends AuthorizedCommand {\n  constructor(actor: Actor) {\n    super(actor);\n  }\n}\n",
+        "import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';\nexport class IssueInvoiceCommand extends AuthorizedCommand {\n  constructor(actor: Actor) {\n    super(actor);\n  }\n}\n",
       ...handler(
         'export class IssueInvoiceHandler {\n  async execute(command: IssueInvoiceCommand): Promise<string> {\n    return command.actor.id;\n  }\n}\n',
       ),
       [ADAPTER]:
-        "import type { ActorContext } from '@ddd-ts-kit/kernel';\nexport class InMemoryInvoiceRepository {\n  constructor(private readonly actors: ActorContext) {}\n\n  tenant(): string | undefined {\n    return this.actors.require().tenantId;\n  }\n}\n",
+        "import type { ActorContext } from '@ddd-ts-kit/kernel/application';\nexport class InMemoryInvoiceRepository {\n  constructor(private readonly actors: ActorContext) {}\n\n  tenant(): string | undefined {\n    return this.actors.require().tenantId;\n  }\n}\n",
     }),
   },
   {
@@ -109,7 +109,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     expect: { file: HANDLER },
     files: project(
       handler(
-        "import type { ActorContext } from '@ddd-ts-kit/kernel';\nexport class IssueInvoiceHandler {\n  constructor(private readonly actors: ActorContext) {}\n\n  async execute(): Promise<string> {\n    return this.actors.require().id;\n  }\n}\n",
+        "import type { ActorContext } from '@ddd-ts-kit/kernel/application';\nexport class IssueInvoiceHandler {\n  constructor(private readonly actors: ActorContext) {}\n\n  async execute(): Promise<string> {\n    return this.actors.require().id;\n  }\n}\n",
       ),
     ),
   },
@@ -120,7 +120,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     also: ['authz/in-application'],
     files: project(
       aggregate(
-        "import type { ActorContext } from '@ddd-ts-kit/kernel';\nexport class Invoice {\n  issue(actors: ActorContext): string | undefined {\n    return actors.current()?.id;\n  }\n}\n",
+        "import type { ActorContext } from '@ddd-ts-kit/kernel/application';\nexport class Invoice {\n  issue(actors: ActorContext): string | undefined {\n    return actors.current()?.id;\n  }\n}\n",
       ),
     ),
   },
@@ -133,7 +133,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
         'export class IssueInvoiceHandler {\n  async execute(query: InvoicesIssuedQuery): Promise<readonly string[]> {\n    const scope = await this.access.scopeOf(query.actor, permission);\n\n    return this.invoices.issuedWithin(scope);\n  }\n}\n',
       ),
       [ADAPTER]:
-        "import { stampCreation, tenantScopeOf, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel';\nexport class InMemoryInvoiceRepository {\n  constructor(\n    private readonly scope: ExecutionScope,\n    private readonly clock: Clock,\n  ) {}\n\n  columns(): object {\n    return { ...stampCreation(this.scope, this.clock), ...tenantScopeOf(this.scope), correlationId: this.scope.require().correlationId };\n  }\n}\n",
+        "import { stampCreation, tenantScopeOf, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel/application';\nexport class InMemoryInvoiceRepository {\n  constructor(\n    private readonly scope: ExecutionScope,\n    private readonly clock: Clock,\n  ) {}\n\n  columns(): object {\n    return { ...stampCreation(this.scope, this.clock), ...tenantScopeOf(this.scope), correlationId: this.scope.require().correlationId };\n  }\n}\n",
     }),
   },
   {
@@ -142,7 +142,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     expect: { file: HANDLER },
     files: project(
       handler(
-        "import type { ExecutionScope } from '@ddd-ts-kit/kernel';\nexport class IssueInvoiceHandler {\n  constructor(private readonly scope: ExecutionScope) {}\n\n  async execute(): Promise<string | undefined> {\n    return this.scope.require().tenantId;\n  }\n}\n",
+        "import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';\nexport class IssueInvoiceHandler {\n  constructor(private readonly scope: ExecutionScope) {}\n\n  async execute(): Promise<string | undefined> {\n    return this.scope.require().tenantId;\n  }\n}\n",
       ),
     ),
   },
@@ -162,7 +162,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     expect: { file: HANDLER },
     files: project(
       handler(
-        "import { stampCreation } from '@ddd-ts-kit/kernel';\nexport class IssueInvoiceHandler {\n  async execute(command: IssueInvoiceCommand): Promise<object> {\n    return stampCreation(command.context, this.clock);\n  }\n}\n",
+        "import { stampCreation } from '@ddd-ts-kit/kernel/application';\nexport class IssueInvoiceHandler {\n  async execute(command: IssueInvoiceCommand): Promise<object> {\n    return stampCreation(command.context, this.clock);\n  }\n}\n",
       ),
     ),
   },
@@ -203,7 +203,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     files: declaredProject({
       [COMMAND]: DECLARED.command,
       ...handler(
-        "import { ExecutionScope } from '@ddd-ts-kit/kernel';\nimport { CommandHandler } from '@ddd-ts-kit/kernel/declarations';\nimport { IssueInvoiceCommand } from '@/contexts/billing/application/commands/issue-invoice/issue-invoice.command.js';\n\n@CommandHandler(IssueInvoiceCommand, [ExecutionScope])\nexport class IssueInvoiceHandler {}\n",
+        "import { ExecutionScope } from '@ddd-ts-kit/kernel/application';\nimport { CommandHandler } from '@ddd-ts-kit/kernel/declarations';\nimport { IssueInvoiceCommand } from '@/contexts/billing/application/commands/issue-invoice/issue-invoice.command.js';\n\n@CommandHandler(IssueInvoiceCommand, [ExecutionScope])\nexport class IssueInvoiceHandler {}\n",
       ),
     }),
   },

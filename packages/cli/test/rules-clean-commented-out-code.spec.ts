@@ -9,7 +9,7 @@ describe('clean/no-commented-out-code, the samples of a JSDoc block', () => {
       '/**',
       ' * The attributes a project names by declaration merging.',
       ' *',
-      " *     declare module '@ddd-ts-kit/kernel' {",
+      " *     declare module '@ddd-ts-kit/kernel/application' {",
       ' *       interface ActorExtensions { readonly department: string }',
       ' *     }',
       ' */',

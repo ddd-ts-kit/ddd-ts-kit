@@ -46,8 +46,6 @@ export function commandContext(
 }
 
 /** What the spec reads of the kernel to name its refusals: the permission one, and the one of a handler that refuses until it is written. */
-function refusalCodes(isProtected: boolean, births: boolean): { readsKernel: boolean; kernelNames: string } {
-  const names = [...(isProtected ? ['KitCodes'] : []), ...(births ? [] : ['NOT_IMPLEMENTED'])];
-
-  return { readsKernel: names.length > 0, kernelNames: names.join(', ') };
+function refusalCodes(isProtected: boolean, births: boolean): { namesKitCodes: boolean; refusesUntilWritten: boolean } {
+  return { namesKitCodes: isProtected, refusesUntilWritten: !births };
 }

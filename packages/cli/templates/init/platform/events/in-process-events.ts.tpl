@@ -1,4 +1,4 @@
-import { InMemoryEventBus } from '@ddd-ts-kit/kernel';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
 import type { EventProvider } from '{{alias.platform}}/events/event-provider{{alias.ext}}';
 
 {{#if broker.none}}

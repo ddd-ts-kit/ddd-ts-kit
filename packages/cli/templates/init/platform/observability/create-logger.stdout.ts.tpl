@@ -1,5 +1,6 @@
 import { StdoutLogger } from '@ddd-ts-kit/aspects';
-import { NoopLogger, type ExecutionScope, type LogLevel, type Logger } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, LogLevel, Logger } from '@ddd-ts-kit/kernel/application';
+import { NoopLogger } from '@ddd-ts-kit/kernel/infrastructure';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 
 /** Where log entries go. Left out (the tools, the tests), the application writes nothing. */

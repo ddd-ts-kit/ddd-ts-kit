@@ -2,7 +2,7 @@ import { defineContextModule, type ContextModule } from '@ddd-ts-kit/di';
 {{#if events.outbox}}
 import { OutboxStore } from '@ddd-ts-kit/events';
 {{/if}}
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 {{#if queue.stored}}
 import { JobStore } from '@ddd-ts-kit/scheduling';
 {{/if}}

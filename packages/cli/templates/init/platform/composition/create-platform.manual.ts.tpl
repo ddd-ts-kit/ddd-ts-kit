@@ -4,20 +4,19 @@ import { PolicyAccess, TenantBoundAuthorizer } from '@ddd-ts-kit/auth';
 {{#unless tenancy.any}}
 import { PolicyAccess } from '@ddd-ts-kit/auth';
 {{/unless}}
+import type { DomainEventDispatcher, ExecutionScope } from '@ddd-ts-kit/kernel/application';
+{{#if files.any}}
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+{{/if}}
 import {
   InMemoryDomainEventDispatcher,
-{{#if files.any}}
-  InMemoryFileStorage,
-{{/if}}
 {{#if errors.none}}
   NoopErrorReporter,
 {{/if}}
   ScopedActorContext,
   dispatchingOnSave,
   reportAfterCommitFailures,
-  type DomainEventDispatcher,
-  type ExecutionScope,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 import type { TracedApplication } from '@ddd-ts-kit/tracing';
 import { accessPolicies } from '{{alias.platform}}/auth/authorization/access-policies{{alias.ext}}';
 import { createAuthorizer } from '{{alias.platform}}/auth/authorization/create-authorizer{{alias.ext}}';

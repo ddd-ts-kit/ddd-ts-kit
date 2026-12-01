@@ -5,7 +5,7 @@ import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@dd
 {{#if schemas.perRoute}}
 import { Controller, type HttpRequest } from '@ddd-ts-kit/http';
 {{/if}}
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 {{#if schemas.perRoute}}
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 {{/if}}
@@ -25,7 +25,7 @@ import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@dd
 {{#if schemas.perRoute}}
 import { Controller, type HttpRequest } from '@ddd-ts-kit/http';
 {{/if}}
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 {{#if schemas.perRoute}}
 import type { Infer } from '@ddd-ts-kit/validation';
 {{/if}}

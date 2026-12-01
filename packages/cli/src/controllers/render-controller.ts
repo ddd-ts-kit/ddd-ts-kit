@@ -83,6 +83,7 @@ function importsOf(parts: ControllerParts, reads: boolean): string[] {
 
   const kept = route.imports
     .map((statement) => (namesKit ? statement : withoutKitCodes(statement)))
+    .filter((statement) => statement !== '')
     .filter((statement) => !fromAuth(statement) || namesOf(statement).some((name) => name !== 'actorOf'))
     .map((statement) => (statement.includes("from '@ddd-ts-kit/http'") ? withNames(statement, http) : statement))
     .map((statement) => (fromAuth(statement) ? without(statement, 'actorOf') : statement));
@@ -132,6 +133,10 @@ function withoutKitCodes(statement: string): string {
   }
 
   const left = names.filter((name) => name !== KIT_CODES_LIST);
+
+  if (left.length === 0) {
+    return '';
+  }
 
   return left.every((name) => name.startsWith('type '))
     ? `import type { ${left.map((name) => name.slice('type '.length)).join(', ')} } from '@ddd-ts-kit/kernel';\n`

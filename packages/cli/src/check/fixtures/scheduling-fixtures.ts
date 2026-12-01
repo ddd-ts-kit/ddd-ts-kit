@@ -232,7 +232,7 @@ const BACKGROUND_JOB = `${BILLING}/application/background/purge-drafts.backgroun
 const BACKGROUND_JOB_SPEC = `${BILLING}/test/unit/purge-drafts.background-job.spec.ts`;
 
 const PURGE_JOB = source(
-  "import type { BackgroundJob, BackgroundJobExecution, CommandBus } from '@ddd-ts-kit/kernel';",
+  "import type { BackgroundJob, BackgroundJobExecution, CommandBus } from '@ddd-ts-kit/kernel/application';",
   '',
   'export class PurgeDraftsBackgroundJob implements BackgroundJob<Record<string, never>> {',
   "  static readonly jobName = 'billing.purge-drafts';",
@@ -301,7 +301,7 @@ export const SCHEDULING_FIXTURES: readonly Fixture[] = [
 function moduleRegistering(jobFile: string, name: string): string {
   return source(
     "import { defineModule } from '@ddd-ts-kit/di';",
-    "import { CommandBus } from '@ddd-ts-kit/kernel';",
+    "import { CommandBus } from '@ddd-ts-kit/kernel/application';",
     `import { SendRemindersJob } from '${jobFile}';`,
     '',
     "export const billingModule = defineModule('billing', (builder) => {",

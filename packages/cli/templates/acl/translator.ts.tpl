@@ -1,4 +1,4 @@
-import { undecided } from '@ddd-ts-kit/kernel';
+import { undecided } from '@ddd-ts-kit/kernel/application';
 
 export interface {{name.pascal}}Record {
   // TODO(domain): declare the fields received from {{name.title}}, exactly as they arrive (its names, its formats).

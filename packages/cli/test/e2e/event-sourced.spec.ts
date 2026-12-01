@@ -48,14 +48,14 @@ const INJECTIONS: readonly Injection[] = [
     what: 'a command handler given the event store',
     file: HANDLER,
     from: 'import ',
-    to: "import { EventStore } from '@ddd-ts-kit/kernel';\nimport ",
+    to: "import { EventStore } from '@ddd-ts-kit/kernel/application';\nimport ",
   },
   {
     rule: 'event-sourcing/projection-never-appends',
     what: 'a projection given the event store',
     file: PROJECTION,
     from: 'import ',
-    to: "import { EventStore } from '@ddd-ts-kit/kernel';\nimport ",
+    to: "import { EventStore } from '@ddd-ts-kit/kernel/application';\nimport ",
   },
   {
     rule: 'event-sourcing/upcaster-required',

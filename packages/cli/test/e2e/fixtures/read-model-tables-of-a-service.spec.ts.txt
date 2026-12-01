@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ReadModelTablesNotReadyError } from '@ddd-ts-kit/kernel';
+import { ReadModelTablesNotReadyError } from '@ddd-ts-kit/kernel/read-model';
 import { createBillingTables } from '@/contexts/billing/infrastructure/persistence/create-billing-tables.schema';
 import { createShippingTables } from '@/contexts/shipping/infrastructure/persistence/create-shipping-tables.schema';
 import { offlineAuthenticator } from '@/platform/auth/authentication/offline-authenticator';

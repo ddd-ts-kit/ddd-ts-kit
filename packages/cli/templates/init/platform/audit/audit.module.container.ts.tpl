@@ -12,10 +12,10 @@ import { AuditReader, AuditTrail } from '@ddd-ts-kit/audit';
 import { defineContextModule, type ContextModule } from '@ddd-ts-kit/di';
 import { subscribeAll } from '@ddd-ts-kit/events';
 {{#if audit.archive}}
-import { Clock, EventSubscribers, FileStorage } from '@ddd-ts-kit/kernel';
+import { Clock, EventSubscribers, FileStorage } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless audit.archive}}
-import { EventSubscribers } from '@ddd-ts-kit/kernel';
+import { EventSubscribers } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{#if audit.route}}
 import { auditPermissions } from '{{alias.platform}}/audit/audit.permissions{{alias.ext}}';

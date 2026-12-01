@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFailed } f
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 {{/if}}
 {{#unless upstream.known}}
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{#if e2e.held}}
 import { pending } from '@ddd-ts-kit/testing/e2e';

@@ -1,4 +1,4 @@
-import type { Page } from '@ddd-ts-kit/kernel';
+import type { Page } from '@ddd-ts-kit/kernel/application';
 import type { MemberRole } from '{{alias.context}}/domain/vocabularies/member-role.vocabulary{{alias.ext}}';
 
 /** A current member of an organisation, with the profile of their account. */

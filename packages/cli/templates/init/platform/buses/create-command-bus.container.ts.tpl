@@ -2,33 +2,24 @@ import { loggingMiddleware, metricsMiddleware } from '@ddd-ts-kit/aspects';
 import { UseCaseGuard, type Resolve } from '@ddd-ts-kit/di';
 {{#if errors.none}}
 {{#if cache.relaySignal}}
-import { InMemoryCommandBus, UnitOfWork, unitOfWorkMiddleware, type BusMiddleware } from '@ddd-ts-kit/kernel';
+import { UnitOfWork, type BusMiddleware } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { relayWakeUpMiddleware } from '@ddd-ts-kit/redis';
 {{/if}}
 {{#unless cache.relaySignal}}
-import { InMemoryCommandBus, UnitOfWork, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 {{/unless}}
 {{/if}}
 {{#if errors.sentry}}
 {{#if cache.relaySignal}}
-import {
-  ErrorReporter,
-  InMemoryCommandBus,
-  UnitOfWork,
-  errorReportingMiddleware,
-  unitOfWorkMiddleware,
-  type BusMiddleware,
-} from '@ddd-ts-kit/kernel';
+import { ErrorReporter, UnitOfWork, type BusMiddleware } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, errorReportingMiddleware, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { relayWakeUpMiddleware } from '@ddd-ts-kit/redis';
 {{/if}}
 {{#unless cache.relaySignal}}
-import {
-  ErrorReporter,
-  InMemoryCommandBus,
-  UnitOfWork,
-  errorReportingMiddleware,
-  unitOfWorkMiddleware,
-} from '@ddd-ts-kit/kernel';
+import { ErrorReporter, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, errorReportingMiddleware, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 {{/unless}}
 {{/if}}
 {{#if files.any}}

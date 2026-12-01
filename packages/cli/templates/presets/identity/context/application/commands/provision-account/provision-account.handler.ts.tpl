@@ -1,9 +1,9 @@
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}
 {{#unless style.declared}}
-import type { CommandHandler } from '@ddd-ts-kit/kernel';
+import type { CommandHandler } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 import { Account } from '{{alias.context}}/domain/aggregates/account.aggregate{{alias.ext}}';
 {{#unless refusals.named}}

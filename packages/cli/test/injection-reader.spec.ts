@@ -14,7 +14,7 @@ describe('what a constructor is read as', () => {
   it('names each token by the name its module exports it under, whatever the file calls it', () => {
     const [injection] = injectionsOf({
       [HANDLER]: handler(
-        "import type { Clock as Time } from '@ddd-ts-kit/kernel';\nimport { type InvoiceRepository as Invoices } from '@/contexts/billing/domain/repositories/invoice.repository';",
+        "import type { Clock as Time } from '@ddd-ts-kit/kernel/application';\nimport { type InvoiceRepository as Invoices } from '@/contexts/billing/domain/repositories/invoice.repository';",
         '',
         '  constructor(\n    private readonly invoices: Invoices,\n    private readonly time: Time,\n  ) {}\n',
       ),
@@ -32,7 +32,7 @@ describe('what a constructor is read as', () => {
         name: 'InvoiceRepository',
         from: { kind: 'file', path: `${BILLING}/domain/repositories/invoice.repository.ts` },
       },
-      { name: 'Clock', from: { kind: 'package', specifier: '@ddd-ts-kit/kernel' } },
+      { name: 'Clock', from: { kind: 'package', specifier: '@ddd-ts-kit/kernel/application' } },
     ]);
   });
 
@@ -56,14 +56,14 @@ describe('what a constructor is read as', () => {
 
     const files = {
       [base]:
-        "import type { Clock } from '@ddd-ts-kit/kernel';\n\nexport abstract class Stored {\n  constructor(protected readonly clock: Clock) {}\n}\n",
+        "import type { Clock } from '@ddd-ts-kit/kernel/application';\n\nexport abstract class Stored {\n  constructor(protected readonly clock: Clock) {}\n}\n",
       [repository]: `${DECLARATIONS}\nimport { Stored } from '@/contexts/billing/infrastructure/persistence/stored';\n\n@Repository(InvoiceRepository)\nexport class InMemoryInvoiceRepository extends Stored {}\n`,
     };
 
     expect(injectionsOf(files, repository)[0]).toMatchObject({
       readable: true,
       problems: [],
-      dependencies: [{ name: 'Clock', from: { kind: 'package', specifier: '@ddd-ts-kit/kernel' } }],
+      dependencies: [{ name: 'Clock', from: { kind: 'package', specifier: '@ddd-ts-kit/kernel/application' } }],
     });
   });
 
@@ -107,7 +107,11 @@ describe('what a constructor is read as', () => {
 });
 
 describe('what the generated file of a context holds', () => {
-  const kernel = (name: string) => ({ name, from: { kind: 'package' as const, specifier: '@ddd-ts-kit/kernel' } });
+  const kernel = (name: string) => ({
+    name,
+    from: { kind: 'package' as const, specifier: '@ddd-ts-kit/kernel/application' },
+  });
+
   const local = (name: string, file: string) => ({ name, from: { kind: 'file' as const, path: file } });
 
   const injection = (className: string, dependencies: ReturnType<typeof kernel>[] | ReturnType<typeof local>[]) => ({
@@ -134,7 +138,7 @@ describe('what the generated file of a context holds', () => {
       "import { injected } from '@ddd-ts-kit/kernel/declarations';",
       "import { Issue } from '@/contexts/billing/application/commands/Issue.handler';",
       "import { Void } from '@/contexts/billing/application/commands/Void.handler';",
-      "import { Clock, IdGenerator } from '@ddd-ts-kit/kernel';",
+      "import { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';",
     ]);
 
     expect(injected.calls).toEqual(['injected(Issue, [IdGenerator, Clock]);', 'injected(Void, [Clock]);']);
@@ -192,7 +196,7 @@ describe('what the generated file of a context holds', () => {
       `import {\n${[...long, ...more]
         .sort()
         .map((name) => `  ${name},\n`)
-        .join('')}} from '@ddd-ts-kit/kernel';`,
+        .join('')}} from '@ddd-ts-kit/kernel/application';`,
     );
 
     const far = injection('Issue', [local('Clock', `${BILLING}/${'deeply/nested/'.repeat(8)}clock.port.ts`)]);

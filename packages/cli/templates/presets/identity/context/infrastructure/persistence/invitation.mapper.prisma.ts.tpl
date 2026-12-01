@@ -1,4 +1,5 @@
-import { aggregateMapper, type AuditStamp } from '@ddd-ts-kit/kernel';
+import type { AuditStamp } from '@ddd-ts-kit/kernel/application';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 import { Invitation } from '{{alias.context}}/domain/aggregates/invitation.aggregate{{alias.ext}}';
 import { EmailAddress } from '{{alias.context}}/domain/value-objects/email-address.vo{{alias.ext}}';
 import type { {{context.pascal}}Invitation as InvitationRow } from '{{alias.generated}}/prisma/client{{alias.ext}}';

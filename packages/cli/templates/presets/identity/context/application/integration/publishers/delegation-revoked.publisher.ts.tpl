@@ -1,4 +1,4 @@
-import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}

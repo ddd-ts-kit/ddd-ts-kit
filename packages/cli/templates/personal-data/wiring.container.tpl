@@ -1,6 +1,6 @@
 @@imports
 {{#if tenant.scoped}}
-import { ExecutionScope } from '@ddd-ts-kit/kernel';
+import { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{storage.moduleImport}}
 import { {{personal.names.port}} } from '{{alias.context}}/application/ports/{{personal.names.portKebab}}.port{{alias.ext}}';

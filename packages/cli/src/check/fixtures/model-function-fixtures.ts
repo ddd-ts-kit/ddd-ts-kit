@@ -73,7 +73,7 @@ export const MODEL_FUNCTION_FIXTURES: readonly Fixture[] = [
     'a helper of the shared kernel that answers a type of a package',
     classes({
       'src/shared-kernel/storable-stamp.ts':
-        "import type { EventStamp } from '@ddd-ts-kit/kernel';\n\nexport function storableStamp(stamp: EventStamp): EventStamp {\n  return { eventId: stamp.eventId, occurredAt: new Date(0), version: 1 };\n}\n",
+        "import type { EventStamp } from '@ddd-ts-kit/kernel/application';\n\nexport function storableStamp(stamp: EventStamp): EventStamp {\n  return { eventId: stamp.eventId, occurredAt: new Date(0), version: 1 };\n}\n",
     }),
   ),
   passing(

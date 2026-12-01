@@ -1,6 +1,7 @@
 {{#unless audit.on}}
 import type { OnDecision } from '@ddd-ts-kit/auth';
 {{/unless}}
+import type { JobScheduler } from '@ddd-ts-kit/kernel/application';
 import {
   AsyncLocalStorageExecutionScope,
   InMemoryCache,
@@ -13,8 +14,7 @@ import {
 {{/if}}
   SystemClock,
   UuidGenerator,
-  type JobScheduler,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 {{#if errors.none}}
 import { InProcessJobScheduler, type InProcessJobSchedulerOptions } from '@ddd-ts-kit/scheduling';
 {{/if}}

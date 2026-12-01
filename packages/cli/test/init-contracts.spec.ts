@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createEventRegistry, generateEventCatalog } from '@ddd-ts-kit/events';
 import { generateAsyncApi } from '@ddd-ts-kit/events/asyncapi';
-import { dataSubjectErasedV1 } from '@ddd-ts-kit/kernel';
+import { dataSubjectErasedV1 } from '@ddd-ts-kit/kernel/application';
 import { cli, exists, read, tempDir, write } from './helpers';
 import { initProject } from './support/init-project';
 import { jsonAt } from './support/json-at';

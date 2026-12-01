@@ -19,11 +19,11 @@ export const portsValueImport: FileRule = {
   doc: {
     why: 'A port named in a dependency list or given to bind is used as a value: the class itself is looked up in the container. `import type` erases the import when the file is compiled, so the list would hold undefined at run time, or the file would not compile. The import of a token is a plain import; `import type` stays right for a class that only types a parameter.',
     bad: `import type { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';
-import { type Clock } from '@ddd-ts-kit/kernel';
+import { type Clock } from '@ddd-ts-kit/kernel/application';
 
 // billing.module.ts, explicit style
 builder.command(IssueInvoiceCommand).handledBy(IssueInvoiceHandler, [InvoiceRepository, Clock]);`,
-    good: `import { Clock } from '@ddd-ts-kit/kernel';
+    good: `import { Clock } from '@ddd-ts-kit/kernel/application';
 import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';
 
 // billing.module.ts, explicit style

@@ -1,5 +1,5 @@
 {{#if upstream.known}}
-import { systemActor, undecided, type CommandBus } from '@ddd-ts-kit/kernel';
+import { systemActor, undecided, type CommandBus } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#if upstream.readsType}}
 import { {{upstream.definition}}, type {{upstream.eventType}} } from '{{alias.contexts}}/{{upstream.kebab}}/published-language{{alias.index}}';
@@ -10,7 +10,7 @@ import type { {{upstream.eventType}} } from '{{alias.contexts}}/{{upstream.kebab
 {{/if}}
 {{/unless}}
 {{#unless upstream.known}}
-import { systemActor, undecided, type CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { systemActor, undecided, type CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 
 export class {{name.pascal}}IntegrationHandler {

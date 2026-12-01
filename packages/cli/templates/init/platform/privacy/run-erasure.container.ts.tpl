@@ -35,7 +35,7 @@ import {
   type PersonalDataCopy,
 {{/if}}
 {{/unless}}
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 {{#if queue.stored}}
 import { JobStore, jobsOfSubject } from '@ddd-ts-kit/scheduling';
 {{/if}}

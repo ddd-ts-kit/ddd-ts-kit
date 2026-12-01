@@ -1,8 +1,8 @@
 {{#if cache.rateLimit}}
-import type { LogLevel, RateLimit } from '@ddd-ts-kit/kernel';
+import type { LogLevel, RateLimit } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless cache.rateLimit}}
-import type { LogLevel } from '@ddd-ts-kit/kernel';
+import type { LogLevel } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 import type { ResilienceSettings } from '{{alias.platform}}/resilience/resilience-settings{{alias.ext}}';
 {{#if files.any}}

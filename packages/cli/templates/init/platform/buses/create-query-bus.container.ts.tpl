@@ -1,10 +1,11 @@
 import { loggingMiddleware, metricsMiddleware } from '@ddd-ts-kit/aspects';
 import { UseCaseGuard, type Resolve } from '@ddd-ts-kit/di';
 {{#if errors.none}}
-import { InMemoryQueryBus } from '@ddd-ts-kit/kernel';
+import { InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 {{#if errors.sentry}}
-import { ErrorReporter, InMemoryQueryBus, errorReportingMiddleware } from '@ddd-ts-kit/kernel';
+import { ErrorReporter } from '@ddd-ts-kit/kernel/application';
+import { InMemoryQueryBus, errorReportingMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 import type { Foundations } from '{{alias.platform}}/composition/lay-foundations{{alias.ext}}';
 

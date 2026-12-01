@@ -1,5 +1,5 @@
 import { resolveSession, type Authenticator } from '@ddd-ts-kit/auth';
-import type { Session } from '@ddd-ts-kit/kernel';
+import type { Session } from '@ddd-ts-kit/kernel/application';
 import { developmentActorHeader } from '{{alias.platform}}/auth/authentication/development-actor-header{{alias.ext}}';
 
 /** Reads the development header of a request and answers its session, derived from the actor it names. */

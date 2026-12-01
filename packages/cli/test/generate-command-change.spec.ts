@@ -73,7 +73,11 @@ describe('generate command --aggregate, birth or change', () => {
     // One running test says what the fresh handler does, so that a generated project covers it as generated.
     expect(spec).toContain(`it('is refused until what "void invoice" does is written', async () => {`);
     expect(spec).toContain('rejects.toMatchObject({ code: NOT_IMPLEMENTED });');
-    expect(spec).toContain("import { KitCodes, NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel';");
+
+    expect(spec).toContain(
+      "import { KitCodes } from '@ddd-ts-kit/kernel';\nimport { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel/application';",
+    );
+
     expect(spec).not.toContain('resolves.toBeUndefined()');
   });
 

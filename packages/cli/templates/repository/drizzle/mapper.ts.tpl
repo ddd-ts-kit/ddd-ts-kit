@@ -1,8 +1,10 @@
 {{#if tenant.scoped}}
-import { aggregateMapper, type AuditStamp, type TenantScoped } from '@ddd-ts-kit/kernel';
+import type { AuditStamp, TenantScoped } from '@ddd-ts-kit/kernel/application';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 {{#unless tenant.scoped}}
-import { aggregateMapper, type AuditStamp } from '@ddd-ts-kit/kernel';
+import type { AuditStamp } from '@ddd-ts-kit/kernel/application';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 {{/unless}}
 import { {{aggregate.pascal}} } from '{{alias.context}}/domain/aggregates/{{aggregate.kebab}}.aggregate{{alias.ext}}';
 import type { {{aggregate.tableCamel}} } from '{{alias.context}}/infrastructure/persistence/{{context.kebab}}.schema{{alias.ext}}';

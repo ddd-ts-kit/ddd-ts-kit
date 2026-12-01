@@ -1,5 +1,5 @@
 import type { AuditEntry, AuditFilter, AuditSortField } from '@ddd-ts-kit/audit';
-import { AuthorizedQuery, type Actor, type Page, type PageRequest } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor, type Page, type PageRequest } from '@ddd-ts-kit/kernel/application';
 
 {{#if tenancy.any}}
 /** What a reader of the trail may narrow the search by. The tenant is the one of the work, never a filter. */

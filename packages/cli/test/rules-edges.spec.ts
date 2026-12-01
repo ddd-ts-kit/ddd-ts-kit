@@ -38,7 +38,7 @@ describe('the rules of the checker, on code written otherwise than the generator
       {
         'src/platform/auth/relationships/relate-system-actors.ts': 'export const systemRelationships = [];\n',
         [COMMAND]: lines(
-          "import { AuthorizedCommand } from '@ddd-ts-kit/kernel';",
+          "import { AuthorizedCommand } from '@ddd-ts-kit/kernel/application';",
           'export class SendReminderCommand extends AuthorizedCommand {}',
         ),
         [`${BILLING}/application/jobs/send-reminders.job.ts`]: job("'reminders'"),

@@ -73,7 +73,7 @@ describe('the composition root of a project that reports to Sentry or GlitchTip'
     expect(second).toBe("import { errors } from '@/platform/observability/errors';");
 
     expect(platform(root, 'observability/errors.ts')).toContain(
-      "import { reportProcessFailures } from '@ddd-ts-kit/kernel';\nimport { initSentry } from '@ddd-ts-kit/sentry';",
+      "import { reportProcessFailures } from '@ddd-ts-kit/kernel/infrastructure';\nimport { initSentry } from '@ddd-ts-kit/sentry';",
     );
 
     expect(platform(root, 'observability/errors.ts')).toContain(

@@ -13,8 +13,6 @@ import type {
   {{/if}}
   ExecutionScope,
   IdGenerator,
-  InMemoryCommandBus,
-  InMemoryQueryBus,
   IntegrationEventPublisher,
   IntegrationEventSubscriber,
   JobQueue,
@@ -25,9 +23,10 @@ import type {
   {{#if cache.rateLimit}}
   RateLimiter,
   {{/if}}
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import type { InMemoryCommandBus, InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 {{#if persistence.hasDatabase}}
-import type { ReadModelTables } from '@ddd-ts-kit/kernel';
+import type { ReadModelTables } from '@ddd-ts-kit/kernel/read-model';
 {{/if}}
 {{#if queue.stored}}
 import type { JobStore } from '@ddd-ts-kit/scheduling';

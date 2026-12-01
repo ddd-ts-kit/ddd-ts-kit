@@ -2,16 +2,11 @@
 import type { RelationTuple } from '@ddd-ts-kit/auth/rebac';
 {{/if}}
 {{#if httpCache.varnish}}
-import {
-  InMemoryCachePurger,
-  PurgingPublisher,
-  type IntegrationEvent,
-  type IntegrationEventSubscriber,
-  type JobScheduler,
-} from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, IntegrationEventSubscriber, JobScheduler } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCachePurger, PurgingPublisher } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 {{#unless httpCache.varnish}}
-import type { IntegrationEvent, IntegrationEventSubscriber, JobScheduler } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, IntegrationEventSubscriber, JobScheduler } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{#if di.container}}
 import { defineContextModule } from '@ddd-ts-kit/di';

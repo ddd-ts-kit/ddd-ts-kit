@@ -5,10 +5,14 @@ import {
   purgeExpiredPersonalData,
   type PersonalDataPurgeReport,
   type PersonalDataRetention,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless audit.on}}
-import { isPersonalDataRetention, purgeExpiredPersonalData, type PersonalDataPurgeReport } from '@ddd-ts-kit/kernel';
+import {
+  isPersonalDataRetention,
+  purgeExpiredPersonalData,
+  type PersonalDataPurgeReport,
+} from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 import type { Platform } from '{{alias.platform}}/composition/platform{{alias.ext}}';
 import { dataSubjectCopies } from '{{alias.platform}}/privacy/data-subject-copies{{alias.ext}}';

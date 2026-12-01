@@ -172,7 +172,7 @@ describe('docs: where personal data leaves its context, and declarations written
     writeFileSync(
       path.join(root, 'src/contexts/billing/infrastructure/persistence/payment.personal-fields.ts'),
       [
-        "import { personalFields } from '@ddd-ts-kit/kernel';",
+        "import { personalFields } from '@ddd-ts-kit/kernel/application';",
         '',
         "export const CardPersonalFields = personalFields({ schema: 'billing', table: 'cards' }, {",
         "  subject: 'holder_id',",

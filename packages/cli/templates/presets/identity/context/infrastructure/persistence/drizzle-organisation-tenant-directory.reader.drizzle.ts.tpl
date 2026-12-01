@@ -1,4 +1,4 @@
-import type { TenantDirectory } from '@ddd-ts-kit/kernel';
+import type { TenantDirectory } from '@ddd-ts-kit/kernel/application';
 import type { Database } from '{{alias.platform}}/database/database{{alias.ext}}';
 import { organisations } from '{{alias.context}}/infrastructure/persistence/{{context.kebab}}.schema{{alias.ext}}';
 

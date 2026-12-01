@@ -15,7 +15,7 @@ import {
 {{#if audit.on}}
   type PersonalDataRetention,
 {{/if}}
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { dataSubjectCopies } from '{{alias.platform}}/privacy/data-subject-copies{{alias.ext}}';
 
 /**

@@ -3,14 +3,13 @@ import { contextModule } from '@ddd-ts-kit/di';
 import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 import {
   ExecutionScope,
-  FixedClock,
-  FixedExecutionScope,
   executionContext,
   type Actor,
   type ExecutionContext,
   type JobExecution,
   type ScheduledJob,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { Scheduled } from '@ddd-ts-kit/kernel/declarations';
 import { DrizzleInvoiceRepository } from '@/contexts/billing/infrastructure/persistence/drizzle-invoice.repository';
 import { anInvoice } from '@/contexts/billing/test/builders/invoice.builder';

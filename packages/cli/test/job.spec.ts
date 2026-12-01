@@ -56,7 +56,7 @@ describe('generate job, in the declared style', () => {
   it('declares a class that only sends its command, as the system actor of the job', () => {
     const job = read(root, JOB);
 
-    expect(job).toContain("import { systemActor, type CommandBus } from '@ddd-ts-kit/kernel';");
+    expect(job).toContain("import { systemActor, type CommandBus } from '@ddd-ts-kit/kernel/application';");
 
     expect(job).toContain(
       "import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';",
@@ -260,7 +260,7 @@ describe('generate job, where the wiring is written', () => {
     );
 
     expect(read(root, JOB)).toContain(
-      "import { systemActor, type CommandBus, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel';",
+      "import { systemActor, type CommandBus, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/application';",
     );
 
     expect(read(root, JOB)).not.toContain('@Scheduled');

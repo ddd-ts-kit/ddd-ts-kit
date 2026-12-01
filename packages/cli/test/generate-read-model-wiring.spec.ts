@@ -145,7 +145,7 @@ describe('generate read-model, what it refuses', () => {
 
   it('keeps a port that is already a read model, written by hand, and writes the rest around it', () => {
     const kept = [
-      "import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel';",
+      "import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel/application';",
       '',
       'export type InvoiceSummariesRow = { readonly id: string };',
       '',

@@ -11,8 +11,9 @@ import type { PayloadSchema } from './payload-schema';
 
 const SPEC_INDENT = '      ';
 
-/** What every background job imports of the kernel. */
-const KERNEL_TYPES = ['type BackgroundJob', 'type BackgroundJobExecution', 'type CommandBus'];
+const KERNEL = '@ddd-ts-kit/kernel';
+/** What every background job imports of the kernel, from its application entry. */
+const KERNEL_TYPES = ['BackgroundJob', 'BackgroundJobExecution', 'CommandBus'];
 
 /** What the templates of a background job read: its name, its payload, and how it builds the command it sends. */
 export function backgroundJobVars(scope: Scope, name: Name, command: SentCommand): RenderContext {
@@ -50,29 +51,38 @@ export function backgroundJobVars(scope: Scope, name: Name, command: SentCommand
 /** What an erasure reaches of a job: the row of the person it names, and only that. */
 const ABOUT_A_PERSON = 'A job about a person is enqueued with `subject: <their id>`, so that their erasure drops it.';
 
-/** The library above the kernel, `@ddd-ts-kit/validation` below it, as the formatter of the project sorts them. */
+/**
+ * The library above the kernel, `@ddd-ts-kit/validation` below it, as the formatter of the project sorts them.
+ * The values a schema reads of the kernel, `err` and `ok`, come from its root; the types from its application entry.
+ */
 function importsOf(schema: PayloadSchema): RenderContext {
   const values = schema.kernelNames.filter((name) => !name.startsWith('type '));
-  const types = [...schema.kernelNames.filter((name) => name.startsWith('type ')), ...KERNEL_TYPES].sort();
-  const kernel = [...values, ...types];
-  const names = values.length > 0 ? kernel : kernel.map((name) => name.replace(/^type /, ''));
+
+  const written = schema.kernelNames
+    .filter((name) => name.startsWith('type '))
+    .map((name) => name.slice('type '.length));
+
+  const types = [...written, ...KERNEL_TYPES].sort();
 
   return {
     libraryImports: schema.libraryImports.join('\n'),
     hasLibraryImports: schema.libraryImports.length > 0,
-    kernelImport: kernelImportOf(values.length > 0 ? '' : 'type ', names),
+    kernelImport: [
+      ...(values.length > 0 ? [importOf('', values, KERNEL)] : []),
+      importOf('type ', types, `${KERNEL}/application`),
+    ].join('\n'),
     kitImports: schema.kitImports.join('\n'),
     hasKitImports: schema.kitImports.length > 0,
   };
 }
 
 /** On one line while it fits, a name per line otherwise, as the formatter of the project writes it. */
-function kernelImportOf(kind: string, names: readonly string[]): string {
-  const line = `import ${kind}{ ${names.join(', ')} } from '@ddd-ts-kit/kernel';`;
+function importOf(kind: string, names: readonly string[], entry: string): string {
+  const line = `import ${kind}{ ${names.join(', ')} } from '${entry}';`;
 
   if (line.length <= LINE_WIDTH) {
     return line;
   }
 
-  return [`import ${kind}{`, ...names.map((name) => `  ${name},`), "} from '@ddd-ts-kit/kernel';"].join('\n');
+  return [`import ${kind}{`, ...names.map((name) => `  ${name},`), `} from '${entry}';`].join('\n');
 }

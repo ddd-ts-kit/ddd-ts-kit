@@ -8,7 +8,8 @@ import { consume, subscribeAll } from '@ddd-ts-kit/events';
 import { {{upstream.definition}} as {{name.camel}}Definition } from '{{alias.contexts}}/{{upstream.kebab}}/published-language{{alias.index}}';
 {{/if}}
 {{#if consumer.untyped}}
-import { idempotent, inEventScope } from '@ddd-ts-kit/kernel';
+import { inEventScope } from '@ddd-ts-kit/kernel/application';
+import { idempotent } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 import { {{name.pascal}}IntegrationHandler } from '{{alias.context}}/application/integration/handlers/{{name.kebab}}.integration-handler{{alias.ext}}';
 @@reactions

@@ -158,7 +158,7 @@ describe('generate job, the ABAC rule of its system actor', () => {
       "isSystem(actor) && actor.id === 'system:billing.cancel-overdue-invoices'",
     ]);
 
-    expect(policies.match(/import \{ isSystem \} from '@ddd-ts-kit\/kernel';/g)).toHaveLength(1);
+    expect(policies.match(/import \{ isSystem \} from '@ddd-ts-kit\/kernel\/application';/g)).toHaveLength(1);
   });
 });
 

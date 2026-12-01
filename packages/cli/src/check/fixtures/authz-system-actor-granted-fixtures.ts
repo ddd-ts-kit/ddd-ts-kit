@@ -95,7 +95,7 @@ function acting(handlerSource: string, relate: string, { isPublic = false } = {}
       [EVENT_HANDLER_SPEC]: SAMPLES.SPEC,
       [RELATE]: relate,
       [ISSUE_COMMAND]: source(
-        "import { AuthorizedCommand } from '@ddd-ts-kit/kernel';",
+        "import { AuthorizedCommand } from '@ddd-ts-kit/kernel/application';",
         "import { Public, Requires } from '@ddd-ts-kit/kernel/declarations';",
         "import { billingPermissions } from '@/contexts/billing/billing.permissions.js';",
         '',
@@ -109,7 +109,7 @@ function acting(handlerSource: string, relate: string, { isPublic = false } = {}
 
 function handler(actor: string): string {
   return source(
-    "import { systemActor, type CommandBus } from '@ddd-ts-kit/kernel';",
+    "import { systemActor, type CommandBus } from '@ddd-ts-kit/kernel/application';",
     "import { IssueInvoiceCommand } from '@/contexts/billing/application/commands/issue-invoice/issue-invoice.command.js';",
     '',
     'export class InvoiceIssuedEventHandler {',

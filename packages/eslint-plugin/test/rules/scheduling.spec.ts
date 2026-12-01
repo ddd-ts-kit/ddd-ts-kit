@@ -5,7 +5,7 @@ import { at, BILLING, ruleTester } from '../support/rule-tester';
 const DECLARATIONS = '@ddd-ts-kit/kernel/declarations';
 const JOB = `${BILLING}/application/scheduling/send-reminders.job.ts`;
 const MODULE = `${BILLING}/billing.module.ts`;
-const HEAD = `import { CommandBus, systemActor } from '@ddd-ts-kit/kernel';\nimport { Scheduled, type JobExecution, type ScheduledJob } from '${DECLARATIONS}';\n`;
+const HEAD = `import { CommandBus, systemActor } from '@ddd-ts-kit/kernel/application';\nimport { Scheduled, type JobExecution, type ScheduledJob } from '${DECLARATIONS}';\n`;
 
 const RUN =
   "async run(execution: JobExecution): Promise<void> {\n    await this.commands.execute(new SendRemindersCommand(systemActor('billing.send-reminders'), execution.scheduledAt));\n  }";

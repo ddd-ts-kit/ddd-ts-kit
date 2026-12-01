@@ -1,5 +1,5 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { InMemoryCommandBus, InMemoryQueryBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus, InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { {{context.camel}}Routes } from '{{alias.context}}/presentation/http/{{context.kebab}}.routes{{alias.ext}}';
 
 describe('The routes of {{context.kebab}}', () => {

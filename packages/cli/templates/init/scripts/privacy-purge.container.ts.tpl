@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import os from 'node:os';
 import { parseArgs } from 'node:util';
-import { ExecutionScope, executionContext, type Actor } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
 {{#if http.any}}
 import { offlineAuthenticator } from '{{alias.platform}}/auth/authentication/offline-authenticator{{alias.ext}}';
 {{/if}}
