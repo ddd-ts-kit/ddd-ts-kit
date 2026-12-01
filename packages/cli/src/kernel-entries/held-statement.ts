@@ -57,10 +57,6 @@ export class HeldStatement {
     return this.style.typeOnly;
   }
 
-  get bindings(): readonly string[] {
-    return this.names;
-  }
-
   /** Whether it may receive a binding: a statement written `import type` takes types alone. */
   takes(binding: string, from: HeldStatement): boolean {
     const isType = from.typeOnly || binding.startsWith('type ');
