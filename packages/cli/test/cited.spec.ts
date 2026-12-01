@@ -35,7 +35,7 @@ Drafted from \`RefundBasisService\`.
 
 ## #M2.03 Compute the refund
 
-Call \`RefundBasisService\` from the handler, check it with \`RefundBasisPolicy\`, stamp it with \`Clock\`.
+Call \`RefundBasisService\` from the handler, check it with \`RefundBasisPolicy\`, on the \`Invoice\`.
 Its old home \`application/services/refund-basis.service.ts\` stays out of the tree.
 Then \`Invoice.refund\`, after \`Invoice.issue\`, before \`Invoice.settle\`.
 `;
@@ -102,7 +102,7 @@ describe('cited, before a row is built', () => {
       candidates: [{ name: 'RefundBasisReader', file: PORT, evidence: 'added-with-removal' }],
     });
 
-    expect(JSON.stringify(citations)).not.toMatch(/RefundBasisPolicy|"Clock"|Invoice\.(issue|settle)/);
+    expect(JSON.stringify(citations)).not.toMatch(/RefundBasisPolicy|"Invoice"|Invoice\.(issue|settle)/);
   });
 
   it('reports a place the canonical tree refuses and a method removed from a class the trunk has', () => {
