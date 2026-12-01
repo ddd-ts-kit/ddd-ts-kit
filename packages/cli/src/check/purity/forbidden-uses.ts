@@ -1,3 +1,4 @@
+import { forbiddenCall, forbiddenConstruction, forbiddenMember, type PurityTable } from '@ddd-ts-kit/architecture';
 import type { Scan } from '../scan/scan';
 import { afterTypeParameters } from '../text/after-type-parameters';
 import { ambientMentions } from './ambient-mentions';
@@ -6,10 +7,6 @@ import { isMemberDeclaration } from './is-member-declaration';
 import { keysTakenFrom } from './keys-taken-from';
 import { memberAfter } from './member-after';
 import type { Mention } from './mention';
-import { forbiddenCall } from './reference/forbidden-call';
-import { forbiddenConstruction } from './reference/forbidden-construction';
-import { forbiddenMember } from './reference/forbidden-member';
-import type { PurityTable } from './reference/purity-table';
 import { significantAfter } from './text/significant-after';
 import { significantBefore } from './text/significant-before';
 import { wordBefore } from './text/word-before';

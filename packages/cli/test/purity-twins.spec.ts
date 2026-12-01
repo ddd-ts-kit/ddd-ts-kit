@@ -1,13 +1,10 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import { PURITY_TABLES } from '@ddd-ts-kit/architecture';
 import { type ESLint, Linter } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
 import plugin from '../../eslint-plugin/src';
-import { PURITY_TABLES } from '../src/check/purity/reference/purity-tables';
 import { runCheck } from '../src/check/engine/run-check';
 import { loadProject } from '../src/check/project/load-project';
-import { REPO_ROOT } from './helpers';
 import { projectWith } from './rules-support';
 import { PURITY_TWIN_CASES, type PurityTwinCase } from './support/purity-twin-cases';
 import { PURITY_TWIN_DIFFERENCES } from './support/purity-twin-differences';
@@ -34,13 +31,6 @@ type Judged = Pick<PurityTwinCase, 'layer' | 'source'>;
  * through both and holds them to the same rules, on the same lines, in the same words.
  */
 describe('the purity rules of the checker and of the ESLint plugin', () => {
-  it('read one reference: each package holds its copy, file for file, since neither depends on the other', () => {
-    const inTheChecker = referenceIn('packages/cli/src/check/purity/reference');
-
-    expect(Object.keys(inTheChecker)).toContain('purity-tables.ts');
-    expect(referenceIn('packages/eslint-plugin/src/support/purity/reference')).toEqual(inTheChecker);
-  });
-
   it.each(PURITY_TWIN_CASES.map((entry) => [entry.what, entry] as const))('agree on %s', (_what, entry) => {
     const checker = byTheChecker(entry);
 
@@ -53,13 +43,6 @@ describe('the purity rules of the checker and of the ESLint plugin', () => {
     expect(byThePlugin(entry).map(({ found }) => found)).toEqual(entry.eslint);
   });
 });
-
-/** The files of a folder of the repository, by name. */
-function referenceIn(folder: string): Record<string, string> {
-  const files = fs.readdirSync(path.join(REPO_ROOT, folder)).sort();
-
-  return Object.fromEntries(files.map((file) => [file, fs.readFileSync(path.join(REPO_ROOT, folder, file), 'utf8')]));
-}
 
 function byTheChecker({ layer, source }: Judged): Verdict[] {
   const root = projectWith({ [FILES[layer]]: `${source.join('\n')}\n` });

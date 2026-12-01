@@ -4,7 +4,7 @@
 
 The architecture of a ddd-ts-kit project as data and pure functions: what
 `ddd-ts-kit.config.json` says, where a file sits (its context, its layer, its module, a test or
-not), what an import reaches. `ddd-ts-kit check` and `@ddd-ts-kit/eslint-plugin` are two analyzers
+not), what an import reaches, and the facts of the rules both analyzers implement. `ddd-ts-kit check` and `@ddd-ts-kit/eslint-plugin` are two analyzers
 of the same rules: both judge with this package, so a file is in the same place for both and a
 config means the same thing to both.
 
@@ -31,6 +31,8 @@ editor extension.
 | `specifierSuffix(importExtension)`, `neighbourSuffix(importExtension)` | what an import ends with under `importExtension` |
 | `moduleSplit(path, modules)`, `declaredModules(config, context)` | the module of the model a path of a context sits in, among those the config declares |
 | `parallelNames(standardInterfaces)` | the names of a home-made copy of a standard interface of the kernel, each with what to use instead |
+| `PURITY_TABLES` | for each `purity/*` rule, its description, its fix sentence and what it forbids in `domain/` and `application/`: members of a global, calls, constructions, modules, named imports |
+| `forbiddenMember`, `forbiddenCall`, `forbiddenConstruction`, `forbiddenNamedImport` | how a finding names a use a purity table forbids, or nothing when it allows it |
 
 <!-- checked sample -->
 ```ts
@@ -92,6 +94,14 @@ judge the target of an import. The normative description of the tree is
   belongs to no module, and is left out the same way.
 - The code list and the permission set of a context sit at its root (`billing.codes.ts`) and are
   read as they were in their role folder.
+
+## The facts of a rule
+
+A rule both analyzers implement says the same thing in both: its id, its description, its fix
+sentence and the data it judges with are declared once here, and each analyzer brings only its
+way of reading a source (the checker the text, the plugin the syntax tree). The three `purity/*`
+rules are declared so, in `PURITY_TABLES`; a spec of the CLI runs the same sources through both
+analyzers and holds them to the same rule, on the same line, in the same words.
 
 ## Limits
 

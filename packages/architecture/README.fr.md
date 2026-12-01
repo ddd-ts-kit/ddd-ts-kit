@@ -1,11 +1,12 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:a0e24bce45f6bb26 -->
+<!-- translation-of: README.md sha256:5914c1832b4f07ff -->
 
 # @ddd-ts-kit/architecture
 
 L'architecture d'un projet ddd-ts-kit sous forme de données et de fonctions pures : ce que dit
 `ddd-ts-kit.config.json`, où se trouve un fichier (son contexte, sa couche, son module, un test
-ou non), ce qu'un import atteint. `ddd-ts-kit check` et `@ddd-ts-kit/eslint-plugin` sont deux
+ou non), ce qu'un import atteint, et les faits des règles que les deux analyseurs
+implémentent. `ddd-ts-kit check` et `@ddd-ts-kit/eslint-plugin` sont deux
 analyseurs des mêmes règles : tous deux jugent avec ce *package*, si bien qu'un fichier est au
 même endroit pour l'un et pour l'autre, et qu'une configuration veut dire la même chose pour
 les deux.
@@ -33,6 +34,8 @@ construire votre propre outil sur le même modèle : un script du pipeline, une 
 | `specifierSuffix(importExtension)`, `neighbourSuffix(importExtension)` | ce par quoi un import se termine selon `importExtension` |
 | `moduleSplit(path, modules)`, `declaredModules(config, context)` | le module du modèle dans lequel se trouve un chemin d'un contexte, parmi ceux que la configuration déclare |
 | `parallelNames(standardInterfaces)` | les noms d'une copie maison d'une interface standard du noyau, chacun avec ce qu'il faut utiliser à la place |
+| `PURITY_TABLES` | pour chaque règle `purity/*`, sa description, sa phrase de correction et ce qu'elle interdit dans `domain/` et `application/` : membres d'un global, appels, constructions, modules, imports nommés |
+| `forbiddenMember`, `forbiddenCall`, `forbiddenConstruction`, `forbiddenNamedImport` | comment un constat nomme un usage qu'une table de pureté interdit, ou rien quand elle l'autorise |
 
 <!-- checked sample -->
 ```ts
@@ -97,6 +100,15 @@ une règle de juger la cible d'un import. La description normative de l'arboresc
   ce qui n'appartient à aucun module, et est retiré de la même façon.
 - La liste des codes et le jeu de permissions d'un contexte sont à sa racine (`billing.codes.ts`)
   et sont lus comme ils l'étaient dans leur dossier de rôle.
+
+## Les faits d'une règle
+
+Une règle que les deux analyseurs implémentent dit la même chose dans les deux : son
+identifiant, sa description, sa phrase de correction et les données avec lesquelles elle juge
+sont déclarés une fois ici, et chaque analyseur n'apporte que sa façon de lire une source (le
+*checker* le texte, le plugin l'arbre syntaxique). Les trois règles `purity/*` sont déclarées
+ainsi, dans `PURITY_TABLES` ; une *spec* de la CLI fait passer les mêmes sources par les deux
+analyseurs et les tient à la même règle, sur la même ligne, dans les mêmes mots.
 
 ## Limites
 

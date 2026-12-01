@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:82b07f9d87e7c0cb -->
+<!-- translation-of: CONTRIBUTING.md sha256:06fa1c80d3b78fa8 -->
 
 # Contribuer
 
@@ -142,8 +142,10 @@ bout prend 2,5 à 7 Go, et plusieurs à la fois (plusieurs sessions de code, un 
   fichiers, quel que soit le mode de permission.
 - Ce avec quoi le checker de la CLI et le plugin ESLint jugent tous deux est écrit une fois, dans
   `packages/architecture` : la lecture de la configuration, la place d'un fichier (`locate`), la
-  cible d'un import, les alias. Il n'importe ni ESLint, ni la CLI, ni un compilateur ; une *spec*
-  qui lui est propre tient chaque décision. Aucun des deux analyseurs n'en garde une copie.
+  cible d'un import, les alias, et les faits d'une règle que les deux implémentent (les tables
+  des règles `purity/*`, avec leur description et leur phrase de correction). Il n'importe ni
+  ESLint, ni la CLI, ni un compilateur ; une *spec* qui lui est propre tient chaque décision.
+  Aucun des deux analyseurs n'en garde une copie.
 - Une règle de vérification est un fichier de `packages/cli/src/check/rules/`, nommé d'après son
   id, qui dit tout de la règle : son `id` et sa `description`, sa `severity` par défaut, sa `doc`
   (la raison et les deux exemples que montre `ddd-ts-kit explain`), son `scope` et son `judge`.

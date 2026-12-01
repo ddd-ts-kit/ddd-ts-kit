@@ -1,7 +1,7 @@
+import { GLOBAL_OBJECTS } from '@ddd-ts-kit/architecture';
 import { escapeRegExp } from '../text/escape-reg-exp';
 import { localScopes } from './local-scopes';
 import type { Mention } from './mention';
-import { GLOBAL_OBJECTS } from './reference/global-objects';
 import { significantAfter } from './text/significant-after';
 import { significantBefore } from './text/significant-before';
 import type { Span } from './text/span';
