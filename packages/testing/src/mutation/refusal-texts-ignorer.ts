@@ -18,8 +18,8 @@ const REASON = 'The text of a refusal: a test asserts a refusal by its code, nev
 const CODE = /^[A-Z][A-Z0-9_]*$/;
 /** Where the refusals of a context live (`errors/*`): a class imported from there refuses. */
 const ERRORS_MODULE = /(?:\/errors\/|\.error(?:\.[cm]?js)?$)/;
-/** The kernel exports the errors of the kit beside the rest of the model: those whose name says they refuse. */
-const KERNEL = '@ddd-ts-kit/kernel';
+/** The kernel exports the errors of the kit beside the rest of the model, in any of its entries: those whose name says they refuse. */
+const KERNEL = /^@ddd-ts-kit\/kernel(?:\/|$)/;
 const ERROR_CLASS = /(?:Error|Refusal|Violation)$/;
 
 /** A node of the syntax tree, as Babel hands it to an ignorer: its kind, and what the kind carries. */
@@ -142,7 +142,7 @@ function refuses(name: string, path: SyntaxPath): boolean {
 
   const from = declaration.source.value;
 
-  return ERRORS_MODULE.test(from) || (from === KERNEL && ERROR_CLASS.test(name));
+  return ERRORS_MODULE.test(from) || (KERNEL.test(from) && ERROR_CLASS.test(name));
 }
 
 function isText(node: SyntaxNode): boolean {
