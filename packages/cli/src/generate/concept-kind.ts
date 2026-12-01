@@ -18,6 +18,8 @@ interface NamedKindSpec extends Pick<KindSpec<OptionSpecs>, 'name' | 'aliases' |
   readonly scope?: 'context' | 'context-or-shared-kernel';
   /** What its name names, and the role words the generator strips from it. */
   readonly role: ConceptRole;
+  /** What its usage calls its name, when `Name` says too little of it (the upstream an ACL translates). */
+  readonly positional?: string;
   /** Said by a kind that writes for the HTTP stack (a guard): it is refused in a project without one. */
   readonly needsHttp?: NeedsHttp;
   /**
@@ -27,8 +29,8 @@ interface NamedKindSpec extends Pick<KindSpec<OptionSpecs>, 'name' | 'aliases' |
   readonly writesInModules?: boolean;
   /** Each template it renders, and the file of the context, or of the shared kernel, it renders it to. */
   readonly outputs: (name: Name, scope: Scope) => readonly Output[];
-  /** What it says once its files are written: what comes next. */
-  readonly next?: (name: Name, scope: Scope) => string;
+  /** What it says once its files are written: what comes next, or nothing when nothing is left to do. */
+  readonly next?: (name: Name, scope: Scope) => string | undefined;
 }
 
 /**
@@ -46,8 +48,8 @@ export function conceptKind(spec: NamedKindSpec): Kind {
 }
 
 /**
- * The kind of one name that is not a concept of the model (a port, a guard, a schema), its
- * templates saying it whole: `<context> <Name>`, the form of the name checked and no technical
+ * The kind of one name that is not a concept of the model (a port, a guard, a schema, an
+ * anti-corruption translator), its templates saying it whole: `<context> <Name>`, the form of the name checked and no technical
  * bucket let through. Its name is not held to the glossary, and it takes no `--term`.
  */
 export function labelKind(spec: NamedKindSpec): Kind {
@@ -59,14 +61,24 @@ export function labelKind(spec: NamedKindSpec): Kind {
 }
 
 /** What a kind of one name declares of itself, whatever its name is read as. */
-function declaredBy({ role, outputs, next, scope = 'context', writesInModules = true, ...kind }: NamedKindSpec) {
-  return { ...kind, scope, positionals: ['Name'], writesInModules };
+function declaredBy({
+  role,
+  outputs,
+  next,
+  scope = 'context',
+  positional = 'Name',
+  writesInModules = true,
+  ...kind
+}: NamedKindSpec) {
+  return { ...kind, scope, positionals: [positional], writesInModules };
 }
 
 function write(scope: Scope, { outputs, next }: NamedKindSpec, name: Name): void {
   emit(scope, vars(scope, { name: named(name) }), outputs(name, scope));
 
-  if (next !== undefined) {
-    scope.ws.note(next(name, scope));
+  const note = next?.(name, scope);
+
+  if (note !== undefined) {
+    scope.ws.note(note);
   }
 }
