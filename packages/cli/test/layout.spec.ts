@@ -136,6 +136,17 @@ describe('the imports of a region', () => {
     expect(more).toBe(region(`${held}import { IdGenerator } from '@ddd-ts-kit/kernel/application';\n`));
   });
 
+  // Two tables of one name from two modules are two things: the region keeps both, and whoever reads it says so.
+  it('keep a name two other modules give, and one the declarations of the kernel give beside its root', () => {
+    const tables = "import { orders } from '@/contexts/sales/infrastructure/persistence/orders.table';\n";
+    const other = "import { orders } from '@/contexts/shipping/infrastructure/persistence/orders.table';";
+    const port = "import { Repository } from '@ddd-ts-kit/kernel';\n";
+    const decorator = "import { Repository } from '@ddd-ts-kit/kernel/declarations';";
+
+    expect(insertInRegion(region(tables), 'imports', other)).toBe(region(`${tables}${other}\n`));
+    expect(insertInRegion(region(port), 'imports', decorator)).toBe(region(`${port}${decorator}\n`));
+  });
+
   it('still import the value of a name the region only binds as a type', () => {
     const held =
       "import type { Clock } from '@ddd-ts-kit/kernel';\nimport { Lock, type Cache } from '@ddd-ts-kit/kernel';\n";
