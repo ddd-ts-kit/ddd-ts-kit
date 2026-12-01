@@ -116,6 +116,35 @@ describe('a rendered source file', () => {
 describe('the imports of a region', () => {
   const region = (inside: string): string => `// ddd-ts-kit:imports\n${inside}// /ddd-ts-kit:imports\n`;
 
+  // A module file written before the kernel had entries names its ports from the root, which still exports them.
+  it('never bind a name the region already binds from another module: what a generator adds joins what the file imports', () => {
+    const held = "import { Clock, CommandBus } from '@ddd-ts-kit/kernel';\n";
+
+    const same = insertInRegion(
+      region(held),
+      'imports',
+      "import { CommandBus } from '@ddd-ts-kit/kernel/application';",
+    );
+
+    const more = insertInRegion(
+      region(held),
+      'imports',
+      "import { CommandBus, IdGenerator } from '@ddd-ts-kit/kernel/application';",
+    );
+
+    expect(same).toBe(region(held));
+    expect(more).toBe(region(`${held}import { IdGenerator } from '@ddd-ts-kit/kernel/application';\n`));
+  });
+
+  it('still import the value of a name the region only binds as a type', () => {
+    const held =
+      "import type { Clock } from '@ddd-ts-kit/kernel';\nimport { Lock, type Cache } from '@ddd-ts-kit/kernel';\n";
+
+    const added = "import { Cache, Clock } from '@ddd-ts-kit/kernel/application';";
+
+    expect(insertInRegion(region(held), 'imports', added)).toBe(region(`${held}${added}\n`));
+  });
+
   it('take one name per line once the statement no longer fits, and merge into it afterwards', () => {
     const names = ['Clock', 'ExecutionScope', 'IdGenerator', 'DomainEventDispatcher', 'IntegrationEventPublisher'];
     const first = `import { ${names.join(', ')} } from '@ddd-ts-kit/kernel/application';`;
