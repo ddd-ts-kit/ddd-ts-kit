@@ -42,7 +42,7 @@ export interface DecoratorMode {
    */
   compile(): Promise<string>;
 
-  /** The copy of the kernel the emitted files load: other classes than the ones of the workspace. */
+  /** The copy of the kernel the emitted files load, its ports and its test doubles: other classes than the ones of the workspace. */
   kernel(): Promise<unknown>;
 }
 
@@ -87,7 +87,11 @@ export function decoratorModes(fixtures: string): DecoratorMode[] {
     return {
       label,
       compile,
-      kernel: async () => import(/* @vite-ignore */ pathToFileURL(path.join(await compile(), kernelEntry())).href),
+      kernel: async () => {
+        const copy = await compile();
+
+        return { ...(await entryOf(copy, 'application')), ...(await entryOf(copy, 'testing')) };
+      },
     };
   });
 }
@@ -117,8 +121,11 @@ export function removeCompiled(fixtures: string): void {
   rmSync(path.join(fixtures, 'dist'), { recursive: true, force: true });
 }
 
-function kernelEntry(): string {
-  return path.join('node_modules', KERNEL, 'dist', 'index.js');
+/** One entry of the copy of the kernel emitted in `output`, loaded as the emitted files load it. */
+function entryOf(output: string, entry: string): Promise<object> {
+  return import(
+    /* @vite-ignore */ pathToFileURL(path.join(output, 'node_modules', KERNEL, 'dist', `${entry}.js`)).href
+  );
 }
 
 /** A package of its own, found first by whatever the output imports: a second copy in the process. */

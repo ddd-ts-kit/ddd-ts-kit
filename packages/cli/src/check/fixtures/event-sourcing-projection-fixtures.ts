@@ -8,7 +8,7 @@ const { BILLING } = PATHS;
 
 const PROJECTION_RULE = 'event-sourcing/projection-never-appends';
 const STORE = 'event-sourcing/store-behind-repository';
-const KERNEL = "'@ddd-ts-kit/kernel'";
+const KERNEL = "'@ddd-ts-kit/kernel/application'";
 const PROJECTION = `${BILLING}/application/projections/invoice-list.projection.ts`;
 
 const LIST_PORT = "import { InvoiceList } from '@/contexts/billing/application/ports/invoice-list.port.js';";

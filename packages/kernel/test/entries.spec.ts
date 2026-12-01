@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import * as application from '../src/application';
+import * as declarations from '../src/declarations';
 import * as domain from '../src/domain';
 import * as eventSourcing from '../src/event-sourcing';
 import * as files from '../src/files';
@@ -15,9 +16,9 @@ const SOURCES = fileURLToPath(new URL('../src', import.meta.url));
 const SPECIFIER = /^(?:import|export)\s(?:[^;]*?\sfrom\s+)?'([^']+)';/gm;
 
 /**
- * The domain, which the root will keep alone, then each entry that shares the names of the root.
- * The declarations entry stands apart: its `Repository` is a decorator, and it hands the types a
- * declaration is written with.
+ * The domain, which the root exports alone, then each entry of a layer or a topic: a name lives in
+ * one of them. The declarations entry stands apart: its `Repository` is a decorator beside the
+ * port of the domain, and it hands the types a declaration is written with.
  */
 const ENTRIES: Readonly<Record<string, object>> = {
   domain,
@@ -78,10 +79,14 @@ describe('the entries of the kernel', () => {
     expect(loaded).toEqual([]);
   });
 
-  it('exports each name of the root from exactly one entry', () => {
-    const elsewhere = Object.keys(root).filter((name) => entriesExporting(name).length !== 1);
+  it('exports from the root the names of the domain, and no other', () => {
+    expect(Object.keys(root).sort()).toEqual(Object.keys(domain).sort());
+    expect(Object.keys(root)).toContain('AggregateRoot');
+    expect(Object.keys(root)).not.toContain('Clock');
+  });
 
-    expect(elsewhere).toEqual([]);
+  it('exports from the root the domain entry alone: a type stays with its file', () => {
+    expect(importedBy(sourceOf('index'))).toEqual([sourceOf('domain')]);
   });
 
   it('exports no name from two entries', () => {
@@ -91,13 +96,16 @@ describe('the entries of the kernel', () => {
     expect(twice).toEqual([]);
   });
 
-  it('exports from the root what an entry exports, and nothing of its own: a type moves with its file', () => {
-    const entryFiles = Object.keys(ENTRIES).map(sourceOf);
-    const byEntry = entryFiles.map((file) => importedBy(file));
-    const twice = byEntry.flat().filter((file, index, all) => all.indexOf(file) !== index);
+  it('exports no file from two entries: a type lives in one entry as a value does', () => {
+    const exported = Object.keys(ENTRIES).flatMap((entry) => importedBy(sourceOf(entry)));
 
-    expect(importedBy(sourceOf('index')).filter((file) => !entryFiles.includes(file))).toEqual([]);
-    expect(twice).toEqual([]);
+    expect(exported.filter((file, index) => exported.indexOf(file) !== index)).toEqual([]);
+  });
+
+  it('shares with the declarations entry the one name it means to: the decorator of a repository beside its port', () => {
+    const shared = Object.keys(declarations).filter((name) => entriesExporting(name).length > 0);
+
+    expect(shared).toEqual(['Repository']);
   });
 
   it('publishes each entry in the exports map', () => {

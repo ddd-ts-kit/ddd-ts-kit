@@ -16,7 +16,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     expect: 'pass',
     files: project({
       [ROUTE]:
-        "import { actorOf } from '@ddd-ts-kit/auth';\nimport type { Actor } from '@ddd-ts-kit/kernel';\n\nexport const issueInvoiceRoute = (principal: unknown): Actor => actorOf(principal);\n",
+        "import { actorOf } from '@ddd-ts-kit/auth';\nimport type { Actor } from '@ddd-ts-kit/kernel/application';\n\nexport const issueInvoiceRoute = (principal: unknown): Actor => actorOf(principal);\n",
       ...handler(
         'export class IssueInvoiceHandler {\n  async execute(command: IssueInvoiceCommand): Promise<void> {\n    await this.access.authorize(command.actor, permission, command);\n  }\n}\n',
       ),
@@ -66,7 +66,7 @@ export const AUTHZ_FIXTURES: readonly Fixture[] = [
     expect: 'pass',
     files: project({
       [ROUTE]:
-        "import { resolveSession, sessionOf, type SessionAuthenticator } from '@ddd-ts-kit/auth';\nimport type { Session } from '@ddd-ts-kit/kernel';\n\nexport const issueInvoiceRoute = (authenticator: SessionAuthenticator, credential: string): Promise<Session> => resolveSession(authenticator, credential);\nexport { sessionOf };\n",
+        "import { resolveSession, sessionOf, type SessionAuthenticator } from '@ddd-ts-kit/auth';\nimport type { Session } from '@ddd-ts-kit/kernel/application';\n\nexport const issueInvoiceRoute = (authenticator: SessionAuthenticator, credential: string): Promise<Session> => resolveSession(authenticator, credential);\nexport { sessionOf };\n",
     }),
   },
   {

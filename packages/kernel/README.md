@@ -19,13 +19,14 @@ One entry per layer and per topic of infrastructure, and a name lives in exactly
 | `@ddd-ts-kit/kernel/declarations` | the decorators with which a class says what it is (see "Declarations") | `application/`, `infrastructure/`, `presentation/` |
 | `@ddd-ts-kit/kernel/infrastructure` | the single-process adapters (`InMemoryCommandBus`, `InMemoryUnitOfWork`, `InMemoryCache`, `SystemClock`, `UuidGenerator`, the `Noop*`), the unit of work and the domain events on save, `aggregateMapper`, `optimisticUpdate`, the `AsyncLocalStorage` scopes | `infrastructure/` and the platform |
 | `@ddd-ts-kit/kernel/event-sourcing` | the event stores (`InMemoryEventStore`, `PostgresEventStore`), `EventSourcedRepository`, `EventSerializer`, `PersonalDataCipher`, snapshots, checkpoints, `CatchUpSubscription` | `infrastructure/` and the platform |
-| `@ddd-ts-kit/kernel/files` | the file storage connectors (`LocalFileStorage`, `InMemoryFileStorage`), `FileStaging`, `FileInspection`, `TenantFileKeys`, `fileUploadsMiddleware` | the platform, and a use case for the type of `FileStaging` |
+| `@ddd-ts-kit/kernel/files` | the file storage connectors (`LocalFileStorage`, `InMemoryFileStorage`), `StorageFileStaging`, `FileInspection`, `TenantFileKeys`, `fileUploadsMiddleware` | the platform |
 | `@ddd-ts-kit/kernel/read-model` | the read model stores (`TableReadModelStore`, `InMemoryReadModelStore`, `ShadowReadModelStore`), `ProjectionRebuild`, `ReadModelTables` | `infrastructure/` and the platform |
 | `@ddd-ts-kit/kernel/testing` | the doubles of a spec: `FixedClock`, `SequentialIdGenerator`, `FixedActorContext`, `FixedExecutionScope`, `RecordingCommandBus`, `RecordingQueryBus` (see "The spec of a reaction") | tests |
 
-Until the next release the root also exports the names of the other entries, the declarations
-and the recording buses left out; it then keeps the domain alone. Import each name from its
-entry now: `ddd-ts-kit init` and `generate` already write it so.
+The root exports the domain alone, and a name lives in one entry. `ddd-ts-kit check` and the
+ESLint plugin hold the layers to it (`layer/domain-purity`, `layer/application-inward`): `domain/`
+imports the root only, `application/` the root, `/application` and `/declarations`. A project
+written when the root exported every name moves in one command, `npx ddd-ts-kit kernel-entries`.
 
 ![The domain and the application of a bounded context import the kernel; the kernel declares the ports as abstract classes; its own doubles, the adapter packages of the kit and the infrastructure of the context implement them; the platform binds one implementation to each port at start-up](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kernel-ports-and-implementations.svg)
 
@@ -52,7 +53,7 @@ starts, so a business rule never changes with a library.
 | Scheduled jobs | `JobScheduler`, `ScheduledJob`, `JobExecution`, `JobSchedule`, `JobOptions`, `JobDefinition`, `JobRun`, `JobDescription`, `parseJobSchedule`, `describeJobSchedule`, `jobPolicy`, `executionContextOfJob` |
 | Background jobs | `JobQueue`, `BackgroundJob`, `BackgroundJobExecution`, `BackgroundJobPayloadSchema`, `processTimeoutDuePayload`, `EnqueueOptions`, `QueuedJob`, `QueuedJobStatus`, `backgroundJobPolicy`, `retryDelayMs`, `executionContextOfBackgroundJob`, `whenCommitted` (see "JobQueue") |
 | Process managers | `ProcessManager`, `ProcessDecision`, `ProcessRunner`, `ProcessStore`, `InMemoryProcessStore`, `UnreadableProcessStateError` (see "ProcessRunner and ProcessStore") |
-| Files | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (see "FileStorage, StoredFile, FileScanner") |
+| Files | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `StorageFileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (see "FileStorage, StoredFile, FileScanner") |
 | Tenancy | `tenantScopeOf`, `tenantReachOf`, `acrossTenants`, `tenantKey`, `tenantCacheKey`, `isTenantId`, `TenantDirectory`, `InMemoryTenantDirectory` (see "Tenancy") |
 | Event sourcing | `EventSourcedAggregate`, `EventStore`, `defineStoredEvent`, `EventSerializer`, `EventSourcedRepository`, `SnapshotPolicy`, `personalData`, `PersonalDataCipher`, `CatchUpSubscription`, `EventStoreProjectionRebuild`, `InMemoryEventStore`, `PostgresEventStore` (see "Event sourcing") |
 | Personal data | `personalFields`, `PersonalDataErasure`, `PersonalDataExport`, `eraseDataSubject`, `exportDataSubject`, `PersonalDataExportDocument`, `inEachTenant`, `recordsInEachTenant`, `isDataSubjectId`, `PersonalDataRecord`, `InMemoryPersonalData` (see "Personal data") |
@@ -1449,8 +1450,10 @@ staged file before it is accepted; `AcceptEveryFileScanner` is the one of a proj
 none yet. `FileError` carries the refusals: `FILE_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`,
 `FILE_NOT_FOUND`, `INVALID_FILE_KEY`, `FILE_REJECTED`, `INVALID_FILE_URL_EXPIRY`.
 
-A write to the storage is not rolled back with a transaction. `FileStaging(storage, scanner,
-reporter)` gives the order that keeps both consistent, each step once:
+A write to the storage is not rolled back with a transaction. The `FileStaging` port, which a
+use case names from `@ddd-ts-kit/kernel/application`, gives the order that keeps both consistent,
+each step once; `StorageFileStaging(storage, scanner, reporter)` of `@ddd-ts-kit/kernel/files`
+implements it over a `FileStorage`, and the platform binds it:
 
 - `stage(key, content, options)` writes under `staging/<key>` and scans; a refused file is
   removed (`FILE_REJECTED`). A file from a client travels in its command as a `FileUpload`

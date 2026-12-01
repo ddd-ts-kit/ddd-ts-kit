@@ -13,7 +13,7 @@ const { ADAPTER, AGGREGATE_SPEC, BILLING, EVENT, EVENT_HANDLER, EVENT_HANDLER_SP
 
 const RULE = 'domain-events/dispatched-on-save';
 const TRANSACTIONAL = 'domain-events/transactional-before-commit';
-const KERNEL = "'@ddd-ts-kit/kernel'";
+const KERNEL = "'@ddd-ts-kit/kernel/application'";
 const DECLARATIONS = "'@ddd-ts-kit/kernel/declarations'";
 
 const SAVING_ADAPTER = source(

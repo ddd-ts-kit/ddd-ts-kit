@@ -1,4 +1,4 @@
-import { Clock } from '../../../../../../../../src';
+import { Clock } from '../../../../../../../../src/application';
 import { CommandHandler } from '../../../../../../../../src/declarations';
 import { VisitRepository } from '../../../domain/repositories/visit.repository';
 import { ScheduleVisit } from './schedule-visit.command';

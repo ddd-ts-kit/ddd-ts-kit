@@ -8,7 +8,7 @@ ruleTester.run('process-sends-commands-only', processSendsCommandsOnly, {
   valid: [
     at(
       PROCESS,
-      `import { CloseDunningCommand } from '../commands/close-dunning/close-dunning.command.js';\nimport { Money } from '../../domain/value-objects/money.vo.js';\nimport { invoiceIssuedV1 } from '../../../catalog/published-language/index.js';\nimport { Command } from '@ddd-ts-kit/kernel';\n${CLASS}`,
+      `import { CloseDunningCommand } from '../commands/close-dunning/close-dunning.command.js';\nimport { Money } from '../../domain/value-objects/money.vo.js';\nimport { invoiceIssuedV1 } from '../../../catalog/published-language/index.js';\nimport { Command } from '@ddd-ts-kit/kernel/application';\n${CLASS}`,
     ),
     at(
       `${BILLING}/application/processes/notes.ts`,

@@ -56,7 +56,11 @@ describe('domain-events/dispatched-on-save', () => {
       '}',
     );
 
-    const query = lines('import type {', '  DomainEventDispatcher as Dispatcher,', "} from '@ddd-ts-kit/kernel';");
+    const query = lines(
+      'import type {',
+      '  DomainEventDispatcher as Dispatcher,',
+      "} from '@ddd-ts-kit/kernel/application';",
+    );
 
     expect(found({ [HANDLER]: handler, [ADAPTER]: adapter, [QUERY_HANDLER]: query })).toEqual([
       'application/commands/issue-invoice/issue-invoice.handler.ts:1 DomainEventDispatcher is imported',

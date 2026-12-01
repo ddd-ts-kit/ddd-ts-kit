@@ -101,7 +101,7 @@ ruleTester.run('authz-actor-explicit', authzActorExplicit, {
     {
       ...at(
         HANDLER,
-        "import { ExecutionScope } from '@ddd-ts-kit/kernel/application';\nimport { AsyncLocalStorageExecutionScope, ScopedActorContext } from '@ddd-ts-kit/kernel';",
+        "import { ExecutionScope } from '@ddd-ts-kit/kernel/application';\nimport { AsyncLocalStorageExecutionScope, ScopedActorContext } from '@ddd-ts-kit/kernel/infrastructure';",
       ),
       errors: [{ messageId: 'imported' }, { messageId: 'imported' }, { messageId: 'imported' }],
     },
@@ -155,7 +155,7 @@ ruleTester.run('authz-actor-explicit', authzActorExplicit, {
     {
       ...at(
         AGGREGATE,
-        "import * as kernel from '@ddd-ts-kit/kernel';\nconst stamp = kernel.stampCreation(context, clock);",
+        "import * as kernel from '@ddd-ts-kit/kernel/application';\nconst stamp = kernel.stampCreation(context, clock);",
       ),
       errors: [{ messageId: 'helper', data: { name: 'stampCreation', layer: 'domain' } }],
     },

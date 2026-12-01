@@ -108,7 +108,7 @@ ruleTester.run('presentation-guard-at-the-edge', presentationGuardAtTheEdge, {
   valid: [
     at(
       GUARD,
-      "import { Guard } from '@ddd-ts-kit/http';\nimport { ApiKeys } from '@/contexts/billing/application/ports/api-keys.port';\nimport type { QueryBus } from '@ddd-ts-kit/kernel';\nexport class OfficeHoursGuard {}",
+      "import { Guard } from '@ddd-ts-kit/http';\nimport { ApiKeys } from '@/contexts/billing/application/ports/api-keys.port';\nimport type { QueryBus } from '@ddd-ts-kit/kernel/application';\nexport class OfficeHoursGuard {}",
     ),
     at(
       `${BILLING}/presentation/http/invoices.routes.ts`,

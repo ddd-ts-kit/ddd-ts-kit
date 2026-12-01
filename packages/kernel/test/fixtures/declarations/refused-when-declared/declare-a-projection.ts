@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '../../../../src';
+import type { IntegrationEvent } from '../../../../src/application';
 import { On, Projection } from '../../../../src/declarations';
 import {
   PatientRegistered,

@@ -155,7 +155,7 @@ describe('controllers, where it stops', () => {
     const root = initProject(...FUNCTIONS, '--context', 'billing:core');
 
     const route = (handler: string, responses = "{ 204: { description: 'Done.' } }"): string =>
-      `import { defineRoute, type Route } from '@ddd-ts-kit/http';\nimport type { CommandBus } from '@ddd-ts-kit/kernel';\n\nexport function pingRoute(commands: CommandBus): Route {\n  return defineRoute(\n    { method: 'POST', path: '/', operationId: 'ping', summary: 'Ping', responses: ${responses}, security: ['bearer'] },\n    ${handler},\n  );\n}\n`;
+      `import { defineRoute, type Route } from '@ddd-ts-kit/http';\nimport type { CommandBus } from '@ddd-ts-kit/kernel/application';\n\nexport function pingRoute(commands: CommandBus): Route {\n  return defineRoute(\n    { method: 'POST', path: '/', operationId: 'ping', summary: 'Ping', responses: ${responses}, security: ['bearer'] },\n    ${handler},\n  );\n}\n`;
 
     const refused = (source: string): string => {
       write(root, `${HTTP}/ping.route.ts`, source);
