@@ -1,11 +1,12 @@
-import type { Location } from '@ddd-ts-kit/architecture';
+import { isTestFile } from '../project/is-test-file';
+import type { Location } from '../project/location';
 
 /**
  * Where a value object is declared: `domain/value-objects/` of a context, or a `*.vo.ts` of the
- * shared kernel outside its `presentation/`. Specs are never one.
+ * shared kernel outside its `presentation/`. A test is never one.
  */
 export function isValueObjectFile(file: string, location: Location, sharedKernelDir: string): boolean {
-  if (/\.(?:spec|test)\.ts$/.test(file)) {
+  if (isTestFile(file, location)) {
     return false;
   }
 

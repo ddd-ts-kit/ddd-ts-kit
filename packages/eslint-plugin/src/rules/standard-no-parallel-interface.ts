@@ -1,10 +1,9 @@
+import { BOUNDARY_NAMES, standardNamesIn } from '@ddd-ts-kit/architecture';
 import { parallelNames } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import type { LintedFile } from '../project/linted-file';
 import { defineRule } from '../support/rule/define-rule';
 import { inSourceRoot } from '../support/imports/in-source-root';
-import { BOUNDARY_NAMES } from '../support/standard-interfaces/boundary-names';
-import { standardNamesIn } from '../support/standard-interfaces/standard-names-in';
 
 type Declaration = TSESTree.ClassDeclaration | TSESTree.TSInterfaceDeclaration | TSESTree.TSTypeAliasDeclaration;
 

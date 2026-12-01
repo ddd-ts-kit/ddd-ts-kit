@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:06fa1c80d3b78fa8 -->
+<!-- translation-of: CONTRIBUTING.md sha256:de12f9d118068687 -->
 
 # Contribuer
 
@@ -142,7 +142,8 @@ bout prend 2,5 à 7 Go, et plusieurs à la fois (plusieurs sessions de code, un 
   fichiers, quel que soit le mode de permission.
 - Ce avec quoi le checker de la CLI et le plugin ESLint jugent tous deux est écrit une fois, dans
   `packages/architecture` : la lecture de la configuration, la place d'un fichier (`locate`), la
-  cible d'un import, les alias, et les faits d'une règle que les deux implémentent (les tables
+  cible d'un import, les alias, le rôle qu'un fichier joue par sa place (un port, un job, un
+  fichier de rôle du style déclaré) et les faits d'une règle que les deux implémentent (les tables
   des règles `purity/*`, avec leur description et leur phrase de correction). Il n'importe ni
   ESLint, ni la CLI, ni un compilateur ; une *spec* qui lui est propre tient chaque décision.
   Aucun des deux analyseurs n'en garde une copie.

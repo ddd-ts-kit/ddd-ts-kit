@@ -1,8 +1,8 @@
+import { isJobFile } from '@ddd-ts-kit/architecture';
 import { wholeLiteral } from '../declarations/whole-literal';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
-import { isJobFile } from '../scheduling/is-job-file';
 import { jobNames, type JobName } from '../scheduling/job-names';
 import { perFile } from '../support/per-file';
 import { callArguments } from '../text/call-arguments';

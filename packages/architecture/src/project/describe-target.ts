@@ -1,5 +1,6 @@
-import type { ImportTarget } from '@ddd-ts-kit/architecture';
+import type { ImportTarget } from './import-target';
 
+/** How a finding names what an import reaches: a package, the layer of a context, an area of the project, or the file. */
 export function describeTarget(target: ImportTarget): string {
   if (target.kind !== 'file') {
     return `"${target.name}"`;

@@ -1,8 +1,9 @@
-import type { Location } from '@ddd-ts-kit/architecture';
+import { isTestFile } from '../project/is-test-file';
+import type { Location } from '../project/location';
 
 /** A port file: `domain/repositories/*.repository.ts` or `application/ports/*.port.ts` of a context, specs aside. */
 export function isPortFile(file: string, location: Location): boolean {
-  if (location.area !== 'context' || /\.(?:spec|test)\.ts$/.test(file)) {
+  if (location.area !== 'context' || isTestFile(file, location)) {
     return false;
   }
 

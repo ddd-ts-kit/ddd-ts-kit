@@ -1,10 +1,9 @@
+import { BOUNDARY_NAMES, standardNamesIn } from '@ddd-ts-kit/architecture';
 import { parallelNames } from '@ddd-ts-kit/architecture';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
-import { BOUNDARY_NAMES } from '../standard/boundary-names';
 import { STANDARD_INTERFACES_FIX } from '../standard/standard-interfaces-fix';
-import { standardNamesIn } from '../standard/standard-names-in';
 import { identifier } from '../text/identifier';
 
 /** A class or an interface with its heritage, or a type alias: `import { type X }` and `import type X from` declare nothing. */

@@ -132,7 +132,8 @@ restarted a desktop. Two things bound them:
   `.claude/settings.json` asks before any edit of them, whatever the permission mode.
 - What the checker of the CLI and the ESLint plugin both judge with is written once, in
   `packages/architecture`: the reading of the config, the place of a file (`locate`), the target
-  of an import, the aliases, and the facts of a rule both implement (the tables of the `purity/*`
+  of an import, the aliases, the role a file plays by its place (a port, a job, a role file
+  of the declared style) and the facts of a rule both implement (the tables of the `purity/*`
   rules, with their description and fix sentence). It imports neither ESLint, nor the CLI, nor a
   compiler; a spec of its own holds each decision. Neither analyzer keeps a copy of it.
 - A check rule is one file of `packages/cli/src/check/rules/`, named after its id, that says

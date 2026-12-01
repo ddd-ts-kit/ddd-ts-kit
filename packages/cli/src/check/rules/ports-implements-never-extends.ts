@@ -1,3 +1,4 @@
+import { isPortFile } from '@ddd-ts-kit/architecture';
 import { argumentsOf } from '../declarations/arguments-of';
 import { bindingCalls } from '../declarations/binding-calls';
 import { classesOf } from '../declarations/classes-of';
@@ -9,7 +10,6 @@ import { classDeclaring } from '../ports/class-declaring';
 import { portMisuse } from '../ports/port-misuse';
 import { importedFrom } from '../support/imported-from';
 import { inLayer } from '../support/in-layer';
-import { isPortFile } from '../support/is-port-file';
 
 const ADAPTER_DECORATORS = ['Repository', 'Gateway', 'Adapter'];
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;

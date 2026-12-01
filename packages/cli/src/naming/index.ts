@@ -1,6 +1,5 @@
+export { isPastFact } from '@ddd-ts-kit/architecture';
 export { assertPastFact } from './assert-past-fact';
-export { isPastFact } from './is-past-fact';
-export { isPastWord } from './is-past-word';
 export { eventName } from './event-name';
 export { looksLikePastFact } from './looks-like-past-fact';
 export type { Name } from './name';

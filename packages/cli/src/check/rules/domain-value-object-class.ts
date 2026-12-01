@@ -1,6 +1,5 @@
+import { isModelFile, isValueObjectFile } from '@ddd-ts-kit/architecture';
 import type { FileRule } from '../model/rule';
-import { isModelFile } from '../values/is-model-file';
-import { isValueObjectFile } from '../values/is-value-object-file';
 import { plainValueFunctions } from '../values/plain-value-functions';
 import { valueObjectFileFindings } from '../values/value-object-file-findings';
 

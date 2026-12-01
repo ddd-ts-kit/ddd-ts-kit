@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:5914c1832b4f07ff -->
+<!-- translation-of: README.md sha256:d7311ee8b78d896f -->
 
 # @ddd-ts-kit/architecture
 
@@ -33,6 +33,10 @@ construire votre propre outil sur le même modèle : un script du pipeline, une 
 | `aliasRoots(config)`, `toAlias(roots, file, suffix)` | les arborescences dont les fichiers s'importent par un alias, et le spécificateur qui nomme un fichier |
 | `specifierSuffix(importExtension)`, `neighbourSuffix(importExtension)` | ce par quoi un import se termine selon `importExtension` |
 | `moduleSplit(path, modules)`, `declaredModules(config, context)` | le module du modèle dans lequel se trouve un chemin d'un contexte, parmi ceux que la configuration déclare |
+| `isPortFile`, `isJobFile`, `isBackgroundJobFile`, `isValueObjectFile`, `isModelFile`, `isOutsidePlace` | le rôle qu'un fichier joue par sa place : un port, un job, un job d'arrière-plan, un objet-valeur, un fichier du modèle, un dossier où arrive un langage extérieur |
+| `DECLARED_ROLES`, `declaredRoleAt(path)` | les fichiers de rôle du style déclaré, chacun avec son suffixe, ses dossiers et le décorateur que porte sa classe |
+| `describeTarget(target)` | comment un constat nomme ce qu'un import atteint |
+| `isPastFact(words)`, `isPastWord(word)` | si le nom d'un événement se lit comme quelque chose qui s'est produit |
 | `parallelNames(standardInterfaces)` | les noms d'une copie maison d'une interface standard du noyau, chacun avec ce qu'il faut utiliser à la place |
 | `PURITY_TABLES` | pour chaque règle `purity/*`, sa description, sa phrase de correction et ce qu'elle interdit dans `domain/` et `application/` : membres d'un global, appels, constructions, modules, imports nommés |
 | `forbiddenMember`, `forbiddenCall`, `forbiddenConstruction`, `forbiddenNamedImport` | comment un constat nomme un usage qu'une table de pureté interdit, ou rien quand elle l'autorise |
@@ -109,6 +113,11 @@ sont déclarés une fois ici, et chaque analyseur n'apporte que sa façon de lir
 *checker* le texte, le plugin l'arbre syntaxique). Les trois règles `purity/*` sont déclarées
 ainsi, dans `PURITY_TABLES` ; une *spec* de la CLI fait passer les mêmes sources par les deux
 analyseurs et les tient à la même règle, sur la même ligne, dans les mêmes mots.
+
+Les tables que lisent plusieurs règles sont ici aussi : les fichiers de rôle du style déclaré,
+les noms des interfaces standard, les participes passés d'un nom d'événement. La description et
+les messages des autres règles sont encore écrits par chaque analyseur, qui juge sa propre part
+d'une règle : le plugin le code d'une source, le *checker* le projet.
 
 ## Limites
 

@@ -1,8 +1,8 @@
 /**
  * The role files of a context written in the declared style: the files whose exported class says
  * what it is with a decorator of `@ddd-ts-kit/kernel/declarations`. One table for the generator
- * (the barrel), the checker (`declarations/*`) and the documentation, and the same folders
- * `discoverContext` of `@ddd-ts-kit/di` reads.
+ * of the CLI (the barrel), both analyzers (`declarations/*`) and the documentation, and the same
+ * folders `discoverContext` of `@ddd-ts-kit/di` reads.
  */
 export interface DeclaredRole {
   /** File suffix, without the extension: `handler` for `*.handler.ts`. */

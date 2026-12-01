@@ -1,3 +1,4 @@
+import { isJobFile } from '@ddd-ts-kit/architecture';
 import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESLint, type TSESTree } from '@typescript-eslint/utils';
 import type { LintedFile } from '../project/linted-file';
@@ -14,7 +15,6 @@ import { importListener } from '../support/imports/import-listener';
 import { inContext } from '../support/imports/in-context';
 import { dependencyListListener } from '../support/ports/dependency-list-listener';
 import { importedBindings } from '../support/ports/imported-bindings';
-import { isJobFile } from '../support/scheduling/is-job-file';
 import { registeredJob } from '../support/scheduling/registered-job';
 import { parameterTypeName } from '../support/types/parameter-type-name';
 
@@ -48,7 +48,9 @@ export const schedulingJobTriggersUseCase = defineRule<MessageId>({
       return {};
     }
 
-    return isJobFile(file.config, file.path) ? jobFile(file, sourceCode, report) : elsewhere(file, sourceCode, report);
+    return isJobFile(file.path, file.location)
+      ? jobFile(file, sourceCode, report)
+      : elsewhere(file, sourceCode, report);
   },
 });
 
@@ -167,7 +169,7 @@ function elsewhere(file: LintedFile, sourceCode: Source, tell: Tell): TSESLint.R
       const handler = registeredJob(node)?.handler;
       const target = handler === undefined ? undefined : imported.get(handler.name)?.target;
 
-      if (handler !== undefined && target?.kind === 'file' && !isJobFile(file.config, target.path)) {
+      if (handler !== undefined && target?.kind === 'file' && !isJobFile(target.path, target.location)) {
         tell({ node: handler, messageId: 'misplaced', data: { className: handler.name, file: target.path } });
       }
     },

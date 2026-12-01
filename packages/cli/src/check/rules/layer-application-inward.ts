@@ -1,3 +1,4 @@
+import { describeTarget, isBackgroundJobFile } from '@ddd-ts-kit/architecture';
 import type { Layer, Location } from '@ddd-ts-kit/architecture';
 import { outerEntry } from '../layers/outer-entry';
 import { outsideConcern } from '../layers/outside-concern';
@@ -6,10 +7,8 @@ import type { Project } from '../model/project';
 import type { ResolvedImport } from '../model/resolved-import';
 import type { FileRule } from '../model/rule';
 import { bindingPlace } from '../support/binding-place';
-import { describeTarget } from '../support/describe-target';
 import { inLayer } from '../support/in-layer';
 import { isDeclaredStyle } from '../support/is-declared-style';
-import { isBackgroundJobFile } from '../scheduling/is-background-job-file';
 
 const INWARD: readonly Layer[] = ['domain', 'application', 'published-language'];
 const BUILTIN_FIX = 'Hide the I/O behind a port in application/ports and implement it in infrastructure/external.';

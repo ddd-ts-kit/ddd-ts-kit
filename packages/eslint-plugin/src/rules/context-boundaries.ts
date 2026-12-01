@@ -1,5 +1,5 @@
+import { describeTarget } from '@ddd-ts-kit/architecture';
 import { defineRule } from '../support/rule/define-rule';
-import { describeTarget } from '../support/imports/describe-target';
 import { importListener } from '../support/imports/import-listener';
 import { inContext } from '../support/imports/in-context';
 import { inLayer } from '../support/imports/in-layer';

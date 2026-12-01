@@ -1,4 +1,4 @@
-/** What a call of the language itself builds: a number, a string, a date, never a value of the model. Same list as the ESLint plugin. */
+/** What a call of the language itself builds: a number, a string, a date, never a value of the model. */
 export const JAVASCRIPT_GLOBALS: ReadonlySet<string> = new Set([
   'Array',
   'BigInt',

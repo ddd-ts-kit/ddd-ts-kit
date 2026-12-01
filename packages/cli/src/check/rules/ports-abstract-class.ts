@@ -1,10 +1,10 @@
+import { isPortFile } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
 import { bodilessMembers, type BodilessMember } from '../ports/bodiless-members';
 import type { ClassShape } from '../structure/class-shape';
-import { isPortFile } from '../support/is-port-file';
 import { braceDepthAt } from '../text/brace-depth-at';
 
 const EXPORTED_INTERFACE = /(?<![\w$.])export\s+(?:declare\s+)?interface\s+([A-Za-z_$][\w$]*)/g;

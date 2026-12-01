@@ -1,3 +1,4 @@
+import { isPortFile } from '@ddd-ts-kit/architecture';
 import type { ContextLocation, ImportTarget } from '@ddd-ts-kit/architecture';
 import { CONFIG_FILE } from '../../config';
 import { declaredRoleOf } from '../../declared';
@@ -9,7 +10,6 @@ import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
 import { inContext } from '../support/in-context';
 import { isDeclaredStyle } from '../support/is-declared-style';
-import { isPortFile } from '../support/is-port-file';
 import { lineOfSequence } from '../support/line-of-sequence';
 import { pathInContext } from '../support/path-in-context';
 import { reporter } from '../support/reporter';

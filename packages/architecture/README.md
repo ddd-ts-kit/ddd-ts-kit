@@ -30,6 +30,10 @@ editor extension.
 | `aliasRoots(config)`, `toAlias(roots, file, suffix)` | the trees whose files are imported by an alias, and the specifier that names a file |
 | `specifierSuffix(importExtension)`, `neighbourSuffix(importExtension)` | what an import ends with under `importExtension` |
 | `moduleSplit(path, modules)`, `declaredModules(config, context)` | the module of the model a path of a context sits in, among those the config declares |
+| `isPortFile`, `isJobFile`, `isBackgroundJobFile`, `isValueObjectFile`, `isModelFile`, `isOutsidePlace` | the role a file plays by its place: a port, a job, a background job, a value object, a file of the model, a folder where an outside language arrives |
+| `DECLARED_ROLES`, `declaredRoleAt(path)` | the role files of the declared style, each with its suffix, its folders and the decorator its class carries |
+| `describeTarget(target)` | how a finding names what an import reaches |
+| `isPastFact(words)`, `isPastWord(word)` | whether the name of an event reads as something that happened |
 | `parallelNames(standardInterfaces)` | the names of a home-made copy of a standard interface of the kernel, each with what to use instead |
 | `PURITY_TABLES` | for each `purity/*` rule, its description, its fix sentence and what it forbids in `domain/` and `application/`: members of a global, calls, constructions, modules, named imports |
 | `forbiddenMember`, `forbiddenCall`, `forbiddenConstruction`, `forbiddenNamedImport` | how a finding names a use a purity table forbids, or nothing when it allows it |
@@ -102,6 +106,11 @@ sentence and the data it judges with are declared once here, and each analyzer b
 way of reading a source (the checker the text, the plugin the syntax tree). The three `purity/*`
 rules are declared so, in `PURITY_TABLES`; a spec of the CLI runs the same sources through both
 analyzers and holds them to the same rule, on the same line, in the same words.
+
+The tables several rules read are here too: the role files of the declared style, the names of
+the standard interfaces, the past participles of an event name. The description and the messages
+of the other rules are still written by each analyzer, which judges its own part of a rule: the
+plugin the code of one source, the checker the project.
 
 ## Limits
 

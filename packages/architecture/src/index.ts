@@ -54,7 +54,19 @@ export {
 } from './modules/module-layers';
 export { moduleOfModuleFile } from './modules/module-of-module-file';
 export { moduleSplit, type ModuleSplit } from './modules/module-split';
+export {
+  DECLARATION_DECORATORS,
+  DECLARED_ROLES,
+  DECORATOR_ENTRIES,
+  DISCOVERED_SUFFIXES,
+  EDGE_SUFFIXES,
+  type DeclaredRole,
+} from './declarations/declared-role';
+export { declaredRoleAt } from './declarations/declared-role-at';
+export { isPastFact } from './naming/is-past-fact';
+export { isPastWord } from './naming/is-past-word';
 export type { ContextLocation } from './project/context-location';
+export { describeTarget } from './project/describe-target';
 export type { ImportTarget } from './project/import-target';
 export { isTestFile } from './project/is-test-file';
 export { isUnder } from './project/is-under';
@@ -69,5 +81,14 @@ export { forbiddenNamedImport } from './purity/forbidden-named-import';
 export { GLOBAL_OBJECTS } from './purity/global-objects';
 export type { PurityTable } from './purity/purity-table';
 export { PURITY_TABLES } from './purity/purity-tables';
+export { isBackgroundJobFile } from './roles/is-background-job-file';
+export { isJobFile } from './roles/is-job-file';
+export { JAVASCRIPT_GLOBALS } from './language/javascript-globals';
+export { isModelFile } from './roles/is-model-file';
+export { isOutsidePlace } from './roles/is-outside-place';
+export { isPortFile } from './roles/is-port-file';
+export { isValueObjectFile } from './roles/is-value-object-file';
+export { BOUNDARY_NAMES } from './standard/boundary-names';
 export { parallelNames } from './standard/parallel-names';
+export { standardNamesIn } from './standard/standard-names-in';
 export { toPosix } from './project/to-posix';

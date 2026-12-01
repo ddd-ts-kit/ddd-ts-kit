@@ -1,10 +1,10 @@
+import { isPortFile } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import { className } from '../support/classes/class-name';
 import { memberName } from '../support/classes/member-name';
 import { visibilityOf } from '../support/classes/visibility-of';
 import { defineRule } from '../support/rule/define-rule';
 import { staticString } from '../support/imports/static-string';
-import { isPortFile } from '../support/ports/is-port-file';
 
 const PORT =
   'A port is an abstract class with abstract members only: the class is the contract and the injection token at once.';
@@ -24,7 +24,7 @@ export const portsAbstractClass = defineRule<'concrete' | 'member' | 'interface'
       'This port file declares no abstract class. Declare the port as `export abstract class` with `abstract` members: it is the contract and the injection token at once; a data shape that travels through the port may stay a `type` beside it.',
   },
   create({ file, report }) {
-    if (!isPortFile(file.config, file.path)) {
+    if (!isPortFile(file.path, file.location)) {
       return {};
     }
 

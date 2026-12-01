@@ -1,6 +1,6 @@
+export { DECLARED_ROLES, type DeclaredRole, DISCOVERED_SUFFIXES, EDGE_SUFFIXES } from '@ddd-ts-kit/architecture';
 export { barrelFile } from './barrel-file';
 export { contextDeclarations, type DeclaredContext } from './context-declarations';
-export { DECLARED_ROLES, DISCOVERED_SUFFIXES, EDGE_SUFFIXES, type DeclaredRole } from './declared-role';
 export { declaredRoleOf } from './declared-role-of';
 export { declarationsFolderOf } from './declarations-folder-of';
 export { dependenciesFile } from './dependencies-file';

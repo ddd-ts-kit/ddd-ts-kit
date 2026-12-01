@@ -1,7 +1,7 @@
+import { isOutsidePlace } from '@ddd-ts-kit/architecture';
 import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import type { SourceFile } from '../model/source-file';
 import { inLayer } from '../support/in-layer';
-import { isOutsidePlace } from './is-outside-place';
 import { typeDeclarations } from './type-declarations';
 
 /**

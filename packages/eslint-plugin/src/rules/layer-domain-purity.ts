@@ -1,8 +1,8 @@
+import { describeTarget } from '@ddd-ts-kit/architecture';
 import type { ContextLocation, ImportTarget } from '@ddd-ts-kit/architecture';
 import { DECLARATIONS_ENTRY } from '../support/declarations/declaration-reader';
 import { isDeclaredStyle } from '../support/declarations/is-declared-style';
 import { defineRule } from '../support/rule/define-rule';
-import { describeTarget } from '../support/imports/describe-target';
 import { importListener } from '../support/imports/import-listener';
 import { inLayer } from '../support/imports/in-layer';
 import { OUTSIDE_CONCERN_MESSAGE } from '../support/outside-concerns/outside-concern-message';
