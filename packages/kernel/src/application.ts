@@ -164,7 +164,6 @@ export * from './application/ports/rate-limiter';
 export * from './application/ports/read-model-rows';
 export * from './application/ports/read-model-store';
 export * from './application/ports/read-model-table';
-export * from './application/ports/repository';
 export * from './application/ports/served-file-storage';
 export * from './application/ports/snapshot-store';
 export * from './application/ports/personal-data-erasure';

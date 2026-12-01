@@ -34,7 +34,6 @@ export * from './signed-upload';
 export * from './signed-url';
 export * from './staged-key-of';
 export * from './stated-content-rule';
-export * from './stored-file';
 export * from './text-media-types';
 export * from './text-rule';
 export * from './upload-url-options';

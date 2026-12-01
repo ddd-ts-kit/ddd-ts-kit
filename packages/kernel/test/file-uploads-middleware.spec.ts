@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { Command, FileUpload, type StoredFile } from '../src/application';
+import type { StoredFile } from '../src';
+import { Command, FileUpload } from '../src/application';
 import { FileStaging, InMemoryFileStorage, TenantFileKeys, fileUploadsMiddleware } from '../src/files';
 import { InMemoryCommandBus, InMemoryErrorReporter, unitOfWorkMiddleware, unitOfWorkOver } from '../src/infrastructure';
 import { FixedClock, SequentialIdGenerator } from '../src/testing';

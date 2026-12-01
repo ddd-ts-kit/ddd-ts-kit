@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { AggregateRoot } from '../src';
+import { AggregateRoot, Repository } from '../src';
 import {
   Clock,
   CommandBus,
   DomainEventDispatcher,
   IntegrationEventPublisher,
   IntegrationEventSubscriber,
-  Repository,
 } from '../src/application';
 import { describeToken, portDefect, tokenIdentity } from '../src/declarations';
 

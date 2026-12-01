@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ValueObject, type PropValue, type ValueObjectProps } from '../src';
-import type { StoredFile } from '../src/application';
+import { ValueObject, type PropValue, type StoredFile, type ValueObjectProps } from '../src';
 
 class Currency extends ValueObject<{ readonly code: string }> {
   static of(code: string): Currency {
