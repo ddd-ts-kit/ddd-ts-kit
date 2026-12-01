@@ -2,12 +2,12 @@ import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import {
   ERASED_PERSONAL_DATA,
-  InMemoryFileStorage,
-  InMemoryPersonalData,
   InvalidPersonalFieldsError,
   personalDataValueOf,
   personalFields,
-} from '../src';
+} from '../src/application';
+import { InMemoryFileStorage } from '../src/files';
+import { InMemoryPersonalData } from '../src/infrastructure';
 
 interface AppointmentRow {
   readonly id: string;

@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { executionContext, systemActor, type DomainEventPhase, type ExecutionContext } from '../src/application';
 import {
   AsyncLocalStorageExecutionScope,
   InMemoryDomainEventDispatcher,
   InMemoryUnitOfWork,
   dispatchingOnSave,
-  executionContext,
-  systemActor,
-  type DomainEventPhase,
-  type ExecutionContext,
-} from '../src';
+} from '../src/infrastructure';
 import { Cart } from './support/shop/cart';
 import { InMemoryCarts } from './support/shop/in-memory-carts';
 

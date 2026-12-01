@@ -1,20 +1,9 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import {
-  AcceptEveryFileScanner,
-  FileError,
-  FileStaging,
-  FixedClock,
-  InMemoryErrorReporter,
-  InMemoryFileStorage,
-  InMemoryUnitOfWork,
-  PurgeStagedFiles,
-  atCommit,
-  stagedKeyOf,
-  type FileScanner,
-  type FileStorage,
-  type ScanVerdict,
-} from '../src';
+import { FileError, stagedKeyOf, type FileScanner, type FileStorage, type ScanVerdict } from '../src/application';
+import { AcceptEveryFileScanner, FileStaging, InMemoryFileStorage, PurgeStagedFiles } from '../src/files';
+import { InMemoryErrorReporter, InMemoryUnitOfWork, atCommit } from '../src/infrastructure';
+import { FixedClock } from '../src/testing';
 import { FailingFileStorage } from './support/failing-file-storage';
 
 const NOW = new Date('2026-03-01T10:00:00.000Z');

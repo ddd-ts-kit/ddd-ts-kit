@@ -1,4 +1,4 @@
-import { defineCriteria } from '../../src';
+import { defineCriteria } from '../../src/application';
 
 /** A row of a catalogue whose fields hold every type a criteria knows, some of them null. */
 export interface ProductRow {

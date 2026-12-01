@@ -1,17 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import type { EventToAppend } from '../src/application';
+import { InMemoryCheckpointStore, InMemoryEventStore, InMemorySnapshotStore } from '../src/event-sourcing';
 import {
-  InMemoryCheckpointStore,
-  InMemoryEventStore,
   InMemoryProcessStore,
   InMemoryProcessedEventStore,
-  InMemoryReadModelTable,
-  InMemorySnapshotStore,
   InMemoryUnitOfWork,
   RollbackMap,
   atCommit,
   onRollback,
-  type EventToAppend,
-} from '../src';
+} from '../src/infrastructure';
+import { InMemoryReadModelTable } from '../src/read-model';
 
 const declined = new Error('the card was declined');
 

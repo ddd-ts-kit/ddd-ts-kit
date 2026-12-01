@@ -1,4 +1,4 @@
-import type { Repository } from '../../../src';
+import type { Repository } from '../../../src/application';
 import { Cart } from './cart';
 
 /** A repository adapter as the kit asks for it: it persists, and knows nothing of events. */

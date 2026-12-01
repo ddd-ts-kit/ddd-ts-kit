@@ -1,20 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { ranked, type DomainEvent } from '../src';
 import {
   ERASED_PERSONAL_DATA,
-  EventSerializer,
-  InMemorySubjectKeyStore,
-  PersonalDataCipher,
   StoredEventData,
   UnreadableEventError,
   defineStoredEvent,
   personalData,
-  ranked,
   stampOf,
   storedDataOf,
-  type DomainEvent,
   type EventToAppend,
   type StoredEvent,
-} from '../src';
+} from '../src/application';
+import { EventSerializer, InMemorySubjectKeyStore, PersonalDataCipher } from '../src/event-sourcing';
 import { AT, AccountOpened, MoneyDeposited, type AccountEvent } from './support/bank/account';
 import { accountEvents } from './support/bank/account-events';
 

@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  InMemoryTenantDirectory,
   InvalidTenantElevationError,
   NoCurrentTenantError,
-  SequentialIdGenerator,
   TENANT_ELEVATION_ACTION,
   acrossTenants,
   executionContext,
@@ -22,7 +18,9 @@ import {
   type AuditTrail,
   type ElevationOptions,
   type Session,
-} from '../src';
+} from '../src/application';
+import { AsyncLocalStorageExecutionScope, InMemoryTenantDirectory } from '../src/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '../src/testing';
 
 const ada: Actor = { id: 'ada', type: 'user', tenantId: 'acme', roles: [], attributes: {} };
 const consultant: Actor = { id: 'cy', type: 'user', tenantId: 'acme', roles: [], attributes: { tenants: ['globex'] } };

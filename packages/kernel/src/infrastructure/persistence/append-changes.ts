@@ -1,7 +1,7 @@
 import type { DomainEvent } from '../../domain/domain-event';
 import type { EventSourcedAggregate } from '../../domain/event-sourcing/event-sourced-aggregate';
-import { storedAt } from '../../infrastructure/aggregates/stored-at';
-import { unstoredEventsOf } from '../../infrastructure/aggregates/unstored-events-of';
+import { storedAt } from '../aggregates/stored-at';
+import { unstoredEventsOf } from '../aggregates/unstored-events-of';
 
 export interface StreamChanges {
   /** The version the stream must still have. */

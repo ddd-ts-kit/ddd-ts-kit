@@ -2295,7 +2295,7 @@ declaration merging, once, in a declaration file of its platform:
 // src/platform/kernel-extensions.d.ts
 import '@ddd-ts-kit/kernel';
 
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionExtensions {
     readonly plan: 'free' | 'team';
   }

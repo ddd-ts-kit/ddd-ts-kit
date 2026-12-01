@@ -1,24 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { eventIdOf, rankOf, ranked, type DomainEvent } from '../src';
+import { Criteria, defineCriteria, scoped, stampOf } from '../src/application';
 import {
-  Criteria,
   EventSerializer,
   EventSourcedRepository,
   InMemoryEventStore,
-  InMemoryReadModelStore,
   InMemorySubjectKeyStore,
   PersonalDataCipher,
-  defineCriteria,
-  eventIdOf,
-  loadedAt,
-  optimisticUpdate,
-  rankOf,
-  ranked,
-  recordedEventsOf,
-  scoped,
-  stampOf,
-  takeRecordedEvents,
-  type DomainEvent,
-} from '../src';
+} from '../src/event-sourcing';
+import { loadedAt, optimisticUpdate, recordedEventsOf, takeRecordedEvents } from '../src/infrastructure';
+import { InMemoryReadModelStore } from '../src/read-model';
 import { AT, Account, type AccountEvent, type AccountState } from './support/bank/account';
 import { accountEvents } from './support/bank/account-events';
 import { Cart } from './support/shop/cart';

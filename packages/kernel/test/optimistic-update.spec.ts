@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  AggregateRoot,
-  ConcurrencyError,
-  ConflictError,
-  loadedAt,
-  optimisticUpdate,
-  schemaNameOf,
-  UniqueViolationError,
-  type VersionStep,
-} from '../src';
+import { AggregateRoot, ConcurrencyError, ConflictError, UniqueViolationError } from '../src';
+import { loadedAt, optimisticUpdate, schemaNameOf, type VersionStep } from '../src/infrastructure';
 
 class Invoice extends AggregateRoot<string | number> {
   constructor(id: string | number) {

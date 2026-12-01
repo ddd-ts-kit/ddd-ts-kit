@@ -1,9 +1,9 @@
 import { AggregateTracking } from '../../domain/aggregate-tracking';
 import { ConcurrencyError } from '../../domain/errors/concurrency-error';
 import { UniqueViolationError } from '../../domain/errors/unique-violation-error';
-import { storedAt } from '../../infrastructure/aggregates/stored-at';
-import { unstoredEventsOf } from '../../infrastructure/aggregates/unstored-events-of';
-import { isUniqueViolation } from '../../infrastructure/persistence/is-unique-violation';
+import { storedAt } from '../aggregates/stored-at';
+import { unstoredEventsOf } from '../aggregates/unstored-events-of';
+import { isUniqueViolation } from './is-unique-violation';
 
 export interface VersionStep {
   /** The version the row must still have: 0 means the aggregate was never saved. */

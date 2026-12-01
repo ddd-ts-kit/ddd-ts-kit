@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FixedClock,
   anonymousSession,
   isAnonymous,
   isExpired,
@@ -9,7 +8,8 @@ import {
   systemSession,
   type Actor,
   type Session,
-} from '../src';
+} from '../src/application';
+import { FixedClock } from '../src/testing';
 
 const ada: Actor = { id: 'ada', type: 'user', tenantId: 'acme', roles: ['author'], attributes: {} };
 const clock = new FixedClock(new Date('2026-03-01T10:00:00.000Z'));

@@ -1,4 +1,4 @@
-import { optimisticUpdate } from '../../application/persistence/optimistic-update';
+import { optimisticUpdate } from '../persistence/optimistic-update';
 import { stampCreation } from '../../application/audit/stamp-creation';
 import { stampUpdate } from '../../application/audit/stamp-update';
 import type { AuditStamp } from '../../application/audit/audit-stamp';

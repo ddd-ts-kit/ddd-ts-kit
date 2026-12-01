@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
-  FixedActorContext,
-  FixedClock,
-  FixedExecutionScope,
   NoCurrentTenantError,
   NoExecutionContextError,
-  ScopedActorContext,
-  SequentialIdGenerator,
   executionContext,
   isPastDeadline,
   logFieldsOf,
@@ -20,7 +14,9 @@ import {
   type ExecutionContext,
   type ExecutionScope,
   type Session,
-} from '../src';
+} from '../src/application';
+import { AsyncLocalStorageExecutionScope, ScopedActorContext } from '../src/infrastructure';
+import { FixedActorContext, FixedClock, FixedExecutionScope, SequentialIdGenerator } from '../src/testing';
 
 const ada: Actor = { id: 'ada', type: 'user', tenantId: 'acme', roles: [], attributes: {} };
 const bob: Actor = { id: 'bob', type: 'user', roles: [], attributes: {} };

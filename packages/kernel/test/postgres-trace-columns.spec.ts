@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PostgresTraceColumns, ReadModelTableNotReadyError } from '../src';
+import { PostgresTraceColumns, ReadModelTableNotReadyError } from '../src/read-model';
 
 /** A column of the catalog, as the statement of the columns answers it. */
 const column = (

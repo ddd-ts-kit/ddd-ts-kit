@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { CONCURRENCY_CONFLICT } from '../src';
+import { personalData } from '../src/application';
 import {
-  CONCURRENCY_CONFLICT,
   EventSerializer,
   EventSourcedRepository,
   InMemoryEventStore,
   InMemorySnapshotStore,
   InMemorySubjectKeyStore,
   PersonalDataCipher,
-  personalData,
   type SnapshotPolicy,
-} from '../src';
+} from '../src/event-sourcing';
 import { Account, type AccountEvent, type AccountState } from './support/bank/account';
 import { accountEvents } from './support/bank/account-events';
 

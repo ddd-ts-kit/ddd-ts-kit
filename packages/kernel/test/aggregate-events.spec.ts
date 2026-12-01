@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AggregateRoot, takeRecordedEvents } from '../src';
+import { AggregateRoot } from '../src';
+import { takeRecordedEvents } from '../src/infrastructure';
 
 interface OrderSnapshot {
   readonly id: string;

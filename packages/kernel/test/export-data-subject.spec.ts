@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  InMemoryPersonalData,
   NotADataSubjectIdError,
   PERSONAL_DATA_EXPORT_FORMAT,
   UnknownDataSubjectError,
@@ -14,7 +11,9 @@ import {
   systemActor,
   type PersonalDataExport,
   type PersonalDataRecord,
-} from '../src';
+} from '../src/application';
+import { AsyncLocalStorageExecutionScope, InMemoryPersonalData } from '../src/infrastructure';
+import { FixedClock } from '../src/testing';
 
 const NOW = new Date('2026-03-01T10:00:00.000Z');
 const clock = new FixedClock(NOW);

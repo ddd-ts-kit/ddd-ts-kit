@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { Command } from '../src/application';
 import {
-  Command,
   InMemoryCommandBus,
   InMemoryDomainEventDispatcher,
   InMemoryErrorReporter,
@@ -11,7 +11,7 @@ import {
   reportAfterCommitFailures,
   unitOfWorkMiddleware,
   unitOfWorkStage,
-} from '../src';
+} from '../src/infrastructure';
 import { aBench } from './support/shop/a-bench';
 import { Cart } from './support/shop/cart';
 import { InMemoryCarts } from './support/shop/in-memory-carts';

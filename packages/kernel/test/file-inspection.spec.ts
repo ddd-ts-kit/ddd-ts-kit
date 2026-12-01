@@ -1,7 +1,8 @@
 import { Readable, Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { describe, expect, it } from 'vitest';
-import { FileError, FileInspection, acceptsMediaType, contentMatches, mediaTypeOf, signatureOf } from '../src';
+import { FileError, acceptsMediaType, contentMatches, mediaTypeOf, signatureOf } from '../src/application';
+import { FileInspection } from '../src/files';
 
 const bytes = (text: string) => new Uint8Array(Buffer.from(text, 'latin1'));
 const PDF = bytes('%PDF-1.7\n%%EOF');

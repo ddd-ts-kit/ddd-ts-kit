@@ -1,17 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  AggregateRoot,
-  Entity,
-  InMemoryEventBus,
-  InMemoryProcessedEventStore,
-  ValueObject,
-  err,
-  idempotent,
-  ok,
-  takeRecordedEvents,
-  unwrap,
-  type IntegrationEvent,
-} from '../src';
+import { AggregateRoot, Entity, ValueObject, err, ok, unwrap } from '../src';
+import type { IntegrationEvent } from '../src/application';
+import { InMemoryEventBus, InMemoryProcessedEventStore, idempotent, takeRecordedEvents } from '../src/infrastructure';
 
 class Money extends ValueObject<{ amount: number; currency: string }> {
   static of(amount: number, currency: string): Money {

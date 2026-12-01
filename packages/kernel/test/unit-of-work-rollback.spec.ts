@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { rankOf } from '../src';
 import {
   InMemoryDomainEventDispatcher,
   InMemoryUnitOfWork,
@@ -7,10 +8,9 @@ import {
   dispatchingOnSave,
   loadedAt,
   optimisticUpdate,
-  rankOf,
   recordedEventsOf,
   unitOfWorkOver,
-} from '../src';
+} from '../src/infrastructure';
 import { Account } from './support/bank/account';
 import { aBench } from './support/shop/a-bench';
 import { Cart } from './support/shop/cart';

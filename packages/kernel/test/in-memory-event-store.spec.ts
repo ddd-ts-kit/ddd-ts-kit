@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryEventStore, type EventToAppend, type StoredData } from '../src';
+import type { EventToAppend, StoredData } from '../src/application';
+import { InMemoryEventStore } from '../src/event-sourcing';
 
 const weighed = (id: string, data: StoredData = {}): EventToAppend => ({
   id,

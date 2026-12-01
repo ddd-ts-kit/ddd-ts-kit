@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { defineCriteria, pageOf, type EventStamp, type ReadModelSource } from '../src/application';
+import { InMemoryUnitOfWork } from '../src/infrastructure';
 import {
   InMemoryReadModelStore,
   InMemoryReadModelTable,
-  InMemoryUnitOfWork,
   ProjectionRebuild,
   ShadowReadModelStore,
   TableReadModelStore,
-  defineCriteria,
-  pageOf,
-  type EventStamp,
-  type ReadModelSource,
-} from '../src';
+} from '../src/read-model';
 
 interface VisitRow {
   readonly id: string;

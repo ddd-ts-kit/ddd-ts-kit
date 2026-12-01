@@ -1,20 +1,9 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import {
-  Command,
-  FileStaging,
-  FileUpload,
-  FixedClock,
-  InMemoryCommandBus,
-  InMemoryErrorReporter,
-  InMemoryFileStorage,
-  SequentialIdGenerator,
-  TenantFileKeys,
-  fileUploadsMiddleware,
-  unitOfWorkMiddleware,
-  unitOfWorkOver,
-  type StoredFile,
-} from '../src';
+import { Command, FileUpload, type StoredFile } from '../src/application';
+import { FileStaging, InMemoryFileStorage, TenantFileKeys, fileUploadsMiddleware } from '../src/files';
+import { InMemoryCommandBus, InMemoryErrorReporter, unitOfWorkMiddleware, unitOfWorkOver } from '../src/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '../src/testing';
 
 const PDF = Buffer.from('%PDF-1.7\n%%EOF\n');
 

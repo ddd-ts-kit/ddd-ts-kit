@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ConcurrencyError, InMemoryProcessStore, UnreadableProcessStateError, type StoredProcess } from '../src';
+import { ConcurrencyError } from '../src';
+import { UnreadableProcessStateError, type StoredProcess } from '../src/application';
+import { InMemoryProcessStore } from '../src/infrastructure';
 
 const instance = (version: number): StoredProcess => ({
   name: 'billing.dunning',

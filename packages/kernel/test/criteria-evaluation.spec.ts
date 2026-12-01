@@ -6,7 +6,7 @@ import {
   evaluateCriteria,
   offsetPage,
   validateCriteria,
-} from '../src';
+} from '../src/application';
 import { catalogue, p1, p6, products, type ProductRow } from './support/products';
 
 const all = Criteria.of<ProductRow>();

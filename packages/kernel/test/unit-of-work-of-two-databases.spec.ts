@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Command, InMemoryCommandBus, UnscopedUnitOfWorkError, unitOfWorkMiddleware } from '../src';
+import { Command } from '../src/application';
+import { InMemoryCommandBus, UnscopedUnitOfWorkError, unitOfWorkMiddleware } from '../src/infrastructure';
 import { aBench } from './support/shop/a-bench';
 import { Cart } from './support/shop/cart';
 import { RecordingUnitOfWork } from './support/shop/recording-unit-of-work';

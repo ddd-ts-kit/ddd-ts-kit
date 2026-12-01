@@ -1,4 +1,5 @@
-import { InMemoryDomainEventDispatcher, dispatchingOnSave, type DomainEvent } from '../../../src';
+import type { DomainEvent } from '../../../src';
+import { InMemoryDomainEventDispatcher, dispatchingOnSave } from '../../../src/infrastructure';
 import { InMemoryCarts } from './in-memory-carts';
 
 export interface Bench {

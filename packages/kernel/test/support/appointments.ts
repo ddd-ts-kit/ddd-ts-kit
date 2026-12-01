@@ -1,4 +1,4 @@
-import { defineCriteria } from '../../src';
+import { defineCriteria } from '../../src/application';
 
 export interface AppointmentRow {
   readonly id: string;

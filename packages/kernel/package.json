@@ -37,9 +37,29 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./application": {
+      "types": "./dist/application.d.ts",
+      "default": "./dist/application.js"
+    },
     "./declarations": {
       "types": "./dist/declarations.d.ts",
       "default": "./dist/declarations.js"
+    },
+    "./event-sourcing": {
+      "types": "./dist/event-sourcing.d.ts",
+      "default": "./dist/event-sourcing.js"
+    },
+    "./files": {
+      "types": "./dist/files.d.ts",
+      "default": "./dist/files.js"
+    },
+    "./infrastructure": {
+      "types": "./dist/infrastructure.d.ts",
+      "default": "./dist/infrastructure.js"
+    },
+    "./read-model": {
+      "types": "./dist/read-model.d.ts",
+      "default": "./dist/read-model.js"
     },
     "./testing": {
       "types": "./dist/testing.d.ts",

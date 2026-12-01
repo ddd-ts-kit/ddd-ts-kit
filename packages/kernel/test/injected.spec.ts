@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Clock } from '../src';
+import { Clock } from '../src/application';
 import { DeclarationError, injected, injectedDependencies } from '../src/declarations';
 
 describe('a dependency list registered for a class', () => {

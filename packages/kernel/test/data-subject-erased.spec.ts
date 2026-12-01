@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InvalidDataSubjectErasedError, dataSubjectErasedV1 } from '../src';
+import { InvalidDataSubjectErasedError, dataSubjectErasedV1 } from '../src/application';
 
 const meta = { id: 'event-1', occurredAt: '2026-03-01T10:00:00.000Z' };
 

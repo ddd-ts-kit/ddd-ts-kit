@@ -1,13 +1,8 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import {
-  FileError,
-  FileStaging,
-  InMemoryErrorReporter,
-  InMemoryFileStorage,
-  stagedKeyOf,
-  type PendingUpload,
-} from '../src';
+import { FileError, stagedKeyOf, type PendingUpload } from '../src/application';
+import { FileStaging, InMemoryFileStorage } from '../src/files';
+import { InMemoryErrorReporter } from '../src/infrastructure';
 
 const PDF = new Uint8Array(Buffer.from('%PDF-1.7\n%%EOF\n'));
 const KEY = 'appointment-documents/2026/03/doc-1';

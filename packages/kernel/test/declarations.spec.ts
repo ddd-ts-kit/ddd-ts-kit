@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Clock, CommandBus, type Actor } from '../src';
+import { Clock, CommandBus, type Actor } from '../src/application';
 import {
   declarationOf,
   injectedDependencies,

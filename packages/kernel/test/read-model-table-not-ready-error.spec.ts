@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ReadModelTableNotReadyError, type ReadModelTableState } from '../src';
+import type { ReadModelTableState } from '../src/application';
+import { ReadModelTableNotReadyError } from '../src/read-model';
 import { liveRowsConstraintOf } from '../src/infrastructure/read-model/live-rows-constraint-of';
 import { readModelTableMigration } from '../src/infrastructure/read-model/read-model-table-migration';
 

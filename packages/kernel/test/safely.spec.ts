@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { safely } from '../src';
+import { safely } from '../src/application';
 
 describe('safely', () => {
   it('runs what observes', () => {

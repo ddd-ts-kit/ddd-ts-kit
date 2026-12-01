@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryLogger, ReadModelTables, ReadModelTablesNotReadyError, type ReadModelTableState } from '../src';
+import type { ReadModelTableState } from '../src/application';
+import { InMemoryLogger } from '../src/infrastructure';
+import { ReadModelTables, ReadModelTablesNotReadyError } from '../src/read-model';
 import { databaseFailure } from '../src/infrastructure/read-model/database-failure';
 
 const STATEMENT = 'select col.attname as "column", col.attnotnull as "refusing" from pg_attribute as col';

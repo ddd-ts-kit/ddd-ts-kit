@@ -8,7 +8,7 @@ import {
   offsetPage,
   validateCriteria,
   type CriteriaViolation,
-} from '../src';
+} from '../src/application';
 import { appointments, type AppointmentRow } from './support/appointments';
 
 const codes = (violations: readonly CriteriaViolation[]): string[] =>
