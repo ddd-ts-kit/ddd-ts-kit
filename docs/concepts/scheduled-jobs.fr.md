@@ -1,5 +1,5 @@
 [English](scheduled-jobs.md) · **Français**
-<!-- translation-of: scheduled-jobs.md sha256:e3074ac422f0b11b -->
+<!-- translation-of: scheduled-jobs.md sha256:191bc6a7f1f1d00e -->
 
 # Jobs planifiés
 
@@ -46,7 +46,7 @@ export class SendRemindersJob implements ScheduledJob {
 ```
 
 La déclaration vient de `@ddd-ts-kit/kernel/declarations`, les types et le bus de
-`@ddd-ts-kit/kernel` : `application/` n'importe rien d'autre. Les dépendances sont ce que prend
+`@ddd-ts-kit/kernel/application` : `application/` n'importe rien d'autre. Les dépendances sont ce que prend
 le constructeur, chacune typée par un port. L'application d'exemple a le même *job* dans
 `examples/scheduling/src/contexts/notification/application/scheduling/send-due-reminders.job.ts`,
 toutes les 15 minutes.
