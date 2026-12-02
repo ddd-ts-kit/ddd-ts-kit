@@ -37,6 +37,28 @@ export const quoteTemplate = \`
 \`;
 `;
 
+const KEYWORDS = `${SERVICES}/quote-keywords.service.ts`;
+
+const KEYWORDS_TEXT = `export function quotePick<const PickedQuote>(quote: PickedQuote): PickedQuote {
+  return quote;
+}
+export class QuoteBox<Held, const BoxedQuote extends string> {
+  keep<
+    const KeptQuote,
+  >(quote: KeptQuote): KeptQuote {
+    return quote;
+  }
+}
+export const quoteArrow = <const ArrowQuote extends string>(quote: ArrowQuote): ArrowQuote => quote;
+export type QuoteKinds = keyof typeof QuoteCatalog | typeof QuoteDefaults;
+const kinds = ['fixed', 'hourly'] as const
+QuoteRegistry.add(kinds)
+const allowed = schema.enum
+QuoteValidator.check(allowed)
+const built = quote.class
+QuoteFactory.build(built)
+`;
+
 const IMPORTING_TEXT = `import { type InlineQuote, quoteOf } from '@pricing/quotes';
 import type { TypeOnlyQuote } from '@pricing/quotes';
 import type DefaultQuote from '@pricing/quotes/default';
@@ -61,6 +83,20 @@ const DECLARED = [
   'QuoteOf',
   'QUOTE_LIMIT',
   'QuoteTotalService',
+  'QuoteBox',
+  'QuoteKinds',
+];
+
+const ONLY_AFTER_A_KEYWORD = [
+  'PickedQuote',
+  'BoxedQuote',
+  'KeptQuote',
+  'ArrowQuote',
+  'QuoteCatalog',
+  'QuoteDefaults',
+  'QuoteRegistry',
+  'QuoteValidator',
+  'QuoteFactory',
 ];
 
 const NAMED_IN_TEXT = [
@@ -92,6 +128,7 @@ beforeAll(() => {
     [DECLARING]: DECLARING_TEXT,
     [IMPORTING]: IMPORTING_TEXT,
     [TEXT_ONLY]: TEXT_ONLY_TEXT,
+    [KEYWORDS]: KEYWORDS_TEXT,
     [NOTES]: 'class NotesQuote {}\n',
     [AMBIENT]: 'export declare class AmbientQuote {}\n',
   });
@@ -116,6 +153,10 @@ describe.each([
 
   it('has no name a source only imports or exports again, whatever the form of the statement', () => {
     expect(IMPORTED.filter((name) => index().names.has(name))).toEqual([]);
+  });
+
+  it('has no name that follows a declaring word where it declares nothing: a const type parameter, a property, as const', () => {
+    expect(ONLY_AFTER_A_KEYWORD.filter((name) => index().names.has(name))).toEqual([]);
   });
 
   it('has no name a comment, a string or a template only writes, on one line or on several', () => {
