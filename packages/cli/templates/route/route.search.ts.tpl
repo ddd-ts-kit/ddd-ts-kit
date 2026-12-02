@@ -7,13 +7,12 @@ import Type from 'typebox';
 import { actorOf } from '@ddd-ts-kit/auth';
 import { defineRoute, pageQuerySchema, pageResponse, pageSchemaOf, type Route } from '@ddd-ts-kit/http';
 {{#if search.customSchema}}
-import { err, KitCodes, ok } from '@ddd-ts-kit/kernel';
-import type { QueryBus } from '@ddd-ts-kit/kernel/application';
+import { err, ok } from '@ddd-ts-kit/kernel';
+import { KitCodes, type QueryBus } from '@ddd-ts-kit/kernel/application';
 import { customSchema } from '@ddd-ts-kit/validation';
 {{/if}}
 {{#unless search.customSchema}}
-import { KitCodes } from '@ddd-ts-kit/kernel';
-import type { QueryBus } from '@ddd-ts-kit/kernel/application';
+import { KitCodes, type QueryBus } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{#if validation.zod}}
 import { zodSchema } from '@ddd-ts-kit/validation/zod';

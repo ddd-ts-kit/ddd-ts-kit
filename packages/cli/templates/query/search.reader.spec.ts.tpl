@@ -1,6 +1,5 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { KitCodes } from '@ddd-ts-kit/kernel';
-import { cursorPage, encodeCursor, offsetPage } from '@ddd-ts-kit/kernel/application';
+import { cursorPage, encodeCursor, KitCodes, offsetPage } from '@ddd-ts-kit/kernel/application';
 import type { {{name.pascal}}Sort } from '{{alias.context}}/application/queries/{{name.kebab}}/{{name.kebab}}.result{{alias.ext}}';
 import { Fake{{name.pascal}}Reader } from '{{alias.context}}/test/fakes/{{name.kebab}}-reader.fake{{alias.ext}}';
 

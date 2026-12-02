@@ -2,7 +2,7 @@ import { describe, expect, it } from '{{tests.module}}';
 import { nestControllerRoute } from '@ddd-ts-kit/http/nest';
 import { routeOf } from '@ddd-ts-kit/http/testing';
 {{#if route.refusesMissing}}
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 import { {{route.recordingBus}} } from '@ddd-ts-kit/kernel/testing';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';

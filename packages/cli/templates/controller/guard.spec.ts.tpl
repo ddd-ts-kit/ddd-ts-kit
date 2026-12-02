@@ -1,8 +1,7 @@
 import { describe, expect, it } from '{{tests.module}}';
 import { anActor } from '@ddd-ts-kit/auth/testing';
 import type { GuardRequest } from '@ddd-ts-kit/http';
-import { KitCodes } from '@ddd-ts-kit/kernel';
-import { type Actor, executionContext } from '@ddd-ts-kit/kernel/application';
+import { type Actor, executionContext, KitCodes } from '@ddd-ts-kit/kernel/application';
 import { {{name.pascal}}Guard } from '{{alias.context}}/presentation/http/guards/{{name.kebab}}.guard{{alias.ext}}';
 
 describe('Who may pass the {{name.words}} guard', () => {

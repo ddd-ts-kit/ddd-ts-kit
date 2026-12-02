@@ -1,5 +1,6 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { type DomainEvent, KitCodes } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 import { InvitationIssued } from '{{alias.context}}/domain/events/invitation-issued.event{{alias.ext}}';
 import { MemberRight } from '{{alias.context}}/domain/vocabularies/member-right.vocabulary{{alias.ext}}';
 import { MemberRole } from '{{alias.context}}/domain/vocabularies/member-role.vocabulary{{alias.ext}}';

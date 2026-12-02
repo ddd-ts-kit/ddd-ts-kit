@@ -44,7 +44,7 @@ interface Guarded {
 function importsOf({ parent, role }: GroupDeclaration, { guard, refuses }: Guarded): string[] {
   return [
     `import { ${[...(guard === undefined ? [] : [guard]), 'RouteGroup'].join(', ')} } from '@ddd-ts-kit/http';`,
-    ...(refuses ? ["import { KitCodes } from '@ddd-ts-kit/kernel';"] : []),
+    ...(refuses ? ["import { KitCodes } from '@ddd-ts-kit/kernel/application';"] : []),
     ...(parent === undefined ? [] : [`import { ${parent.className} } from '${parent.specifier}';`]),
     ...(role === undefined ? [] : [`import { Role } from '${role.specifier}';`]),
   ];

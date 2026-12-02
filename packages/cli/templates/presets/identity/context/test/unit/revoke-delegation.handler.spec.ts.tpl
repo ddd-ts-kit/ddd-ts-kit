@@ -1,5 +1,5 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 import { MemberRole } from '{{alias.context}}/domain/vocabularies/member-role.vocabulary{{alias.ext}}';
 import { RevokeDelegationCommand } from '{{alias.context}}/application/commands/revoke-delegation/revoke-delegation.command{{alias.ext}}';
 import { aDelegation } from '{{alias.context}}/test/builders/delegation.builder{{alias.ext}}';

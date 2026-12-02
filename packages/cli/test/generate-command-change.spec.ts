@@ -75,7 +75,7 @@ describe('generate command --aggregate, birth or change', () => {
     expect(spec).toContain('rejects.toMatchObject({ code: NOT_IMPLEMENTED });');
 
     expect(spec).toContain(
-      "import { KitCodes } from '@ddd-ts-kit/kernel';\nimport { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel/application';",
+      "import { KitCodes } from '@ddd-ts-kit/kernel/application';\nimport { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel/application';",
     );
 
     expect(spec).not.toContain('resolves.toBeUndefined()');

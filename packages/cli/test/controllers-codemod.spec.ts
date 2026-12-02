@@ -82,7 +82,7 @@ describe('controllers, on a declared project of function routes', () => {
     expect(controller).toContain("import type { CommandBus } from '@ddd-ts-kit/kernel/application';");
 
     expect(read(root, `${HTTP}/invoices.routes.ts`)).toBe(
-      "import { Authenticated, RouteGroup } from '@ddd-ts-kit/http';\nimport { KitCodes } from '@ddd-ts-kit/kernel';\n\n@RouteGroup({ prefix: '/invoices', tags: ['billing'], guards: [Authenticated], errors: [KitCodes.Forbidden] })\nexport class InvoicesRoutes {}\n",
+      "import { Authenticated, RouteGroup } from '@ddd-ts-kit/http';\nimport { KitCodes } from '@ddd-ts-kit/kernel/application';\n\n@RouteGroup({ prefix: '/invoices', tags: ['billing'], guards: [Authenticated], errors: [KitCodes.Forbidden] })\nexport class InvoicesRoutes {}\n",
     );
   });
 

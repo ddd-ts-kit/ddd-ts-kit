@@ -1,5 +1,5 @@
 [English](presentation-layer.md) · **Français**
-<!-- translation-of: presentation-layer.md sha256:affb3b4e8b243f6c -->
+<!-- translation-of: presentation-layer.md sha256:2fa4aa056d439ee1 -->
 
 # La couche présentation : contrôleurs, groupes de routes, gardes
 
@@ -16,13 +16,13 @@ dans [`@ddd-ts-kit/http`](../../packages/http/README.fr.md).
 ```ts
 // presentation/http/appointments.routes.ts
 import { Authenticated, RouteGroup } from '@ddd-ts-kit/http';
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 
 @RouteGroup({ prefix: '/appointments', tags: ['scheduling'], guards: [Authenticated], errors: [KitCodes.Forbidden] })
 export class AppointmentsRoutes {}
 ```
 
-`KitCodes` de `@ddd-ts-kit/kernel` nomme les codes du kit (`KitCodes.Forbidden` vaut `'FORBIDDEN'`), et
+`KitCodes` de `@ddd-ts-kit/kernel/application` nomme les codes du kit (`KitCodes.Forbidden` vaut `'FORBIDDEN'`), et
 `<Context>Codes` de `<context>.codes.ts` ceux du contexte : une liste `errors` écrite avec eux est
 complétée par l'éditeur, et un code mal orthographié ne compile pas. Une chaîne dit le même code.
 
@@ -116,7 +116,7 @@ fichier par rôle) :
 ```ts
 import { z } from 'zod';
 import { acceptedSchema, Authenticated, Controller, RouteGroup, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';

@@ -7,8 +7,7 @@ import {
   type HttpRequest,
   type PageBody,
 } from '@ddd-ts-kit/http';
-import { KitCodes } from '@ddd-ts-kit/kernel';
-import type { QueryBus } from '@ddd-ts-kit/kernel/application';
+import { KitCodes, type QueryBus } from '@ddd-ts-kit/kernel/application';
 import { auditEntriesFilterOf } from '{{alias.platform}}/audit/search-audit-entries/audit-entries-filter-of{{alias.ext}}';
 import {
   auditEntriesParameters,

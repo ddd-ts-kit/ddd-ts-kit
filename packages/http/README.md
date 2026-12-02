@@ -96,7 +96,7 @@ another body than the declared response, is an error on the decorator.
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Authenticated, Controller, RouteGroup, controllerRoutes, type HttpRequest } from '@ddd-ts-kit/http';
 import type { Infer } from '@ddd-ts-kit/validation';

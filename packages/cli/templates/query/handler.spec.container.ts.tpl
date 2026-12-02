@@ -17,7 +17,7 @@ import { fake } from '@ddd-ts-kit/di';
 {{spec.contextImports}}
 {{/unless}}
 {{#if access.protected}}
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless world.through}}
 import { platformTestModule } from '{{alias.platform}}/composition/platform-test.module{{alias.ext}}';

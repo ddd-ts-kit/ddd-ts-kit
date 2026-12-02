@@ -20,14 +20,14 @@ const SHARED_CODES = `export const SharedKernelCodes = {
 
 /** A group and a controller that name their codes by the members of the code lists, and one code by a string. */
 const GROUP = `import { Authenticated, RouteGroup } from '@ddd-ts-kit/http';
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 
 @RouteGroup({ prefix: '/invoices', tags: ['billing'], guards: [Authenticated], errors: [KitCodes.Forbidden] })
 export class InvoicesRoutes {}
 `;
 
 const CONTROLLER = `import { Controller } from '@ddd-ts-kit/http';
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 import { BillingCodes } from '@/contexts/billing/billing.codes';
 import { SharedKernelCodes } from '@/shared-kernel/shared-kernel.codes';
 import { InvoicesRoutes } from '@/contexts/billing/presentation/http/invoices.routes';
@@ -44,7 +44,7 @@ export class PayInvoiceController {}
 
 /** A function route naming its codes the same way. */
 const ROUTE = `import { defineRoute } from '@ddd-ts-kit/http';
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 import { BillingCodes } from '@/contexts/billing/billing.codes';
 
 export const voidInvoiceRoute = defineRoute(

@@ -1,8 +1,7 @@
 import { describe, expect, it } from '{{tests.module}}';
 import { AuthorizationMap, PolicyAccess, authorizationMiddleware, requires } from '@ddd-ts-kit/auth';
 import { anActor, holdersOf } from '@ddd-ts-kit/auth/testing';
-import { KitCodes } from '@ddd-ts-kit/kernel';
-import { offsetPage } from '@ddd-ts-kit/kernel/application';
+import { KitCodes, offsetPage } from '@ddd-ts-kit/kernel/application';
 {{#unless world.through}}
 import { createTestBuses } from '@ddd-ts-kit/testing';
 {{/unless}}

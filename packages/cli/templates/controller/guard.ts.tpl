@@ -1,5 +1,5 @@
 import { ForbiddenError, Guard, type GuardRequest } from '@ddd-ts-kit/http';
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 
 // TODO(domain): say in one sentence what this guard controls at the edge. It reads the caller and the request, never an aggregate: a right that depends on the element is a permission of the use case (`@Requires`).
 @Guard()

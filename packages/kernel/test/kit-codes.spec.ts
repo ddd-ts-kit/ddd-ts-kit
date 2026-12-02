@@ -1,14 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import {
-  ConcurrencyError,
-  ConflictError,
-  InvariantViolation,
-  type KitCode,
-  KitCodes,
-  NotFoundError,
-  PRECONDITION_FAILED,
-} from '../src';
-import { FileError, INVALID_CRITERIA, INVALID_PAGE_REQUEST } from '../src/application';
+import { ConcurrencyError, ConflictError, InvariantViolation, NotFoundError, PRECONDITION_FAILED } from '../src';
+import { FileError, INVALID_CRITERIA, INVALID_PAGE_REQUEST, type KitCode, KitCodes } from '../src/application';
 import { SERVICE_UNAVAILABLE } from '../src/infrastructure';
 import { refusalCodesOfSources } from './support/refusal-codes-of-sources';
 

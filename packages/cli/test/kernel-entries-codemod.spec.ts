@@ -120,6 +120,26 @@ describe('a name that changes entry, an import or a re-export', () => {
     );
   });
 
+  it('takes the code list of the kit from the application, beside the bus a route already reads there', () => {
+    const source = lines(
+      "import { err, KitCodes, ok } from '@ddd-ts-kit/kernel';",
+      "import type { QueryBus } from '@ddd-ts-kit/kernel/application';",
+      "import type { KitCode } from '@ddd-ts-kit/kernel';",
+    );
+
+    expect(moved(source)).toBe(
+      lines(
+        "import { err, ok } from '@ddd-ts-kit/kernel';",
+        "import { KitCodes } from '@ddd-ts-kit/kernel/application';",
+        "import type { QueryBus, KitCode } from '@ddd-ts-kit/kernel/application';",
+      ),
+    );
+
+    expect(moved("import { KitCodes } from '@ddd-ts-kit/kernel';\n")).toBe(
+      "import { KitCodes } from '@ddd-ts-kit/kernel/application';\n",
+    );
+  });
+
   it('moves the names of a re-export as those of an import, each kind to its own statement', () => {
     const source = lines(
       "import { Clock } from '@ddd-ts-kit/kernel';",
@@ -239,7 +259,7 @@ describe('what the names of the kernel are not the whole of', () => {
       "const loaded = await import('@ddd-ts-kit/kernel');",
       "declare module '@ddd-ts-kit/kernel' {",
       '  interface SessionExtensions {}',
-      '  interface KitCodes {}',
+      '  interface DomainEvent {}',
       '}',
     );
 

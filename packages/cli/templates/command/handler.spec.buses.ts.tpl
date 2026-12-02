@@ -9,7 +9,7 @@ import { AuthorizationMap, authorizationMiddleware, requires } from '@ddd-ts-kit
 import { anActor, holdersOf } from '@ddd-ts-kit/auth/testing';
 {{/if}}
 {{#if spec.namesKitCodes}}
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#if spec.refusesUntilWritten}}
 import { NOT_IMPLEMENTED } from '@ddd-ts-kit/kernel/application';

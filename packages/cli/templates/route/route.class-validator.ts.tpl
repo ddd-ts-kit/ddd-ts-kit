@@ -2,13 +2,7 @@
 import { actorOf } from '@ddd-ts-kit/auth';
 {{/if}}
 import { {{#if route.sharedAccepted}}acceptedSchema, {{/if}}defineRoute, type Route } from '@ddd-ts-kit/http';
-{{#if route.protected}}
-import { KitCodes } from '@ddd-ts-kit/kernel';
-import type { {{route.busType}} } from '@ddd-ts-kit/kernel/application';
-{{/if}}
-{{#unless route.protected}}
-import type { {{route.busType}} } from '@ddd-ts-kit/kernel/application';
-{{/unless}}
+{{route.busImport}}
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 {{route.useCaseImport}}
 {{route.dtoImports}}

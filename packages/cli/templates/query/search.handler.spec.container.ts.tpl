@@ -8,8 +8,7 @@ import { fake } from '@ddd-ts-kit/di';
 {{spec.diWithFake}}
 {{spec.contextImports}}
 {{/unless}}
-import { KitCodes } from '@ddd-ts-kit/kernel';
-import { offsetPage } from '@ddd-ts-kit/kernel/application';
+import { KitCodes, offsetPage } from '@ddd-ts-kit/kernel/application';
 {{#unless world.through}}
 import { platformTestModule } from '{{alias.platform}}/composition/platform-test.module{{alias.ext}}';
 {{/unless}}

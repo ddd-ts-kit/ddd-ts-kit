@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:071526336ab22b4b -->
+<!-- translation-of: README.md sha256:69d692e9cb6f0b51 -->
 
 # @ddd-ts-kit/kernel
 
@@ -17,7 +17,7 @@ Un point d'entrée par couche et par sujet d'infrastructure, et un nom n'en habi
 | Point d'entrée | Ce qu'il contient | Importé par |
 |---|---|---|
 | `@ddd-ts-kit/kernel` | les motifs tactiques du domaine : `AggregateRoot`, `Entity`, `ValueObject`, `DomainEvent`, `EventSourcedAggregate`, les erreurs et les refus, `Result`, `StateMachine`, `Repository`, `StoredFile`. Il n'importe aucun module intégré de Node, aucun *package* et aucun fichier d'un autre point d'entrée | `domain/`, et chaque couche au-dessus |
-| `@ddd-ts-kit/kernel/application` | ce avec quoi s'écrivent un cas d'usage et ses ports : les ports (`Clock`, `UnitOfWork`, `Logger`, ...), `Command` et `Query`, l'acteur, la session, le contexte d'exécution, la pagination, les critères, les *jobs*, le cloisonnement par locataire, les données personnelles, les types des fichiers et des événements stockés. Il ne charge aucun module intégré de Node | `application/`, et les couches qui l'appellent |
+| `@ddd-ts-kit/kernel/application` | ce avec quoi s'écrivent un cas d'usage et ses ports : les ports (`Clock`, `UnitOfWork`, `Logger`, ...), `Command` et `Query`, l'acteur, la session, le contexte d'exécution, la pagination, les critères, les *jobs*, le cloisonnement par locataire, les données personnelles, les types des fichiers et des événements stockés, la liste des codes du kit (`KitCodes`). Il ne charge aucun module intégré de Node | `application/`, et les couches qui l'appellent |
 | `@ddd-ts-kit/kernel/declarations` | les décorateurs par lesquels une classe dit ce qu'elle est (voir « Déclarations ») | `application/`, `infrastructure/`, `presentation/` |
 | `@ddd-ts-kit/kernel/infrastructure` | les adaptateurs à un seul processus (`InMemoryCommandBus`, `InMemoryUnitOfWork`, `InMemoryCache`, `SystemClock`, `UuidGenerator`, les `Noop*`), l'unité de travail et les événements de domaine à l'enregistrement, `aggregateMapper`, `optimisticUpdate`, les erreurs qu'un adaptateur lève sur ce qu'une base a répondu (`UniqueViolationError`, une `ConflictError` ; `TransactionConflictError`, une `ConcurrencyError` ; `TransactionTimeoutError`), les portées `AsyncLocalStorage` | `infrastructure/` et la plateforme |
 | `@ddd-ts-kit/kernel/event-sourcing` | les *event stores* (`InMemoryEventStore`, `PostgresEventStore`), `EventSourcedRepository`, `EventSerializer`, `PersonalDataCipher`, les instantanés, les points de reprise, `CatchUpSubscription` | `infrastructure/` et la plateforme |
@@ -298,7 +298,9 @@ Le statut HTTP de chaque code se choisit dans la couche de présentation, à un 
 journaux d'erreurs, les *spans* et le journal d'audit enregistrent le `code`, et le rapporteur
 d'erreurs laisse une `DomainError` tranquille (les deux exceptions sont sous « ErrorReporter »).
 
-Les codes que lèvent les paquets du kit forment eux aussi une liste, `KitCodes`, avec son type `KitCode` :
+Les codes que lèvent les paquets du kit forment eux aussi une liste, `KitCodes`, avec son type `KitCode`, de
+`@ddd-ts-kit/kernel/application` : elle nomme les codes de toutes les couches, le transport et les fichiers
+compris, le domaine ne la porte donc pas, et une erreur du domaine garde son propre `code`.
 `KitCodes.Forbidden` vaut `'FORBIDDEN'`, `KitCodes.ValidationFailed` vaut `'VALIDATION_FAILED'`, et de même pour
 `NotFound`, `Conflict`, `InvariantViolation`, `Unauthorized`, `NotAcceptable`, `ConcurrencyConflict`,
 `InvalidCriteria`, `InvalidPageRequest`, `Timeout`, `CircuitOpen`, `BulkheadFull`, `AttemptsExhausted`,
