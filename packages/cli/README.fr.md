@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:9669e2dcf6e7ad75 -->
+<!-- translation-of: README.md sha256:4061ac0279c3f3e1 -->
 
 # ddd-ts-kit
 
@@ -1902,6 +1902,13 @@ l'équipe la possède : `REVIEW.md`, la politique de revue, et sous le profil r�
 *hooks* de `.claude/hooks/`, sont signalés manquants (`guidance`) et `init` les écrit de nouveau
 sans toucher à rien d'autre.
 
+Puis les sources : les fichiers sous la racine des sources, `test/` et `scripts/` qui prennent à
+la racine de `@ddd-ts-kit/kernel` un nom qu'elle n'exporte plus, comme le fait un projet écrit
+avant 0.117.0 (`import @ddd-ts-kit/kernel: from the root`, avec le nombre de fichiers à réécrire).
+C'est l'exécution à blanc de [`kernel-entries`](#kernel-entries), et le correctif est cette
+commande : le projet ne compile pas d'ici là, et `--strict` échoue. Un projet qui prend chaque nom
+à son entrée n'a aucune ligne.
+
 Puis ce qui manque à ce *checkout* pour faire tourner le projet, l'état d'un clone ou d'un
 nouveau *worktree* plutôt que du projet, lu dans ses fichiers sans réseau : le Node qui tourne
 face à `engines.node` de `package.json` (`unsupported`) et à la version que nomme `.nvmrc`
@@ -1939,14 +1946,15 @@ refus donne `written otherwise`. Un paquet qui n'est pas installé n'est pas jug
 `--strict` sort avec 1 tant que quelque chose manque ou est à une autre plage, ou tant que le
 *checkout* ne peut pas faire tourner le projet : un Node hors d'`engines.node`, pas de
 `node_modules`, un paquet du kit non installé ou à une autre version, un sous-module non
-initialisé, un *override* qui manque. Un script écrit autrement, un *hook* que ce clone n'a pas
+initialisé, un *override* qui manque, un nom pris à la racine du kernel qu'une entrée exporte
+désormais. Un script écrit autrement, un *hook* que ce clone n'a pas
 installé, un Node que `.nvmrc` ne nomme pas quand `engines.node` l'accepte, un *lockfile* modifié
 depuis l'installation (un *checkout* peut le réécrire avec ce que `node_modules` contient déjà), un
 *override* qui n'est plus nécessaire et un script d'installation refusé (l'équipe peut construire le
 paquet autrement) sont signalés sans le faire échouer ; un script d'installation qui manque ou
 épinglé sur une autre version le fait échouer. `--json` affiche `{ version, findings: [{ area, name, problem,
 expected, found }] }`, `area` valant `script`, `package`, `permission`, `hook`, `guidance`,
-`node`, `install`, `submodule`, `override` ou `install-script`.
+`folder`, `import`, `node`, `install`, `submodule`, `override` ou `install-script`.
 
 ## worker-scope
 

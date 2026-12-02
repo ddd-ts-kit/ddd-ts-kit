@@ -1786,6 +1786,12 @@ to own: `REVIEW.md`, the review policy, and under the regulated profile the two 
 `.claude/hooks/`, are reported missing (`guidance`) and `init` writes them again without touching
 anything else.
 
+Then the sources: the files under the source root, `test/` and `scripts/` that take from the root
+of `@ddd-ts-kit/kernel` a name it no longer exports, as a project written before 0.117.0 does
+(`import @ddd-ts-kit/kernel: from the root`, with the number of files to rewrite). It is the dry
+run of [`kernel-entries`](#kernel-entries), and the fix is that command: the project does not
+compile until then, and `--strict` fails. A project that takes each name from its entry gets no line.
+
 Then what this checkout lacks to run the project, the state of a clone or a new worktree rather
 than of the project, read from its files without network: the running Node against
 `engines.node` of `package.json` (`unsupported`) and the version `.nvmrc` names (`other version`;
@@ -1821,14 +1827,15 @@ judged.
 
 `--strict` exits 1 while something is missing or at another range, or while the checkout cannot
 run the project: a Node outside `engines.node`, no `node_modules`, a package of the kit not
-installed or at another version, a submodule not initialised, an override missing. A script
+installed or at another version, a submodule not initialised, an override missing, a name taken from the root of the kernel that an entry now
+exports. A script
 written otherwise, a hook this clone has not installed, a Node `.nvmrc` does not name while
 `engines.node` accepts it, a lockfile changed since the install (a checkout may rewrite it with
 what `node_modules` already holds), an override no longer needed and a denied install script (the
 team may build the package another way) are said without failing it; an install script missing or
 pinned to another version fails it. `--json` prints `{ version, findings: [{ area, name, problem,
-expected, found }] }`, `area` being `script`, `package`, `permission`, `hook`, `guidance`, `node`,
-`install`, `submodule`, `override` or `install-script`.
+expected, found }] }`, `area` being `script`, `package`, `permission`, `hook`, `guidance`, `folder`,
+`import`, `node`, `install`, `submodule`, `override` or `install-script`.
 
 ## worker-scope
 

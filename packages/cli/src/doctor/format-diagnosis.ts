@@ -34,9 +34,12 @@ function projectLines(findings: readonly DoctorFinding[], version: string, manag
     `Compared with what ddd-ts-kit ${version} writes:`,
     ...findings.map(lineOf),
     '',
-    ...[...fixesOf(findings), ...folderFixesOf(findings), ...hookFixesOf(findings, manager)].map((fix) =>
-      inDialect(fix, manager),
-    ),
+    ...[
+      ...fixesOf(findings),
+      ...folderFixesOf(findings),
+      ...importFixesOf(findings),
+      ...hookFixesOf(findings, manager),
+    ].map((fix) => inDialect(fix, manager)),
     ...installScriptFixesOf(findings, manager),
   ];
 }
@@ -75,6 +78,7 @@ function fixesOf(findings: readonly DoctorFinding[]): string[] {
     (finding) =>
       finding.area !== 'hook' &&
       finding.area !== 'folder' &&
+      finding.area !== 'import' &&
       finding.problem !== 'no longer needed' &&
       (finding.area !== 'install-script' || finding.problem === 'missing'),
   );
@@ -136,6 +140,14 @@ function folderFixesOf(findings: readonly DoctorFinding[]): string[] {
   return findings.some((finding) => finding.area === 'folder')
     ? [
         'fix: `npx ddd-ts-kit platform-folders` moves them to their folders and rewrites every import of them (`--dry-run` shows what it would do); the generators read either layout until then.',
+      ]
+    : [];
+}
+
+function importFixesOf(findings: readonly DoctorFinding[]): string[] {
+  return findings.some((finding) => finding.area === 'import')
+    ? [
+        'fix: `npx ddd-ts-kit kernel-entries` takes each name from the entry that exports it and says what it leaves to you (`--dry-run` shows what it would do); the project does not compile until then.',
       ]
     : [];
 }
