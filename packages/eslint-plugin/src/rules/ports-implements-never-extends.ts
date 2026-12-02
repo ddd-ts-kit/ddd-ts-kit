@@ -19,7 +19,6 @@ export const portsImplementsNeverExtends = defineRule<MessageId>({
   id: 'ports/implements-never-extends',
   type: 'problem',
   recommended: 'error',
-  description: 'An adapter implements its port and never extends it: the port is a contract, not a base class.',
   messages: {
     notImplemented:
       '{{className}} is the adapter of {{port}} but does not implement it. Write `class {{className}} implements {{port}}`: the compiler then checks the adapter against the port, and a reader sees which contract the class honours.',

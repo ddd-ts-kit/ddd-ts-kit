@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { FUNCTION_LINES_CEILING, type Limits } from '../../config';
 import type { Finding } from '../model/finding';
 import type { Flaw } from '../model/flaw';
@@ -22,7 +23,7 @@ const SPLIT_FIX =
 
 export const cleanFunctionSize: FileRule = {
   id: 'clean/function-size',
-  description: `A function has at most 3 parameters and 30 lines (configurable under \`limits\`), and never more than ${FUNCTION_LINES_CEILING} lines, which is an error whatever the severity of the rule.`,
+  description: RULE_DESCRIPTIONS['clean/function-size'],
   severity: 'warn',
   doc: {
     why: 'A long function mixes several levels of abstraction, and its parts can be neither named nor tested alone. More than three parameters usually travel together because they are one concept without a type: name it, as a typed props object or a value object (`Invoice.draft({ customer, lines, currency, draftedAt })`), rather than adding a fourth parameter. One parameter typed `Actor` or `Date`, who acts and when, is the context of an intention and is not counted. Small functions with few arguments are what makes the stepdown order readable. The limits are configurable under `limits`, up to a ceiling: no function is longer than 100 lines, describe callbacks, module files and tests included, and that ceiling is an error whatever the severity of the rule. A `describe` longer than that covers several behaviours: the spec file holds one top-level `describe` per behaviour (a nested one counts in its parent), and a second spec file is needed only past the 350 lines of `clean/file-size`.',

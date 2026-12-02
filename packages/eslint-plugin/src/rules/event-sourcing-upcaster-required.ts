@@ -14,8 +14,6 @@ export const eventSourcingUpcasterRequired = defineRule<MessageId>({
   id: 'event-sourcing/upcaster-required',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A stored event names the type of its data in `encode` and declares it, with every named type it reaches, in its codec file, and a version above 1 has an upcaster from each version below. The lock of recorded shapes is read by `ddd-ts-kit check`.',
   messages: {
     unnamed:
       'The encode of {{eventClass}} does not name the type of the data it stores. Write the stored shape as a named type in this file and answer it: `encode: (event): InvoiceIssuedData => ({ ... })`.',

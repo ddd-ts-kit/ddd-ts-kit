@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { commentLines } from '../comments/comment-lines';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
@@ -18,8 +19,7 @@ const SILENCER_FIX =
 
 export const cleanNoEscapeHatch: FileRule = {
   id: 'clean/no-escape-hatch',
-  description:
-    'No any, no non-null assertion, no @ts-ignore, no @ts-expect-error without a reason, no eslint-disable without a reason.',
+  description: RULE_DESCRIPTIONS['clean/no-escape-hatch'],
   severity: 'error',
   doc: {
     why: 'any, the non-null assertion and suppressed diagnostics tell the compiler to stop checking, and the error it would have reported comes back at run time, far from its cause. When one is really needed, the written reason is what lets a reviewer judge it.',

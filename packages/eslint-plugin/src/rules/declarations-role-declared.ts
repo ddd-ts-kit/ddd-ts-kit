@@ -24,8 +24,6 @@ export const declarationsRoleDeclared = defineRule<MessageId>({
   id: 'declarations/role-declared',
   type: 'problem',
   recommended: 'error',
-  description:
-    'In a declared-style project, a role file exports a class carrying the decorator of its role, names are written as string literals, and the domain declares nothing.',
   messages: {
     undeclared: `This file is a role file of the declared style (\`*.{{suffix}}.ts\` under {{folder}}/) but exports no class carrying \`@{{expected}}\`. Put \`@{{expected}}(...)\` from "${DECLARATIONS_ENTRY}" on the exported class: a class that does not say what it is is in no assembly and is never registered.`,
     wrongRole:

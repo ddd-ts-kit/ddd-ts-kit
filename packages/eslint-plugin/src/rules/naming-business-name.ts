@@ -51,8 +51,6 @@ export const namingBusinessName = defineRule<MessageId, Options>({
   type: 'suggestion',
   fixable: 'code',
   recommended: 'error',
-  description:
-    'A variable, parameter, property, destructured or loop binding of domain/ and application/ (and of the shared kernel) is named after the concept it holds, never a generic word such as target, data or item.',
   messages: {
     generic:
       'The {{kind}} `{{name}}` is named with a generic word: the code of the model speaks the ubiquitous language of its context, and `{{name}}` hides which concept it holds. {{advice}}',

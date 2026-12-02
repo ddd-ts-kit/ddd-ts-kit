@@ -15,8 +15,6 @@ export const importsExtension = defineRule<MessageId>({
   type: 'suggestion',
   recommended: 'error',
   fixable: 'code',
-  description:
-    'An import of a file of the project ends as "importExtension" says: with no extension under `none`, with `.js` under `js`.',
   messages: {
     unexpected:
       '"{{specifier}}" ends with "{{extension}}" although "importExtension" is "none". Write \'{{expected}}\': the compiler and every tool that reads the sources resolve the file without its extension, and the build writes the ".js" Node needs into the compiled output.',

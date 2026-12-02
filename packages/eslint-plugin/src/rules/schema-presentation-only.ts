@@ -10,8 +10,6 @@ export const schemaPresentationOnly = defineRule<'declaredInSharedKernel' | 'rea
   id: 'schema/presentation-only',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Under "stack.schemas": "shared", a schema of the HTTP contract lives in presentation/: of its context, or of the shared kernel when several contexts answer with it. The shared kernel declares no schema anywhere else, and no domain, application, infrastructure or published language imports one of its presentation/.',
   messages: {
     declaredInSharedKernel:
       'The shared kernel declares a schema outside presentation/ (it imports "{{specifier}}"): every layer of every context may import the shared kernel, a schema there reaches the domain. Move the file under presentation/ of the shared kernel (`ddd-ts-kit generate schema shared-kernel <Name>`), and keep the value object it describes as plain TypeScript.',

@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { FileRule } from '../model/rule';
 
 const HASH_MEMBER =
@@ -5,8 +6,7 @@ const HASH_MEMBER =
 
 export const cleanNoHashPrivate: FileRule = {
   id: 'clean/no-hash-private',
-  description:
-    'Class members are `private`, never `#name`: one way to hide a member, the one the compiler checks and the fakes of a test can reach.',
+  description: RULE_DESCRIPTIONS['clean/no-hash-private'],
   severity: 'error',
   doc: {
     why: 'A code base has one way to hide a member. `private` is checked by the compiler, reads the same on a field, a method and a constructor parameter, and leaves the member reachable by the tooling of a test. `#name` is a second spelling of the same intention, with its own rules, that cannot be mixed with constructor parameters. ESLint can rewrite it when the change is safe.',

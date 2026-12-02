@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { declaredEventHandlers } from '../declarations/declared-event-handlers';
 import { consumerRegistrations } from '../events/consumer-registrations';
 import type { Finding } from '../model/finding';
@@ -26,8 +27,7 @@ interface ConsumerName {
 
 export const eventsConsumerIdempotent: FileRule = {
   id: 'events/consumer-idempotent',
-  description:
-    'Every integration event handler is registered or declared with a stable consumer name, unique in the project, and a processed-event store.',
+  description: RULE_DESCRIPTIONS['events/consumer-idempotent'],
   severity: 'error',
   doc: {
     why: "Delivery is at least once: a consumer sees the same event again after a retry, a restart or a replay. The processed-event store recognises a redelivery by the pair consumer name and event id, in the transaction of the handler. A consumer without a name, or sharing the name of another, either handles events twice or skips events it never handled. An integration event handler class that carries @IntegrationEventHandler(definition, { consumer }) is named by its declaration and needs no registration; the name is a string literal, and it is unique across declarations and registrations alike. Options that spread a shared object ({ ...options, consumer: 'ctx.name' }) are accepted when the file shows that object carrying `processed`: a `const` initialised with an object literal, or a value typed `ConsumeOptions`; a spread whose content is not in the file is refused.",

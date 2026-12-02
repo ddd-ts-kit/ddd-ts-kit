@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { FileRule } from '../model/rule';
 import { inLayer } from '../support/in-layer';
 
@@ -6,7 +7,7 @@ const FIX =
 
 export const layerInfrastructureNoPresentation: FileRule = {
   id: 'layer/infrastructure-no-presentation',
-  description: 'infrastructure/ implements ports of application/ and domain/, never imports presentation/.',
+  description: RULE_DESCRIPTIONS['layer/infrastructure-no-presentation'],
   severity: 'error',
   doc: {
     why: 'Adapters implement ports declared inward. An adapter that knows a DTO or a route depends on one transport, and both outer layers start changing together.',

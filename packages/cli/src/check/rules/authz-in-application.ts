@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { Layer } from '@ddd-ts-kit/architecture';
 import { DECLARATIONS_ENTRY } from '../declarations/declarations-entry';
 import type { Finding } from '../model/finding';
@@ -98,8 +99,7 @@ const DUTIES: readonly LayerDuty[] = [
 
 export const authzInApplication: FileRule = {
   id: 'authz/in-application',
-  description:
-    'The permission is decided in the application layer: no role test in presentation/, no authorization in infrastructure/, no knowledge of the actor in domain/.',
+  description: RULE_DESCRIPTIONS['authz/in-application'],
   severity: 'error',
   doc: {
     why: 'A right decided in a route is skipped by every other entry point: a consumer, a job, another route. Decided in an adapter or in an aggregate, it is invisible and tied to one authorization model. In the application layer, behind the Authorizer port, every right is declared once, tested once, and changing from roles to policies or relationships changes an adapter only. A route keeps the request glue of @ddd-ts-kit/auth (actorOf, sessionOf, resolveSession, a SessionAuthenticator); the domain sees neither the Actor, the Session nor the ExecutionContext. The access decorators (Requires, Public, Policy of @ddd-ts-kit/kernel/declarations) and the access ports of @ddd-ts-kit/auth (Access, PolicyAccess) are how the application layer says it: they are imported in application/ and refused in presentation/, infrastructure/ and domain/.',

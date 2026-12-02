@@ -1,4 +1,4 @@
-import { describeTarget, isBackgroundJobFile } from '@ddd-ts-kit/architecture';
+import { describeTarget, isBackgroundJobFile, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { Layer, Location } from '@ddd-ts-kit/architecture';
 import { outerEntryFlaw } from '../layers/outer-entry-flaw';
 import { outsideConcern } from '../layers/outside-concern';
@@ -24,8 +24,7 @@ interface Wiring {
 
 export const layerApplicationInward: FileRule = {
   id: 'layer/application-inward',
-  description:
-    'application/ imports domain/, application/, published languages and the allowed kernel packages: never infrastructure/, presentation/, a framework or a driver. A background job (application/background/*.background-job.ts) also imports @ddd-ts-kit/validation and the validation library of the stack, for the schema of its payload.',
+  description: RULE_DESCRIPTIONS['layer/application-inward'],
   severity: 'error',
   doc: {
     why: 'A use case orchestrates the domain and talks to the outside through ports. If it imports an adapter, a framework or a driver, the technical choice can no longer be replaced or faked, and the handler cannot be unit tested with plain fakes. Cross-cutting behaviour reaches a use case from outside: @ddd-ts-kit/aspects, audit, redis, scheduling, sentry and tracing are refused whatever `applicationAllowedPackages` says, their place is the composition root, a bus middleware or an adapter. The declarations of the kernel (@ddd-ts-kit/kernel/declarations) are part of the kernel and belong here: a handler, a job or a policy says what it is and names the ports it depends on, which are abstract classes, without knowing a container. A background job (application/background/*.background-job.ts), and no other file of the layer, also imports @ddd-ts-kit/validation and the validation library of the stack, no other, for the schema of its payload: the payload a queue keeps outlives the deploy that enqueued it, like the payload of an integration event, and the worker reads it with that schema before each run. @ddd-ts-kit/auth is allowed for permissions and policies, not its adapters, its wiring or its test doubles (@ddd-ts-kit/auth/jwt, /passport, /rebac, /di, /testing). Of the kernel a use case imports the root, @ddd-ts-kit/kernel/application and @ddd-ts-kit/kernel/declarations, not what belongs to infrastructure nor the test doubles (@ddd-ts-kit/kernel/infrastructure, /event-sourcing, /files, /read-model, /testing). A use case imports one of these entries only when `applicationAllowedPackages` names that entry itself.',

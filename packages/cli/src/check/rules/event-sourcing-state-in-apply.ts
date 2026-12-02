@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { eventSourcedClasses } from '../event-sourcing/event-sourced-classes';
 import { isApplyMethod } from '../event-sourcing/is-apply-method';
 import { stateWrites } from '../event-sourcing/state-writes';
@@ -17,8 +18,7 @@ const APPLY_FIX =
 
 export const eventSourcingStateInApply: FileRule = {
   id: 'event-sourcing/state-in-apply',
-  description:
-    'An event-sourced aggregate changes its state only in its apply methods (`apply<Fact>`, and `restore` for a snapshot), and an apply method records no event.',
+  description: RULE_DESCRIPTIONS['event-sourcing/state-in-apply'],
   severity: 'error',
   doc: {
     why: 'An event-sourced aggregate is rebuilt by replaying its events through its apply methods, so the state a command leaves must be exactly what those methods make of the events it recorded. A command that also writes the state directly produces a state no replay will ever rebuild: the aggregate behaves one way just after the command and another way once loaded. Judged: every class of domain/aggregates/ that extends EventSourcedAggregate; outside the constructor, the static methods and the apply methods (a method named apply followed by an upper-case letter, and restore, which takes the state of a snapshot), an assignment, an increment or a mutating call (push, splice, set, add, delete...) on something of this is reported, and so is this.record(..) inside an apply method, which would record the event again at each replay.',

@@ -20,8 +20,6 @@ export const schedulingJobName = defineRule<MessageId>({
   id: 'scheduling/job-name',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A job is named `<context>.<job-name>` by a string literal, and its system actor carries that same name.',
   messages: {
     notLiteral: `The name of this job is not a string literal. ${WHY} Write \`'{{context}}.<job-name>'\` in lower-case kebab-case.`,
     format: `"{{name}}" is not a job name. ${WHY} Write \`'{{context}}.<job-name>'\`: two segments in lower-case kebab-case, the context then the job.`,

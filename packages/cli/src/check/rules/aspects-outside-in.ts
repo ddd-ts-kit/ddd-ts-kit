@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { ASPECTS_PACKAGE } from '../layers/aspects-package';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
@@ -9,8 +10,7 @@ const FIX =
 
 export const aspectsOutsideIn: FileRule = {
   id: 'aspects/outside-in',
-  description:
-    'The decorator form of an aspect is imported only by an adapter in infrastructure/ or by the platform; everywhere else an aspect is applied at the composition root.',
+  description: RULE_DESCRIPTIONS['aspects/outside-in'],
   severity: 'error',
   doc: {
     why: 'Logging, metrics, retry, timeout, circuit breaking and caching are applied from outside the code they wrap, so the policy of an application is read in one place and changes without touching a class. The decorator form is the exception: it is kept for an adapter whose policy is part of what the adapter is, in infrastructure/ or in the platform. On a route, a module file, a published language or the shared kernel it hides a policy where nobody looks for one.',

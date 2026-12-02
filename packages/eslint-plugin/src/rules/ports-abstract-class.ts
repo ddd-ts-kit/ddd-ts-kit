@@ -13,8 +13,6 @@ export const portsAbstractClass = defineRule<'concrete' | 'member' | 'interface'
   id: 'ports/abstract-class',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A port is an abstract class with abstract members only: no constructor, no private or protected member, no body, no initializer; a port file declares one abstract class.',
   messages: {
     concrete: `{{className}} is declared in a port file but is not abstract. ${PORT} Write \`export abstract class {{className}}\` and move what it implements to an adapter in infrastructure/ that \`implements {{className}}\`.`,
     member: `{{className}} has {{what}}. ${PORT} Keep \`abstract\` method signatures and \`abstract readonly\` properties here (and \`static readonly tokenKey\` when the port is published in a package), and move the rest to the adapter.`,

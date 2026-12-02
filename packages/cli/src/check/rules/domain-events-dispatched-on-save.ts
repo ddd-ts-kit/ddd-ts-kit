@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { dependencyLists } from '../declarations/dependency-lists';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
@@ -19,8 +20,7 @@ interface Judged {
 
 export const domainEventsDispatchedOnSave: FileRule = {
   id: 'domain-events/dispatched-on-save',
-  description:
-    'Domain events leave with the save: no `takeRecordedEvents()` in application/ or infrastructure/, no DomainEventDispatcher in a command, a query or a repository adapter.',
+  description: RULE_DESCRIPTIONS['domain-events/dispatched-on-save'],
   severity: 'error',
   doc: {
     why: 'Domain events leave with the save. Once a repository method that was handed an aggregate resolves, the events the aggregate recorded are dispatched in order, inside the unit of work of the command, so their handlers and the outbox commit or roll back with the state. A handler that pulls the events and dispatches them itself announces them twice or outside the transaction, and a repository adapter that dispatches mixes persistence with wiring. Reported: a call to takeRecordedEvents() in application/ or infrastructure/ of a context, and DomainEventDispatcher imported, listed as a dependency or received by a constructor in application/commands, application/queries and a repository adapter. The module file, the tests, the platform and main.ts are left alone.',

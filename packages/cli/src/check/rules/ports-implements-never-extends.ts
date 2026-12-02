@@ -1,4 +1,4 @@
-import { isPortFile } from '@ddd-ts-kit/architecture';
+import { isPortFile, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { argumentsOf } from '../declarations/arguments-of';
 import { bindingCalls } from '../declarations/binding-calls';
 import { classesOf } from '../declarations/classes-of';
@@ -17,8 +17,7 @@ const TO_CLASS = /^\s*\.\s*toClass\s*\(\s*([A-Za-z_$][\w$]*)/;
 
 export const portsImplementsNeverExtends: FileRule = {
   id: 'ports/implements-never-extends',
-  description:
-    'An adapter implements its port and never extends it: a class declared with @Repository, @Gateway or @Adapter, a class bound with toClass, and any class of infrastructure/.',
+  description: RULE_DESCRIPTIONS['ports/implements-never-extends'],
   severity: 'error',
   doc: {
     why: 'An adapter says which contract it honours with `implements`, and the compiler holds it to that contract. Extending the port instead would inherit from a class that holds nothing, make the adapter a second port for the container, and is refused when the binding is registered. The rule reads the class behind @Repository, @Gateway and @Adapter, the class given to bind(P).toClass(C) or rebind(P).toClass(C), and every class of infrastructure/ that extends a class of a port file. A class bound to itself is no port and is left alone.',

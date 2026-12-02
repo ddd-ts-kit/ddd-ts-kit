@@ -1,4 +1,4 @@
-import { isUnder } from '@ddd-ts-kit/architecture';
+import { isUnder, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { ProjectFacts } from '../model/project';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
@@ -8,8 +8,7 @@ const OPEN_TELEMETRY_SCOPE = '@opentelemetry/';
 
 export const tracingPlatformOnly: FileRule = {
   id: 'tracing/platform-only',
-  description:
-    'Tracing is wired once: @ddd-ts-kit/tracing and @opentelemetry/* are imported only by the platform directory, main.ts and apps/.',
+  description: RULE_DESCRIPTIONS['tracing/platform-only'],
   severity: 'error',
   doc: {
     why: 'Tracing is non-invasive and wired once. One action is one trace because every span is opened by the same few places: the request boundary, the bus middleware, the instrumentation around adapters and handlers, the outbox relay. A context that imports @ddd-ts-kit/tracing or an @opentelemetry package opens spans of its own, with names and attributes nobody reviews, and can no longer be traced differently by changing the composition root alone. Judged: every source under the source root, tests included, but the platform directory, main.ts and apps/.',

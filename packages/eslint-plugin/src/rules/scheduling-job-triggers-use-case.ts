@@ -32,8 +32,6 @@ export const schedulingJobTriggersUseCase = defineRule<MessageId>({
   id: 'scheduling/job-triggers-use-case',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A job only triggers use cases: it lives in application/scheduling, implements ScheduledJob, sends a command and touches neither a repository nor the model.',
   messages: {
     notAJob:
       'This job file exports no class implementing `ScheduledJob`. Export one class `<Name>Job implements ScheduledJob` with a `run(execution)` method that sends a command.',

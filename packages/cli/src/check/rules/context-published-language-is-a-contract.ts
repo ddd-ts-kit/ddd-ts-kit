@@ -1,4 +1,4 @@
-import { describeTarget } from '@ddd-ts-kit/architecture';
+import { describeTarget, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import type { FileRule } from '../model/rule';
 import { inLayer } from '../support/in-layer';
@@ -8,8 +8,7 @@ const FIX =
 
 export const contextPublishedLanguageIsAContract: FileRule = {
   id: 'context/published-language-is-a-contract',
-  description:
-    'published-language/ imports only the kernel, the event declaration helper with the schema library of the project, and other published languages.',
+  description: RULE_DESCRIPTIONS['context/published-language-is-a-contract'],
   severity: 'error',
   doc: {
     why: 'A contract that re-exports a domain class is no contract: consumers get the internal model and its behaviour through the back door. The published language holds serializable types that are versioned on purpose.',

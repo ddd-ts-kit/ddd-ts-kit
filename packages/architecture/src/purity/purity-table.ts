@@ -1,10 +1,11 @@
+import type { DescribedRuleId } from '../rules/rule-descriptions';
+
 /**
  * What one purity/* rule forbids in domain/ and application/, and what it says. The ESLint plugin
  * and `ddd-ts-kit check` both judge from it: the plugin on the syntax tree, the checker on the text.
  */
 export interface PurityTable {
-  readonly id: string;
-  readonly description: string;
+  readonly id: DescribedRuleId;
   /** What to do instead, said with every finding. */
   readonly fix: string;
   /** Global object to the members that give the access; an empty list means every member. */

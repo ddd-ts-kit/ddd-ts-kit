@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
 import type { ClassShape } from '../structure/class-shape';
@@ -9,7 +10,7 @@ const BOOLEAN_PARAMETER =
 
 export const cleanNoFlagArgument: FileRule = {
   id: 'clean/no-flag-argument',
-  description: 'No boolean parameter on a public method of the domain or a use case: two intentions are two methods.',
+  description: RULE_DESCRIPTIONS['clean/no-flag-argument'],
   severity: 'warn',
   doc: {
     why: 'A boolean parameter means the method does two things, and the call site (`close(true)`) does not say which. Two methods named after the two intentions are readable at the call site and can each guard their own invariants.',

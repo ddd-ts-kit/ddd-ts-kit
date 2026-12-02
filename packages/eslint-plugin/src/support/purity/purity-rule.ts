@@ -19,7 +19,6 @@ export function purityRule(table: PurityTable) {
     id: table.id,
     type: 'problem',
     recommended: 'error',
-    description: table.description,
     messages: {
       used: `{{what}} is used in the {{layer}} layer. ${table.fix}`,
       imported: `"{{name}}" is imported in the {{layer}} layer. ${table.fix}`,

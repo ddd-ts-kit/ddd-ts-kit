@@ -1,4 +1,4 @@
-import { isPortFile } from '@ddd-ts-kit/architecture';
+import { isPortFile, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { ContextLocation, ImportTarget } from '@ddd-ts-kit/architecture';
 import { CONFIG_FILE } from '../../config';
 import { declaredRoleOf } from '../../declared';
@@ -30,8 +30,7 @@ const STATE_FIX =
 
 export const contextExtractable: FileRule = {
   id: 'context/extractable',
-  description:
-    'A context can run alone: its module and its declared classes wire nothing of another context, it reads no table of another context, shares no repository nor port with one and exports no mutable state.',
+  description: RULE_DESCRIPTIONS['context/extractable'],
   severity: 'error',
   doc: {
     why: 'A bounded context is a deployable unit in waiting. Moving one to its own service must change a composition root and adapters, never domain or application code. A module that wires another context, a repository that reads its tables, a handler that loads its aggregates or a map shared through an export all hold only while both live in one process and one database. In the declared style the wiring is written on the classes: a role file that imports a port of another context (anything of its domain/repositories/*.repository.ts or application/ports/*.port.ts) ties the composition of the two, so ports come from the context itself, the kernel, @ddd-ts-kit/auth and the platform.',

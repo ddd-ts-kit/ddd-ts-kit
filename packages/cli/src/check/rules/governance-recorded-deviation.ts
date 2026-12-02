@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import {
   BUDGET_LEVELS,
   CONFIG_FILE,
@@ -49,8 +50,7 @@ interface ConfigFinding extends Flaw {
 
 export const governanceRecordedDeviation: FileRule = {
   id: 'governance/recorded-deviation',
-  description:
-    'A suppression, a lowered severity, a lowered coverage threshold, an extra directory, a context outside the tenancy or an extra allowed package carries a reason and points to a decision record in docs/adr/.',
+  description: RULE_DESCRIPTIONS['governance/recorded-deviation'],
   severity: 'error',
   doc: {
     why: 'The architecture can be changed deliberately, not case by case. A suppression, a lowered severity or a widened list that points to no decision is indistinguishable from a shortcut, and gets copied. The decision record says why, for what scope and until when, so the exception can be reviewed today and removed later.',

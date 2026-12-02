@@ -18,8 +18,6 @@ export const portsNoConcreteDependency = defineRule<MessageId>({
   id: 'ports/no-concrete-dependency',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A dependency is named by its port, never by the class that implements one: nothing imported from infrastructure/ or from test/fakes/ in a dependency list, nor as the type of a constructor parameter of a declared class.',
   messages: {
     concrete:
       '{{name}} is named in a dependency list but comes from {{where}}: a list names ports, never what implements them. Name the port (the abstract class of domain/repositories or application/ports that {{name}} implements) and let the declaration of the adapter, the module file or a `fake(Port, ..)` of the test say which class stands behind it.',

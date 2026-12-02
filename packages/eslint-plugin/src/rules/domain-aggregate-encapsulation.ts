@@ -17,8 +17,6 @@ export const domainAggregateEncapsulation = defineRule<MessageId>({
   id: 'domain/aggregate-encapsulation',
   type: 'problem',
   recommended: 'error',
-  description:
-    'An aggregate or an entity has a private or protected constructor, no public mutable property and no setter: state changes through methods named after the business intention.',
   messages: {
     publicConstructor:
       'The constructor of {{className}} is public. Make it private (protected for a base class) and create instances through `create` for a birth and `rehydrate` for a load, so that no invalid {{className}} can exist.',

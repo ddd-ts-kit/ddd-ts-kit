@@ -34,8 +34,6 @@ export const authzActorExplicit = defineRule<MessageId>({
   id: 'authz/actor-explicit',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Use cases receive the actor in the command or query: domain/ and application/ never read the ambient ExecutionScope or ActorContext.',
   messages: {
     imported: `{{name}} is imported in the {{layer}} layer, as a type or as the port named in a dependency list: it gives the actor or the execution context of the current unit of work without anybody passing it. ${INSTEAD}`,
     used: `{{name}} is used in the {{layer}} layer: it gives the actor or the execution context of the current unit of work without anybody passing it. ${INSTEAD}`,

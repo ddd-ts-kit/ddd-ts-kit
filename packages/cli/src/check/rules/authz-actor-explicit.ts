@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
@@ -19,8 +20,7 @@ const FIX =
 
 export const authzActorExplicit: FileRule = {
   id: 'authz/actor-explicit',
-  description:
-    'Use cases receive the actor in the command or query: domain/ and application/ never name nor read the ambient ExecutionScope or ActorContext.',
+  description: RULE_DESCRIPTIONS['authz/actor-explicit'],
   severity: 'error',
   doc: {
     why: 'A handler that reads "the current user" from an ambient context depends on something no signature shows: a consumer or a job that forgot to set it fails at run time, and a test has to set a global. With the actor as data of the command, the use case says who acts, and any caller can send it. The ExecutionScope port (and ActorContext, a view of it) is named and read by infrastructure and the platform alone, as a type or as a value in a dependency list, for audit columns, tenant scoping and correlation: stampCreation, stampUpdate and tenantScopeOf belong in a repository adapter.',

@@ -18,8 +18,6 @@ export const domainNoGenericError = defineRule<'generic' | 'genericNamed'>({
   id: 'domain/no-generic-error',
   type: 'problem',
   recommended: 'error',
-  description:
-    'No `throw new Error(...)` in domain/ or application/, nor of `TypeError`, `RangeError` or another error of the language, thrown directly or through a `const`: an expected failure is a DomainError with a stable code.',
   messages: {
     generic:
       'A generic Error says nothing a caller can act on. Throw a DomainError with a stable code, built by a factory of the error class of its concept (`ddd-ts-kit generate error {{context}} <Concept> <refusal>`): presentation maps the code to a status in one place.',

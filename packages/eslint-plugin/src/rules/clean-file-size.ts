@@ -7,7 +7,6 @@ export const cleanFileSize = defineRule<'tooLong' | 'aggregateTooLong' | 'e2eSpe
   id: 'clean/file-size',
   type: 'suggestion',
   recommended: 'error',
-  description: 'A file is at most 350 lines, tests included: past that it holds more than one responsibility.',
   messages: {
     tooLong:
       'This file is {{count}} lines long (limit {{limit}}). It holds more than one responsibility: move each one to a file named after it (a class, a function with the types of its signature, a group of tests about one behaviour) until every file reads in one sitting.',

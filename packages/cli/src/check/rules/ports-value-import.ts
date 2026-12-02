@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { bindingCalls } from '../declarations/binding-calls';
 import { dependencyLists } from '../declarations/dependency-lists';
 import type { FileRule } from '../model/rule';
@@ -13,8 +14,7 @@ interface Named {
 
 export const portsValueImport: FileRule = {
   id: 'ports/value-import',
-  description:
-    'A class named in a dependency list or bound with bind or rebind is imported as a value, never with `import type`: the class is the token.',
+  description: RULE_DESCRIPTIONS['ports/value-import'],
   severity: 'error',
   doc: {
     why: 'A port named in a dependency list or given to bind is used as a value: the class itself is looked up in the container. `import type` erases the import when the file is compiled, so the list would hold undefined at run time, or the file would not compile. The import of a token is a plain import; `import type` stays right for a class that only types a parameter.',

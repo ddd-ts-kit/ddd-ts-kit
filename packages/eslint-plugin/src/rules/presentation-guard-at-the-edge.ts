@@ -11,8 +11,6 @@ export const presentationGuardAtTheEdge = defineRule<MessageId>({
   id: 'presentation/guard-at-the-edge',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A guard controls the caller at the edge and nothing else: a `*.guard.ts` file imports nothing from `domain/` or `infrastructure/`, no repository, no unit of work and no command bus.',
   messages: {
     reachesInside:
       'This guard imports "{{specifier}}", from {{layer}}/. A guard reads the caller and the request: the role, the tenant, a key, a parameter of the path. A right that depends on an element of the model is a permission of the use case (`@Requires`, a policy), held for every caller of the use case, a job and an event handler included. Remove the import and move the decision there.',

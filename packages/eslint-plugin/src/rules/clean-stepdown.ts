@@ -7,8 +7,6 @@ export const cleanStepdown = defineRule<ClassMessageId | 'functionAboveCaller'>(
   id: 'clean/stepdown',
   type: 'suggestion',
   recommended: 'error',
-  description:
-    'A file reads top to bottom: static factories, public members, then private ones, and a function above the functions it calls.',
   messages: {
     nonPublicBeforePublic:
       'The {{visibility}} member {{name}} of {{className}} is declared before the public member {{publicName}}. Move {{name}} below the public members, after its first caller: a reader meets what the class does before how.',

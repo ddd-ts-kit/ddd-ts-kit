@@ -24,8 +24,6 @@ export const declarationsConstructorInjection = defineRule<MessageId>({
   type: 'problem',
   recommended: 'error',
   fixable: 'code',
-  description:
-    'In a declared-style project, a class whose decorator lists no dependency states them in its constructor, each parameter typed by one class; under "stack.dependencies": "signature" a decorator carries no list.',
   messages: {
     parameter:
       'Parameter "{{name}}" of the constructor of {{className}} {{flaw}}. Type it by one class and nothing else: a port (an abstract class of application/ports or domain/repositories), a port of the kernel, another declared class, or an abstract class with readonly members that the platform binds to a value. The composition root injects each constructor parameter by the class that types it.',

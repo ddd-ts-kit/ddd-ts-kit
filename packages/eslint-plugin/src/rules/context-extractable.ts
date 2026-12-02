@@ -63,8 +63,6 @@ export const contextExtractable = defineRule<MessageId>({
   id: 'context/extractable',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A context can run alone: it reads no table of another context, exports no shared mutable state and wires no port or adapter that belongs to another context.',
   messages: {
     foreignSchema: `"{{here}}" opens the database schema of "{{there}}": the two contexts could no longer be deployed apart. ${BY_CONTRACT}`,
     foreignTable: `This statement of "{{here}}" names a table of the schema of "{{there}}": a join or a foreign key across contexts cannot survive an extraction. ${BY_CONTRACT}`,

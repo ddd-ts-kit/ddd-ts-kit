@@ -31,8 +31,6 @@ export const importsAliasOnly = defineRule<MessageId>({
   type: 'suggestion',
   recommended: 'error',
   fixable: 'code',
-  description:
-    'A file of the project is imported by its alias (`@/...`), never by a relative path, the same directory included; an alias path holds no `.` or `..` segment. The files directly under `test/support/`, which a test runner loads before any alias exists, import one another by `./<name>`, ending with `.ts` under `js`.',
   messages: {
     relative:
       '"{{specifier}}" is a relative import. Import the file by its alias, \'{{alias}}\': the alias names the file from the root of the project, so the import reads the same from anywhere and survives a move of this file.',

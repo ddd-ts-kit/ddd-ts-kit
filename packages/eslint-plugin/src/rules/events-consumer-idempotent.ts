@@ -24,8 +24,6 @@ export const eventsConsumerIdempotent = defineRule<MessageId>({
   id: 'events/consumer-idempotent',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Every consumer of an integration event is registered or declared with a stable consumer name and a processed-event store.',
   messages: {
     consumerName: `This consumer is declared without a name. ${WHY} Write \`.on(<definition>, { consumer: '{{context}}.<reaction>' })\`: the name is the idempotency scope and must never change.`,
     declaredName: `{{className}} is declared with \`@IntegrationEventHandler\` but its \`consumer\` is {{problem}}. ${WHY} Write \`@IntegrationEventHandler(<definition>, { consumer: '{{context}}.<reaction>' }, [<ports>])\` with the name as a string literal: it is the idempotency scope and must never change.`,

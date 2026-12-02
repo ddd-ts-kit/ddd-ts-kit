@@ -11,8 +11,6 @@ export const standardNoParallelInterface = defineRule<'parallel'>({
   id: 'standard/no-parallel-interface',
   type: 'suggestion',
   recommended: 'warn',
-  description:
-    'No home-made copy of a standard interface of the kernel (ILogger, UserContext, PaginatedResult): use the kernel one and extend it by declaration merging.',
   messages: {
     parallel:
       '{{name}} is a home-made copy of a standard interface: use {{instead}}. Standard interfaces come from @ddd-ts-kit/kernel: import the one named here, and add the fields of the project by declaration merging of the extension interface it leaves open (SessionExtensions, ExecutionContextExtensions, ActorExtensions, LogFields, MetricLabels); an implementation is a class named after its technology (`PinoLogger implements Logger`).',

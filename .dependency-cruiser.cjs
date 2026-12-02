@@ -10,6 +10,7 @@ const CROSS_PACKAGE_PINS = [
   `^${PACKAGES}/cli/test/architecture-reference\\.spec\\.ts$`,
   `^${PACKAGES}/cli/test/layer-entry-twins\\.spec\\.ts$`,
   `^${PACKAGES}/cli/test/purity-twins\\.spec\\.ts$`,
+  `^${PACKAGES}/cli/test/rule-descriptions\\.spec\\.ts$`,
 ];
 
 /** @type {import('dependency-cruiser').IConfiguration} */

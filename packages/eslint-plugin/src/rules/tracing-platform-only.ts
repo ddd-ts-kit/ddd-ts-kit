@@ -10,8 +10,6 @@ export const tracingPlatformOnly = defineRule<'tracing'>({
   id: 'tracing/platform-only',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Tracing is wired once: `@ddd-ts-kit/tracing` and `@opentelemetry/*` are imported only by the platform directory, `main.ts` and `apps/`.',
   messages: {
     tracing:
       '"{{specifier}}" is imported in {{place}}: tracing is wired once, by the platform. Remove the import: adapters, use cases, events and jobs are observed from outside by `traceApplication()`, given to the kernel module at the composition root; what has to open a span of its own lives in {{platform}}/.',

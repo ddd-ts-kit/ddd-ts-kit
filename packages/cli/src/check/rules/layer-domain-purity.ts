@@ -1,4 +1,4 @@
-import { describeTarget } from '@ddd-ts-kit/architecture';
+import { describeTarget, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import { DECLARATIONS_ENTRY } from '../declarations/declarations-entry';
 import { outerEntryFlaw } from '../layers/outer-entry-flaw';
@@ -21,8 +21,7 @@ const BUILTIN_FIX =
 
 export const layerDomainPurity: FileRule = {
   id: 'layer/domain-purity',
-  description:
-    'domain/ imports only its own domain/, the shared kernel and the allowed kernel packages: no framework, ORM, validation library or Node built-in.',
+  description: RULE_DESCRIPTIONS['layer/domain-purity'],
   severity: 'error',
   doc: {
     why: 'The domain is the part of the system that has to survive a change of framework, database or transport. Every outside import ties a business rule to a technical choice and makes it impossible to test without that choice. Values that come from the outside world (ids, time, randomness) enter as parameters. The packages that apply a concern from outside (@ddd-ts-kit/aspects, audit, redis, scheduling, sentry, tracing) are refused whatever `domainAllowedPackages` says. Of the kernel the domain imports the root, which exports its tactical patterns and nothing else. Its entry @ddd-ts-kit/kernel/declarations is refused: a declaration is wiring, and the domain declares nothing, neither a decorator on a class nor a dependency list. A repository port is a plain abstract class. An allowed package of the kit does not allow its entries for an outer layer, adapters, wiring and test doubles (@ddd-ts-kit/kernel/application, /infrastructure, /event-sourcing, /files, /read-model, /testing, @ddd-ts-kit/auth/jwt, /passport, /rebac, /di, /testing): the domain imports one only when `domainAllowedPackages` names that entry itself. A value a port of the application produces (the time of a Clock, the id of an IdGenerator) reaches the domain as a parameter.',
