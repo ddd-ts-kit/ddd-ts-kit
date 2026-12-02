@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:888f054c7c075bba -->
+<!-- translation-of: README.md sha256:1dd53b65ae1b3a4f -->
 
 # @ddd-ts-kit/auth
 
@@ -22,9 +22,9 @@ npm i jose            # seulement pour @ddd-ts-kit/auth/jwt
 | `@ddd-ts-kit/auth/di` | `authorizationModule`, `authorizationMapOf`, et de nouveau les classes que le module lie : `Authorizer`, `Authenticator`, `Access`, `AuthorizationMap` | `@ddd-ts-kit/di` (dépendance *peer* optionnelle) |
 | `@ddd-ts-kit/auth/testing` | `anActor()` et son `ActorBuilder`, `holdersOf()`, `AllowAll`, `DenyAll`, `RecordingAuthorizer`, `FakeAuthenticator`, les deux suites de contrat | `@ddd-ts-kit/testing` (dépendance *peer* optionnelle), le *runner* que vous passez |
 
-Le modèle de l'acteur vit dans `@ddd-ts-kit/kernel` : `Actor`, `anonymousActor()`,
-`systemActor(name)`, `AuthorizedCommand`, `AuthorizedQuery`, le port `ActorContext` et ses deux
-implémentations.
+Le modèle de l'acteur vit dans `@ddd-ts-kit/kernel/application` : `Actor`, `anonymousActor()`,
+`systemActor(name)`, `AuthorizedCommand`, `AuthorizedQuery` et le port `ActorContext`, dont les deux
+implémentations sont dans `@ddd-ts-kit/kernel/infrastructure`.
 
 ## Trois responsabilités, trois endroits
 

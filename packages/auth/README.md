@@ -21,8 +21,9 @@ npm i jose            # only for @ddd-ts-kit/auth/jwt
 | `@ddd-ts-kit/auth/di` | `authorizationModule`, `authorizationMapOf`, and again the classes the module binds: `Authorizer`, `Authenticator`, `Access`, `AuthorizationMap` | `@ddd-ts-kit/di` (optional peer) |
 | `@ddd-ts-kit/auth/testing` | `anActor()` and its `ActorBuilder`, `holdersOf()`, `AllowAll`, `DenyAll`, `RecordingAuthorizer`, `FakeAuthenticator`, the two contract suites | `@ddd-ts-kit/testing` (optional peer), the runner you pass |
 
-The actor model lives in `@ddd-ts-kit/kernel`: `Actor`, `anonymousActor()`, `systemActor(name)`,
-`AuthorizedCommand`, `AuthorizedQuery`, the `ActorContext` port and its two implementations.
+The actor model lives in `@ddd-ts-kit/kernel/application`: `Actor`, `anonymousActor()`,
+`systemActor(name)`, `AuthorizedCommand`, `AuthorizedQuery` and the `ActorContext` port, whose two
+implementations are in `@ddd-ts-kit/kernel/infrastructure`.
 
 ## Three responsibilities, three places
 

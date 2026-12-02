@@ -382,7 +382,7 @@ names what is injected, `app.resolve(Clock)` answers a `Clock`, and nothing else
 the port. The
 ports of the kernel (`Clock`, `IdGenerator`, `UnitOfWork`, `CommandBus`, `QueryBus`,
 `IntegrationEventPublisher`, `ExecutionScope`...) are abstract classes imported from
-`@ddd-ts-kit/kernel`; yours are written the same way.
+`@ddd-ts-kit/kernel/application`; yours are written the same way.
 
 Instead of the usual tsyringe pair, an interface for the type and a constant for the token,
 kept in step by hand:
@@ -1099,7 +1099,7 @@ barrel instead of discovery the two lines become `contextModule('ordering', orde
 | `JobScheduler` | `InProcessJobScheduler` of `@ddd-ts-kit/scheduling` on `Clock`, `Lock`, `ExecutionScope`, `IdGenerator`, `Logger`, `Metrics` and `ErrorReporter` | `jobScheduler` |
 | `TenantDirectory` | none: a job declared `tenancy: 'per-tenant'` is refused when it is registered. Given, the default scheduler runs such a job once per tenant it lists, in that tenant's scope; the test application takes `tenants` (by default the tenant of its execution context) | `tenants` |
 
-The ports are the abstract classes of `@ddd-ts-kit/kernel`: a handler types a constructor
+The ports are the abstract classes of `@ddd-ts-kit/kernel/application`: a handler types a constructor
 parameter by `Clock` without importing this package.
 
 An option is an instance or a `(resolve) => instance` factory. An adapter with dependencies of

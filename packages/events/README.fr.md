@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:1e943f494846f229 -->
+<!-- translation-of: README.md sha256:a136a2bc61540947 -->
 
 # @ddd-ts-kit/events
 
@@ -201,7 +201,7 @@ Un consommateur qui copie l'un de ces champs garde une copie de la personne : il
 `personalFields` à côté de son *mapper*, et l'efface quand la plateforme annonce l'effacement de
 cette personne.
 
-Cette annonce est `dataSubjectErasedV1` de `@ddd-ts-kit/kernel`, type
+Cette annonce est `dataSubjectErasedV1` de `@ddd-ts-kit/kernel/application`, type
 `privacy.data-subject.erased`, charge utile `{ subjectId, erasedAt }` : l'id de la personne et de personne d'autre (qui a demandé est dans le journal d'audit), des
 identifiants seulement, l'événement n'efface rien par lui-même et ne porte rien à effacer. Il vit
 dans le kernel, puisque la couche application de chaque contexte le traite, et il a la forme d'une
