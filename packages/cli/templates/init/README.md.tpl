@@ -118,7 +118,7 @@ configuration, the storage, and `composeApplication` of `{{config.platformDir}}/
   `implements` its port. There is no token constant and no token file anywhere: a constructor
   parameter typed by a port class names what is injected (`private readonly clock: Clock`), the
   ports of the kernel included (`Clock`, `IdGenerator`, `CommandBus`, `UnitOfWork`... of
-  `@ddd-ts-kit/kernel`).
+  `@ddd-ts-kit/kernel/application`).
 {{#if di.container}}
 - **Three modules, then the contexts.** `kernelModule({...})` binds the ports of the kernel to what
   this platform chose (one execution scope, one clock, the two buses with their middlewares);
@@ -345,7 +345,7 @@ copy of a person in clear (a row, a contact, a note) declares it next to its map
 A context that keeps a copy of a person in clear (a row, a contact, a note) declares it next to its
 mapper with
 {{/unless}}
-`personalFields` of `@ddd-ts-kit/kernel`, erases it through a port that extends
+`personalFields` of `@ddd-ts-kit/kernel/application`, erases it through a port that extends
 `PersonalDataErasure`, listed in `{{config.platformDir}}/privacy/data-subject-copies.ts`, and hands it
 over through a port that extends `PersonalDataExport`, listed in `data-subject-exports.ts`;
 `npx ddd-ts-kit generate repository <context> <Aggregate> --personal <column>,...` writes the

@@ -14,7 +14,8 @@ import { stdoutJson } from '../json/stdout-json';
  * of one clone, the Node `.nvmrc` names is a choice of the team when `engines.node` accepts the
  * running one, a lockfile changed after the install may hold what node_modules has, the
  * generators read the files of the platform flat as well as in their folders, and an override no
- * longer needed forces a version the dependency asks for anyway.
+ * longer needed forces a version the dependency asks for anyway. A name taken from the root of the
+ * kernel, which exports it no longer, fails it: the project does not compile.
  */
 const STRICT_PROBLEMS: Readonly<Record<DoctorFinding['area'], ReadonlySet<DoctorFinding['problem']>>> = {
   script: new Set(['missing']),
@@ -23,6 +24,7 @@ const STRICT_PROBLEMS: Readonly<Record<DoctorFinding['area'], ReadonlySet<Doctor
   hook: new Set(['missing']),
   guidance: new Set(['missing']),
   folder: new Set(),
+  import: new Set(['from the root']),
   node: new Set(['unsupported']),
   install: new Set(['missing', 'not installed', 'other version']),
   submodule: new Set(['not initialised']),

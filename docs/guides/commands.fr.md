@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:0a1ac116a067336d -->
+<!-- translation-of: commands.md sha256:acf7b3f824087188 -->
 
 # Quelle commande, quand
 
@@ -476,7 +476,9 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
   doctor           what an upgrade left to do: the scripts, the packages of the kit (at the ranges of this
                    version) and the agent permissions this version writes that the project lacks or writes
                    otherwise, and the git hooks (the lefthook: line of lefthook.yml, the pre-commit hook of
-                   lefthook in this clone); init adds what is missing, hooks:install the hook; then what
+                   lefthook in this clone); init adds what is missing, hooks:install the hook; the files
+                   that take from the root of the kernel a name an entry now exports, which kernel-entries
+                   rewrites; then what
                    this checkout lacks to run the project, read without network: the running Node against
                    engines.node and .nvmrc, node_modules installed since the lockfile last changed, each
                    package of the kit installed at the version of this CLI, the submodules initialised;
@@ -485,7 +487,8 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    install script the stack needs (the engines of Prisma, the Kafka client) that
                    allowScripts of package.json or allowBuilds of pnpm-workspace.yaml does not allow for
                    the version installed: missing, pinned to another version, or denied;
-                   each with its fix; --strict exits 1 while something is missing or the checkout cannot
+                   each with its fix; --strict exits 1 while something is missing, a file takes from the
+                   root of the kernel a name it no longer exports, or the checkout cannot
                    run the project, never for a hook this clone has not installed, a Node .nvmrc does not
                    name, a lockfile changed since the install, an override no longer needed or a denied
                    install script

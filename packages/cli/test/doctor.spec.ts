@@ -6,6 +6,7 @@ import { git } from './support/git';
 import { installHooks } from './support/install-hooks';
 import { installKit } from './support/install-kit';
 import { jsonAt } from './support/json-at';
+import { toEarlierKernel } from './support/to-earlier-kernel';
 
 let root: string;
 
@@ -79,6 +80,38 @@ describe('doctor', () => {
     expect(jsonAt(result.json(), 'findings')).toContainEqual(
       expect.objectContaining({ area: 'script', name: 'regenerate', problem: 'missing' }),
     );
+  });
+});
+
+describe('doctor, on the entries of the kernel', () => {
+  it('counts the files that take from the root a name it no longer exports, and gives the command, failing --strict', () => {
+    toEarlierKernel(root);
+
+    const rewritten = jsonAt(cli(root, 'kernel-entries', '--dry-run', '--json').json(), 'rewritten') as unknown[];
+    const result = cli(root, 'doctor');
+
+    expect(rewritten.length).toBeGreaterThan(1);
+
+    expect(result.stdout).toContain(
+      `  import @ddd-ts-kit/kernel: from the root (each name from the entry that exports it, the root exports the domain alone; yours: ${rewritten.length} files to rewrite)`,
+    );
+
+    expect(result.stdout).toContain(
+      'fix: `npx ddd-ts-kit kernel-entries` takes each name from the entry that exports it',
+    );
+
+    expect(result.stdout).not.toContain('fix: `npx ddd-ts-kit init`');
+    expect(cli(root, 'doctor', '--strict').code).toBe(1);
+  });
+
+  it('has nothing to say once the command ran', () => {
+    toEarlierKernel(root);
+    cli(root, 'kernel-entries');
+
+    const result = cli(root, 'doctor', '--strict', '--json');
+
+    expect(result.code).toBe(0);
+    expect(jsonAt(result.json(), 'findings')).toEqual([]);
   });
 });
 

@@ -44,7 +44,7 @@ export class SendRemindersJob implements ScheduledJob {
 ```
 
 The declaration comes from `@ddd-ts-kit/kernel/declarations`, the types and the bus from
-`@ddd-ts-kit/kernel`: `application/` imports nothing else. The dependencies are what the
+`@ddd-ts-kit/kernel/application`: `application/` imports nothing else. The dependencies are what the
 constructor takes, each typed by a port. The example application has the same job in
 `examples/scheduling/src/contexts/notification/application/scheduling/send-due-reminders.job.ts`,
 every 15 minutes.

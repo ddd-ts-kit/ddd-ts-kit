@@ -1,5 +1,5 @@
 [English](file-storage.md) · **Français**
-<!-- translation-of: file-storage.md sha256:6f5db0125f7dc68a -->
+<!-- translation-of: file-storage.md sha256:4d56828c4adac405 -->
 
 # Connecteurs de stockage de fichiers
 
@@ -189,8 +189,8 @@ export class GcsFileStorage extends FileStorage {
 }
 ```
 
-`FileInspection`, `assertFileKey`, `assertExpiry`, `mediaTypeOf` et `contentDisposition` sont
-exportés par `@ddd-ts-kit/kernel` pour les connecteurs : les règles que partagent tous les
+`FileInspection` (`@ddd-ts-kit/kernel/files`), `assertFileKey`, `assertExpiry`, `mediaTypeOf` et
+`contentDisposition` (`@ddd-ts-kit/kernel/application`) sont exportés pour les connecteurs : les règles que partagent tous les
 connecteurs sont écrites une seule fois. Ensuite, la suite de contrat s'exécute contre l'émulateur,
 dans les *specs* d'intégration :
 

@@ -6,6 +6,7 @@ import type { DoctorFinding } from './doctor-finding';
 import { folderFindings } from './folder-findings';
 import { guidanceFindings } from './guidance-findings';
 import { hookFindings } from './hook-findings';
+import { importFindings } from './import-findings';
 import { installFindings } from './install-findings';
 import { installScriptFindings } from './install-script-findings';
 import { nodeFindings } from './node-findings';
@@ -19,7 +20,8 @@ import { platformFileIn } from '../platform-layout';
 /**
  * What the project lacks of what this version of the kit writes, the steps an upgrade leaves to do:
  * scripts, packages of the kit, permissions of the agents, the git hooks of this clone, the review
- * policy, then the files of the platform this version gives a folder.
+ * policy, the files of the platform this version gives a folder, then the names the sources take
+ * from the root of the kernel that this version exports from an entry.
  * Settings the project does not have are not judged: an agent may run elsewhere than Claude Code.
  * Then what this checkout lacks to run it: the Node it asks, its dependencies installed, the
  * packages of the kit at the version of this CLI, its submodules. Last, read on what is installed,
@@ -44,6 +46,7 @@ export function diagnose(root: string, config: Config): DoctorFinding[] {
     ...hookFindings(root),
     ...guidanceFindings(root, config),
     ...folderFindings(root, config),
+    ...importFindings(root, config),
     ...nodeFindings(process.versions.node, nodeEngine(manifest), readText(path.join(root, '.nvmrc'))),
     ...installFindings(root, config.stack.packageManager, declared),
     ...overrideFindings(root, config, manifest),
