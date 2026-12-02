@@ -1,4 +1,4 @@
-import { UniqueViolationError } from '@ddd-ts-kit/kernel';
+import { UniqueViolationError } from '@ddd-ts-kit/kernel/infrastructure';
 import type { EventStamp, ReadModelRows, StampedRow } from '@ddd-ts-kit/kernel/application';
 import type { PrismaRawQueries } from '../outbox/prisma-raw-queries';
 import type { PrismaContext } from '../unit-of-work/prisma-context';

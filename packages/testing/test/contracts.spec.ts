@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { UniqueViolationError } from '@ddd-ts-kit/kernel';
 import { evaluateCriteria, type EventStamp, type StampedRow } from '@ddd-ts-kit/kernel/application';
 import {
   InMemoryCheckpointStore,
@@ -16,6 +15,7 @@ import {
   InMemoryProcessedEventStore,
   InMemoryRateLimiter,
   InMemoryUnitOfWork,
+  UniqueViolationError,
 } from '@ddd-ts-kit/kernel/infrastructure';
 import { InMemoryReadModelStore, InMemoryReadModelTable } from '@ddd-ts-kit/kernel/read-model';
 import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
