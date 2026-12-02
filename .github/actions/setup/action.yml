@@ -35,12 +35,13 @@ runs:
       if: steps.modules.outputs.cache-hit != 'true'
       shell: bash
       # A native module fetches its prebuilt binary from the host of its publisher, which fails
-      # now and then; the build it falls back on has no place on a runner. A failed install is
-      # tried again, twice, before the job says so.
+      # now and then; the build it falls back on has no place on a runner, where it outlasts the
+      # job. An install is given five minutes, more than twice what it takes, and one that failed
+      # or ran out of them is tried again, twice, before the job says so.
       run: |
         for attempt in 1 2 3; do
-          if npm ci; then exit 0; fi
-          echo "::warning::npm ci failed (attempt $attempt of 3)"
+          if timeout --kill-after=15 300 npm ci; then exit 0; fi
+          echo "::warning::npm ci failed or passed five minutes (attempt $attempt of 3)"
           sleep $((attempt * 20))
         done
         exit 1
