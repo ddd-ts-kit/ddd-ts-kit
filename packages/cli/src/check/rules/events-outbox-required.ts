@@ -28,7 +28,7 @@ const OTHER_THAN_THE_PORT = /^(?:OutboxPublisher|IntegrationEventSubscriber|[\w$
 const PUBLISHER_KEY = /(?<![\w$.])(?:eventPublisher|publisher)\s*:/;
 
 const PORT_FIX =
-  'Depend on the IntegrationEventPublisher port of @ddd-ts-kit/kernel and publish through it: the composition root binds it to the OutboxPublisher, and the relay alone talks to the broker.';
+  'Depend on the IntegrationEventPublisher port of @ddd-ts-kit/kernel/application and publish through it: the composition root binds it to the OutboxPublisher, and the relay alone talks to the broker.';
 
 const OUTBOX_FIX =
   'Bind the publisher of use cases to `new OutboxPublisher(<outbox store>)` from @ddd-ts-kit/events and give the bus or the broker to the OutboxRelay only.';

@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:98c568f57593891a -->
+<!-- translation-of: README.md sha256:d492aeda498bc29c -->
 
 # @ddd-ts-kit/scheduling
 
@@ -21,9 +21,9 @@ npm i @ddd-ts-kit/scheduling
 | `@ddd-ts-kit/scheduling` | `InProcessJobScheduler`, `nextOccurrence`, `latestOccurrence`, `systemJobTimers`, les ports `JobTimers` et `JobCheckpoints`, `JobTimeoutError`, `JobAbortedError`, `JobLockUnavailableError`, `reportFailedRuns`, `UNEXPECTED_ERROR`, les noms des métriques ; pour les *jobs* en arrière-plan `QueueWorker`, `StoredJobQueue`, le port `JobStore`, `InMemoryJobStore`, `tenantKeyOf`, `reportFailedBackgroundJobs`, `JobInterruptedError`, `InvalidEnqueueError`, `InvalidEnqueuedPayloadError`, `InvalidJobPayloadError`, `UnknownBackgroundJobError`, `AttemptsExhaustedError` ; pour les gestionnaires de processus `StoredProcessRunner`, `NoTimeoutJobError` | le kernel |
 | `@ddd-ts-kit/scheduling/testing` | `ManualJobScheduler`, `ManualJobTimers` | le kernel |
 
-Les déclarations (`@Scheduled`, `@Background`), les ports (`JobScheduler`, `JobQueue`,
-`ProcessRunner`) et l'analyseur des planifications vivent dans `@ddd-ts-kit/kernel`, si bien que
-`application/` importe le kernel et rien d'autre. `@ddd-ts-kit/di` lie `JobScheduler` à un
+Les déclarations (`@Scheduled`, `@Background`) vivent dans `@ddd-ts-kit/kernel/declarations`, les
+ports (`JobScheduler`, `JobQueue`, `ProcessRunner`) et l'analyseur des planifications dans
+`@ddd-ts-kit/kernel/application`, si bien que `application/` importe le kernel et rien d'autre. `@ddd-ts-kit/di` lie `JobScheduler` à un
 `InProcessJobScheduler` dans son module kernel et enregistre les *jobs* déclarés : une application
 construite avec lui n'a besoin d'aucune ligne de ce README, hormis le *job* lui-même.
 

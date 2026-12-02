@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:2c740ba00c169701 -->
+<!-- translation-of: README.md sha256:1273533e261d8ae4 -->
 
 # @ddd-ts-kit/audit
 
@@ -178,7 +178,7 @@ noyau, jamais transmis à travers un cas d'usage.
 Un projet ajoute ses propres champs par fusion de déclarations, comme pour la `Session` du noyau.
 Ils vivent sous `extensions`, sont optionnels à la lecture, et doivent être du JSON (une `Date` ou
 une classe se lit comme `never`), puisqu'ils sont hachés et stockés tels quels. L'interface est
-celle du noyau : augmentez `@ddd-ts-kit/kernel`, à côté des autres extensions du projet
+celle du noyau : augmentez `@ddd-ts-kit/kernel/application`, à côté des autres extensions du projet
 (augmenter `@ddd-ts-kit/audit` fonctionne encore) :
 
 ```ts

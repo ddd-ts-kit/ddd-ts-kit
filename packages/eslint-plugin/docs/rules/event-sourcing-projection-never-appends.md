@@ -12,7 +12,7 @@ A projection turns facts into a read model and is replayed from position zero at
 
 ## Reported
 
-- an import of `EventStore` or `EventSourcedRepository` from `@ddd-ts-kit/kernel`, in any projection
+- an import of `EventStore` from `@ddd-ts-kit/kernel/application` or of `EventSourcedRepository` from `@ddd-ts-kit/kernel/event-sourcing`, in any projection
 - an import of anything of `domain/repositories/`, in a projection declared `@Projection(name, { feed: 'event-store' })`
 
 A projection fed by the dispatcher may still name a repository port, as it could before event sourcing: it is not replayed from position zero, and a project that does not opt into event sourcing sees no new finding.

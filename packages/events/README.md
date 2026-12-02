@@ -196,7 +196,7 @@ writes under the payload which fields are personal and whose, AsyncAPI extends t
 that copies one of those fields keeps a copy of the person: it declares it with `personalFields`
 next to its mapper, and erases it when the platform announces the erasure of that person.
 
-That announcement is `dataSubjectErasedV1` of `@ddd-ts-kit/kernel`, type
+That announcement is `dataSubjectErasedV1` of `@ddd-ts-kit/kernel/application`, type
 `privacy.data-subject.erased`, payload `{ subjectId, erasedAt }`: the id of the person and nobody else (who asked is in the audit trail),
 the event erases nothing by itself and carries nothing to erase. It lives in the kernel, since
 the application layer of every context handles it, and it is shaped as a definition of this

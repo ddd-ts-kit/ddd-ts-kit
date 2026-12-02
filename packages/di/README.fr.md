@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:c4917624287165cc -->
+<!-- translation-of: README.md sha256:854776d4b44d3939 -->
 
 # @ddd-ts-kit/di
 
@@ -388,7 +388,7 @@ nomme ce qui est injecté, `app.resolve(Clock)` renvoie un `Clock`, et rien d'au
 de port. Les
 ports du kernel (`Clock`, `IdGenerator`, `UnitOfWork`, `CommandBus`, `QueryBus`,
 `IntegrationEventPublisher`, `ExecutionScope`...) sont des classes abstraites importées de
-`@ddd-ts-kit/kernel` ; les vôtres s'écrivent de la même façon.
+`@ddd-ts-kit/kernel/application` ; les vôtres s'écrivent de la même façon.
 
 Au lieu de la paire habituelle de tsyringe, une interface pour le type et une constante pour le
 jeton, tenues en phase à la main :
@@ -1136,7 +1136,7 @@ là où se trouve `RabbitMqEventBus`.
 | `JobScheduler` | `InProcessJobScheduler` de `@ddd-ts-kit/scheduling` sur `Clock`, `Lock`, `ExecutionScope`, `IdGenerator`, `Logger`, `Metrics` et `ErrorReporter` | `jobScheduler` |
 | `TenantDirectory` | aucune : un *job* déclaré `tenancy: 'per-tenant'` est refusé quand il est enregistré. Fourni, le planificateur par défaut exécute un tel *job* une fois par *tenant* qu'il liste, dans la portée de ce *tenant* ; l'application de test prend `tenants` (par défaut le *tenant* de son contexte d'exécution) | `tenants` |
 
-Les ports sont les classes abstraites de `@ddd-ts-kit/kernel` : un gestionnaire type un
+Les ports sont les classes abstraites de `@ddd-ts-kit/kernel/application` : un gestionnaire type un
 paramètre de constructeur par `Clock` sans importer ce *package*.
 
 Une option est une instance ou une fabrique `(resolve) => instance`. Un adaptateur qui a ses

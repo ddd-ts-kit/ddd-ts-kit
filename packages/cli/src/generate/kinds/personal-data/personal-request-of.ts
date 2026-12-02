@@ -85,7 +85,7 @@ function assertPrivacyOn(scope: Scope): void {
   if (!ADAPTED.includes(orm)) {
     throw new CliError(
       `--personal is generated for knex, drizzle, prisma and typeorm: with --orm ${orm}, no erasure adapter of the kit reads the declaration.`,
-      'Write the declaration with personalFields of @ddd-ts-kit/kernel next to your adapter, a class that extends PersonalDataErasure and passes personalDataErasureContract of @ddd-ts-kit/testing, and list it in src/platform/privacy/data-subject-copies.ts.',
+      'Write the declaration with personalFields of @ddd-ts-kit/kernel/application next to your adapter, a class that extends PersonalDataErasure and passes personalDataErasureContract of @ddd-ts-kit/testing, and list it in src/platform/privacy/data-subject-copies.ts.',
     );
   }
 }

@@ -174,7 +174,7 @@ case.
 A project adds its own fields by declaration merging, as for the kernel `Session`. They live
 under `extensions`, are optional when read, and must be JSON (a `Date` or a class reads as
 `never`), since they are hashed and stored as they are. The interface is the kernel's: augment
-`@ddd-ts-kit/kernel`, next to the other extensions of the project (augmenting
+`@ddd-ts-kit/kernel/application`, next to the other extensions of the project (augmenting
 `@ddd-ts-kit/audit` still works):
 
 ```ts

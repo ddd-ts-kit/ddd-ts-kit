@@ -90,7 +90,7 @@ In the declared style there is no module file: a class names the ports it needs 
 | `application/scheduling/**/*.job.ts` | scheduled job |
 | `infrastructure/persistence/**/*.repository.ts`, `infrastructure/**/*.gateway.ts`, `infrastructure/**/*.adapter.ts` | adapter |
 
-Ports of the same context, of `@ddd-ts-kit/kernel`, of `@ddd-ts-kit/auth` and of the platform directory are what a role file wires with. An integration event definition imported from the published language of an upstream (`productListedV1`) is not a port and is not reported. A module file kept in a declared-style project is judged as in the explicit style, and an explicit-style project is judged as before.
+Ports of the same context, of `@ddd-ts-kit/kernel/application`, of `@ddd-ts-kit/auth` and of the platform directory are what a role file wires with. An integration event definition imported from the published language of an upstream (`productListedV1`) is not a port and is not reported. A module file kept in a declared-style project is judged as in the explicit style, and an explicit-style project is judged as before.
 
 ## Options
 

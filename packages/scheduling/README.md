@@ -19,9 +19,9 @@ npm i @ddd-ts-kit/scheduling
 | `@ddd-ts-kit/scheduling` | `InProcessJobScheduler`, `nextOccurrence`, `latestOccurrence`, `systemJobTimers`, the `JobTimers` and `JobCheckpoints` ports, `JobTimeoutError`, `JobAbortedError`, `JobLockUnavailableError`, `reportFailedRuns`, `UNEXPECTED_ERROR`, the metric names; for background jobs `QueueWorker`, `StoredJobQueue`, the `JobStore` port, `InMemoryJobStore`, `tenantKeyOf`, `reportFailedBackgroundJobs`, `JobInterruptedError`, `InvalidEnqueueError`, `InvalidEnqueuedPayloadError`, `InvalidJobPayloadError`, `UnknownBackgroundJobError`, `AttemptsExhaustedError`; for process managers `StoredProcessRunner`, `NoTimeoutJobError` | the kernel |
 | `@ddd-ts-kit/scheduling/testing` | `ManualJobScheduler`, `ManualJobTimers` | the kernel |
 
-The declarations (`@Scheduled`, `@Background`), the ports (`JobScheduler`, `JobQueue`,
-`ProcessRunner`) and the schedule parser live in `@ddd-ts-kit/kernel`, so `application/` imports
-the kernel and nothing else. `@ddd-ts-kit/di` binds `JobScheduler` to an `InProcessJobScheduler`
+The declarations (`@Scheduled`, `@Background`) live in `@ddd-ts-kit/kernel/declarations`, the ports
+(`JobScheduler`, `JobQueue`, `ProcessRunner`) and the schedule parser in
+`@ddd-ts-kit/kernel/application`, so `application/` imports the kernel and nothing else. `@ddd-ts-kit/di` binds `JobScheduler` to an `InProcessJobScheduler`
 in its kernel module and registers the declared jobs: an application built with it needs no line
 of this README but the job itself.
 

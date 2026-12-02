@@ -30,7 +30,7 @@ const NAMED_ELSEWHERE = `${STORE} named outside \`extends ${STORE}<..>\`: a stor
 const PORT_LAYERS = ['domain', 'application'];
 
 const PORT_FIX =
-  'Declare the port as an abstract class over `ReadModelStore<Row>` of @ddd-ts-kit/kernel in application/ports/; the adapter in infrastructure/ extends `OpenSearchReadModelStore`.';
+  'Declare the port as an abstract class over `ReadModelStore<Row>` of @ddd-ts-kit/kernel/application in application/ports/; the adapter in infrastructure/ extends `OpenSearchReadModelStore`.';
 
 const ADAPTER_FIX =
   'Extend `OpenSearchReadModelStore` and pass it `search.options(name, definition)`, `search` being the `SearchIndexes` of the platform (`init --search opensearch`), which sets the node and the tenancy of the project.';

@@ -89,7 +89,7 @@ function refusePlainPort(scope: Scope, name: Name): void {
 
   throw new CliError(
     `${file} already declares the port ${name.pascal}, which is not a read model.`,
-    `A read model extends ReadModelStore<Row> of @ddd-ts-kit/kernel. Remove that port and its fake (test/fakes/${name.kebab}.fake.ts) if nothing reads them yet, or name the read model otherwise, then run the command again.`,
+    `A read model extends ReadModelStore<Row> of @ddd-ts-kit/kernel/application. Remove that port and its fake (test/fakes/${name.kebab}.fake.ts) if nothing reads them yet, or name the read model otherwise, then run the command again.`,
   );
 }
 
