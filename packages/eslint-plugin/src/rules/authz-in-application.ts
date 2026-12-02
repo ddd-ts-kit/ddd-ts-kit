@@ -61,8 +61,6 @@ export const authzInApplication = defineRule<MessageId>({
   id: 'authz/in-application',
   type: 'problem',
   recommended: 'error',
-  description:
-    'The permission is decided in the application layer through the Authorizer and Access ports: no role test in presentation/, no authorization in infrastructure/, no knowledge of rights in domain/.',
   messages: {
     declaredOutside: `{{layer}}/ imports {{name}} from "{{specifier}}": who may do what is declared and decided in application/. Put \`@Requires(...)\` or \`@Public()\` on the command or query, write a rule that needs loaded state as a \`@Policy\` class of application/authorization, and name \`Access\` in the dependency list of a handler only.`,
     rights: `presentation/ reads {{access}}: a route maps a request to a command and decides nothing. Put the actor in the command or query and remove the test. ${IN_APPLICATION}`,

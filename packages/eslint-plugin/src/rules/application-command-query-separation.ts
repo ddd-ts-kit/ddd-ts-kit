@@ -13,8 +13,6 @@ export const applicationCommandQuerySeparation = defineRule<'mutation', [Options
   id: 'application/command-query-separation',
   type: 'problem',
   recommended: 'warn',
-  description:
-    'A query never changes state: nothing under application/queries calls `save`, `delete` or `publish` on a dependency.',
   messages: {
     mutation:
       'The query side calls {{call}}(): a query answers and never changes state. Move the change to a command handler (`ddd-ts-kit generate command {{context}} <UseCase>`) and let the caller send it.',

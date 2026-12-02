@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
 import { inContext } from '../support/in-context';
@@ -5,8 +6,7 @@ import { ownEntry } from '../../config/values/own-entry';
 
 export const contextDeclaredRelationship: FileRule = {
   id: 'context/declared-relationship',
-  description:
-    'Importing the published language of another context requires the relationship to be declared in the config.',
+  description: RULE_DESCRIPTIONS['context/declared-relationship'],
   severity: 'error',
   doc: {
     why: 'The context map is a strategic decision, not a side effect of an import. Declaring the upstream and the pattern keeps the map reviewable and lets the cycle check work.',

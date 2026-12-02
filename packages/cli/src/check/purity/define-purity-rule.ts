@@ -1,4 +1,4 @@
-import type { PurityTable } from '@ddd-ts-kit/architecture';
+import { type PurityTable, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
 import type { RuleDoc } from '../model/rule-doc';
@@ -15,7 +15,7 @@ import { forbiddenUses } from './forbidden-uses';
 export function definePurityRule(table: PurityTable, doc: RuleDoc): FileRule {
   return {
     id: table.id,
-    description: table.description,
+    description: RULE_DESCRIPTIONS[table.id],
     severity: 'error',
     doc,
     scope: 'file',

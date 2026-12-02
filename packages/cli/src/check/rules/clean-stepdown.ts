@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
 import type { SourceFile } from '../model/source-file';
@@ -11,8 +12,7 @@ const NOT_A_MEMBER = '(?<![\\w$])(?<!(?:^|[^.])\\.)';
 
 export const cleanStepdown: FileRule = {
   id: 'clean/stepdown',
-  description:
-    'A file reads top to bottom: public members before private ones, a function above the functions it calls.',
+  description: RULE_DESCRIPTIONS['clean/stepdown'],
   severity: 'error',
   doc: {
     why: 'A reader opens a file to learn what it does, then, if needed, how. With the public members first and each helper below its first caller, the file reads once from top to bottom, like a newspaper article. Helpers on top force the reader to hold details before knowing what they serve.',

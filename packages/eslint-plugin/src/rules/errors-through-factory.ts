@@ -7,8 +7,6 @@ export const errorsThroughFactory = defineRule<'constructed' | 'constructedRefus
   id: 'errors/through-factory',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Under "stack.refusals": "factories" or "named", a domain error is built by a static factory of its class: no `new` of a class of domain/errors/ outside that class, nor of a class extending DomainRefusal.',
   messages: {
     constructed:
       '`new {{name}}(...)` builds a refusal outside its error class, with whatever code and message the caller writes. Call the static factory named after the refusal, `throw <Concept>Error.<refusal>(...)`, and add it when it is missing: `ddd-ts-kit generate error {{context}} <Concept> <refusal>`.',

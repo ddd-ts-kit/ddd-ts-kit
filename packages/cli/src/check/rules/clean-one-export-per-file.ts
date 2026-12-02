@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import type { ExportVerdict } from '../exports/export-verdict';
 import { judgeExports } from '../exports/judge-exports';
@@ -24,8 +25,7 @@ const COUNT_FIX =
 
 export const cleanOneExportPerFile: FileRule = {
   id: 'clean/one-export-per-file',
-  description:
-    'One exported class, interface or function per file, the file named after it in kebab-case; an index file only re-exports. The types of a signature and the small closed families are read as text: an approximation of what ESLint holds.',
+  description: RULE_DESCRIPTIONS['clean/one-export-per-file'],
   severity: 'error',
   doc: {
     why: 'A file that exports one thing is named after it, found by its name and changed for one reason. A second exported class or function is a second responsibility hiding behind the first name. The companions that stay are the ones that are not a second thing: the types of its signature, its contract constants, a type sharing its name, and a small closed family (a type with its constructors, the accessors of one private state). An index file only re-exports: it says what a folder offers. Tests are not judged. This checker reads declarations as text, so the allowances are an approximation; ESLint is authoritative, and what neither can express is listed with its reason under "onePerFile.allow".',

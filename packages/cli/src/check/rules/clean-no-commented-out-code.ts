@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { commentLines } from '../comments/comment-lines';
 import { looksLikeCode } from '../comments/looks-like-code';
 import type { FileRule } from '../model/rule';
@@ -6,7 +7,7 @@ const FIX = 'Delete it: version control keeps the old version, and code that doe
 
 export const cleanNoCommentedOutCode: FileRule = {
   id: 'clean/no-commented-out-code',
-  description: 'No code in comments, the samples of a JSDoc block aside. Version control remembers.',
+  description: RULE_DESCRIPTIONS['clean/no-commented-out-code'],
   severity: 'error',
   doc: {
     why: 'Nobody dares to delete commented-out code: it looks important and is never run, compiled or tested. It rots while the code around it changes, and misleads the next reader. Version control keeps every past version without that cost.',

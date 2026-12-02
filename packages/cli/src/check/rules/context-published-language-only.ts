@@ -1,9 +1,10 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { FileRule } from '../model/rule';
 import { inContext } from '../support/in-context';
 
 export const contextPublishedLanguageOnly: FileRule = {
   id: 'context/published-language-only',
-  description: "A file imports from another context only through that context's published-language/.",
+  description: RULE_DESCRIPTIONS['context/published-language-only'],
   severity: 'error',
   doc: {
     why: 'A bounded context owns its model and must be free to change it. The published language is the only part designed for others; importing anything else couples two models and turns every refactoring into a cross-team negotiation.',

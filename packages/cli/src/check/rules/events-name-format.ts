@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { ContextLocation } from '@ddd-ts-kit/architecture';
 import { domainEventNames } from '../events/domain-event-names';
 import { eventDeclarations } from '../events/event-declarations';
@@ -15,7 +16,7 @@ interface Named {
 
 export const eventsNameFormat: FileRule = {
   id: 'events/name-format',
-  description: 'Domain and integration event names follow <context>.<aggregate>.<fact-in-past-tense>, in kebab-case.',
+  description: RULE_DESCRIPTIONS['events/name-format'],
   severity: 'error',
   doc: {
     why: 'Event names are routing keys and part of the public contract. A uniform <context>.<aggregate>.<fact> name tells who owns the event and what happened, and never collides across contexts.',

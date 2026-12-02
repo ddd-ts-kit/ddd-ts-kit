@@ -33,8 +33,6 @@ export const cleanFunctionSize = defineRule<'parameters' | 'lines', [Options]>({
   id: 'clean/function-size',
   type: 'suggestion',
   recommended: 'warn',
-  description:
-    'A function has at most 3 parameters and 30 lines (configurable, never above 100 lines); a longer one is doing more than one thing.',
   messages: {
     parameters:
       '{{name}} takes {{count}} parameters (limit {{limit}}, an actor or an instant not counted). Group the parameters that travel together into a typed props object or a value object (`Invoice.draft({ customer, lines, currency, draftedAt })`): they are a concept that has no name yet. Never add one more parameter, nor split the function only to get under the limit.',

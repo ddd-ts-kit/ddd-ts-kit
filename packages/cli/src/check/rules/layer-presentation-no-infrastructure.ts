@@ -1,10 +1,11 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { FileRule } from '../model/rule';
 import { bindingPlace } from '../support/binding-place';
 import { inLayer } from '../support/in-layer';
 
 export const layerPresentationNoInfrastructure: FileRule = {
   id: 'layer/presentation-no-infrastructure',
-  description: 'presentation/ imports application/ (and domain types for mapping), never infrastructure/.',
+  description: RULE_DESCRIPTIONS['layer/presentation-no-infrastructure'],
   severity: 'error',
   doc: {
     why: 'A route translates a transport request into a command or a query and maps the answer back. Reaching an adapter directly skips the use case, so the business rule that guards the operation is skipped too.',

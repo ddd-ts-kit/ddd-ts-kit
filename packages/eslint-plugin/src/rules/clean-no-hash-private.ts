@@ -8,8 +8,6 @@ export const cleanNoHashPrivate = defineRule<'hash'>({
   type: 'suggestion',
   recommended: 'error',
   fixable: 'code',
-  description:
-    'A class member is `private`, never `#name`: one way to say private, the one the compiler checks and the tools of the kit read.',
   messages: {
     hash: '{{className}} declares #{{name}}. Write `private {{name}}`: a member is hidden with the `private` keyword, which reads the same on a field, a method, an accessor and a constructor parameter.',
   },

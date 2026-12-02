@@ -25,7 +25,6 @@ export const cleanNoEscapeHatch = defineRule<'assertion' | 'undescribedDisable',
   id: 'clean/no-escape-hatch',
   type: 'problem',
   recommended: 'error',
-  description: 'No type assertion outside mappers and infrastructure adapters, no eslint-disable without a reason.',
   messages: {
     assertion:
       'The assertion to {{type}} overrules the compiler. Narrow with a type guard, parse the value with a schema, or annotate with `satisfies`; an assertion belongs in a *.mapper.ts or an infrastructure adapter, where foreign data enters.',

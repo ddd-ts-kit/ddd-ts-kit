@@ -20,8 +20,6 @@ export const domainValueObjectImmutability = defineRule<MessageId>({
   id: 'domain/value-object-immutability',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A value object is immutable: every property is readonly, there is no setter and no method writes to `this`.',
   messages: {
     mutableProperty:
       'The property {{name}} of the value object {{className}} is not readonly. Mark it readonly: a value object never changes, an operation returns a new instance.',

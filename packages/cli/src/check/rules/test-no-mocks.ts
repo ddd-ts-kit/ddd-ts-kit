@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { FileRule } from '../model/rule';
 import { inContext } from '../support/in-context';
 
@@ -26,8 +27,7 @@ const FIX =
 
 export const testNoMocks: FileRule = {
   id: 'test/no-mocks',
-  description:
-    "No vi.mock, jest.mock, vi.fn, jest.fn, vi.spyOn, jest.spyOn or mocking library in a context's tests: use the fake of the port.",
+  description: RULE_DESCRIPTIONS['test/no-mocks'],
   severity: 'warn',
   doc: {
     why: 'A mock asserts that a call was made, not that the outcome is right, so it breaks on every refactoring and passes on wrong behaviour. A fake is a working in-memory implementation held to the same contract suite as the real adapter. Tests assert its state, the published events or the returned value.',

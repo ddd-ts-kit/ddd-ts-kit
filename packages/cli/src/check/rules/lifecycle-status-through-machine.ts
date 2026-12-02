@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { isAggregateFile } from '../lifecycle/is-aggregate-file';
 import { machinesImported } from '../lifecycle/machines-imported';
 import { statusWrites } from '../lifecycle/status-writes';
@@ -12,8 +13,7 @@ const COPIED = /^(?:[\w$]+(?:\s*\.\s*[\w$]+)*\s*\.\s*)?status$/;
 
 export const lifecycleStatusThroughMachine: FileRule = {
   id: 'lifecycle/status-through-machine',
-  description:
-    'The status of an aggregate that has a state machine changes only through it: an aggregate that writes a status imports domain/state-machines/<aggregate>.state-machine.ts and writes it from machine.next(..) or machine.start(..), or copies a status already read.',
+  description: RULE_DESCRIPTIONS['lifecycle/status-through-machine'],
   severity: 'error',
   doc: {
     why: 'A state machine says once which status follows which, and what refuses a forbidden transition with a static factory of the concept error. An aggregate that also writes its status by hand keeps a second, silent copy of its lifecycle: a transition the machine forbids happens anyway, and the diagram of CONTEXT.md, drawn from the machine, lies. So an aggregate whose machine exists (domain/state-machines/<aggregate>.state-machine.ts) imports it once it writes a status, and writes its status only from machine.next(..) or machine.start(..), or copies a status it read.',

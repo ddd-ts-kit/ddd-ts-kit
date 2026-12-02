@@ -18,8 +18,6 @@ export const errorsConstructorNotPublic = defineRule<MessageId>({
   id: 'errors/constructor-not-public',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Under "stack.refusals": "factories" or "named", the constructor of an error class of domain/errors/ is not public: the class extends ConceptError or DomainRefusal and declares none, or declares it private or protected.',
   messages: {
     publicConstructor:
       'The constructor of {{className}} is public: anyone can build a refusal with a code and a message of their own. Extend ConceptError of @ddd-ts-kit/kernel and remove the constructor (its own is protected), then build each refusal in a static factory with `{{className}}.refusal(code, message, facts)`.',

@@ -34,8 +34,6 @@ export const eventsOutboxRequired = defineRule<MessageId, [Options]>({
   id: 'events/outbox-required',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Integration events leave through the transactional outbox: domain/ and application/ never reach a broker client, a bus (the EventBus port included) or a part of the outbox.',
   messages: {
     broker: `The {{layer}} layer imports the broker client "{{name}}": an event sent straight to a broker is lost or duplicated when the transaction of the command fails. ${THROUGH_THE_PORT}`,
     concreteBus: `The {{layer}} layer imports {{name}}, which carries events past the outbox: the use case would decide how events leave. ${THROUGH_THE_PORT}`,

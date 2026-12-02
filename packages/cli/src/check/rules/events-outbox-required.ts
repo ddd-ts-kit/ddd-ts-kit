@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import { CONFIG_FILE, type Config } from '../../config';
 import type { Finding } from '../model/finding';
@@ -37,8 +38,7 @@ const STACK_FIX =
 
 export const eventsOutboxRequired: FileRule = {
   id: 'events/outbox-required',
-  description:
-    'With a database, integration events are published through the transactional outbox, never straight to a broker or a bus from a handler.',
+  description: RULE_DESCRIPTIONS['events/outbox-required'],
   severity: 'error',
   doc: {
     why: 'Publishing an event and committing the state change it describes must succeed or fail together. A handler that talks to a broker or a bus publishes events of transactions that roll back, and loses events when the broker is down. Written to the outbox in the transaction of the command, the event is relayed afterwards, whatever the transport.',

@@ -13,7 +13,6 @@ export const eventsNameFormat = defineRule<'format'>({
   id: 'events/name-format',
   type: 'problem',
   recommended: 'error',
-  description: 'Domain and integration event names follow <context>.<aggregate>.<fact-in-past-tense>, in kebab-case.',
   messages: {
     format:
       'The event name "{{value}}" does not follow <context>.<aggregate>.<fact>. Name it "{{context}}.<aggregate>.<fact-in-past-tense>" in kebab-case, for example "{{context}}.invoice.issued".',

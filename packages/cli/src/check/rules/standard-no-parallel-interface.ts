@@ -1,4 +1,4 @@
-import { BOUNDARY_NAMES, standardNamesIn } from '@ddd-ts-kit/architecture';
+import { BOUNDARY_NAMES, standardNamesIn, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { parallelNames } from '@ddd-ts-kit/architecture';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
@@ -12,8 +12,7 @@ const DECLARATION =
 
 export const standardNoParallelInterface: FileRule = {
   id: 'standard/no-parallel-interface',
-  description:
-    'No home-made copy of a standard interface of the kernel (ILogger, UserContext, PaginatedResult, CronJob, ErrorTracker): use the kernel one and extend it by declaration merging.',
+  description: RULE_DESCRIPTIONS['standard/no-parallel-interface'],
   severity: 'warn',
   doc: {
     why: 'The kernel defines the shapes every project shares (Actor, Session, ExecutionContext, Logger, Metrics, Cache, Page and PageRequest, AuditStamp, Clock, IdGenerator, UnitOfWork, JobScheduler, ScheduledJob, ErrorReporter) so that adapters, middlewares and tooling written once fit them all. A home-made ILogger or UserContext next to them forks the shape: every adapter then needs a translation, and the fields of the project never reach the standard logs, spans and audit entries. A project adds its fields by declaration merging of the extension interfaces the kernel leaves open.',

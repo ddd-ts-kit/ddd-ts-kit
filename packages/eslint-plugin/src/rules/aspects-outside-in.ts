@@ -10,8 +10,6 @@ export const aspectsOutsideIn = defineRule<'decorators'>({
   id: 'aspects/outside-in',
   type: 'problem',
   recommended: 'error',
-  description:
-    'The decorator form of an aspect is imported only by an adapter in infrastructure/ or by the platform; everywhere else an aspect is applied at the composition root.',
   messages: {
     decorators: `"${DECORATORS}" is imported in {{place}}: an aspect decorator belongs on an adapter class. Apply the aspect at the composition root instead (\`.with(...)\` on the binding, or the \`decorate\` hook), or move the decorated class to infrastructure/ of its context or to the platform.`,
   },

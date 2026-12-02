@@ -38,8 +38,6 @@ export const eventSourcingStateInApply = defineRule<MessageId>({
   id: 'event-sourcing/state-in-apply',
   type: 'problem',
   recommended: 'error',
-  description:
-    'An event-sourced aggregate changes its state only in its apply methods (`apply<Fact>`, `restore` for a snapshot), and an apply method records no event.',
   messages: {
     outsideApply:
       '{{method}} of the event-sourced aggregate {{className}} writes {{target}} outside an apply method. Record the event of what the command decided, `this.record(new <Fact>(...))`, and change the state in `apply<Fact>(event)`: a replay rebuilds only what the apply methods write.',

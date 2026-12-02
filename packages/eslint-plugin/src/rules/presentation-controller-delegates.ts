@@ -25,8 +25,6 @@ export const presentationControllerDelegates = defineRule<MessageId>({
   id: 'presentation/controller-delegates',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A controller decides nothing: its constructor takes the bus of its method (`CommandBus` for POST, PUT, PATCH and DELETE, `QueryBus` for GET and HEAD), a request mapper and a serializer, and nothing else.',
   messages: {
     foreignDependency:
       '{{className}} is given {{type}}. A controller calls its bus and nothing else: a repository, a port or a service belongs behind a use case. Send a command or a query, and let a request mapper (`*.mapper.ts`) or a serializer (`*.serializer.ts`) translate.',

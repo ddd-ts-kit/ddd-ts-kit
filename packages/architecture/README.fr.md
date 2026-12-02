@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:a6424e884298cfa4 -->
+<!-- translation-of: README.md sha256:8ba53debd566ce99 -->
 
 # @ddd-ts-kit/architecture
 
@@ -40,7 +40,8 @@ construire votre propre outil sur le même modèle : un script du pipeline, une 
 | `parallelNames(standardInterfaces)` | les noms d'une copie maison d'une interface standard du noyau, chacun avec ce qu'il faut utiliser à la place |
 | `outerEntry(layer, specifier, allowed)` | ce que contient un point d'entrée d'un *package* autorisé du kit quand il relève d'une couche extérieure à `domain/` ou à `application/` (un adaptateur, le câblage d'un conteneur, des doublures de test, les points d'entrée du noyau pour l'infrastructure, son point d'entrée d'application pour le domaine), ou rien |
 | `outerEntries(layer, allowed)` | les mêmes points d'entrée sous forme de liste, ceux des *packages* autorisés que la liste d'autorisations ne nomme pas eux-mêmes : ce avec quoi se configure un outil qui lit un graphe résolu et aucun import, le fichier dependency-cruiser qu'écrit `ddd-ts-kit depcruise-config` |
-| `PURITY_TABLES` | pour chaque règle `purity/*`, sa description, sa phrase de correction et ce qu'elle interdit dans `domain/` et `application/` : membres d'un global, appels, constructions, modules, imports nommés |
+| `RULE_DESCRIPTIONS` | pour chaque identifiant de règle que tient le plugin ESLint, seul ou avec `ddd-ts-kit check`, la phrase qui énonce la règle, dans les mots de la section 3 de `docs/ARCHITECTURE.md` : ce qu'affichent `ddd-ts-kit rules` et `explain`, et ce que la règle ESLint porte dans son `meta.docs` |
+| `PURITY_TABLES` | pour chaque règle `purity/*`, sa phrase de correction et ce qu'elle interdit dans `domain/` et `application/` : membres d'un global, appels, constructions, modules, imports nommés |
 | `forbiddenMember`, `forbiddenCall`, `forbiddenConstruction`, `forbiddenNamedImport` | comment un constat nomme un usage qu'une table de pureté interdit, ou rien quand elle l'autorise |
 
 <!-- checked sample -->
@@ -117,8 +118,10 @@ ainsi, dans `PURITY_TABLES` ; une *spec* de la CLI fait passer les mêmes source
 analyseurs et les tient à la même règle, sur la même ligne, dans les mêmes mots.
 
 Les tables que lisent plusieurs règles sont ici aussi : les fichiers de rôle du style déclaré,
-les noms des interfaces standard, les participes passés d'un nom d'événement. La description et
-les messages des autres règles sont encore écrits par chaque analyseur, qui juge sa propre part
+les noms des interfaces standard, les participes passés d'un nom d'événement. La description de
+chaque règle que tient le plugin est ici elle aussi, dans `RULE_DESCRIPTIONS` : une phrase qui
+énonce la règle, quel que soit l'analyseur qui la dit, et une *spec* de la CLI y tient les deux.
+Les messages des autres règles sont encore écrits par chaque analyseur, qui juge sa propre part
 d'une règle : le plugin le code d'une source, le *checker* le projet.
 
 ## Limites

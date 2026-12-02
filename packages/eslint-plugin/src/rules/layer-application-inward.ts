@@ -15,8 +15,6 @@ export const layerApplicationInward = defineRule<'package' | 'entry' | 'outsideC
   id: 'layer/application-inward',
   type: 'problem',
   recommended: 'error',
-  description:
-    'application/ imports domain/, application/, published languages and the allowed kernel packages: never infrastructure/, presentation/, a framework or a driver. A background job (application/background/*.background-job.ts) also imports @ddd-ts-kit/validation and the validation library of the stack, for the schema of its payload.',
   messages: {
     outsideConcern: OUTSIDE_CONCERN_MESSAGE,
     entry: OUTER_ENTRY_MESSAGE,

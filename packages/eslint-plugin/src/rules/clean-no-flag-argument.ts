@@ -10,7 +10,6 @@ export const cleanNoFlagArgument = defineRule<'flag'>({
   id: 'clean/no-flag-argument',
   type: 'suggestion',
   recommended: 'warn',
-  description: 'No boolean parameter on a public method of the domain or a use case: two intentions are two methods.',
   messages: {
     flag: '{{className}}.{{method}} takes the flag "{{flag}}". Split {{method}} into two methods named after each intention, so that a call site says what it does without a true or false to decode.',
   },

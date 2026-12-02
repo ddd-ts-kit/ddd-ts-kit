@@ -21,8 +21,6 @@ export const layerDomainPurity = defineRule<MessageId>({
   id: 'layer/domain-purity',
   type: 'problem',
   recommended: 'error',
-  description:
-    'domain/ imports only its own domain/, the shared kernel and the allowed kernel packages: no framework, ORM, validation library or Node built-in.',
   messages: {
     outsideConcern: OUTSIDE_CONCERN_MESSAGE,
     entry: OUTER_ENTRY_MESSAGE,

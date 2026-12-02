@@ -6,6 +6,7 @@ import {
   forbiddenNamedImport,
   GLOBAL_OBJECTS,
   PURITY_TABLES,
+  RULE_DESCRIPTIONS,
 } from '../src';
 
 const CLOCK = PURITY_TABLES['purity/no-system-clock'];
@@ -16,7 +17,7 @@ describe('the tables of the purity rules', () => {
   it('hold one table per rule, under its id, with what it says', () => {
     for (const [id, table] of Object.entries(PURITY_TABLES)) {
       expect(table.id).toBe(id);
-      expect(table.description).toMatch(/domain\/ or application\//);
+      expect(RULE_DESCRIPTIONS[table.id]).toMatch(/domain\/ or application\//);
       expect(table.fix).not.toBe('');
     }
 

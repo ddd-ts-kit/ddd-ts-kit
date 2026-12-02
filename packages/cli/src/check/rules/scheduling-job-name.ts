@@ -1,4 +1,4 @@
-import { isJobFile } from '@ddd-ts-kit/architecture';
+import { isJobFile, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { wholeLiteral } from '../declarations/whole-literal';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
@@ -15,8 +15,7 @@ const UNIQUE_FIX =
 
 export const schedulingJobName: FileRule = {
   id: 'scheduling/job-name',
-  description:
-    'A job is named by a string literal `<context>.<job-name>` in lower-case kebab-case, the context being its own; systemActor(..) of a job file passes that same name; a job name is unique in the project.',
+  description: RULE_DESCRIPTIONS['scheduling/job-name'],
   severity: 'error',
   doc: {
     why: 'The name of a job is its identity everywhere a run leaves a trace: the scheduler and its lock, the settings that enable or reschedule it, the logs, the metrics and the audit trail, where the job is the system actor of the command it sends. It is written once as a string literal, `<context>.<job-name>` in lower-case kebab-case, so that it survives the renaming of a class and tells which context owns the job. Two jobs under one name share a lock and overwrite each other, so a name is unique in the project.',

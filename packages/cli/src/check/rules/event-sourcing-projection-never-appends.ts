@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { kernelNames, type NamedImport } from '../event-sourcing/kernel-names';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
@@ -14,8 +15,7 @@ const FIX =
 
 export const eventSourcingProjectionNeverAppends: FileRule = {
   id: 'event-sourcing/projection-never-appends',
-  description:
-    'A projection never appends to a stream: it names no event store, and a projection fed by the event store names no repository of domain/repositories/ either.',
+  description: RULE_DESCRIPTIONS['event-sourcing/projection-never-appends'],
   severity: 'error',
   doc: {
     why: "A projection turns facts into a read model; it is replayed from position zero whenever its read model is rebuilt. A projection that appends to a stream would append again at every rebuild, and makes the read side decide facts. Judged: production files of application/projections/ and any file declaring a class with @Projection; naming EventStore or EventSourcedRepository of @ddd-ts-kit/kernel is reported, and so is anything imported from domain/repositories/ in a projection declared @Projection(name, { feed: 'event-store' }). A projection fed by the dispatcher keeps the imports it had before event sourcing.",

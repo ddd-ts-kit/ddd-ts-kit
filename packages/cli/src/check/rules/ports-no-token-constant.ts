@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import { bindingCalls } from '../declarations/binding-calls';
 import { dependencyLists } from '../declarations/dependency-lists';
@@ -16,8 +17,7 @@ const PORT_FIX =
 
 export const portsNoTokenConstant: FileRule = {
   id: 'ports/no-token-constant',
-  description:
-    'No injection token beside the port: no token(), no Symbol or string token, no UPPER_SNAKE_CASE name in a dependency list, no *.ports.ts nor tokens.ts file.',
+  description: RULE_DESCRIPTIONS['ports/no-token-constant'],
   severity: 'error',
   doc: {
     why: 'The abstract class of a port is its injection token: it names the dependency, carries its type and lets the compiler check a dependency list against a constructor. A constant beside it (a token() call, a Symbol, a string, an UPPER_SNAKE_CASE name in a list) is a second name for the same thing that nothing ties to the type, and a file of tokens is one more place to keep in step with the ports. There is one way to name a dependency: the class.',

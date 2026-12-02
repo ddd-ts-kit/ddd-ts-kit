@@ -20,8 +20,6 @@ export const testNoLogic = defineRule<'logic'>({
   id: 'test/no-logic',
   type: 'suggestion',
   recommended: 'error',
-  description:
-    'A test holds no `if`, `switch`, ternary, loop or `try`: it arranges, acts and asserts; a case per row is an `it.each`, a decision belongs to a builder, a fake or a helper.',
   messages: {
     logic:
       '{{what}} in a test: a test holds no logic. It arranges, acts and asserts, and fails for one reason a reader finds without running it. A case per row is an `it.each` with the rows as its table; a decision belongs to a builder (`anInvoice().paid()`), to a fake (`mailer.failNextWith(...)`) or to a helper named after what it decides, in test/e2e/support or next to the world of the context.',

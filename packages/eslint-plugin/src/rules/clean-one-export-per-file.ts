@@ -26,8 +26,6 @@ export const cleanOneExportPerFile = defineRule<'several' | 'fileName' | 'entry'
   id: 'clean/one-export-per-file',
   type: 'suggestion',
   recommended: 'error',
-  description:
-    'A source file exports one class, interface or function, with the types of its own signature, and is named after it; an entry file only re-exports.',
   messages: {
     several:
       'This file exports {{count}} classes, interfaces or functions ({{names}}) that are not one thing. Keep one per file, named after it in kebab-case, with the types of its own signature; move each other one to its own file. Exports that really are one thing (a closed family) are declared in `onePerFile.allow` of ddd-ts-kit.config.json with the reason.',

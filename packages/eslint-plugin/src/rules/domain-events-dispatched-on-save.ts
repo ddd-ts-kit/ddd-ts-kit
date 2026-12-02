@@ -22,8 +22,6 @@ export const domainEventsDispatchedOnSave = defineRule<'pulled' | 'dispatcher'>(
   id: 'domain-events/dispatched-on-save',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Domain events leave with the save: no `takeRecordedEvents()` in application/ or infrastructure/, no DomainEventDispatcher in a command, a query or a repository adapter.',
   messages: {
     pulled: `\`${PULL}()\` is called in {{place}}: ${ON_SAVE}`,
     dispatcher: `${DISPATCHER} is {{how}} in {{place}}: ${ON_SAVE}`,

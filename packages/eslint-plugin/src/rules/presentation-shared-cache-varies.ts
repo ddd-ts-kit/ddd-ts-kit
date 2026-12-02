@@ -13,8 +13,6 @@ export const presentationSharedCacheVaries = defineRule<MessageId>({
   id: 'presentation/shared-cache-varies',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A route, a controller or a route group that knows its caller (behind a guard other than `Public`, or naming security schemes) and declares a `public` cache policy names in `vary` the request headers its answer depends on: a shared cache never hands the answer of one caller to the next.',
   messages: {
     sharedWithoutVary:
       'This {{what}} keeps its answers in shared caches (`scope: public`) and {{why}}. A shared cache files an answer by its URL and hands it to the next caller: declare `scope: CacheScope.private`, or name in `vary` the request headers the answer depends on (`Authorization`, a tenant header). Never cache a decision of authorization across actors.',

@@ -81,6 +81,7 @@ export { forbiddenNamedImport } from './purity/forbidden-named-import';
 export { GLOBAL_OBJECTS } from './purity/global-objects';
 export type { PurityTable } from './purity/purity-table';
 export { PURITY_TABLES } from './purity/purity-tables';
+export { RULE_DESCRIPTIONS, type DescribedRuleId } from './rules/rule-descriptions';
 export { isBackgroundJobFile } from './roles/is-background-job-file';
 export { isJobFile } from './roles/is-job-file';
 export { JAVASCRIPT_GLOBALS } from './language/javascript-globals';

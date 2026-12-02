@@ -91,8 +91,6 @@ export const cleanNoNoiseComment = defineRule<Noise | 'restatesName'>({
   id: 'clean/no-noise-comment',
   type: 'suggestion',
   recommended: 'warn',
-  description:
-    'No comment that restates the code, no banner, no journal, no closing-brace comment, no @param without description.',
   messages: {
     banner:
       'The comment is a banner: "{{excerpt}}". Delete it; if the file needs sections, it holds several concepts that deserve their own files.',

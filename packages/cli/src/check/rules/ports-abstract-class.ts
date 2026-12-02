@@ -1,4 +1,4 @@
-import { isPortFile } from '@ddd-ts-kit/architecture';
+import { isPortFile, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import type { Finding } from '../model/finding';
 import type { FileRule } from '../model/rule';
@@ -17,8 +17,7 @@ const SHAPE_FIX =
 
 export const portsAbstractClass: FileRule = {
   id: 'ports/abstract-class',
-  description:
-    'A port is an abstract class with abstract members only: no constructor, no body, no initializer, no private or protected member; a port file declares one abstract class and no interface.',
+  description: RULE_DESCRIPTIONS['ports/abstract-class'],
   severity: 'error',
   doc: {
     why: 'A port is a contract and, at once, the injection token under which its adapter is bound: the abstract class names the dependency and carries its type. A port that holds a body, a constructor, an initializer or a hidden member is no longer a contract: a fake or a plain object cannot stand for it, and the container refuses to bind it. An interface vanishes at run time and cannot be a token, so a port file declares none, and a port file that declares no abstract class at all (a type, a token) is reported too. One exception is a member: `static readonly tokenKey`, the identity of a port a published package exposes. Checked in domain/repositories/*.repository.ts and application/ports/*.port.ts.',

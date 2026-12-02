@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { commentLines, type CommentLine } from '../comments/comment-lines';
 import { isDirective } from '../comments/is-directive';
 import { restatesName } from '../comments/restates-name';
@@ -60,8 +61,7 @@ const DETECTORS: readonly Detector[] = [
 
 export const cleanNoNoiseComment: FileRule = {
   id: 'clean/no-noise-comment',
-  description:
-    'No comment that restates the code, no banner, no journal, no closing-brace comment, no @param without description.',
+  description: RULE_DESCRIPTIONS['clean/no-noise-comment'],
   severity: 'warn',
   doc: {
     why: 'A comment that repeats the name, draws a banner or records who changed what adds reading time and no information, and it drifts from the code it sits on. Comments are kept for what the code cannot say: why, a warning, an external reference.',

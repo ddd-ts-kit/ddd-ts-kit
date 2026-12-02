@@ -14,8 +14,6 @@ export const authzFieldsBySchema = defineRule<MessageId>({
   id: 'authz/fields-by-schema',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A query never shapes its answer by the roles of the actor: a field reserved to some callers is marked on the response schema with withFieldAccess.',
   messages: {
     roles: `The query tests {{access}}: an answer shaped by role differs in every representation and in no contract. ${INSTEAD}`,
     roleTest: `The query compares {{access}} with a role name. ${INSTEAD}`,

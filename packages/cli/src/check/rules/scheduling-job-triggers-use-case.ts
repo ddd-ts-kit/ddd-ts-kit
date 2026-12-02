@@ -1,4 +1,4 @@
-import { isJobFile } from '@ddd-ts-kit/architecture';
+import { isJobFile, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { Location } from '@ddd-ts-kit/architecture';
 import { classesOf } from '../declarations/classes-of';
 import { dependencyLists } from '../declarations/dependency-lists';
@@ -24,8 +24,7 @@ const PLACE_FIX =
 
 export const schedulingJobTriggersUseCase: FileRule = {
   id: 'scheduling/job-triggers-use-case',
-  description:
-    'A job only triggers use cases: a class of application/scheduling/*.job.ts implements ScheduledJob, sends a command from run, and depends on no repository, no part of the model and no adapter.',
+  description: RULE_DESCRIPTIONS['scheduling/job-triggers-use-case'],
   severity: 'error',
   doc: {
     why: 'A job says when something happens, a use case says what. A job that loads an aggregate, calls a repository or an adapter is a use case nobody can send by another way: no permission, no unit of work, no audit entry, no test through the bus. Kept to one command sent through the CommandBus port, the job is a line of schedule, and the work is a handler like any other. It lives in application/scheduling/*.job.ts, implements ScheduledJob, and depends on buses and ports only.',

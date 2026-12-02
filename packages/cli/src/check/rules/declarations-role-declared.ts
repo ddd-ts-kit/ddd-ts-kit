@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import { DECLARED_ROLES, declaredRoleOf, type DeclaredRole } from '../../declared';
 import { classesOf } from '../declarations/classes-of';
@@ -30,8 +31,7 @@ interface Decorated {
 
 export const declarationsRoleDeclared: FileRule = {
   id: 'declarations/role-declared',
-  description:
-    'In the declared style, a role file exports a class carrying the decorator of its role, with its names written as string literals (a domain event handler writes none: it is attached under the name its event class declares), and domain/ declares nothing.',
+  description: RULE_DESCRIPTIONS['declarations/role-declared'],
   severity: 'error',
   doc: {
     why: 'In the declared style nothing lists the classes of a context: a class is registered because its file has the name of a role and its decorator says which one. A role file whose class declares nothing, or declares another role, is wired nowhere and nobody is told. The names a declaration writes (a consumer, a policy; the name of a job is held by scheduling/job-name) are identities kept in stores and logs, so they are literals; a domain event handler writes none, it is attached under the name its event class declares once, static readonly eventName. The domain declares nothing: a decorator there would make the model depend on its own wiring. Checked in declared-style projects only.',

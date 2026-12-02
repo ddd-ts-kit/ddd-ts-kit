@@ -14,8 +14,6 @@ export const portsValueImport = defineRule<'typeImport'>({
   type: 'problem',
   recommended: 'error',
   fixable: 'code',
-  description:
-    'A port named in a dependency list or given to bind is imported as a value: the class is the injection token, and a type import erases it.',
   messages: {
     typeImport:
       '{{name}} is used as an injection token but is imported with `import type`. Import it as a value (`import { {{name}} } from ..`): the abstract class is the token, and a type-only import leaves nothing to bind or to resolve when the file runs.',

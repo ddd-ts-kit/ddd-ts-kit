@@ -1,3 +1,4 @@
+import { RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import type { Location } from '@ddd-ts-kit/architecture';
 import { declaredRoleOf } from '../../declared/declared-role-of';
 import { readInjections } from '../../declared/injection/read-injections';
@@ -16,8 +17,7 @@ const NAME_THE_PORT =
 
 export const portsNoConcreteDependency: FileRule = {
   id: 'ports/no-concrete-dependency',
-  description:
-    'A dependency is named by its port: no class imported from infrastructure/ or from test/fakes/ of a context in a dependency list, nor as the type of a constructor parameter of a declared class.',
+  description: RULE_DESCRIPTIONS['ports/no-concrete-dependency'],
   severity: 'error',
   doc: {
     why: 'What a class is given says what it needs, not who provides it. A constructor parameter typed by an adapter of infrastructure/ or by a fake of test/fakes/, or a dependency list that names one, ties the class to one implementation: the adapter can no longer be replaced at the composition root, and a test can no longer give its fake. The parameter is typed by the port, a list names the port, and the choice of the implementation stays in one place. In the declared style the constructor of a class that lists nothing is its statement of dependencies, so its parameter types are held like the entries of a list.',

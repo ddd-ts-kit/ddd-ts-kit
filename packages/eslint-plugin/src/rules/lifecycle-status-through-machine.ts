@@ -14,8 +14,6 @@ export const lifecycleStatusThroughMachine = defineRule<MessageId>({
   id: 'lifecycle/status-through-machine',
   type: 'problem',
   recommended: 'error',
-  description:
-    'In an aggregate that imports its state machine, the status is written only from the machine (`machine.next(...)`, `machine.start(...)`) or copied from a status already read.',
   messages: {
     notThroughMachine:
       "{{className}} writes its status without its state machine ({{value}}). Ask the machine: `status: {{machine}}.next(this.state.status, '<transition>')`, so that a forbidden transition is refused in one place.",
