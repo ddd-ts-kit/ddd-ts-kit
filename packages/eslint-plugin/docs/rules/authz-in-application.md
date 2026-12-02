@@ -28,7 +28,7 @@ In `infrastructure/`:
 In `domain/`:
 
 - any import from `@ddd-ts-kit/auth`
-- an import of `Actor`, `Actored`, `ActorContext`, `Session` or `ExecutionContext` from `@ddd-ts-kit/kernel`
+- an import of `Actor`, `Actored`, `ActorContext`, `Session` or `ExecutionContext` from `@ddd-ts-kit/kernel/application`
 - a read of `.roles` or `.permissions` on anything but `this`
 
 Incorrect:

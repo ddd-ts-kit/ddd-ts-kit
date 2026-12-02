@@ -1,5 +1,5 @@
 [English](context-extractable.md) · **Français**
-<!-- translation-of: context-extractable.md sha256:9c8ef03d79be6af4 -->
+<!-- translation-of: context-extractable.md sha256:5214c2fd167bae16 -->
 
 # ddd-ts-kit/context-extractable
 
@@ -91,7 +91,7 @@ Dans le style déclaré, il n'y a pas de fichier de module : une classe nomme le
 | `application/scheduling/**/*.job.ts` | *job* planifié |
 | `infrastructure/persistence/**/*.repository.ts`, `infrastructure/**/*.gateway.ts`, `infrastructure/**/*.adapter.ts` | adaptateur |
 
-Les ports du même contexte, de `@ddd-ts-kit/kernel`, de `@ddd-ts-kit/auth` et du répertoire de la plateforme sont ce avec quoi un fichier de rôle se câble. Une définition d'événement d'intégration importée du langage publié d'un contexte amont (`productListedV1`) n'est pas un port et n'est pas signalée. Un fichier de module conservé dans un projet de style déclaré est jugé comme dans le style explicite, et un projet de style explicite est jugé comme avant.
+Les ports du même contexte, de `@ddd-ts-kit/kernel/application`, de `@ddd-ts-kit/auth` et du répertoire de la plateforme sont ce avec quoi un fichier de rôle se câble. Une définition d'événement d'intégration importée du langage publié d'un contexte amont (`productListedV1`) n'est pas un port et n'est pas signalée. Un fichier de module conservé dans un projet de style déclaré est jugé comme dans le style explicite, et un projet de style explicite est jugé comme avant.
 
 ## Options
 

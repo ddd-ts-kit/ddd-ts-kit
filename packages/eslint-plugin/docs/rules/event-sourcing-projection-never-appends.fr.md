@@ -1,5 +1,5 @@
 [English](event-sourcing-projection-never-appends.md) · **Français**
-<!-- translation-of: event-sourcing-projection-never-appends.md sha256:d3f1dff5870e7a18 -->
+<!-- translation-of: event-sourcing-projection-never-appends.md sha256:fd9d26b9a91c40d4 -->
 
 # ddd-ts-kit/event-sourcing-projection-never-appends
 
@@ -13,7 +13,7 @@ Une projection transforme des faits en modèle de lecture et se rejoue depuis la
 
 ## Signalé
 
-- un import de `EventStore` ou de `EventSourcedRepository` depuis `@ddd-ts-kit/kernel`, dans toute projection
+- un import de `EventStore` depuis `@ddd-ts-kit/kernel/application` ou de `EventSourcedRepository` depuis `@ddd-ts-kit/kernel/event-sourcing`, dans toute projection
 - un import de quoi que ce soit de `domain/repositories/`, dans une projection déclarée `@Projection(name, { feed: 'event-store' })`
 
 Une projection alimentée par le répartiteur (dispatcher) peut toujours nommer un port de *repository*, comme elle le pouvait avant l'*event sourcing* : elle n'est pas rejouée depuis la position zéro, et un projet qui n'opte pas pour l'*event sourcing* ne voit aucun nouveau constat.

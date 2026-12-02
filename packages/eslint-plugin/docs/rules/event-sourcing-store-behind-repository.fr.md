@@ -1,5 +1,5 @@
 [English](event-sourcing-store-behind-repository.md) · **Français**
-<!-- translation-of: event-sourcing-store-behind-repository.md sha256:2790cec1cc8acf16 -->
+<!-- translation-of: event-sourcing-store-behind-repository.md sha256:4d2d46f787408151 -->
 
 # ddd-ts-kit/event-sourcing-store-behind-repository
 
@@ -13,7 +13,7 @@ Le domaine et les cas d'usage voient un agrégat en *event sourcing* comme n'imp
 
 ## Signalé
 
-- un import de `EventStore`, `SnapshotStore`, `CheckpointStore`, `EventSourcedRepository`, `EventSerializer`, `CatchUpSubscription` ou `InMemoryEventStore` depuis `@ddd-ts-kit/kernel`
+- un import de `EventStore`, `SnapshotStore` ou `CheckpointStore` depuis `@ddd-ts-kit/kernel/application`, ou de `EventSourcedRepository`, `EventSerializer`, `CatchUpSubscription` ou `InMemoryEventStore` depuis `@ddd-ts-kit/kernel/event-sourcing`
 
 Incorrect :
 

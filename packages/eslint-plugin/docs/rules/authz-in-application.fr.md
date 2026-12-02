@@ -1,5 +1,5 @@
 [English](authz-in-application.md) · **Français**
-<!-- translation-of: authz-in-application.md sha256:a70884e67b6d37ee -->
+<!-- translation-of: authz-in-application.md sha256:5f8435c89a220b6d -->
 
 # ddd-ts-kit/authz-in-application
 
@@ -29,7 +29,7 @@ Dans `infrastructure/` :
 Dans `domain/` :
 
 - tout import de `@ddd-ts-kit/auth`
-- un import de `Actor`, `Actored`, `ActorContext`, `Session` ou `ExecutionContext` de `@ddd-ts-kit/kernel`
+- un import de `Actor`, `Actored`, `ActorContext`, `Session` ou `ExecutionContext` de `@ddd-ts-kit/kernel/application`
 - une lecture de `.roles` ou `.permissions` sur autre chose que `this`
 
 Incorrect :

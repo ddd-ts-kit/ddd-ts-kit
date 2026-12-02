@@ -12,7 +12,7 @@ The domain and the use cases see an event-sourced aggregate as they see any othe
 
 ## Reported
 
-- an import of `EventStore`, `SnapshotStore`, `CheckpointStore`, `EventSourcedRepository`, `EventSerializer`, `CatchUpSubscription` or `InMemoryEventStore` from `@ddd-ts-kit/kernel`
+- an import of `EventStore`, `SnapshotStore` or `CheckpointStore` from `@ddd-ts-kit/kernel/application`, or of `EventSourcedRepository`, `EventSerializer`, `CatchUpSubscription` or `InMemoryEventStore` from `@ddd-ts-kit/kernel/event-sourcing`
 
 Incorrect:
 
