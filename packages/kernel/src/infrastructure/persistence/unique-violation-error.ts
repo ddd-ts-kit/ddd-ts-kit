@@ -1,4 +1,4 @@
-import { ConflictError } from './conflict-error';
+import { ConflictError } from '../../domain/errors/conflict-error';
 
 /**
  * The database refused to store an aggregate because a value it keeps unique (an email, a

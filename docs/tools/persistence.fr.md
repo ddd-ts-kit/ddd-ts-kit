@@ -1,5 +1,5 @@
 [English](persistence.md) · **Français**
-<!-- translation-of: persistence.md sha256:0f535ba4d76a9c0f -->
+<!-- translation-of: persistence.md sha256:5c1bb11306afa225 -->
 
 # Persistance : Drizzle, Knex, Prisma, TypeORM, et quelle base de données
 
@@ -290,7 +290,10 @@ deux. Sur PostgreSQL, une insertion dont la cible de conflit est l'id seul la l�
 les deux insertions se rencontrent d'abord sur l'autre index unique : `insertIgnoringConflict`
 insère donc par `ON CONFLICT DO NOTHING`, et seulement quand rien n'a été écrit par
 `ON CONFLICT (id) DO NOTHING`, ce qui distingue un id pris d'une valeur prise. Un *handler* qui a une réponse métier pour
-la valeur prise (`EMAIL_TAKEN`) attrape `UniqueViolationError` et lève son propre refus. Sur
+la valeur prise (`EMAIL_TAKEN`) attrape la `ConflictError` de l'enregistrement et lève son propre refus :
+`UniqueViolationError` et `TransactionConflictError` sont ce qu'une base a répondu, exportées par
+`@ddd-ts-kit/kernel/infrastructure` pour les adaptateurs qui les lèvent, et un cas d'usage lit
+leurs parentes, `ConflictError` et `ConcurrencyError` du domaine, ou le `code`. Sur
 MySQL, qui n'a pas de cible de conflit et dont `INSERT IGNORE` écarte aussi cette ligne,
 `insertIgnoringConflict` de Knex et de TypeORM demande si une ligne détient l'id quand rien n'a
 été écrit, et lève `UniqueViolationError` quand aucune ne le détient, comme `rowsCreated` sur

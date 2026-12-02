@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import { UniqueViolationError } from '@ddd-ts-kit/kernel';
+import { UniqueViolationError } from '@ddd-ts-kit/kernel/infrastructure';
 import { dialectOf } from './dialect-of';
 
 export interface IgnoringInsert {

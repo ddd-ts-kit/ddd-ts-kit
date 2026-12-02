@@ -278,7 +278,10 @@ column too: one writes the row and the other is answered `ConcurrencyError`, nev
 target is the id alone would raise it, since the two inserts meet on the other unique index
 first, so `insertIgnoringConflict` inserts with `ON CONFLICT DO NOTHING`, and only when that
 wrote nothing with `ON CONFLICT (id) DO NOTHING`, which tells a taken id from a taken value. A handler that has a business answer
-for the taken value (`EMAIL_TAKEN`) catches `UniqueViolationError` and raises its own refusal.
+for the taken value (`EMAIL_TAKEN`) catches the `ConflictError` of the save and raises its own refusal:
+`UniqueViolationError` and `TransactionConflictError` are what a database answered, exported by
+`@ddd-ts-kit/kernel/infrastructure` for the adapters that raise them, and a use case reads their
+parents, `ConflictError` and `ConcurrencyError` of the domain, or the `code`.
 On MySQL, which has no conflict target and whose `INSERT IGNORE` skips that row too,
 `insertIgnoringConflict` of Knex and of TypeORM asks whether a row holds the id when nothing was
 written, and raises `UniqueViolationError` when none does, as `rowsCreated` does on Prisma.

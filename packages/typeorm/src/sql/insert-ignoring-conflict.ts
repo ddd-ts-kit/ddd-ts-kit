@@ -1,5 +1,5 @@
 import type { EntityManager, EntitySchema, InsertQueryBuilder, ObjectLiteral, QueryDeepPartialEntity } from 'typeorm';
-import { UniqueViolationError } from '@ddd-ts-kit/kernel';
+import { UniqueViolationError } from '@ddd-ts-kit/kernel/infrastructure';
 import { inserted } from './inserted';
 
 /**

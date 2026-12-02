@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { UnitOfWork } from '../../application/ports/unit-of-work';
-import { TransactionConflictError } from '../../domain/errors/transaction-conflict-error';
+import { TransactionConflictError } from '../persistence/transaction-conflict-error';
 import { isTransactionConflict } from '../persistence/is-transaction-conflict';
 import { isTransactionTimeout } from '../persistence/is-transaction-timeout';
 import { TransactionTimeoutError } from '../persistence/transaction-timeout-error';

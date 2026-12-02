@@ -1,6 +1,6 @@
 import knex, { type Knex } from 'knex';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { UniqueViolationError } from '@ddd-ts-kit/kernel';
+import { UniqueViolationError } from '@ddd-ts-kit/kernel/infrastructure';
 import { createOutboxTables, insertIgnoringConflict } from '../src';
 import { FakeMySqlClient } from './support/mysql/fake-mysql-client';
 

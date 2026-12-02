@@ -1,4 +1,4 @@
-import { UniqueViolationError } from '@ddd-ts-kit/kernel';
+import { UniqueViolationError } from '@ddd-ts-kit/kernel/infrastructure';
 
 /** The aggregate whose row the first save created, or skipped. */
 export interface CreatedKey {

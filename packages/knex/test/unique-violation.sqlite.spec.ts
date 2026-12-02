@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { AggregateRoot, UniqueViolationError } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { UniqueViolationError } from '@ddd-ts-kit/kernel/infrastructure';
 import { optimisticUpdate } from '../src';
 import { createSqliteDatabase, type TestSqliteDatabase } from './support/sqlite';
 

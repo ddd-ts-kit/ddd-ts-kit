@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ConcurrencyError, UniqueViolationError, type Repository } from '@ddd-ts-kit/kernel';
+import { ConcurrencyError, type Repository } from '@ddd-ts-kit/kernel';
+import { UniqueViolationError } from '@ddd-ts-kit/kernel/infrastructure';
 import { InMemoryRepository, resetSequences } from '../src';
 import { repositoryContract } from '../src/contracts';
 import { anOrder } from './support/builders';

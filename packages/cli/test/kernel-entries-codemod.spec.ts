@@ -106,6 +106,20 @@ describe('a name that changes entry, an import or a re-export', () => {
     );
   });
 
+  it('takes the two errors an adapter raises on the answer of a database from the infrastructure, their parents left at the root', () => {
+    const source = lines(
+      "import { ConcurrencyError, ConflictError, TransactionConflictError } from '@ddd-ts-kit/kernel';",
+      "import { UniqueViolationError } from '@ddd-ts-kit/kernel';",
+    );
+
+    expect(moved(source)).toBe(
+      lines(
+        "import { ConcurrencyError, ConflictError } from '@ddd-ts-kit/kernel';",
+        "import { TransactionConflictError, UniqueViolationError } from '@ddd-ts-kit/kernel/infrastructure';",
+      ),
+    );
+  });
+
   it('moves the names of a re-export as those of an import, each kind to its own statement', () => {
     const source = lines(
       "import { Clock } from '@ddd-ts-kit/kernel';",

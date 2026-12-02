@@ -12,9 +12,8 @@ export const KERNEL_ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     EventSourcedAggregate FactualRefusal ForbiddenTransition InvalidStateMachineError InvariantViolation KitCode
     KitCodes NamedDomainEvent NotFoundError Ok PRECONDITION_FAILED PreconditionFailedError PropValue Refusal
     RefusalFact RefusalFacts RefusalOf Repository Result StateMachine StateMachineDeclaration
-    StateMachineDescription StoredFile TransactionConflictError TransitionDeclaration TransitionError
-    UniqueViolationError ValueObject ValueObjectProps defineStateMachine err eventIdOf isRefusal
-    mermaidOfStateMachine ok rankOf ranked unwrap
+    StateMachineDescription StoredFile TransitionDeclaration TransitionError ValueObject ValueObjectProps
+    defineStateMachine err eventIdOf isRefusal mermaidOfStateMachine ok rankOf ranked unwrap
   `),
   '@ddd-ts-kit/kernel/application': names(`
     AcquireOptions Actor ActorAttribute ActorContext ActorExtensions ActorType Actored AdvisoryLockOptions
@@ -94,13 +93,14 @@ export const KERNEL_ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     MetricSample NoopErrorReporter NoopLogger NoopMetrics NotNullablePersonalColumnError ProcessFailureOptions
     PublishedCacheInvalidation PublishedCacheInvalidationOptions PurgingPublisher RepeatedCachePurger
     RepeatedCachePurgerOptions ReportedError RollbackMap RowStatements SERVICE_UNAVAILABLE SaveAfterCommitError
-    ScopedActorContext StreamChanges SystemClock TENANT_ISOLATION_POLICIES TENANT_SETTINGS TransactionProbe
-    TransactionTimeoutError UnitOfWorkAbortedError UnitOfWorkStage UnscopedUnitOfWorkError UuidGenerator
-    VersionStep advisoryLockKey afterCommit aggregateMapper announceDomainEvents appendChanges atCommit
-    dispatchingOnSave errorReportingMiddleware idempotent loadedAt onRollback optimisticUpdate
-    pseudonymisedValueOf recordedEventsOf reportAfterCommitFailures reportProcessFailures saveAggregateRow
-    schemaNameOf takeRecordedEvents tenantPolicyExpressions tenantSettingValues unitOfWorkMiddleware
-    unitOfWorkOver unitOfWorkStage whenCommitted
+    ScopedActorContext StreamChanges SystemClock TENANT_ISOLATION_POLICIES TENANT_SETTINGS
+    TransactionConflictError TransactionProbe TransactionTimeoutError UniqueViolationError
+    UnitOfWorkAbortedError UnitOfWorkStage UnscopedUnitOfWorkError UuidGenerator VersionStep advisoryLockKey
+    afterCommit aggregateMapper announceDomainEvents appendChanges atCommit dispatchingOnSave
+    errorReportingMiddleware idempotent loadedAt onRollback optimisticUpdate pseudonymisedValueOf
+    recordedEventsOf reportAfterCommitFailures reportProcessFailures saveAggregateRow schemaNameOf
+    takeRecordedEvents tenantPolicyExpressions tenantSettingValues unitOfWorkMiddleware unitOfWorkOver
+    unitOfWorkStage whenCommitted
   `),
   '@ddd-ts-kit/kernel/event-sourcing': names(`
     CatchUpSubscription CatchUpSubscriptionParts EVENT_STORE_TABLES EventSerializer EventSerializerOptions

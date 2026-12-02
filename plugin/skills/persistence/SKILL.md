@@ -51,7 +51,7 @@ not `port` then `adapter`.
 - **Optimistic concurrency** on the aggregate's `version`: a conflicting save raises
   `ConcurrencyError`; so does a deadlock or a serialization failure
   (`TransactionConflictError`): retry the command, never map the driver error. A taken unique
-  value (an email) raises `UniqueViolationError` (`CONFLICT`), never retried; the handler names
+  value (an email) raises `ConflictError` (`UniqueViolationError`), never retried; the handler names
   its refusal. Count then insert has no version: `advisoryLock` of the ORM package first, never
   a raw `pg_advisory_xact_lock`.
 - **Audit and tenant columns are standard**: `created_at`, `created_by`, `updated_at`,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DataSource, type DataSourceOptions, EntitySchema } from 'typeorm';
-import { UniqueViolationError } from '@ddd-ts-kit/kernel';
+import { UniqueViolationError } from '@ddd-ts-kit/kernel/infrastructure';
 import { insertIgnoringConflict } from '../src';
 
 interface MemberRow {
