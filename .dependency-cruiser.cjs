@@ -8,6 +8,7 @@ const TEST_FILES = [`^${PACKAGES}/[^/]+/test/`, '\\.(spec|test)\\.[cm]?ts$'];
 const CROSS_PACKAGE_PINS = [
   `^${PACKAGES}/cli/test/alias-boundaries\\.spec\\.ts$`,
   `^${PACKAGES}/cli/test/architecture-reference\\.spec\\.ts$`,
+  `^${PACKAGES}/cli/test/layer-entry-twins\\.spec\\.ts$`,
   `^${PACKAGES}/cli/test/purity-twins\\.spec\\.ts$`,
 ];
 

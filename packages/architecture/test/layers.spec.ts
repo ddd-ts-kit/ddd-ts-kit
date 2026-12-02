@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { outerEntry } from '../src';
+import { outerEntries, outerEntry } from '../src';
 
 const KERNEL = '@ddd-ts-kit/kernel';
 const ALLOWED = [KERNEL, '@ddd-ts-kit/auth'];
@@ -34,5 +34,32 @@ describe('an entry of an allowed package of the kit', () => {
     expect(outerEntry('domain', `${KERNEL}/application`, [...ALLOWED, `${KERNEL}/application`])).toBeUndefined();
     expect(outerEntry('application', `${KERNEL}/files`, [...ALLOWED, `${KERNEL}/files`])).toBeUndefined();
     expect(outerEntry('application', `${KERNEL}/files`, [...ALLOWED, `${KERNEL}/read-model`])).toBeDefined();
+  });
+});
+
+describe('the outer entries of the allowed packages of the kit, as a list', () => {
+  it('holds the application entry of the kernel for the domain alone', () => {
+    expect(outerEntries('domain', ALLOWED)).toContain(`${KERNEL}/application`);
+    expect(outerEntries('application', ALLOWED)).not.toContain(`${KERNEL}/application`);
+  });
+
+  it('holds every entry the layer is refused, and no entry it is not', () => {
+    const entries = [KERNEL, '@ddd-ts-kit/auth'].flatMap((name) =>
+      ['', '/application', '/declarations', '/infrastructure', '/testing', '/jwt', '/di'].map((entry) => name + entry),
+    );
+
+    for (const layer of ['domain', 'application'] as const) {
+      const refused = entries.filter((entry) => outerEntry(layer, entry, ALLOWED) !== undefined);
+      const listed = outerEntries(layer, ALLOWED).filter((entry) => entries.includes(entry));
+
+      expect(listed.sort()).toEqual(refused.sort());
+    }
+  });
+
+  it('leaves out an entry the allow-list names itself, and the entries of a package it does not name', () => {
+    expect(outerEntries('application', [...ALLOWED, `${KERNEL}/files`])).not.toContain(`${KERNEL}/files`);
+    expect(outerEntries('application', [KERNEL])).not.toContain('@ddd-ts-kit/auth/jwt');
+    expect(outerEntries('application', [KERNEL])).toContain(`${KERNEL}/testing`);
+    expect(outerEntries('domain', ['decimal.js'])).toEqual([]);
   });
 });

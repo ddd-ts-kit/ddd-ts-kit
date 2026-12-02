@@ -36,6 +36,7 @@ editor extension.
 | `isPastFact(words)`, `isPastWord(word)` | whether the name of an event reads as something that happened |
 | `parallelNames(standardInterfaces)` | the names of a home-made copy of a standard interface of the kernel, each with what to use instead |
 | `outerEntry(layer, specifier, allowed)` | what an entry of an allowed package of the kit holds when it belongs to a layer outside `domain/` or `application/` (an adapter, the wiring of a container, test doubles, the entries of the kernel for infrastructure, its application entry for the domain), or nothing |
+| `outerEntries(layer, allowed)` | the same entries as a list, those of the allowed packages the allow-list does not name themselves: what a tool that reads a resolved graph and no import is configured with, the dependency-cruiser file `ddd-ts-kit depcruise-config` writes |
 | `PURITY_TABLES` | for each `purity/*` rule, its description, its fix sentence and what it forbids in `domain/` and `application/`: members of a global, calls, constructions, modules, named imports |
 | `forbiddenMember`, `forbiddenCall`, `forbiddenConstruction`, `forbiddenNamedImport` | how a finding names a use a purity table forbids, or nothing when it allows it |
 

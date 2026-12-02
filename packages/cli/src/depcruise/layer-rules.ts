@@ -1,5 +1,8 @@
+import { type InnerLayer, outerEntries } from '@ddd-ts-kit/architecture';
+import { DECLARATIONS_ENTRY } from '../check/declarations/declarations-entry';
 import type { Config } from '../config';
 import type { CruiseRule } from './cruise-rule';
+import { entryPatterns } from './entry-patterns';
 import { escapePattern } from './escape-pattern';
 import { packagePatterns } from './package-patterns';
 import { testFiles } from './test-files';
@@ -7,11 +10,15 @@ import { testFiles } from './test-files';
 /** A background job of a context, `application/background/*.background-job.ts` and no deeper, past the layer. */
 const BACKGROUND_JOB_FILE = '/background/[^/]+\\.background-job\\.ts$';
 
+const WHERE_AN_ENTRY_BELONGS =
+  'Import it where it belongs: a port of the use cases in application/, an adapter or the wiring in infrastructure/ or the platform, a test double in a test.';
+
 export function layerRules(config: Config): CruiseRule[] {
   return [
     domainPurity(config),
     applicationInward(config),
     backgroundJobInward(config),
+    ...outerEntryRules(config),
     sideways(config, {
       from: 'presentation',
       to: 'infrastructure',
@@ -96,6 +103,45 @@ function inwardOf(config: Config): string[] {
     sharedKernel(config),
     otherContexts,
   ];
+}
+
+/**
+ * The allow-list of a layer names a package, and the rules above let every file of it through:
+ * these refuse its entries for an outer layer, the ones `outerEntry` refuses an import of, unless
+ * the allow-list names the entry itself. The domain declares nothing, whatever its list names.
+ */
+function outerEntryRules(config: Config): CruiseRule[] {
+  const refused: OuterEntries[] = [
+    {
+      layer: 'domain',
+      name: 'layer-domain-purity',
+      entries: [DECLARATIONS_ENTRY, ...outerEntries('domain', config.domainAllowedPackages)],
+      comment: `domain/ imports the kernel by its root alone: never its declarations, nor an entry of an allowed package of the kit for an outer layer (the ports of the use cases, adapters, wiring, test doubles) unless domainAllowedPackages names that entry itself. ${WHERE_AN_ENTRY_BELONGS}`,
+    },
+    {
+      layer: 'application',
+      name: 'layer-application-inward',
+      entries: outerEntries('application', config.applicationAllowedPackages),
+      comment: `application/ never imports an entry of an allowed package of the kit for an outer layer (adapters, wiring, test doubles) unless applicationAllowedPackages names that entry itself. ${WHERE_AN_ENTRY_BELONGS}`,
+    },
+  ];
+
+  return refused
+    .filter(({ entries }) => entries.length > 0)
+    .map(({ layer, name, entries, comment }) => ({
+      name,
+      severity: 'error',
+      comment,
+      from: { path: `${contextOf(config)}/${inAnyModule(layer)}/`, pathNot: testFiles(config) },
+      to: { path: entryPatterns(entries) },
+    }));
+}
+
+interface OuterEntries {
+  readonly layer: InnerLayer;
+  readonly name: string;
+  readonly entries: readonly string[];
+  readonly comment: string;
 }
 
 interface Sideways {

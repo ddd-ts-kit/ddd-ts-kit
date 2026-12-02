@@ -33,6 +33,12 @@ export const DELEGATED_PROOFS: readonly DelegatedProof[] = [
     ],
   },
   {
+    tool: 'graph',
+    what: 'dependency-cruiser refuses the domain an entry of the kernel for infrastructure, although the kernel is allowed',
+    changes: [{ file: SERVICE, where: 'start', to: "import '@ddd-ts-kit/kernel/infrastructure';\n" }],
+    prints: ['layer-domain-purity', SERVICE, '@ddd-ts-kit/kernel/dist/infrastructure.'],
+  },
+  {
     tool: 'deadCode',
     what: 'knip reports an export nothing uses',
     changes: [{ file: SERVICE, where: 'end', to: '\nexport const FORGOTTEN_RATE = 0.2;\n' }],

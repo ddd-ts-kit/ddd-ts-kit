@@ -1,5 +1,5 @@
 [English](static-analysis-and-pipeline.md) · **Français**
-<!-- translation-of: static-analysis-and-pipeline.md sha256:acb6a478dc443961 -->
+<!-- translation-of: static-analysis-and-pipeline.md sha256:5bf5a25f6496ee6b -->
 
 # L'analyse statique et le pipeline
 
@@ -127,6 +127,11 @@ générée à partir de `ddd-ts-kit.config.json`, et c'est ce qui lui fait suivr
 contextes sans retouche à la main : `ddd-ts-kit depcruise-config --write` la réécrit
 (`generate context` aussi), et le `npm run depcruise` généré commence par
 `depcruise-config --check`, qui échoue sur un fichier périmé.
+Elle suit les listes d'autorisations comme les deux autres analyseurs : `domainAllowedPackages` et
+`applicationAllowedPackages` laissent passer un paquet, pas ses points d'entrée destinés à une
+couche extérieure (`@ddd-ts-kit/kernel/infrastructure`, `/testing`, `@ddd-ts-kit/auth/jwt`, et les
+autres de `layer/domain-purity` et `layer/application-inward`), sauf si la liste nomme le point
+d'entrée lui-même.
 
 `ddd-ts-kit rules` liste chaque identifiant de règle avec sa sévérité par défaut. La plupart des
 règles de code existent à la fois dans le *checker* (une approximation rapide sur le texte) et

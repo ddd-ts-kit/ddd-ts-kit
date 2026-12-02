@@ -200,7 +200,7 @@ is an error whatever the configured limit). `strict` sets every rule to `error`.
 
 | Id | ESLint name | Holds | Default | Implementation |
 |---|---|---|---|---|
-| [`layer/domain-purity`](docs/rules/layer-domain-purity.md) | `ddd-ts-kit/layer-domain-purity` | `domain/` imports only its own domain, the shared kernel and the allowed packages; never `@ddd-ts-kit/aspects`, `audit`, `redis`, `scheduling`, `sentry` or `tracing`, even allowed, nor `@ddd-ts-kit/kernel/declarations` in the declared style | `error` | custom |
+| [`layer/domain-purity`](docs/rules/layer-domain-purity.md) | `ddd-ts-kit/layer-domain-purity` | `domain/` imports only its own domain, the shared kernel and the allowed packages; never `@ddd-ts-kit/aspects`, `audit`, `redis`, `scheduling`, `sentry` or `tracing`, even allowed, nor `@ddd-ts-kit/kernel/declarations`, in either style | `error` | custom |
 | [`layer/application-inward`](docs/rules/layer-application-inward.md) | `ddd-ts-kit/layer-application-inward` | `application/` never imports `infrastructure/`, `presentation/`, a framework, a driver or a package applying a concern from outside (`@ddd-ts-kit/aspects`, `audit`, `redis`, `scheduling`, `sentry`, `tracing`); `@ddd-ts-kit/kernel/declarations` is always allowed in the declared style | `error` | custom |
 | [`layer/presentation-no-infrastructure`](docs/rules/layer-presentation-no-infrastructure.md) | `ddd-ts-kit/layer-presentation-no-infrastructure` | `presentation/` never imports `infrastructure/` | `error` | custom |
 | [`layer/infrastructure-no-presentation`](docs/rules/layer-infrastructure-no-presentation.md) | `ddd-ts-kit/layer-infrastructure-no-presentation` | `infrastructure/` never imports `presentation/` | `error` | custom |
@@ -291,15 +291,14 @@ module file registers a handler in).
 `stack.style` in `ddd-ts-kit.config.json` says how the contexts of the project are written:
 `explicit`, every binding is written in `<context>.module.ts`; `declared`, each class says what
 it is with a decorator of `@ddd-ts-kit/kernel/declarations` and there is no module file. A
-config that does not say is `explicit`, and an explicit-style project is judged exactly as before
-the declared style existed.
+config that does not say is `explicit`. The rules below read more in a declared-style project;
+`layer/domain-purity` refuses `@ddd-ts-kit/kernel/declarations` in `domain/` in both styles.
 
 | Rule | Added in a declared-style project |
 |---|---|
 | `authz/declared` | an exported class of a `*.command.ts` or `*.query.ts` file carries `@Requires(...)` or `@Public()` |
 | `authz/in-application` | `Requires`, `Public` and `Policy` are not imported in `presentation/` or `infrastructure/`, nor the ports `Access` and `PolicyAccess` in `infrastructure/` |
 | `layer/application-inward` | `@ddd-ts-kit/kernel/declarations` is allowed whatever `applicationAllowedPackages` says |
-| `layer/domain-purity` | `@ddd-ts-kit/kernel/declarations` is refused in `domain/` |
 | `events/consumer-idempotent` | `@IntegrationEventHandler` writes its `consumer` as a non-empty string literal |
 | `context/extractable` | a role file imports nothing from a port file of another context |
 | `declarations/role-declared` | the whole rule |

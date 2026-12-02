@@ -1,5 +1,5 @@
 [English](layer-domain-purity.md) · **Français**
-<!-- translation-of: layer-domain-purity.md sha256:2d0f3251f9810f5c -->
+<!-- translation-of: layer-domain-purity.md sha256:b2edd32dccfc053a -->
 
 # ddd-ts-kit/layer-domain-purity
 
@@ -16,7 +16,7 @@ Le domaine est la partie du système qui doit survivre à un changement de frame
 - un *package* hors de `domainAllowedPackages` (par défaut : `@ddd-ts-kit/kernel`)
 - un point d'entrée d'un *package* autorisé du kit destiné à une couche extérieure, à un adaptateur, au câblage d'un conteneur ou aux doublures de test : tout point d'entrée du noyau sauf sa racine, qui n'exporte que le domaine (`@ddd-ts-kit/kernel/application`, `/infrastructure`, `/event-sourcing`, `/files`, `/read-model`, `/testing`), et `@ddd-ts-kit/auth/jwt`, `/passport`, `/rebac`, `/di`, `/testing`, sauf si `domainAllowedPackages` nomme ce point d'entrée lui-même
 - `@ddd-ts-kit/aspects`, `@ddd-ts-kit/audit`, `@ddd-ts-kit/redis`, `@ddd-ts-kit/s3`, `@ddd-ts-kit/scheduling`, `@ddd-ts-kit/sentry` et `@ddd-ts-kit/tracing`, par n'importe quelle entrée (`.`, `/decorators`, `/testing`, `/node`, ...), avec un message propre : ils appliquent ou enregistrent une préoccupation depuis l'extérieur du modèle
-- dans un projet de style déclaré (`stack.style: "declared"`) : `@ddd-ts-kit/kernel/declarations`, même si `@ddd-ts-kit/kernel` est permis, avec un message propre : le domaine ne déclare rien
+- `@ddd-ts-kit/kernel/declarations`, dans les deux styles, même si `@ddd-ts-kit/kernel` est permis, avec un message propre : le domaine ne déclare rien
 - tout module natif de Node
 - une autre couche du même contexte, la plateforme, `main.ts`
 - le langage publié d'un autre contexte (traduisez-le dans un gestionnaire d'événement d'intégration ou dans une couche anticorruption)
@@ -42,7 +42,7 @@ import { Money } from '@/shared-kernel/money.vo';
 
 ## Détails
 
-Les agrégats, les entités, les objets-valeurs, les événements, les services et les ports de *repository* ne portent ni décorateur ni liste de dépendances : le décorateur se place sur la classe de `application/` ou de `infrastructure/` qui joue un rôle, et un port est une classe abstraite de `domain/repositories/` ou de `application/ports/`. Le refus de l'entrée des déclarations tient même quand `domainAllowedPackages` la nomme. Un projet de style explicite est jugé comme avant : l'entrée y fait partie de `@ddd-ts-kit/kernel`. Un décorateur porté malgré tout par une classe de `domain/` est signalé par `declarations-role-declared`.
+Les agrégats, les entités, les objets-valeurs, les événements, les services et les ports de *repository* ne portent ni décorateur ni liste de dépendances : le décorateur se place sur la classe de `application/` ou de `infrastructure/` qui joue un rôle, et un port est une classe abstraite de `domain/repositories/` ou de `application/ports/`. Le refus de l'entrée des déclarations tient même quand `domainAllowedPackages` la nomme. Un décorateur porté malgré tout par une classe de `domain/` d'un projet de style déclaré est signalé par `declarations-role-declared`.
 
 Les imports statiques, les imports de type seul, `export ... from`, les `import()` dynamiques, `require()`, `import x = require()` et les types `import("...")` sont tous lus, à travers les chemins relatifs et l'`importAlias` configuré.
 

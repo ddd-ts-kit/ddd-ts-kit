@@ -126,6 +126,10 @@ which is what makes it follow the context map without hand editing:
 `ddd-ts-kit depcruise-config --write` rewrites it (`generate context` does too), and the
 generated `npm run depcruise` starts with `depcruise-config --check`, which fails on a stale
 file.
+It follows the allow-lists as the two other analyzers do: `domainAllowedPackages` and
+`applicationAllowedPackages` let a package through, not its entries for an outer layer
+(`@ddd-ts-kit/kernel/infrastructure`, `/testing`, `@ddd-ts-kit/auth/jwt`, and the others of
+`layer/domain-purity` and `layer/application-inward`), unless the list names the entry itself.
 
 `ddd-ts-kit rules` lists every rule id with its default severity. Most code rules exist in
 both the checker (a fast approximation on text) and the ESLint plugin (the exact one). Thirteen
