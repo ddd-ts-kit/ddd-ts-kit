@@ -99,8 +99,7 @@ export class DecoratorCompiler {
 
   /**
    * Emitted next to the cache, read there, then moved into it in one step: a reader never sees half a
-   * file, and what this call answers does not depend on the cache. An entry that lost its output or its
-   * map is replaced, instead of failing every compile of its file.
+   * file, and what this call answers does not depend on the cache.
    */
   private emit(entry: CacheEntry & { readonly file: string }, code: string, project: ProjectOptions): Emitted {
     const workshop = `${entry.directory}.${process.pid}`;
@@ -114,13 +113,7 @@ export class DecoratorCompiler {
 
       const emitted = emittedAt(path.join(workshop, path.basename(entry.output)));
 
-      if (existsSync(entry.directory) && !isComplete(entry.output)) {
-        rmSync(entry.directory, { recursive: true, force: true });
-      }
-
-      if (!existsSync(entry.directory)) {
-        renameSync(workshop, entry.directory);
-      }
+      keep(workshop, entry);
 
       return emitted;
     } finally {
@@ -137,6 +130,25 @@ export class DecoratorCompiler {
     } catch (error) {
       throw new Error(`The TypeScript compiler refused ${subject}:\n${saidBy(error)}`, { cause: error });
     }
+  }
+}
+
+/**
+ * Moves what a run emitted into the cache. The move is refused when the entry is there already:
+ * another run, of another process, compiled the same content and moved its own in first, and the
+ * cache keeps that one, the same output. An entry that lost its output or its map is replaced
+ * instead, or it would fail every compile of its file.
+ */
+function keep(workshop: string, entry: CacheEntry): void {
+  try {
+    renameSync(workshop, entry.directory);
+  } catch {
+    if (isComplete(entry.output)) {
+      return;
+    }
+
+    rmSync(entry.directory, { recursive: true, force: true });
+    renameSync(workshop, entry.directory);
   }
 }
 
