@@ -16,6 +16,9 @@ export interface ControllerParts {
 
 const GUARD_ERRORS = ['UNAUTHORIZED'];
 
+/** The entry of the kernel that exports the code list of the kit. */
+const KERNEL_APPLICATION = '@ddd-ts-kit/kernel/application';
+
 /** The text of the controller file: the imports of the route, its schemas, the class, the helpers it kept. */
 export function renderController(parts: ControllerParts): string {
   const { route, types, body } = parts;
@@ -124,11 +127,11 @@ function without(statement: string, name: string): string {
     .join(', ')} } from '${specifier}';\n`;
 }
 
-/** The import of the kernel without the code list of the kit, when the group says every code of the kit the route named. */
+/** The import of the application entry of the kernel without the code list of the kit, when the group says every code of the kit the route named. */
 function withoutKitCodes(statement: string): string {
   const names = namesOf(statement);
 
-  if (!statement.includes("from '@ddd-ts-kit/kernel'") || !names.includes(KIT_CODES_LIST)) {
+  if (!statement.includes(`from '${KERNEL_APPLICATION}'`) || !names.includes(KIT_CODES_LIST)) {
     return statement;
   }
 
@@ -139,8 +142,8 @@ function withoutKitCodes(statement: string): string {
   }
 
   return left.every((name) => name.startsWith('type '))
-    ? `import type { ${left.map((name) => name.slice('type '.length)).join(', ')} } from '@ddd-ts-kit/kernel';\n`
-    : `import { ${left.join(', ')} } from '@ddd-ts-kit/kernel';\n`;
+    ? `import type { ${left.map((name) => name.slice('type '.length)).join(', ')} } from '${KERNEL_APPLICATION}';\n`
+    : `import { ${left.join(', ')} } from '${KERNEL_APPLICATION}';\n`;
 }
 
 function namesOf(statement: string): string[] {

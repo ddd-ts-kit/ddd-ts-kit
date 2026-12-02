@@ -1,6 +1,5 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { KitCodes } from '@ddd-ts-kit/kernel';
-import { offsetPage } from '@ddd-ts-kit/kernel/application';
+import { KitCodes, offsetPage } from '@ddd-ts-kit/kernel/application';
 import { MemberRole } from '{{alias.context}}/domain/vocabularies/member-role.vocabulary{{alias.ext}}';
 import { SearchMembersQuery } from '{{alias.context}}/application/queries/search-members/search-members.query{{alias.ext}}';
 import { aMember } from '{{alias.context}}/test/builders/member.builder{{alias.ext}}';

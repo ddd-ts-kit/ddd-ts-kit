@@ -1,11 +1,9 @@
 import { describe, expect, it } from '{{tests.module}}';
 import { expectRefusal } from '@ddd-ts-kit/testing';
 {{#if valueObjects.result}}
-import { KitCodes, unwrap } from '@ddd-ts-kit/kernel';
+import { unwrap } from '@ddd-ts-kit/kernel';
 {{/if}}
-{{#if valueObjects.throwing}}
-import { KitCodes } from '@ddd-ts-kit/kernel';
-{{/if}}
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 import { {{name.pascal}} } from '{{alias.context}}/domain/value-objects/{{name.kebab}}.vo{{alias.ext}}';
 
 describe('{{name.title}}', () => {

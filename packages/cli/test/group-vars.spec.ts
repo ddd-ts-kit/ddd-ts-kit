@@ -32,7 +32,7 @@ describe('what the template of a route group reads', () => {
       options: "prefix: '/billing', tags: ['billing'], guards: [Authenticated], errors: [KitCodes.Forbidden]",
       imports: [
         "import { Authenticated, RouteGroup } from '@ddd-ts-kit/http';",
-        "import { KitCodes } from '@ddd-ts-kit/kernel';",
+        "import { KitCodes } from '@ddd-ts-kit/kernel/application';",
       ].join('\n'),
     });
   });

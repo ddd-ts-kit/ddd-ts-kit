@@ -7,7 +7,7 @@ import { nestControllerRoute } from '@ddd-ts-kit/http/nest';
 import { routeOf } from '@ddd-ts-kit/http/testing';
 {{#if upload.isText}}
 import { multipartUploads } from '@ddd-ts-kit/http/uploads';
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 import { RecordingCommandBus } from '@ddd-ts-kit/kernel/testing';
 {{route.messageImport}}

@@ -15,7 +15,7 @@ One entry per layer and per topic of infrastructure, and a name lives in exactly
 | Entry | What it holds | Imported by |
 |---|---|---|
 | `@ddd-ts-kit/kernel` | the tactical patterns of the domain: `AggregateRoot`, `Entity`, `ValueObject`, `DomainEvent`, `EventSourcedAggregate`, the errors and refusals, `Result`, `StateMachine`, `Repository`, `StoredFile`. It imports no Node built-in, no package and no file of another entry | `domain/`, and every layer above it |
-| `@ddd-ts-kit/kernel/application` | what a use case and its ports are written with: the ports (`Clock`, `UnitOfWork`, `Logger`, ...), `Command` and `Query`, the actor, the session, the execution context, pagination, criteria, jobs, tenancy, personal data, the types of files and of stored events. It loads no Node built-in | `application/`, and the layers that call it |
+| `@ddd-ts-kit/kernel/application` | what a use case and its ports are written with: the ports (`Clock`, `UnitOfWork`, `Logger`, ...), `Command` and `Query`, the actor, the session, the execution context, pagination, criteria, jobs, tenancy, personal data, the types of files and of stored events, the code list of the kit (`KitCodes`). It loads no Node built-in | `application/`, and the layers that call it |
 | `@ddd-ts-kit/kernel/declarations` | the decorators with which a class says what it is (see "Declarations") | `application/`, `infrastructure/`, `presentation/` |
 | `@ddd-ts-kit/kernel/infrastructure` | the single-process adapters (`InMemoryCommandBus`, `InMemoryUnitOfWork`, `InMemoryCache`, `SystemClock`, `UuidGenerator`, the `Noop*`), the unit of work and the domain events on save, `aggregateMapper`, `optimisticUpdate`, the errors an adapter raises on what a database answered (`UniqueViolationError`, a `ConflictError`; `TransactionConflictError`, a `ConcurrencyError`; `TransactionTimeoutError`), the `AsyncLocalStorage` scopes | `infrastructure/` and the platform |
 | `@ddd-ts-kit/kernel/event-sourcing` | the event stores (`InMemoryEventStore`, `PostgresEventStore`), `EventSourcedRepository`, `EventSerializer`, `PersonalDataCipher`, snapshots, checkpoints, `CatchUpSubscription` | `infrastructure/` and the platform |
@@ -292,7 +292,9 @@ The HTTP status of each code is chosen in the presentation layer, in one place; 
 logs, the spans and the audit trail record the `code`, and the error reporter leaves a
 `DomainError` alone (the two exceptions are under "ErrorReporter").
 
-The codes the packages of the kit raise are a list too, `KitCodes`, with its type `KitCode`:
+The codes the packages of the kit raise are a list too, `KitCodes`, with its type `KitCode`, of
+`@ddd-ts-kit/kernel/application`: it names the codes of every layer, the transport and the files
+included, so the domain does not hold it, and an error of the domain keeps its own `code`.
 `KitCodes.Forbidden` is `'FORBIDDEN'`, `KitCodes.ValidationFailed` is `'VALIDATION_FAILED'`, and so on for
 `NotFound`, `Conflict`, `InvariantViolation`, `Unauthorized`, `NotAcceptable`, `ConcurrencyConflict`,
 `InvalidCriteria`, `InvalidPageRequest`, `Timeout`, `CircuitOpen`, `BulkheadFull`, `AttemptsExhausted`,

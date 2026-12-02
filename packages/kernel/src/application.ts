@@ -45,6 +45,7 @@ export * from './application/cache/cache-tag';
 export * from './application/cache/tenant-cache-tags';
 export * from './application/cache/tenant-cache-key';
 export * from './application/dependency-kind';
+export * from './application/kit-codes';
 export * from './application/error-reporting/error-origin';
 export * from './application/error-reporting/error-report-extension-values';
 export * from './application/error-reporting/error-report-extensions';

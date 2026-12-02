@@ -36,7 +36,7 @@ function writeGroups({ draft }: Migration, { http, groups }: ContextPlan): void 
       ...(group.errors.length === 0 ? [] : ['errors: [KitCodes.Forbidden]']),
     ];
 
-    const kit = group.errors.length === 0 ? '' : "import { KitCodes } from '@ddd-ts-kit/kernel';\n";
+    const kit = group.errors.length === 0 ? '' : "import { KitCodes } from '@ddd-ts-kit/kernel/application';\n";
 
     draft.write(
       `${http}/${group.kebab}.routes.ts`,

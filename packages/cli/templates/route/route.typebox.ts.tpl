@@ -3,13 +3,7 @@ import Type from 'typebox';
 import { actorOf } from '@ddd-ts-kit/auth';
 {{/if}}
 import { {{#if route.sharedAccepted}}acceptedSchema, {{/if}}defineRoute, type Route } from '@ddd-ts-kit/http';
-{{#if route.protected}}
-import { KitCodes } from '@ddd-ts-kit/kernel';
-import type { {{route.busType}} } from '@ddd-ts-kit/kernel/application';
-{{/if}}
-{{#unless route.protected}}
-import type { {{route.busType}} } from '@ddd-ts-kit/kernel/application';
-{{/unless}}
+{{route.busImport}}
 import { typeboxSchema } from '@ddd-ts-kit/validation/typebox';
 {{route.useCaseImport}}
 

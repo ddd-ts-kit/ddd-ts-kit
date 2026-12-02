@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:980dda6ff882651c -->
+<!-- translation-of: README.md sha256:4bed0c5d71c8d9f7 -->
 
 # @ddd-ts-kit/http
 
@@ -104,7 +104,7 @@ ne produisent pas, ou un autre corps que la réponse déclarée, est une erreur 
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Authenticated, Controller, RouteGroup, controllerRoutes, type HttpRequest } from '@ddd-ts-kit/http';
 import type { Infer } from '@ddd-ts-kit/validation';

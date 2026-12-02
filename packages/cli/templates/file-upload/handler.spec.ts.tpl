@@ -5,7 +5,7 @@ import { AuthorizationMap, RoleBasedAuthorizer, authorizationMiddleware, require
 import { anActor } from '@ddd-ts-kit/auth/testing';
 {{/if}}
 {{#if access.protected}}
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 import {
   AcceptEveryFileScanner,

@@ -1,4 +1,4 @@
-import { KitCodes } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 import { describe, expect, it } from 'vitest';
 import { KIT_CODE_KEYS } from '../src/check/errors/kit-code-keys';
 import { KIT_CODES_LIST } from '../src/check/errors/kit-codes-list';
