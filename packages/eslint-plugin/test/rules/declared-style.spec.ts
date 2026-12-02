@@ -248,16 +248,16 @@ ruleTester.run('layer-application-inward in the declared style', layerApplicatio
   ],
 });
 
-ruleTester.run('layer-domain-purity in the declared style', layerDomainPurity, {
+ruleTester.run('layer-domain-purity on the declarations of the kernel, in both styles', layerDomainPurity, {
   valid: [
     at(AGGREGATE, "import { AggregateRoot } from '@ddd-ts-kit/kernel';", DECLARED),
-    at(AGGREGATE, declaring('type Token', ''), EXPLICIT),
-    at(AGGREGATE, declaring('type Token', '')),
     at(`${BILLING}/test/unit/invoice.aggregate.spec.ts`, declaring('CommandHandler', ''), DECLARED),
     at(REPOSITORY, declaring('Repository', ''), DECLARED),
   ],
   invalid: [
     { ...at(AGGREGATE, declaring('Repository', ''), DECLARED), errors: [{ messageId: 'declarations' }] },
+    { ...at(AGGREGATE, declaring('type Token', ''), EXPLICIT), errors: [{ messageId: 'declarations' }] },
+    { ...at(AGGREGATE, declaring('type Token', '')), errors: [{ messageId: 'declarations' }] },
     {
       ...at(
         `${BILLING}/domain/repositories/invoice.repository.ts`,

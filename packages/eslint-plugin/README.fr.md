@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:66114995713b33f7 -->
+<!-- translation-of: README.md sha256:81b48947741a40e8 -->
 
 # @ddd-ts-kit/eslint-plugin
 
@@ -204,7 +204,7 @@ chaque règle à `error`.
 
 | Identifiant | Nom ESLint | Tient | Par défaut | Implémentation |
 |---|---|---|---|---|
-| [`layer/domain-purity`](docs/rules/layer-domain-purity.fr.md) | `ddd-ts-kit/layer-domain-purity` | `domain/` n'importe que son propre domaine, le noyau partagé et les *packages* autorisés ; jamais `@ddd-ts-kit/aspects`, `audit`, `redis`, `scheduling`, `sentry` ou `tracing`, même autorisés, ni `@ddd-ts-kit/kernel/declarations` dans le style déclaré | `error` | maison |
+| [`layer/domain-purity`](docs/rules/layer-domain-purity.fr.md) | `ddd-ts-kit/layer-domain-purity` | `domain/` n'importe que son propre domaine, le noyau partagé et les *packages* autorisés ; jamais `@ddd-ts-kit/aspects`, `audit`, `redis`, `scheduling`, `sentry` ou `tracing`, même autorisés, ni `@ddd-ts-kit/kernel/declarations`, dans un style comme dans l'autre | `error` | maison |
 | [`layer/application-inward`](docs/rules/layer-application-inward.fr.md) | `ddd-ts-kit/layer-application-inward` | `application/` n'importe jamais `infrastructure/`, `presentation/`, un framework, un pilote (driver) ou un *package* qui applique une préoccupation depuis l'extérieur (`@ddd-ts-kit/aspects`, `audit`, `redis`, `scheduling`, `sentry`, `tracing`) ; `@ddd-ts-kit/kernel/declarations` est toujours permis dans le style déclaré | `error` | maison |
 | [`layer/presentation-no-infrastructure`](docs/rules/layer-presentation-no-infrastructure.fr.md) | `ddd-ts-kit/layer-presentation-no-infrastructure` | `presentation/` n'importe jamais `infrastructure/` | `error` | maison |
 | [`layer/infrastructure-no-presentation`](docs/rules/layer-infrastructure-no-presentation.fr.md) | `ddd-ts-kit/layer-infrastructure-no-presentation` | `infrastructure/` n'importe jamais `presentation/` | `error` | maison |
@@ -296,15 +296,15 @@ fichier de module du style explicite enregistre un gestionnaire).
 `stack.style` dans `ddd-ts-kit.config.json` dit comment sont écrits les contextes du projet :
 `explicit`, chaque liaison est écrite dans `<context>.module.ts` ; `declared`, chaque classe dit
 ce qu'elle est avec un décorateur de `@ddd-ts-kit/kernel/declarations` et il n'y a pas de fichier
-de module. Une config qui ne le dit pas est `explicit`, et un projet de style explicite est jugé
-exactement comme avant l'existence du style déclaré.
+de module. Une config qui ne le dit pas est `explicit`. Les règles ci-dessous lisent davantage
+dans un projet de style déclaré ; `layer/domain-purity` refuse `@ddd-ts-kit/kernel/declarations`
+dans `domain/` dans les deux styles.
 
 | Règle | Ajouté dans un projet de style déclaré |
 |---|---|
 | `authz/declared` | une classe exportée d'un fichier `*.command.ts` ou `*.query.ts` porte `@Requires(...)` ou `@Public()` |
 | `authz/in-application` | `Requires`, `Public` et `Policy` ne sont pas importés dans `presentation/` ni dans `infrastructure/`, ni les ports `Access` et `PolicyAccess` dans `infrastructure/` |
 | `layer/application-inward` | `@ddd-ts-kit/kernel/declarations` est permis quoi que dise `applicationAllowedPackages` |
-| `layer/domain-purity` | `@ddd-ts-kit/kernel/declarations` est refusé dans `domain/` |
 | `events/consumer-idempotent` | `@IntegrationEventHandler` écrit son `consumer` comme une chaîne littérale non vide |
 | `context/extractable` | un fichier de rôle n'importe rien d'un fichier de port d'un autre contexte |
 | `declarations/role-declared` | la règle entière |

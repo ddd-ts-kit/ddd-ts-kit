@@ -15,7 +15,7 @@ The domain is the part of the system that must survive a change of framework, OR
 - a package outside `domainAllowedPackages` (default: `@ddd-ts-kit/kernel`)
 - an entry of an allowed package of the kit for an outer layer, an adapter, the wiring of a container or test doubles: every entry of the kernel but its root, which exports the domain alone (`@ddd-ts-kit/kernel/application`, `/infrastructure`, `/event-sourcing`, `/files`, `/read-model`, `/testing`), and `@ddd-ts-kit/auth/jwt`, `/passport`, `/rebac`, `/di`, `/testing`, unless `domainAllowedPackages` names that entry itself
 - `@ddd-ts-kit/aspects`, `@ddd-ts-kit/audit`, `@ddd-ts-kit/redis`, `@ddd-ts-kit/s3`, `@ddd-ts-kit/scheduling`, `@ddd-ts-kit/sentry` and `@ddd-ts-kit/tracing`, by any entry (`.`, `/decorators`, `/testing`, `/node`, ...), with a message of their own: they apply or record a concern from outside the model
-- in a declared-style project (`stack.style: "declared"`): `@ddd-ts-kit/kernel/declarations`, even though `@ddd-ts-kit/kernel` is allowed, with a message of its own: the domain declares nothing
+- `@ddd-ts-kit/kernel/declarations`, in both styles, even though `@ddd-ts-kit/kernel` is allowed, with a message of its own: the domain declares nothing
 - any Node built-in
 - another layer of the same context, the platform, `main.ts`
 - the published language of another context (translate it in an integration event handler or an anti-corruption layer)
@@ -41,7 +41,7 @@ import { Money } from '@/shared-kernel/money.vo';
 
 ## Details
 
-Aggregates, entities, value objects, events, services and repository ports carry no decorator and no dependency list: the decorator goes on the class of `application/` or `infrastructure/` that plays a role, and a port is an abstract class of `domain/repositories/` or `application/ports/`. The refusal of the declarations entry holds even when `domainAllowedPackages` names it. An explicit-style project is judged as before: the entry is part of `@ddd-ts-kit/kernel` there. A decorator that is nevertheless carried by a class of `domain/` is reported by `declarations-role-declared`.
+Aggregates, entities, value objects, events, services and repository ports carry no decorator and no dependency list: the decorator goes on the class of `application/` or `infrastructure/` that plays a role, and a port is an abstract class of `domain/repositories/` or `application/ports/`. The refusal of the declarations entry holds even when `domainAllowedPackages` names it. A decorator that is nevertheless carried by a class of `domain/` of a declared-style project is reported by `declarations-role-declared`.
 
 Static imports, type-only imports, `export ... from`, dynamic `import()`, `require()`, `import x = require()` and `import("...")` types are all read, through relative paths and the configured `importAlias`.
 
