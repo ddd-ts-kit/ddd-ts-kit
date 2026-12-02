@@ -21,6 +21,44 @@ export function QuoteOf(): void {}
 export const QUOTE_LIMIT = 3;
 `;
 
+const TEXT_ONLY = `${SERVICES}/quote-notes.service.ts`;
+const NOTES = `${SERVICES}/quote-notes.md`;
+const AMBIENT = `${SERVICES}/quote-ambient.d.ts`;
+
+const TEXT_ONLY_TEXT = `// class LineCommentQuote
+/*
+ * interface BlockCommentQuote {}
+ */
+/** A quote: enum DocCommentQuote. */
+export const quoteNote = 'class StringQuote';
+export const quoteTemplate = \`
+  type TemplateQuote = string;
+  function TemplateQuoteOf(): void {}
+\`;
+`;
+
+const KEYWORDS = `${SERVICES}/quote-keywords.service.ts`;
+
+const KEYWORDS_TEXT = `export function quotePick<const PickedQuote>(quote: PickedQuote): PickedQuote {
+  return quote;
+}
+export class QuoteBox<Held, const BoxedQuote extends string> {
+  keep<
+    const KeptQuote,
+  >(quote: KeptQuote): KeptQuote {
+    return quote;
+  }
+}
+export const quoteArrow = <const ArrowQuote extends string>(quote: ArrowQuote): ArrowQuote => quote;
+export type QuoteKinds = keyof typeof QuoteCatalog | typeof QuoteDefaults;
+const kinds = ['fixed', 'hourly'] as const
+QuoteRegistry.add(kinds)
+const allowed = schema.enum
+QuoteValidator.check(allowed)
+const built = quote.class
+QuoteFactory.build(built)
+`;
+
 const IMPORTING_TEXT = `import { type InlineQuote, quoteOf } from '@pricing/quotes';
 import type { TypeOnlyQuote } from '@pricing/quotes';
 import type DefaultQuote from '@pricing/quotes/default';
@@ -38,12 +76,36 @@ export class QuoteTotalService {}
 const DECLARED = [
   'DeclaredQuote',
   'QuotePage',
+  'QuoteDraft',
   'QuoteReader',
   'QuoteBasisService',
   'QuoteState',
   'QuoteOf',
   'QUOTE_LIMIT',
   'QuoteTotalService',
+  'QuoteBox',
+  'QuoteKinds',
+];
+
+const ONLY_AFTER_A_KEYWORD = [
+  'PickedQuote',
+  'BoxedQuote',
+  'KeptQuote',
+  'ArrowQuote',
+  'QuoteCatalog',
+  'QuoteDefaults',
+  'QuoteRegistry',
+  'QuoteValidator',
+  'QuoteFactory',
+];
+
+const NAMED_IN_TEXT = [
+  'LineCommentQuote',
+  'BlockCommentQuote',
+  'DocCommentQuote',
+  'StringQuote',
+  'TemplateQuote',
+  'TemplateQuoteOf',
 ];
 
 const IMPORTED = [
@@ -62,7 +124,14 @@ let workingTree: NameIndex;
 let atRef: NameIndex;
 
 beforeAll(() => {
-  const root = projectWith({ [DECLARING]: DECLARING_TEXT, [IMPORTING]: IMPORTING_TEXT });
+  const root = projectWith({
+    [DECLARING]: DECLARING_TEXT,
+    [IMPORTING]: IMPORTING_TEXT,
+    [TEXT_ONLY]: TEXT_ONLY_TEXT,
+    [KEYWORDS]: KEYWORDS_TEXT,
+    [NOTES]: 'class NotesQuote {}\n',
+    [AMBIENT]: 'export declare class AmbientQuote {}\n',
+  });
 
   git(root, 'init', '--quiet', '--initial-branch', 'main');
   git(root, 'add', '--all');
@@ -86,7 +155,21 @@ describe.each([
     expect(IMPORTED.filter((name) => index().names.has(name))).toEqual([]);
   });
 
-  it('reads a type alias by the line that names it, so one whose equals sign opens the next line is not read', () => {
-    expect(index().names.has('QuoteDraft')).toBe(false);
+  it('has no name that follows a declaring word where it declares nothing: a const type parameter, a property, as const', () => {
+    expect(ONLY_AFTER_A_KEYWORD.filter((name) => index().names.has(name))).toEqual([]);
+  });
+
+  it('has no name a comment, a string or a template only writes, on one line or on several', () => {
+    expect(NAMED_IN_TEXT.filter((name) => index().names.has(name))).toEqual([]);
+  });
+
+  it('has no name of a file that is not a source the checker reads', () => {
+    expect(['NotesQuote', 'AmbientQuote'].filter((name) => index().names.has(name))).toEqual([]);
+  });
+});
+
+describe('the names the code has', () => {
+  it('are the same read from the working tree and from a ref of the same code', () => {
+    expect([...atRef.names].sort()).toEqual([...workingTree.names].sort());
   });
 });
