@@ -22,7 +22,7 @@ const OUTSIDE_CONCERNS: Readonly<Record<string, Concern>> = {
   },
   '@ddd-ts-kit/redis': {
     why: 'Redis is a technology behind a port',
-    fix: 'Depend on the port (`Cache` of @ddd-ts-kit/kernel, or a port in application/ports) and bind the Redis adapter in the platform.',
+    fix: 'Depend on the port (`Cache` of @ddd-ts-kit/kernel/application, or a port in application/ports) and bind the Redis adapter in the platform.',
   },
   '@ddd-ts-kit/audit': {
     why: 'the audit trail is recorded from outside the use cases',
@@ -30,15 +30,15 @@ const OUTSIDE_CONCERNS: Readonly<Record<string, Concern>> = {
   },
   '@ddd-ts-kit/scheduling': {
     why: 'the scheduler is an adapter of the JobScheduler port, a job only says when it runs',
-    fix: 'Remove the import: a job declares its schedule with @Scheduled of @ddd-ts-kit/kernel/declarations (or `builder.job(...)` in a module file) and the platform binds the scheduler behind the `JobScheduler` port of @ddd-ts-kit/kernel.',
+    fix: 'Remove the import: a job declares its schedule with @Scheduled of @ddd-ts-kit/kernel/declarations (or `builder.job(...)` in a module file) and the platform binds the scheduler behind the `JobScheduler` port of @ddd-ts-kit/kernel/application.',
   },
   '@ddd-ts-kit/s3': {
     why: 'an object store is a technology behind the FileStorage port',
-    fix: 'Depend on `FileStorage` (or `FileStaging` and `FileKeys`) of @ddd-ts-kit/kernel and bind the S3 connector in the platform (`init --storage s3`).',
+    fix: 'Depend on `FileStorage` (or `FileStaging` and `FileKeys`) of @ddd-ts-kit/kernel/application and bind the S3 connector in the platform (`init --storage s3`).',
   },
   '@ddd-ts-kit/sentry': {
     why: 'error reporting is wired from outside, behind the ErrorReporter port',
-    fix: 'Remove the import: unexpected errors are reported by the platform (a bus middleware and the HTTP boundary) through the `ErrorReporter` port of @ddd-ts-kit/kernel, bound to the Sentry adapter at the composition root.',
+    fix: 'Remove the import: unexpected errors are reported by the platform (a bus middleware and the HTTP boundary) through the `ErrorReporter` port of @ddd-ts-kit/kernel/application, bound to the Sentry adapter at the composition root.',
   },
 };
 

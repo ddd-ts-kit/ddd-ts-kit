@@ -13,7 +13,7 @@ export const standardNoParallelInterface = defineRule<'parallel'>({
   recommended: 'warn',
   messages: {
     parallel:
-      '{{name}} is a home-made copy of a standard interface: use {{instead}}. Standard interfaces come from @ddd-ts-kit/kernel: import the one named here, and add the fields of the project by declaration merging of the extension interface it leaves open (SessionExtensions, ExecutionContextExtensions, ActorExtensions, LogFields, MetricLabels); an implementation is a class named after its technology (`PinoLogger implements Logger`).',
+      '{{name}} is a home-made copy of a standard interface: use {{instead}}. Standard interfaces come from @ddd-ts-kit/kernel/application: import the one named here, and add the fields of the project by declaration merging of the extension interface it leaves open (SessionExtensions, ExecutionContextExtensions, ActorExtensions, LogFields, MetricLabels); an implementation is a class named after its technology (`PinoLogger implements Logger`).',
   },
   create({ file, report }) {
     if (file.isTest || !inSourceRoot(file)) {

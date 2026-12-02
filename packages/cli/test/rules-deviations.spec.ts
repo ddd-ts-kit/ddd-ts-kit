@@ -261,7 +261,7 @@ describe('aspects, outside packages and standard interfaces', () => {
     expect(found.map(({ fix }) => fix)).toEqual([
       expect.stringContaining('`.with(...)`'),
       expect.stringContaining('bus middleware'),
-      expect.stringContaining('`Cache` of @ddd-ts-kit/kernel'),
+      expect.stringContaining('`Cache` of @ddd-ts-kit/kernel/application'),
       expect.stringContaining('`traceApplication()`'),
       expect.stringContaining('`JobScheduler` port'),
       expect.stringContaining('`ErrorReporter` port'),

@@ -45,7 +45,7 @@ const INTERCEPTOR: NestEquivalent = {
     'a bus middleware or an aspect (logging, retry, timeout), and the `cache` of the route for what a cache keeps',
 };
 
-const LOGGER: NestEquivalent = { tool: 'its logger', instead: 'the `Logger` of `@ddd-ts-kit/kernel`' };
+const LOGGER: NestEquivalent = { tool: 'its logger', instead: 'the `Logger` of `@ddd-ts-kit/kernel/application`' };
 
 const SIDE_EFFECT: NestEquivalent = {
   tool: 'its common package',

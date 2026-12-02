@@ -42,6 +42,6 @@ function connectorsOf({ target, names, line }: ResolvedImport, layer: string): F
     .map((name) => ({
       line,
       message: `${layer}/ imports the file storage connector ${name}: it chooses where files live, which is the decision of the platform.`,
-      fix: 'Depend on `FileStorage`, or on `FileStaging` and `FileKeys`, of @ddd-ts-kit/kernel; the platform binds the connector (`init --storage`), the in-memory one in the tests.',
+      fix: 'Depend on `FileStorage`, or on `FileStaging` and `FileKeys`, of @ddd-ts-kit/kernel/application; the platform binds the connector (`init --storage`), the in-memory one in the tests.',
     }));
 }

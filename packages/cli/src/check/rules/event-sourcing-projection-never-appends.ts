@@ -18,7 +18,7 @@ export const eventSourcingProjectionNeverAppends: FileRule = {
   description: RULE_DESCRIPTIONS['event-sourcing/projection-never-appends'],
   severity: 'error',
   doc: {
-    why: "A projection turns facts into a read model; it is replayed from position zero whenever its read model is rebuilt. A projection that appends to a stream would append again at every rebuild, and makes the read side decide facts. Judged: production files of application/projections/ and any file declaring a class with @Projection; naming EventStore or EventSourcedRepository of @ddd-ts-kit/kernel is reported, and so is anything imported from domain/repositories/ in a projection declared @Projection(name, { feed: 'event-store' }). A projection fed by the dispatcher keeps the imports it had before event sourcing.",
+    why: "A projection turns facts into a read model; it is replayed from position zero whenever its read model is rebuilt. A projection that appends to a stream would append again at every rebuild, and makes the read side decide facts. Judged: production files of application/projections/ and any file declaring a class with @Projection; naming EventStore of @ddd-ts-kit/kernel/application or EventSourcedRepository of @ddd-ts-kit/kernel/event-sourcing is reported, and so is anything imported from domain/repositories/ in a projection declared @Projection(name, { feed: 'event-store' }). A projection fed by the dispatcher keeps the imports it had before event sourcing.",
     bad: `// application/projections/attendance-history.projection.ts
 @Projection('scheduling.attendance-history', { feed: 'event-store' })
 export class AttendanceHistoryProjection {

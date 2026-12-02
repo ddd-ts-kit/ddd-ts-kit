@@ -7,7 +7,7 @@ import type { UploadDeclaration } from './upload-declaration';
 const MEDIA_TYPE = /^[^/*\s]+\/(?:[^/*\s]+|\*)$/;
 
 /**
- * What `contentRuleDefects` of `@ddd-ts-kit/kernel` refuses when the route is declared, read on the
+ * What `contentRuleDefects` of `@ddd-ts-kit/kernel/application` refuses when the route is declared, read on the
  * text: an accepted media type no content could prove, and a stated rule that does nothing.
  * `upload-content-defects.spec.ts` holds the two to the same judgement.
  */

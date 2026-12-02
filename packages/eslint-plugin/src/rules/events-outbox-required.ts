@@ -26,7 +26,7 @@ const TRANSPORT = /^(?:[\w$]*EventBus|OutboxRelay|OutboxPublisher|OutboxStore)$/
 const TRANSPORT_TYPE = /(?:EventBus|Relay)$/;
 
 const THROUGH_THE_PORT =
-  'Depend on the IntegrationEventPublisher port of @ddd-ts-kit/kernel and publish through it: the composition root binds it to the outbox, so the event is stored in the transaction of the command and relayed afterwards.';
+  'Depend on the IntegrationEventPublisher port of @ddd-ts-kit/kernel/application and publish through it: the composition root binds it to the outbox, so the event is stored in the transaction of the command and relayed afterwards.';
 
 type MessageId = 'broker' | 'concreteBus' | 'publisherDependency';
 
