@@ -6,9 +6,9 @@
  */
 export const RULE_DESCRIPTIONS = {
   'layer/domain-purity':
-    'domain/ imports only its own domain/, the shared kernel and the allowed kernel packages: no framework, ORM, validation library or Node built-in.',
+    'domain/ imports only its own domain/, the shared kernel and the allowed kernel packages, never their entries for an outer layer: no framework, ORM, validation library or Node built-in.',
   'layer/application-inward':
-    'application/ imports domain/, application/, published languages and the allowed kernel packages: never infrastructure/, presentation/, a framework or a driver. A background job (application/background/*.background-job.ts) also imports @ddd-ts-kit/validation and the validation library of the stack, for the schema of its payload.',
+    'application/ imports domain/, application/, published languages and the allowed kernel packages, never their entries for an outer layer: no infrastructure/, presentation/, framework or driver. A background job (application/background/*.background-job.ts) also imports @ddd-ts-kit/validation and the validation library of the stack, for the schema of its payload.',
   'layer/presentation-no-infrastructure':
     'presentation/ imports application/ (and domain types for mapping), never infrastructure/.',
   'layer/infrastructure-no-presentation':

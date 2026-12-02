@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:8b74027c8d421412 -->
+<!-- translation-of: README.md sha256:a47c00391e8a644f -->
 
 # @ddd-ts-kit/eslint-plugin
 
@@ -207,8 +207,8 @@ automatiquement » marque une règle que corrige `eslint --fix`.
 
 | Identifiant | Nom ESLint | Tient | Par défaut | Implémentation |
 |---|---|---|---|---|
-| [`layer/domain-purity`](docs/rules/layer-domain-purity.fr.md) | `ddd-ts-kit/layer-domain-purity` | `domain/` n'importe que son propre `domain/`, le noyau partagé et les *packages* autorisés du kernel : aucun framework, aucun ORM, aucune bibliothèque de validation, aucun module intégré de Node. | `error` | maison |
-| [`layer/application-inward`](docs/rules/layer-application-inward.fr.md) | `ddd-ts-kit/layer-application-inward` | `application/` importe `domain/`, `application/`, les langages publiés et les *packages* autorisés du kernel : jamais `infrastructure/`, `presentation/`, un framework ni un pilote (driver). Un *job* d'arrière-plan (`application/background/*.background-job.ts`) importe aussi `@ddd-ts-kit/validation` et la bibliothèque de validation de la stack, pour le schéma de sa charge utile. | `error` | maison |
+| [`layer/domain-purity`](docs/rules/layer-domain-purity.fr.md) | `ddd-ts-kit/layer-domain-purity` | `domain/` n'importe que son propre `domain/`, le noyau partagé et les *packages* autorisés du kernel, jamais leurs entrées destinées à une couche externe : aucun framework, aucun ORM, aucune bibliothèque de validation, aucun module intégré de Node. | `error` | maison |
+| [`layer/application-inward`](docs/rules/layer-application-inward.fr.md) | `ddd-ts-kit/layer-application-inward` | `application/` importe `domain/`, `application/`, les langages publiés et les *packages* autorisés du kernel, jamais leurs entrées destinées à une couche externe : ni `infrastructure/`, ni `presentation/`, ni framework, ni pilote (driver). Un *job* d'arrière-plan (`application/background/*.background-job.ts`) importe aussi `@ddd-ts-kit/validation` et la bibliothèque de validation de la stack, pour le schéma de sa charge utile. | `error` | maison |
 | [`layer/presentation-no-infrastructure`](docs/rules/layer-presentation-no-infrastructure.fr.md) | `ddd-ts-kit/layer-presentation-no-infrastructure` | `presentation/` importe `application/` (et les types du domaine pour la traduction), jamais `infrastructure/`. | `error` | maison |
 | [`layer/infrastructure-no-presentation`](docs/rules/layer-infrastructure-no-presentation.fr.md) | `ddd-ts-kit/layer-infrastructure-no-presentation` | `infrastructure/` implémente des ports de `application/` et de `domain/`, et n'importe jamais `presentation/`. | `error` | maison |
 | [`context/published-language-only`](docs/rules/context-published-language-only.fr.md) | `ddd-ts-kit/context-published-language-only` | Un fichier n'importe d'un autre contexte que par le `published-language/` de ce contexte. | `error` | maison |
