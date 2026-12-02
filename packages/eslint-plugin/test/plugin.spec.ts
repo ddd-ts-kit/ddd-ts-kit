@@ -12,6 +12,16 @@ const names = Object.keys(rules);
 /** Held by rules of `@stylistic/eslint-plugin`, by `curly` of ESLint and by the formatter: a page each, no rule of this plugin. */
 const DELEGATED_PAGES = ['clean-blank-lines', 'clean-braces', 'clean-formatted'];
 
+/** The cells of the row of a rule in the table of the README: id, ESLint name, what it holds, default severity, implementation. */
+const readmeRow = (name: string): string[] =>
+  read('../README.md')
+    .split('\n')
+    .find((line) => line.includes(`| \`ddd-ts-kit/${name}\` |`))
+    ?.split(' | ') ?? [];
+
+/** The README writes a path, a name or a keyword of a sentence as code: the words are those of the rule. */
+const withoutCodeSpans = (sentence: string): string => sentence.replaceAll('`', '');
+
 describe('the plugin', () => {
   it('names every rule after its architecture id, but the companion that holds a ceiling', () => {
     const renamed = Object.entries(rules).filter(([name, rule]) => name !== eslintName(docsOf(rule).ruleId));
@@ -40,11 +50,19 @@ describe('the plugin', () => {
   });
 
   it.each(names)('lists %s in the README with its default severity', (name) => {
-    const row = read('../README.md')
-      .split('\n')
-      .find((line) => line.includes(`\`ddd-ts-kit/${name}\``));
+    expect(readmeRow(name).join(' | ')).toContain(`| \`${rules[name]?.meta.docs?.recommended ?? ''}\` |`);
+  });
 
-    expect(row).toContain(`| \`${rules[name]?.meta.docs?.recommended ?? ''}\` |`);
+  it.each(names)('says of %s in the README the sentence the rule carries, code spans aside', (name) => {
+    const [, , holds] = readmeRow(name);
+
+    expect(withoutCodeSpans(holds ?? '')).toBe(withoutCodeSpans(rules[name]?.meta.docs?.description ?? ''));
+  });
+
+  it.each(names)('says in the README that %s is fixable when it is, and only then', (name) => {
+    const [, , , , implementation] = readmeRow(name);
+
+    expect(implementation?.includes('fixable')).toBe(rules[name]?.meta.fixable !== undefined);
   });
 
   it('has no documentation page without a rule', () => {
