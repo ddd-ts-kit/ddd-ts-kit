@@ -18,6 +18,8 @@ export interface QuoteReader {}
 export abstract class QuoteBasisService {}
 export enum QuoteState {}
 export function QuoteOf(): void {}
+export function* QuoteSteps(): Generator<number> {}
+export function *QuoteStages(): Generator<number> {}
 export const QUOTE_LIMIT = 3;
 `;
 
@@ -81,6 +83,8 @@ const DECLARED = [
   'QuoteBasisService',
   'QuoteState',
   'QuoteOf',
+  'QuoteSteps',
+  'QuoteStages',
   'QUOTE_LIMIT',
   'QuoteTotalService',
   'QuoteBox',
