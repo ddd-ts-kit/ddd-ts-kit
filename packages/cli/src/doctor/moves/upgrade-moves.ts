@@ -1,3 +1,4 @@
+import { concurrencyErrorReason } from './concurrency-error-reason';
 import { contractOptions } from './contract-options';
 import { jobClaimsColumn } from './job-claims-column';
 import { inCalls } from './in-calls';
@@ -201,5 +202,14 @@ export const UPGRADE_MOVES: readonly UpgradeMove[] = [
     compiles: true,
     toMove: 'a script or a CI step that calls `verify-merge --base <commit>` passes `--merge-base <commit>`',
     places: verifyMergeBase,
+  },
+  {
+    name: 'concurrency-error-reason',
+    version: '0.120.0',
+    line: "`new ConcurrencyError(id)` becomes `new ConcurrencyError(id, 'stale-write')`",
+    compiles: false,
+    toMove:
+      "`new ConcurrencyError(id)` becomes `new ConcurrencyError(id, 'stale-write')`, and `new ConcurrencyError(id, { cause })` becomes `new ConcurrencyError(id, 'stale-write', { cause })`, or `'transaction-given-up'` when the adapter raises it for a statement its database refused inside a transaction; a class that extends `ConcurrencyError` passes the reason to `super` the same way",
+    places: concurrencyErrorReason,
   },
 ];
