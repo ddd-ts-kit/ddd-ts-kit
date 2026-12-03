@@ -313,4 +313,31 @@ export const UPGRADE_MOVE_CASES: Readonly<Record<string, Case>> = {
       },
     },
   },
+  'concurrency-error-reason': {
+    waiting: {
+      files: {
+        'src/billing/infrastructure/persistence/invoice.repository.ts':
+          "import { ConcurrencyError } from '@ddd-ts-kit/kernel';\n\nexport function refuse(id: string, cause: unknown): never {\n  if (cause === undefined) {\n    throw new ConcurrencyError(id);\n  }\n\n  throw new ConcurrencyError(\n    id,\n    { cause },\n  );\n}\n",
+        'src/billing/infrastructure/persistence/invoice-held-elsewhere.error.ts':
+          "import { ConcurrencyError } from '@ddd-ts-kit/knex';\n\nexport class InvoiceHeldElsewhereError extends ConcurrencyError {\n  constructor(id: string, cause: unknown) {\n    super(id, { cause });\n  }\n}\n",
+      },
+    },
+    places: [
+      'src/billing/infrastructure/persistence/invoice-held-elsewhere.error.ts:5',
+      'src/billing/infrastructure/persistence/invoice.repository.ts:5',
+      'src/billing/infrastructure/persistence/invoice.repository.ts:8',
+    ],
+    done: {
+      files: {
+        'src/billing/infrastructure/persistence/invoice.repository.ts':
+          "import { ConcurrencyError } from '@ddd-ts-kit/kernel';\n\n// new ConcurrencyError(id) took no reason.\nexport function refuse(id: string, cause: unknown): never {\n  if (cause === undefined) {\n    throw new ConcurrencyError(id, 'stale-write');\n  }\n\n  throw new ConcurrencyError(id, reasonOf(cause), { cause });\n}\n",
+        'src/billing/infrastructure/persistence/invoice-held-elsewhere.error.ts':
+          "import { ConcurrencyError } from '@ddd-ts-kit/kernel';\n\nexport class InvoiceHeldElsewhereError extends ConcurrencyError {\n  constructor(...given: ConstructorParameters<typeof ConcurrencyError>) {\n    super(...given);\n  }\n}\n",
+        'src/billing/domain/errors/invoice-locked.error.ts':
+          "import { ConcurrencyError } from '@ddd-ts-kit/kernel';\n\nexport class InvoiceLockedError extends DomainError {\n  constructor(id: string) {\n    super(id);\n  }\n}\n\nexport class InvoiceRaceError extends ConcurrencyError {\n  constructor(id: string) {\n    super(id, 'stale-write');\n  }\n}\n",
+        'src/ledger/domain/errors/concurrency.error.ts':
+          "import { ConcurrencyError } from '@/ledger/domain/errors/concurrency-error';\n\nexport const raised = new ConcurrencyError('ledger-1');\n",
+      },
+    },
+  },
 };

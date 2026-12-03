@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:e0aea9f6ac4ac390 -->
+<!-- translation-of: README.md sha256:05876be858d06b48 -->
 
 # ddd-ts-kit
 
@@ -1926,8 +1926,9 @@ un `Set` ou `unknown`, les options de locataire de `RoleBasedAuthorizer`, un pro
 `shared-table` sans `TenantBoundAuthorizer`, une configuration de test sans le fichier de
 préparation du kit, des migrations qui créent `background_jobs` sans jamais nommer `claims` quand
 la file est la base de données, les anciens mots de `startFrom`, `ids` donné à `EventSerializer`,
-`rollsBack`, les anciennes options des suites de contrat et `verify-merge --base` dans un script ou
-un pipeline. Ce n'est pas le journal des changements : un déplacement qu'aucun motif ne trouve
+`rollsBack`, les anciennes options des suites de contrat, `verify-merge --base` dans un script ou
+un pipeline et une `ConcurrencyError` du kit construite, ou atteinte par `super`, sans sa raison.
+Ce n'est pas le journal des changements : un déplacement qu'aucun motif ne trouve
 exactement (un comportement sur lequel une spec comptait, une migration de données, une classe à
 vous qui implémente un port) n'est que dans `node_modules/ddd-ts-kit/CHANGELOG.md`, et la sortie le
 dit à chaque fois. Les deux sortes de déplacement font échouer `--strict` : la liste a été
