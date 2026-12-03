@@ -105,7 +105,7 @@ describe('the repository contract and a unique value of the storage', () => {
     repositoryContract<Order>(collecting, {
       ...orders,
       name: 'taken value read as a lost update',
-      createRepository: () => new OneOrderPerCustomer((order) => new ConcurrencyError(order.id)),
+      createRepository: () => new OneOrderPerCustomer((order) => new ConcurrencyError(order.id, 'stale-write')),
     });
 
     const { failed } = await collecting.run();

@@ -245,8 +245,9 @@ async save(invoice: Invoice): Promise<void> {
 ```
 
 `optimisticUpdate` gives the version to expect and the version to write, raises a
-`ConcurrencyError` (a `DomainError` with code `CONCURRENCY_CONFLICT`) when the guarded
-statement wrote no row, and moves `invoice.version` on otherwise. `insertIgnoringConflict`
+`ConcurrencyError` (a `DomainError` with code `CONCURRENCY_CONFLICT` and reason `stale-write`:
+the transaction can go on) when the guarded statement wrote no row, and moves
+`invoice.version` on otherwise. `insertIgnoringConflict`
 inserts unless the key exists and says whether it did; unlike a caught unique violation it
 leaves the surrounding PostgreSQL transaction usable. It ignores a conflict on the primary key
 alone (`ON CONFLICT (id) DO NOTHING` on PostgreSQL and SQLite, once a statement without a target wrote nothing): a row that takes a value

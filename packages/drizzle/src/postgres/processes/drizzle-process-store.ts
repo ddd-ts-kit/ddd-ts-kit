@@ -67,7 +67,7 @@ export class DrizzleProcessStore<
     const written = process.version === 1 ? await this.insert(process) : await this.update(process);
 
     if (written !== 1) {
-      throw new ConcurrencyError(`${process.name}:${process.id}`);
+      throw new ConcurrencyError(`${process.name}:${process.id}`, 'stale-write');
     }
   }
 

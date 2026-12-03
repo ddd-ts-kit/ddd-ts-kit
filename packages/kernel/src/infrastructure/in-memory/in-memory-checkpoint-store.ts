@@ -12,7 +12,7 @@ export class InMemoryCheckpointStore implements CheckpointStore {
 
   async advance(subscriber: string, from: number, to: number): Promise<void> {
     if ((this.positions.get(subscriber) ?? 0) !== from) {
-      throw new ConcurrencyError(subscriber);
+      throw new ConcurrencyError(subscriber, 'stale-write');
     }
 
     this.positions.set(subscriber, to);

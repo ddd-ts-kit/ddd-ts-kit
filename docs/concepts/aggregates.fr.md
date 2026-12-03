@@ -1,5 +1,5 @@
 [English](aggregates.md) · **Français**
-<!-- translation-of: aggregates.md sha256:8a918d66eda3ae2d -->
+<!-- translation-of: aggregates.md sha256:b341824ee203a414 -->
 
 # Agrégats
 
@@ -352,7 +352,11 @@ lève sinon un conflit de concurrence (la `ConcurrencyError` du noyau, code
 signale le conflit. Aucun verrou n'est tenu pendant que l'utilisateur réfléchit. Un
 interblocage ou un échec de sérialisation que la base de données lève n'importe où dans la
 transaction mène au même résultat : l'unité de travail est rejetée par une
-`TransactionConflictError`, une `ConcurrencyError` dont la `cause` est l'erreur du pilote. Un
+`TransactionConflictError`, une `ConcurrencyError` dont la `cause` est l'erreur du pilote. La
+`reason` d'une `ConcurrencyError` distingue les deux : après un `stale-write` l'unité de travail
+est vivante et le travail peut y charger et enregistrer de nouveau, après un
+`transaction-given-up` seule une nouvelle unité de travail le peut
+([Persistance](../tools/persistence.fr.md)). Un
 enregistrement que la base refuse pour une valeur qu'une autre ligne détient sous une contrainte
 d'unicité (un e-mail) n'en est pas un : il lève `UniqueViolationError`, une `ConflictError` (code
 `CONFLICT`), puisque le relancer est refusé de nouveau.

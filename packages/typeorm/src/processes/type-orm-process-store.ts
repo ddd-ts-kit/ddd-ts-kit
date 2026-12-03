@@ -57,7 +57,7 @@ export class TypeOrmProcessStore implements ProcessStore {
     const written = process.version === 1 ? await this.insert(process) : await this.update(process);
 
     if (!written) {
-      throw new ConcurrencyError(`${process.name}:${process.id}`);
+      throw new ConcurrencyError(`${process.name}:${process.id}`, 'stale-write');
     }
   }
 

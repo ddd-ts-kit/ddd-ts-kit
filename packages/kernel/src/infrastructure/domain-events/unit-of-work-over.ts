@@ -31,9 +31,10 @@ type Transaction = <T>(work: () => Promise<T>) => Promise<T>;
  *
  * A deadlock or a serialization failure the database raised anywhere in the transaction, on the
  * statement it chose, rejects the outermost `run` as a `TransactionConflictError`, a
- * `ConcurrencyError` whose `cause` is the error of the driver: the caller runs it again. A
- * transaction its ORM could not start in time, the pool being busy, or ended for running too
- * long rejects it as a `TransactionTimeoutError` (`SERVICE_UNAVAILABLE`), the same way.
+ * `ConcurrencyError` whose `reason` is `transaction-given-up` and whose `cause` is the error of
+ * the driver: the caller runs it again, as a whole. A transaction its ORM could not start in
+ * time, the pool being busy, or ended for running too long rejects it as a
+ * `TransactionTimeoutError` (`SERVICE_UNAVAILABLE`), the same way.
  *
  * `transaction` is called to open one, never to join: a `run` called while a transaction of
  * this unit of work is open on the asynchronous call chain joins it, its work and nothing else,

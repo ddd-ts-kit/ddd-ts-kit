@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:88e000cdceb0928f -->
+<!-- translation-of: README.md sha256:3c91e07d919b9f7f -->
 
 # @ddd-ts-kit/knex
 
@@ -407,8 +407,8 @@ async save(invoice: Invoice): Promise<void> {
 ```
 
 `optimisticUpdate` donne la version à attendre et la version à écrire, lève une
-`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT`) quand l'instruction gardée
-n'a écrit aucune ligne, et fait avancer `invoice.version` sinon. `insertIgnoringConflict` insère
+`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT` et de raison `stale-write` :
+la transaction peut continuer) quand l'instruction gardée n'a écrit aucune ligne, et fait avancer `invoice.version` sinon. `insertIgnoringConflict` insère
 sauf si la clé existe, et dit s'il l'a fait ; contrairement à une violation d'unicité attrapée, il
 laisse utilisable la transaction PostgreSQL englobante, et il cache le seul endroit où les
 dialectes diffèrent (`RETURNING` sur PostgreSQL et SQLite, le nombre de lignes affectées sur

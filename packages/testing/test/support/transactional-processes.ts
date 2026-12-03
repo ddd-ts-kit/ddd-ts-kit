@@ -27,7 +27,7 @@ export class TransactionalProcesses implements ProcessStoreUnderContract {
     const current = this.visible(key)?.version ?? 0;
 
     if (process.version !== current + 1) {
-      throw new ConcurrencyError(key);
+      throw new ConcurrencyError(key, 'stale-write');
     }
 
     (this.current.getStore() ?? this.committed).set(key, structuredClone(process));

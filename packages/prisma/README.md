@@ -391,8 +391,9 @@ async save(invoice: Invoice): Promise<void> {
 ```
 
 `optimisticUpdate` gives the version to expect and the version to write, raises a
-`ConcurrencyError` (a `DomainError` with code `CONCURRENCY_CONFLICT`) when the guarded
-statement wrote no row, and moves `invoice.version` on otherwise. Use `createMany` and
+`ConcurrencyError` (a `DomainError` with code `CONCURRENCY_CONFLICT` and reason `stale-write`:
+the transaction can go on) when the guarded statement wrote no row, and moves
+`invoice.version` on otherwise. Use `createMany` and
 `updateMany` for the guarded write: they return a count, where `create` and `update` throw,
 and a thrown unique violation aborts the surrounding PostgreSQL transaction. `upsert` cannot
 carry the version guard. `skipDuplicates` names no conflict target: it skips the row of an

@@ -43,7 +43,7 @@ export class TransactionalJournal implements EventStoreInUnitOfWork {
     const version = this.visible().filter((event) => event.stream === stream).length;
 
     if (version !== expected) {
-      throw new ConcurrencyError(stream);
+      throw new ConcurrencyError(stream, 'stale-write');
     }
 
     const position = this.visible().length;

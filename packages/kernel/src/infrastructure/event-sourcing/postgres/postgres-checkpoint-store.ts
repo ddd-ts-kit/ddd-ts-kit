@@ -36,7 +36,7 @@ returning subscriber`,
           );
 
     if (moved.length === 0) {
-      throw new ConcurrencyError(subscriber);
+      throw new ConcurrencyError(subscriber, 'stale-write');
     }
   }
 }

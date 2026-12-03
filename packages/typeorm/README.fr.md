@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:0a8703d5a3d5987f -->
+<!-- translation-of: README.md sha256:8e33b05aca61fedf -->
 
 # @ddd-ts-kit/typeorm
 
@@ -256,8 +256,8 @@ async save(invoice: Invoice): Promise<void> {
 ```
 
 `optimisticUpdate` donne la version attendue et la version à écrire, lève une
-`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT`) quand l'instruction gardée
-n'a écrit aucune ligne, et fait avancer `invoice.version` sinon. `insertIgnoringConflict` insère
+`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT` et de raison `stale-write` :
+la transaction peut continuer) quand l'instruction gardée n'a écrit aucune ligne, et fait avancer `invoice.version` sinon. `insertIgnoringConflict` insère
 sauf si la clé existe et dit s'il l'a fait ; contrairement à une violation d'unicité
 interceptée, il laisse utilisable la transaction PostgreSQL qui l'entoure. Il n'ignore qu'un
 conflit sur la clé primaire (`ON CONFLICT (id) DO NOTHING` sur PostgreSQL et SQLite, une fois qu'une instruction sans cible n'a rien écrit) : une ligne

@@ -156,3 +156,13 @@ describe('schemaNameOf', () => {
     },
   );
 });
+
+describe('the reason of the ConcurrencyError of optimisticUpdate', () => {
+  it('says a stale write: the statement wrote nothing and failed nothing, so the transaction can go on', async () => {
+    const aggregate = loadedAt(new Invoice('invoice-1'), 3);
+
+    const failure = await optimisticUpdate(aggregate, async () => 0).catch((error: unknown) => error);
+
+    expect(failure).toMatchObject({ code: 'CONCURRENCY_CONFLICT', reason: 'stale-write' });
+  });
+});

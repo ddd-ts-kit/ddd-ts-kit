@@ -33,7 +33,10 @@ const TENANT_SELECTED = `${SELECTED}, tenant_id`;
  * and so are a serialization failure (a unit of work at REPEATABLE READ or SERIALIZABLE) and a
  * deadlock with row locks the same transaction took in another order: the caller retries. When
  * PostgreSQL gives up the other statement of such a cycle, the unit of work rejects with a
- * `TransactionConflictError`, a `ConcurrencyError` too.
+ * `TransactionConflictError`, a `ConcurrencyError` too. The `reason` tells them apart: an append
+ * the check refused wrote nothing and is a `stale-write`, the unit of work can go on; one the
+ * database refused is a `transaction-given-up`, its `cause` the error of the driver, and only a
+ * new unit of work appends again.
  *
  * Given an execution scope (`options.scope`), the store holds tenant data: work that names no tenant
  * is refused before any statement (`NoCurrentTenantError`), the first append of a stream records the
@@ -69,7 +72,7 @@ export class PostgresEventStore implements EventStore {
     const inserted = await this.inserted(stream, expectedVersion, events, tenantId);
 
     if (inserted.length === 0) {
-      throw new ConcurrencyError(stream);
+      throw new ConcurrencyError(stream, 'stale-write');
     }
 
     return {
@@ -161,7 +164,8 @@ export class PostgresEventStore implements EventStore {
       );
     } catch (error) {
       if (isAppendConflict(error)) {
-        throw new ConcurrencyError(stream);
+        // The database refused the statement: a transaction it ran in can only roll back.
+        throw new ConcurrencyError(stream, 'transaction-given-up', { cause: error });
       }
 
       throw error;
@@ -198,7 +202,7 @@ returning position, version`;
     );
 
     if (Number(row?.['version'] ?? 0) !== expected) {
-      throw new ConcurrencyError(stream);
+      throw new ConcurrencyError(stream, 'stale-write');
     }
 
     return { version: expected, position: await this.head() };

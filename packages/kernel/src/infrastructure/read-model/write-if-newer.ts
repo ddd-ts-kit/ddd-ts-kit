@@ -60,7 +60,7 @@ export async function writeIfNewer<Row>(rows: ReadModelRows<Row>, change: Stampe
     refused = held === undefined;
   }
 
-  throw new ConcurrencyError(change.key);
+  throw new ConcurrencyError(change.key, 'stale-write');
 }
 
 /** Nothing of this tenant is there to delete, and its trace cannot be written; an upsert is refused by name. */

@@ -1,5 +1,5 @@
 [English](persistence.md) · **Français**
-<!-- translation-of: persistence.md sha256:5c1bb11306afa225 -->
+<!-- translation-of: persistence.md sha256:e3a07384410db16c -->
 
 # Persistance : Drizzle, Knex, Prisma, TypeORM, et quelle base de données
 
@@ -275,6 +275,41 @@ sérialisation (`40001`, `P2034` de Prisma), quelle que soit l'instruction chois
 `TransactionConflictError`, une `ConcurrencyError` dont la `cause` est l'erreur du pilote, jamais
 une erreur inattendue.
 
+Les deux répondent le même code, et le même 409 sur HTTP, mais pas la même reprise. Une
+`ConcurrencyError` dit lequel des deux cas c'est dans sa `reason`, un fait que chaque adaptateur
+renseigne et que les suites de contrat tiennent : un *handler* ne lit donc ni la classe de
+l'infrastructure ni la `cause` :
+
+| `reason` | Ce qui s'est passé | L'unité de travail | Ce qui se relance |
+|---|---|---|---|
+| `stale-write` | une écriture gardée par ce qui a été lu (la version d'un agrégat, d'un flux, d'un processus, un point de reprise, le tampon d'une ligne d'un modèle de lecture) n'a rien changé : quelqu'un d'autre a écrit en premier | vivante : la base n'a refusé aucune instruction | le travail, dans la même unité de travail : charger de nouveau, décider de nouveau, enregistrer de nouveau ; ou la commande entière |
+| `transaction-given-up` | la base a abandonné la transaction : un interblocage, un échec de sérialisation (`TransactionConflictError`), ou un ajout au store d'événements qu'elle a refusé pour un ajout concurrent | morte : rien n'en sera validé | l'unité de travail entière, une nouvelle |
+
+<!-- checked sample -->
+```ts
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+
+/** `attempt` charge l'agrégat, décide et enregistre, dans l'unité de travail de la commande. */
+export async function replayedOnAStaleWrite<T>(attempt: () => Promise<T>): Promise<T> {
+  try {
+    return await attempt();
+  } catch (failure) {
+    if (failure instanceof ConcurrencyError && failure.reason === 'stale-write') {
+      return await attempt(); // la transaction est vivante : le nouveau chargement voit ce que l'autre a écrit
+    }
+
+    throw failure; // `transaction-given-up` : seul ce qui a ouvert l'unité de travail peut la relancer
+  }
+}
+```
+
+La reprise appartient au travail de l'unité de travail elle-même : un `run` imbriqué qui a échoué
+fait abandonner le tout, quoi qui attrape son échec (`UnitOfWorkAbortedError`). Elle lit ce que
+l'autre transaction a écrit en READ COMMITTED, le niveau par défaut de PostgreSQL ; en REPEATABLE
+READ ou SERIALIZABLE la transaction garde son instantané, et le second enregistrement finit en
+`transaction-given-up`. Une `ConcurrencyError` sortie de l'unité de travail l'a annulée, comme
+tout échec, quelle que soit sa raison : ce qui relance alors en ouvre une nouvelle.
+
 Un enregistrement qui prend une valeur qu'une autre ligne détient sous une contrainte d'unicité
 (un e-mail, un numéro) n'est pas une mise à jour perdue : le relancer est refusé de nouveau. Les
 quatre ORM y répondent de même, sur une insertion comme sur une mise à jour :
@@ -293,7 +328,7 @@ insère donc par `ON CONFLICT DO NOTHING`, et seulement quand rien n'a été éc
 la valeur prise (`EMAIL_TAKEN`) attrape la `ConflictError` de l'enregistrement et lève son propre refus :
 `UniqueViolationError` et `TransactionConflictError` sont ce qu'une base a répondu, exportées par
 `@ddd-ts-kit/kernel/infrastructure` pour les adaptateurs qui les lèvent, et un cas d'usage lit
-leurs parentes, `ConflictError` et `ConcurrencyError` du domaine, ou le `code`. Sur
+leurs parentes, `ConflictError` et `ConcurrencyError` du domaine avec sa `reason`, ou le `code`. Sur
 MySQL, qui n'a pas de cible de conflit et dont `INSERT IGNORE` écarte aussi cette ligne,
 `insertIgnoringConflict` de Knex et de TypeORM demande si une ligne détient l'id quand rien n'a
 été écrit, et lève `UniqueViolationError` quand aucune ne le détient, comme `rowsCreated` sur

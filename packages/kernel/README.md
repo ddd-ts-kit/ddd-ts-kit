@@ -361,7 +361,10 @@ export type AppointmentErrorCode = CodeOf<typeof AppointmentError>; // 'SLOT_TAK
 **One class per error** is the form of 0.1 and 0.2, and keeps working: `DomainError` is still
 abstract over `code`, its constructor still public, and `InvariantViolation`, `NotFoundError`,
 `ConflictError` and `ConcurrencyError`, each one refusal under a fixed code, are still built
-with `new`.
+with `new`. A `ConcurrencyError` is built with its `reason`, which says what can run again:
+`new ConcurrencyError(id, 'stale-write')` for a guarded write that changed nothing, the unit of
+work still alive, `'transaction-given-up'` for a transaction the database gave up, which only
+a new unit of work runs again (`TransactionConflictError` always says the second).
 
 ```ts
 export class SlotTakenError extends DomainError {

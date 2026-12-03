@@ -341,7 +341,10 @@ where the stored version matches the loaded one, and otherwise raises a concurre
 suite requires). The caller retries or reports the conflict. No lock is held while the user
 thinks. A deadlock or a serialization failure that the database raises anywhere in the
 transaction is the same outcome: the unit of work rejects with `TransactionConflictError`, a
-`ConcurrencyError` whose `cause` is the error of the driver. A save the database refuses for a
+`ConcurrencyError` whose `cause` is the error of the driver. The `reason` of a
+`ConcurrencyError` tells the two apart: after a `stale-write` the unit of work is alive and the
+work can load and save again inside it, after a `transaction-given-up` only a new unit of work
+can ([Persistence](../tools/persistence.md)). A save the database refuses for a
 value another row holds under a unique constraint (an email) is not one: it raises
 `UniqueViolationError`, a `ConflictError` (code `CONFLICT`), since running it again is refused
 again.

@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:69d692e9cb6f0b51 -->
+<!-- translation-of: README.md sha256:4222b119d844b468 -->
 
 # @ddd-ts-kit/kernel
 
@@ -368,7 +368,11 @@ export type AppointmentErrorCode = CodeOf<typeof AppointmentError>; // 'SLOT_TAK
 **Une classe par erreur** est la forme de 0.1 et 0.2, et fonctionne toujours : `DomainError` est
 toujours abstraite sur `code`, son constructeur toujours public, et `InvariantViolation`,
 `NotFoundError`, `ConflictError` et `ConcurrencyError`, chacune un refus sous un code fixe, se
-construisent toujours avec `new`.
+construisent toujours avec `new`. Une `ConcurrencyError` se construit avec sa `reason`, qui dit
+ce qui peut se relancer : `new ConcurrencyError(id, 'stale-write')` pour une écriture gardée qui
+n'a rien changé, l'unité de travail toujours vivante, `'transaction-given-up'` pour une
+transaction que la base a abandonnée, que seule une nouvelle unité de travail relance
+(`TransactionConflictError` dit toujours la seconde).
 
 ```ts
 export class SlotTakenError extends DomainError {

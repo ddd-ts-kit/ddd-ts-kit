@@ -8,12 +8,13 @@
 export const KERNEL_ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   '@ddd-ts-kit/kernel': names(`
     AggregateHistory AggregateRoot AggregateSnapshot Appliers CONCURRENCY_CONFLICT CodeOf ConceptError
-    ConcurrencyError ConflictError DomainError DomainErrorJson DomainEvent DomainRefusal Entity Err
-    EventSourcedAggregate FactualRefusal ForbiddenTransition InvalidStateMachineError InvariantViolation
-    NamedDomainEvent NotFoundError Ok PRECONDITION_FAILED PreconditionFailedError PropValue Refusal
-    RefusalFact RefusalFacts RefusalOf Repository Result StateMachine StateMachineDeclaration
-    StateMachineDescription StoredFile TransitionDeclaration TransitionError ValueObject ValueObjectProps
-    defineStateMachine err eventIdOf isRefusal mermaidOfStateMachine ok rankOf ranked unwrap
+    ConcurrencyError ConcurrencyReason ConflictError DomainError DomainErrorJson DomainEvent DomainRefusal
+    Entity Err EventSourcedAggregate FactualRefusal ForbiddenTransition InvalidStateMachineError
+    InvariantViolation NamedDomainEvent NotFoundError Ok PRECONDITION_FAILED PreconditionFailedError
+    PropValue Refusal RefusalFact RefusalFacts RefusalOf Repository Result StateMachine
+    StateMachineDeclaration StateMachineDescription StoredFile TransitionDeclaration TransitionError
+    ValueObject ValueObjectProps defineStateMachine err eventIdOf isRefusal mermaidOfStateMachine ok rankOf
+    ranked unwrap
   `),
   '@ddd-ts-kit/kernel/application': names(`
     AcquireOptions Actor ActorAttribute ActorContext ActorExtensions ActorType Actored AdvisoryLockOptions

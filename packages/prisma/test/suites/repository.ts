@@ -130,7 +130,7 @@ describe('optimisticUpdate', () => {
   });
 
   it('raises a domain error, so presentation maps it like any other', () => {
-    expect(new ConcurrencyError('inv-1')).toBeInstanceOf(DomainError);
+    expect(new ConcurrencyError('inv-1', 'stale-write')).toBeInstanceOf(DomainError);
     expect(CONCURRENCY_CONFLICT).toBe('CONCURRENCY_CONFLICT');
   });
 
