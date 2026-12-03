@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { ERASED_PERSONAL_DATA } from '@ddd-ts-kit/kernel';
 import {
-  ERASED_PERSONAL_DATA,
   NoCurrentTenantError,
   NotADataSubjectIdError,
   executionContext,

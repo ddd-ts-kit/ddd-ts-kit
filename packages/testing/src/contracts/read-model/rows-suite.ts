@@ -1,4 +1,5 @@
-import { Criteria, cursorPage, scoped, type EventStamp } from '@ddd-ts-kit/kernel/application';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import { Criteria, cursorPage, scoped } from '@ddd-ts-kit/kernel/application';
 import type { CriteriaContractRow } from '../criteria/criteria-contract-row';
 import { criteriaContractRows } from '../criteria/criteria-contract-rows';
 import { ContractOrder } from './contract-order';

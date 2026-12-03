@@ -1,5 +1,5 @@
 [English](multitenancy.md) · **Français**
-<!-- translation-of: multitenancy.md sha256:fdb3f7cf9b0ccbed -->
+<!-- translation-of: multitenancy.md sha256:8799ec499884d1e4 -->
 
 # Multitenance
 
@@ -43,6 +43,9 @@ qui en porte un, `executionContext`, `InMemoryTenantDirectory` et les réglages 
 niveau des lignes lèvent `InvalidTenantIdError`, et `acrossTenants` refuse une élévation qui en
 nomme un (`InvalidTenantElevationError`). Rien de ce que contient un identifiant de *tenant* ne
 peut alors se lire comme un joker (`*`), une liste (`a,b`) ou un morceau de clé (`a:b`).
+`isTenantId` est exporté par la racine de `@ddd-ts-kit/kernel` : un objet-valeur qui lit un
+identifiant de *tenant* dans une adresse ou un jeton le vérifie avec la même grammaire, sous
+`domain/`.
 
 `tenantScopeOf(scope)` répond le *tenant* unique que nomme une écriture et refuse le travail qui
 n'en nomme aucun (`NoCurrentTenantError`) : une instruction ne peut pas s'exécuter sans portée

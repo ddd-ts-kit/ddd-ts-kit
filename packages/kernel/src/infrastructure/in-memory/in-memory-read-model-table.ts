@@ -2,7 +2,7 @@ import type { CriteriaPlan } from '../../application/criteria/criteria-plan';
 import { selectRows } from '../../application/criteria/select-rows';
 import type { ReadModelRows } from '../../application/ports/read-model-rows';
 import type { ReadModelTable } from '../../application/ports/read-model-table';
-import type { EventStamp } from '../../application/read-model/event-stamp';
+import type { EventStamp } from '../../domain/event-stamp';
 import { sameStamp } from '../../application/read-model/same-stamp';
 import type { SearchedRows } from '../../application/read-model/searched-rows';
 import type { StampedRow } from '../../application/read-model/stamped-row';

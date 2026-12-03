@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ERASED_PERSONAL_DATA } from '@ddd-ts-kit/kernel/application';
+import { ERASED_PERSONAL_DATA } from '@ddd-ts-kit/kernel';
 import { InMemoryOutboxStore, erasedPayloadOf, personalEventsInOutbox, type PersonalEvent } from '../src';
 
 const REGISTERED: PersonalEvent = {

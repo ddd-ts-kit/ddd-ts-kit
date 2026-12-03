@@ -1,5 +1,5 @@
-import { ConcurrencyError } from '@ddd-ts-kit/kernel';
-import { Criteria, defineCriteria, scoped, type EventStamp } from '@ddd-ts-kit/kernel/application';
+import { ConcurrencyError, type EventStamp } from '@ddd-ts-kit/kernel';
+import { Criteria, defineCriteria, scoped } from '@ddd-ts-kit/kernel/application';
 import { InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 import { ProjectionRebuild } from '@ddd-ts-kit/kernel/read-model';
 import { SourceOfTruth, criteriaContractRows, type CriteriaContractRow } from '@ddd-ts-kit/testing/contracts';

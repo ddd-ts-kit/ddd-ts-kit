@@ -1,5 +1,6 @@
 import type { EntityManager, EntitySchema, WhereExpressionBuilder } from 'typeorm';
-import type { EventStamp, ReadModelRows, StampedRow } from '@ddd-ts-kit/kernel/application';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import type { ReadModelRows, StampedRow } from '@ddd-ts-kit/kernel/application';
 import type { PostgresTraceColumns } from '@ddd-ts-kit/kernel/read-model';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 import type { RowMapper } from './row.mapper';

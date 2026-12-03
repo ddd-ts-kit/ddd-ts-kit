@@ -1,4 +1,5 @@
-import type { CriteriaPlan, EventStamp, ReadModelTable, StampedRow } from '@ddd-ts-kit/kernel/application';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import type { CriteriaPlan, ReadModelTable, StampedRow } from '@ddd-ts-kit/kernel/application';
 import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { asTenant } from '@ddd-ts-kit/testing';
 import { criteriaContractDefinition, type CriteriaContractRow } from '@ddd-ts-kit/testing/contracts';

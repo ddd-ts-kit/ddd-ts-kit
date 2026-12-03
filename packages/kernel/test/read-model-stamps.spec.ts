@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { defineCriteria, isNewer, sameStamp, type EventStamp } from '../src/application';
+import { isNewer, type EventStamp } from '../src';
+import { defineCriteria, sameStamp } from '../src/application';
 import { InMemoryReadModelStore, InMemoryReadModelTable } from '../src/read-model';
 
 interface VisitRow {

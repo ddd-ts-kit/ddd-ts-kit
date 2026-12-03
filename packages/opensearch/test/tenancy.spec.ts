@@ -1,10 +1,5 @@
-import {
-  Criteria,
-  NoCurrentTenantError,
-  scoped,
-  type EventStamp,
-  type TenantElevation,
-} from '@ddd-ts-kit/kernel/application';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import { Criteria, NoCurrentTenantError, scoped, type TenantElevation } from '@ddd-ts-kit/kernel/application';
 import { anExecutionContext, asTenant } from '@ddd-ts-kit/testing';
 import { criteriaContractRows, type CriteriaContractRow } from '@ddd-ts-kit/testing/contracts';
 import { expect, it } from 'vitest';

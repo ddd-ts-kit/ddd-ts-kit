@@ -1,4 +1,4 @@
-import { ERASED_PERSONAL_DATA } from '../../application/event-sourcing/erased-personal-data';
+import { ERASED_PERSONAL_DATA } from '../../domain/erased-personal-data';
 
 const TEXT_TYPE = /char|text|citext/i;
 

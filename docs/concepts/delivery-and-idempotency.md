@@ -231,7 +231,8 @@ preceded it. Three ways to cope, cheapest first:
 
    <!-- checked sample -->
    ```ts
-   import { isNewer, stampOf, type EventStamp, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+   import { isNewer, type EventStamp } from '@ddd-ts-kit/kernel';
+   import { stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
    interface SlotChanged {
      readonly slotId: string;

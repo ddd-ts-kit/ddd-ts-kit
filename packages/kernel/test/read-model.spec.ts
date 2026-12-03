@@ -1,11 +1,9 @@
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ConcurrencyError, ranked, type DomainEvent } from '../src';
+import { ConcurrencyError, ranked, isNewer, type DomainEvent, type EventStamp } from '../src';
 import {
   defineCriteria,
-  isNewer,
   stampOf,
-  type EventStamp,
   type IntegrationEvent,
   type ReadModelRows,
   type StampedRow,

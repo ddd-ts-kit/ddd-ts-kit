@@ -5,7 +5,10 @@ import { eq } from 'drizzle-orm';
 {{#if orm.knex}}
 import type { Knex } from 'knex';
 {{/if}}
-import { {{#if personal.pseudonymise}}ERASED_PERSONAL_DATA, {{/if}}executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
+{{#if personal.pseudonymise}}
+import { ERASED_PERSONAL_DATA } from '@ddd-ts-kit/kernel';
+{{/if}}
+import { executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
 import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { {{adapter.pascal}}{{aggregate.pascal}}Repository } from '{{alias.context}}/infrastructure/persistence/{{adapter.kebab}}-{{aggregate.kebab}}.repository{{alias.ext}}';
 import { {{personal.names.adapter}} } from '{{alias.context}}/infrastructure/persistence/{{personal.names.adapterKebab}}.repository{{alias.ext}}';

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { evaluateCriteria, type EventStamp, type StampedRow } from '@ddd-ts-kit/kernel/application';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import { evaluateCriteria, type StampedRow } from '@ddd-ts-kit/kernel/application';
 import {
   InMemoryCheckpointStore,
   InMemoryEventStore,

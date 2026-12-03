@@ -1,6 +1,6 @@
 import type { ScopedCriteria } from '../criteria/scoped-criteria';
 import type { Page } from '../pagination/page';
-import type { EventStamp } from '../read-model/event-stamp';
+import type { EventStamp } from '../../domain/event-stamp';
 import type { ReadModelWrite } from '../read-model/read-model-write';
 
 /**

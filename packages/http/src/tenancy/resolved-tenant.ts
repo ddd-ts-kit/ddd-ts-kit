@@ -1,4 +1,5 @@
-import { isAnonymous, isTenantId, isTenantMember, type Actor } from '@ddd-ts-kit/kernel/application';
+import { isTenantId } from '@ddd-ts-kit/kernel';
+import { isAnonymous, isTenantMember, type Actor } from '@ddd-ts-kit/kernel/application';
 import { guardRefusals } from '../controller/guard-refusals';
 import { ForbiddenError } from '../error/forbidden-error';
 import { isRecord } from '../support/is-record';

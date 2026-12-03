@@ -1,5 +1,5 @@
 [English](delivery-and-idempotency.md) · **Français**
-<!-- translation-of: delivery-and-idempotency.md sha256:174fcd16f3097253 -->
+<!-- translation-of: delivery-and-idempotency.md sha256:2c079d526c7ee90b -->
 
 # Garanties de livraison et consommateurs idempotents
 
@@ -247,7 +247,8 @@ qui l'a précédé. Trois façons d'y faire face, de la moins coûteuse à la pl
 
    <!-- checked sample -->
    ```ts
-   import { isNewer, stampOf, type EventStamp, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+   import { isNewer, type EventStamp } from '@ddd-ts-kit/kernel';
+   import { stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
    interface SlotChanged {
      readonly slotId: string;

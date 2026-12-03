@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { defineCriteria, pageOf, type EventStamp, type ReadModelSource } from '../src/application';
+import type { EventStamp } from '../src';
+import { defineCriteria, pageOf, type ReadModelSource } from '../src/application';
 import { InMemoryUnitOfWork } from '../src/infrastructure';
 import {
   InMemoryReadModelStore,

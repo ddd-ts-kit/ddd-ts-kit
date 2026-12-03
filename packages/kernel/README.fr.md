@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:4222b119d844b468 -->
+<!-- translation-of: README.md sha256:8164d6a0964e5db8 -->
 
 # @ddd-ts-kit/kernel
 
@@ -16,7 +16,7 @@ Un point d'entrée par couche et par sujet d'infrastructure, et un nom n'en habi
 
 | Point d'entrée | Ce qu'il contient | Importé par |
 |---|---|---|
-| `@ddd-ts-kit/kernel` | les motifs tactiques du domaine : `AggregateRoot`, `Entity`, `ValueObject`, `DomainEvent`, `EventSourcedAggregate`, les erreurs et les refus, `Result`, `StateMachine`, `Repository`, `StoredFile`. Il n'importe aucun module intégré de Node, aucun *package* et aucun fichier d'un autre point d'entrée | `domain/`, et chaque couche au-dessus |
+| `@ddd-ts-kit/kernel` | les motifs tactiques du domaine : `AggregateRoot`, `Entity`, `ValueObject`, `DomainEvent`, `EventSourcedAggregate`, les erreurs et les refus, `Result`, `StateMachine`, `Repository`, `StoredFile`, et trois choses sur lesquelles un domaine décide : le tampon du dernier événement entendu et son ordre (`EventStamp`, `isNewer`), la grammaire d'un identifiant de locataire (`isTenantId`), le texte qui tient lieu d'une valeur personnelle effacée (`ERASED_PERSONAL_DATA`). Il n'importe aucun module intégré de Node, aucun *package* et aucun fichier d'un autre point d'entrée | `domain/`, et chaque couche au-dessus |
 | `@ddd-ts-kit/kernel/application` | ce avec quoi s'écrivent un cas d'usage et ses ports : les ports (`Clock`, `UnitOfWork`, `Logger`, ...), `Command` et `Query`, l'acteur, la session, le contexte d'exécution, la pagination, les critères, les *jobs*, le cloisonnement par locataire, les données personnelles, les types des fichiers et des événements stockés, la liste des codes du kit (`KitCodes`). Il ne charge aucun module intégré de Node | `application/`, et les couches qui l'appellent |
 | `@ddd-ts-kit/kernel/declarations` | les décorateurs par lesquels une classe dit ce qu'elle est (voir « Déclarations ») | `application/`, `infrastructure/`, `presentation/` |
 | `@ddd-ts-kit/kernel/infrastructure` | les adaptateurs à un seul processus (`InMemoryCommandBus`, `InMemoryUnitOfWork`, `InMemoryCache`, `SystemClock`, `UuidGenerator`, les `Noop*`), l'unité de travail et les événements de domaine à l'enregistrement, `aggregateMapper`, `optimisticUpdate`, les erreurs qu'un adaptateur lève sur ce qu'une base a répondu (`UniqueViolationError`, une `ConflictError` ; `TransactionConflictError`, une `ConcurrencyError` ; `TransactionTimeoutError`), les portées `AsyncLocalStorage` | `infrastructure/` et la plateforme |

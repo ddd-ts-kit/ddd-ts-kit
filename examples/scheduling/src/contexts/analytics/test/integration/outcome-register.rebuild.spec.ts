@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
-import { Criteria, scoped, type EventStamp } from '@ddd-ts-kit/kernel/application';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import { Criteria, scoped } from '@ddd-ts-kit/kernel/application';
 import { ProjectionRebuild } from '@ddd-ts-kit/kernel/read-model';
 import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { openTestDatabase, type TestDatabase } from '@/platform/database/open-test-database';

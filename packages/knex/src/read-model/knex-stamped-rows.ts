@@ -1,5 +1,6 @@
 import type { Knex } from 'knex';
-import { tenantScopeOf, type EventStamp, type ReadModelRows, type StampedRow } from '@ddd-ts-kit/kernel/application';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type ReadModelRows, type StampedRow } from '@ddd-ts-kit/kernel/application';
 import type { PostgresTraceColumns } from '@ddd-ts-kit/kernel/read-model';
 import { insertIgnoringConflict } from '../sql/insert-ignoring-conflict';
 import { TENANT_COLUMN, whereTenant } from '../tenancy/where-tenant';

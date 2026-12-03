@@ -1,4 +1,4 @@
-import { isTenantId } from '@ddd-ts-kit/kernel/application';
+import { isTenantId } from '@ddd-ts-kit/kernel';
 import { InvalidTenantIdentifierError } from './invalid-tenant-identifier-error';
 
 /** The longest identifier PostgreSQL keeps whole: a longer one is truncated, and two tenants could meet. */

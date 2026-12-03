@@ -1,5 +1,5 @@
+import { ERASED_PERSONAL_DATA } from '@ddd-ts-kit/kernel';
 import {
-  ERASED_PERSONAL_DATA,
   NotADataSubjectIdError,
   isDataSubjectId,
   type PersonalDataErasure,

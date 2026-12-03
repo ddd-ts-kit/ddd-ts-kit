@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Readable } from 'node:stream';
+import { ERASED_PERSONAL_DATA } from '../src';
 import {
-  ERASED_PERSONAL_DATA,
   InvalidPersonalFieldsError,
   expiredBefore,
   isPersonalDataRetention,

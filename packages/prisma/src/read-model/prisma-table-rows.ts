@@ -1,4 +1,5 @@
-import type { EventStamp, ReadModelRows, StampedRow } from '@ddd-ts-kit/kernel/application';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import type { ReadModelRows, StampedRow } from '@ddd-ts-kit/kernel/application';
 import type { PostgresTraceColumns } from '@ddd-ts-kit/kernel/read-model';
 import type { PrismaRawQueries } from '../outbox/prisma-raw-queries';
 import type { PrismaContext } from '../unit-of-work/prisma-context';

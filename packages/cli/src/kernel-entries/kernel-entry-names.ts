@@ -9,12 +9,12 @@ export const KERNEL_ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   '@ddd-ts-kit/kernel': names(`
     AggregateHistory AggregateRoot AggregateSnapshot Appliers CONCURRENCY_CONFLICT CodeOf ConceptError
     ConcurrencyError ConcurrencyReason ConflictError DomainError DomainErrorJson DomainEvent DomainRefusal
-    Entity Err EventSourcedAggregate FactualRefusal ForbiddenTransition InvalidStateMachineError
-    InvariantViolation NamedDomainEvent NotFoundError Ok PRECONDITION_FAILED PreconditionFailedError
-    PropValue Refusal RefusalFact RefusalFacts RefusalOf Repository Result StateMachine
-    StateMachineDeclaration StateMachineDescription StoredFile TransitionDeclaration TransitionError
-    ValueObject ValueObjectProps defineStateMachine err eventIdOf isRefusal mermaidOfStateMachine ok rankOf
-    ranked unwrap
+    ERASED_PERSONAL_DATA Entity Err EventSourcedAggregate EventStamp FactualRefusal ForbiddenTransition
+    InvalidStateMachineError InvariantViolation NamedDomainEvent NotFoundError Ok PRECONDITION_FAILED
+    PreconditionFailedError PropValue Refusal RefusalFact RefusalFacts RefusalOf Repository Result
+    StateMachine StateMachineDeclaration StateMachineDescription StoredFile TransitionDeclaration
+    TransitionError ValueObject ValueObjectProps defineStateMachine err eventIdOf isNewer isRefusal
+    isTenantId mermaidOfStateMachine ok rankOf ranked unwrap
   `),
   '@ddd-ts-kit/kernel/application': names(`
     AcquireOptions Actor ActorAttribute ActorContext ActorExtensions ActorType Actored AdvisoryLockOptions
@@ -31,10 +31,10 @@ export const KERNEL_ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     DataSubjectErasedParseError DataSubjectErasedPayload DataSubjectErasure DataSubjectErasureReport
     DataSubjectExport DependencyKind DescribeErrorOptions DomainEventCallback DomainEventDispatcher
     DomainEventPhase DomainEventSubscription DownloadUrlOptions DuplicateHandlerError DuplicateJobError
-    DurationText ERASED_PERSONAL_DATA ElevationOptions EnqueueOptions EnqueuedBy EnqueuedJob ErasedValue
+    DurationText ElevationOptions EnqueueOptions EnqueuedBy EnqueuedJob ErasedValue
     ErasureMode ErrorDescription ErrorIdentity ErrorOrigin ErrorReport ErrorReportExtensionValues
     ErrorReportExtensions ErrorReportSource ErrorReporter ErrorSeverity EventBus EventDelivery EventEnvelope
-    EventExecutionOptions EventStamp EventStore EventStreamTenantError EventSubscribers EventToAppend
+    EventExecutionOptions EventStore EventStreamTenantError EventSubscribers EventToAppend
     ExecutionContext ExecutionContextExtensionValues ExecutionContextExtensions ExecutionContextInit
     ExecutionOrigin ExecutionScope FieldDeclaration FieldOf FieldRule FieldType FieldTypeOf FieldValue
     FileContent FileError FileKeys FileMetadata FileScanner FileSource FileStaging FileStorage FileUpload
@@ -74,8 +74,8 @@ export const KERNEL_ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     evaluateCriteria evaluatePlan executionContext executionContextOfBackgroundJob executionContextOfEvent
     executionContextOfJob expectVersion expiredBefore exportDataSubject foldCase hasScope hiddenKeys hydrate
     identifyError inEachTenant inEventScope isActor isActored isAnonymous isAuthenticated isCredentialKey
-    isDataSubjectId isErasedValue isExpired isFileKey isImpersonated isJobName isNewer isPastDeadline
-    isPersonalDataRetention isSession isStoredData isStoredList isSystem isTenantId isTenantMember isTextSearch
+    isDataSubjectId isErasedValue isExpired isFileKey isImpersonated isJobName isPastDeadline
+    isPersonalDataRetention isSession isStoredData isStoredList isSystem isTenantMember isTextSearch
     isUnexpectedError isUtf8 jobPolicy jobScheduleOf logFieldsOf mapPage mediaTypeOf messagingSystemOf
     offsetPage pageOf pageOfPlan parseDuration parseJobSchedule personalData personalDataValueOf personalFields
     planCriteria processTimeoutDuePayload purgeExpiredPersonalData rateLimitDecisionOf recordsInEachTenant

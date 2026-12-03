@@ -1,4 +1,4 @@
-import type { EventStamp } from './event-stamp';
+import type { EventStamp } from '../../domain/event-stamp';
 
 /**
  * Whether two stamps are the one stamp: the event id, the instant and the version. What a
