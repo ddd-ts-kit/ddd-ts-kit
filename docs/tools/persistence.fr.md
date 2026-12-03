@@ -1,5 +1,5 @@
 [English](persistence.md) · **Français**
-<!-- translation-of: persistence.md sha256:e3a07384410db16c -->
+<!-- translation-of: persistence.md sha256:4fcd760c5727e2ca -->
 
 # Persistance : Drizzle, Knex, Prisma, TypeORM, et quelle base de données
 
@@ -305,10 +305,13 @@ export async function replayedOnAStaleWrite<T>(attempt: () => Promise<T>): Promi
 
 La reprise appartient au travail de l'unité de travail elle-même : un `run` imbriqué qui a échoué
 fait abandonner le tout, quoi qui attrape son échec (`UnitOfWorkAbortedError`). Elle lit ce que
-l'autre transaction a écrit en READ COMMITTED, le niveau par défaut de PostgreSQL ; en REPEATABLE
-READ ou SERIALIZABLE la transaction garde son instantané, et le second enregistrement finit en
-`transaction-given-up`. Une `ConcurrencyError` sortie de l'unité de travail l'a annulée, comme
-tout échec, quelle que soit sa raison : ce qui relance alors en ouvre une nouvelle.
+l'autre transaction a écrit en READ COMMITTED, le niveau par défaut de PostgreSQL. En REPEATABLE
+READ ou SERIALIZABLE il n'y a rien à reprendre : la transaction garde son instantané, et
+PostgreSQL refuse lui-même le premier enregistrement d'une ligne qu'une autre transaction a
+modifiée depuis (`40001`). Cet enregistrement lève l'erreur du pilote, pas un `stale-write`, et
+l'unité de travail finit en `transaction-given-up`. Une `ConcurrencyError` sortie de l'unité de
+travail l'a annulée, comme tout échec, quelle que soit sa raison : ce qui relance alors en ouvre
+une nouvelle.
 
 Un enregistrement qui prend une valeur qu'une autre ligne détient sous une contrainte d'unicité
 (un e-mail, un numéro) n'est pas une mise à jour perdue : le relancer est refusé de nouveau. Les
