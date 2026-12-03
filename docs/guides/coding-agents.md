@@ -103,7 +103,9 @@ others named as not checked; with `"dependenciesBeforeWrite": true`, on trial,
 it refuses before the write a new import that breaks a dependency rule), and refuses to finish while
 architecture errors remain in a tree with uncommitted changes (a clean tree is left to the
 pre-commit hook and the pipeline; a check that does not end in time, or that answers more than the
-64 MiB the guard reads, lets the session finish and says so;
+64 MiB the guard reads, lets the session finish and says so; while a `context-builder` the
+session launched still works in that checkout, seen within three minutes and not stopped since, the
+turn ends to wait for it and the guard says why, then refuses again once none works;
 a session start past ten seconds of CLI calls skips the ones left and says it was cut short). With `"formatOnWrite": true` in the config (written by `init` for a new project), and outside the regulated profile, it first runs the Biome
 the project installed on the written file (the bin of its `@biomejs/biome` package, `format --write`, one file,
 never another formatter), so that the layout is settled at the write and the lint findings

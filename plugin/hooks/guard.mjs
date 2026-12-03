@@ -11,7 +11,7 @@ import { planPointer, projectBriefing } from './briefing.mjs';
 import { call } from './call.mjs';
 import { isRecord, readJson } from './disk.mjs';
 import { git, unreadRepositoryNotice } from './git.mjs';
-import { pruneGuardState, saidOnce, sharedStateFile } from './guard-state.mjs';
+import { pruneGuardState, saidOnce, sharedStateFile, sharedStateFiles } from './guard-state.mjs';
 import { branchOutsideReason, note, release, settle } from './held-changes.mjs';
 import {
   decide,
@@ -21,6 +21,7 @@ import {
   isWorkerAgent,
   patchWrites,
   readInput,
+  sessionOf,
   toolInput,
   writesOf,
 } from './hook-input.mjs';
@@ -624,7 +625,7 @@ function changedAtStop(places, input) {
   return said || undefined;
 }
 
-function stop(input) {
+async function stop(input) {
   if (input.stop_hook_active) {
     return;
   }
@@ -634,6 +635,10 @@ function stop(input) {
   }
   const errors = remainingErrors(project);
   if (errors.length > 0) {
+    const building = await buildersAtWork(project, input);
+    if (building > 0) {
+      return emit({ systemMessage: waitingForBuilders(errors, building) });
+    }
     return stopAlreadyRefused(project, input, errors) ? undefined : blockStop(errors);
   }
   const unfinished = unfinishedStoryReason(project, input);
@@ -670,6 +675,18 @@ function remainingErrors(project) {
   }
 
   return errorsOf(runCli(project, ['check', '--format', 'json'], 60000));
+}
+
+// The builders this session launched that still work in its checkout (builder-runs.mjs): the errors
+// left there are theirs to fix, in files the conductor leaves to them, and it ends its turn to wait
+// for them. Once none works, the stop is refused as before.
+async function buildersAtWork(project, input) {
+  const runs = await import('./builder-runs.mjs');
+  return runs.workingBuilders(sharedStateFiles('turns', project), { session: sessionOf(input), root: project.root });
+}
+
+function waitingForBuilders(errors, building) {
+  return `ddd-ts-kit: ${errors.length} architecture error(s) remain while ${building} context-builder(s) of this session still work here: the turn ends to wait for them, and ending is refused again once none works.`;
 }
 
 // A host that does not say whether the stop was already refused (`stop_hook_active`) is refused
