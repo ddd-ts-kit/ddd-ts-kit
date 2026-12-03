@@ -294,8 +294,10 @@ export async function replayedOnAStaleWrite<T>(attempt: () => Promise<T>): Promi
 
 The replay belongs to the work of the unit of work itself: a `run` nested in it that failed
 aborts the whole, whatever catches its failure (`UnitOfWorkAbortedError`). It reads what the
-other transaction wrote at READ COMMITTED, the default of PostgreSQL; at REPEATABLE READ or
-SERIALIZABLE the transaction keeps its snapshot, and the second save ends as a
+other transaction wrote at READ COMMITTED, the default of PostgreSQL. At REPEATABLE READ or
+SERIALIZABLE there is nothing to replay: the transaction keeps its snapshot, and PostgreSQL
+itself refuses the first save of a row another transaction changed since (`40001`). That save
+raises the error of the driver, no `stale-write`, and the unit of work ends as a
 `transaction-given-up`. A `ConcurrencyError` that left the unit of work rolled it back, like any
 failure, whatever its reason: what retries then runs a new one.
 
