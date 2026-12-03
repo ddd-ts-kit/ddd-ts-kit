@@ -5,7 +5,7 @@ import type { ScopedCriteria } from '../../application/criteria/scoped-criteria'
 import type { Page } from '../../application/pagination/page';
 import type { ReadModelStore } from '../../application/ports/read-model-store';
 import type { ReadModelTable } from '../../application/ports/read-model-table';
-import type { EventStamp } from '../../application/read-model/event-stamp';
+import type { EventStamp } from '../../domain/event-stamp';
 import type { ReadModelTableState } from '../../application/read-model/read-model-table-state';
 import type { ReadModelWrite } from '../../application/read-model/read-model-write';
 import { writeIfNewer, type StampedChange } from './write-if-newer';

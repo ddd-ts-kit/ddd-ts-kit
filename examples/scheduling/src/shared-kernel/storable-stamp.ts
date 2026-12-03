@@ -1,4 +1,4 @@
-import type { EventStamp } from '@ddd-ts-kit/kernel/application';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
 
 const SECOND = 1000;
 /** How many ranks one millisecond holds. */

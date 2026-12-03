@@ -1,4 +1,5 @@
-import { Criteria, scoped, type EventStamp } from '@ddd-ts-kit/kernel/application';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import { Criteria, scoped } from '@ddd-ts-kit/kernel/application';
 import { TableReadModelStore } from '@ddd-ts-kit/kernel/read-model';
 import { ContractSuite } from '../contract-suite';
 import { criteriaContractDefinition } from '../criteria/criteria-contract-definition';

@@ -1,5 +1,5 @@
 [English](eventual-consistency.md) · **Français**
-<!-- translation-of: eventual-consistency.md sha256:83b9f81f461aa261 -->
+<!-- translation-of: eventual-consistency.md sha256:37bc7828e2d5e43e -->
 
 # La cohérence à terme, expliquée à un responsable produit
 
@@ -132,7 +132,10 @@ Les questions 5 et 6 ci-dessus ont une réponse courte dans le code. Une ligne d
 lecture retient l'événement qui l'a modifiée en dernier (son `EventStamp`), et un événement
 entrant ne modifie la ligne que s'il est plus récent (`isNewer`). Un doublon porte le même
 tampon, un événement en retard un tampon plus ancien : ni l'un ni l'autre ne change rien.
-`ReadModelStore.upsertIfNewer` fait cette comparaison à chaque écriture :
+`ReadModelStore.upsertIfNewer` fait cette comparaison à chaque écriture. Les deux noms viennent
+de la racine de `@ddd-ts-kit/kernel`, et `EventStamp` est un `type` qu'un objet-valeur peut
+tenir : un agrégat qui garde le tampon du dernier fait entendu refuse de la même façon un fait
+plus ancien. Le *store*, pour une ligne :
 
 <!-- checked sample -->
 ```ts

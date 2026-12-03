@@ -1,8 +1,8 @@
 import { and, eq, sql, type ExtractTablesWithRelations, type TablesRelationalConfig } from 'drizzle-orm';
 import { getTableConfig, type PgColumn, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
 import type {
   CriteriaPlan,
-  EventStamp,
   SearchedRows,
   ReadModelRows,
   ReadModelTable,

@@ -1,4 +1,4 @@
-import { isTenantId } from '@ddd-ts-kit/kernel/application';
+import { isTenantId } from '@ddd-ts-kit/kernel';
 import type { Environment } from '@/platform/config/environment';
 
 /**

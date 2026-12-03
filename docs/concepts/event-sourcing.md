@@ -375,7 +375,9 @@ personal values instead:
 - `SubjectKeyStore` is the port of the keys, one per subject: in memory, or a table of the
   PostgreSQL store. `erase(subject)` deletes the key, and a replay then reads
   `ERASED_PERSONAL_DATA` (`[erased]`) in place of every value sealed with it. A later key of the
-  same subject never opens an older value.
+  same subject never opens an older value. The constant is exported by the root of
+  `@ddd-ts-kit/kernel`, so a domain service recognises that text, or writes it when it
+  pseudonymises a value itself.
 - `decode` reads a personal value with `data.personalText('reason')`, `data.personalInstant('bornOn')`
   or `data.personal('email', Email.of)`: each answers `undefined` once the subject is erased, and
   `read` never sees `[erased]`. A date or a value object read with `data.instant` or in `decode`
@@ -391,9 +393,8 @@ The whole mechanism in a few lines, on the in-memory stores of the kernel:
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, type DomainEvent } from '@ddd-ts-kit/kernel';
+import { ERASED_PERSONAL_DATA, NamedDomainEvent, type DomainEvent } from '@ddd-ts-kit/kernel';
 import {
-  ERASED_PERSONAL_DATA,
   defineStoredEvent,
   personalData,
   type PersonalValue,

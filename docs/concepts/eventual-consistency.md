@@ -122,7 +122,10 @@ empty.
 Questions 5 and 6 above have a short answer in code. A row of a read model remembers the event
 that last changed it (its `EventStamp`), and an incoming event changes the row only when it is
 newer (`isNewer`). A duplicate carries the same stamp, a late event an older one: both change
-nothing. `ReadModelStore.upsertIfNewer` makes that comparison for every write:
+nothing. `ReadModelStore.upsertIfNewer` makes that comparison for every write. Both names come
+from the root of `@ddd-ts-kit/kernel`, and `EventStamp` is a `type` a value object can hold: an
+aggregate that keeps the stamp of the last fact it heard refuses an older one the same way.
+The store, for a row:
 
 <!-- checked sample -->
 ```ts

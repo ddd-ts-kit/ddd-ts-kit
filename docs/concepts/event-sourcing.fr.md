@@ -1,5 +1,5 @@
 [English](event-sourcing.md) · **Français**
-<!-- translation-of: event-sourcing.md sha256:ac929a576b4cbce8 -->
+<!-- translation-of: event-sourcing.md sha256:87168dc1a7ef9356 -->
 
 # Event sourcing, par agrégat
 
@@ -387,7 +387,9 @@ toute façon. Le kit scelle plutôt les valeurs personnelles :
 - `SubjectKeyStore` est le port des clés, une par personne concernée : en mémoire, ou une table
   du store PostgreSQL. `erase(subject)` supprime la clé, et un rejeu lit alors
   `ERASED_PERSONAL_DATA` (`[erased]`) à la place de chaque valeur scellée avec elle. Une clé
-  ultérieure de la même personne n'ouvre jamais une valeur plus ancienne.
+  ultérieure de la même personne n'ouvre jamais une valeur plus ancienne. La constante est
+  exportée par la racine de `@ddd-ts-kit/kernel` : un service de domaine reconnaît ce texte, ou
+  l'écrit quand il pseudonymise lui-même une valeur.
 - `decode` lit une valeur personnelle avec `data.personalText('reason')`, `data.personalInstant('bornOn')`
   ou `data.personal('email', Email.of)` : chacune répond `undefined` une fois la personne effacée,
   et `read` ne voit jamais `[erased]`. Une date ou un objet-valeur lu avec `data.instant` ou dans
@@ -405,9 +407,8 @@ Tout le mécanisme en quelques lignes, sur les stores en mémoire du kernel :
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, type DomainEvent } from '@ddd-ts-kit/kernel';
+import { ERASED_PERSONAL_DATA, NamedDomainEvent, type DomainEvent } from '@ddd-ts-kit/kernel';
 import {
-  ERASED_PERSONAL_DATA,
   defineStoredEvent,
   personalData,
   type PersonalValue,

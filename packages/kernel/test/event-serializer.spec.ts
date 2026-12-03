@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ranked, type DomainEvent } from '../src';
+import { ranked, ERASED_PERSONAL_DATA, type DomainEvent } from '../src';
 import {
-  ERASED_PERSONAL_DATA,
   StoredEventData,
   UnreadableEventError,
   defineStoredEvent,

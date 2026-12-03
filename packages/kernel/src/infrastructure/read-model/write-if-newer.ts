@@ -1,6 +1,6 @@
 import type { ReadModelRows } from '../../application/ports/read-model-rows';
-import type { EventStamp } from '../../application/read-model/event-stamp';
-import { isNewer } from '../../application/read-model/is-newer';
+import type { EventStamp } from '../../domain/event-stamp';
+import { isNewer } from '../../domain/is-newer';
 import type { ReadModelWrite } from '../../application/read-model/read-model-write';
 import type { StampedRow } from '../../application/read-model/stamped-row';
 import { ConcurrencyError } from '../../domain/errors/concurrency-error';

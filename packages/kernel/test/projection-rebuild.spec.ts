@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { EventStamp } from '../src';
 import {
   Criteria,
   defineCriteria,
   pageOf,
   scoped,
-  type EventStamp,
   type Page,
   type ProjectionRebuildReport,
   type ReadModelSource,

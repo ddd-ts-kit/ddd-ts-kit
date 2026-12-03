@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ValueObject, type PropValue, type StoredFile, type ValueObjectProps } from '../src';
+import { ValueObject, isNewer, type EventStamp, type PropValue, type StoredFile, type ValueObjectProps } from '../src';
 
 class Currency extends ValueObject<{ readonly code: string }> {
   static of(code: string): Currency {
@@ -44,11 +44,36 @@ class Attachment extends ValueObject<{ readonly file: StoredFile; readonly label
   }
 }
 
+/** What a domain keeps of the last fact it heard about something: a later fact replaces it, an older one does not. */
+class LastHeard extends ValueObject<{ readonly status: string; readonly stamp: EventStamp }> {
+  static of(status: string, stamp: EventStamp): LastHeard {
+    return new LastHeard({ status, stamp });
+  }
+
+  get status(): string {
+    return this.props.status;
+  }
+
+  hearing(status: string, stamp: EventStamp): LastHeard {
+    return isNewer(stamp, this.props.stamp) ? LastHeard.of(status, stamp) : this;
+  }
+}
+
 describe('the props of a ValueObject', () => {
   it('hold primitives, dates, value objects, lists and plain records of those', () => {
     const file = { key: 'k', size: 1, mediaType: 'text/plain', checksum: 'sha256:00' };
 
     expect(Attachment.of(file).equals(Attachment.of({ ...file }))).toBe(true);
+  });
+
+  it('hold the stamp of the last fact heard, which refuses an older one', () => {
+    const second = { eventId: 'e-2', occurredAt: new Date('2026-03-01T10:00:00Z'), version: 2 };
+    const first = { eventId: 'e-1', occurredAt: new Date('2026-03-01T11:00:00Z'), version: 1 };
+    const held = LastHeard.of('confirmed', second);
+
+    expect(held.hearing('requested', first)).toBe(held);
+    expect(held.hearing('cancelled', { ...second, eventId: 'e-3', version: 3 }).status).toBe('cancelled');
+    expect(held.equals(LastHeard.of('confirmed', { ...second }))).toBe(true);
   });
 
   it('do not compile with a value that cannot be compared', () => {

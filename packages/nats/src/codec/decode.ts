@@ -1,4 +1,5 @@
-import { isTenantId, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { isTenantId } from '@ddd-ts-kit/kernel';
+import { type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 /** The envelope exactly as published, or `undefined` for a body that is not one (poison). */
 export function decode(data: Uint8Array): IntegrationEvent | undefined {

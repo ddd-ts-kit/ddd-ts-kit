@@ -1,7 +1,7 @@
+import type { EventStamp } from '@ddd-ts-kit/kernel';
 import {
   sameStamp,
   type CriteriaPlan,
-  type EventStamp,
   type ReadModelRows,
   type ReadModelTable,
   type SearchedRows,

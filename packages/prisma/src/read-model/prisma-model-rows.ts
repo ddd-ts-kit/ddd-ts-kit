@@ -1,5 +1,6 @@
 import { UniqueViolationError } from '@ddd-ts-kit/kernel/infrastructure';
-import type { EventStamp, ReadModelRows, StampedRow } from '@ddd-ts-kit/kernel/application';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import type { ReadModelRows, StampedRow } from '@ddd-ts-kit/kernel/application';
 import type { PrismaRawQueries } from '../outbox/prisma-raw-queries';
 import type { PrismaContext } from '../unit-of-work/prisma-context';
 import type { PrismaReadModelDelegate } from './prisma-read-model-delegate';

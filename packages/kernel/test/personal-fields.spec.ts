@@ -1,11 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import {
-  ERASED_PERSONAL_DATA,
-  InvalidPersonalFieldsError,
-  personalDataValueOf,
-  personalFields,
-} from '../src/application';
+import { ERASED_PERSONAL_DATA } from '../src';
+import { InvalidPersonalFieldsError, personalDataValueOf, personalFields } from '../src/application';
 import { InMemoryFileStorage } from '../src/files';
 import { InMemoryPersonalData } from '../src/infrastructure';
 

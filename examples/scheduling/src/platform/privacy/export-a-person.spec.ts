@@ -1,4 +1,5 @@
 import { PERSONAL_DATA_EXPORT_ACTION } from '@ddd-ts-kit/audit';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
 import {
   NotADataSubjectIdError,
   PERSONAL_DATA_EXPORT_FORMAT,
@@ -6,7 +7,6 @@ import {
   executionContext,
   offsetPage,
   type Actor,
-  type EventStamp,
   type ExecutionContext,
 } from '@ddd-ts-kit/kernel/application';
 import { AsyncLocalStorageExecutionScope, InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';

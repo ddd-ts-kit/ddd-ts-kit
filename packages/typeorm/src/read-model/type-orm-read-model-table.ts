@@ -1,7 +1,7 @@
 import type { EntitySchemaColumnOptions, ObjectLiteral } from 'typeorm';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
 import type {
   CriteriaPlan,
-  EventStamp,
   SearchedRows,
   ReadModelRows,
   ReadModelTable,

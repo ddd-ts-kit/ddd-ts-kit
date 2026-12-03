@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isTenantId } from '../src';
 import {
   InvalidTenantElevationError,
   InvalidTenantIdError,
@@ -6,7 +7,6 @@ import {
   assertTenantId,
   executionContext,
   executionContextOfEvent,
-  isTenantId,
   tenantReachOf,
   tenantScopeOf,
   type Actor,

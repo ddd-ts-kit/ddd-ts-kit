@@ -1,4 +1,4 @@
-import type { EventStamp } from '../read-model/event-stamp';
+import type { EventStamp } from '../../domain/event-stamp';
 import type { StampedRow } from '../read-model/stamped-row';
 
 /**

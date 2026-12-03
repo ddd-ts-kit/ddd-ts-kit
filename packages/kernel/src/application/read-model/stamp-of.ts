@@ -2,7 +2,7 @@ import type { DomainEvent } from '../../domain/domain-event';
 import { eventIdOf } from '../../domain/event-id-of';
 import { rankOf } from '../../domain/rank-of';
 import type { IntegrationEvent } from '../events/integration-event';
-import type { EventStamp } from './event-stamp';
+import type { EventStamp } from '../../domain/event-stamp';
 
 /**
  * The stamp of an event, for the row it changes.

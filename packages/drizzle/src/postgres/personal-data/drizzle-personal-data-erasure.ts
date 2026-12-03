@@ -1,7 +1,7 @@
 import { getTableColumns, sql, type SQL, type TablesRelationalConfig } from 'drizzle-orm';
 import { getTableConfig, type PgColumn, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
+import { ERASED_PERSONAL_DATA } from '@ddd-ts-kit/kernel';
 import {
-  ERASED_PERSONAL_DATA,
   NotADataSubjectIdError,
   isDataSubjectId,
   type PersonalDataErasure,

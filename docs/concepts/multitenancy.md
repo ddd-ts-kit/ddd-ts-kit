@@ -37,7 +37,8 @@ one, a broker treats an envelope that carries one as poison, `executionContext`,
 `InMemoryTenantDirectory` and the settings of row-level security throw `InvalidTenantIdError`,
 and `acrossTenants` refuses an elevation that names one (`InvalidTenantElevationError`). Nothing
 a tenant id holds can then be read as a wildcard (`*`), a list (`a,b`) or a part of a key
-(`a:b`).
+(`a:b`). `isTenantId` is exported by the root of `@ddd-ts-kit/kernel`: a value object that reads a
+tenant id out of an address or a token checks it with the same grammar, under `domain/`.
 
 `tenantScopeOf(scope)` answers the one tenant a write names and refuses work that names none
 (`NoCurrentTenantError`): a statement cannot run unscoped by omission. `tenantReachOf(scope)` is

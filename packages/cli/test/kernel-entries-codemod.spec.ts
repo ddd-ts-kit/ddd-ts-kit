@@ -285,3 +285,31 @@ describe('what the names of the kernel are not the whole of', () => {
     });
   });
 });
+
+describe('a name the domain reads, exported by the root of the kernel again', () => {
+  it('takes the stamp of an event, the grammar of a tenant id and the erased text back from the root, where a domain reads them', () => {
+    const source = lines(
+      "import { ValueObject } from '@ddd-ts-kit/kernel';",
+      "import { isNewer, stampOf, type EventStamp } from '@ddd-ts-kit/kernel/application';",
+      "import { ERASED_PERSONAL_DATA, isTenantId } from '@ddd-ts-kit/kernel/application';",
+    );
+
+    const once = toKernelEntries(source);
+
+    expect(once.text).toBe(
+      lines(
+        "import { ValueObject, isNewer, type EventStamp, ERASED_PERSONAL_DATA, isTenantId } from '@ddd-ts-kit/kernel';",
+        "import { stampOf } from '@ddd-ts-kit/kernel/application';",
+      ),
+    );
+
+    expect(once.moved.map(({ name, to }) => `${name} ${to}`)).toEqual([
+      'isNewer @ddd-ts-kit/kernel',
+      'EventStamp @ddd-ts-kit/kernel',
+      'ERASED_PERSONAL_DATA @ddd-ts-kit/kernel',
+      'isTenantId @ddd-ts-kit/kernel',
+    ]);
+
+    expect(toKernelEntries(once.text)).toEqual({ text: once.text, moved: [], manual: [] });
+  });
+});

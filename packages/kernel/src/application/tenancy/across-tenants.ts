@@ -2,7 +2,7 @@ import type { AuditRecord } from '../audit/audit-record';
 import type { ExecutionContext } from '../execution/execution-context';
 import type { ElevationOptions } from './elevation-options';
 import { InvalidTenantElevationError } from './invalid-tenant-elevation-error';
-import { isTenantId } from './is-tenant-id';
+import { isTenantId } from '../../domain/is-tenant-id';
 import type { TenantElevation } from './tenant-elevation';
 
 /** The action of the audit entry an elevation writes. */

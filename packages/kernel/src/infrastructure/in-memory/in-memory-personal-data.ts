@@ -1,4 +1,4 @@
-import { ERASED_PERSONAL_DATA } from '../../application/event-sourcing/erased-personal-data';
+import { ERASED_PERSONAL_DATA } from '../../domain/erased-personal-data';
 import type { PersonalDataRecord } from '../../application/personal-data/personal-data-record';
 import { personalDataValueOf } from '../../application/personal-data/personal-data-value-of';
 import type { PersonalFields } from '../../application/personal-data/personal-fields';

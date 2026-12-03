@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
-import { ERASED_PERSONAL_DATA, type EventStamp } from '@ddd-ts-kit/kernel/application';
+import { ERASED_PERSONAL_DATA, type EventStamp } from '@ddd-ts-kit/kernel';
 import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { AttachedDocument } from '@/contexts/scheduling/calendars/domain/value-objects/attached-document.vo';

@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ConcurrencyError } from '../src';
-import {
-  type ReadModelRows,
-  defineCriteria,
-  pageOf,
-  type EventStamp,
-  type ReadModelSource,
-  type StampedRow,
-} from '../src/application';
+import { ConcurrencyError, type EventStamp } from '../src';
+import { type ReadModelRows, defineCriteria, pageOf, type ReadModelSource, type StampedRow } from '../src/application';
 import { InMemoryUnitOfWork } from '../src/infrastructure';
 import {
   InMemoryReadModelStore,
