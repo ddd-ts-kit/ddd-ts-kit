@@ -1,4 +1,4 @@
-export { CONCURRENCY_CONFLICT, ConcurrencyError } from '@ddd-ts-kit/kernel';
+export { CONCURRENCY_CONFLICT, ConcurrencyError, type ConcurrencyReason } from '@ddd-ts-kit/kernel';
 export type { Buildable } from './builders/buildable';
 export { Builder } from './builders/builder';
 export type { Defaults } from './builders/defaults';
