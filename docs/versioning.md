@@ -32,7 +32,8 @@ earlier patch versions (0.83.1, 0.83.4 and 0.84.1) carried a `To move:` line.
 Before 1.0 a break carries no transition: no alias, no shim, no warning first (the decision and its
 reasons are in [ADR 0005](adr/0005-a-refusal-is-an-error-at-once-before-1-0.md)). What replaces
 them is the `To move:` line, which says what changed and what to run, and the commands that do the
-move: `ddd-ts-kit doctor` lists what an upgrade left to do, `ddd-ts-kit init --force` writes the
+move: `ddd-ts-kit doctor` lists what an upgrade left to do, and with `--since <version>` the
+`To move:` lines it finds in the files of the project, `ddd-ts-kit init --force` writes the
 files `init` owns again and keeps the team's, `ddd-ts-kit check --rule <id>` lists the files a rule
 now refuses.
 
@@ -50,7 +51,11 @@ repository: it fixes the exact version every install takes between two upgrades.
    one. It is also shipped as `node_modules/ddd-ts-kit/CHANGELOG.md`, where a coding agent reads it.
    Each `To move:` line is a step.
 2. Change every `ddd-ts-kit` and `@ddd-ts-kit/*` version together, install, and update the plugin.
-3. Run the commands the `To move:` lines name, then `npx ddd-ts-kit doctor` and `npm run verify`.
+3. Run `npx ddd-ts-kit doctor --since <the version you leave>`: it lists the `To move:` lines it
+   finds in your files, each with its places, so that several versions crossed at once are one
+   list of your own. It looks for the moves a pattern finds exactly; the others are in the
+   changelog alone.
+4. Run the commands the `To move:` lines name, then `npx ddd-ts-kit doctor` and `npm run verify`.
 
 Several minor versions can be crossed at once: the steps add up, in the order of the changelog. The
 guide [Migrate after a kit upgrade](guides/commands.md#migrate-after-a-kit-upgrade) details each

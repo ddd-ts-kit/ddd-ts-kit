@@ -220,6 +220,13 @@ restarted a desktop. Two things bound them:
   pull requests then never write the same line: one merged leaves the others mergeable as they
   are, with their checks still valid. The static checks job of the CI holds it
   (`node pipeline/monorepo/changes.mjs --check --base <ref>`).
+- A change whose `To move:` line names a form the files of a project tell exactly adds its entry
+  to `packages/cli/src/doctor/moves/upgrade-moves.ts`, the table `ddd-ts-kit doctor --since` reads:
+  the version that will carry it, how the line opens, what to write, the pattern that finds it,
+  and a project each way in `packages/cli/test/upgrade-moves.spec.ts`. A move a pattern would
+  take another form for stays in the changelog alone, and nothing fails for a `To move:` without
+  an entry. The spec finds the line in `changes/` until the release, then in the section of the
+  entry's version: a release under another number than the entry guessed corrects the entry.
 
 ## The eval suite of the plugin
 

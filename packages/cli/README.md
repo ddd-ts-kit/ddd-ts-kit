@@ -1769,7 +1769,7 @@ Not computed: time to first review and first-run CI status come from the platfor
 ## doctor
 
 ```
-ddd-ts-kit doctor [--strict]
+ddd-ts-kit doctor [--strict] [--since <version>]
 ```
 
 What an upgrade left to do: the scripts, the packages of the kit (at the ranges of this version)
@@ -1791,6 +1791,28 @@ of `@ddd-ts-kit/kernel` a name it no longer exports, as a project written before
 (`import @ddd-ts-kit/kernel: from the root`, with the number of files to rewrite). It is the dry
 run of [`kernel-entries`](#kernel-entries), and the fix is that command: the project does not
 compile until then, and `--strict` fails. A project that takes each name from its entry gets no line.
+
+With `--since <version>`, the version of the kit the project leaves (`doctor --since 0.114.1`), the
+moves of the versions after it that the files of the project still wait for: a table of the
+`To move:` lines of `CHANGELOG.md` whose former form a pattern finds exactly, read in the code
+with comments and strings blanked, sometimes narrowed by the stack of the config. Each line is
+`move <name>`, `no longer compiles` when the compiler names the place too or `left to do` when
+nothing else tells the project, then the version that asks it, what to write and each place as
+`file:line` (the first eight; `--json` gives them all under `places`, with `version`, and `since`
+beside `findings`). So an upgrade across several versions reads a list of its own places where
+the changelog is hundreds of lines. The table looks for the event class that hands nothing to
+`NamedDomainEvent`, `pullEvents()`, a version written into an aggregate, a `UnitOfWork` on
+`withinUnitOfWork`, `stampUpdate` with a stamp, `storedStampOf`, `HELD_FOR_ORDER`,
+`eventBusFailures` and `failures: 'as-thrown'`, a value object whose props hold a `Map`, a `Set`
+or `unknown`, the tenant options of `RoleBasedAuthorizer`, a project of `shared-table` with no
+`TenantBoundAuthorizer`, a test config without the setup file of the kit, migrations that create
+`background_jobs` and never name `claims` when the queue is the database, the former words of
+`startFrom`, `ids` given to `EventSerializer`, `rollsBack`, the former options of the contract
+suites and `verify-merge --base` in a script or a pipeline. It is not the changelog: a move no
+pattern finds exactly (a behaviour a spec relied on, a migration of data, a class of your own
+that implements a port) is in `node_modules/ddd-ts-kit/CHANGELOG.md` alone, and the output says so
+each time. Both kinds of move fail `--strict`: the list was asked for, and each line is a place
+found. Without `--since`, `doctor` looks for no move.
 
 Then what this checkout lacks to run the project, the state of a clone or a new worktree rather
 than of the project, read from its files without network: the running Node against

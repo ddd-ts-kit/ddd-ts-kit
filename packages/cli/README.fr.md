@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:4061ac0279c3f3e1 -->
+<!-- translation-of: README.md sha256:e0aea9f6ac4ac390 -->
 
 # ddd-ts-kit
 
@@ -1884,7 +1884,7 @@ Not computed: time to first review and first-run CI status come from the platfor
 ## doctor
 
 ```
-ddd-ts-kit doctor [--strict]
+ddd-ts-kit doctor [--strict] [--since <version>]
 ```
 
 Ce qu'une montée de version a laissé à faire : les scripts, les paquets du kit (aux plages de
@@ -1908,6 +1908,31 @@ avant 0.117.0 (`import @ddd-ts-kit/kernel: from the root`, avec le nombre de fic
 C'est l'exécution à blanc de [`kernel-entries`](#kernel-entries), et le correctif est cette
 commande : le projet ne compile pas d'ici là, et `--strict` échoue. Un projet qui prend chaque nom
 à son entrée n'a aucune ligne.
+
+Avec `--since <version>`, la version du kit que le projet quitte (`doctor --since 0.114.1`), les
+déplacements des versions postérieures que les fichiers du projet attendent encore : une table des
+lignes `To move:` de `CHANGELOG.md` dont un motif trouve exactement l'ancienne forme, lue dans le
+code une fois commentaires et chaînes effacés, parfois restreinte par la pile de la configuration.
+Chaque ligne est `move <name>`, `no longer compiles` quand le compilateur nomme lui aussi l'endroit
+ou `left to do` quand rien d'autre ne le dit au projet, puis la version qui le demande, ce qu'il
+faut écrire et chaque endroit sous la forme `fichier:ligne` (les huit premiers ; `--json` les donne
+tous sous `places`, avec `version`, et `since` à côté de `findings`). Une mise à jour qui franchit
+plusieurs versions lit ainsi une liste de ses propres endroits là où le journal des changements
+fait des centaines de lignes. La table cherche la classe d'événement qui ne passe rien à
+`NamedDomainEvent`, `pullEvents()`, une version écrite dans un agrégat, un `UnitOfWork` sur
+`withinUnitOfWork`, `stampUpdate` avec un tampon, `storedStampOf`, `HELD_FOR_ORDER`,
+`eventBusFailures` et `failures: 'as-thrown'`, un objet valeur dont les props tiennent une `Map`,
+un `Set` ou `unknown`, les options de locataire de `RoleBasedAuthorizer`, un projet en
+`shared-table` sans `TenantBoundAuthorizer`, une configuration de test sans le fichier de
+préparation du kit, des migrations qui créent `background_jobs` sans jamais nommer `claims` quand
+la file est la base de données, les anciens mots de `startFrom`, `ids` donné à `EventSerializer`,
+`rollsBack`, les anciennes options des suites de contrat et `verify-merge --base` dans un script ou
+un pipeline. Ce n'est pas le journal des changements : un déplacement qu'aucun motif ne trouve
+exactement (un comportement sur lequel une spec comptait, une migration de données, une classe à
+vous qui implémente un port) n'est que dans `node_modules/ddd-ts-kit/CHANGELOG.md`, et la sortie le
+dit à chaque fois. Les deux sortes de déplacement font échouer `--strict` : la liste a été
+demandée, et chaque ligne est un endroit trouvé. Sans `--since`, `doctor` ne cherche aucun
+déplacement.
 
 Puis ce qui manque à ce *checkout* pour faire tourner le projet, l'état d'un clone ou d'un
 nouveau *worktree* plutôt que du projet, lu dans ses fichiers sans réseau : le Node qui tourne

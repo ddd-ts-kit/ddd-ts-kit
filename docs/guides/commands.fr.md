@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:acf7b3f824087188 -->
+<!-- translation-of: commands.md sha256:a5419e4a2588c245 -->
 
 # Quelle commande, quand
 
@@ -171,6 +171,7 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 | Commande | Fait | Quand | Produit | Ensuite |
 |---|---|---|---|---|
 | lire [CHANGELOG.md](../../CHANGELOG.md), livré aussi en `node_modules/ddd-ts-kit/CHANGELOG.md` | ce qui a changé et ce qu'il faut faire | avant la mise à jour, ou quand le début de session dit que le *plugin* décrit une autre version | les étapes de la version | mettre à jour ensemble les versions de `@ddd-ts-kit/*` et de `ddd-ts-kit` |
+| `npx ddd-ts-kit doctor --since <version>` | liste les déplacements des versions postérieures à `<version>`, celle que le projet quitte, que ses fichiers attendent encore : chaque ligne `To move:` qu'un motif trouve exactement (un constructeur d'événement, `pullEvents()`, une version écrite dans un *mapper*, une configuration de test sans son fichier de préparation, un *authorizer* non lié à ses locataires...), avec sa version, ce qu'il faut écrire et chaque endroit sous la forme `fichier:ligne`. Les noms pris à la racine du noyau sont comptés avec ou sans l'option | une fois les versions mises à jour, quand la mise à jour franchit une version mineure ou plusieurs | une liste des endroits du projet lui-même, courte là où le journal des changements est long ; `--strict` sort en 1 tant qu'un déplacement reste, `--json` liste chaque endroit | faire chaque déplacement ; lire dans le journal les lignes `To move:` qu'elle ne cherche pas, celles qu'aucun motif ne trouve exactement |
 | *commit*, puis `npx ddd-ts-kit init --force` | réécrit les fichiers que possède `init`, garde la configuration, y inscrit sa version en `initVersion` et recâble les contextes. Ce que les générateurs et l'équipe ont écrit dans ces fichiers reste : le contenu de chaque région `ddd-ts-kit:*` (la valeur d'une passerelle, les réglages d'un *job*, une *policy*, un *fake* écrit à la main), les droits de `roles.ts` et le vocabulaire des rôles, les schémas de base et les *preview features* de la *datasource* Prisma, les services de `docker-compose.yml` ; les tables, les événements audités et les registres de modèle de lecture qu'une région ne porte pas sont relistés depuis l'arbre (un registre de modèle de lecture rejoint la liste de `read-model-tables.ts`, avec ou sans `--force` ; celui dont le constructeur n'est pas celui que le générateur écrit est nommé dans une note et parmi ceux dont le démarrage avertit). À version égale, `git diff` est vide. Ce qu'il ne peut pas garder est nommé dans une note, fichier par fichier, avec la commande qui le réécrit : une région que cette version ne porte plus, un marqueur resté sans son partenaire, un objet `roles` qu'il ne lit pas jusqu'au bout et qu'il laisse de côté en entier, les *repositories* restés sur l'ORM qu'un *flag* a changé. Garde `README.md`, `AGENTS.md`, `CLAUDE.md`, `src/main.ts`, le *pipeline*, le journal Drizzle `migrations/meta/_journal.json` et les tables dont les tests sur un serveur gardent les lignes (`test/support/test-database-kept.ts`) comme ceux de l'équipe, fusionne `.gitignore` et `.dockerignore` ; refuse, code 2, tant qu'un fichier à remplacer diffère du dernier *commit* | après la mise à jour, sur un arbre de travail propre | les fichiers de plateforme de la nouvelle version, les fichiers gardés, et des notes | `git diff`, puis `npm run verify` |
 | `npx ddd-ts-kit controllers`, `error-factories --plan` puis `--apply`, `value-objects` | déplace les routes en fonctions vers des contrôleurs, les classes d'erreur vers des fabriques, les objets-valeurs d'un `Result` vers des fabriques qui lèvent une erreur | quand le projet adopte ces formes | les fichiers réécrits et la clé de configuration | `npx ddd-ts-kit docs`, `npm run verify` |
 | `npx ddd-ts-kit platform-folders [--place <file>=<folder>]... [--dry-run]` | déplace les fichiers de `src/platform/` qu'un projet a générés à plat vers leurs dossiers (`composition/`, `observability/`, `jobs/`, `auth/authentication/`, `auth/authorization/`, le dossier du modèle, `audit/search-audit-entries/`), avec chaque import qui les nomme et les scripts de package.json | quand `doctor` signale `folder src/platform: flat` ; les générateurs et `init --force` gardent le rangement à plat jusque-là | les fichiers déplacés, les imports réécrits, les fichiers de l'équipe laissés à plat | `npm run format`, `npm run verify` |
@@ -317,7 +318,7 @@ Usage
   ddd-ts-kit list [--context <name>]
   ddd-ts-kit describe <context>
   ddd-ts-kit status [--workers | --ready]
-  ddd-ts-kit doctor [--strict]
+  ddd-ts-kit doctor [--strict] [--since <version>]
   ddd-ts-kit todo [<context>] [--brief]
   ddd-ts-kit plan-waves [<context>] [--ready]
   ddd-ts-kit story-check <code> [--strict]
@@ -478,7 +479,10 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    otherwise, and the git hooks (the lefthook: line of lefthook.yml, the pre-commit hook of
                    lefthook in this clone); init adds what is missing, hooks:install the hook; the files
                    that take from the root of the kernel a name an entry now exports, which kernel-entries
-                   rewrites; then what
+                   rewrites; with --since <version>, the version the project leaves, the moves of the
+                   versions after it found in its files: each To move: line of CHANGELOG.md a pattern finds
+                   exactly, with its version, what to write and each place (the others stay in the
+                   changelog); then what
                    this checkout lacks to run the project, read without network: the running Node against
                    engines.node and .nvmrc, node_modules installed since the lockfile last changed, each
                    package of the kit installed at the version of this CLI, the submodules initialised;
@@ -488,7 +492,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    allowScripts of package.json or allowBuilds of pnpm-workspace.yaml does not allow for
                    the version installed: missing, pinned to another version, or denied;
                    each with its fix; --strict exits 1 while something is missing, a file takes from the
-                   root of the kernel a name it no longer exports, or the checkout cannot
+                   root of the kernel a name it no longer exports, a move of --since is left, or the checkout cannot
                    run the project, never for a hook this clone has not installed, a Node .nvmrc does not
                    name, a lockfile changed since the install, an override no longer needed or a denied
                    install script

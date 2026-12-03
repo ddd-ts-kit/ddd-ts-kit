@@ -166,6 +166,7 @@ path). A field of another type, the `readonly string[]` of the products for one,
 | Command | Does | When | Produces | Then |
 |---|---|---|---|---|
 | read [CHANGELOG.md](../../CHANGELOG.md), also shipped as `node_modules/ddd-ts-kit/CHANGELOG.md` | what changed and what to do | before upgrading, or when the session start says the plugin describes another version | the steps of the version | update the `@ddd-ts-kit/*` and `ddd-ts-kit` versions together |
+| `npx ddd-ts-kit doctor --since <version>` | lists the moves of the versions after `<version>`, the one the project leaves, that its files still wait for: each `To move:` line a pattern finds exactly (an event constructor, `pullEvents()`, a version written in a mapper, a test config without its setup file, an authorizer not bound to its tenants...), with its version, what to write and each place as `file:line`. The names taken from the root of the kernel are counted with or without it | once the versions are updated, when the upgrade crosses one minor version or several | a list of the project's own places, short where the changelog is long; `--strict` exits 1 while a move is left, `--json` lists every place | make each move; read in the changelog the `To move:` lines it does not look for, those no pattern finds exactly |
 | commit, then `npx ddd-ts-kit init --force` | rewrites the files `init` owns, keeps the config, records its version as `initVersion` and wires the contexts again. What the generators and the team wrote in those files stays: what each `ddd-ts-kit:*` region holds (a value of a gateway, the settings of a job, a policy, a hand-written fake), the grants of `roles.ts` and the role vocabulary, the database schemas and preview features of the Prisma datasource, the services of `docker-compose.yml`; the tables, the audited events and the read model stores a region does not hold are listed again from the tree (a read model store joins the list of `read-model-tables.ts`, with or without `--force`; one whose constructor is not the generated one is named in a note and among those the start warns of). At the same version `git diff` is empty. What it cannot keep is named in a note, file by file, with the command that writes it again: a region this version no longer holds, a marker left without its partner, a `roles` object it cannot read to its end, which it leaves out whole, the repositories left on the ORM a flag changed. Keeps `README.md`, `AGENTS.md`, `CLAUDE.md`, `src/main.ts`, the pipeline, the Drizzle journal `migrations/meta/_journal.json` and the tables the tests on a server keep their rows of (`test/support/test-database-kept.ts`) as the team's, merges `.gitignore` and `.dockerignore`; refuses, exit 2, while a file it would replace differs from the last commit | after the upgrade, on a clean working tree | the platform files of the new version, the files it kept, and notes | `git diff`, then `npm run verify` |
 | `npx ddd-ts-kit controllers`, `error-factories --plan` then `--apply`, `value-objects` | moves function routes to controllers, error classes to factories, value objects from a `Result` to factories that throw | when the project adopts those forms | the rewritten files and the config key | `npx ddd-ts-kit docs`, `npm run verify` |
 | `npx ddd-ts-kit platform-folders [--place <file>=<folder>]... [--dry-run]` | moves the files of `src/platform/` a project generated flat to their folders (`composition/`, `observability/`, `jobs/`, `auth/authentication/`, `auth/authorization/`, the folder of the model, `audit/search-audit-entries/`), with every import of them and the scripts of package.json | when `doctor` reports `folder src/platform: flat`; the generators and `init --force` keep the flat layout until then | the moved files, the rewritten imports, the files of the team it left flat | `npm run format`, `npm run verify` |
@@ -307,7 +308,7 @@ Usage
   ddd-ts-kit list [--context <name>]
   ddd-ts-kit describe <context>
   ddd-ts-kit status [--workers | --ready]
-  ddd-ts-kit doctor [--strict]
+  ddd-ts-kit doctor [--strict] [--since <version>]
   ddd-ts-kit todo [<context>] [--brief]
   ddd-ts-kit plan-waves [<context>] [--ready]
   ddd-ts-kit story-check <code> [--strict]
@@ -468,7 +469,10 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    otherwise, and the git hooks (the lefthook: line of lefthook.yml, the pre-commit hook of
                    lefthook in this clone); init adds what is missing, hooks:install the hook; the files
                    that take from the root of the kernel a name an entry now exports, which kernel-entries
-                   rewrites; then what
+                   rewrites; with --since <version>, the version the project leaves, the moves of the
+                   versions after it found in its files: each To move: line of CHANGELOG.md a pattern finds
+                   exactly, with its version, what to write and each place (the others stay in the
+                   changelog); then what
                    this checkout lacks to run the project, read without network: the running Node against
                    engines.node and .nvmrc, node_modules installed since the lockfile last changed, each
                    package of the kit installed at the version of this CLI, the submodules initialised;
@@ -478,7 +482,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    allowScripts of package.json or allowBuilds of pnpm-workspace.yaml does not allow for
                    the version installed: missing, pinned to another version, or denied;
                    each with its fix; --strict exits 1 while something is missing, a file takes from the
-                   root of the kernel a name it no longer exports, or the checkout cannot
+                   root of the kernel a name it no longer exports, a move of --since is left, or the checkout cannot
                    run the project, never for a hook this clone has not installed, a Node .nvmrc does not
                    name, a lockfile changed since the install, an override no longer needed or a denied
                    install script
