@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:8164d6a0964e5db8 -->
+<!-- translation-of: README.md sha256:83167e3961914742 -->
 
 # @ddd-ts-kit/kernel
 
@@ -57,7 +57,7 @@ avec une bibliothèque.
 | *Jobs* planifiés | `JobScheduler`, `ScheduledJob`, `JobExecution`, `JobSchedule`, `JobOptions`, `JobDefinition`, `JobRun`, `JobDescription`, `parseJobSchedule`, `describeJobSchedule`, `jobPolicy`, `executionContextOfJob` |
 | *Jobs* en arrière-plan | `JobQueue`, `BackgroundJob`, `BackgroundJobExecution`, `BackgroundJobPayloadSchema`, `processTimeoutDuePayload`, `EnqueueOptions`, `QueuedJob`, `QueuedJobStatus`, `backgroundJobPolicy`, `retryDelayMs`, `executionContextOfBackgroundJob`, `whenCommitted` (voir « JobQueue ») |
 | Gestionnaires de processus | `ProcessManager`, `ProcessDecision`, `ProcessRunner`, `ProcessStore`, `InMemoryProcessStore`, `UnreadableProcessStateError` (voir « ProcessRunner et ProcessStore ») |
-| Fichiers | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `StorageFileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (voir « FileStorage, StoredFile, FileScanner ») |
+| Fichiers | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `StorageFileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `assertContent`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (voir « FileStorage, StoredFile, FileScanner ») |
 | Multitenance | `tenantScopeOf`, `tenantReachOf`, `acrossTenants`, `tenantKey`, `tenantCacheKey`, `isTenantId`, `TenantDirectory`, `InMemoryTenantDirectory` (voir « Multitenance ») |
 | *Event sourcing* | `EventSourcedAggregate`, `EventStore`, `defineStoredEvent`, `EventSerializer`, `EventSourcedRepository`, `SnapshotPolicy`, `personalData`, `PersonalDataCipher`, `CatchUpSubscription`, `EventStoreProjectionRebuild`, `InMemoryEventStore`, `PostgresEventStore` (voir « Event sourcing ») |
 | Données personnelles | `personalFields`, `PersonalDataErasure`, `PersonalDataExport`, `eraseDataSubject`, `exportDataSubject`, `PersonalDataExportDocument`, `inEachTenant`, `recordsInEachTenant`, `isDataSubjectId`, `PersonalDataRecord`, `InMemoryPersonalData` (voir « Données personnelles ») |
@@ -1552,6 +1552,14 @@ hache et, avec une attente, retient les premiers octets jusqu'à ce qu'ils prouv
 média déclaré (`acceptsMediaType`, `contentMatches` : un PDF commence par `%PDF-`, les documents
 bureautiques sont des archives zip, le texte est de l'UTF-8 sans caractères de contrôle, SVG et
 les formats binaires inconnus ne correspondent jamais).
+
+Un cas d'usage qui tient déjà les octets d'un contenu (un petit fichier lu dans une charge utile,
+un document qu'il vient d'écrire) les vérifie avant de les mettre en attente, avec
+`assertContent(bytes, { maxBytes, expected: { mediaType, accepted } })` de
+`@ddd-ts-kit/kernel/application` : le même plafond et la même preuve du type de média sur les
+premiers octets, refusés avec `FILE_TOO_LARGE` et `UNSUPPORTED_MEDIA_TYPE`. La règle est écrite
+une fois : `FileInspection` l'applique à un flux, `assertContent` à des octets en mémoire, et il
+répond le contenu qu'on lui a donné.
 
 Chaque type de média a une règle de contenu (`contentRuleOf`) : une signature
 (`SIGNED_MEDIA_TYPES`), le texte (`TEXT_MEDIA_TYPES`), ou celle que l'attente énonce dans

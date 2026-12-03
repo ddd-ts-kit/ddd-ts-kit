@@ -53,7 +53,7 @@ starts, so a business rule never changes with a library.
 | Scheduled jobs | `JobScheduler`, `ScheduledJob`, `JobExecution`, `JobSchedule`, `JobOptions`, `JobDefinition`, `JobRun`, `JobDescription`, `parseJobSchedule`, `describeJobSchedule`, `jobPolicy`, `executionContextOfJob` |
 | Background jobs | `JobQueue`, `BackgroundJob`, `BackgroundJobExecution`, `BackgroundJobPayloadSchema`, `processTimeoutDuePayload`, `EnqueueOptions`, `QueuedJob`, `QueuedJobStatus`, `backgroundJobPolicy`, `retryDelayMs`, `executionContextOfBackgroundJob`, `whenCommitted` (see "JobQueue") |
 | Process managers | `ProcessManager`, `ProcessDecision`, `ProcessRunner`, `ProcessStore`, `InMemoryProcessStore`, `UnreadableProcessStateError` (see "ProcessRunner and ProcessStore") |
-| Files | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `StorageFileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (see "FileStorage, StoredFile, FileScanner") |
+| Files | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `StorageFileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `assertContent`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (see "FileStorage, StoredFile, FileScanner") |
 | Tenancy | `tenantScopeOf`, `tenantReachOf`, `acrossTenants`, `tenantKey`, `tenantCacheKey`, `isTenantId`, `TenantDirectory`, `InMemoryTenantDirectory` (see "Tenancy") |
 | Event sourcing | `EventSourcedAggregate`, `EventStore`, `defineStoredEvent`, `EventSerializer`, `EventSourcedRepository`, `SnapshotPolicy`, `personalData`, `PersonalDataCipher`, `CatchUpSubscription`, `EventStoreProjectionRebuild`, `InMemoryEventStore`, `PostgresEventStore` (see "Event sourcing") |
 | Personal data | `personalFields`, `PersonalDataErasure`, `PersonalDataExport`, `eraseDataSubject`, `exportDataSubject`, `PersonalDataExportDocument`, `inEachTenant`, `recordsInEachTenant`, `isDataSubjectId`, `PersonalDataRecord`, `InMemoryPersonalData` (see "Personal data") |
@@ -1489,6 +1489,14 @@ with an expectation holds back the first bytes until they prove the declared med
 (`acceptsMediaType`, `contentMatches`: a PDF starts with `%PDF-`, office documents are zip
 archives, text is UTF-8 without control characters, SVG and unknown binary formats never
 match).
+
+A use case that already holds the bytes of a content (a small file read out of a payload, a
+document it has just written) checks them before it stages them, with
+`assertContent(bytes, { maxBytes, expected: { mediaType, accepted } })` of
+`@ddd-ts-kit/kernel/application`: the same ceiling and the same proof of the media type on the
+first bytes, refused with `FILE_TOO_LARGE` and `UNSUPPORTED_MEDIA_TYPE`. The rule is written once:
+`FileInspection` applies it to a stream, `assertContent` to bytes in memory, and it answers the
+content it was given.
 
 Each media type has a content rule (`contentRuleOf`): a signature (`SIGNED_MEDIA_TYPES`), text
 (`TEXT_MEDIA_TYPES`), or the one the expectation states in `contentRules` for a type the kit

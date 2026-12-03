@@ -67,7 +67,7 @@ export const KERNEL_ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     UNWRITABLE_FIELDS UndecidedError UnitOfWork UnknownDataSubjectError UnknownJobError UnmappedReadScopeError
     UnreadableEventError UnreadableProcessStateError Upcaster UpdateStamp UploadUrlOptions UseCase
     WaitingOptions WrittenSchedule acceptsMediaType acquiring acrossTenants anonymousActor anonymousSession
-    assertExpiry assertFileKey assertFinalKey assertNamesTenant assertStreamReach assertTenantId
+    assertContent assertExpiry assertFileKey assertFinalKey assertNamesTenant assertStreamReach assertTenantId
     backgroundJobPolicy cacheKey cacheTag contentDisposition contentMatches contentRuleDefects contentRuleOf
     cursorPage dataSubjectErasedV1 decodeCursor defineCriteria defineStoredEvent describeError
     describeErrorFields describeJobSchedule eachTenant encodeCursor eraseDataSubject errorReportOf

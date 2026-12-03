@@ -1,4 +1,5 @@
 export * from './accepts-media-type';
+export * from './assert-content';
 export * from './assert-expiry';
 export * from './content-disposition';
 export * from './content-expectation';

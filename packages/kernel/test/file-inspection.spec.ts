@@ -1,7 +1,15 @@
 import { Readable, Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { describe, expect, it } from 'vitest';
-import { FileError, acceptsMediaType, contentMatches, mediaTypeOf, signatureOf } from '../src/application';
+import {
+  FileError,
+  acceptsMediaType,
+  assertContent,
+  contentMatches,
+  mediaTypeOf,
+  signatureOf,
+  type InspectionLimits,
+} from '../src/application';
 import { FileInspection } from '../src/files';
 
 const bytes = (text: string) => new Uint8Array(Buffer.from(text, 'latin1'));
@@ -122,5 +130,60 @@ describe('FileInspection', () => {
 
     expect(FileError.tooLarge(10).exposedFacts).toEqual({ maxBytes: 10 });
     expect(FileError.notFound('tenants/t1/a').exposedFacts).toEqual({});
+  });
+});
+
+describe('assertContent, on bytes a use case already holds', () => {
+  const pdf = { mediaType: 'application/pdf', accepted: ['application/pdf'] };
+
+  /** The code a content is refused with, held in memory then streamed: `passed` when it is not. */
+  async function verdicts(content: Uint8Array, limits: InspectionLimits): Promise<string[]> {
+    let held = 'passed';
+
+    try {
+      assertContent(content, limits);
+    } catch (error) {
+      held = FileError.is(error) ? error.code : String(error);
+    }
+
+    return [held, await refusalOf([content], new FileInspection(limits))];
+  }
+
+  it('answers a content within the ceiling whose first bytes prove the type it declares', () => {
+    expect(assertContent(PDF, { maxBytes: PDF.length, expected: pdf })).toBe(PDF);
+    expect(assertContent(PNG, {})).toBe(PNG);
+  });
+
+  it('refuses a content beyond the ceiling, with the ceiling as its fact', () => {
+    expect(() => assertContent(PDF, { maxBytes: PDF.length - 1 })).toThrow(FileError.tooLarge(PDF.length - 1));
+  });
+
+  it('refuses a content that is not what it declares, or declares a type that is not accepted', () => {
+    expect(() => assertContent(PNG, { expected: pdf })).toThrow(
+      FileError.unsupportedMediaType('application/pdf', ['application/pdf']),
+    );
+
+    expect(() => assertContent(PNG, { expected: { mediaType: 'image/png', accepted: pdf.accepted } })).toThrow(
+      FileError.unsupportedMediaType('image/png', ['application/pdf']),
+    );
+  });
+
+  it('judges text on the first bytes alone, as a stream is', () => {
+    const text = new Uint8Array(5_000).fill(65);
+
+    text[4_500] = 0;
+
+    expect(assertContent(text, { expected: { mediaType: 'text/plain', accepted: ['text/*'] } })).toBe(text);
+  });
+
+  it('gives a content the verdict FileInspection gives it on a stream', async () => {
+    expect(await verdicts(PDF, { maxBytes: PDF.length, expected: pdf })).toEqual(['passed', 'passed']);
+    expect(await verdicts(PDF, { maxBytes: 3, expected: pdf })).toEqual(['FILE_TOO_LARGE', 'FILE_TOO_LARGE']);
+    expect(await verdicts(PNG, { expected: pdf })).toEqual(['UNSUPPORTED_MEDIA_TYPE', 'UNSUPPORTED_MEDIA_TYPE']);
+
+    expect(await verdicts(new Uint8Array(0), { expected: pdf })).toEqual([
+      'UNSUPPORTED_MEDIA_TYPE',
+      'UNSUPPORTED_MEDIA_TYPE',
+    ]);
   });
 });
