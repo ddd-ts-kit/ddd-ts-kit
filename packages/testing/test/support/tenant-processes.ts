@@ -27,7 +27,7 @@ export class TenantProcesses implements ProcessStoreUnderContract {
     const current = this.instances.get(key)?.version ?? 0;
 
     if (process.version !== current + 1) {
-      throw new ConcurrencyError(key);
+      throw new ConcurrencyError(key, 'stale-write');
     }
 
     this.instances.set(key, structuredClone(process));

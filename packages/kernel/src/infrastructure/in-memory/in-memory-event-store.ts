@@ -30,7 +30,7 @@ export class InMemoryEventStore implements EventStore {
     const version = held.length;
 
     if (version !== expectedVersion) {
-      throw new ConcurrencyError(stream);
+      throw new ConcurrencyError(stream, 'stale-write');
     }
 
     const tenantId = held[0]?.tenantId ?? this.scope?.current()?.tenantId;

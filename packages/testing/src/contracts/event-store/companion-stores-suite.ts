@@ -1,8 +1,8 @@
-import { CONCURRENCY_CONFLICT } from '@ddd-ts-kit/kernel';
 import type { EventSourcingStores } from '@ddd-ts-kit/kernel/event-sourcing';
 import { ContractSuite } from '../contract-suite';
 import { failureOf } from '../../scenarios/failure-of';
-import { codeOf } from '../../scenarios/code-of';
+import { conflictOf } from '../conflict-of';
+import { STALE_WRITE } from '../stale-write';
 
 type Companions = Pick<EventSourcingStores, 'snapshots' | 'checkpoints' | 'subjectKeys'>;
 
@@ -40,7 +40,7 @@ export class CompanionStoresSuite extends ContractSuite<Companions> {
       const stale = await failureOf(() => checkpoints.advance('shipping.weights', 4, 12));
       const fresh = await failureOf(() => checkpoints.advance('shipping.labels', 3, 5));
 
-      this.expect([codeOf(stale), codeOf(fresh)]).toEqual([CONCURRENCY_CONFLICT, CONCURRENCY_CONFLICT]);
+      this.expect([conflictOf(stale), conflictOf(fresh)]).toEqual([STALE_WRITE, STALE_WRITE]);
       this.expect(await checkpoints.position('shipping.weights')).toBe(9);
       this.expect(await checkpoints.position('shipping.labels')).toBe(0);
     });

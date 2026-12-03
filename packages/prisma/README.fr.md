@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:c04a5aec16a07b72 -->
+<!-- translation-of: README.md sha256:0115f611e52e945b -->
 
 # @ddd-ts-kit/prisma
 
@@ -401,8 +401,8 @@ async save(invoice: Invoice): Promise<void> {
 ```
 
 `optimisticUpdate` donne la version à attendre et la version à écrire, lève une
-`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT`) quand l'instruction gardée
-n'a écrit aucune ligne, et fait avancer `invoice.version` sinon. Utilisez `createMany` et
+`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT` et de raison `stale-write` :
+la transaction peut continuer) quand l'instruction gardée n'a écrit aucune ligne, et fait avancer `invoice.version` sinon. Utilisez `createMany` et
 `updateMany` pour l'écriture gardée : ils renvoient un nombre de lignes, là où `create` et
 `update` lèvent une exception, et une violation d'unicité levée interrompt la transaction
 PostgreSQL englobante. `upsert` ne peut pas porter la garde de version. `skipDuplicates` ne

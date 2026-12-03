@@ -330,8 +330,9 @@ async save(invoice: Invoice): Promise<void> {
 ```
 
 `optimisticUpdate` gives the version to expect and the version to write, raises a
-`ConcurrencyError` (a `DomainError` with code `CONCURRENCY_CONFLICT`) when the guarded
-statement wrote no row, and moves `order.version` on otherwise. If your database was created
+`ConcurrencyError` (a `DomainError` with code `CONCURRENCY_CONFLICT` and reason `stale-write`:
+the transaction can go on) when the guarded statement wrote no row, and moves
+`order.version` on otherwise. If your database was created
 with a relational schema (`drizzle(url, { schema })`), declare `Database` as
 `DrizzleContext<PgQueryResultHKT, typeof schema>` to keep `executor().query`.
 

@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:ead0f49b778eb145 -->
+<!-- translation-of: README.md sha256:e2e261b98885c8c1 -->
 
 # @ddd-ts-kit/drizzle
 
@@ -338,8 +338,8 @@ async save(invoice: Invoice): Promise<void> {
 ```
 
 `optimisticUpdate` donne la version attendue et la version à écrire, lève une
-`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT`) quand l'instruction gardée
-n'a écrit aucune ligne, et fait avancer `order.version` sinon. Si votre base a été créée avec un
+`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT` et de raison `stale-write` :
+la transaction peut continuer) quand l'instruction gardée n'a écrit aucune ligne, et fait avancer `order.version` sinon. Si votre base a été créée avec un
 schéma relationnel (`drizzle(url, { schema })`), déclarez `Database` comme
 `DrizzleContext<PgQueryResultHKT, typeof schema>` pour garder `executor().query`.
 

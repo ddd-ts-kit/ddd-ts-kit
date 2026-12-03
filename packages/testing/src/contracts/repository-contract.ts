@@ -6,6 +6,8 @@ import type { ContractRunner } from './contract-runner';
 import { ContractSuite } from './contract-suite';
 import { failureOf } from '../scenarios/failure-of';
 import { codeOf } from '../scenarios/code-of';
+import { conflictOf } from './conflict-of';
+import { STALE_WRITE } from './stale-write';
 
 /** What a JSON column holds, as a row type states it: an object, a list, a string, a number or a boolean; SQL NULL is no value. */
 export type JsonColumnValue = object | string | number | boolean;
@@ -197,7 +199,7 @@ class RepositorySuite<A extends AggregateRoot<Id>, Id extends string | number> e
       options.mutate?.(mine);
       const failure = await failureOf(() => this.subject.save(mine));
 
-      this.expect(codeOf(failure)).toBe(CONCURRENCY_CONFLICT);
+      this.expect(conflictOf(failure)).toEqual(STALE_WRITE);
       this.expect(options.stateOf(await this.reload(aggregate))).toEqual(options.stateOf(theirs));
     });
   }

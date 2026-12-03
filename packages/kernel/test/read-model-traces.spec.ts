@@ -138,6 +138,7 @@ describe('a key held out of the reach of the work', () => {
 
     await expect(written).rejects.toThrow(ReadModelKeyHeldElsewhereError);
     await expect(written).rejects.toThrow(ConcurrencyError);
+    await expect(written).rejects.toMatchObject({ reason: 'stale-write' });
     await expect(written).rejects.toThrow('The key "r1" of the read model is held by another tenant');
     expect(rows.reads).toBe(2);
   });

@@ -12,6 +12,8 @@ import type { ContractRunner } from './contract-runner';
 import { ContractSuite } from './contract-suite';
 import { failureOf } from '../scenarios/failure-of';
 import { codeOf } from '../scenarios/code-of';
+import { conflictOf } from './conflict-of';
+import { STALE_WRITE } from './stale-write';
 
 /** The process store port of the kernel, restated so that a store of any package fits. */
 export interface ProcessStoreUnderContract {
@@ -41,8 +43,9 @@ export interface ProcessStoreContractOptions {
 /**
  * What every `ProcessStore` guarantees: an instance comes back as saved, JSON state, armed
  * timeouts and end included; a save at a version that is not the next one is refused with the
- * code `CONCURRENCY_CONFLICT`, also when two first saves race; in a unit of work, a save
- * shares its fate; and, in the tenant of the work, an instance is its tenant's alone.
+ * code `CONCURRENCY_CONFLICT` and the reason `stale-write`, the code also when two first saves
+ * race; in a unit of work, a save shares its fate; and, in the tenant of the work, an instance is
+ * its tenant's alone.
  */
 export function processStoreContract(runner: ContractRunner, options: ProcessStoreContractOptions): void {
   new ProcessStoreSuite(runner, options).describe(`${options.name} (process store contract)`);
@@ -102,7 +105,7 @@ class ProcessStoreSuite extends ContractSuite<ProcessStoreUnderContract> {
         await failureOf(() => this.subject.save(anInstance(3))),
       ];
 
-      this.expect(failures.map(codeOf)).toEqual(['CONCURRENCY_CONFLICT', 'CONCURRENCY_CONFLICT']);
+      this.expect(failures.map(conflictOf)).toEqual([STALE_WRITE, STALE_WRITE]);
       this.expect((await this.subject.load(NAME, 'invoice-1'))?.version).toBe(1);
     });
 
@@ -151,7 +154,7 @@ class ProcessStoreSuite extends ContractSuite<ProcessStoreUnderContract> {
 
       const changed = await failureOf(() => this.as(GLOBEX, () => store.save(anInstance(2))));
 
-      this.expect(codeOf(changed)).toBe('CONCURRENCY_CONFLICT');
+      this.expect(conflictOf(changed)).toEqual(STALE_WRITE);
       this.expect(await this.as(ACME, () => store.load(NAME, 'invoice-1'))).toEqual(anInstance(1));
     });
   }

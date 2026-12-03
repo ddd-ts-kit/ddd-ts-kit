@@ -18,7 +18,8 @@ export interface VersionStep {
  * `write` performs the guarded statement and returns the number of rows it wrote: an insert
  * ignoring the conflict on the key alone when `expected` is 0, otherwise an update
  * `WHERE id = ... AND version = expected`. No row written means somebody else got there
- * first: a ConcurrencyError is raised and the aggregate keeps its version. A statement the
+ * first: a ConcurrencyError is raised, its `reason` `stale-write` since the database refused
+ * nothing and the transaction can go on, and the aggregate keeps its version. A statement the
  * database refuses for a value another row holds under a unique constraint (an email) raises a
  * UniqueViolationError (`CONFLICT`), the error of the driver as its cause: the same save would be
  * refused again. On success the aggregate carries the new version, so it can be saved again.
@@ -40,7 +41,7 @@ export async function optimisticUpdate(
   });
 
   if (written !== 1) {
-    throw new ConcurrencyError(aggregate.id);
+    throw new ConcurrencyError(aggregate.id, 'stale-write');
   }
 
   storedAt(aggregate, next, recorded);

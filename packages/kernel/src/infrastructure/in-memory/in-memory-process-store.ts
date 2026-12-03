@@ -19,7 +19,7 @@ export class InMemoryProcessStore implements ProcessStore {
     const current = this.processes.get(key)?.version ?? 0;
 
     if (process.version !== current + 1) {
-      throw new ConcurrencyError(`${process.name}:${process.id}`);
+      throw new ConcurrencyError(`${process.name}:${process.id}`, 'stale-write');
     }
 
     this.processes.set(key, copyOf(process));

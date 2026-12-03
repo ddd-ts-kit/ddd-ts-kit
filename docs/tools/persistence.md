@@ -265,6 +265,40 @@ concurrent one, a deadlock (`40P01`) or a serialization failure (`40001`, Prisma
 whichever statement it chose: `TransactionConflictError`, a `ConcurrencyError` whose `cause` is
 the error of the driver, never an unexpected error.
 
+Both answer the same code, and the same 409 over HTTP, but not the same retry. A
+`ConcurrencyError` says which it is in its `reason`, a fact every adapter sets and the contract
+suites hold, so a handler never reads the class of the infrastructure nor the `cause`:
+
+| `reason` | What happened | The unit of work | What runs again |
+|---|---|---|---|
+| `stale-write` | a write guarded by what was read (the version of an aggregate, of a stream, of a process, a checkpoint, the stamp of a row of a read model) changed nothing: somebody else wrote first | alive: the database refused no statement | the work, inside the same unit of work: load again, decide again, save again; or the whole command |
+| `transaction-given-up` | the database gave the transaction up: a deadlock, a serialization failure (`TransactionConflictError`), or an append to the event store it refused for a concurrent one | dead: nothing of it can commit | the whole unit of work, a new one |
+
+<!-- checked sample -->
+```ts
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+
+/** `attempt` loads the aggregate, decides and saves, in the unit of work of the command. */
+export async function replayedOnAStaleWrite<T>(attempt: () => Promise<T>): Promise<T> {
+  try {
+    return await attempt();
+  } catch (failure) {
+    if (failure instanceof ConcurrencyError && failure.reason === 'stale-write') {
+      return await attempt(); // the transaction is alive: the fresh load sees what the other one wrote
+    }
+
+    throw failure; // `transaction-given-up`: only what opened the unit of work can run it again
+  }
+}
+```
+
+The replay belongs to the work of the unit of work itself: a `run` nested in it that failed
+aborts the whole, whatever catches its failure (`UnitOfWorkAbortedError`). It reads what the
+other transaction wrote at READ COMMITTED, the default of PostgreSQL; at REPEATABLE READ or
+SERIALIZABLE the transaction keeps its snapshot, and the second save ends as a
+`transaction-given-up`. A `ConcurrencyError` that left the unit of work rolled it back, like any
+failure, whatever its reason: what retries then runs a new one.
+
 A save that takes a value another row holds under a unique constraint (an email, a number) is
 not a lost update: running it again is refused again. The four ORM answer it alike, on an
 insert and on an update: `UniqueViolationError`, a `ConflictError` (code `CONFLICT`, 409) whose
@@ -281,7 +315,7 @@ wrote nothing with `ON CONFLICT (id) DO NOTHING`, which tells a taken id from a 
 for the taken value (`EMAIL_TAKEN`) catches the `ConflictError` of the save and raises its own refusal:
 `UniqueViolationError` and `TransactionConflictError` are what a database answered, exported by
 `@ddd-ts-kit/kernel/infrastructure` for the adapters that raise them, and a use case reads their
-parents, `ConflictError` and `ConcurrencyError` of the domain, or the `code`.
+parents, `ConflictError` and `ConcurrencyError` of the domain with its `reason`, or the `code`.
 On MySQL, which has no conflict target and whose `INSERT IGNORE` skips that row too,
 `insertIgnoringConflict` of Knex and of TypeORM asks whether a row holds the id when nothing was
 written, and raises `UniqueViolationError` when none does, as `rowsCreated` does on Prisma.

@@ -48,9 +48,9 @@ not `port` then `adapter`.
   bus; a repository picks up the ambient transaction, never receives one, never commits.
   Domain events are dispatched at its end, before the commit. A unit of work of your own
   is built on `unitOfWorkOver` of the kernel and passes `unitOfWorkContract`.
-- **Optimistic concurrency** on the aggregate's `version`: a conflicting save raises
-  `ConcurrencyError`; so does a deadlock or a serialization failure
-  (`TransactionConflictError`): retry the command, never map the driver error. A taken unique
+- **Optimistic concurrency** on the aggregate's `version`: a stale save: `ConcurrencyError`,
+  `reason` `stale-write` (transaction alive); a deadlock or serialization failure,
+  `transaction-given-up`: retry the command, never map the driver error. A taken unique
   value (an email) raises `ConflictError` (`UniqueViolationError`), never retried; the handler names
   its refusal. Count then insert has no version: `advisoryLock` of the ORM package first, never
   a raw `pg_advisory_xact_lock`.

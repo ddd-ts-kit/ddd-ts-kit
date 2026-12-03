@@ -19,7 +19,7 @@ describe('the code list of the kit', () => {
     expect(new NotFoundError('nothing').code).toBe(KitCodes.NotFound);
     expect(new ConflictError('taken').code).toBe(KitCodes.Conflict);
     expect(new InvariantViolation('broken').code).toBe(KitCodes.InvariantViolation);
-    expect(new ConcurrencyError('a-1').code).toBe(KitCodes.ConcurrencyConflict);
+    expect(new ConcurrencyError('a-1', 'stale-write').code).toBe(KitCodes.ConcurrencyConflict);
     expect(FileError.notFound('k').code).toBe(KitCodes.FileNotFound);
 
     expect([INVALID_CRITERIA, INVALID_PAGE_REQUEST, PRECONDITION_FAILED, SERVICE_UNAVAILABLE]).toEqual([

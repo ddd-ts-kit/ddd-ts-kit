@@ -31,9 +31,26 @@ describe('a transaction the database gave up for a concurrent one', () => {
 
       expect(rejection).toBeInstanceOf(TransactionConflictError);
       expect(rejection).toBeInstanceOf(ConcurrencyError);
-      expect(rejection).toMatchObject({ code: CONCURRENCY_CONFLICT, cause: error });
+      expect(rejection).toMatchObject({ code: CONCURRENCY_CONFLICT, reason: 'transaction-given-up', cause: error });
     });
   }
+
+  it('lets a stale write through with its reason: the unit of work it left rolled back, the database gave nothing up', async () => {
+    const stale = new ConcurrencyError('apt-1', 'stale-write');
+
+    expect(await rejectionOf(stale)).toBe(stale);
+    expect(stale.reason).toBe('stale-write');
+  });
+
+  it('answers over JSON what it answered before the reason: the name, the code and the message', () => {
+    expect(JSON.parse(JSON.stringify(new ConcurrencyError('apt-1', 'stale-write')))).toEqual({
+      name: 'ConcurrencyError',
+      code: CONCURRENCY_CONFLICT,
+      message: 'Aggregate apt-1 was modified concurrently',
+    });
+
+    expect(Object.keys(new TransactionConflictError({ code: '40P01' }).toJSON())).toEqual(['name', 'code', 'message']);
+  });
 
   it('translates once, at the outermost unit of work, what a nested one let through', async () => {
     const unitOfWork = new InMemoryUnitOfWork();

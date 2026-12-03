@@ -40,7 +40,7 @@ describe('startCatchUp', () => {
 
   it('takes a checkpoint moved first by another process for a skipped round, not a failure', async () => {
     const logger = new InMemoryLogger();
-    const raced = probe({ run: () => Promise.reject(new ConcurrencyError('scheduling.raced')) });
+    const raced = probe({ run: () => Promise.reject(new ConcurrencyError('scheduling.raced', 'stale-write')) });
     const running = startCatchUp({ subscriptions: [raced], intervalMs: 5, logger });
 
     await until(() => logger.entries.length >= 2);

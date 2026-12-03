@@ -71,7 +71,7 @@ export class KnexProcessStore implements ProcessStore {
     const written = process.version === 1 ? await this.insert(executor, process) : await this.update(executor, process);
 
     if (written !== 1) {
-      throw new ConcurrencyError(`${process.name}:${process.id}`);
+      throw new ConcurrencyError(`${process.name}:${process.id}`, 'stale-write');
     }
   }
 
