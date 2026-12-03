@@ -38,6 +38,12 @@ export function sharedStateFile(kind, home, input) {
   return shared ? join(shared, basename(stateFile(kind, home, input))) : stateFile(kind, home, input);
 }
 
+// The state files of one kind every worker of the repository left where `sharedStateFile` keeps them.
+export function sharedStateFiles(kind, home) {
+  const folder = sharedStateFolder(home.root) ?? join(home.root, GUARD_STATE);
+  return filesIn(folder).filter((file) => basename(file).startsWith(`${kind}-`));
+}
+
 function sharedStateFolder(root) {
   const common = commonDirOf(root);
   return common && isDirectory(join(common, 'objects')) ? join(common, 'ddd-ts-kit', 'guard') : undefined;

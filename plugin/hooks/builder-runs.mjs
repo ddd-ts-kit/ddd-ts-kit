@@ -1,7 +1,9 @@
 // The runs of a context-builder agent, loaded by the guard only when such an agent calls a tool or
 // starts or stops: every other call of the guard skips it. Counts the agent's tool calls inside the
 // guard calls that already run (pre-bash, pre-write), warns it twice before its turn limit, and
-// records in its worktree what `worker-scope --resume` reads back. Fails open, like the guard.
+// records in its worktree what `worker-scope --resume` reads back. The stop of a session that leaves
+// architecture errors reads it too, to know whether a builder it launched still works. Fails open,
+// like the guard.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +23,11 @@ const VERIFICATION_FILE = '.ddd-ts-kit/verification.json';
 // earlier (at 90 and 117 of 150): stopping early costs a SendMessage, stopping late loses a report.
 const FIRST = { left: 30, counted: 0.75 };
 const SECOND = { left: 12, counted: 0.85 };
+
+// A builder seen this recently, and not stopped since, still works: the bound `worker-scope --resume`
+// reads its record with. A stop at the turn limit runs no hook, so the time since its last counted
+// call alone ends a run nothing stopped.
+const WORKING_MINUTES = 3;
 
 const NOTICES = {
   first:
@@ -45,7 +52,7 @@ export function countCall(input, places, command) {
   if (notice) {
     run.notices = notice === 'second' ? ['first', 'second'] : ['first'];
   }
-  writeJson(places.state, { ...run, ...(worker ? { worker } : {}) });
+  writeJson(places.state, { ...run, ...(worker ? { worker } : {}), ...seenNow(input) });
   if (worker) {
     recordAgent(places.git, worker, { input, run, command });
   }
@@ -56,7 +63,7 @@ export function countCall(input, places, command) {
 export function startRun(input, places) {
   const previous = readJson(places.state);
   const run = { ...newRun(), run: (previous?.run ?? 0) + 1, ...(previous?.worker ? { worker: previous.worker } : {}) };
-  writeJson(places.state, run);
+  writeJson(places.state, { ...run, ...seenNow(input) });
   if (run.worker) {
     recordAgent(places.git, run.worker, { input, run, command: undefined, calls: 0 });
   }
@@ -66,13 +73,20 @@ export function startRun(input, places) {
  * The agent ends on its own (a stop at the turn limit runs no hook). Records the stop in its
  * worktree, with `outside`, what the guard found outside its scope, for the conductor, in the record
  * and in the report. Once a run, keeps it going with one instruction when it would leave a slice that
- * passed verify-slice uncommitted, no current report, or a file outside its scope.
+ * passed verify-slice uncommitted, no current report, or a file outside its scope. A stop it does
+ * not keep going is recorded in the state of the run: that builder works no more.
  */
 export function stopRun(input, places, outside) {
   const run = readJson(places.state);
-  if (!run?.worker || !existsSync(run.worker)) {
+  if (!run) {
     return undefined;
   }
+  const reason = run.worker && existsSync(run.worker) ? keptGoing(input, places, { run, outside }) : undefined;
+  writeJson(places.state, reason ? { ...run, stopBlocked: run.run } : { ...run, stoppedAt: new Date().toISOString() });
+  return reason;
+}
+
+function keptGoing(input, places, { run, outside }) {
   writeReport(run.worker, input, outside);
   const slice = sliceState(places.git, run.worker);
   const agent = readJson(join(run.worker, AGENT_FILE));
@@ -82,14 +96,30 @@ export function stopRun(input, places, outside) {
       lastStop: { at: new Date().toISOString(), reportCurrent: slice.reportCurrent, ...(outside ? { outside } : {}) },
     });
   }
-  if (input.stop_hook_active || run.stopBlocked === run.run) {
-    return undefined;
-  }
-  const reason = stopReason(slice, outside);
-  if (reason) {
-    writeJson(places.state, { ...run, stopBlocked: run.run });
-  }
-  return reason;
+  return input.stop_hook_active || run.stopBlocked === run.run ? undefined : stopReason(slice, outside);
+}
+
+/**
+ * How many builders `session` launched still work in the checkout `root`, read in the states of the
+ * runs `files`: seen within the bound and not stopped since, in that checkout or in no worktree of
+ * their own (a builder in its worktree leaves nothing wrong in another checkout). A session with no
+ * id has none, and a state that says less than that counts for none: in doubt, the stop is refused.
+ */
+export function workingBuilders(files, { session, root }) {
+  return files
+    .map(readJson)
+    .filter((run) => session && run?.session === session && (run.worker ?? root) === root && isWorking(run)).length;
+}
+
+function isWorking({ lastSeen, stoppedAt }) {
+  const seen = Date.parse(lastSeen);
+  const stopped = stoppedAt === undefined ? Number.NEGATIVE_INFINITY : Date.parse(stoppedAt);
+  return Math.abs(Date.now() - seen) < WORKING_MINUTES * 60_000 && stopped < seen;
+}
+
+// The session that launched the builder and the time of this sign of it, kept in the state of its run.
+function seenNow(input) {
+  return { session: input.session_id ?? '', lastSeen: new Date().toISOString() };
 }
 
 function stopReason(slice, outside) {

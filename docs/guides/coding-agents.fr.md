@@ -1,5 +1,5 @@
 [English](coding-agents.md) · **Français**
-<!-- translation-of: coding-agents.md sha256:e00308209a8dfb57 -->
+<!-- translation-of: coding-agents.md sha256:12599869bf722fb0 -->
 
 # Le plugin pour agents de code : Claude Code, Codex, GitHub Copilot
 
@@ -107,7 +107,10 @@ l'essai, il refuse avant l'écriture un nouvel import qui enfreint une règle de
 refuse de terminer tant que des
 erreurs d'architecture restent dans un arbre aux changements non *committés* (un arbre propre est
 laissé au *hook* de pre-commit et au *pipeline* ; une vérification qui ne finit pas à temps, ou qui répond plus que
-les 64 Mio que la garde lit, laisse la session terminer et le dit ; un début de session qui passe dix secondes d'appels à la CLI saute ceux qui
+les 64 Mio que la garde lit, laisse la session terminer et le dit ; tant qu'un `context-builder` que
+la session a lancé travaille encore dans ce *checkout*, vu depuis moins de trois minutes et pas arrêté
+depuis, le tour se termine pour l'attendre et la garde dit pourquoi, puis refuse de nouveau dès
+qu'aucun ne travaille ; un début de session qui passe dix secondes d'appels à la CLI saute ceux qui
 restent et dit qu'il a été écourté). Avec `"formatOnWrite": true` dans la configuration (écrite par `init` pour un nouveau projet), et hors du profil réglementé, il lance
 d'abord le Biome que le projet a installé sur le fichier écrit (le *bin* de son paquet
 `@biomejs/biome`, `format --write`, un fichier, jamais un autre formateur), pour que la mise en page soit réglée à

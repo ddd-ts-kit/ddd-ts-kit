@@ -1,10 +1,33 @@
 // The end of a turn: refused while architecture errors remain, then the commit reminder.
 
 import assert from 'node:assert/strict';
-import { mkdirSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { cliAnswering, committed, directory, git, guardTemp, project, put, run, SHORT_TIMES } from './support.mjs';
+import {
+  bash,
+  cliAnswering,
+  committed,
+  conductorWithWorker,
+  directory,
+  git,
+  guardTemp,
+  project,
+  put,
+  run,
+  SHORT_TIMES,
+  worker,
+} from './support.mjs';
 
 test('stop is blocked while errors remain, and never twice in a row', () => {
   const root = project();
@@ -26,6 +49,104 @@ test('a host that does not say the stop was refused is refused once for the same
   assert.equal(run('stop', stopping).output.decision, 'block');
   assert.equal(run('stop', stopping).output, undefined);
   assert.equal(run('stop', { ...stopping, stop_hook_active: false }).output.decision, 'block');
+});
+
+test('while a builder the session launched still works, the turn ends on the errors it left, and says why', () => {
+  const root = committed();
+  leaveAnError(root);
+  const agent = builderOf('conducting', 'at-work');
+  assert.equal(stopOf(root, 'conducting').decision, 'block', 'no builder yet');
+  run('subagent-start', { cwd: root, ...agent });
+  const waiting = stopOf(root, 'conducting');
+  assert.equal(waiting.decision, undefined);
+  assert.equal(
+    waiting.systemMessage,
+    'ddd-ts-kit: 3 architecture error(s) remain while 1 context-builder(s) of this session still work here: the turn ends to wait for them, and ending is refused again once none works.',
+  );
+  assert.equal(stopOf(root, 'another session').decision, 'block', 'the builder of another session');
+  run('subagent-stop', { cwd: root, ...agent, stop_hook_active: false });
+  assert.equal(stopOf(root, 'conducting').decision, 'block', 'once it stopped');
+  run('pre-bash', bash(root, 'git status', agent));
+  assert.equal(stopOf(root, 'conducting').decision, undefined, 'resumed, it works again');
+});
+
+// A file that breaks a rule of the architecture, left in the tree by whoever writes there.
+function leaveAnError(root) {
+  put(
+    root,
+    'src/contexts/ordering/domain/services/pricing.service.ts',
+    "import express from 'express';\nexport class Pricing { now() { return express; } }\n",
+  );
+}
+
+function builderOf(session, id) {
+  return { agent_type: 'ddd-ts-kit:context-builder', agent_id: id, ...(session ? { session_id: session } : {}) };
+}
+
+function stopOf(root, session) {
+  return run('stop', { cwd: root, ...(session ? { session_id: session } : {}), stop_hook_active: false }).output;
+}
+
+const MINUTE = 60_000;
+
+test('a builder not seen for three minutes works no more: the stop is refused again', () => {
+  const root = project();
+  leaveAnError(root);
+  run('subagent-start', { cwd: root, ...builderOf('conducting', 'silent') });
+  assert.equal(stopOf(root, 'conducting').decision, undefined);
+  const seenAt = (ms) => (state) => JSON.stringify({ ...state, lastSeen: new Date(Date.now() + ms).toISOString() });
+  changeRun(root, seenAt(-2 * MINUTE));
+  assert.equal(stopOf(root, 'conducting').decision, undefined, 'seen two minutes ago');
+  changeRun(root, seenAt(-4 * MINUTE));
+  assert.equal(stopOf(root, 'conducting').decision, 'block', 'ended at its turn limit, which runs no hook');
+  changeRun(root, seenAt(60 * MINUTE));
+  assert.equal(stopOf(root, 'conducting').decision, 'block', 'a time to come is no sign of work');
+  changeRun(root, (state) => JSON.stringify({ ...state, lastSeen: undefined }));
+  assert.equal(stopOf(root, 'conducting').decision, 'block', 'a state that names no time');
+  changeRun(root, () => '{not json');
+  assert.equal(stopOf(root, 'conducting').decision, 'block', 'a state that cannot be read');
+});
+
+// The state of the one run of a builder the guard keeps for `root`, rewritten by `change`.
+function changeRun(root, change) {
+  const folder = [join(root, '.git/ddd-ts-kit/guard'), join(root, '.ddd-ts-kit/guard')].find(existsSync);
+  const file = join(
+    folder,
+    readdirSync(folder).find((name) => name.startsWith('turns-')),
+  );
+  writeFileSync(file, change(JSON.parse(readFileSync(file, 'utf8'))));
+}
+
+test('a session with no id waits for no builder', () => {
+  const root = committed();
+  leaveAnError(root);
+  run('subagent-start', { cwd: root, ...builderOf(undefined, 'nameless') });
+  assert.equal(stopOf(root, undefined).decision, 'block');
+});
+
+test('a builder in its own worktree lets the stop through there, never in the checkout of the conductor', () => {
+  const { conductor, worktree } = conductorWithWorker();
+  leaveAnError(conductor);
+  leaveAnError(worktree);
+  run('pre-bash', bash(conductor, `cd ${worktree} && git status`, builderOf('conducting', 'apart')));
+  assert.equal(stopOf(conductor, 'conducting').decision, 'block', 'the errors of the conductor are its own');
+  assert.equal(stopOf(worktree, 'conducting').decision, undefined);
+});
+
+test('a builder kept going at its stop still works, and works no more at the stop that ends it', () => {
+  const root = committed();
+  worker(root);
+  const agent = builderOf('conducting', 'kept-going');
+  run('pre-bash', bash(root, 'git status', agent));
+  leaveAnError(root);
+  const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout;
+  const at = new Date(Date.now() + 5000).toISOString();
+  put(root, '.ddd-ts-kit/verification.json', JSON.stringify({ at, head: head.trim(), ok: true }));
+  const stopping = { cwd: root, ...agent, stop_hook_active: false };
+  assert.match(run('subagent-stop', stopping).output.reason, /verify-slice passed but the slice is not committed/);
+  assert.equal(stopOf(root, 'conducting').decision, undefined);
+  assert.equal(run('subagent-stop', stopping).output, undefined);
+  assert.equal(stopOf(root, 'conducting').decision, 'block');
 });
 
 test('at stop, a tree above the commit limits is reminded once, by slice, and never blocks', () => {
