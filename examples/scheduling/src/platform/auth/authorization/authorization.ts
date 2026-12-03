@@ -1,4 +1,4 @@
-import type { Authenticator, OnDecision } from '@ddd-ts-kit/auth';
+import { TenantBoundAuthorizer, type Authenticator, type Authorizer, type OnDecision } from '@ddd-ts-kit/auth';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
 import { RelationTupleStore } from '@ddd-ts-kit/auth/rebac';
 import type { ContextModule } from '@ddd-ts-kit/di';
@@ -13,10 +13,21 @@ import { resourceOf } from '@/platform/auth/relationships/resource-of';
  */
 export function authorization(onDecision: OnDecision, authenticator: Authenticator): ContextModule {
   return authorizationModule({
-    authorizer: (resolve) => createAuthorizer(resolve(RelationTupleStore)),
+    authorizer: (resolve) => tenantBound(createAuthorizer(resolve(RelationTupleStore))),
     authenticator,
     policies: accessPolicies,
     resourceOf,
     onDecision,
   });
+}
+
+/**
+ * The model of create-authorizer.ts held to the networks of the actor: a request that targets a
+ * network (`context: { tenantId }` of its requirement) is refused to who does not belong to it,
+ * and a list to who does not belong to the network of the work. The repositories keep the rows
+ * to that network, so the scope of the model stays as it is. Platform staff name no network and
+ * cross none here: they read the trail through an elevation (ADR-0003).
+ */
+function tenantBound(model: Authorizer): Authorizer {
+  return new TenantBoundAuthorizer({ model, rowsConfinedBy: 'stores' });
 }

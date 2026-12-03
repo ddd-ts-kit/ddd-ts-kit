@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseConfig } from '../src/config';
+import { parseConfig, readConfig } from '../src/config';
 import { moveFindings } from '../src/doctor/moves/move-findings';
 import { newerThan } from '../src/doctor/moves/newer-than';
 import { ProjectFiles } from '../src/doctor/moves/project-files';
@@ -130,6 +130,19 @@ describe('the moves a version left', () => {
         found: `10 places: ${[1, 2, 3, 4, 5, 6, 7, 8].map((line) => `test/events.spec.ts:${line}`).join(', ')}, and 2 more that --json lists`,
       }),
     ]);
+  });
+});
+
+describe('the examples of the repository', () => {
+  const examples = fs
+    .readdirSync(path.join(REPO_ROOT, 'examples'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => name);
+
+  it.each(examples)('%s waits for no move of any version', (name) => {
+    const root = path.join(REPO_ROOT, 'examples', name);
+
+    expect(moveFindings(root, readConfig(root).config, '0.0.0')).toEqual([]);
   });
 });
 

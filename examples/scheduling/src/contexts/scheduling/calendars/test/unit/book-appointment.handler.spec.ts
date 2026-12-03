@@ -235,6 +235,11 @@ function wish(time: string, appointmentTypeId = 'consultation') {
   return { patientId: 'patient-1', appointmentTypeId, startsAt: at(time) };
 }
 
+/** An appointment already on the calendar, under an id of its own: the handler names the ones it books `appointment-<n>`. */
 function heldAt(time: string) {
-  return anAppointment().onCalendar('calendar-a').withPractitioner('practitioner-a').startingAt(at(time));
+  return anAppointment()
+    .identifiedBy(`held-at-${time}`)
+    .onCalendar('calendar-a')
+    .withPractitioner('practitioner-a')
+    .startingAt(at(time));
 }
