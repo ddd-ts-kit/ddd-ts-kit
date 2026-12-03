@@ -1,5 +1,5 @@
 [English](versioning.md) · **Français**
-<!-- translation-of: versioning.md sha256:b51a981f8166b167 -->
+<!-- translation-of: versioning.md sha256:eb7744e7fbc6affb -->
 
 # Versions et stabilité
 
@@ -36,7 +36,8 @@ Avant 1.0, une rupture n'apporte aucune transition : pas d'alias, pas de cale, p
 d'abord (la décision et ses raisons sont dans
 [l'ADR 0005](adr/0005-a-refusal-is-an-error-at-once-before-1-0.fr.md)). Ce qui les remplace, c'est la
 ligne `To move:`, qui dit ce qui a changé et quoi lancer, et les commandes qui font le déplacement :
-`ddd-ts-kit doctor` liste ce qu'une mise à jour a laissé à faire, `ddd-ts-kit init --force` réécrit
+`ddd-ts-kit doctor` liste ce qu'une mise à jour a laissé à faire, et avec `--since <version>` les
+lignes `To move:` qu'elle trouve dans les fichiers du projet, `ddd-ts-kit init --force` réécrit
 les fichiers dont `init` est propriétaire et garde ceux de l'équipe, `ddd-ts-kit check --rule <id>`
 liste les fichiers qu'une règle refuse désormais.
 
@@ -56,7 +57,11 @@ que prend chaque installation entre deux mises à jour.
    lit. Chaque ligne `To move:` est une étape.
 2. Changez ensemble chaque version de `ddd-ts-kit` et de `@ddd-ts-kit/*`, installez, et mettez à
    jour le plugin.
-3. Lancez les commandes que nomment les lignes `To move:`, puis `npx ddd-ts-kit doctor` et
+3. Lancez `npx ddd-ts-kit doctor --since <la version que vous quittez>` : elle liste les lignes
+   `To move:` qu'elle trouve dans vos fichiers, chacune avec ses endroits, de sorte que plusieurs
+   versions franchies d'un coup tiennent en une liste qui est la vôtre. Elle cherche les
+   déplacements qu'un motif trouve exactement ; les autres ne sont que dans le journal.
+4. Lancez les commandes que nomment les lignes `To move:`, puis `npx ddd-ts-kit doctor` et
    `npm run verify`.
 
 Plusieurs versions mineures peuvent être franchies d'un coup : les étapes s'additionnent, dans

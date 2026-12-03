@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:c4be4d29d2b5498d -->
+<!-- translation-of: CONTRIBUTING.md sha256:aaa65c4ff9d0b1ae -->
 
 # Contribuer
 
@@ -237,6 +237,14 @@ bout prend 2,5 à 7 Go, et plusieurs à la fois (plusieurs sessions de code, un 
   `claude plugin validate . --strict`. Deux pull requests n'écrivent alors jamais la même ligne :
   l'une fusionnée laisse les autres fusionnables telles quelles, leurs vérifications toujours
   valables. Le *job* de contrôles statiques de la CI le tient (`node pipeline/monorepo/changes.mjs --check --base <ref>`).
+- Un changement dont la ligne `To move:` nomme une forme que les fichiers d'un projet disent
+  exactement ajoute son entrée à `packages/cli/src/doctor/moves/upgrade-moves.ts`, la table que
+  lit `ddd-ts-kit doctor --since` : la version qui le portera, la façon dont la ligne commence, ce
+  qu'il faut écrire, le motif qui le trouve, et un projet dans chaque sens dans
+  `packages/cli/test/upgrade-moves.spec.ts`. Un déplacement pour lequel un motif prendrait une
+  autre forme reste dans le seul journal des changements, et rien n'échoue pour un `To move:` sans
+  entrée. La spec trouve la ligne dans `changes/` jusqu'à la release, puis dans la section de la
+  version de l'entrée : une release sous un autre numéro que celui deviné corrige l'entrée.
 
 ## La suite d'évaluation du plugin
 
