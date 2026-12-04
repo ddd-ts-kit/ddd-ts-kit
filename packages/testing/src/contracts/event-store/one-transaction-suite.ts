@@ -1,14 +1,11 @@
-import {
-  InMemoryDomainEventDispatcher,
-  dispatchingOnSave,
-  type DomainEvent,
-  type IntegrationEvent,
-} from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryDomainEventDispatcher, dispatchingOnSave } from '@ddd-ts-kit/kernel/infrastructure';
 import { ContractSuite } from '../contract-suite';
-import { failureOf } from '../failure-of';
+import { failureOf } from '../../scenarios/failure-of';
 import { Consignment } from './consignment';
 import { Consignments } from './consignments';
-import type { EventStoreUnderContract } from './event-store-under-contract';
+import type { EventStoreInUnitOfWork } from './event-store-in-unit-of-work';
 
 const LATER = new Date('2100-01-01T00:00:00.000Z');
 
@@ -19,12 +16,8 @@ class TruckLost extends Error {}
  * written by one transaction. The store is fed by the save; the publisher, a handler of the domain
  * events run before the commit, feeds the outbox: both commit, or neither does.
  */
-export class OneTransactionSuite extends ContractSuite<EventStoreUnderContract> {
+export class OneTransactionSuite extends ContractSuite<EventStoreInUnitOfWork> {
   protected tests(): void {
-    this.afterEach(async () => {
-      await this.subject.close?.();
-    });
-
     this.commitsTogether();
     this.publishesNothingRefused();
   }
@@ -53,7 +46,11 @@ export class OneTransactionSuite extends ContractSuite<EventStoreUnderContract> 
         }),
       );
 
-      this.expect(failure instanceof TruckLost).toBe(true);
+      this.holds(
+        failure instanceof TruckLost,
+        `the unit of work did not reject with the failure of its work: got ${String(failure)}`,
+      );
+
       this.expect(await this.subject.store.readStream('shipping.consignment-c1')).toEqual([]);
       this.expect((await this.subject.outbox.stats()).pending).toBe(0);
       this.expect(await this.relayed()).toEqual([]);
@@ -73,7 +70,7 @@ export class OneTransactionSuite extends ContractSuite<EventStoreUnderContract> 
 
       const refused = await failureOf(() => this.subject.unitOfWork.run(() => consignments.save(stale.weigh(200))));
 
-      this.expect(refused === undefined).toBe(false);
+      this.holds(refused !== undefined, 'the save of a stale aggregate was accepted');
 
       this.expect((await this.subject.store.readStream('shipping.consignment-c1')).length).toBe(2);
       this.expect((await loaded(consignments, 'c1')).weight).toBe(100);

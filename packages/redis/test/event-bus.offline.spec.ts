@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { EventSubscribers } from '@ddd-ts-kit/kernel';
+import type { EventSubscribers } from '@ddd-ts-kit/kernel/application';
 import {
   RedisStreamsEventBus,
   streamNamesOf,
@@ -58,8 +58,8 @@ describe('RedisStreamsEventBus while the server is away', () => {
         { name: 'shop-events:ordering.order.placed:shipping:dead', role: 'dead', type: PLACED, consumer: 'shipping' },
       ],
       groups: [
-        { stream: 'shop-events:ordering.order.placed', name: 'billing', startFrom: 'new' },
-        { stream: 'shop-events:ordering.order.placed', name: 'shipping', startFrom: 'new' },
+        { stream: 'shop-events:ordering.order.placed', name: 'billing', startFrom: 'beginning' },
+        { stream: 'shop-events:ordering.order.placed', name: 'shipping', startFrom: 'beginning' },
       ],
     });
 

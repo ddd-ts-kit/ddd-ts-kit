@@ -1,4 +1,4 @@
-import { jobScheduleOf, type ScheduledJob } from '@ddd-ts-kit/kernel';
+import { jobScheduleOf, type ScheduledJob } from '@ddd-ts-kit/kernel/application';
 import type { ScheduledOptions, Token } from '@ddd-ts-kit/kernel/declarations';
 import type { JobRegistration } from '../wiring/job-registration';
 import { readable } from './readable';

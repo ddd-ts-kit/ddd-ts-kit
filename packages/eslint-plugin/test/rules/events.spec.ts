@@ -15,12 +15,12 @@ ruleTester.run('events-outbox-required', eventsOutboxRequired, {
   valid: [
     at(
       PUBLISHER,
-      "import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';\nexport class InvoiceIssuedPublisher { constructor(private readonly publisher: IntegrationEventPublisher, private readonly ids: IdGenerator) {} }",
+      "import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';\nexport class InvoiceIssuedPublisher { constructor(private readonly publisher: IntegrationEventPublisher, private readonly ids: IdGenerator) {} }",
     ),
     at(HANDLER, 'class IssueInvoiceHandler { constructor(private readonly events: EventBus) {} }'),
     at(ADAPTER, "import amqp from 'amqplib';\nimport { OutboxPublisher } from '@ddd-ts-kit/events';"),
     at(MODULE, "import { OutboxRelay } from '@ddd-ts-kit/events';"),
-    at(SPEC, "import { InMemoryEventBus } from '@ddd-ts-kit/kernel';"),
+    at(SPEC, "import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';"),
     at('src/platform/events/relay.ts', "import { Kafka } from 'kafkajs';"),
     { ...at(HANDLER, "import { Kafka } from 'kafkajs';"), options: [{ brokerPackages: ['bullmq'] }] },
   ],
@@ -41,13 +41,16 @@ ruleTester.run('events-outbox-required', eventsOutboxRequired, {
       errors: [{ messageId: 'broker', data: { name: 'bullmq', layer: 'application' } }],
     },
     {
-      ...at(HANDLER, "import { InMemoryEventBus, type Clock } from '@ddd-ts-kit/kernel';"),
+      ...at(
+        HANDLER,
+        "import type { Clock } from '@ddd-ts-kit/kernel/application';\nimport { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';",
+      ),
       errors: [{ messageId: 'concreteBus', data: { name: 'InMemoryEventBus', layer: 'application' } }],
     },
     {
       ...at(
         HANDLER,
-        "import { EventBus } from '@ddd-ts-kit/kernel';\nimport type { OutboxStore } from '@ddd-ts-kit/events';",
+        "import { EventBus } from '@ddd-ts-kit/kernel/application';\nimport type { OutboxStore } from '@ddd-ts-kit/events';",
       ),
       errors: [
         { messageId: 'concreteBus', data: { name: 'EventBus', layer: 'application' } },

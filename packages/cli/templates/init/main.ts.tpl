@@ -6,7 +6,7 @@ import { errors } from '{{alias.platform}}/observability/errors{{alias.ext}}';
 {{/if}}
 {{#if httpCache.varnish}}
 import { VarnishCachePurger } from '@ddd-ts-kit/http/purgers';
-import { PurgingPublisher } from '@ddd-ts-kit/kernel';
+import { PurgingPublisher } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 {{#if http.any}}
 import { createAuthenticator } from '{{alias.platform}}/auth/authentication/create-authenticator{{alias.ext}}';
@@ -66,6 +66,9 @@ const application = composeApplication(
     {{#if files.any}}
     files: openFiles(config.files),
     {{/if}}
+    {{#if search.opensearch}}
+    search: config.search,
+    {{/if}}
   },
   hostedContexts,
 );
@@ -87,6 +90,7 @@ const relay = startOutboxRelay({
   {{/unless}}
   intervalMs: config.outboxRelayIntervalMs,
   logger: application.logger,
+  metrics: application.metrics,
   {{#if errors.sentry}}
   errors,
   {{/if}}

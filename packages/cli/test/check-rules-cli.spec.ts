@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CLEAN_RULE_IDS } from '../src/check/catalogue/clean-rule-ids';
 import { ESLINT_ONLY_RULES } from '../src/check/catalogue/eslint-only-rules';
 import { KNOWN_RULE_IDS } from '../src/check/catalogue/known-rule-ids';
+import { STANDALONE_RULE_IDS } from '../src/check/catalogue/standalone-rule-ids';
 import { changeConfig, checkJsonOf, errorFixOf, isRecord } from './check-support';
 import { cli, scaffoldEverything, tempDir, write, type CliResult } from './helpers';
+import { failure } from './reports';
 
 interface Listed {
   readonly id: string;
@@ -104,6 +105,31 @@ describe('rules and explain', () => {
   });
 });
 
+describe('the outputs of check --clean-only', () => {
+  it('prints as its usage says: the four formats of check, and the reasons under --explain', () => {
+    const root = tempDir('clean-outputs');
+
+    write(
+      root,
+      'src/a.ts',
+      'export function unbraced(flag: boolean): number {\n  if (flag) return 1;\n\n  return 2;\n}\n',
+    );
+
+    const gitlab = cli(root, 'check', '--clean-only', 'src', '--format', 'gitlab');
+    const explained = cli(root, 'check', '--clean-only', 'src', '--explain');
+
+    expect(gitlab.code).toBe(1);
+
+    expect(JSON.parse(gitlab.stdout)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ check_name: 'clean/braces' })]),
+    );
+
+    expect(explained.code).toBe(1);
+    expect(explained.stdout).toContain('clean/braces');
+    expect(explained.stdout.length).toBeGreaterThan(cli(root, 'check', '--clean-only', 'src').stdout.length);
+  });
+});
+
 describe('check --clean-only', () => {
   const found = (result: CliResult): string[] =>
     checkJsonOf(result).violations.map((violation) => `${violation.file} ${violation.ruleId}`);
@@ -133,6 +159,26 @@ describe('check --clean-only', () => {
 
     expect(checkJsonOf(cli(root, 'check', '--clean-only', 'lib', '--rule', 'clean/stepdown', '--json')).errors).toBe(1);
     expect(cli(root, 'check', '--clean-only', 'other').code).toBe(0);
+  });
+
+  it('refuses a ref to compare with, which is no option of it, and a rule that needs a project', () => {
+    const root = tempDir('clean-refusals');
+
+    write(root, 'src/a.ts', 'export const fine = 1;\n');
+
+    const since = cli(root, 'check', '--clean-only', '--changed-since', 'nope', 'src', '--json');
+    const rule = cli(root, 'check', '--clean-only', '--rule', 'layer/domain-purity', '--rule', 'clean/braces', 'src');
+
+    expect(since.code).toBe(2);
+
+    expect(failure(since).message).toBe(
+      'check --clean-only does not take --changed-since: it judges the directories given as they are, outside a project, its history and its baseline.',
+    );
+
+    expect(failure(since).fix).toContain('ddd-ts-kit check --clean-only <dir>...');
+    expect(rule.code).toBe(2);
+    expect(rule.stderr).toContain('--clean-only does not run layer/domain-purity.');
+    expect(rule.stderr).toContain('clean/stepdown, clean/function-size');
   });
 
   it('holds the layout, the private members, the exports and the sizes of a file alone', () => {
@@ -170,7 +216,7 @@ describe('check --clean-only', () => {
       message: 'longest is 102 lines long: no function is longer than 100 lines.',
     });
 
-    expect(CLEAN_RULE_IDS).toEqual(
+    expect(STANDALONE_RULE_IDS).toEqual(
       expect.arrayContaining([
         'clean/no-hash-private',
         'clean/blank-lines',

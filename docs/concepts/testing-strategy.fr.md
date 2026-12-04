@@ -1,5 +1,5 @@
 [English](testing-strategy.md) · **Français**
-<!-- translation-of: testing-strategy.md sha256:917c2134a6c0ccd3 -->
+<!-- translation-of: testing-strategy.md sha256:330b400b96037b4f -->
 
 # Stratégie de test
 
@@ -224,7 +224,7 @@ langage. L'instant de la naissance est un ingrédient nommé d'après son fait (
 
 <!-- checked sample -->
 ```ts
-// scheduling/test/builders/appointment.builder.ts
+// scheduling/calendars/test/builders/appointment.builder.ts
 import { AggregateRoot } from '@ddd-ts-kit/kernel';
 import { Builder, sequence, type Defaults } from '@ddd-ts-kit/testing';
 
@@ -365,6 +365,21 @@ avertissement : `test/unit/` et `test/integration/` contiennent des *specs*, et 
 partagée, des données de test ou un port en mémoire ont chacun leur place (`test/worlds/`,
 `test/builders/`, `test/fakes/`).
 
+### Où vivent les tests d'un module
+
+Un contexte qui divise son modèle en [modules](modules.fr.md) ne garde aucun dossier `test/` à
+son propre niveau. Chaque module tient ses tests à côté de ses couches, `<module>/test/` avec
+`unit/`, `integration/`, `builders/` et `fakes/` : les *specs* d'une partie du modèle s'ouvrent,
+se déplacent et se relisent avec elle. Un *builder* et un *fake* suivent leur sujet, pas leur
+usage : le *builder* d'un agrégat est dans le module de cet agrégat, le *fake* d'un port ou d'un
+*repository* dans le module de ce port, et une *spec* d'un autre module les importe de là. Ce
+qui n'appartient à aucun module est dans `shared/test/` : les mondes, qui arrangent une
+application de test sur les *fakes* de tous les modules, un *fake* ou un *builder* qui ne porte
+le nom de rien d'un module (une horloge), et la *spec* d'une garde ou de plusieurs modules.
+`generate` écrit chacun à sa place, `move-to-module` emmène les *specs* d'un fichier déplacé, et
+`ddd-ts-kit context-layout` déplace un contexte disposé auparavant. Un contexte sans modules
+garde son dossier `test/` tel que cette page le montre.
+
 ## Étant donné / quand / alors
 
 Une *spec* d'agrégat est un scénario : un état construit (ou des événements passés), une
@@ -452,14 +467,183 @@ Mesuré avec PGlite 0.5.9 sur une machine au repos (2026-10-18, cinq exécutions
 initdb prend environ 770 ms, ouvrir une copie du cluster enregistré environ 170 ms, et créer vingt
 tables avec leurs clés et leurs index sur elle environ 25 ms. Enregistrer aussi les tables dans
 la copie épargnerait ces 25 ms et laisserait non exécuté le code qui les crée : ce n'est pas
-fait. Contre un serveur (une URL), la base est migrée à l'avance et chaque *spec* ne fait que
-vider ses tables : une base modèle n'épargnerait rien.
+fait.
 
-Sous Vitest, la mise en place globale renvoie son démontage, qui supprime le cluster enregistré.
-Sous Jest, la mise en place est l'export par défaut de ce fichier, et
-`test/support/test-database-teardown.ts`, nommé par `globalTeardown` dans `jest.config.js`, le
-supprime ; les *workers* que Jest démarre après la mise en place héritent de la variable qui nomme
-le fichier (`TEST_DATABASE_TEMPLATE`). Sur le *preset* identity, les *specs* d'intégration sous
+Contre un serveur (`DATABASE_URL`, que lit le support de bout en bout), la base que nomme l'URL
+est migrée à l'avance (`npm run db:migrate`) et chaque fichier de *spec* s'exécute sur une base à
+lui, avec les tables de celle-là, vidées. Une mise en place globale de l'exécution de bout en bout
+(`test/support/test-database-setup.ts`) ouvre l'exécution une fois, là où aucun délai de *hook* ne
+s'applique (`test/support/test-database-run.ts`) : elle copie la base migrée
+(`create database ... template`) et vide la copie. `openTestDatabase(url)` copie ensuite ce modèle
+pour son fichier (`test/support/test-database-clone.ts`), connecte la persistance à la copie, et la
+supprime à `close()`. Un fichier attend donc sa base une fraction de seconde quoi que contienne la
+base migrée, les fichiers s'exécutent en même temps sur un serveur comme dans le processus, et la
+base migrée elle-même n'est jamais écrite. `reset()` vide toujours les tables de la copie entre
+deux tests. Mesuré sur PostgreSQL 18 avec une base migrée de 474 Mo (2026-11-12) : une copie prend
+6 secondes, quatre en même temps 46 à 56 secondes chacune, plus que les 30 secondes d'un *hook* ;
+avec le modèle de l'exécution, la mise en place globale prend 6 secondes une fois et chaque
+fichier attend 0,1 à 0,5 seconde. Deux exécutions lancées ensemble copient la base migrée l'une
+après l'autre (un verrou pour tout le serveur, puisque deux copies en même temps se
+ralentissent) : la seconde attend la copie de la première, dans sa mise en place globale, et leurs
+fichiers ne s'attendent jamais. Sur Prisma, le client et `generated/schema.sql` que chaque
+exécution dérive d'abord (`npm run db:client`, par `ddd-ts-kit prisma-client`) sont écrits par une
+seule exécution à la fois, et la seconde les trouve à jour et n'écrit rien, si bien que de deux
+exécutions lancées depuis les mêmes sources, aucune ne lit un client que l'autre est en train de
+réécrire. Une exécution qui surveille les fichiers copie une fois, à son
+démarrage : une migration appliquée entre-temps atteint les fichiers après un redémarrage.
+
+- **Un fichier part de tables vides, sauf celles que le projet garde.** L'exécution vide chaque
+  table de sa copie sauf celles que liste `KEPT_TABLES` dans
+  `test/support/test-database-kept.ts`, un fichier du projet : `<schéma>.<table>`, ou
+  `<schéma>.*`, écrit comme le serveur stocke le nom et sans guillemets, donc en minuscules sauf
+  si la table a été créée entre guillemets (`"Countries"` se liste `public.Countries`, `Countries`
+  se liste `public.countries`). `<schéma>.*` garde chaque table du schéma, quoi que son nom
+  contienne : une table dont le nom contient un point ou un guillemet n'a pas de nom à elle dans
+  la liste et ne se garde que par `<schéma>.*`, et un schéma dont le nom en contient un ne peut
+  pas être listé. Toute autre forme (`*`, `public`, un nom entre guillemets, `public.plans.v2`)
+  fait refuser l'exécution avec les formes qu'un nom prend, et un nom qui n'est aucune table de la base
+  (une faute de frappe, une autre casse, une vue) est dit en une ligne, puisqu'il ne garde rien ;
+  les noms que la liste générée tient pour une table que son outil n'a pas encore créée ne le
+  sont pas. Tel que généré, il liste ce que l'outil de migration écrit de ce qu'il a appliqué
+  et, avec un journal d'audit, le schéma `audit`, laissé tel que la base migrée le contient (son
+  garde refuse un *truncate*, et le [paquet audit](../../packages/audit/README.fr.md) conseille
+  un journal que le rôle de l'application ne possède pas). Un outil de migration à qui l'on fait
+  nommer sa table autrement (`tableName` du knexfile, `migrationsTableName` de la source de
+  données, `migrations.table` de `drizzle.config.ts`) y voit ce nom écrit à la main. Ajoutez une
+  table dont une migration insère les lignes et que l'application lit : tout le reste de ce
+  qu'une migration insère, de ce qu'une application ou une *spec* a laissé, n'atteint jamais une
+  *spec*, comme sur PostgreSQL dans le processus. Les tables sont vidées en un seul `truncate`
+  sans `cascade`, chacune seule (`only`) : une table gardée qui référence une table vidée fait
+  refuser l'exécution avec les deux noms, et se garde avec celle qu'elle référence ; une table
+  gardée qui hérite d'une table vidée garde ses lignes. Une partition se vide avec sa table : une
+  partition gardée d'une table vidée fait refuser l'exécution avec les deux noms, de même qu'une
+  table gardée qui référence une partition d'une telle table. Une table qu'un autre rôle possède,
+  ou placée dans un schéma que le rôle de l'exécution ne peut pas utiliser, est laissée avec ses
+  lignes et nommée en une ligne, une table d'une extension est laissée aussi, les vues
+  matérialisées sont rafraîchies, et une séquence qu'aucune colonne ne possède garde sa valeur.
+  L'exécution nomme sur sa sortie d'erreur les tables vidées qui contenaient des lignes, jusqu'à
+  20 d'entre elles, pour qu'une ligne qui manque à une *spec* ait sa cause à l'écran, et au-delà
+  de 64 Mo ce qu'a pris la copie : donnez aux tests une base à eux, migrée et vide, pour épargner
+  ce temps.
+- **Les connexions sont partagées entre les fichiers qui s'exécutent en même temps.** La mise en
+  place globale compte les fichiers qui s'exécutent en même temps, les *workers* de l'exécution et
+  pas plus que les fichiers de cette exécution (3 fichiers sur une machine de 16 *workers*
+  comptent 3). Sous Vitest, c'est la liste du lanceur une fois appliqués les filtres de la ligne
+  de commande, et la part d'un *shard*. Jest ne remet aucune liste à une mise en place globale :
+  le compte est celui des fichiers de *spec* sous `test/` que les motifs de la ligne de commande
+  retiennent, sur le chemin depuis la racine du projet ou sur le chemin entier comme Jest les
+  applique, moins ceux qu'ignore `testPathIgnorePatterns`, et la part d'un *shard*, un nombre que
+  l'exécution ne peut pas dépasser. Quand le compte ne peut pas se faire, ou ne trouve rien (une
+  exécution qui surveille, un lanceur qui ne liste rien, un motif qui n'est pas une expression,
+  pas de répertoire `test/`, aucun fichier de *spec* sous `test/` parmi ceux de l'exécution, qui
+  a alors des fichiers que ce compte ne voit pas), seuls les *workers* comptent. La mise en place
+  lit ensuite
+  ce qu'il reste au serveur (`max_connections`, moins ce qu'il réserve et ce qui est ouvert, et
+  pas plus que la limite de connexions du rôle), et donne à chaque fichier sa part, moins une
+  connexion de réserve : l'application sous test ouvre un *pool* de cette taille, 10 au plus
+  (`DatabaseClone.poolSize`, que les quatre ORM remettent à leur connexion), et celle de réserve
+  est la connexion qui copie et supprime la base, ou un client qu'une *spec* ouvre elle-même. Une
+  seconde application démarrée dans le même fichier, ou un adaptateur qui ouvre son propre
+  *pool*, n'est pas comptée. Sous deux connexions pour le *pool* l'exécution est refusée avant
+  qu'un fichier démarre, avec ses nombres, le nombre de fichiers en même temps qui tient
+  (`--maxWorkers`) et ce qui relève la borne qui la retient (`max_connections`, la limite du rôle,
+  ou la variable ci-dessous), au lieu d'un `too many clients` du pilote au milieu d'une *spec*.
+  `TEST_DATABASE_CONNECTIONS` énonce un nombre plus petit que ce que laisse le serveur, pour un
+  serveur que d'autres exécutions vont utiliser ; une valeur qui n'est pas un nombre entier, ou
+  qui dépasse ce que laisse le serveur, est refusée. Le compte est pris au démarrage de
+  l'exécution : une exécution lancée plus tard voit ce que la première a d'ouvert, pas ce qu'elle
+  ouvrira.
+- **Une exécution dit qu'elle vit, deux fois.** Une base d'une exécution s'appelle
+  `<base>_test_<exécution>_template` ou `<base>_test_<exécution>_<aléa>`. L'exécution tient un
+  verrou consultatif dont la clé est son nom, sur une session de la base `postgres` du serveur,
+  d'avant sa première base jusqu'à son démontage, et toutes les 15 secondes elle écrit l'heure du
+  serveur dans le commentaire de son modèle (`comment on database`). La mise en place globale
+  d'une exécution ne supprime une base nommée d'après une exécution que si le verrou de celle-ci
+  est libre, si elle n'a rien écrit depuis une minute, et si personne n'est connecté à la base :
+  une exécution qui vit, dans un autre *checkout* ou sur une autre machine, garde ses bases, et
+  une base d'un autre nom n'est jamais supprimée. Le verrou seul ne suffirait pas : un serveur
+  termine des sessions (un redémarrage, une bascule, un délai des sessions inactives, un portable
+  qui a dormi), l'exécution reprend alors aussitôt une session et son verrou, et le commentaire
+  couvre ce moment ; les sessions sur une base ne suffiraient pas non plus, puisqu'un *pool*
+  inactif n'en a pas et qu'un modèle n'en a pas entre deux fichiers. Ce qu'une exécution tuée à
+  l'instant a laissé est donc supprimé par une exécution qui démarre une minute plus tard, pas par
+  la toute suivante. Une exécution qui ne peut pas reprendre de session le dit, et son démontage
+  ne lève jamais d'erreur : il supprime ce qui est à elle sur une autre session. Une exécution qui
+  reprend une session et ne trouve plus son modèle (elle n'en a pas eu pendant plus d'une minute
+  et une autre exécution a supprimé ce qu'elle tenait pour mort, ou un administrateur l'a fait)
+  dit qu'elle a perdu ses bases, et chaque fichier qui ne peut alors pas copier le modèle échoue
+  avec la même phrase au lieu du `template database ... does not exist` du serveur. La copie de
+  la base migrée a une session à elle : quand le serveur la termine, ce qui reste de la copie est
+  supprimé et la copie refaite une fois, et une seconde fin est dite comme telle. Une
+  instruction de l'exécution que quelqu'un annule (`pg_cancel_backend`, une tâche qui annule les
+  instructions qui durent) n'est pas une session terminée : l'exécution dit que sa copie a été
+  annulée et ne la reprend pas. **L'adresse est
+  directe** : derrière un *pooler* en mode transaction un verrou de session ne veut rien dire, et
+  l'exécution a besoin du serveur lui-même. `DATABASE_URL` ne peut pas nommer la base `postgres`,
+  où les exécutions tiennent leurs sessions : l'exécution le dit.
+- **Hors d'une exécution de bout en bout** (`openTestDatabase(url)` appelé par une *spec* de
+  l'exécution unitaire, ou un projet sans pile HTTP) aucune mise en place globale n'a ouvert
+  d'exécution : l'appel en ouvre une à lui, qui copie et vide elle-même la base migrée, dans le
+  temps que cela prend, et tient une session de plus, celle de son verrou. Rien ne compte les
+  fichiers qui le font en même temps, chacun une exécution qui voit les connexions restantes à son
+  démarrage : chacun ouvre un petit *pool*, 4 connexions au plus (16 fichiers de ce genre à la
+  fois tiennent dans les 100 connexions d'un serveur laissé tel qu'installé), et est refusé quand
+  le serveur n'a pas de place pour lui à ce moment. Un refus avant tout fichier, et une part de ce que laisse le
+  serveur, sont ce que donne une exécution de bout en bout ; hors d'elle, bornez vous-même les
+  *workers* de l'exécution.
+
+Ce que cela demande au serveur :
+
+- le rôle de l'URL peut créer une base (`alter role <role> createdb`) et possède la base migrée,
+  ou est un super-utilisateur, et le serveur est PostgreSQL 13 ou plus récent
+  (`drop database ... with (force)`) ;
+- personne d'autre n'est connecté à la base migrée quand l'exécution démarre, car PostgreSQL ne
+  copie une base qu'à cette condition : une application laissée en marche sur elle, ou une
+  console, fait échouer la mise en place globale après une dizaine de secondes, avec un message qui
+  le dit. Les fichiers ne s'y connectent jamais : ils copient le modèle de leur exécution par la
+  base `postgres` du serveur ;
+- rien des délais qu'un rôle, une base ou le serveur fixe pour les requêtes d'une application
+  (`alter role <rôle> set statement_timeout = '30s'`) : les sessions de l'exécution elle-même,
+  celle qui tient son verrou et celles qui copient, vident et suppriment ses bases, mettent
+  `statement_timeout`, `lock_timeout` et, à partir de PostgreSQL 17, `transaction_timeout` à 0
+  pour elles-mêmes, puisque ce qu'elles font dure autant que la base est grande et qu'une
+  exécution attend son tour derrière une autre. Elles n'ouvrent aucune transaction à elles :
+  `idle_in_transaction_session_timeout` ne s'y applique donc jamais. Le *pool* de l'application
+  sous test n'est pas une session de l'exécution : il garde les délais de son rôle, comme en
+  production.
+
+Un *broker* ou un serveur au protocole Redis reste le même pour tous les fichiers : avec son
+adresse dans l'environnement, la configuration de l'exécution de bout en bout garde les fichiers
+l'un après l'autre.
+
+Sous Vitest, chaque mise en place globale renvoie son démontage : l'un supprime le cluster
+enregistré, l'autre termine l'exécution sur le serveur, et `vitest.e2e.config.ts` nomme les deux.
+Sous Jest, une mise en place est l'export par défaut de son fichier : `jest.config.js` nomme celle
+qui enregistre le cluster, `jest.e2e.config.js` celle de l'exécution de bout en bout, qui
+enregistre le cluster ou ouvre l'exécution sur un serveur, et
+`test/support/test-database-teardown.ts`, nommé par `globalTeardown`, supprime le cluster ou
+termine l'exécution ; les *workers* que Jest démarre après la mise en place héritent des variables
+qu'elle définit (`TEST_DATABASE_TEMPLATE`, ou `TEST_DATABASE_RUN` et `TEST_DATABASE_POOL_SIZE` sur
+un serveur). Un lanceur charge sa mise en place globale, et ce que ce fichier importe, avant
+qu'aucun alias d'import du projet n'existe (Jest n'y applique aucun `moduleNameMapper`) : les
+fichiers placés directement sous `test/support/` s'importent par un chemin relatif de ce
+répertoire (`./test-database-run`), le seul endroit où
+[`imports/alias-only`](../tools/import-aliases.fr.md) admet un chemin relatif. La mise en place
+globale ne demande donc rien à ce qui démarre le lanceur. Les fichiers de *spec* d'un projet sous
+Jest, si : ce sont des modules ES, que Jest ne charge que si Node tourne avec
+`--experimental-vm-modules`. Les scripts générés le passent ; un `npx jest -c jest.e2e.config.js`
+nu échoue avec `Must use import to load ES Module`, et
+`NODE_OPTIONS=--experimental-vm-modules npx jest -c jest.e2e.config.js`, ou le lanceur d'un
+éditeur à qui l'on donne cette variable, démarre l'exécution comme le script. Sous
+`"importExtension": "js"`, le chemin relatif se termine par le `.ts` de la source
+(`./test-database-run.ts`) : le lanceur charge les sources à travers sa transformation, qui
+trouve le fichier sous le nom qu'il porte, là où un `.js` nomme un fichier qui n'existe pas et
+arrête l'exécution (`Cannot find module`), alors que le compilateur l'accepterait.
+`imports/alias-only` tient cette terminaison, et `tsconfig.json` la laisse lire à la vérification
+des types : `"allowImportingTsExtensions": true`, que le compilateur n'accepte qu'avec
+`"noEmit": true`, tous deux remis à `false` dans `tsconfig.build.json`, si bien que le build émet
+ce qu'il émettait sans eux. `imports/alias-declared` tient ces quatre lignes.
+Sur le *preset* identity, les *specs* d'intégration sous
 Jest prenaient 45 secondes de CPU avec un initdb par fichier de *spec*, et 26 avec la copie
 ([mesuré](../tools/test-runners.fr.md#vitesse-mesurée)).
 
@@ -489,6 +673,23 @@ et laisse à remplir ce qu'il faut observer. Le générateur cherche une route, 
 qui envoie la commande, puis un *job* qui l'envoie, et nomme les trois quand il n'en trouve aucun. `runJob` échoue quand le *job* est par *tenant* et que
 l'exécution n'a atteint aucun *tenant* (`JobRun.tenants` vaut `0`, le *job* n'a jamais été appelé) :
 ouvrez d'abord un *tenant*, après `reset()`.
+
+Un cas d'usage qu'un *job* en arrière-plan lance (`generate background-job`, mis en file par un
+autre cas d'usage) est trouvé de la même façon, et sa *spec* a trois temps : la requête dont le cas
+d'usage met le *job* en file, envoyée par l'API ; `const ran = await application.runDueJobs()`, qui
+exécute ce qui est échu dans les files comme le ferait le *worker*, jusqu'à ce qu'il ne reste
+rien, et répond le nom de chaque *job* exécuté ; puis `application.settled()` et ce qu'un client
+observe. La *spec* générée vérifie que le *job* est parmi `ran` : elle échoue donc tant que la
+requête qui met en file n'est pas écrite. `runDueJobs` rejette quand une exécution n'a pas réussi,
+en nommant le *job*, l'issue et le code de l'erreur (`The background job billing.void-invoice ended
+retried (UNEXPECTED_ERROR).`), jamais son message. Dès son premier appel, la *spec* est le seul
+consommateur des files : le *worker* du processus, qu'une file gardée en mémoire démarre, est
+d'abord arrêté, donc aucun *job* ne se termine dans le dos de la *spec*. Un *job* mis en file avec
+un délai n'est pas échu avant son heure : la *spec* de ses cas d'usage sur une horloge qu'elle
+avance est la *spec* unitaire du *job*. `--job <JobName>` nomme un seul *job*, planifié ou en
+arrière-plan, par sa classe ou par le nom sous lequel il s'exécute, y compris pour un cas d'usage
+qu'une route atteint : sa *spec* est écrite à côté de celle de la route, dans
+`test/e2e/<use-case>-<job>.e2e.spec.ts`.
 
 L'acceptation d'une *story* est une *spec* de bout en bout écrite avant son code, à partir des
 critères de la *story* (`docs/architecture/stories/<story>.md`) :

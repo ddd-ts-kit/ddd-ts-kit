@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import type { TenantDirectory } from '@ddd-ts-kit/kernel';
+import type { TenantDirectory } from '@ddd-ts-kit/kernel/application';
 import type { TenantDatabases } from './tenant-databases';
 
 /**

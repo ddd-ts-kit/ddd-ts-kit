@@ -69,7 +69,7 @@ import {
   IntegrationEventPublisher,
   JobQueue,
   ProcessRunner,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 
 export * from '@/contexts/scheduling/calendars/application/authorization/patient-cancels-until-notice.policy';
 export * from '@/contexts/scheduling/calendars/application/authorization/patient-reschedules-until-notice.policy';

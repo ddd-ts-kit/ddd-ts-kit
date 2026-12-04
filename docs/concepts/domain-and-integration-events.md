@@ -36,11 +36,11 @@ import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
 // contexts/scheduling/domain/events/appointment-booked.event.ts (simplified)
 export class AppointmentBooked extends NamedDomainEvent('scheduling.appointment.booked') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly slot: Slot, // a type of the model, which consumers never see
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 ```
@@ -128,14 +128,14 @@ The full declaration is in [Designing the payload](#designing-the-payload).
    the recorded events. Once the command handler has returned, they are dispatched to the
    handlers of the same context, inside the transaction of the command, before its commit. The
    command handler writes `await this.appointments.save(appointment)` and nothing else: no
-   `pullEvents()`, no dispatcher (`domain-events/dispatched-on-save`,
+   `takeRecordedEvents()`, no dispatcher (`domain-events/dispatched-on-save`,
    [ARCHITECTURE.md](../ARCHITECTURE.md) section 4, "Domain events").
 
    Instead of handing the events over by hand:
 
    ```ts
    await this.appointments.save(appointment);
-   await this.dispatcher.dispatch(appointment.pullEvents()); // refused: domain-events/dispatched-on-save
+   await this.dispatcher.dispatch(takeRecordedEvents(appointment)); // refused: domain-events/dispatched-on-save
    ```
 
    write the save alone:
@@ -143,7 +143,8 @@ The full declaration is in [Designing the payload](#designing-the-payload).
    <!-- checked sample -->
    ```ts
    // contexts/scheduling/application/commands/book-appointment/book-appointment.handler.ts (simplified)
-   import { AggregateRoot, Clock, Command, IdGenerator, Repository } from '@ddd-ts-kit/kernel';
+      import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+   import { Clock, Command, IdGenerator } from '@ddd-ts-kit/kernel/application';
    import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
    interface Slot {
@@ -193,7 +194,8 @@ The full declaration is in [Designing the payload](#designing-the-payload).
    <!-- checked sample -->
    ```ts
    // contexts/scheduling/application/integration/publishers/appointment-booked.publisher.ts (simplified)
-   import { IdGenerator, IntegrationEventPublisher, type DomainEvent } from '@ddd-ts-kit/kernel';
+      import type { DomainEvent } from '@ddd-ts-kit/kernel';
+   import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
    import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
    import type { IntegrationEventDefinition } from '@ddd-ts-kit/events';
 
@@ -261,7 +263,13 @@ The full declaration is in [Designing the payload](#designing-the-payload).
    <!-- checked sample -->
    ```ts
    // contexts/notification/application/integration/handlers/scheduling-appointment-booked.integration-handler.ts (simplified)
-   import { AuthorizedCommand, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+      import {
+     AuthorizedCommand,
+     CommandBus,
+     systemActor,
+     type Actor,
+     type IntegrationEvent,
+   } from '@ddd-ts-kit/kernel/application';
    import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
    import type { IntegrationEventDefinition } from '@ddd-ts-kit/events';
 
@@ -318,6 +326,15 @@ transaction, the queue is dispatched. A handler may save an aggregate: its event
 queue behind those waiting, under the same order rule, without recursion. A handler may append
 to the outbox. Then the transaction commits, and the handlers of the `after-commit` phase run.
 
+The handlers of both phases run in the execution context of the save that recorded the event:
+its tenant, its actor, its correlation id. It matters when a command runs inside another one for
+another tenant (a relay that has none, handing each message to the organisation it belongs to):
+the inner command joins the unit of work of the outer one, its events are dispatched at the end
+of that one, and what their handlers publish still carries the tenant of the inner command. A
+repository wrapped by hand takes the scope as a third argument:
+`dispatchingOnSave(repository, () => dispatcher, () => scope)`; without it the handlers run in
+the context of the unit of work.
+
 | | Guarantees | When it fails | Delivery |
 |---|---|---|---|
 | `before-commit` handler (default) | runs once every save of the command is done (when the command handler has returned), in its transaction; what it writes commits or rolls back with the state change | the command fails and everything rolls back | in the transaction: exactly with the commit |
@@ -334,14 +351,7 @@ to the outbox. Then the transaction commits, and the handlers of the `after-comm
 import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
-class AppointmentBooked extends NamedDomainEvent('scheduling.appointment.booked') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+class AppointmentBooked extends NamedDomainEvent('scheduling.appointment.booked') {}
 
 /** A board of free slots kept in a cache: refreshing it may fail without harm. */
 export abstract class AvailabilityBoard {
@@ -369,24 +379,15 @@ where it stands:
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
-  AggregateRoot,
+import { NamedDomainEvent, AggregateRoot, Repository, type DomainEvent } from '@ddd-ts-kit/kernel';
+import {
   InMemoryDomainEventDispatcher,
   InMemoryUnitOfWork,
-  Repository,
   dispatchingOnSave,
   unitOfWorkStage,
-  type DomainEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 
-class SlotHeld extends NamedDomainEvent('scheduling.slot.held') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+class SlotHeld extends NamedDomainEvent('scheduling.slot.held') {}
 
 class Slot extends AggregateRoot {
   static hold(id: string, now: Date): Slot {
@@ -504,36 +505,44 @@ would hold the outbox row is over.
 
 | What fails | Result |
 |---|---|
-| a save | it pulls nothing: its events stay on the aggregate and reach no handler; the unit of work rolls back, the events of the earlier saves are dropped |
+| a save | it pulls nothing: its events stay on the aggregate and reach no handler; the unit of work rolls back, the events of the earlier saves reach no handler and go back to their aggregates |
 | the command handler, after a save | the queued events are dropped: no handler of either phase runs |
 | a `before-commit` handler | the command fails with what it threw; rollback; the events still waiting are dropped; no `after-commit` handler runs |
 | the commit | rollback; no `after-commit` handler runs, no outbox row exists |
 | an `after-commit` handler | nothing is undone: the state is committed and the command succeeds |
 
-Events pulled by a save of a unit of work that rolled back are dropped and never put back on
-the aggregate instance. A retry runs the command again on reloaded aggregates, which record
-their events again; they are dispatched once. An aggregate instance of a failed command is not
-reused.
+A unit of work that rolled back puts the aggregates it saved back as it found them: at the
+version they were loaded at, with the events its saves had taken. A retry may run the command
+again on reloaded aggregates or save the same instances; either way their events are dispatched
+once. `InMemoryUnitOfWork` rolls back too: the stores in memory undo what the work wrote
+(`onRollback`, a `RollbackMap`), the in-memory outbox included, and the aggregates are given back.
 
 ### Where the queue lives
 
-The queue belongs to a scope opened by `withinUnitOfWork(work, transaction)` of the kernel, in
-an `AsyncLocalStorage`. Every `UnitOfWork.run` of the kit is built on it (`InMemoryUnitOfWork`,
-drizzle, knex, prisma, typeorm), so a `run` called directly by a consumer or a script has the
-timing of a command. `unitOfWorkMiddleware` calls it too: a command is covered even with a
-project's own `UnitOfWork` that does not.
+The queue belongs to a scope opened by the unit of work `unitOfWorkOver(transaction)` of the
+kernel answers, in an `AsyncLocalStorage`. Every `UnitOfWork` of the kit is built on it
+(`InMemoryUnitOfWork`, drizzle, knex, prisma, typeorm), so a `run` called directly by a consumer
+or a script has the timing of a command. `unitOfWorkMiddleware` only calls `run`: a project's
+own `UnitOfWork` that opens no scope is refused before the handler (`UnscopedUnitOfWorkError`).
 
 - A nested `run`, or a command sent from inside a unit of work by a handler, joins the scope in
   progress: one dispatch, at the end of the outermost, and the `after-commit` phase after the
   outermost commit.
 - Two concurrent commands never share a scope.
-- A project that writes its own `UnitOfWork` builds `run` on it, and runs `unitOfWorkContract`
+- Two databases never share one either: a unit of work run inside the one of another database
+  opens its own transaction, dispatches its events before its own commit and runs its
+  `after-commit` handlers after it.
+- A unit of work commits or rolls back as a whole: once a nested `run` has failed it no longer
+  commits. When the work caught that failure and went on, the outermost `run` rejects with a
+  `UnitOfWorkAbortedError` whose `cause` it is, and no event is dispatched.
+- A project that writes its own `UnitOfWork` builds it on `unitOfWorkOver`, and runs `unitOfWorkContract`
   of `@ddd-ts-kit/testing/contracts`, which fails an adapter that forgot:
 
 <!-- checked sample -->
 ```ts
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { withinUnitOfWork, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
 
 /** The driver of the project: begins, calls, commits when the work resolved, rolls back when it rejected. */
 interface Ledger {
@@ -547,22 +556,21 @@ interface LedgerTransaction {
 export class LedgerUnitOfWork implements UnitOfWork {
   private readonly current = new AsyncLocalStorage<LedgerTransaction>();
 
+  // Called to open a transaction only: a nested run joins the one in progress.
+  private readonly unitOfWork = unitOfWorkOver((work) =>
+    this.ledger.transaction((transaction) => this.current.run(transaction, work)),
+  );
+
   constructor(private readonly ledger: Ledger) {}
 
   run<T>(work: () => Promise<T>): Promise<T> {
-    return withinUnitOfWork(work, (scoped) => {
-      if (this.current.getStore() !== undefined) {
-        return scoped(); // a nested run joins the transaction in progress
-      }
-
-      return this.ledger.transaction((transaction) => this.current.run(transaction, scoped));
-    });
+    return this.unitOfWork.run(work);
   }
 }
 ```
 
 `transaction` begins, calls what it is given, commits when it resolved and rolls back when it
-rejected. `withinUnitOfWork` does the rest.
+rejected. `unitOfWorkOver` does the rest.
 
 The contract is run by the four ORM packages on PGlite, in process. The knex, prisma and
 typeorm packages also run it on a real PostgreSQL when `DDD_TS_KIT_TEST_DATABASE_URL` is set,
@@ -585,7 +593,7 @@ transaction. What to check when upgrading:
 |---|---|
 | a handler that relied on running between two saves of one command | it now runs after both: read the state it needs from what is saved, or split the command |
 | a handler with an effect outside the database (a gateway, a cache, a remote call) | declare it `phase: 'after-commit'`, or move the work behind an integration event when it must not be lost; `domain-events/transactional-before-commit` reports it |
-| its own `UnitOfWork` | build `run` on `withinUnitOfWork` and run `unitOfWorkContract` |
+| its own `UnitOfWork` | build it on `unitOfWorkOver` and run `unitOfWorkContract` |
 | its own `DomainEventDispatcher` | `dispatch(events, phase?)` and `on(name, handler, { phase }?)`: honour the phase, and never reject in the `after-commit` phase |
 | a domain event handler that sends a command | sent before the commit, the command joins the unit of work in progress: its events are dispatched with the others, not before it returns. Sent after the commit, it opens a unit of work of its own |
 | a call to `apartFromDomainEventFlow` | removed from `@ddd-ts-kit/kernel`, without replacement: see the row above |
@@ -648,6 +656,7 @@ The example application declares the same event with class-validator
 | Personal data? | Only when a consumer needs it. A broker keeps messages; the envelope carries no actor by default for the same reason (events README) |
 | A fact or an instruction? | A fact. `scheduling.appointment.booked`, not "send-reminder": the producer does not know what consumers do |
 | Order-sensitive consumers? | Carry a version or a sequence of the aggregate in the payload: ordering is not guaranteed by default (see [Delivery and idempotency](delivery-and-idempotency.md)) |
+| A handler that reads a projection fed by the same event? | In the process, the projections of an event apply before the handlers that react to it, whatever the order of the modules. On a broker each consumer has its own queue and nothing orders them: have the handler read what it needs from the payload, or fail and be redelivered until the row is there |
 | Field descriptions | Written in the schema: they flow into the catalog and the AsyncAPI document |
 
 There is a real trade-off between thin events (identifiers only, consumers call back) and fat
@@ -657,6 +666,11 @@ calling back defeats the autonomy the event was meant to give.
 
 ## What the kit provides
 
+- A domain event has a rank and an identity it does not write itself. The aggregate that records
+  it gives it its rank in its history, from 1 (`rankOf(event)`), and `eventIdOf(event)` is
+  `<name>:<aggregateId>:<rank>`: nothing is drawn, so the event a save dispatches and the same
+  event read back from a stream are one. `stampOf(event)` carries the rank as the version of the
+  row of a read model, which orders the events one command records at the same instant.
 - `defineIntegrationEvent` gives the payload type, validates what is published and what is
   consumed, and feeds the generated catalog and AsyncAPI document
   (`events/defined-in-published-language`).

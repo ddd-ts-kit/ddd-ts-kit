@@ -1,4 +1,4 @@
-import type { IdGenerator } from '@ddd-ts-kit/kernel';
+import type { IdGenerator } from '@ddd-ts-kit/kernel/application';
 import type { DocumentRepository } from '../../../domain/repositories/document.repository';
 import type { DocumentGrants } from '../../ports/document-grants.port';
 import type { CreateDocument } from './create-document.command';

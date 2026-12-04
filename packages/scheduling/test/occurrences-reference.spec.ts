@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseJobSchedule } from '@ddd-ts-kit/kernel';
+import { parseJobSchedule } from '@ddd-ts-kit/kernel/application';
 import { latestOccurrence, nextOccurrence } from '../src';
 
 /*

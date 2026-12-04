@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ConcurrencyError, InMemoryProcessStore, UnreadableProcessStateError, type StoredProcess } from '../src';
+import { ConcurrencyError } from '../src';
+import { UnreadableProcessStateError, type StoredProcess } from '../src/application';
+import { InMemoryProcessStore } from '../src/infrastructure';
 
 const instance = (version: number): StoredProcess => ({
   name: 'billing.dunning',
@@ -23,6 +25,18 @@ describe('the process store in memory', () => {
 
     expect(await store.load('billing.dunning', 'invoice-2')).toBe(undefined);
     expect(store.list().map(({ version }) => version)).toEqual([1]);
+  });
+
+  it('keeps apart two instances whose name and id read the same once joined', async () => {
+    const store = new InMemoryProcessStore();
+
+    await store.save({ ...instance(1), name: 'billing:dunning', id: 'invoice-1' });
+    await store.save({ ...instance(1), name: 'billing', id: 'dunning:invoice-1' });
+
+    expect(store.list().map(({ name, id }) => [name, id])).toEqual([
+      ['billing:dunning', 'invoice-1'],
+      ['billing', 'dunning:invoice-1'],
+    ]);
   });
 
   it('refuses a version that is not the next one', async () => {

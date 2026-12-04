@@ -3,12 +3,15 @@ import { toName, type Name } from '../../naming';
 import type { RenderContext } from '../../templating';
 import type { Output } from '../emit';
 import { rendered } from '../rendered';
-import type { Scope } from '../scope';
+import type { Reading, Scope } from '../scope';
 import { wirings } from '../wirings';
 import { commandContext } from './command-context';
 import { commandOutputs } from './command-outputs';
 import { queryContext } from './query-context';
 import { queryOutputs } from './query-outputs';
+
+/** The line a handler that refuses until it is written holds where it will ask the policy. */
+const PENDING = 'TODO(domain): a policy refines';
 
 /** Both handlers of an aggregate import its repository; only the one that gives birth to it takes the generator of identifiers. */
 const AGGREGATE_IMPORT = /\/domain\/repositories\/([a-z0-9-]+)\.repository/;
@@ -32,10 +35,16 @@ interface Rewrite {
 /**
  * Writes again, asking the policy of its permission, a command or a plain query whose files are
  * still as the generator wrote them (layout aside): its handler, its spec and its registration.
+ * The birth of an aggregate asks about the aggregate it builds and a query about what it read; a
+ * handler that refuses until it is written holds a marker where it will ask, once the element is loaded.
  * False when one of them was changed since, or for a search: the code is then the team's, and
  * only a marker is left.
  */
-export function askPolicyInGeneratedUseCase(scope: Scope, useCase: string, kind: string): boolean {
+export function askPolicyInGeneratedUseCase(
+  scope: Scope<Reading<'grant' | 'permission', 'public'>>,
+  useCase: string,
+  kind: string,
+): boolean {
   const generated = generatedUseCase(scope, toName(useCase), kind);
 
   if (generated === undefined) {
@@ -63,16 +72,35 @@ export function askPolicyInGeneratedUseCase(scope: Scope, useCase: string, kind:
     scope.ws.update(file, becomes);
   }
 
-  scope.ws.step({
-    file: `${scope.dir}/${generated.folder}/${useCase}.handler.ts`,
-    anchor: 'TODO(domain): a policy refines',
-    text: `ask the policy about the element the ${kind} acts on once it is loaded, in place of \`${kind}\`.`,
-  });
+  pointAtTheQuestion(scope, `${scope.dir}/${generated.folder}/${useCase}.handler.ts`, kind);
 
   return true;
 }
 
-function generatedUseCase(scope: Scope, name: Name, kind: string): Generated | undefined {
+/** The next step of the team: where a handler that refuses will ask, or the line where a handler that runs already asks. */
+function pointAtTheQuestion(scope: Scope, handler: string, kind: string): void {
+  if (scope.ws.read(handler)?.includes(PENDING) === true) {
+    scope.ws.step({
+      file: handler,
+      anchor: PENDING,
+      text: `ask the policy about the element the ${kind} acts on once it is loaded.`,
+    });
+
+    return;
+  }
+
+  scope.ws.step({
+    file: handler,
+    anchor: 'this.access.authorize(',
+    text: `the policy is asked about what the ${kind} ${kind === 'command' ? 'creates' : 'reads'}: write its cases in the spec of the handler.`,
+  });
+}
+
+function generatedUseCase(
+  scope: Scope<Reading<'grant' | 'permission', 'public'>>,
+  name: Name,
+  kind: string,
+): Generated | undefined {
   if (kind === 'command') {
     const folder = `application/commands/${name.kebab}`;
     const handler = scope.ws.read(`${scope.dir}/${folder}/${name.kebab}.handler.ts`) ?? '';

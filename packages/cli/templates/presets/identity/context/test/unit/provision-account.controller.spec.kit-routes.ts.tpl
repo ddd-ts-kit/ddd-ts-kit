@@ -1,6 +1,6 @@
 import { describe, expect, it } from '{{tests.module}}';
 import { routeOf } from '@ddd-ts-kit/http/testing';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { RecordingCommandBus } from '@ddd-ts-kit/kernel/testing';
 import { ProvisionAccountCommand } from '{{alias.context}}/application/commands/provision-account/provision-account.command{{alias.ext}}';
 import { ProvisionAccountController } from '{{alias.context}}/presentation/http/accounts/provision-account/provision-account.controller{{alias.ext}}';

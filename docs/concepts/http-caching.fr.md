@@ -1,5 +1,5 @@
 [English](http-caching.md) · **Français**
-<!-- translation-of: http-caching.md sha256:c3ebc75fddcbe67d -->
+<!-- translation-of: http-caching.md sha256:86eb0b6f93fec63d -->
 
 # Cache HTTP
 
@@ -199,14 +199,8 @@ gestionnaire la compare à la version qu'il a chargée :
 ```ts
 // scheduling/application/commands/set-opening-hours/set-opening-hours.handler.ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import {
-  AggregateRoot,
-  AuthorizedCommand,
-  Clock,
-  DomainRefusal,
-  expectVersion,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, expectVersion, type Actor } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // l'agrégat, son port de repository et son erreur, venus du domaine
@@ -290,17 +284,11 @@ changé ce que montrent les réponses :
 <!-- checked sample -->
 ```ts
 // scheduling/application/event-handlers/calendar-opening-hours-set.event-handler.ts
-import { CacheInvalidation, CachePurger, cacheTag, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { CacheInvalidation, CachePurger, cacheTag } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
-export class CalendarOpeningHoursSet extends NamedDomainEvent('scheduling.calendar.opening-hours-set') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+export class CalendarOpeningHoursSet extends NamedDomainEvent('scheduling.calendar.opening-hours-set') {}
 
 // au lieu de : une purge envoyée après la validation, depuis le processus : perdue s'il s'arrête entre les deux
 @DomainEventHandler(CalendarOpeningHoursSet, { phase: 'after-commit' })
@@ -331,7 +319,8 @@ et tous les autres événements au *broker* :
 ```ts
 // plateforme : le publisher du relais de l'outbox
 import { VarnishCachePurger } from '@ddd-ts-kit/http/purgers';
-import { PurgingPublisher, RepeatedCachePurger, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
+import { PurgingPublisher, RepeatedCachePurger } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare const broker: IntegrationEventPublisher;
 declare const config: { readonly varnishUrl: string; readonly varnishPurgeKey: string };
@@ -431,7 +420,7 @@ purge.
 // scheduling/presentation/http/calendars/get-opening-hours/get-opening-hours.controller.ts
 import { z } from 'zod';
 import { CacheScope, Controller, Public, type HttpRequest } from '@ddd-ts-kit/http';
-import { Query, type QueryBus } from '@ddd-ts-kit/kernel';
+import { Query, type QueryBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 

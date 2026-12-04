@@ -1,5 +1,5 @@
 [English](file-storage.md) · **Français**
-<!-- translation-of: file-storage.md sha256:28f97c67c71e2c81 -->
+<!-- translation-of: file-storage.md sha256:4d56828c4adac405 -->
 
 # Connecteurs de stockage de fichiers
 
@@ -46,7 +46,8 @@ deux choix et les routes qui répondent aux liens d'un stockage servi :
 <!-- checked sample -->
 ```ts
 import { signedFileRoutes, type Route } from '@ddd-ts-kit/http';
-import { LocalFileStorage, ServedFileStorage, type FileStorage } from '@ddd-ts-kit/kernel';
+import { ServedFileStorage, type FileStorage } from '@ddd-ts-kit/kernel/application';
+import { LocalFileStorage } from '@ddd-ts-kit/kernel/files';
 import { S3FileStorage, s3ClientOf, type S3Settings } from '@ddd-ts-kit/s3';
 
 // platform/files/open-files.ts avec stack.storage: local (FILES_DIRECTORY, FILES_PUBLIC_URL, FILES_SIGNING_SECRET)
@@ -188,15 +189,15 @@ export class GcsFileStorage extends FileStorage {
 }
 ```
 
-`FileInspection`, `assertFileKey`, `assertExpiry`, `mediaTypeOf` et `contentDisposition` sont
-exportés par `@ddd-ts-kit/kernel` pour les connecteurs : les règles que partagent tous les
+`FileInspection` (`@ddd-ts-kit/kernel/files`), `assertFileKey`, `assertExpiry`, `mediaTypeOf` et
+`contentDisposition` (`@ddd-ts-kit/kernel/application`) sont exportés pour les connecteurs : les règles que partagent tous les
 connecteurs sont écrites une seule fois. Ensuite, la suite de contrat s'exécute contre l'émulateur,
 dans les *specs* d'intégration :
 
 <!-- checked sample -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 import { fileStorageContract } from '@ddd-ts-kit/testing/contracts';
 
 // platform/files/gcs-file-storage.ts, le connecteur ci-dessus

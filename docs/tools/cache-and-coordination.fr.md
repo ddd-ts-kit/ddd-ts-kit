@@ -1,5 +1,5 @@
 [English](cache-and-coordination.md) · **Français**
-<!-- translation-of: cache-and-coordination.md sha256:b0dbd8dd693475b1 -->
+<!-- translation-of: cache-and-coordination.md sha256:ccb8ce3b9135875e -->
 
 # Cache et coordination : Redis, Dragonfly, Valkey
 
@@ -41,7 +41,7 @@ comme le fait `src/platform/redis/open-redis.ts` :
 <!-- checked sample -->
 ```ts
 import { kernelModule } from '@ddd-ts-kit/di';
-import { Metrics } from '@ddd-ts-kit/kernel';
+import { Metrics } from '@ddd-ts-kit/kernel/application';
 import { RedisCache, RedisLock, RedisRateLimiter, connectRedis } from '@ddd-ts-kit/redis';
 
 declare const redisUrl: string;
@@ -151,7 +151,7 @@ composition, si bien que la *gateway* elle-même n'en sait rien :
 <!-- checked sample -->
 ```ts
 import { cached } from '@ddd-ts-kit/aspects';
-import type { Cache } from '@ddd-ts-kit/kernel';
+import type { Cache } from '@ddd-ts-kit/kernel/application';
 
 interface WorkingHours {
   readonly practitionerId: string;
@@ -167,7 +167,7 @@ export abstract class CalendarGateway {
 declare const httpCalendars: CalendarGateway; // l'adaptateur qui appelle le contexte calendars
 declare const cache: Cache; // RedisCache avec plusieurs instances, InMemoryCache avec une seule
 
-// src/platform/ : cinq minutes de retard sont acceptables pour des horaires de travail.
+// src/platform/ : cinq minutes de retard sont acceptables pour des horaires de travail, par tenant.
 export const calendars = cached({
   key: (method, [practitionerId]) => (method === 'workingHoursOf' ? `working-hours:${String(practitionerId)}` : undefined),
   ttlMs: 5 * 60_000,
@@ -175,9 +175,20 @@ export const calendars = cached({
 })(httpCalendars, { kind: 'gateway', context: 'availability' });
 ```
 
-Des appels identiques et simultanés partagent un seul appel au contexte calendars ; un appel en
-échec n'est pas mis en cache ; un cache en panne vaut un défaut de cache. Avec un conteneur, le
-même aspect se pose sur la liaison : `.as('gateway').with(cached({ ... }))`.
+Des appels identiques et simultanés d'un même *tenant* partagent un seul appel au contexte
+calendars ; un appel en échec n'est pas mis en cache ; un cache en panne vaut un défaut de cache, compté dans `cache_errors_total`.
+Avec un conteneur, le même aspect se pose sur la liaison : `.as('gateway').with(cached({ ... }))`.
+
+`cached` a besoin du `scope` d'`installAspectRuntime`, que donne une racine de composition générée,
+ou de `shared: true` : sans l'un ni l'autre, un appel lève une `AspectRuntimeError` qui nomme les
+deux, puisque l'aspect ne peut pas savoir qu'un projet est multitenant sans le `scope`. Avec le
+`scope`, l'entrée appartient au *tenant* du travail et la clé est rangée sous ce *tenant* comme le
+fait `tenantCacheKey`, si bien que l'exemple ci-dessus n'a pas besoin de *tenant* dans sa clé. Une
+lecture dont la réponse ne dépend d'aucun *tenant* le dit avec `shared: true`, et garde une seule
+entrée ; sans `scope`, une lecture partagée ne voit pas une élévation, c'est pourquoi `shared: true`
+signifie une réponse qui ne dépend d'aucun *tenant*. Le travail qui ne nomme aucun *tenant*, un *job* global
+par exemple, garde la clé telle qu'elle est écrite et ne rencontre aucune entrée d'un *tenant*.
+Le travail sous une élévation (`acrossTenants`) ne lit ni n'écrit le cache : il exécute l'appel.
 
 **Limiteur de débit.** Une fenêtre glissante exacte : un membre d'ensemble trié par appel
 autorisé, décidé dans un seul script, si bien que des instances concurrentes ne peuvent pas
@@ -191,7 +202,8 @@ propre :
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, RateLimiter } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { RateLimiter } from '@ddd-ts-kit/kernel/application';
 
 // contexts/appointments/appointments.codes.ts
 export const AppointmentsCodes = { TooManyBookingAttempts: 'TOO_MANY_BOOKING_ATTEMPTS' } as const;
@@ -257,7 +269,7 @@ change rien :
 
 <!-- checked sample -->
 ```ts
-import type { LockHandle } from '@ddd-ts-kit/kernel';
+import type { LockHandle } from '@ddd-ts-kit/kernel/application';
 
 interface Database {
   execute(sql: string, values: readonly unknown[]): Promise<{ readonly rowCount: number }>;
@@ -293,7 +305,7 @@ par une commande qui saute ce qui a déjà été envoyé :
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare function sendTodaysReminders(): Promise<void>; // idempotent : un rappel déjà envoyé est sauté
 

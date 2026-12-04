@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
 import { InMemoryAuditTrail, verifyTrail } from '../src';
 import { archiveSpecs } from './support/archive-specs';
 import { archivableAuditTrailContract, auditTrailContract } from '../src/testing';

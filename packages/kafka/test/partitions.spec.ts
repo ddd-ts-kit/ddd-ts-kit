@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import type { Broker } from './support/broker';
 import { BROKERS } from './support/brokers';
 import { PLACED, anEvent } from './support/events';

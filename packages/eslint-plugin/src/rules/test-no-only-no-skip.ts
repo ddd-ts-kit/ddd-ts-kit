@@ -18,8 +18,6 @@ export const testNoOnlyNoSkip = defineRule<'modifier' | 'constant' | 'prefixed'>
   id: 'test/no-only-no-skip',
   type: 'problem',
   recommended: 'error',
-  description:
-    'No `.only` or `.skip` on a test or a group, no `fit`, `xit`, `xdescribe`, no `.skipIf` or `.runIf` on a constant: every test runs, or runs wherever its condition holds; a behaviour not proven yet is an `it.todo`.',
   messages: {
     modifier: `\`{{what}}\` leaves tests aside: with \`only\` the others do not run, with \`skip\` this one does not, and the run is green while something is not proven. ${INSTEAD}`,
     constant: `\`{{what}}\` on a constant leaves this test aside for good, as \`.skip\` would, and the run is green while something is not proven. A condition says where the test runs (\`describe.runIf(process.env['VARNISH_URL'])\`); ${INSTEAD}`,

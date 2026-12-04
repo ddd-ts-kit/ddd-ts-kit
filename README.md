@@ -11,21 +11,21 @@ TypeScript and Node.js backends, held by tools rather than by good intentions. Y
 business; your AI coding agent (Claude Code, Codex or GitHub Copilot) builds it with the kit, and
 the kit holds it to the architecture.
 
-[![CI](https://github.com/gbourgeat/ddd-ts-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gbourgeat/ddd-ts-kit/actions/workflows/ci.yml)
-[![Coverage](https://codecov.io/gh/gbourgeat/ddd-ts-kit/graph/badge.svg?branch=main)](https://codecov.io/gh/gbourgeat/ddd-ts-kit)
+[![CI](https://github.com/ddd-ts-kit/ddd-ts-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ddd-ts-kit/ddd-ts-kit/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/ddd-ts-kit/ddd-ts-kit/graph/badge.svg?branch=main)](https://codecov.io/gh/ddd-ts-kit/ddd-ts-kit)
 [![npm version](https://img.shields.io/npm/v/ddd-ts-kit?color=3f9a77&label=npm)](https://www.npmjs.com/package/ddd-ts-kit)
 [![npm downloads](https://img.shields.io/npm/dm/ddd-ts-kit?color=3f9a77)](https://www.npmjs.com/package/ddd-ts-kit)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ddd-ts-kit/ddd-ts-kit/badge)](https://scorecard.dev/viewer/?uri=github.com/ddd-ts-kit/ddd-ts-kit)
 [![Node](https://img.shields.io/node/v/ddd-ts-kit?color=3f9a77)](#requirements)
-[![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](docs/ARCHITECTURE.md)
 [![License MIT](https://img.shields.io/badge/license-MIT-3f9a77)](LICENSE)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-3f9a77)](#contributing)
 
-**[Documentation](https://gbourgeat.github.io/ddd-ts-kit/)** ·
+**[Documentation](https://ddd-ts-kit.github.io/ddd-ts-kit/)** ·
 [Quick start](#quick-start) ·
 [Example](examples/scheduling/README.md) ·
 [Article](https://medium.com/@gary.bourgeat/domain-driven-design-typescript-ai-coding-agents-6981482928aa) ·
 [Changelog](CHANGELOG.md) ·
-[Discussions](https://github.com/gbourgeat/ddd-ts-kit/discussions) ·
+[Security](SECURITY.md) ·
+[Discussions](https://github.com/ddd-ts-kit/ddd-ts-kit/discussions) ·
 [Contributing](#contributing)
 
 </div>
@@ -41,13 +41,13 @@ every merge and on every push.
 - **Rules, not guidelines.** Each rule has an id, a reason and a fix
   (`npx ddd-ts-kit explain <rule-id>`), checked by a zero-dependency CLI, an ESLint plugin and
   dependency-cruiser.
-- **Generate, do not type.** `ddd-ts-kit generate` writes 43 kinds of building blocks with their
+- **Generate, do not type.** `ddd-ts-kit generate` writes 45 kinds of building blocks with their
   spec, fake and registration, and leaves `TODO(domain)` where a business decision is expected.
 - **Made for coding agents.** A plugin for Claude Code, Codex and GitHub Copilot: skills that
   conduct the work step by step, agents for parallel work and review, and a hook that checks each
   TypeScript file the agent writes and names the broken rule at once.
 - **Your stack, not ours.** Express, Fastify, Hono or NestJS; zod, class-validator, TypeBox or any
-  Standard Schema library; tsyringe, NestJS or manual wiring; Drizzle, Knex, Prisma or TypeORM;
+  Standard Schema library; tsyringe, InversifyJS, Awilix, NestJS or manual wiring; Drizzle, Knex, Prisma or TypeORM;
   RabbitMQ, Kafka, NATS JetStream or Redis Streams; JWT or Keycloak; roles, attributes or
   relationships.
 - **Production concerns built in.** Transactional outbox and idempotent consumers, a permission
@@ -67,7 +67,7 @@ The story behind it, on Medium:
 ([in French](https://medium.com/@gary.bourgeat/domain-driven-design-typescript-agents-ia-71200e05b261)).
 
 The documentation is also a website, with search, in English and in French:
-<https://gbourgeat.github.io/ddd-ts-kit/>. Every page has its French translation next to it,
+<https://ddd-ts-kit.github.io/ddd-ts-kit/>. Every page has its French translation next to it,
 starting from [README.fr.md](README.fr.md).
 
 ## Quick start
@@ -81,9 +81,9 @@ refuses once to stop while an error remains.
 
 | Agent | Install | The `start` skill |
 |---|---|---|
-| Claude Code | `/plugin marketplace add gbourgeat/ddd-ts-kit`, then `/plugin install ddd-ts-kit@ddd-ts-kit` | `/ddd-ts-kit:start` |
-| Codex | `codex plugin marketplace add gbourgeat/ddd-ts-kit`, then install `ddd-ts-kit` from `/plugins` and trust its hooks in `/hooks` | `$start` |
-| Copilot CLI | `copilot plugin marketplace add gbourgeat/ddd-ts-kit`, then `copilot plugin install ddd-ts-kit@ddd-ts-kit` | by its name, `start` |
+| Claude Code | `/plugin marketplace add ddd-ts-kit/ddd-ts-kit`, then `/plugin install ddd-ts-kit@ddd-ts-kit` | `/ddd-ts-kit:start` |
+| Codex | `codex plugin marketplace add ddd-ts-kit/ddd-ts-kit`, then install `ddd-ts-kit` from `/plugins` and trust its hooks in `/hooks` | `$start` |
+| Copilot CLI | `copilot plugin marketplace add ddd-ts-kit/ddd-ts-kit`, then `copilot plugin install ddd-ts-kit@ddd-ts-kit` | by its name, `start` |
 | Copilot cloud agent, VS Code | declared by the `.github/copilot/settings.json` the project gets at its bootstrap | by its name, `start` |
 
 **2. Open a session in an empty directory, and give it your needs:**
@@ -121,7 +121,7 @@ project (step 5), `npx ddd-ts-kit status` says at any time which step is next: b
 | 8 | Pass the quality gate | `quality-gate`, `npm run verify` | a green gate before each merge |
 | 9 | Document | `document`, `npm run docs:generate` | current contracts, context map and decision records |
 
-![The nine steps: four written in the words of the business under docs/architecture/ (discover the domain, find the contexts, write the glossaries, draw the context map), then five with the generators (bootstrap, plan the slices, build a slice, pass the gate, document); steps 7 and 8 repeat for each slice](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/ddd-ts-kit-workflow.svg)
+![The nine steps: four written in the words of the business under docs/architecture/ (discover the domain, find the contexts, write the glossaries, draw the context map), then five with the generators (bootstrap, plan the slices, build a slice, pass the gate, document); steps 7 and 8 repeat for each slice](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/ddd-ts-kit-workflow.svg)
 
 The [methodology](docs/guides/methodology.md) is the reference for each step and says what
 skipping one costs; [which command, when](docs/guides/commands.md) gives the command for each
@@ -229,7 +229,7 @@ The rules cover, among others:
 `npx ddd-ts-kit rules` lists every id with its severity; the
 [architecture reference](docs/ARCHITECTURE.md) defines them.
 
-![The same rules checked at three moments: at every file write by the hook of the plugin, before each merge by npm run verify, and on every pull request by the CI pipeline, all three applying the rules defined in docs/ARCHITECTURE.md](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/ddd-ts-kit-checks.svg)
+![The same rules checked at three moments: at every file write by the hook of the plugin, before each merge by npm run verify, and on every pull request by the CI pipeline, all three applying the rules defined in docs/ARCHITECTURE.md](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/ddd-ts-kit-checks.svg)
 
 ## The plugin for coding agents
 
@@ -257,21 +257,23 @@ host runs.
 | [`@ddd-ts-kit/audit`](packages/audit) | hash-chained, append-only audit trail |
 | [`@ddd-ts-kit/redis`](packages/redis) | cache, lock, rate limiter and relay signal on Redis, Dragonfly or Valkey |
 | [`@ddd-ts-kit/s3`](packages/s3) | file storage on AWS S3, MinIO, OVHcloud, Scaleway or Cloudflare R2 |
+| [`@ddd-ts-kit/opensearch`](packages/opensearch) | the read model of a projection in OpenSearch, each tenant in an index or behind a filtered alias; wired by `init --search opensearch` ([Search read models](docs/tools/search-read-models.md)) |
 | [`@ddd-ts-kit/http`](packages/http) | routes declared once, mounted on Express, Fastify, Hono or NestJS; RFC 9457 errors; OpenAPI 3.1; HTTP caching |
 | [`@ddd-ts-kit/validation`](packages/validation) | one `Schema` port over zod, class-validator, TypeBox and Standard Schema |
-| [`@ddd-ts-kit/di`](packages/di) | context modules on tsyringe, port classes as tokens, a test application with fakes |
+| [`@ddd-ts-kit/di`](packages/di) | context modules on tsyringe, InversifyJS or Awilix, port classes as tokens, a test application with fakes |
 | [`@ddd-ts-kit/pino`](packages/pino), [`winston`](packages/winston) | the kernel `Logger` port on pino or winston |
 | [`@ddd-ts-kit/sentry`](packages/sentry) | the kernel `ErrorReporter` port on Sentry or GlitchTip |
 | [`@ddd-ts-kit/tracing`](packages/tracing) | OpenTelemetry wired once by the platform |
 | [`@ddd-ts-kit/testing`](packages/testing) | builders, given/when/then scenarios, contract suites, end-to-end harness |
 | [`@ddd-ts-kit/drizzle`](packages/drizzle), [`knex`](packages/knex), [`prisma`](packages/prisma), [`typeorm`](packages/typeorm) | unit of work, outbox store, read models, tenant isolation, event store |
 | [`@ddd-ts-kit/eslint-plugin`](packages/eslint-plugin) | the code rules on the syntax tree, with presets |
+| [`@ddd-ts-kit/architecture`](packages/architecture) | what the CLI checker and the ESLint plugin both judge with: the config, where a file sits, what an import reaches; no dependency |
 
 Everything talks through ports of the kernel, so each piece is replaceable: another broker, ORM or
 HTTP framework is an adapter that passes the same contract suite. Each package README says its
 limits and what was verified.
 
-![Where each package is imported: inside a bounded context the domain imports only the kernel, the application adds auth, the presentation imports http and validation, the infrastructure one ORM package, the published language events and validation; the platform composes the contexts with di and the packages of its technical capabilities](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/ddd-ts-kit-packages.svg)
+![Where each package is imported: inside a bounded context the domain imports only the kernel, the application adds auth, the presentation imports http and validation, the infrastructure one ORM package, the published language events and validation; the platform composes the contexts with di and the packages of its technical capabilities](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/ddd-ts-kit-packages.svg)
 
 ## Pipeline
 
@@ -304,10 +306,44 @@ PostgreSQL, the transactional outbox, Keycloak and relationship-based authorizat
 Node 22.12 or later. The generated projects type-check with the native TypeScript 7 compiler and
 keep TypeScript 6 for the tools that still need its API.
 
+## Project status
+
+ddd-ts-kit is in its 0.x versions and actively maintained: it is released often, several times a
+week at times, and each release is small. The CLI, every `@ddd-ts-kit/*` package and the plugin
+share one version. Its API and the layout of a generated project still move: a change that breaks
+says what to run in a `To move:` line of [CHANGELOG.md](CHANGELOG.md), with no alias or shim in
+between ([ADR 0005](docs/adr/0005-a-refusal-is-an-error-at-once-before-1-0.md)). The latest
+version receives the fixes, security fixes included ([SECURITY.md](SECURITY.md)). What each
+version promises, how to upgrade and the road to 1.0:
+[Versions and stability](docs/versioning.md).
+
+## How the kit is built
+
+The kit is held to what it asks of a project, and each claim below can be checked in this
+repository:
+
+- **Tested as it asks you to test.** Every pull request holds each package to its coverage floor,
+  and the end-to-end suite generates real projects, installs them with npm and with pnpm and runs
+  their whole gate. Every night the mutation score of the example application is held to its
+  floor.
+- **One way to `main`.** A change is a pull request; the merge queue runs its pipeline again on
+  top of the trunk before it lands, so `main` is never a combination nobody tested.
+- **Releases you can verify.** Packages are published from CI by npm trusted publishing: the
+  repository stores no publish token, and a maintainer approves each publication. Each tarball carries its
+  npm provenance and, from version 0.114.1, a signed attestation of the commit and workflow that
+  built it and the bill of materials of the release.
+  [SECURITY.md](SECURITY.md#verifying-a-release) gives the command that verifies one.
+- **A watched supply chain.** CodeQL, the audit of production dependencies and a secret scan run
+  on every pull request, the actions of the workflows are pinned by commit, and the
+  [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/ddd-ts-kit/ddd-ts-kit) scores
+  the repository every week.
+- **Decisions on record.** What was decided, why, and what would reverse it is kept as decision
+  records, indexed in [docs/README.md](docs/README.md).
+
 ## Community and support
 
-- **Questions and ideas**: [GitHub Discussions](https://github.com/gbourgeat/ddd-ts-kit/discussions).
-- **Bugs and proposals**: [issues](https://github.com/gbourgeat/ddd-ts-kit/issues/new/choose),
+- **Questions and ideas**: [GitHub Discussions](https://github.com/ddd-ts-kit/ddd-ts-kit/discussions).
+- **Bugs and proposals**: [issues](https://github.com/ddd-ts-kit/ddd-ts-kit/issues/new/choose),
   from their templates.
 - **Security**: never in a public issue; see [SECURITY.md](SECURITY.md).
 - Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
@@ -318,18 +354,16 @@ ddd-ts-kit is built in the open, and contributions of every size are welcome: a 
 translation, a test, an adapter or a new rule. Good places to start:
 
 - issues labelled
-  [good first issue](https://github.com/gbourgeat/ddd-ts-kit/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
-  or [help wanted](https://github.com/gbourgeat/ddd-ts-kit/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22);
+  [good first issue](https://github.com/ddd-ts-kit/ddd-ts-kit/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+  or [help wanted](https://github.com/ddd-ts-kit/ddd-ts-kit/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22);
 - an adapter for a broker, an ORM or an HTTP framework the kit does not support yet: it passes
   the contract suite of its port;
 - the documentation, in English or in French, and the [example application](examples/scheduling/README.md);
-- feedback from a real project, in [Discussions](https://github.com/gbourgeat/ddd-ts-kit/discussions):
+- feedback from a real project, in [Discussions](https://github.com/ddd-ts-kit/ddd-ts-kit/discussions):
   what held, what got in the way.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) gives the setup, the ground rules and how a change reaches
-`main`. If ddd-ts-kit helps you, a star on GitHub helps others find it.
-
-[![Star history of ddd-ts-kit](https://api.star-history.com/svg?repos=gbourgeat/ddd-ts-kit&type=Date)](https://star-history.com/#gbourgeat/ddd-ts-kit&Date)
+`main`.
 
 ## Contributors
 
@@ -342,7 +376,7 @@ The people who build ddd-ts-kit, then everyone whose commits reached `main`.
   </tr>
 </table>
 
-<a href="https://github.com/gbourgeat/ddd-ts-kit/graphs/contributors"><img src="https://contrib.rocks/image?repo=gbourgeat/ddd-ts-kit" alt="The contributors of ddd-ts-kit"></a>
+<a href="https://github.com/ddd-ts-kit/ddd-ts-kit/graphs/contributors"><img src="https://contrib.rocks/image?repo=ddd-ts-kit/ddd-ts-kit" alt="The contributors of ddd-ts-kit"></a>
 
 ## License
 

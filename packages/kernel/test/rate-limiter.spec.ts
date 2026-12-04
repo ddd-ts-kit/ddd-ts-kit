@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, InMemoryRateLimiter, rateLimitDecisionOf } from '../src';
+import { rateLimitDecisionOf } from '../src/application';
+import { InMemoryRateLimiter } from '../src/infrastructure';
+import { FixedClock } from '../src/testing';
 
 const NOW = new Date('2026-03-01T10:00:00.000Z');
 const TWO_PER_SECOND = { limit: 2, windowMs: 1_000 };

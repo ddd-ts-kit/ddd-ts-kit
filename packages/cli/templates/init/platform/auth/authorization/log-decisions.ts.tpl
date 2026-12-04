@@ -1,5 +1,5 @@
 import type { OnDecision } from '@ddd-ts-kit/auth';
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 
 /**
  * Without the audit trail (`stack.audit` is off), every authorization decision still leaves one

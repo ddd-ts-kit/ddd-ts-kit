@@ -1,4 +1,4 @@
-import { ERASED_PERSONAL_DATA } from './erased-personal-data';
+import { ERASED_PERSONAL_DATA } from '../../domain/erased-personal-data';
 import { isErasedValue } from './is-erased-value';
 import { isStoredData } from './is-stored-data';
 import { isStoredList } from './is-stored-list';

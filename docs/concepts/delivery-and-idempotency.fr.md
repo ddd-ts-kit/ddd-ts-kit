@@ -1,5 +1,5 @@
 [English](delivery-and-idempotency.md) · **Français**
-<!-- translation-of: delivery-and-idempotency.md sha256:1a2bc89c38a14e13 -->
+<!-- translation-of: delivery-and-idempotency.md sha256:2c079d526c7ee90b -->
 
 # Garanties de livraison et consommateurs idempotents
 
@@ -69,7 +69,7 @@ registre des événements traités et l'unité de travail liés dans le conteneu
 <!-- checked sample -->
 ```ts
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import { Command, CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
@@ -110,7 +110,7 @@ planifié une seule fois :
 <!-- checked sample -->
 ```ts
 import { consume, defineIntegrationEvent } from '@ddd-ts-kit/events';
-import { InMemoryProcessedEventStore, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel';
+import { InMemoryProcessedEventStore, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
 
@@ -196,7 +196,7 @@ fournisseur déduplique :
 
 <!-- checked sample -->
 ```ts
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 // application/ports/sms-sender.port.ts : ce dont notifications a besoin du fournisseur de SMS ;
 // son adaptateur cherche le numéro de téléphone, donc l'événement ne porte aucune donnée personnelle
@@ -241,11 +241,14 @@ qui l'a précédé. Trois façons d'y faire face, de la moins coûteuse à la pl
    ![Rendre l'ordre indifférent : le producteur émet les versions 1, 2 et 3 d'un même rendez-vous ; elles arrivent dans l'ordre 1, 3, 2 ; le consommateur applique 1, puis 3, et ignore 2 parce que la ligne tient déjà une version plus récente, si bien qu'il finit dans l'état de la version 3, quel que soit l'ordre d'arrivée](../assets/diagrams/delivery-and-idempotency-ordering.fr.svg)
 
    Le noyau compare les estampilles pour vous : `stampOf(event, version)` et `isNewer`, la règle
-   qu'appliquent les registres de modèles de lecture dans `upsertIfNewer` :
+   qu'appliquent les registres de modèles de lecture dans `upsertIfNewer`. Deux estampilles avec
+   une version sont ordonnées par elle ; sinon leurs instants décident, si bien que les estampilles
+   d'une clé devraient toutes porter une version, ou aucune :
 
    <!-- checked sample -->
    ```ts
-   import { isNewer, stampOf, type EventStamp, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+   import { isNewer, type EventStamp } from '@ddd-ts-kit/kernel';
+   import { stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
    interface SlotChanged {
      readonly slotId: string;

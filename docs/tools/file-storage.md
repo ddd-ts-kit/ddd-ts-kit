@@ -44,7 +44,8 @@ the routes that answer the links of a served storage:
 <!-- checked sample -->
 ```ts
 import { signedFileRoutes, type Route } from '@ddd-ts-kit/http';
-import { LocalFileStorage, ServedFileStorage, type FileStorage } from '@ddd-ts-kit/kernel';
+import { ServedFileStorage, type FileStorage } from '@ddd-ts-kit/kernel/application';
+import { LocalFileStorage } from '@ddd-ts-kit/kernel/files';
 import { S3FileStorage, s3ClientOf, type S3Settings } from '@ddd-ts-kit/s3';
 
 // platform/files/open-files.ts with stack.storage: local (FILES_DIRECTORY, FILES_PUBLIC_URL, FILES_SIGNING_SECRET)
@@ -183,14 +184,14 @@ export class GcsFileStorage extends FileStorage {
 }
 ```
 
-`FileInspection`, `assertFileKey`, `assertExpiry`, `mediaTypeOf` and `contentDisposition` are
-exported by `@ddd-ts-kit/kernel` for connectors: the rules every connector shares are written
+`FileInspection` (`@ddd-ts-kit/kernel/files`), `assertFileKey`, `assertExpiry`, `mediaTypeOf` and
+`contentDisposition` (`@ddd-ts-kit/kernel/application`) are exported for connectors: the rules every connector shares are written
 once. Then the contract suite runs against the emulator, in the integration specs:
 
 <!-- checked sample -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 import { fileStorageContract } from '@ddd-ts-kit/testing/contracts';
 
 // platform/files/gcs-file-storage.ts, the connector above

@@ -1,5 +1,5 @@
+import { normalizedDirectory } from '@ddd-ts-kit/architecture';
 import { insideDefaultsOf, leavesProject, leavingDirectoryProblem, PROJECT_DIRECTORIES } from '../../config';
-import { normalizedDirectory } from '../../config/normalized-directory';
 
 /** The directories of the config as written that lead out of the project, each with what config/valid says of it. */
 export function leavingDirectories(

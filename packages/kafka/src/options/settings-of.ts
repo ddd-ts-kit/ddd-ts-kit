@@ -1,7 +1,9 @@
+import { safely } from '@ddd-ts-kit/kernel/application';
 import type { KafkaEventBusOptions } from './kafka-event-bus-options';
 import type { ReconnectOptions } from './reconnect-options';
 import type { RetryOptions } from './retry-options';
 import type { Settings } from './settings';
+import { startFromOf } from './start-from';
 import type { TopicOptions } from './topic-options';
 
 export function settingsOf(options: KafkaEventBusOptions): Settings {
@@ -11,15 +13,16 @@ export function settingsOf(options: KafkaEventBusOptions): Settings {
     keyOf: options.keyOf ?? ((event) => event.id),
     publishedTypes: options.publishedTypes ?? [],
     topics: topicsOf(options.topics),
-    startFromEarliest: options.startFrom !== 'latest',
+    startFrom: startFromOf(options.startFrom ?? 'beginning'),
     concurrency: options.concurrency ?? 1,
     publishTimeoutMs: options.publishTimeoutMs ?? 30_000,
     connectTimeoutMs: options.connectTimeoutMs ?? 10_000,
     maxHandlingMs: options.maxHandlingMs ?? 300_000,
     retry: retryOf(options.retry),
     reconnect: reconnectOf(options.reconnect),
-    onFailure: guarded(options.onFailure),
-    onDelivery: guarded(options.onDelivery),
+    // A hook that throws must not leave a record uncommitted or stop a consumer.
+    onFailure: (failure) => safely(() => options.onFailure?.(failure)),
+    onDelivery: (delivery) => safely(() => options.onDelivery?.(delivery)),
   };
 }
 
@@ -40,16 +43,5 @@ function reconnectOf(reconnect: ReconnectOptions = {}): Required<ReconnectOption
     initialMs: reconnect.initialMs ?? 200,
     factor: reconnect.factor ?? 2,
     maxMs: reconnect.maxMs ?? 30_000,
-  };
-}
-
-// A hook that throws must not leave a record uncommitted or stop a consumer.
-function guarded<T>(hook: ((value: T) => void) | undefined): (value: T) => void {
-  return (value) => {
-    try {
-      hook?.(value);
-    } catch {
-      return;
-    }
   };
 }

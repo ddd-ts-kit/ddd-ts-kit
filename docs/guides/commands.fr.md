@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:365e79ae82e51e19 -->
+<!-- translation-of: commands.md sha256:a5419e4a2588c245 -->
 
 # Quelle commande, quand
 
@@ -47,7 +47,12 @@ Aucun de ces fichiers ne contient encore de code métier. La plupart contiennent
 `TODO(domain)` là où une décision vous revient ; trois arrivent câblés et n'en contiennent aucun
 (le groupe de routes `orders.routes.ts`, les permissions `ordering.permissions.ts` et
 l'adaptateur `drizzle-order.repository.ts`). Les *specs* générées contiennent des entrées
-`it.todo`. La ligne 6 les liste, une ligne chacun, dans l'ordre des fichiers :
+`it.todo`. Ce qui reste à décider refuse tant que ce n'est pas écrit : le gestionnaire d'une
+commande qui change un agrégat, le lecteur d'une requête, une réaction et un traducteur lèvent
+`undecided(...)` du kernel, auquel une route répond 501 `NOT_IMPLEMENTED`, une politique et une
+garde refusent tout le monde, et le seul test exécuté de leur *spec* le dit jusqu'à ce que le
+premier vrai test le remplace. La ligne 6 liste les marqueurs, une ligne chacun, dans l'ordre des
+fichiers :
 
 ```text
 $ npx ddd-ts-kit todo ordering
@@ -87,10 +92,10 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 | `/ddd-ts-kit:bounded-contexts` | trouve et classe les contextes, avec la raison de chaque frontière | étape 2 | `docs/architecture/contexts.md` | `/ddd-ts-kit:glossary` |
 | `/ddd-ts-kit:glossary` | le langage omniprésent d'un contexte | étape 3, et avant tout nouveau nom | `docs/architecture/glossary.md`, puis le `## Ubiquitous language` de chaque `CONTEXT.md` | `/ddd-ts-kit:context-map` |
 | `/ddd-ts-kit:context-map` | amont, aval, patron et contrat de chaque paire | étape 4, et quand deux contextes commencent à dépendre l'un de l'autre | `docs/architecture/context-map.md`, puis les amonts de la configuration | l'amorçage, ou la tranche qui en a besoin |
-| `npx ddd-ts-kit generate context <name> --classification <c> --reason "..." --term "<Term>=<meaning>\|<not to be confused with>" ... --upstream ...` | déclare un contexte avec son langage, la phrase qui dit pourquoi il a sa classification, et ses relations | après l'amorçage, un par ligne de `contexts.md`, les amonts d'abord | le répertoire du contexte, son `CONTEXT.md`, l'entrée de configuration | `npx ddd-ts-kit docs` |
+| `npx ddd-ts-kit generate context <name> --classification <c> --reason "..." --term "<Term>=<meaning>\|<not to be confused with>" ... --upstream ...` | déclare un contexte avec son langage, la phrase qui dit pourquoi il a sa classification, et ses relations ; sur un contexte qui existe, déclare chaque `--upstream` qu'il ne déclare pas encore, et refuse celui qui ferme un cycle | après l'amorçage, un par ligne de `contexts.md`, les amonts d'abord | le répertoire du contexte, son `CONTEXT.md`, l'entrée de configuration | `npx ddd-ts-kit docs` |
 | `npx ddd-ts-kit list`, `describe <context>` | ce qui existe, par contexte ou pour un seul | avant de planifier ou de modifier un contexte | une carte des contextes, ou un contexte sous forme de faits (`--json`) | `/ddd-ts-kit:plan-slices` |
 | `npx ddd-ts-kit generate module <context> <module> --purpose "..." [--term ...]` | déclare un [module du modèle](../concepts/modules.fr.md) : l'entrée de la configuration, sa ligne de `## Modules` dans `CONTEXT.md`, ses termes, et dans le style explicite son fichier de module `<module>/<module>.module.ts`, composé par `<context>.module.ts` ; peut être relancé, il ajoute ce qui manque | quand un contexte tient des groupes de concepts d'un même langage qu'un lecteur ouvre séparément ; jamais pour cacher un second langage | le module, déclaré et documenté | `move-to-module`, puis `generate ... --module` |
-| `npx ddd-ts-kit move-to-module <context> <module> <path>... [--dry-run]` | déplace des fichiers et des dossiers de `domain/` et `application/` dans un module déclaré, avec chacun de leurs imports dans le projet | un groupe par commit, jusqu'à ce que `module/complete` n'avertisse plus | les fichiers déplacés et les imports réécrits | `npm run verify` |
+| `npx ddd-ts-kit move-to-module <context> <module> <path>... [--dry-run] [--allow-cycle]` | déplace des fichiers et des dossiers des couches d'un contexte, et ses *specs*, *fakes* et *builders*, dans un module déclaré (`<module>/<layer>/`, `<module>/test/`), avec chacun de leurs imports dans le projet ; n'écrit rien quand le déplacement fermerait un cycle entre modules qui n'existe pas aujourd'hui, et nomme le cycle et le fichier à déplacer avec, sauf avec `--allow-cycle` | un groupe par commit, jusqu'à ce que `module/complete` n'avertisse plus | les fichiers déplacés et les imports réécrits | `npm run verify` |
 
 ## Construire une tranche
 
@@ -148,7 +153,7 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 |---|---|---|---|---|
 | `/ddd-ts-kit:quality-gate`, `npm run verify` | chaque porte du *pipeline*, corrigée à la racine | avant d'ouvrir la *pull request* ou la *merge request* | une porte verte | la *request* |
 | `npx ddd-ts-kit merge-trunk` | apporte le tronc dans la branche en un seul *commit* de fusion calculé à partir du *diff* propre de la branche (depuis l'endroit où elle est arrivée après un *squash*) : fichiers dérivés, package.json de chaque client (à la plus haute des deux versions), régions et registres générés, lignes de `slices.md`, méta de drizzle, fichier de verrouillage et verrou des événements stockés réglés, migrations rejouées (renommées avec `--to-land`), décisions renumérotées, régénération (et `db:client` sous Prisma quand la fusion a changé un schéma), puis `verify-merge` sur le résultat | un *worker* : pour apporter le tronc, jamais `git merge` seul ; le chef d'orchestre : `--to-land --cwd <worktree>` juste avant la fusion en *squash* | un *commit* de fusion avec les *trailers* `Merge-Base:`, `Trunk:` et `Landed:` ; ou une fusion en cours avec chaque bloc laissé, ce que chaque côté y a fait, code de sortie 1 | résoudre chaque bloc, `git add`, `merge-trunk --continue` (`--accept-lost` pour une suppression voulue, `--abort` pour défaire, ce qui restaure les fichiers dérivés qu'il a régénérés ; `--continue` dit quand le tronc a avancé depuis le début de la fusion), puis `npm run verify` |
-| `npx ddd-ts-kit verify-merge` | ce que les fusions de la branche ont perdu, lu dans git seul : une ligne ajoutée par un côté, une tranche terminée, un test, une *spec*, une migration, un marqueur de conflit | merge-trunk la lance avant son *commit* ; après une fusion faite autrement, ou un *squash* avec `--theirs <head>` ; le *hook* de *pre-push* (`--warn`) et `verify-slice` la lancent aussi, en avertissement dans cette version : une version mineure ultérieure bloquera | les constats de chaque fusion, avec `file:line` et le côté qui les portait ; rien sans fusion ; code de sortie 1 sur une erreur, 0 avec `--warn` | rétablir chacun depuis son côté, ou consigner une suppression voulue par un *trailer* `Lost-Accepted: <file:line>` |
+| `npx ddd-ts-kit verify-merge` | ce que les fusions de la branche ont perdu, lu dans git seul : une ligne ajoutée par un côté, une tranche terminée, un test, une *spec*, une migration, un marqueur de conflit | merge-trunk la lance avant son *commit* ; après une fusion faite autrement, ou un *squash* avec `--theirs <head>` ; le *hook* de *pre-push* (`--warn`) et `verify-slice` la lancent aussi, en avertissement dans cette version : une version mineure ultérieure bloquera | les constats de chaque fusion, avec `file:line` et le côté qui les portait ; rien sans fusion ; code de sortie 1 sur une erreur, 0 avec `--warn` | rétablir chacun depuis son côté, ou consigner une suppression voulue par un *trailer* `Lost-Accepted: <file:line>` (merge-trunk écrit `<file>@<side>#<hash>` pour une ligne que son règlement d'un index de Drizzle retire, et nomme les lignes qu'il y écrit dans `Kit-Written:` ; sur TypeORM, il n'écrit aucun nom) |
 | `npx ddd-ts-kit affected --base origin/main` | les contextes qu'un changement atteint à travers la carte des contextes | dans le *pipeline* ; en local pour voir ce qu'il lancera | des filtres pour les tests et le *linter* | le *pipeline* |
 | agent `architecture-reviewer` | une revue en lecture seule du *diff* au regard des règles | avant de fusionner une tranche | des constats avec fichier et ligne | les corrections, puis la fusion |
 
@@ -166,9 +171,11 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 | Commande | Fait | Quand | Produit | Ensuite |
 |---|---|---|---|---|
 | lire [CHANGELOG.md](../../CHANGELOG.md), livré aussi en `node_modules/ddd-ts-kit/CHANGELOG.md` | ce qui a changé et ce qu'il faut faire | avant la mise à jour, ou quand le début de session dit que le *plugin* décrit une autre version | les étapes de la version | mettre à jour ensemble les versions de `@ddd-ts-kit/*` et de `ddd-ts-kit` |
-| *commit*, puis `npx ddd-ts-kit init --force` | réécrit les fichiers que possède `init`, garde la configuration, y inscrit sa version en `initVersion` et recâble les contextes. Ce que les générateurs et l'équipe ont écrit dans ces fichiers reste : le contenu de chaque région `ddd-ts-kit:*` (la valeur d'une passerelle, les réglages d'un *job*, une *policy*, un *fake* écrit à la main), les droits de `roles.ts` et le vocabulaire des rôles, les schémas de base et les *preview features* de la *datasource* Prisma, les services de `docker-compose.yml` ; les tables et les événements audités qu'une région ne porte pas sont relistés depuis l'arbre. À version égale, `git diff` est vide. Ce qu'il ne peut pas garder est nommé dans une note, fichier par fichier, avec la commande qui le réécrit : une région que cette version ne porte plus, un marqueur resté sans son partenaire, un objet `roles` qu'il ne lit pas jusqu'au bout et qu'il laisse de côté en entier, les *repositories* restés sur l'ORM qu'un *flag* a changé. Garde `README.md`, `AGENTS.md`, `CLAUDE.md`, `src/main.ts`, le *pipeline* et le journal Drizzle `migrations/meta/_journal.json` comme ceux de l'équipe, fusionne `.gitignore` et `.dockerignore` ; refuse, code 2, tant qu'un fichier à remplacer diffère du dernier *commit* | après la mise à jour, sur un arbre de travail propre | les fichiers de plateforme de la nouvelle version, les fichiers gardés, et des notes | `git diff`, puis `npm run verify` |
+| `npx ddd-ts-kit doctor --since <version>` | liste les déplacements des versions postérieures à `<version>`, celle que le projet quitte, que ses fichiers attendent encore : chaque ligne `To move:` qu'un motif trouve exactement (un constructeur d'événement, `pullEvents()`, une version écrite dans un *mapper*, une configuration de test sans son fichier de préparation, un *authorizer* non lié à ses locataires...), avec sa version, ce qu'il faut écrire et chaque endroit sous la forme `fichier:ligne`. Les noms pris à la racine du noyau sont comptés avec ou sans l'option | une fois les versions mises à jour, quand la mise à jour franchit une version mineure ou plusieurs | une liste des endroits du projet lui-même, courte là où le journal des changements est long ; `--strict` sort en 1 tant qu'un déplacement reste, `--json` liste chaque endroit | faire chaque déplacement ; lire dans le journal les lignes `To move:` qu'elle ne cherche pas, celles qu'aucun motif ne trouve exactement |
+| *commit*, puis `npx ddd-ts-kit init --force` | réécrit les fichiers que possède `init`, garde la configuration, y inscrit sa version en `initVersion` et recâble les contextes. Ce que les générateurs et l'équipe ont écrit dans ces fichiers reste : le contenu de chaque région `ddd-ts-kit:*` (la valeur d'une passerelle, les réglages d'un *job*, une *policy*, un *fake* écrit à la main), les droits de `roles.ts` et le vocabulaire des rôles, les schémas de base et les *preview features* de la *datasource* Prisma, les services de `docker-compose.yml` ; les tables, les événements audités et les registres de modèle de lecture qu'une région ne porte pas sont relistés depuis l'arbre (un registre de modèle de lecture rejoint la liste de `read-model-tables.ts`, avec ou sans `--force` ; celui dont le constructeur n'est pas celui que le générateur écrit est nommé dans une note et parmi ceux dont le démarrage avertit). À version égale, `git diff` est vide. Ce qu'il ne peut pas garder est nommé dans une note, fichier par fichier, avec la commande qui le réécrit : une région que cette version ne porte plus, un marqueur resté sans son partenaire, un objet `roles` qu'il ne lit pas jusqu'au bout et qu'il laisse de côté en entier, les *repositories* restés sur l'ORM qu'un *flag* a changé. Garde `README.md`, `AGENTS.md`, `CLAUDE.md`, `src/main.ts`, le *pipeline*, le journal Drizzle `migrations/meta/_journal.json` et les tables dont les tests sur un serveur gardent les lignes (`test/support/test-database-kept.ts`) comme ceux de l'équipe, fusionne `.gitignore` et `.dockerignore` ; refuse, code 2, tant qu'un fichier à remplacer diffère du dernier *commit* | après la mise à jour, sur un arbre de travail propre | les fichiers de plateforme de la nouvelle version, les fichiers gardés, et des notes | `git diff`, puis `npm run verify` |
 | `npx ddd-ts-kit controllers`, `error-factories --plan` puis `--apply`, `value-objects` | déplace les routes en fonctions vers des contrôleurs, les classes d'erreur vers des fabriques, les objets-valeurs d'un `Result` vers des fabriques qui lèvent une erreur | quand le projet adopte ces formes | les fichiers réécrits et la clé de configuration | `npx ddd-ts-kit docs`, `npm run verify` |
 | `npx ddd-ts-kit platform-folders [--place <file>=<folder>]... [--dry-run]` | déplace les fichiers de `src/platform/` qu'un projet a générés à plat vers leurs dossiers (`composition/`, `observability/`, `jobs/`, `auth/authentication/`, `auth/authorization/`, le dossier du modèle, `audit/search-audit-entries/`), avec chaque import qui les nomme et les scripts de package.json | quand `doctor` signale `folder src/platform: flat` ; les générateurs et `init --force` gardent le rangement à plat jusque-là | les fichiers déplacés, les imports réécrits, les fichiers de l'équipe laissés à plat | `npm run format`, `npm run verify` |
+| `npx ddd-ts-kit kernel-entries [--dry-run]` | prend chaque nom que le projet importe de `@ddd-ts-kit/kernel` au point d'entrée qui l'exporte : la racine ne garde que le domaine, un port, une commande ou une requête vient de `/application`, un adaptateur de `/infrastructure`, `/event-sourcing`, `/files` ou `/read-model`, une doublure de `/testing`. Les imports nommés, `import type`, `type` en ligne, les alias, les instructions sur plusieurs lignes et les réexports de noms sont lus, et un nom rejoint l'import de son point d'entrée que le fichier contient déjà ; `declare module '@ddd-ts-kit/kernel'` nomme le point d'entrée des interfaces qu'il étend, et `new FileStaging(..)` construit `StorageFileStaging` | quand le compilateur ne trouve plus un nom à la racine du noyau, ou que `layer/domain-purity` et `layer/application-inward` signalent un point d'entrée du noyau ; relancée, la commande ne déplace rien | les fichiers réécrits, chacun avec les noms déplacés, et ce qu'elle a laissé, avec son fichier et sa ligne (un espace de noms, `export *`, un import dynamique, un *mock* de la racine) | `npm run format`, `npx ddd-ts-kit lint --fix`, `npm run verify` |
 | `npm run regenerate` | régénère ce qui découle de la configuration | après tout changement de la configuration | `.dependency-cruiser.cjs`, les documents générés | `npm run verify` |
 
 ## Quand quelque chose est refusé
@@ -255,10 +262,32 @@ des fichiers (`init`, `generate`, `docs`, `sdk`, un déplacement) n'a pas pu en 
 où elle tournait, comme les chemins que protège le bac à sable d'un agent. Avec `3`, le rapport les
 liste sous `unwritable` (et dans `skipped`), *dry run* compris ; tous les autres fichiers sont
 écrits et aucun n'est supprimé. Relancez la même commande là où ils peuvent être écrits, hors du
-bac à sable : `init` donne la commande dans une note. `4` est une erreur interne du kit, jamais une
-erreur de l'appelant : une ligne avec la version du kit et où la signaler (sous `--json`, une
-`error` avec `"internal": true`) ; signalez-la sur https://github.com/gbourgeat/ddd-ts-kit/issues
-avec la commande qu'elle donne.
+bac à sable : `init` donne la commande dans une note. `3` est aussi le code de `generate` et de
+`init --force` quand ils laissent l'index des schémas (`src/platform/database/schema.ts`) tel qu'il
+était : ce qu'ils y écriraient perdrait une valeur qu'un fichier exporte par son nom et que l'index
+exporte sous ce nom ou sous un autre, ou donnerait ce nom à une autre table (un nom exporté
+seulement comme type, et un export par défaut réexporté, ne sont pas comparés), ce qui n'est jugé
+que lorsque tout ce que l'index réexporte est lu avec certitude, ou (`init --force`) la partie de
+l'index hors des régions tient une ligne que le kit ne lit pas avec certitude et que la réécriture
+perdrait. Le rapport liste l'index sous `left` (et dans `skipped`, jamais dans `updated`), une note
+dit pourquoi et quoi faire, et c'est une personne qui le fait. Tant qu'un fichier que l'index
+réexporte, ou l'index lui-même, n'est pas lu avec certitude, un nom perdu ou un nom déplacé ne
+laisse jamais l'index : la commande sort avec `0` et écrit ce qu'elle écrivait avant, une note dit
+quels noms peuvent être partagés et qui les garde, et chaque nom qu'aucune ligne lue par le kit
+n'exporte après la commande, comme chaque nom qui peut nommer une autre table, est dit avec ce doute
+tant que l'index nomme encore, après la commande, ce qui n'est pas lu, et sans ce doute quand il ne
+le nomme plus ; le kit compare les noms que l'index exporte, pas les tables derrière eux. `4` est
+une erreur interne du kit, jamais une erreur de l'appelant : une ligne avec la version du kit et où
+la signaler (sous `--json`, une `error` avec `"internal": true`) ; signalez-la sur
+https://github.com/ddd-ts-kit/ddd-ts-kit/issues avec la commande qu'elle donne.
+
+Sous `--json`, un refus est `{"error": {"message": "...", "fix": "..."}}`. Le refus de
+`move-to-module` qui fermerait un cycle entre modules y ajoute ce qu'un script lit sans analyser
+les phrases : `cycles`, chacun avec ses `modules` dans l'ordre et ses `steps` (`from`, `to`,
+`added` pour une étape que le déplacement ajoute, et `imports`, chacun avec `file`, `line` et
+`imported`, les chemins tels qu'ils sont avant le déplacement), et `along`, les fichiers ou
+dossiers à nommer dans la même commande, relatifs au contexte. Avec `--allow-cycle`, les mêmes
+`cycles` sont dans le rapport du déplacement.
 
 <!-- ddd-ts-kit:commands -->
 <!-- Generated from the help of the CLI: `npm run build`, then `node pipeline/monorepo/commands-guide.mjs`. -->
@@ -267,14 +296,14 @@ avec la commande qu'elle donne.
 Usage
   ddd-ts-kit init [--http express|fastify|hono|nest|none]
                   [--validation zod|class-validator|typebox|standard-schema|none]
-                  [--di tsyringe|nest|manual] [--tests vitest|jest]
+                  [--di tsyringe|inversify|awilix|nest|manual] [--tests vitest|jest]
                   [--orm drizzle|knex|prisma|typeorm|custom|none] [--database postgres|mysql|sqlite|none]
                   [--events in-memory|outbox] [--docs-ui swagger|scalar|redoc|none]
                   [--ci github|gitlab|both|none] [--ci-extras <extra>,...|none]
                   [--authn jwt|keycloak|passport|none] [--authz rbac|abac|rebac|custom]
                   [--broker none|rabbitmq|kafka|nats|redis|custom] [--cache none|redis] [--http-cache none|varnish]
                   [--rpc none|orpc|trpc]
-                  [--storage local|s3|none]
+                  [--storage local|s3|none] [--search none|opensearch]
                   [--audit on|off] [--event-sourcing on|off] [--privacy on|off]
                   [--errors none|sentry] [--logger stdout|pino|winston] [--style declared|explicit] [--assembly barrel|discovery]
                   [--dependencies signature|listed] [--refusals named|factories|classes]
@@ -289,7 +318,7 @@ Usage
   ddd-ts-kit list [--context <name>]
   ddd-ts-kit describe <context>
   ddd-ts-kit status [--workers | --ready]
-  ddd-ts-kit doctor [--strict]
+  ddd-ts-kit doctor [--strict] [--since <version>]
   ddd-ts-kit todo [<context>] [--brief]
   ddd-ts-kit plan-waves [<context>] [--ready]
   ddd-ts-kit story-check <code> [--strict]
@@ -306,32 +335,36 @@ Usage
   ddd-ts-kit worktree <name> [--base <ref>] [--branch <name>] [--no-install] [--dry-run]
   ddd-ts-kit verify-slice <context> --since <git-ref>
   ddd-ts-kit cited [<context>] [--rows <id,...>] [--base <ref>] [--removed-since <ref>]
-  ddd-ts-kit verify-merge [<commit>] [--since <git-ref>] [--theirs <git-ref>] [--base <commit>] [--warn]
+  ddd-ts-kit verify-merge [<commit>] [--since <git-ref>] [--theirs <git-ref>] [--merge-base <commit>] [--warn]
   ddd-ts-kit merge-trunk [--trunk <git-ref>] [--since <commit>] [--to-land] [--dry-run]
   ddd-ts-kit merge-trunk --continue [--accept-lost] | --abort
   ddd-ts-kit docs [--check] [--dry-run] [--stored-events] [--behaviour]
   ddd-ts-kit sdk [--check] [--dry-run]
   ddd-ts-kit depcruise-config [--check|--write]
+  ddd-ts-kit tsc <arguments of tsc>
   ddd-ts-kit build-aliases [--project <tsconfig>]
   ddd-ts-kit drizzle-generate --name <what-it-does> [--custom]
   ddd-ts-kit drizzle-generate --replay [--base <git-ref>]
   ddd-ts-kit knex-generate --name <what-it-does> [--custom]
+  ddd-ts-kit prisma-client [--schema <path>]
   ddd-ts-kit prisma-generate --name <what-it-does>
   ddd-ts-kit typeorm-generate <folder>/<what-it-does>
   ddd-ts-kit error-factories --plan | --apply [--to named|factories] [--dry-run]
   ddd-ts-kit controllers [<context>] [--dry-run]
   ddd-ts-kit value-objects [--dry-run]
   ddd-ts-kit platform-folders [--place <file>=<folder>]... [--dry-run]
-  ddd-ts-kit move-to-module <context> <module> <path>... [--dry-run]
+  ddd-ts-kit move-to-module <context> <module> <path>... [--dry-run] [--allow-cycle]
   ddd-ts-kit context-layout [<context>...] [--dry-run]
+  ddd-ts-kit kernel-entries [--dry-run]
   ddd-ts-kit affected [--base <git-ref>] [--head <git-ref>] [--format text|json|github|env]
   ddd-ts-kit affected --base <git-ref> --run <script>
-  ddd-ts-kit check [paths...] [--rule <id>]... [--format text|json|github|gitlab] [--changed-since <git-ref>] [--explain] [--self]
+  ddd-ts-kit check [paths...] [--rule <id>]... [--format text|json|github|gitlab] [--changed-since <git-ref>] [--explain]
   ddd-ts-kit check --baseline write|prune
-  ddd-ts-kit check --clean-only <dir>... [--rule <id>]... [--format text|json|github]
+  ddd-ts-kit check --clean-only <dir>... [--rule <id>]... [--format text|json|github|gitlab] [--explain]
   ddd-ts-kit check --commit-size [--staged] [--strict]
+  ddd-ts-kit check --self
   ddd-ts-kit check-file <path> [--content-from <file>] [--rule <id>]...
-  ddd-ts-kit lint [paths...] [--format <eslint formatter>] [--fix] [--no-cache]
+  ddd-ts-kit lint [paths...] [--format <eslint formatter>] [--fix] [--no-cache] [--ignore-pattern <pattern>]...
   ddd-ts-kit rules
   ddd-ts-kit explain <rule-id>
 
@@ -345,6 +378,8 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    --run <script> runs that script of the project on them (DDD_TS_KIT_AFFECTED set,
                    --passWithNoTests on a partial run) and nothing when nothing that runs changed:
                    the pre-push hook tests the contexts its branch reaches
+  tsc              the typecheck and build of a project: the native TypeScript compiler (@typescript/native)
+                   wherever it is installed, in the project or hoisted to the root of a workspace
   build-aliases    after the compiler: rewrites the import aliases left in the emitted .js and .d.ts files
                    into relative paths, so that plain node runs the output (tsconfig.build.json by default)
   drizzle-generate the db:generate of a Drizzle project: drizzle-kit generate --name, which without a terminal
@@ -370,6 +405,12 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    that changes rows or removes something are listed in the migration as a TODO(domain);
                    nothing differs, nothing is written; --custom writes the empty migration of knex, to fill
                    by hand; a word after the name is refused
+  prisma-client    the db:client of a Prisma project: prisma generate, then the schema of the tests
+                   (prisma migrate diff --from-empty into generated/schema.sql), from the schema at --schema
+                   (prisma/schema by default); nothing is written when both are current, generated from the
+                   same schema files, prisma.config.ts and Prisma, and still there; two runs in one project
+                   (two test runs started together, a type check beside them) take turns on
+                   .ddd-ts-kit/prisma-client, and the second finds the client current
   error-factories  moves the refusals of a project to one class per refusal (--to named, the default), from
                    one class per error or from the factories of one error class per concept: --plan writes
                    error-factories.plan.json, where each refusal is given a class (the PascalCase of its
@@ -391,31 +432,57 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    <file>=<folder> (both from the platform, a file outside it refused) gives it its
                    folder; the generators and init --force keep either layout until then
   move-to-module   takes files of a context into a module of its model, declared first with generate module,
-                   each to <module>/<layer>/ and each spec to test/<unit|integration>/<module>/: each <path>
-                   is a file or a folder of a role or a spec, relative to the context
+                   each to <module>/<layer>/, a spec, a fake or a builder to <module>/test/: each <path> is a
+                   file or a folder of a role or of the tests, relative to the context
                    (domain/aggregates/waitlist.aggregate.ts, application/commands/join-waitlist,
-                   infrastructure/persistence/knex-waitlist.repository.ts); the specs named after a moved
-                   file follow it, every import of them under the source root, test/ and scripts/ follows,
-                   and the generated declarations are rewritten; what the modules share stays at the level
-                   of the context: the code list and the permission set at its root, the schema of its
-                   database, its route groups, guards and shared shapes, its fakes, builders and worlds
-  context-layout   takes the files of the contexts, or of the ones named, that 0.86 or 0.87 wrote elsewhere to
-                   their place of today: domain/errors/codes.ts to <context>.codes.ts and
-                   application/authorization/<context>.permissions.ts to <context>.permissions.ts, at the
-                   root of the context, and each module of the model from domain/<module>/ and
-                   application/<module>/ to <module>/domain/ and <module>/application/, with the adapters,
-                   routes and specs it tells by their imports (a spec by the file it is named after); what
-                   names no module, or two, is listed and stays; every import of them under the source
-                   root, test/ and scripts/ follows, what derives from the tree is written again
-                   (.dependency-cruiser.cjs, the declarations) and knip is told of the code lists where they
-                   are; the generators keep the code lists and permission sets where they are until then
+                   shared/test/fakes/clock.fake.ts), from the level of the context, from shared/ or from
+                   another module; the specs named after a moved file follow it, every import of them under
+                   the source root, test/ and scripts/ follows, a migration that names the compiled file too,
+                   and the generated declarations are rewritten; what belongs to no module stays: the code
+                   list and the permission set at the root of the context, and in shared/ the schema of its
+                   database, its route groups, guards and shared shapes, its worlds. A move that would close a
+                   cycle between modules that is not there now writes nothing, with or without --dry-run: it
+                   names the cycle, the imports that make it (file and line) and the file to move along;
+                   --allow-cycle moves all the same, and module/no-cycle then reports the cycle. A project
+                   that turns module/no-cycle off is not judged
+  context-layout   takes the files of the contexts, or of the ones named, to their place of today. The code
+                   list and the permission set that 0.86 or 0.87 wrote in a role folder: domain/errors/codes.ts
+                   to <context>.codes.ts and application/authorization/<context>.permissions.ts to
+                   <context>.permissions.ts, at the root of the context. In a context divided into modules,
+                   what it still holds at its own level: the specs of test/<unit|integration>/<module>/ to
+                   <module>/test/; the adapters, routes, specs, fakes and builders to the module of the file
+                   they are named after (a builder after an aggregate, a fake after a port or a repository),
+                   else of what they import; and what belongs to no module to shared/: the schema and tables
+                   of the context, its route groups, guards and shared shapes, its worlds, and the specs,
+                   fakes and builders no module is told for. A file of a layer that names no module, or two,
+                   or one while the code of another module imports it, is listed and stays; nothing is
+                   overwritten; run again, nothing moves. Every import of them
+                   under the source root, test/ and scripts/ follows, a migration that names the compiled file
+                   too; what derives from the tree is written again (.dependency-cruiser.cjs, the
+                   declarations, the entries of knip), a config of a test runner to align is named, and knip
+                   is told of the code lists where they are
+  kernel-entries   takes each name a project imports from @ddd-ts-kit/kernel from the entry that exports it,
+                   under the source root, test/ and scripts/: the root keeps the domain alone, a port, a
+                   command or a query comes from /application, an adapter from /infrastructure,
+                   /event-sourcing, /files or /read-model, a double from /testing. Named imports, import
+                   type, inline type, aliases, statements on several lines and re-exports of names are read; a
+                   statement whose names all go to one entry names that entry, otherwise each name joins the
+                   import of its entry the file already holds, or a new one. declare module of the root names
+                   the entry of the interfaces it extends, and new FileStaging(..) constructs
+                   StorageFileStaging. A namespace, export *, a dynamic import or a mock of the root is
+                   listed, with its file and its line, and left; run again, nothing moves
   controllers      moves the function routes of a project, or of one context, to controller classes: each
                    <name>.route.ts becomes <resource>/<name>/<name>.controller.ts behind the route group of
                    its resource, its schema files and its spec follow; a context is turned whole or not at all
   doctor           what an upgrade left to do: the scripts, the packages of the kit (at the ranges of this
                    version) and the agent permissions this version writes that the project lacks or writes
                    otherwise, and the git hooks (the lefthook: line of lefthook.yml, the pre-commit hook of
-                   lefthook in this clone); init adds what is missing, hooks:install the hook; then what
+                   lefthook in this clone); init adds what is missing, hooks:install the hook; the files
+                   that take from the root of the kernel a name an entry now exports, which kernel-entries
+                   rewrites; with --since <version>, the version the project leaves, the moves of the
+                   versions after it found in its files: each To move: line of CHANGELOG.md a pattern finds
+                   exactly, with its version, what to write and each place (the others stay in the
+                   changelog); then what
                    this checkout lacks to run the project, read without network: the running Node against
                    engines.node and .nvmrc, node_modules installed since the lockfile last changed, each
                    package of the kit installed at the version of this CLI, the submodules initialised;
@@ -424,7 +491,8 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    install script the stack needs (the engines of Prisma, the Kafka client) that
                    allowScripts of package.json or allowBuilds of pnpm-workspace.yaml does not allow for
                    the version installed: missing, pinned to another version, or denied;
-                   each with its fix; --strict exits 1 while something is missing or the checkout cannot
+                   each with its fix; --strict exits 1 while something is missing, a file takes from the
+                   root of the kernel a name it no longer exports, a move of --since is left, or the checkout cannot
                    run the project, never for a hook this clone has not installed, a Node .nvmrc does not
                    name, a lockfile changed since the install, an override no longer needed or a denied
                    install script
@@ -599,11 +667,13 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    changed files past 300 of the 350 lines, the paths of the slice to stage (its context, its
                    Prisma models, an end-to-end spec, a working migration, the pages of docs/behaviour/ but
                    those of other contexts, prisma/schema/schema.prisma when its one change is the context
-                   joining the schemas of the datasource, the schema index of the platform when every line
-                   changed there is of the context, the derived files git tracks) and every other
+                   joining the schemas of the datasource, the schema index of the platform and the list of the
+                   read model tables when every line changed there is of the context, the derived files git
+                   tracks) and every other
                    changed path, left out and never to stage with it; the merges since --since, as
                    verify-merge checks them, reported without failing the slice in this version (a later
-                   minor version fails it); exits 1 while a step fails; then the names the slice removes
+                   minor version fails it; a migration out of order is said apart, the push being refused
+                   on it already); exits 1 while a step fails; then the names the slice removes
                    that the design of a row not done still cites (never a failure); in the worktree of a
                    worker, the commit command with the trailer Slice: <row>, and
                    .ddd-ts-kit/verification.json for the conductor
@@ -628,12 +698,19 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    warnings: a line one side removed brought back, a line one side wrote where the other
                    changed the same lines or deleted the file (the merge chose), a line the merge replaced
                    by lines of its own. Derived files, files a tool says it wrote, migrations, lockfiles
-                   and slices.md are left out of the lines. The base is --base, else the Merge-Base:
+                   and slices.md are left out of the lines. The base is --merge-base, else the Merge-Base:
                    trailer of the merge, else git merge-base; entries of a Lost-Accepted: <file:line>,...
-                   trailer are listed and never fail, nor what a later commit restored; silent and exit 0
+                   trailer, or <file>@<side>#<hash> as merge-trunk writes what its Drizzle settle takes out,
+                   are listed and never fail, nor what a later commit restored; the lines a Kit-Written:
+                   trailer names are never the merge's own; silent and exit 0
                    without a merge, exit 1 on an error; --warn prints the same and exits 0, as the
-                   pre-push hook of init runs it in this version (a later minor version blocks the push)
-  merge-trunk      brings the trunk (--trunk, by default origin/HEAD then origin/main, never fetched) into the
+                   pre-push hook of init runs it in this version (a later minor version blocks the push).
+                   Then, without a <commit>, the migrations of the working tree against that trunk: one the
+                   branch adds that sorts before the last migration of the trunk (a working- one aside), or,
+                   under drizzle-kit, was generated before it or is out of the journal. An error with the
+                   command that brings the order right, which --warn never softens: exit 1
+  merge-trunk      brings the trunk (--trunk; by default the base of .ddd-ts-kit/worker.json in the worktree of
+                   a worker, then origin/HEAD, then origin/main; nothing is fetched) into the
                    branch as one merge commit computed from the branch's own diff: from the newest commit of
                    the branch the trunk holds (--since; else the commit whose patch, derived files,
                    migrations, slices.md, plan.md and lockfiles left out, is one commit of the trunk, on this
@@ -641,8 +718,13 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    lines are on the trunk; else git merge-base). Settles derived files and drizzle-kit meta
                    (trunk side), the package.json of a client (trunk side, at the higher of both versions;
                    left to you when one is not a semantic version), generated regions of CONTEXT.md and the
-                   context map (trunk side), conflicts inside generated registries (lines of both sides),
-                   slices.md row by row (the furthest status), the stored-events lock by key, the lockfile
+                   context map (trunk side), conflicts inside generated registries (lines of both sides,
+                   read back: where they would leave a declaration open or do not give the declarations of
+                   the two sides merged one by one, the region merged declaration by declaration, one the
+                   two sides do not agree on left to you as one hunk; a region not read with certainty is
+                   merged by lines as before, one the kit merges neither way is left as git wrote it),
+                   slices.md row by row (the furthest
+                   status), the stored-events lock by key, the lockfile
                    (trunk side, installed again when the branch changed package.json); the rest is left in a
                    merge in progress git understands, with what each side did (exit 1). Then, or on
                    --continue: the drizzle migrations of both sides replayed, on --to-land the working
@@ -650,9 +732,11 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    records renumbered, regenerate, verify-merge on the uncommitted result (an error stops;
                    --accept-lost records a Lost-Accepted: trailer), and the commit of the merge's paths only,
                    with the trailers Merge-Base:, Trunk: and Landed:; any other changed path blocks it.
+                   On a branch that already holds the trunk, --to-land still lands the migrations (replayed
+                   or renamed after the last of the trunk) and leaves them to commit.
                    --dry-run previews, --abort undoes; refused (exit 2) on a dirty tree, another operation in
-                   progress, no committer known to git, an unknown trunk, or a git older than 2.40 with a base
-                   git would not compute
+                   progress, no committer known to git, an unknown trunk, a --since at the head of the branch,
+                   or a git older than 2.40 with a base git would not compute
   --commit-size    the files and lines about to be committed against "commit" in the config (20 files and
                    600 lines by default, generated files not counted); --staged reads the index only;
                    advisory, --strict exits 1 when over
@@ -696,19 +780,20 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    "generate --help --json" says which kinds do
   --module         generate writes the files of the layers into that module of the model of the context
                    (declared first with generate module), <module>/domain/ to <module>/presentation/, and
-                   their specs into test/unit/<module>/, finds the files it reads in the module that holds
-                   them and writes the imports to where they are; taken by the kinds whose usage below
-                   shows [--module <module>], and required by them in a context that declares modules
-                   (a file of a use case already in a module goes with it, and another module is
-                   refused); every other kind refuses it, what it writes staying at the level of the
-                   context (code list, permission set, database schema, route groups, guards, shared
-                   shapes, fakes, builders, worlds) or outside the contexts
+                   their specs, fakes and builders into <module>/test/, finds the files it reads in the
+                   module that holds them and writes the imports to where they are; taken by the kinds
+                   whose usage below shows [--module <module>], and required by them in a context that
+                   declares modules (a file of a use case already in a module goes with it, and another
+                   module is refused); every other kind refuses it, what it writes belonging to no module:
+                   the code list and the permission set at the root of the context, and in its shared/
+                   folder the database schema, the route groups, guards and shared shapes, the worlds; a
+                   context that still holds test/ at its own level is refused until context-layout moved it
 
 Kinds
   context <name> --classification <core|supporting|generic> [--reason "<why it is of that classification>"] [--purpose "<two sentences>"] [--term "<Term>=<meaning>[|<not to be confused with>]"]... [--upstream <ctx>[:relationship]]... [--preset identity]
   module <context> <module> [--purpose "<what it holds>"] [--classification <core|supporting|generic>] [--term "<Term>=<meaning>"]...
   aggregate <context> <Name> [--birth "<Fact>"] [--event-sourced] [--term "<Term>=<meaning>"]... [--module <module>]
-  builder <context> <Aggregate>
+  builder <context> <Aggregate> [--module <module>]
   test-world <context> [Name]
   entity <context> <Name> [--term "<Term>=<meaning>"]... [--module <module>]
   value-object <context|shared-kernel> <Name> [--term "<Term>=<meaning>"]... [--module <module>]   (alias: vo)
@@ -725,7 +810,7 @@ Kinds
   port <context> <Name> [--module <module>]
   route <context> <UseCaseName> --method <GET|POST|PUT|PATCH|DELETE> --path <path> [--command|--query] [--group <Name>] [--mapper] [--serializer] [--cache public|private|no-store] [--module <module>]
   controller <context> <UseCaseName> --method <GET|POST|PUT|PATCH|DELETE> --path <path> [--command|--query] [--group <Name>] [--mapper] [--serializer] [--cache public|private|no-store] [--module <module>]
-  file-upload <context> <UseCaseName> --path <path> (--permission <aggregate>.<action> [--grant <role>] | --public) [--method <POST|PUT>] [--group <Name>] [--term "<Term>=<meaning>"]... [--module <module>]
+  file-upload <context> <UseCaseName> --path <path> (--permission <aggregate>.<action> [--grant <role>] | --public) [--method <POST|PUT>] [--group <Name>] [--text <utf-8|single-byte>] [--term "<Term>=<meaning>"]... [--module <module>]
   route-group <context> <Name> [--prefix <path>] [--group <ParentName>] [--public | --role <role>]   (alias: group)
   guard <context> <Name>
   representation <context> <UseCase> <xml|csv|media/type>[,...] [--module <module>]
@@ -733,14 +818,16 @@ Kinds
   schema <context|shared-kernel> <Name>
   integration-event <context> <Aggregate> <Fact> [--version <n>] [--term "<Term>=<meaning>"]... [--module <module>]
   integration-handler <context> <upstreamContext> <eventType>[@v<n>] [--version <n>] [--name <Name>] [--term "<Term>=<meaning>"]... [--module <module>]   (alias: consumer)
+  personal-fields <context> <table> --personal <column>,<column>... --subject <column> [--erasure pseudonymise|row] [--retention <column>:<n><d|m|y>] [--tenant-scoped] [--module <module>]
   erasure-handler <context> [--module <module>]
   event-handler <context> <Aggregate> <Fact> [--phase before-commit|after-commit] [--name <Name>] [--term "<Term>=<meaning>"]... [--module <module>]
   projection <context> <Name> <eventType>[@v<n>] [--term "<Term>=<meaning>"]... [--module <module>]   (alias: projector)
+  read-model <context> <Name> [--field <name>:<string|number|boolean|instant|decimal>[:nullable]]... [--tenant-scoped] [--term "<Term>=<meaning>"]... [--module <module>]
   job <context> <Name> (--every <duration> | --cron "<expression>" [--time-zone <zone>]) --command <UseCaseName> [--global] [--term "<Term>=<meaning>"]... [--module <module>]
   background-job <context> <Name> --command <UseCaseName> [--term "<Term>=<meaning>"]... [--module <module>]
   process <context> <Name> [--term "<Term>=<meaning>"]... [--module <module>]   (alias: process-manager)
   acl <context> <upstreamOrSystemName> [--module <module>]
-  e2e <context> <UseCaseName> [--event <eventType>]
+  e2e <context> <UseCaseName> [--event <eventType> | --job <JobName>]
   acceptance <story> ["<title>"]
   policy <context> <Name> --permission <aggregate>.<action> [--term "<Term>=<meaning>"]... [--module <module>]
   gateway <context> <upstreamContext> <Name> [--module <module>]

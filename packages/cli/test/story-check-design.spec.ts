@@ -36,7 +36,7 @@ with \`OrderNumberTaken\`.
 \`InvoiceOrderHandler\` reacts to \`ordering.order.placed\`.
 `;
 
-const AGGREGATE = `import type { Clock } from '@ddd-ts-kit/kernel';
+const AGGREGATE = `import type { Clock } from '@ddd-ts-kit/kernel/application';
 
 export class Order {
   place(clock: Clock): void {

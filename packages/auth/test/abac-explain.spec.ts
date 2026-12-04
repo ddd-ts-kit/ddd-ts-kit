@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, anonymousActor, type Actor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, type Actor } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import {
   PolicyBasedAuthorizer,
   forbid,

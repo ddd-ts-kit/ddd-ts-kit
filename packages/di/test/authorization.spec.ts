@@ -5,24 +5,16 @@ import {
   AuthorizedQuery,
   Command,
   CommandBus,
-  FixedActorContext,
-  InMemoryUnitOfWork,
   Query,
   QueryBus,
   UnitOfWork,
   systemActor,
   type Actor,
-} from '@ddd-ts-kit/kernel';
-import {
-  UseCaseDeclarations,
-  UseCaseGuard,
-  createApplication,
-  createTestApplication,
-  defineContextModule,
-  fake,
-  kernelModule,
-  override,
-} from '../src';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedActorContext } from '@ddd-ts-kit/kernel/testing';
+import { UseCaseDeclarations, UseCaseGuard, defineContextModule, fake, kernelModule, override } from '../src';
+import { createApplication, createTestApplication } from './support/on-container';
 import { wiringFailure } from './support/failure';
 
 const issueInvoice = { id: 'billing:invoice.issue' };

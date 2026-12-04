@@ -1,16 +1,14 @@
 import type { Redis } from 'ioredis';
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { err, ok } from '@ddd-ts-kit/kernel';
+import type { BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel/application';
 import {
   AsyncLocalStorageExecutionScope,
-  FixedClock,
   InMemoryErrorReporter,
   InMemoryLogger,
   InMemoryUnitOfWork,
-  SequentialIdGenerator,
-  err,
-  ok,
-  type BackgroundJobPayloadSchema,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { QueueWorker, StoredJobQueue } from '@ddd-ts-kit/scheduling';
 import { jobStoreContract } from '@ddd-ts-kit/testing/contracts';
 import { RedisJobStore, reportLostJobs } from '../src';
@@ -71,7 +69,7 @@ describe.each(SERVERS)('RedisJobStore, %s', (_name, start) => {
   jobStoreContract(runner, {
     name: 'RedisJobStore',
     createStore: () => new RedisJobStore(client, { namespace: aNamespace() }),
-    unitOfWork: () => new InMemoryUnitOfWork(),
+    createUnitOfWork: () => new InMemoryUnitOfWork(),
   });
 
   it('keeps an empty list as a list, in the payload and in the actor', async () => {
@@ -124,8 +122,8 @@ describe.each(SERVERS)('RedisJobStore, %s', (_name, start) => {
       await store.add({ ...job, id });
     }
 
-    for (const { id, attempt } of await store.claim({ queue: 'billing', limit: 2, now: job.runAt, leaseMs: 1_000 })) {
-      await store.fail({ id, attempt }, { errorCode: 'LEDGER_DOWN', retryAt: null, at: job.runAt });
+    for (const { lease } of await store.claim({ queue: 'billing', limit: 2, now: job.runAt, leaseMs: 1_000 })) {
+      await store.fail(lease, { errorCode: 'LEDGER_DOWN', retryAt: null, at: job.runAt });
     }
 
     await new InMemoryUnitOfWork().run(async () => {
@@ -135,25 +133,41 @@ describe.each(SERVERS)('RedisJobStore, %s', (_name, start) => {
 
     expect(lost).toEqual(['job-1', 'job-2']);
   });
-});
 
-describe('RedisJobStore whose server is away', () => {
   it('tells who wired it of a job a committed unit of work could not write', async () => {
     const lost: string[] = [];
-    const store = new RedisJobStore(connectToNothing(), { onLostJob: (_error, id) => lost.push(id) });
+    const own = connect(redis.url);
+    const store = new RedisJobStore(own, { namespace: aNamespace(), onLostJob: (_error, id) => lost.push(id) });
 
-    await new InMemoryUnitOfWork().run(() => store.add(job));
+    await new InMemoryUnitOfWork().run(async () => {
+      await store.add(job);
+      own.disconnect();
+    });
 
     expect(lost).toEqual(['job-1']);
   });
 
   it('logs and reports a lost write through the reporter a platform wires', async () => {
     const [logger, errors] = [new InMemoryLogger(), new InMemoryErrorReporter()];
-    const store = new RedisJobStore(connectToNothing(), { onLostJob: reportLostJobs(logger, errors) });
+    const own = connect(redis.url);
+    const store = new RedisJobStore(own, { namespace: aNamespace(), onLostJob: reportLostJobs(logger, errors) });
 
-    await new InMemoryUnitOfWork().run(() => store.add(job));
+    await new InMemoryUnitOfWork().run(async () => {
+      await store.add(job);
+      own.disconnect();
+    });
 
     expect(logger.entries).toMatchObject([{ level: 'error', fields: { jobId: 'job-1' } }]);
     expect(errors.reports).toMatchObject([{ report: { origin: 'queue', operation: 'background job write' } }]);
+  });
+});
+
+describe('RedisJobStore whose server is away', () => {
+  it('fails the add before anything is staged: what Redis holds under the id cannot be read', async () => {
+    const lost: string[] = [];
+    const store = new RedisJobStore(connectToNothing(), { onLostJob: (_error, id) => lost.push(id) });
+
+    await expect(new InMemoryUnitOfWork().run(() => store.add(job))).rejects.toThrow();
+    expect(lost).toEqual([]);
   });
 });

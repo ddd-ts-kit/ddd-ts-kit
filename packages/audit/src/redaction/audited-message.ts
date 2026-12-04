@@ -1,4 +1,4 @@
-import type { Message, MessageType } from '@ddd-ts-kit/kernel';
+import type { Message, MessageType } from '@ddd-ts-kit/kernel/application';
 import type { AuditProjection } from './audit-projection';
 
 /** The declaration of one command or query, read by `auditMiddleware`. */

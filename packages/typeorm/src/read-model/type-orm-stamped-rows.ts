@@ -1,5 +1,7 @@
-import type { EntityManager, EntitySchema, ObjectLiteral, QueryBuilder, WhereExpressionBuilder } from 'typeorm';
-import type { EventStamp, ReadModelRows, StampedRow } from '@ddd-ts-kit/kernel';
+import type { EntityManager, EntitySchema, WhereExpressionBuilder } from 'typeorm';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import type { ReadModelRows, StampedRow } from '@ddd-ts-kit/kernel/application';
+import type { PostgresTraceColumns } from '@ddd-ts-kit/kernel/read-model';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 import type { RowMapper } from './row.mapper';
 import type { TenantCondition, TenantOfRows } from './tenant-of-rows';
@@ -14,6 +16,8 @@ export interface StampedTable<Row extends object> {
   readonly mapper: RowMapper<Row>;
   /** The tenant of the rows, for a read model of tenant data. */
   readonly tenant: TenantOfRows;
+  /** Of the table itself, which the copy of a rebuild is made like. */
+  readonly traces: PostgresTraceColumns;
 }
 
 /**
@@ -52,37 +56,38 @@ export class TypeOrmStampedRows<Row extends object> implements ReadModelRows<Row
       row: read('deleted') === true ? undefined : mapper.toRow({ ...record }),
       stamp: {
         eventId: String(read('lastEventId')),
-        occurredAt: new Date(String(read('lastEventAt'))),
+        occurredAt: instantOf(read('lastEventAt')),
         ...(version === null ? {} : { version: Number(version) }),
       },
     };
   }
 
   async insert(entry: StampedRow<Row>): Promise<boolean> {
-    if (entry.row === undefined) {
-      return false;
-    }
-
     const { path, entity, mapper } = this.target;
     const manager = this.context.manager();
     const insert = manager.createQueryBuilder().insert();
-    const written = this.written(entry);
+    const written = await this.written(entry);
     const record = mapper.toRecord(written);
 
-    return affected(
-      manager,
-      (entity === undefined
-        ? insert.into(path, Object.keys(record)).values(record)
-        : insert.into(entity).values(written)
-      ).orIgnore(),
-    );
+    const ignoring = (
+      entity === undefined ? insert.into(path, Object.keys(record)).values(record) : insert.into(entity).values(written)
+    ).orIgnore();
+
+    const [skipping, parameters] = ignoring.getQueryAndParameters();
+    const onKey = onKeyAlone(manager, mapper.columnOf(this.target.key))(skipping);
+
+    // On the key alone, two writers of one key inserting at once may be refused on another unique
+    // value of the row they both write. The first statement skips on any unique value; when it wrote
+    // nothing, the second names the key: `false` for a key that is held, and the refusal of the
+    // database for a value another row holds.
+    return (await wrote(manager, skipping, parameters)) || (onKey !== skipping && wrote(manager, onKey, parameters));
   }
 
   async replace(entry: StampedRow<Row>, held: EventStamp): Promise<boolean> {
     const { path, entity, mapper, tenant } = this.target;
     const manager = this.context.manager();
     const column = (property: string): string => manager.dataSource.driver.escape(mapper.columnOf(property));
-    const written = this.written(entry);
+    const written = await this.written(entry);
 
     const update =
       entity === undefined
@@ -92,9 +97,10 @@ export class TypeOrmStampedRows<Row extends object> implements ReadModelRows<Row
     void update
       .where(`${column(this.target.key)} = :key`, { key: entry.key })
       .andWhere(`${column('lastEventId')} = :heldId`, { heldId: held.eventId })
-      .andWhere(`${column('lastEventAt')} = :heldAt`, { heldAt: held.occurredAt });
+      .andWhere(`${column('lastEventAt')} = :heldAt`, { heldAt: held.occurredAt })
+      .andWhere(...heldVersion(column('lastEventVersion'), held));
 
-    return affected(manager, confined(update, tenant.writing(column)));
+    return wrote(manager, ...confined(update, tenant.writing(column)).getQueryAndParameters());
   }
 
   private column(manager: EntityManager, alias: string, property: string): string {
@@ -103,10 +109,17 @@ export class TypeOrmStampedRows<Row extends object> implements ReadModelRows<Row
     return `${driver.escape(alias)}.${driver.escape(this.target.mapper.columnOf(property))}`;
   }
 
-  /** What the entry writes, by property: a removed row keeps its fields and changes its stamp only; tenant data carries the tenant of the work. */
-  private written({ key, row, stamp }: StampedRow<Row>): Record<string, unknown> {
+  /**
+   * What the entry writes, by property: a removed row keeps no data, each of its fields is
+   * written NULL and not left to its default; tenant data carries the tenant of the work.
+   */
+  private async written({ key, row, stamp }: StampedRow<Row>): Promise<Record<string, unknown>> {
+    if (row === undefined) {
+      await this.target.traces.require();
+    }
+
     return {
-      ...row,
+      ...(row ?? this.target.mapper.toNulls()),
       [this.target.key]: key,
       lastEventId: stamp.eventId,
       lastEventAt: stamp.occurredAt,
@@ -130,8 +143,7 @@ function confined<Builder extends WhereExpressionBuilder>(
 }
 
 /** Whether the statement wrote one row: the structured result of the query runner says it on every driver. */
-async function affected(manager: EntityManager, builder: QueryBuilder<ObjectLiteral>): Promise<boolean> {
-  const [statement, parameters] = builder.getQueryAndParameters();
+async function wrote(manager: EntityManager, statement: string, parameters: unknown[]): Promise<boolean> {
   const transactional = manager.queryRunner;
   const runner = transactional ?? manager.dataSource.createQueryRunner();
 
@@ -144,4 +156,24 @@ async function affected(manager: EntityManager, builder: QueryBuilder<ObjectLite
       await runner.release();
     }
   }
+}
+
+/**
+ * `orIgnore` names no conflict target, so it also skips a row that takes a unique value another
+ * row holds: in the statement that names the key, that other conflict is refused by the database.
+ */
+function onKeyAlone(manager: EntityManager, keyColumn: string): (statement: string) => string {
+  const key = manager.dataSource.driver.escape(keyColumn);
+
+  return (statement) => statement.replace(' ON CONFLICT DO NOTHING', ` ON CONFLICT (${key}) DO NOTHING`);
+}
+
+/** The version the row must still hold with the rest of its stamp, or none: on every dialect. */
+function heldVersion(column: string, { version }: EventStamp): [string, Record<string, unknown>] {
+  return version === undefined ? [`${column} is null`, {}] : [`${column} = :heldVersion`, { heldVersion: version }];
+}
+
+/** The instant as the driver gave it: the text of a `Date` has no milliseconds, so a date is never read through it. */
+function instantOf(value: unknown): Date {
+  return value instanceof Date ? value : new Date(String(value));
 }

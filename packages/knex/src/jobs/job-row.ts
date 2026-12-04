@@ -1,4 +1,4 @@
-import type { EnqueuedBy, JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import type { EnqueuedBy, JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 
 /** The table of the background jobs as knex returns it. */
 export interface JobRow {
@@ -14,6 +14,8 @@ export interface JobRow {
   subject: string | null;
   status: QueuedJobStatus;
   attempts: number;
+  /** How many times it was claimed: the lease of the claim that holds it. */
+  claims: number;
   run_at: Date;
   lease_until: Date | null;
   progress: JobProgress | null;

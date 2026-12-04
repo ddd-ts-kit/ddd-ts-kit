@@ -2,22 +2,20 @@ import { describe, expect, it } from 'vitest';
 import {
   CommandBus,
   EventBus,
-  InMemoryCommandBus,
-  InMemoryEventBus,
   IntegrationEventSubscriber,
   type IntegrationEvent,
   type IntegrationEventCallback,
   type Subscription,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   UnreadableEventError,
-  createApplication,
-  createTestApplication,
   defineContextModule,
   kernelModule,
   type ContextModule,
   type EventContract,
 } from '../src';
+import { createApplication, createTestApplication } from './support/on-container';
 import { InvoiceOnOrderPlaced } from './support/billing/application/integration/handlers/invoice-on-order-placed.integration-handler';
 import { InvoiceLedger } from './support/billing/application/ports/invoice-ledger.port';
 import { billingModule } from './support/billing/billing.module';
@@ -139,10 +137,10 @@ describe('consumers declared with builder.on', () => {
       .publish([orderPlaced('event-1', { orderId: 42 })])
       .catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(AggregateError);
-
     expect(failure).toMatchObject({
-      errors: [{ code: 'UNREADABLE_EVENT', eventType: 'ordering.order.placed', reason: 'invalid-payload' }],
+      code: 'UNREADABLE_EVENT',
+      eventType: 'ordering.order.placed',
+      reason: 'invalid-payload',
     });
 
     expect(new UnreadableEventError('a.b.c', 1, 'invalid-payload').message).toBe(

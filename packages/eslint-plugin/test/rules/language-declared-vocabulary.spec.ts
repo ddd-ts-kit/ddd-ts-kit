@@ -1,9 +1,9 @@
+import { parseConfig } from '@ddd-ts-kit/architecture';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import tseslint from 'typescript-eslint';
 import { afterAll, describe, expect, it } from 'vitest';
-import { parseConfig } from '../../src/project/parse-config';
 import { languageDeclaredVocabulary } from '../../src/rules/language-declared-vocabulary';
 import { projectVocabularies } from '../../src/support/vocabularies/project-vocabularies';
 import { BILLING, ruleTester, SAMPLE_CONFIG } from '../support/rule-tester';

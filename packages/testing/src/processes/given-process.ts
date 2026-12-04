@@ -1,4 +1,4 @@
-import type { ProcessDecision } from '@ddd-ts-kit/kernel';
+import type { ProcessDecision } from '@ddd-ts-kit/kernel/application';
 import { ProcessOutcome } from './process-outcome';
 
 /** A step of a process, from the state it starts in. */

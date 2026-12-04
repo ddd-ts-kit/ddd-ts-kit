@@ -1,4 +1,4 @@
-import { AuthorizedCommand, FileUpload, type Actor, type ReceivedFile } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, FileUpload, type Actor, type ReceivedFile } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 import { schedulingPermissions } from '@/contexts/scheduling/scheduling.permissions';
 

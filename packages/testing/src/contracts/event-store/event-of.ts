@@ -1,4 +1,4 @@
-import type { EventToAppend } from '@ddd-ts-kit/kernel';
+import type { EventToAppend } from '@ddd-ts-kit/kernel/application';
 
 const AT = new Date('2026-03-01T10:00:00.000Z');
 

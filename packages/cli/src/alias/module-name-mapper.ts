@@ -1,4 +1,4 @@
-import type { AliasRoot } from './alias-root';
+import type { AliasRoot } from '@ddd-ts-kit/architecture';
 
 const SPECIAL = /[.*+?^${}()|[\]\\]/g;
 

@@ -1,5 +1,5 @@
 [English](identity.md) · **Français**
-<!-- translation-of: identity.md sha256:9df041bd5ef2a3a4 -->
+<!-- translation-of: identity.md sha256:26fb2d7c80865420 -->
 
 # Identité : Keycloak ou simple OIDC et JWT
 
@@ -72,7 +72,7 @@ reconnu par un *claim* du fournisseur :
 // platform/auth/authentication/create-authenticator.ts
 import type { Authenticator } from '@ddd-ts-kit/auth';
 import { JwtAuthenticator } from '@ddd-ts-kit/auth/jwt';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { JWTPayload } from 'jose';
 
 interface OidcSettings {
@@ -109,7 +109,7 @@ les adaptateurs HTTP reçoivent sous le nom `resolvePrincipal` :
 // platform/http/server.ts
 import { principalResolver, type Authenticator } from '@ddd-ts-kit/auth';
 import type { ExecuteOptions } from '@ddd-ts-kit/http';
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 declare const authenticator: Authenticator; // l'un des deux ci-dessus, résolu depuis l'application
 declare const executionScope: ExecutionScope;
@@ -206,7 +206,9 @@ que vous nommez, la langue et le fuseau horaire de `locale` et `zoneinfo`, les p
 accordées de `scope` (ou `scp`), que lit à la frontière la garde `HasScope` de
 `@ddd-ts-kit/http`.
 
-**Le *preset* Keycloak** fait correspondre un jeton d'accès comme suit.
+**Le *preset* Keycloak** fait correspondre un jeton d'accès comme suit. Tout autre jeton du *realm*,
+un jeton d'identité quelle que soit son audience, est refusé avec `NOT_AN_ACCESS_TOKEN` : un jeton
+d'accès dit `typ: Bearer`.
 
 ![Les claims d'un jeton d'accès Keycloak à gauche, les champs de l'acteur et de la session à droite, et quel claim remplit quel champ ; le jeton lui-même n'est conservé nulle part](../assets/diagrams/identity-keycloak-claims.fr.svg)
 

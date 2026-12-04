@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
   executionContext,
   inEventScope,
   scopedPublisher,
   systemActor,
   type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { InvoicingFailed, PLACED, anEvent, unique } from './support/events';
 import { SERVERS, serverOf } from './support/servers';
 import { Server } from './support/streams';

@@ -34,7 +34,7 @@ export {
 } from './contracts/job-scheduler-contract';
 export { eventStoreContract, type EventStoreContractOptions } from './contracts/event-store-contract';
 export type { TenantEventStore } from './contracts/event-store/tenant-suite';
-export type { EventStoreUnderContract } from './contracts/event-store/event-store-under-contract';
+export type { EventStoreInUnitOfWork } from './contracts/event-store/event-store-in-unit-of-work';
 export {
   eventStoreUnitOfWorkContract,
   type EventStoreUnitOfWorkContractOptions,
@@ -42,6 +42,8 @@ export {
 export { jobStoreContract, type JobStoreContractOptions } from './contracts/job-store-contract';
 export type { JobStoreUnderContract } from './contracts/job-store/job-store-under-contract';
 export { lockContract, type LockContractOptions } from './contracts/lock-contract';
+export { advisoryLockContract, type AdvisoryLockContractOptions } from './contracts/advisory-lock-contract';
+export type { AdvisoryLockUnderContract } from './contracts/advisory-lock/advisory-lock-under-contract';
 export { loggerContract, type LoggerContractOptions } from './contracts/logger-contract';
 export type { CreateLogger } from './contracts/logger/create-logger';
 export type { LoggedLine } from './contracts/logger/logged-line';
@@ -78,10 +80,22 @@ export {
   type PersonalDataRetentionUnderContract,
 } from './contracts/personal-data-retention-contract';
 export type { PersonalDataUnderContract } from './contracts/personal-data/personal-data-under-contract';
+export { readModelContract, type ReadModelContractOptions } from './contracts/read-model-contract';
+export { readModelRowsContract, type ReadModelRowsContractOptions } from './contracts/read-model-rows-contract';
 export { readModelStoreContract, type ReadModelStoreContractOptions } from './contracts/read-model-store-contract';
-export type { ReadModelStoreUnderContract } from './contracts/read-model/read-model-store-under-contract';
+export { readModelTablesContract, type ReadModelTablesContractOptions } from './contracts/read-model-tables-contract';
+export type { ReadModelTableUnderContract } from './contracts/read-model/read-model-table-under-contract';
+export type { ReadModelStorageUnderContract } from './contracts/read-model/read-model-storage-under-contract';
+export type { ReadModelTableInUnitOfWork } from './contracts/read-model/read-model-table-in-unit-of-work';
+export type { ReadModelTableShape } from './contracts/read-model/read-model-table-shape';
+export { READ_MODEL_TABLE_SHAPES } from './contracts/read-model/read-model-table-shapes';
+export type { ReadModelTablesUnderContract } from './contracts/read-model/read-model-tables-under-contract';
 export { SourceOfTruth } from './contracts/read-model/source-of-truth';
-export { repositoryContract, type RepositoryContractOptions } from './contracts/repository-contract';
+export {
+  repositoryContract,
+  type JsonColumnValue,
+  type RepositoryContractOptions,
+} from './contracts/repository-contract';
 export {
   tenantIsolationContract,
   type TenantIsolationContractOptions,

@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import {
   erasedPayloadOf,
   type OutboxRecord,
@@ -152,6 +152,15 @@ export class KnexOutboxStore implements OutboxStore {
           ? { status: 'dead', last_error_code: error.code }
           : { next_attempt_at: nextAttemptAt, last_error_code: error.code },
       );
+  }
+
+  async postpone(id: string, until: Date): Promise<void> {
+    const executor = this.context.executor();
+
+    await this.rows(executor)
+      .where({ id, status: 'pending' })
+      .where('attempts', '>', 0)
+      .update({ attempts: executor.raw('?? - 1', ['attempts']), next_attempt_at: until });
   }
 
   async retryDead(ids: readonly string[], now: Date): Promise<number> {

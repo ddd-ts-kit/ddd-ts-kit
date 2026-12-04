@@ -1,10 +1,10 @@
+import { isPortFile } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import { className } from '../support/classes/class-name';
 import { memberName } from '../support/classes/member-name';
 import { visibilityOf } from '../support/classes/visibility-of';
 import { defineRule } from '../support/rule/define-rule';
 import { staticString } from '../support/imports/static-string';
-import { isPortFile } from '../support/ports/is-port-file';
 
 const PORT =
   'A port is an abstract class with abstract members only: the class is the contract and the injection token at once.';
@@ -13,8 +13,6 @@ export const portsAbstractClass = defineRule<'concrete' | 'member' | 'interface'
   id: 'ports/abstract-class',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A port is an abstract class with abstract members only: no constructor, no private or protected member, no body, no initializer; a port file declares one abstract class.',
   messages: {
     concrete: `{{className}} is declared in a port file but is not abstract. ${PORT} Write \`export abstract class {{className}}\` and move what it implements to an adapter in infrastructure/ that \`implements {{className}}\`.`,
     member: `{{className}} has {{what}}. ${PORT} Keep \`abstract\` method signatures and \`abstract readonly\` properties here (and \`static readonly tokenKey\` when the port is published in a package), and move the rest to the adapter.`,
@@ -24,7 +22,7 @@ export const portsAbstractClass = defineRule<'concrete' | 'member' | 'interface'
       'This port file declares no abstract class. Declare the port as `export abstract class` with `abstract` members: it is the contract and the injection token at once; a data shape that travels through the port may stay a `type` beside it.',
   },
   create({ file, report }) {
-    if (!isPortFile(file.config, file.path)) {
+    if (!isPortFile(file.path, file.location)) {
       return {};
     }
 

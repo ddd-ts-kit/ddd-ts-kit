@@ -1,11 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import {
-  FixedClock,
-  FixedExecutionScope,
-  executionContext,
-  type Actor,
-  type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+import { executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { repositoryContract, tenantIsolationContract } from '@ddd-ts-kit/testing/contracts';
 import type { Person } from '@/contexts/identity/domain/aggregates/person.aggregate';
 import { DisplayName } from '@/contexts/identity/domain/value-objects/display-name.vo';
@@ -65,7 +60,7 @@ tenantIsolationContract<Person>(runner, {
 
     return new KnexPersonRepository(database.persistence.database, scope, clock);
   },
-  recreate: (person: Person) => aPerson().identifiedBy(person.id).build(),
+  createAggregateAgain: (person: Person) => aPerson().identifiedBy(person.id).build(),
   elevatedReads: true,
 });
 

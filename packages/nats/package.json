@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/nats",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "NATS JetStream provider for integration events: acknowledged publishing with message deduplication for the outbox relay, one durable consumer per consumer, explicit acknowledgement, bounded redelivery and a dead-letter subject.",
   "keywords": [
     "ddd",
@@ -17,11 +17,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/nats"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/nats/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/nats/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -41,13 +41,13 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/events": "0.105.0",
-    "@ddd-ts-kit/kernel": "0.105.0"
+    "@ddd-ts-kit/events": "0.119.0",
+    "@ddd-ts-kit/kernel": "0.119.0"
   },
   "devDependencies": {
-    "@ddd-ts-kit/testing": "0.105.0",
-    "@nats-io/jetstream": "^3.4.0",
-    "@nats-io/transport-node": "^3.4.0"
+    "@ddd-ts-kit/testing": "0.119.0",
+    "@nats-io/jetstream": "^3.5.0",
+    "@nats-io/transport-node": "^3.5.0"
   },
   "peerDependencies": {
     "@nats-io/jetstream": ">=3.0.0 <4",

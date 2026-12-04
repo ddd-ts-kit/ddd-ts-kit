@@ -26,7 +26,7 @@ describe('the composition root init writes, on tsyringe', () => {
     const composition = platform(initProject('--context', 'billing:core'), 'composition/compose-application.ts');
 
     expect(composition).toContain(
-      'modules: [\n      kernel(foundations, persistence, options),\n      platformModule(persistence, options),\n      guard,\n      auditModule(foundations.audit, { jobs: options.platformJobs !== false }),\n      filesModule(options.files ?? new InMemoryFileStorage(), { jobs: options.platformJobs !== false }),\n      privacyModule({ jobs: options.platformJobs !== false }),\n      housekeepingModule(options.housekeeping ?? DEFAULT_HOUSEKEEPING, { jobs: options.platformJobs !== false }),\n      ...contexts.modules,\n    ],',
+      'modules: [\n      kernel(foundations, persistence, options),\n      platformModule(persistence, options, contexts.modules),\n      guard,\n      auditModule(foundations.audit, { jobs: options.platformJobs !== false }),\n      filesModule(options.files ?? new InMemoryFileStorage(), { jobs: options.platformJobs !== false }),\n      privacyModule({ jobs: options.platformJobs !== false }),\n      housekeepingModule(options.housekeeping ?? DEFAULT_HOUSEKEEPING, { jobs: options.platformJobs !== false }),\n      ...contexts.modules,\n    ],',
     );
 
     expect(composition).toContain(
@@ -95,6 +95,10 @@ describe('the composition root init writes, on tsyringe', () => {
     expect(platform(root, 'auth/authentication/http-boundary.ts')).toContain('around: tracedRoutes(),');
     expect(exists(root, 'src/platform/decorate-bindings.ts')).toBe(false);
     expect(platform(root, 'resilience/default-policy.ts')).not.toContain('traceDependency');
+
+    expect(platform(root, 'resilience/default-policy.ts')).toContain(
+      'timeout(settings.timeoutMs, { statedBy: STATED_BY }),',
+    );
   });
 
   it('closes the event provider inside the stop of the application, before the logger is flushed', () => {
@@ -195,7 +199,7 @@ describe('the composition root init writes, by hand', () => {
     );
 
     expect(platform(root, 'composition/create-platform.ts')).toContain(
-      'access: new PolicyAccess({ authorizer, clock, policies: accessPolicies, onDecision }),',
+      'access: new PolicyAccess({ authorizer, clock, scope, policies: accessPolicies, onDecision }),',
     );
 
     expect(platform(root, 'composition/compose-application.ts')).toContain('billingModule,');

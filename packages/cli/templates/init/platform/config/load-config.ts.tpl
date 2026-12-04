@@ -4,11 +4,9 @@ import { isIP } from 'node:net';
 {{/unless}}
 {{/if}}
 {{#if tenancy.any}}
-import { LOG_LEVELS, isTenantId } from '@ddd-ts-kit/kernel';
+import { isTenantId } from '@ddd-ts-kit/kernel';
 {{/if}}
-{{#unless tenancy.any}}
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
-{{/unless}}
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 import type { AppConfig } from '{{alias.platform}}/config/app-config{{alias.ext}}';
 import { Environment, type Variables } from '{{alias.platform}}/config/environment{{alias.ext}}';
 {{#if files.any}}
@@ -47,16 +45,15 @@ export function loadConfig(variables: Variables): AppConfig {
   const environment = env.oneOf('NODE_ENV', environments, 'development');
 {{#if authn.none}}
 
-  // The development header is believed where NODE_ENV says so, never by default.
-  if (env.optional('NODE_ENV') === undefined) {
-    env.problem('NODE_ENV must be development or test: the development header is believed there only');
-  }
+  requireEnvironmentForTheDevelopmentHeader(env);
+{{/if}}
+{{#if authz.rebac}}
+
+  requireEnvironmentForTheTupleStore(env);
 {{/if}}
 
   const config: AppConfig = {
-    serviceName: env.optional('OTEL_SERVICE_NAME') ?? '{{project.name}}',
-    deploymentName: env.optional('DEPLOYMENT_NAME') ?? '{{project.name}}',
-    serviceVersion: env.optional('SERVICE_VERSION') ?? '0.0.0',
+    ...readIdentity(env),
     environment,
     port: env.integer('PORT', { fallback: 3000, min: 0, max: 65535 }),
     log: readLog(env),
@@ -119,6 +116,9 @@ export function loadConfig(variables: Variables): AppConfig {
     {{#if files.s3}}
     files: readFiles(env),
     {{/if}}
+    {{#if search.opensearch}}
+    search: readSearch(env),
+    {{/if}}
   };
 
   env.assertValid();
@@ -126,6 +126,38 @@ export function loadConfig(variables: Variables): AppConfig {
   return config;
 }
 
+/** What this process is called, in its deployment and in its version. */
+function readIdentity(env: Environment): Pick<AppConfig, 'serviceName' | 'deploymentName' | 'serviceVersion'> {
+  return {
+    serviceName: env.optional('OTEL_SERVICE_NAME') ?? '{{project.name}}',
+    deploymentName: env.optional('DEPLOYMENT_NAME') ?? '{{project.name}}',
+    serviceVersion: env.optional('SERVICE_VERSION') ?? '0.0.0',
+  };
+}
+
+{{#if authn.none}}
+/** The development header is believed where NODE_ENV says so, never by default. */
+function requireEnvironmentForTheDevelopmentHeader(env: Environment): void {
+  if (env.optional('NODE_ENV') === undefined) {
+    env.problem('NODE_ENV must be development or test: the development header is believed there only');
+  }
+}
+
+{{/if}}
+{{#if authz.rebac}}
+/**
+ * The in-memory tuple store of createTupleStore runs where NODE_ENV says so, never by default:
+ * drop this check once createTupleStore binds a store that persists.
+ */
+function requireEnvironmentForTheTupleStore(env: Environment): void {
+  if (env.optional('NODE_ENV') === undefined) {
+    env.problem(
+      'NODE_ENV must be set: the in-memory relation tuple store of createTupleStore runs in development and test only, and an unset NODE_ENV says neither',
+    );
+  }
+}
+
+{{/if}}
 {{#if housekeeping.any}}
 /** How long the platform keeps what it is done with, in days; past that, the nightly purges drop it. */
 function readHousekeeping(env: Environment): Housekeeping {
@@ -167,6 +199,13 @@ function readTenants(env: Environment): readonly string[] {
   if (!tenants.every(isTenantId)) {
     env.problem('TENANTS must list tenant ids: letters, digits, _ and -, at most 63 characters each');
   }
+{{#if search.opensearch}}
+
+  // A tenant is part of the name of its search index, which OpenSearch keeps in lower case.
+  if (tenants.some((tenant) => tenant !== tenant.toLowerCase())) {
+    env.problem('TENANTS must be lower case: each tenant names a search index of OpenSearch');
+  }
+{{/if}}
 
   return tenants;
 }
@@ -196,6 +235,24 @@ function readLogFormat(env: Environment): AppConfig['log']['format'] {
 }
 {{/if}}
 
+{{#if search.opensearch}}
+/** The node of OpenSearch, and the user of its security plugin: both or neither. */
+function readSearch(env: Environment): AppConfig['search'] {
+  const username = env.optional('OPENSEARCH_USERNAME');
+  const password = env.optional('OPENSEARCH_PASSWORD');
+
+  if ((username === undefined) !== (password === undefined)) {
+    env.problem('OPENSEARCH_USERNAME and OPENSEARCH_PASSWORD must be set together, or neither');
+  }
+
+  return {
+    node: env.url('OPENSEARCH_URL'),
+    ...(username === undefined ? {} : { username }),
+    ...(password === undefined ? {} : { password }),
+  };
+}
+
+{{/if}}
 function readResilience(env: Environment): AppConfig['resilience'] {
   return {
     retryAttempts: env.integer('OUTBOUND_RETRY_ATTEMPTS', { fallback: 3, min: 1, max: 10 }),

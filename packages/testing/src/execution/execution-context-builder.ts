@@ -6,7 +6,7 @@ import {
   type ExecutionOrigin,
   type Session,
   type TenantElevation,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { Buildable } from '../builders/buildable';
 import { Builder } from '../builders/builder';
 import type { Defaults } from '../builders/defaults';

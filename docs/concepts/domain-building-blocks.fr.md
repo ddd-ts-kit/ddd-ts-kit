@@ -1,5 +1,5 @@
 [English](domain-building-blocks.md) · **Français**
-<!-- translation-of: domain-building-blocks.md sha256:4d2290e9600a6cca -->
+<!-- translation-of: domain-building-blocks.md sha256:998f71a185192e24 -->
 
 # Événements du domaine, services du domaine, repositories et fabriques
 
@@ -35,14 +35,20 @@ interface CancellationReason {
 
 export class AppointmentCancelled extends NamedDomainEvent('appointments.appointment.cancelled') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly reason: CancellationReason,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 ```
+
+La base porte ce que dit tout événement : l'id de son agrégat, gardé en texte quel que soit le type
+de cet id, et l'instant. Un événement qui ne dit rien de plus n'a pas besoin de constructeur,
+`class AppointmentBooked extends NamedDomainEvent('..') {}` se construit
+`new AppointmentBooked(id, at)` ; celui qui porte des faits les déclare après les deux et passe
+ceux-ci à `super`.
 
 Le nom s'écrit une seule fois, dans `extends NamedDomainEvent('..')` : la classe le porte comme
 `eventName` et chaque événement comme `name`, tous deux typés avec le littéral, et chaque réaction
@@ -66,11 +72,11 @@ import { AggregateRoot, DomainRefusal, NamedDomainEvent } from '@ddd-ts-kit/kern
 
 class AppointmentCancelled extends NamedDomainEvent('appointments.appointment.cancelled') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly reason: string,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -120,7 +126,7 @@ La vie d'un événement du domaine :
   ([ARCHITECTURE.md](../ARCHITECTURE.fr.md), section 4, « Événements du domaine »). Chaque
   gestionnaire voit chaque sauvegarde de la commande. Les gestionnaires et l'outbox sont
   validés ou annulés avec le changement d'état. Un gestionnaire de commande ne fait
-  que sauvegarder : il n'appelle jamais `pullEvents()` et ne reçoit aucun distributeur
+  que sauvegarder : il n'appelle jamais `takeRecordedEvents()` et ne reçoit aucun distributeur
   (`domain-events/dispatched-on-save`).
 - Un gestionnaire s'exécute **avant la validation** par défaut, et ne peut avoir que des effets
   que la transaction couvre. Celui dont l'effet est hors de la base de données se déclare
@@ -332,7 +338,8 @@ Un gestionnaire se lit alors comme le cas d'usage :
 <!-- checked sample -->
 ```ts
 // contexts/appointments/application/commands/cancel-appointment/cancel-appointment.handler.ts
-import { AggregateRoot, AuthorizedCommand, DomainRefusal, Repository, type Actor, type Clock } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // venus du domaine et du fichier de commande du cas d'usage, déclarés ici pour que l'exemple se suffise à lui-même
@@ -384,7 +391,7 @@ appointment.cancel(command.reason, this.clock.now());
 appointment.cancel(command.reason, this.clock.now());
 ```
 
-Le gestionnaire n'appelle jamais `pullEvents()` et ne publie jamais : la sauvegarde remet les
+Le gestionnaire n'appelle jamais `takeRecordedEvents()` et ne publie jamais : la sauvegarde remet les
 événements enregistrés, et l'unité de travail les distribue.
 
 ## Fabriques
@@ -407,14 +414,7 @@ Le constructeur est privé, pour que ce soient les seules portes d'entrée :
 // contexts/appointments/domain/aggregates/appointment.aggregate.ts (les portes d'entrée)
 import { AggregateRoot, DomainRefusal, NamedDomainEvent } from '@ddd-ts-kit/kernel';
 
-class AppointmentBooked extends NamedDomainEvent('appointments.appointment.booked') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+class AppointmentBooked extends NamedDomainEvent('appointments.appointment.booked') {}
 
 // appointments.codes.ts
 const AppointmentsCodes = {

@@ -19,8 +19,6 @@ export const languageDeclaredVocabulary = defineRule<MessageId>({
   id: 'language/declared-vocabulary',
   type: 'suggestion',
   recommended: 'error',
-  description:
-    'Under "stack.literals": "named", a value of a closed vocabulary the project declares is read through it, never written again as a string literal: in its context, in the platform and the route groups for the platform, everywhere for a permission id; outside domain/, a word whose type says it belongs to another language is not judged.',
   messages: {
     raw: '"{{value}}" is a value of {{vocabularies}}. Write {{written}}, as a computed key `[..]:` for a key: the value is declared once, the editor completes it and a typo stops the build.',
     rawBesideOtherLanguage:

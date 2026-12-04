@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:4461838007dbf1d5 -->
+<!-- translation-of: README.md sha256:83167e3961914742 -->
 
 # @ddd-ts-kit/kernel
 
@@ -12,12 +12,26 @@ politiques.
 npm i @ddd-ts-kit/kernel
 ```
 
-Trois points d'entrée : `@ddd-ts-kit/kernel` (les blocs de base, les ports, les interfaces
-standard et leurs doubles), `@ddd-ts-kit/kernel/declarations` (les décorateurs par lesquels une
-classe dit ce qu'elle est, voir « Déclarations ») et `@ddd-ts-kit/kernel/testing` (les bus
-enregistreurs d'une *spec*, voir « La *spec* d'une réaction »).
+Un point d'entrée par couche et par sujet d'infrastructure, et un nom n'en habite qu'un :
 
-![Le domaine et l'application d'un contexte délimité importent le noyau ; le noyau déclare les ports sous forme de classes abstraites ; ses propres doubles, les packages d'adaptateurs du kit et l'infrastructure du contexte les implémentent ; la plateforme lie une implémentation à chaque port au démarrage](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/kernel-ports-and-implementations.fr.svg)
+| Point d'entrée | Ce qu'il contient | Importé par |
+|---|---|---|
+| `@ddd-ts-kit/kernel` | les motifs tactiques du domaine : `AggregateRoot`, `Entity`, `ValueObject`, `DomainEvent`, `EventSourcedAggregate`, les erreurs et les refus, `Result`, `StateMachine`, `Repository`, `StoredFile`, et trois choses sur lesquelles un domaine décide : le tampon du dernier événement entendu et son ordre (`EventStamp`, `isNewer`), la grammaire d'un identifiant de locataire (`isTenantId`), le texte qui tient lieu d'une valeur personnelle effacée (`ERASED_PERSONAL_DATA`). Il n'importe aucun module intégré de Node, aucun *package* et aucun fichier d'un autre point d'entrée | `domain/`, et chaque couche au-dessus |
+| `@ddd-ts-kit/kernel/application` | ce avec quoi s'écrivent un cas d'usage et ses ports : les ports (`Clock`, `UnitOfWork`, `Logger`, ...), `Command` et `Query`, l'acteur, la session, le contexte d'exécution, la pagination, les critères, les *jobs*, le cloisonnement par locataire, les données personnelles, les types des fichiers et des événements stockés, la liste des codes du kit (`KitCodes`). Il ne charge aucun module intégré de Node | `application/`, et les couches qui l'appellent |
+| `@ddd-ts-kit/kernel/declarations` | les décorateurs par lesquels une classe dit ce qu'elle est (voir « Déclarations ») | `application/`, `infrastructure/`, `presentation/` |
+| `@ddd-ts-kit/kernel/infrastructure` | les adaptateurs à un seul processus (`InMemoryCommandBus`, `InMemoryUnitOfWork`, `InMemoryCache`, `SystemClock`, `UuidGenerator`, les `Noop*`), l'unité de travail et les événements de domaine à l'enregistrement, `aggregateMapper`, `optimisticUpdate`, les erreurs qu'un adaptateur lève sur ce qu'une base a répondu (`UniqueViolationError`, une `ConflictError` ; `TransactionConflictError`, une `ConcurrencyError` ; `TransactionTimeoutError`), les portées `AsyncLocalStorage` | `infrastructure/` et la plateforme |
+| `@ddd-ts-kit/kernel/event-sourcing` | les *event stores* (`InMemoryEventStore`, `PostgresEventStore`), `EventSourcedRepository`, `EventSerializer`, `PersonalDataCipher`, les instantanés, les points de reprise, `CatchUpSubscription` | `infrastructure/` et la plateforme |
+| `@ddd-ts-kit/kernel/files` | les connecteurs de stockage de fichiers (`LocalFileStorage`, `InMemoryFileStorage`), `StorageFileStaging`, `FileInspection`, `TenantFileKeys`, `fileUploadsMiddleware` | la plateforme |
+| `@ddd-ts-kit/kernel/read-model` | les *stores* de modèle de lecture (`TableReadModelStore`, `InMemoryReadModelStore`, `ShadowReadModelStore`), `ProjectionRebuild`, `ReadModelTables` | `infrastructure/` et la plateforme |
+| `@ddd-ts-kit/kernel/testing` | les doubles d'une *spec* : `FixedClock`, `SequentialIdGenerator`, `FixedActorContext`, `FixedExecutionScope`, `RecordingCommandBus`, `RecordingQueryBus` (voir « La *spec* d'une réaction ») | les tests |
+
+La racine n'exporte que le domaine, et un nom vit dans un seul point d'entrée.
+`ddd-ts-kit check` et le plugin ESLint y tiennent les couches (`layer/domain-purity`,
+`layer/application-inward`) : `domain/` n'importe que la racine, `application/` la racine,
+`/application` et `/declarations`. Un projet écrit quand la racine exportait tous les noms se
+déplace en une commande, `npx ddd-ts-kit kernel-entries`.
+
+![Le domaine et l'application d'un contexte délimité importent le noyau ; le noyau déclare les ports sous forme de classes abstraites ; ses propres doubles, les packages d'adaptateurs du kit et l'infrastructure du contexte les implémentent ; la plateforme lie une implémentation à chaque port au démarrage](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kernel-ports-and-implementations.fr.svg)
 
 Le noyau dit **ce dont** un contexte a besoin (un `Clock`, un `UnitOfWork`, un `Logger`) et
 jamais **comment** : chaque port est une classe abstraite aux seuls membres abstraits. Ses
@@ -32,25 +46,25 @@ avec une bibliothèque.
 
 | Thème | Exports |
 |---|---|
-| Domaine | `Entity`, `AggregateRoot` (version, événements enregistrés), `ValueObject`, `DomainEvent`, `DomainError` avec un `code` stable, `ConceptError` (les erreurs d'un concept, chacune construite par une fabrique statique : voir « Erreurs du domaine »), `DomainRefusal` (une classe par refus, construite par des fabriques statiques), `FactualRefusal`, `isRefusal`, `CodeOf`, `RefusalOf`, `Refusal`, `RefusalFacts`, le générique `InvariantViolation`, `NotFoundError`, `ConflictError` (et `UniqueViolationError`, une valeur qu'une contrainte d'unicité garde déjà détenue), `ConcurrencyError`, `PreconditionFailedError`, `Result` avec `ok`, `err`, `unwrap` |
+| Domaine | `Entity`, `AggregateRoot` (version, événements enregistrés), `ValueObject`, `DomainEvent`, `DomainError` avec un `code` stable, `ConceptError` (les erreurs d'un concept, chacune construite par une fabrique statique : voir « Erreurs du domaine »), `DomainRefusal` (une classe par refus, construite par des fabriques statiques), `FactualRefusal`, `isRefusal`, `CodeOf`, `RefusalOf`, `Refusal`, `RefusalFacts`, le générique `InvariantViolation`, `NotFoundError`, `ConflictError`, `ConcurrencyError`, `PreconditionFailedError`, `Result` avec `ok`, `err`, `unwrap` |
 | Ports | `Clock`, `IdGenerator`, `UnitOfWork`, `Repository` (classes abstraites : chacune est son propre jeton d'injection), `UseCase`, `DependencyKind` (les rôles que déclare une liaison, lus par di, le traçage et les aspects : `repository`, `gateway`, `external`, `use-case`, `publisher`, `consumer`, `domain-event-handler`, `job`) |
 | Bus | `Command`, `Query`, `CommandBus`, `QueryBus`, `BusMiddleware`, les `InMemoryCommandBus` et `InMemoryQueryBus` en processus (`register(type, handler, { context })` nomme le contexte délimité dans `MessageInfo`), `unitOfWorkMiddleware` |
-| Événements | `IntegrationEvent`, `IntegrationEventPublisher`, `IntegrationEventSubscriber`, `EventBus` (les deux à la fois), `EventSubscribers` (l'abonné de chaque contexte délimité), `ProcessedEventStore`, `idempotent`, `InMemoryEventBus` (exécute chaque gestionnaire d'un événement, puis rejette avec une `AggregateError` des échecs ; avec `{ failures: 'as-thrown' }`, la valeur par défaut d'une prochaine version mineure, l'échec d'un seul gestionnaire est relancé tel quel, avec son `code`), `EventBusFailures`, `DomainEventDispatcher`, `IntegrationEventCallback` et `DomainEventCallback` (les fonctions que reçoivent un abonné et un distributeur), `executionContextOfEvent`, `inEventScope`, `scopedPublisher`, `EventDelivery` (ce qu'un fournisseur dit d'une livraison : tentative, dernière tentative, transport, source, consommateur), `messagingSystemOf` |
-| Événements du domaine et unité de travail | `dispatchingOnSave` (l'enveloppe qui fait remettre par un *repository* ce qu'ont enregistré les agrégats qu'on lui confie), `announceDomainEvents`, `withinUnitOfWork` (ce sur quoi repose chaque `UnitOfWork.run` : file, distribution avant la validation, phase `after-commit`), `unitOfWorkStage` et `UnitOfWorkStage`, `DomainEventPhase`, `DomainEventSubscription`, `SaveAfterCommitError`, `AfterCommitFailure`, `reportAfterCommitFailures`, `InMemoryDomainEventDispatcher` |
+| Événements | `IntegrationEvent`, `IntegrationEventPublisher`, `IntegrationEventSubscriber`, `EventBus` (les deux à la fois), `EventSubscribers` (l'abonné de chaque contexte délimité), `ProcessedEventStore`, `idempotent`, `InMemoryEventBus` (exécute chaque gestionnaire d'un événement, puis rejette avec l'échec d'un seul gestionnaire tel quel, avec son `code`, et avec une `AggregateError` de plusieurs ; un événement est livré et consigné dans `published` tel qu'un *broker* le porte, en JSON : une copie, une `Date` sous forme de texte, un événement que JSON ne peut pas porter refusé), `DomainEventDispatcher`, `IntegrationEventCallback` et `DomainEventCallback` (les fonctions que reçoivent un abonné et un distributeur), `executionContextOfEvent`, `inEventScope`, `scopedPublisher`, `EventDelivery` (ce qu'un fournisseur dit d'une livraison : tentative, dernière tentative, transport, source, consommateur), `messagingSystemOf` |
+| Événements du domaine et unité de travail | `dispatchingOnSave` (l'enveloppe qui fait remettre par un *repository* ce qu'ont enregistré les agrégats qu'on lui confie), `announceDomainEvents`, `unitOfWorkOver` (ce sur quoi repose chaque `UnitOfWork` : file, distribution avant la validation, phase `after-commit`), `UnscopedUnitOfWorkError`, `UnitOfWorkAbortedError`, `unitOfWorkStage` et `UnitOfWorkStage`, `DomainEventPhase`, `DomainEventSubscription`, `SaveAfterCommitError`, `AfterCommitFailure`, `reportAfterCommitFailures`, `InMemoryDomainEventDispatcher` |
 | Machines à états | `defineStateMachine`, `StateMachine`, `TransitionError`, `InvalidStateMachineError`, `mermaidOfStateMachine` (voir « Machines à états ») |
 | Acteur | `Actor`, `AuthorizedCommand`, `AuthorizedQuery`, `ActorContext`, `systemActor` |
-| Interfaces standard | `Session`, `ExecutionContext` et `ExecutionScope`, `Logger`, `Metrics`, `ErrorReporter`, `Cache`, `CacheInvalidation` et `CachePurger` (avec `cacheTag`, `tenantCacheTags`, `CachePurgeRequest`, `PublishedCacheInvalidation`, `PurgingPublisher`, `RepeatedCachePurger` : voir « Purger les caches HTTP »), `Lock`, `RateLimiter`, `Page` et `PageRequest`, `AuditStamp`, `TenantScoped`, `AuditTrail`, `AuditReader` et `AuditEntry` |
+| Interfaces standard | `Session`, `ExecutionContext` et `ExecutionScope`, `Logger`, `Metrics`, `ErrorReporter`, `Cache`, `CacheInvalidation` et `CachePurger` (avec `cacheTag`, `tenantCacheTags`, `CachePurgeRequest`, `PublishedCacheInvalidation`, `PurgingPublisher`, `RepeatedCachePurger` : voir « Purger les caches HTTP »), `Lock`, `RateLimiter`, `Page` et `PageRequest`, `AuditStamp`, `TenantScoped`, `AuditTrail`, `AuditReader` et `AuditEntry`, `safely` (exécute un hook, un logger ou une mesure et abandonne ce qu'il lève : observer ne casse jamais ce qui est observé) |
 | *Jobs* planifiés | `JobScheduler`, `ScheduledJob`, `JobExecution`, `JobSchedule`, `JobOptions`, `JobDefinition`, `JobRun`, `JobDescription`, `parseJobSchedule`, `describeJobSchedule`, `jobPolicy`, `executionContextOfJob` |
 | *Jobs* en arrière-plan | `JobQueue`, `BackgroundJob`, `BackgroundJobExecution`, `BackgroundJobPayloadSchema`, `processTimeoutDuePayload`, `EnqueueOptions`, `QueuedJob`, `QueuedJobStatus`, `backgroundJobPolicy`, `retryDelayMs`, `executionContextOfBackgroundJob`, `whenCommitted` (voir « JobQueue ») |
 | Gestionnaires de processus | `ProcessManager`, `ProcessDecision`, `ProcessRunner`, `ProcessStore`, `InMemoryProcessStore`, `UnreadableProcessStateError` (voir « ProcessRunner et ProcessStore ») |
-| Fichiers | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (voir « FileStorage, StoredFile, FileScanner ») |
+| Fichiers | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `StorageFileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `assertContent`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (voir « FileStorage, StoredFile, FileScanner ») |
 | Multitenance | `tenantScopeOf`, `tenantReachOf`, `acrossTenants`, `tenantKey`, `tenantCacheKey`, `isTenantId`, `TenantDirectory`, `InMemoryTenantDirectory` (voir « Multitenance ») |
 | *Event sourcing* | `EventSourcedAggregate`, `EventStore`, `defineStoredEvent`, `EventSerializer`, `EventSourcedRepository`, `SnapshotPolicy`, `personalData`, `PersonalDataCipher`, `CatchUpSubscription`, `EventStoreProjectionRebuild`, `InMemoryEventStore`, `PostgresEventStore` (voir « Event sourcing ») |
 | Données personnelles | `personalFields`, `PersonalDataErasure`, `PersonalDataExport`, `eraseDataSubject`, `exportDataSubject`, `PersonalDataExportDocument`, `inEachTenant`, `recordsInEachTenant`, `isDataSubjectId`, `PersonalDataRecord`, `InMemoryPersonalData` (voir « Données personnelles ») |
 | Côté lecture | `Criteria`, `defineCriteria`, `validateCriteria`, `scoped`, `planCriteria`, `evaluateCriteria`, `pageOfPlan`, `hydrate`, `ReadModelStore`, `stampOf`, `TableReadModelStore`, `ProjectionRebuild`, `InMemoryReadModelStore` (voir « Critères », « Hydratation » et « Projections ») |
-| Aides à la persistance | `optimisticUpdate`, `expectVersion` (la version qu'un appelant a lue, `If-Match` en HTTP, est toujours la version courante, sinon `PreconditionFailedError` : 412), `schemaNameOf`, `stampCreation`, `stampUpdate`, `tenantScopeOf`, `encodeCursor`, `decodeCursor` |
+| Aides à la persistance | `aggregateMapper` (un *mapper* qui déclare l'état et jamais la version), `loadedAt`, `optimisticUpdate`, `expectVersion` (la version qu'un appelant a lue, `If-Match` en HTTP, est toujours la version courante, sinon `PreconditionFailedError` : 412), `schemaNameOf`, `stampCreation`, `stampUpdate`, `restamped`, `tenantScopeOf`, `encodeCursor`, `decodeCursor` |
 | Remontée des erreurs | `ErrorReporter`, `ErrorReport`, `errorReportOf`, `reportOnce`, `isUnexpectedError`, `errorReportingMiddleware`, `DeadLetterReports`, `reportProcessFailures`, `NoopErrorReporter` |
-| Doubles | `FixedClock`, `SequentialIdGenerator`, `InMemoryUnitOfWork`, `FixedActorContext`, `FixedExecutionScope`, `InMemoryLogger`, `InMemoryMetrics`, `InMemoryErrorReporter`, `InMemoryCache`, `InMemoryCacheInvalidation`, `InMemoryCachePurger`, `InMemoryLock`, `InMemoryRateLimiter` |
+| Doubles | `FixedClock`, `SequentialIdGenerator`, `InMemoryUnitOfWork`, `RollbackMap`, `onRollback`, `FixedActorContext`, `FixedExecutionScope`, `InMemoryLogger`, `InMemoryMetrics`, `InMemoryErrorReporter`, `InMemoryCache`, `InMemoryCacheInvalidation`, `InMemoryCachePurger`, `InMemoryLock`, `InMemoryRateLimiter` |
 | Tests (`@ddd-ts-kit/kernel/testing`) | `RecordingCommandBus`, `RecordingQueryBus` : des bus qui gardent chaque message qu'on leur confie, dans l'ordre (`executed`), et répondent ce que la *spec* leur a dit (`answering(type, answer)`), rien sinon (voir « La *spec* d'une réaction ») |
 | Déclarations (`@ddd-ts-kit/kernel/declarations`) | `Requires`, `Public`, `CommandHandler`, `QueryHandler`, `IntegrationEventHandler`, `DomainEventHandler`, `Scheduled`, `Background`, `Projection`, `On`, `applyingProjection`, `Repository`, `Gateway`, `Adapter`, `Policy`, `Edge` (pour les décorateurs d'un *package* de transport, comme `@Controller`), `injected`, `injectedDependencies`, `declarationOf`, `listDeclarations`, `DeclarationError`, `Token`, `describeToken`, `tokenIdentity`, `portDefect` |
 
@@ -64,6 +78,7 @@ chacun son propre fichier, et `ddd-ts-kit generate` les écrit) :
 <!-- checked sample -->
 ```ts
 import { AggregateRoot, DomainRefusal, Entity, ValueObject, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { recordedEventsOf } from '@ddd-ts-kit/kernel/infrastructure';
 
 // Les codes du contexte, dans <context>.codes.ts, et ses refus, une classe chacun (voir « Erreurs du domaine »).
 export const OrderingCodes = {
@@ -128,11 +143,11 @@ export class OrderLine extends Entity {
 // Un événement du domaine : un fait passé, nommé <contexte>.<agrégat>.<fait>.
 export class OrderPlaced extends NamedDomainEvent('ordering.order.placed') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly lineCount: number,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -176,7 +191,7 @@ const order = Order.open('o-1');
 order.add('p-7', Quantity.create(2));
 order.place(new Date('2026-01-05T09:00:00Z'));
 
-order.pullEvents(); // [OrderPlaced { aggregateId: 'o-1', lineCount: 1, ... }]
+recordedEventsOf(order); // [OrderPlaced { aggregateId: 'o-1', lineCount: 1, ... }]
 Quantity.create(2).equals(Quantity.create(2)); // true : même valeur
 new OrderLine('p-7', Quantity.create(1)).equals(new OrderLine('p-7', Quantity.create(5))); // true : même identité
 ```
@@ -184,9 +199,9 @@ new OrderLine('p-7', Quantity.create(1)).equals(new OrderLine('p-7', Quantity.cr
 | Bloc | Ce que le noyau lui donne |
 |---|---|
 | `Entity<Id>` | `id` et `equals` : deux entités sont égales quand leur classe et leur id le sont |
-| `ValueObject<Props>` | des `props` gelées, `equals` par valeur (les dates par leur instant, les listes et les enregistrements en profondeur), `toJSON` |
-| `AggregateRoot<Id>` | une entité avec `version`, le jeton de concurrence optimiste que gère l'adaptateur de son *repository*, `record(event)` pour ses méthodes et `pullEvents()`. Les événements enregistrés ne sont pas énumérables : décomposer, comparer ou sérialiser un agrégat ne les voit jamais |
-| `DomainEvent` | une interface : `name`, `occurredAt`, `aggregateId` |
+| `ValueObject<Props>` | une copie de ses `props` gelée en profondeur (`ValueObjectProps` : primitives, dates, objets-valeurs, listes et enregistrements simples de ceux-ci), `equals` par valeur (les dates par leur instant, les listes et les enregistrements en profondeur, un objet-valeur qu'il tient par son propre `equals`), `toJSON` |
+| `AggregateRoot<Id>` | une entité avec une `version` en lecture seule, le jeton de concurrence optimiste que déplace l'adaptateur de son *repository* (`loadedAt`, `optimisticUpdate`), et `record(event)` pour ses méthodes. Une sauvegarde porte la version au rang du dernier événement que l'agrégat a enregistré, et l'avance de un quand il n'en a enregistré aucun. La version et les événements enregistrés ne sont pas énumérables : décomposer, comparer ou sérialiser un agrégat ne les voit jamais |
+| `DomainEvent` | une interface : `name`, `occurredAt`, `aggregateId`. `NamedDomainEvent('<name>')` est sa classe de base : elle écrit le nom une seule fois et porte les deux autres, l'id de l'agrégat en texte quel que soit son type, si bien qu'un événement sans fait propre s'écrit `class OrderPlaced extends NamedDomainEvent('ordering.order.placed') {}`. L'agrégat qui enregistre un événement lui donne son rang dans son histoire, à partir de 1 (`rankOf(event)`), et son identité découle des deux : `eventIdOf(event)` vaut `<name>:<aggregateId>:<rang>`, la même pour l'événement qu'une sauvegarde distribue et pour celui relu depuis un flux. Un test qui construit un événement à la main dit où il se place : `ranked(event, rang)` |
 
 Plutôt que de changer l'état depuis l'extérieur, où chaque appelant doit se souvenir de la
 règle :
@@ -283,6 +298,17 @@ Le statut HTTP de chaque code se choisit dans la couche de présentation, à un 
 journaux d'erreurs, les *spans* et le journal d'audit enregistrent le `code`, et le rapporteur
 d'erreurs laisse une `DomainError` tranquille (les deux exceptions sont sous « ErrorReporter »).
 
+Les codes que lèvent les paquets du kit forment eux aussi une liste, `KitCodes`, avec son type `KitCode`, de
+`@ddd-ts-kit/kernel/application` : elle nomme les codes de toutes les couches, le transport et les fichiers
+compris, le domaine ne la porte donc pas, et une erreur du domaine garde son propre `code`.
+`KitCodes.Forbidden` vaut `'FORBIDDEN'`, `KitCodes.ValidationFailed` vaut `'VALIDATION_FAILED'`, et de même pour
+`NotFound`, `Conflict`, `InvariantViolation`, `Unauthorized`, `NotAcceptable`, `ConcurrencyConflict`,
+`InvalidCriteria`, `InvalidPageRequest`, `Timeout`, `CircuitOpen`, `BulkheadFull`, `AttemptsExhausted`,
+`ServiceUnavailable`, `PreconditionFailed`, `PreconditionRequired`, `FileTooLarge`, `UnsupportedMediaType`,
+`FileNotFound`, `FileRejected`, `InvalidFileKey`, `InvalidFileUrlExpiry` et `ForbiddenTransition`. Une route les nomme dans `errors` et un test les attend
+(`rejects.toMatchObject({ code: KitCodes.Forbidden })`) sans écrire la chaîne : l'éditeur complète la clé,
+et une clé mal orthographiée ne compile pas.
+
 Les codes d'un contexte forment un vocabulaire fermé, `SchedulingCode` : `isRefusal(error, SchedulingCodes)`
 restreint ce qui a été attrapé à l'un d'eux, si bien qu'un `switch` sur son code est exhaustif, et
 la classe d'un refus connaît ses faits :
@@ -342,7 +368,11 @@ export type AppointmentErrorCode = CodeOf<typeof AppointmentError>; // 'SLOT_TAK
 **Une classe par erreur** est la forme de 0.1 et 0.2, et fonctionne toujours : `DomainError` est
 toujours abstraite sur `code`, son constructeur toujours public, et `InvariantViolation`,
 `NotFoundError`, `ConflictError` et `ConcurrencyError`, chacune un refus sous un code fixe, se
-construisent toujours avec `new`.
+construisent toujours avec `new`. Une `ConcurrencyError` se construit avec sa `reason`, qui dit
+ce qui peut se relancer : `new ConcurrencyError(id, 'stale-write')` pour une écriture gardée qui
+n'a rien changé, l'unité de travail toujours vivante, `'transaction-given-up'` pour une
+transaction que la base a abandonnée, que seule une nouvelle unité de travail relance
+(`TransactionConflictError` dit toujours la seconde).
 
 ```ts
 export class SlotTakenError extends DomainError {
@@ -464,7 +494,7 @@ au chargement du fichier. Pourquoi, et la règle qui y tient l'agrégat :
 Un effet d'un événement du domaine n'existe que si le changement d'état qui l'a enregistré est
 validé.
 
-![La chronologie d'une unité de travail : la transaction commence, deux saves mettent chacun en file l'événement que son panier a enregistré, le travail rend la main et les gestionnaires before-commit s'exécutent dans l'ordre d'enregistrement en voyant les deux saves, la transaction est validée, les gestionnaires after-commit s'exécutent, puis la commande répond ; un échec avant la validation annule tout et abandonne les événements en file](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/kernel-unit-of-work-timeline.fr.svg)
+![La chronologie d'une unité de travail : la transaction commence, deux saves mettent chacun en file l'événement que son panier a enregistré, le travail rend la main et les gestionnaires before-commit s'exécutent dans l'ordre d'enregistrement en voyant les deux saves, la transaction est validée, les gestionnaires after-commit s'exécutent, puis la commande répond ; un échec avant la validation annule tout et abandonne les événements en file](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kernel-unit-of-work-timeline.fr.svg)
 
 Un agrégat enregistre ses événements ; rien dans un cas d'usage ne les remet. Un *repository*
 enveloppé par `dispatchingOnSave(repository, () => dispatcher)` les tire lui-même, une fois
@@ -491,8 +521,9 @@ réentrance, échecs, ordre des enveloppes) est dans le README de ce *package*. 
   récursion. Puis la transaction est validée.
 - Les événements ne sont tirés que si l'appel a réussi. Le premier gestionnaire `before-commit`
   qui échoue rejette l'unité de travail ; le travail, un save ultérieur ou la validation aussi.
-  Les événements en file sont alors abandonnés et jamais remis sur les agrégats : une nouvelle
-  tentative les recharge.
+  Les événements en file n'atteignent alors aucun gestionnaire, et les agrégats que le travail a
+  sauvegardés sont remis comme il les a trouvés, à la version où ils ont été chargés et avec leurs
+  événements : les mêmes instances peuvent être sauvegardées à nouveau.
 - Hors de toute unité de travail, le save distribue avant de se résoudre, les gestionnaires
   `before-commit` puis les `after-commit`.
 
@@ -501,22 +532,14 @@ en place :
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
-  AggregateRoot,
+import { NamedDomainEvent, AggregateRoot, type DomainEvent } from '@ddd-ts-kit/kernel';
+import {
   InMemoryDomainEventDispatcher,
   InMemoryUnitOfWork,
   dispatchingOnSave,
-  type DomainEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 
-class CartOpened extends NamedDomainEvent('shop.cart.opened') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+class CartOpened extends NamedDomainEvent('shop.cart.opened') {}
 
 class Cart extends AggregateRoot {
   static open(id: string, now: Date): Cart {
@@ -562,10 +585,12 @@ await unitOfWork.run(async () => {
 //           after-commit c1, after-commit c2
 ```
 
-`pullEvents()` reste public pour cette enveloppe et pour les specs d'un agrégat ; un cas d'usage
-et un adaptateur de *repository* ne l'appellent jamais. Un agrégat se reconnaît à ce qu'il fait
-(il a `pullEvents`), si bien qu'un contexte compilé contre une autre copie du noyau est suivi lui
-aussi.
+Un agrégat n'a aucune méthode qui remet ses événements. L'enveloppe les prend avec
+`takeRecordedEvents(aggregate)`, une fonction de l'infrastructure qu'un cas d'usage et un adaptateur
+de *repository* n'appellent jamais ; une spec les lit avec `recordedBy(aggregate)` de
+`@ddd-ts-kit/testing`. Ce que l'infrastructure garde d'un agrégat (sa version, ses événements
+enregistrés) est indexé pour tout le processus, si bien qu'un contexte compilé contre une autre copie
+du noyau est suivi lui aussi.
 
 ### Deux phases
 
@@ -613,7 +638,8 @@ gestionnaire. `RecordingQueryBus` fait de même pour les requêtes. Les *specs* 
 
 <!-- checked sample -->
 ```ts
-import { Command, type CommandBus, type DomainEvent } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import { Command, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { RecordingCommandBus } from '@ddd-ts-kit/kernel/testing';
 
 class ScheduleReminderCommand extends Command {
@@ -641,27 +667,42 @@ export const sent = commands.executed; // [new ScheduleReminderCommand('invoice-
 
 ### Une unité de travail à vous
 
-La file vit dans une portée `AsyncLocalStorage` ouverte par `withinUnitOfWork(work, transaction)`.
-`InMemoryUnitOfWork` et les unités de travail des *packages* ORM reposent dessus, si bien qu'un
-`run` appelé directement (un consommateur, un script) a le déroulement d'une commande.
-`unitOfWorkMiddleware` l'appelle aussi : une commande est couverte même avec un `UnitOfWork` qui
-ne le fait pas. Un `run` imbriqué, ou une commande envoyée depuis une unité de travail, rejoint
-la portée en cours : une seule distribution, à la fin de la plus externe, et la phase
-`after-commit` après la validation la plus externe. Deux commandes concurrentes ne partagent
-jamais une portée.
+La file vit dans une portée `AsyncLocalStorage` ouverte par l'unité de travail que rend
+`unitOfWorkOver(transaction)`. `InMemoryUnitOfWork` et les unités de travail des *packages* ORM
+reposent dessus, si bien qu'un `run` appelé directement (un consommateur, un script) a le
+déroulement d'une commande. `unitOfWorkMiddleware` ne fait qu'appeler `run` : un `UnitOfWork`
+qui n'ouvre aucune portée est refusé avant le gestionnaire (`UnscopedUnitOfWorkError`). Un `run`
+imbriqué, ou une commande envoyée depuis une unité de travail, rejoint la portée en cours : une
+seule distribution, à la fin de la plus externe, et la phase `after-commit` après la validation
+la plus externe. Deux commandes concurrentes ne partagent jamais une portée, et deux bases de
+données non plus : une unité de travail exécutée dans celle d'une autre base de données ouvre sa
+propre transaction et distribue ses événements avant sa propre validation.
 
-Un `UnitOfWork` écrit dans un projet construit `run` dessus. `transaction` commence, appelle ce
-qu'on lui donne, valide quand cela s'est résolu et annule quand cela a été rejeté :
+Une unité de travail est validée ou annulée en entier. Un `run` imbriqué qui échoue l'interrompt :
+quand l'échec remonte, le `run` le plus externe est rejeté avec lui ; quand le travail l'a
+intercepté et a continué (`await unitOfWork.run(step).catch(fallback)`, une nouvelle tentative
+autour d'une commande envoyée depuis un gestionnaire), le `run` le plus externe est rejeté avec
+une `UnitOfWorkAbortedError` dont la `cause` est cet échec, avant toute distribution
+d'événement. Ce que l'étape en échec a écrit n'est jamais validé à part du reste : décidez avant
+l'écriture, ou laissez passer l'échec.
+
+`InMemoryUnitOfWork` n'a pas de transaction, et s'annule quand même : un magasin en mémoire confie
+à `onRollback` l'annulation de chaque écriture, et le `run` le plus externe rejeté les exécute, de la
+plus récente à la plus ancienne. Une `RollbackMap` est une Map qui le fait pour chaque clé, et laisse
+une clé qu'une commande exécutée à côté a écrite depuis ; les *fakes* du kit reposent dessus, et un
+*fake* à vous peut aussi.
+
+Un `UnitOfWork` écrit dans un projet repose dessus. `transaction` commence, appelle ce qu'on lui
+donne, valide quand cela s'est résolu et annule quand cela a été rejeté ; elle est appelée pour
+ouvrir une transaction, jamais par un `run` qui en rejoint une :
 
 ```ts
-run<T>(work: () => Promise<T>): Promise<T> {
-  return withinUnitOfWork(work, (scoped) => {
-    if (this.current.getStore() !== undefined) { // imbriqué : rejoindre la transaction
-      return scoped();
-    }
+private readonly unitOfWork = unitOfWorkOver((work) =>
+  this.database.transaction((transaction) => this.current.run(transaction, work)),
+);
 
-    return this.database.transaction((transaction) => this.current.run(transaction, scoped));
-  });
+run<T>(work: () => Promise<T>): Promise<T> {
+  return this.unitOfWork.run(work);
 }
 ```
 
@@ -689,7 +730,7 @@ export abstract class OrderRepository extends Repository<Order> {
 
 ```ts
 // contexts/ordering/application/commands/place-order/place-order.handler.ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { OrderRepository } from '@/contexts/ordering/domain/repositories/order.repository';
 import { PlaceOrder } from '@/contexts/ordering/application/commands/place-order/place-order.command';
@@ -707,7 +748,7 @@ export class PlaceOrderHandler implements CommandHandler<PlaceOrder> {
 
 ```ts
 // contexts/ordering/infrastructure/persistence/knex-order.repository.ts
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { Database } from '@/contexts/ordering/application/ports/database.port';
 import { OrderRepository } from '@/contexts/ordering/domain/repositories/order.repository';
@@ -756,7 +797,7 @@ une classe en mémoire ou un simple littéral objet tient lieu de port sans cér
 
 <!-- checked sample -->
 ```ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { Adapter } from '@ddd-ts-kit/kernel/declarations';
 
 interface Money {
@@ -882,7 +923,8 @@ signatures dans les sources pour le fichier généré du contexte, qui les enreg
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, Clock, Command, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { Clock, Command } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, injected, injectedDependencies } from '@ddd-ts-kit/kernel/declarations';
 
 declare class Order extends AggregateRoot {
@@ -1169,7 +1211,8 @@ lit par-dessus les *tenants*, voir « Multitenance »), `locale?`, `deadline?`, 
 (pour un *job* planifié, l'instant où il était dû), `origin` (`http`, `event`, `schedule`,
 `queue` pour un *job* en arrière-plan, `cli`, ou une chaîne du projet) et `extensions`.
 `executionContext(init)` en construit un et prend le *tenant* de l'acteur ;
-`withActor(context, actor)` est le même travail vu par un autre acteur.
+`withActor(context, actor)` est le même travail vu par un autre acteur, sans la session ni
+l'élévation du précédent.
 
 `ExecutionScope` (`current()`, `require()`, `run(context, work)`) donne le contexte du travail en
 cours au code à qui on ne le passe pas. La frontière le pose une fois :
@@ -1188,14 +1231,9 @@ Les deux bouts, avec l'implémentation qui suit la chaîne d'appels asynchrones 
 
 <!-- checked sample -->
 ```ts
-import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  executionContext,
-  stampCreation,
-  tenantScopeOf,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+import { executionContext, stampCreation, tenantScopeOf, type Actor } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 const scope = new AsyncLocalStorageExecutionScope();
 const clock = new FixedClock(new Date('2026-01-05T09:00:00Z'));
@@ -1299,18 +1337,19 @@ enfants. Interrogez-le avant de construire des champs coûteux ; le kit le fait,
 `loggingMiddleware` et le planificateur. `NoopLogger` répond `false`.
 
 **`flush()`** se résout une fois que chaque entrée journalisée jusque-là, par le *logger* ou un
-enfant, a été remise à sa destination, et ne rejette jamais. On l'appelle une fois, à l'arrêt du
-processus, après la dernière entrée : l'application de `@ddd-ts-kit/di` l'appelle à la fin de
-`stop()`. Ce qui est journalisé après un *flush* n'est pas spécifié, et ne lève jamais : pino et
-`StdoutLogger` l'écrivent encore, winston, dont le *flush* termine le *logger*, l'abandonne. Un
-second appel se résout aussi.
+enfant, a été remise à sa destination, et ne rejette jamais. Il ne clôt rien : une entrée
+journalisée ensuite est écrite comme les autres, par chaque *logger* du kit, et un appel
+ultérieur la vide à son tour. L'application de `@ddd-ts-kit/di` l'appelle à la fin de `stop()`,
+après la dernière entrée de ses modules.
 
 `InMemoryLogger` prend `{ level?, fields?, base?, scrubMessages? }` comme un vrai adaptateur : un
 seuil (par défaut `debug`, chaque entrée), des champs lus à chaque entrée, des champs ajoutés à
 chaque entrée. Ses `entries` contiennent ce qu'écrit un *logger* : une erreur passée en champ est
 enregistrée sous forme de sa description. `CREDENTIAL_KEYS` et `REDACTED` sont les noms de champs
-et le marqueur avec lesquels les adaptateurs pino et winston masquent ; `StdoutLogger` et
-`InMemoryLogger` ne masquent rien.
+et le marqueur avec lesquels `StdoutLogger` et les adaptateurs pino et winston masquent, et
+`hiddenKeys(added)` la seule question qu'ils posent à un nom de champ : est-il l'une des
+`CREDENTIAL_KEYS` (`isCredentialKey(name)`) ou l'un des noms qu'un projet ajoute par `redact`,
+sans tenir compte de la casse. `InMemoryLogger` ne masque rien.
 
 ### Metrics
 
@@ -1354,7 +1393,9 @@ d'exécution, jamais passés à la main.
 
 <!-- checked sample -->
 ```ts
-import { FixedClock, InMemoryCache, cacheKey } from '@ddd-ts-kit/kernel';
+import { cacheKey } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCache } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 interface Quote {
   readonly pair: string;
@@ -1374,7 +1415,9 @@ await cache.get(quoteKey('EUR-USD')); // undefined : expirée, selon l'horloge
 ```
 
 La clé porte le type de sa valeur. `InMemoryCache(clock, { maxEntries? })` expire selon le
-`Clock` et est borné. `tenantCacheKey<Quote>(scope, 'quote', pair)` est la même clé confinée au
+`Clock` et est borné ; il garde et rend une valeur comme le fait un cache partagé, telle que JSON la
+porte : une copie à chaque écriture et à chaque lecture, une `Date` sous forme de texte, une valeur que
+JSON ne peut pas porter (un bigint, un cycle) refusée à l'écriture. `tenantCacheKey<Quote>(scope, 'quote', pair)` est la même clé confinée au
 *tenant* du travail en cours : ce qu'un *tenant* a mis en cache n'est jamais servi à un autre.
 
 ### Purger les caches HTTP
@@ -1408,7 +1451,7 @@ au mieux, remontée à `onFailure`. `InMemoryCacheInvalidation` retient les *tag
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare function exportEverything(): Promise<void>;
 
@@ -1472,9 +1515,10 @@ d'une vérification de contenu, appelé sur le fichier en transit avant qu'il so
 refus : `FILE_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `FILE_NOT_FOUND`, `INVALID_FILE_KEY`,
 `FILE_REJECTED`, `INVALID_FILE_URL_EXPIRY`.
 
-Une écriture dans le stockage n'est pas annulée avec une transaction.
-`FileStaging(storage, scanner, reporter)` donne l'ordre qui garde les deux cohérents, chaque
-étape une seule fois :
+Une écriture dans le stockage n'est pas annulée avec une transaction. Le port `FileStaging`,
+qu'un cas d'usage nomme depuis `@ddd-ts-kit/kernel/application`, donne l'ordre qui garde les
+deux cohérents, chaque étape une seule fois ; `StorageFileStaging(storage, scanner, reporter)` de
+`@ddd-ts-kit/kernel/files` l'implémente au-dessus d'un `FileStorage`, et la plateforme le lie :
 
 - `stage(key, content, options)` écrit sous `staging/<key>` et analyse ; un fichier refusé est
   supprimé (`FILE_REJECTED`). Un fichier venu d'un client voyage dans sa commande sous forme de
@@ -1495,8 +1539,10 @@ Une écriture dans le stockage n'est pas annulée avec une transaction.
 
 Pour un gros fichier, le client téléverse directement vers le stockage :
 `uploadUrl(key, { expiresInSeconds, mediaType, accepted, maxBytes })` renvoie le `link` pour le
-client et l'autorisation `pending` (`PendingUpload` : clé, plafond de taille, types de média) que
-la commande enregistre sur l'agrégat ; `confirm(pending)`, appelé par une commande qui relit
+client et l'autorisation `pending` (`PendingUpload` : clé, plafond de taille, types de média, et
+la règle `text` et les `contentRules` données avec eux) que la commande enregistre sur
+l'agrégat ; il lève une erreur quand un type accepté n'a pas de règle de contenu, puisqu'aucun
+fichier de ce type ne pourrait être confirmé ; `confirm(pending)`, appelé par une commande qui relit
 l'autorisation depuis l'agrégat, jamais depuis le client, vérifie ce qui est arrivé par rapport
 au plafond et sur ses octets (`contentMatches`), l'analyse, et renvoie le `StoredFile`. Aucune
 clé finale ne peut commencer par `staging/` (`assertFinalKey`).
@@ -1506,6 +1552,27 @@ hache et, avec une attente, retient les premiers octets jusqu'à ce qu'ils prouv
 média déclaré (`acceptsMediaType`, `contentMatches` : un PDF commence par `%PDF-`, les documents
 bureautiques sont des archives zip, le texte est de l'UTF-8 sans caractères de contrôle, SVG et
 les formats binaires inconnus ne correspondent jamais).
+
+Un cas d'usage qui tient déjà les octets d'un contenu (un petit fichier lu dans une charge utile,
+un document qu'il vient d'écrire) les vérifie avant de les mettre en attente, avec
+`assertContent(bytes, { maxBytes, expected: { mediaType, accepted } })` de
+`@ddd-ts-kit/kernel/application` : le même plafond et la même preuve du type de média sur les
+premiers octets, refusés avec `FILE_TOO_LARGE` et `UNSUPPORTED_MEDIA_TYPE`. La règle est écrite
+une fois : `FileInspection` l'applique à un flux, `assertContent` à des octets en mémoire, et il
+répond le contenu qu'on lui a donné.
+
+Chaque type de média a une règle de contenu (`contentRuleOf`) : une signature
+(`SIGNED_MEDIA_TYPES`), le texte (`TEXT_MEDIA_TYPES`), ou celle que l'attente énonce dans
+`contentRules` pour un type pour lequel le kit n'en a pas, `text` ou `unchecked` (les octets
+sont pris tels quels) ; une règle énoncée pour une famille (`image/*`) n'atteint jamais un type
+qu'un navigateur exécute (`NAMED_ONLY_MEDIA_TYPES` : SVG, HTML, JavaScript), qui s'énonce par
+son nom. `contentRuleDefects` liste, avant qu'un contenu n'arrive, les types
+acceptés qu'aucun contenu ne pourrait prouver et les règles énoncées qui ne font rien :
+`@ddd-ts-kit/http` refuse une route là-dessus, `uploadUrl` un lien. L'attente dit aussi le
+texte qu'elle prend (`TextRule`) : `utf-8`, le défaut, ou `single-byte`, qui laisse aussi passer
+un texte en Windows-1252 ou en ISO-8859-1 (aucun NUL, aucun caractère de contrôle, aucune marque
+d'ordre d'octets UTF-16 ou UTF-32) et refuse toujours un fichier binaire. Le kit ne décode
+jamais les octets : `isUtf8(bytes)` dit à un lecteur quel décodeur prendre.
 
 Connecteurs : `InMemoryFileStorage` pour les tests (`keys()` liste ce qu'il contient) et
 `LocalFileStorage({ directory, baseUrl, secret })` pour le développement, tous deux
@@ -1610,7 +1677,8 @@ pourquoi et comment :
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, type RateLimiter } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import type { RateLimiter } from '@ddd-ts-kit/kernel/application';
 
 export const IdentityCodes = { TooManyResetAttempts: 'TOO_MANY_RESET_ATTEMPTS' } as const;
 
@@ -1674,7 +1742,7 @@ Une seule forme pour chaque recherche, en deux variantes :
 
 <!-- checked sample -->
 ```ts
-import { cursorPage, offsetPage } from '@ddd-ts-kit/kernel';
+import { cursorPage, offsetPage } from '@ddd-ts-kit/kernel/application';
 
 declare const cursor: string; // le nextCursor de la page précédente
 
@@ -1712,7 +1780,7 @@ const row = { ...toRow(order), ...tenantScopeOf(scope), ...stampCreation(scope, 
 await update({ ...toRow(order), ...stampUpdate(scope, clock) }, { id: order.id, ...tenantScopeOf(scope) });
 ```
 
-`stampUpdate(stamp, scope, clock)` est la forme pour un adaptateur qui détient le tampon stocké
+`restamped(stamp, scope, clock)` sert à un adaptateur qui détient le tampon stocké
 (un store de documents qui réécrit l'enregistrement entier) : il le renvoie entier, création
 intacte. `tenantScopeOf` lève `NoCurrentTenantError` pour un travail qui ne nomme aucun *tenant*,
 si bien qu'une instruction ne peut jamais s'exécuter sans restriction par oubli. Chaque *package*
@@ -1759,7 +1827,7 @@ des critères décrivent une lecture.
 <!-- checked sample -->
 ```ts
 // contexts/scheduling/application/ports/appointment-list.port.ts
-import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel/application';
 
 export interface AppointmentRow {
   readonly id: string;
@@ -1804,7 +1872,7 @@ return this.appointments.search(scoped(criteria, scope, { ids: 'id', filter: { t
 Du gestionnaire jusqu'au store, des critères sont vérifiés deux fois, et le périmètre de l'acteur
 voyage avec eux :
 
-![Le chemin des critères : dans l'application, le gestionnaire de requête les construit et le compilateur les vérifie, scoped leur joint le périmètre d'accès par un ET, le port de lecture reçoit les critères restreints ; dans l'infrastructure, planCriteria les valide par rapport à la définition, le plan est rendu par un traducteur d'un package ORM ou évalué en mémoire par un fake, et pageOfPlan transforme les lignes en la page que renvoie le gestionnaire](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/kernel-criteria-path.fr.svg)
+![Le chemin des critères : dans l'application, le gestionnaire de requête les construit et le compilateur les vérifie, scoped leur joint le périmètre d'accès par un ET, le port de lecture reçoit les critères restreints ; dans l'infrastructure, planCriteria les valide par rapport à la définition, le plan est rendu par un traducteur d'un package ORM ou évalué en mémoire par un fake, et pageOfPlan transforme les lignes en la page que renvoie le gestionnaire](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kernel-criteria-path.fr.svg)
 
 **Vérifiés par le compilateur.** `where` prend un champ de la ligne, un opérateur qui s'applique
 à ce que contient le champ, et une valeur de son type : `where('seats', 'contains', '2')`, un tri
@@ -1843,7 +1911,8 @@ store est tenu au même tableau par `criteriaContract` de `@ddd-ts-kit/testing/c
 | `eq`, `ne`, `in` | par valeur : deux instants identiques sont égaux quel que soit le fuseau dans lequel ils ont été écrits, `10.5` vaut `10.50` |
 | `gt`, `gte`, `lt`, `lte` | nombres, décimaux et instants par valeur ; chaînes par point de code Unicode, si bien que les majuscules viennent avant les minuscules (`'B' < 'a'`) ; pas sur un booléen |
 | `between` | les deux bornes incluses |
-| `contains`, `startsWith` | sur une chaîne seulement, sensibles à la casse, le texte pris littéralement : `%`, `_` et `\` sont des caractères. Une recherche qui ignore la casse lit une colonne en minuscules qu'écrit la projection |
+| `contains`, `startsWith` | sur une chaîne seulement, sensibles à la casse, le texte pris littéralement : `%`, `_` et `\` sont des caractères ; un texte vide est refusé |
+| `containsIgnoringCase`, `startsWithIgnoringCase` | les mêmes recherches, chaque lettre des deux côtés mise en minuscule, et rien d'autre : un accent est gardé (`e` ne trouve pas `é`), aucune lettre n'est réécrite (`ss` ne trouve pas `ß`). Tous les stockages répondent la même chose pour les lettres ASCII et pour une lettre qui a une seule majuscule et une seule minuscule, d'un caractère chacune (`É` et `é`, `Ñ` et `ñ`, grec et cyrillique compris) ; voir plus bas pour les autres |
 | `isNull` | `true` garde les lignes sans valeur, `false` celles qui en ont une ; seulement sur un champ déclaré `nullable` |
 | Un nul | ne satisfait jamais une comparaison, `ne` compris ; seul `isNull` le voit |
 | Conditions | jointes par ET |
@@ -1855,6 +1924,17 @@ store est tenu au même tableau par `criteriaContract` de `@ddd-ts-kit/testing/c
 | Page par décalage | la tranche et `total`, le nombre de lignes filtrées |
 | Page par curseur | pas de `total` ; `nextCursor` quand une autre page suit. Le curseur contient les valeurs de tri de la dernière ligne, est vérifié par rapport aux types déclarés à son retour, et appartient à un seul tri |
 | Pas de page | la première page de la taille par défaut |
+
+**Une recherche qui ignore la casse.** `foldCase(text)` est la règle en mémoire : le
+`toLowerCase()` de JavaScript des deux côtés. Les *packages* d'ORM écrivent un `ILIKE` (le mode
+`insensitive` de Prisma), que PostgreSQL replie avec la locale de la base : une base créée avec
+la locale `C` ne replie que les lettres ASCII. OpenSearch reçoit une expression régulière qui
+nomme les deux formes de chaque lettre. Hors des lettres que le tableau garantit, chaque
+stockage suit sa propre table : le `I` avec et sans point du turc, `ß` et `ẞ`, le sigma final,
+les ligatures et le signe Kelvin peuvent être trouvés par un stockage et pas par un autre. Un
+index b-tree ne sert ni `LIKE '%x%'` ni aucun `ILIKE` : sur PostgreSQL, un index GIN de
+l'extension `pg_trgm` sur la colonne (`gin_trgm_ops`) sert les deux, pour un texte de trois
+caractères ou plus. Le kit ne le crée pas : il va dans une migration du projet.
 
 Deux conséquences découlent de l'endroit où un store garde ses données, et sont écrites dans le
 README de chaque adaptateur. **Les chaînes sont ordonnées par la collation de leur colonne** : la
@@ -1888,7 +1968,7 @@ Ce que cela signifie sur quatre lignes, exécutées en mémoire avec la sémanti
 
 <!-- checked sample -->
 ```ts
-import { Criteria, defineCriteria, evaluateCriteria, scoped } from '@ddd-ts-kit/kernel';
+import { Criteria, defineCriteria, evaluateCriteria, scoped } from '@ddd-ts-kit/kernel/application';
 
 interface BookingRow {
   readonly id: string;
@@ -1989,7 +2069,7 @@ contexte.
 
 ```ts
 // contexts/scheduling/application/projections/appointment-list.projection.ts
-import { stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { On, Projection } from '@ddd-ts-kit/kernel/declarations';
 
 @Projection('scheduling.appointment-list')
@@ -2003,9 +2083,10 @@ export class AppointmentListProjection {
 
   @On(PaymentCaptured)
   paid(event: IntegrationEvent<PaymentCapturedPayload>) {
-    return this.appointments.upsertIfNewer(event.payload.appointmentId, stampOf(event), (row) =>
-      row === undefined ? undefined : { ...row, paid: true },
-    );
+    return this.appointments.updateIfNewer(event.payload.appointmentId, stampOf(event), (row) => ({
+      ...row,
+      paid: true,
+    }));
   }
 
   @On(AppointmentCancelled)
@@ -2032,33 +2113,69 @@ constructeur, et `ddd-ts-kit describe` et la référence de `CONTEXT.md` le list
 
 ### Idempotentes et ordonnées par construction
 
-`ReadModelStore<Row>` est le port d'un modèle de lecture : `get`, `upsertIfNewer`, `delete` et
+`ReadModelStore<Row>` est le port d'un modèle de lecture : `get`, `upsertIfNewer`, `updateIfNewer`, `delete` et
 `search(scopedCriteria)`. Chaque ligne porte le tampon de l'événement qui l'a modifiée en dernier,
 et une écriture n'a lieu que si son événement est plus récent :
 
 | Règle | |
 |---|---|
-| Tampon | `stampOf(event)` : l'id et l'instant d'un événement d'intégration ; le nom, l'agrégat et l'instant d'un événement du domaine ; plus `stampOf(event, version)` quand l'événement porte une version par clé |
-| Plus récent | une `version` plus grande quand les deux tampons en portent une ; sinon un instant plus tardif ; au même instant, le plus grand id d'événement. Un même événement n'est jamais plus récent que lui-même |
-| `upsertIfNewer(key, stamp, next)` | écrit `next(current)` ; `stale` quand la ligne contient cet événement ou un plus tardif ; `ignored` quand `next` renvoie `undefined` (un correctif d'une ligne qui n'existe pas) |
-| `delete(key, stamp)` | la ligne disparaît pour `get` et `search`, et son tampon reste : un événement plus ancien livré en retard ne la ramène pas, un plus tardif oui |
-| Concurrence | une écriture est conditionnée au tampon qu'elle a lu et est relue quand une autre est arrivée d'abord ; cinq tentatives, puis `ConcurrencyError` et la nouvelle livraison de l'événement |
+| Tampon | `stampOf(event)` : l'id et l'instant d'un événement d'intégration, plus `stampOf(event, version)` quand sa charge utile porte une version par clé ; l'identité et l'instant d'un événement du domaine, avec son rang dans son agrégat pour version, si bien que les événements qu'une commande enregistre sont appliqués dans l'ordre de l'agrégat, même au même instant. Une clé qu'écrivent les événements de plusieurs agrégats n'a pas d'histoire unique : tamponnez-la `{ eventId: eventIdOf(event), occurredAt: event.occurredAt }` |
+| Plus récent | une `version` plus grande quand les deux tampons en portent une ; sinon un instant plus tardif ; au même instant, le plus grand id d'événement. Un même événement n'est jamais plus récent que lui-même. L'ordre est total parmi des tampons qui portent tous une version, et parmi des tampons qui n'en portent aucune ; entre un de chaque les instants décident, ce qui n'est pas un ordre, si bien qu'une clé devrait n'en voir qu'une sorte ([une seule sorte de tampon par clé](../../docs/concepts/cqrs.fr.md#quelle-écriture-pour-quel-événement)) |
+| `upsertIfNewer(key, stamp, next)` | pour un événement qui dit toute la ligne, ou peut la créer : écrit `next(current)`, `current` valant `undefined` quand la clé ne tient aucune ligne ; `stale` quand la ligne contient cet événement ou un plus tardif ; `ignored` quand `next` renvoie `undefined`, ce qui est un filtre (l'événement ne concerne pas ce modèle de lecture) et jamais la façon d'attendre une ligne |
+| `updateIfNewer(key, stamp, change)` | pour un événement qui change une partie d'une ligne qu'un autre événement a créée : écrit `change(current)` ; `stale` quand la ligne, ou la trace de sa suppression, contient cet événement ou un plus tardif ; `missing` quand la clé ne tient aucune ligne, la trace d'une suppression plus ancienne que l'événement, ou une ligne d'un autre locataire : rien n'est écrit, le store ne lève jamais pour cela, et la projection décide. Juste seulement quand les événements de la clé sont appliqués dans l'ordre ([quelle écriture pour quel événement](../../docs/concepts/cqrs.fr.md#quelle-écriture-pour-quel-événement)) |
+| `delete(key, stamp)` | la ligne disparaît pour `get` et `search`, et une trace reste, sa clé et son tampon sans aucune de ses données : un événement plus ancien livré en retard ne la ramène pas, un plus tardif oui. Une clé que le modèle de lecture ne tient pas prend la même trace et répond `traced`, puisqu'aucune ligne n'a été retirée (comme une suppression par-dessus une trace antérieure), si bien que la création que cette suppression suit est `stale` quand elle est livrée après elle. Sur un stockage SQL, chaque colonne de la ligne accepte NULL, sinon le registre refuse la table par `ReadModelTableNotReadyError` ([ce que laisse une ligne supprimée](../../docs/concepts/cqrs.fr.md#la-table-dun-modèle-de-lecture-et-ce-que-laisse-une-ligne-supprimée)) |
+| Concurrence | une écriture est conditionnée au tampon entier qu'elle a lu (`sameStamp` : l'id de l'événement, l'instant et la version, dans chaque store) et est relue quand une autre est arrivée d'abord ; cinq tentatives, puis `ConcurrencyError` et la nouvelle livraison de l'événement |
 | Transaction | le store écrit sur l'exécuteur de l'unité de travail, si bien que la ligne et la marque d'événement traité sont validées ou annulées ensemble |
 
 Ainsi une nouvelle livraison, un doublon et deux événements d'une même clé livrés dans le
 désordre aboutissent tous à la même ligne. **Ce que cela ne donne pas** : un événement plus
 ancien écarté comme périmé n'est pas appliqué plus tard, si bien qu'un événement devrait porter
-l'état des champs qu'il pose, ou arriver dans l'ordre par clé (l'outbox ordonne par clé) ; une
-suppression qui atteint une ligne jamais vue ne laisse aucune trace ; avec des instants et sans
+l'état des champs qu'il pose, ou arriver dans l'ordre par clé (l'outbox ordonne par clé) ; un
+changement pour lequel `updateIfNewer` a répondu `missing` ou `stale` n'est pas appliqué plus tard
+non plus ; avec des instants et sans
 version, l'ordre de deux événements d'une même clé est l'ordre des horloges qui les ont
 tamponnés ; une version est comparée à la version que contient la ligne, alors n'en passez une
-que si chaque événement d'une ligne vient du même flux. Une écriture vaut une ligne : un événement
+que si chaque événement d'une ligne vient du même flux, et alors sur chacun d'eux. Une écriture vaut une ligne : un événement
 qui concerne de nombreuses lignes les liste avec des critères et écrit chacune.
 
 `TableReadModelStore` est l'unique implémentation du port, sur une `ReadModelTable` que donne un
 adaptateur (trois instructions et la requête d'un plan) : `InMemoryReadModelStore` ici pour les
 *fakes*, `KnexReadModelStore`, `DrizzleReadModelStore`, `PrismaReadModelStore` et
 `TypeOrmReadModelStore` dans les *packages* d'adaptateurs, tous tenus à `readModelStoreContract`.
+
+Sur PostgreSQL, la table d'un tel store ne contient la trace d'une ligne supprimée que si chaque
+colonne que le store associe comme champ de sa ligne accepte NULL. `PostgresTraceColumns` le lit
+dans la base, pour ces colonnes et aucune autre : celles qui refusent NULL, celles que rien ne peut
+ouvrir (une partie de la clé primaire, une colonne d'identité ou générée, une colonne d'un domaine
+qui refuse NULL, une colonne qui n'existe pas), si la table existe, ce que sa contrainte de
+vérification `<table>_live_rows_whole` garde entier, quelles autres contraintes de vérification
+nomment une colonne de la ligne, et si c'est une vue. C'est le refus d'un store avant sa première
+trace, et `tableState()` d'un `TableReadModelStore` rend la même lecture sous la forme d'un
+`ReadModelTableState`. `ReadModelTables` le demande aux stores qu'une application liste, chaque
+entrée un nom et ce qui construit le store comme l'application le lie : `hosting(contexts)` garde
+les entrées des contextes qu'une application héberge et `contexts` nomme ceux que tient la liste ;
+`states()` et `notReady()` listent, `require()` refuse avec `ReadModelTablesNotReadyError`, `atStart(logger)` est ce
+qu'appelle une application à son démarrage (`atStart(logger, 'reported')` journalise les tables en
+une erreur et laisse le démarrage se poursuivre), et `report()` est ce qu'affiche une commande,
+avec un `outcome` qui distingue une table qui n'est pas prête d'une base qui n'a pas pu être lue.
+Chaque entrée est essayée : celle dont le store ne peut pas être construit ou dont la base refuse
+de lire la table est dite sous son nom, dans `unread` de l'erreur, avec sa cause en quelques mots
+(le message du pilote, jamais l'instruction), et les autres sont lues quand même. Une base
+injoignable n'est pas un refus de démarrage : `atStart` journalise un seul avertissement avec la
+cause courte et poursuit, `report()` rend `unread`. Le verdict est celui du store par construction, une table que personne ne liste n'est jamais
+lue, et un store sans table (mémoire, OpenSearch) n'a rien à dire. Ce que la vérification ne peut
+pas trancher est un avertissement : une contrainte non validée, une contrainte de ce nom qui n'est
+pas écrite comme le kit l'écrit (la forme est lue exactement, telle que PostgreSQL l'affiche), une
+autre vérification sur une colonne de la ligne sauf si elle est écrite pour les seules lignes
+vivantes (`deleted or ..`), une vue, un store que l'application nomme comme
+non listé. Un refus nomme la table, ce qui l'empêche de contenir une trace et la migration à
+écrire, dans `steps` (`statements` tient les deux dans l'ordre) : le changement de définition, une
+instruction qui ne touche que les colonnes associées, écrit la contrainte `not valid` et ne
+supprime jamais une contrainte qui n'est pas celle du kit ; puis la validation et le nettoyage des
+lignes supprimées auparavant, qu'une grande table exécute hors de la transaction de la première
+étape. Elle peut être exécutée deux fois. Le tout tenu à `readModelTablesContract` sur les quatre
+ORM : voir
+[Chaque table vérifiée au démarrage, et avant un déploiement](../../docs/concepts/cqrs.fr.md#chaque-table-vérifiée-au-démarrage-et-avant-un-déploiement).
 
 ### Reconstruction
 
@@ -2131,7 +2248,7 @@ await new EventStoreProjectionRebuild({
 |---|---|
 | `CatchUpSubscription` | Lit le store après le point de reprise de son abonné (`CheckpointStore`), applique un lot et déplace le point de reprise en une unité de travail. Un échec n'applique rien du lot ; deux exécutions d'un même abonné ne le déplacent jamais toutes les deux (`ConcurrencyError`). Une nouvelle projection commence à zéro, si bien qu'elle rattrape tout l'historique |
 | `applyingProjection(projection, serializer)` | (`@ddd-ts-kit/kernel/declarations`) remet à la méthode `@On` qui l'applique chaque événement stocké, relu par le sérialiseur de son agrégat ; passe sur le reste du store |
-| `storedStampOf(event)` | Le tampon d'un événement lu depuis le store : son id, son instant et sa version dans son flux, si bien que les lignes d'un même flux sont ordonnées par le flux, pas par les horloges. `undefined` pour un événement qui ne vient pas d'un store |
+| `stampOf(event)` | Le tampon d'un événement relu depuis le store est celui du même événement distribué par sa sauvegarde : son identité, son instant et, pour version, son rang dans son flux, si bien que les lignes d'un même flux sont ordonnées par le flux, pas par les horloges, et qu'un événement appliqué deux fois ne change rien |
 | `EventStoreProjectionRebuild` | Remplit une copie vide de la table en rejouant le store depuis la position zéro à travers la projection construite sur la copie (`ShadowReadModelStore`) ; puis, en une transaction, retient les écrivains, rejoue ce qui a été ajouté entre-temps et met la copie à la place de la table. L'abonnement continue depuis son point de reprise ; ce qu'il applique à nouveau est périmé face à la copie. Une reconstruction échouée laisse la table telle qu'elle était |
 
 Une projection alimentée par le store n'applique que les événements du domaine de son contexte :
@@ -2141,9 +2258,9 @@ une telle projection lève au chargement du fichier.
 ### Vue de l'extérieur
 
 Par les ports qui existent. `@ddd-ts-kit/di` compte `projection_events_total` par `context`,
-`projection`, `event` et `result` (`applied`, `stale`, `ignored`, `failed`) sur `Metrics`, et
+`projection`, `event` et `result` (`applied`, `traced`, `stale`, `ignored`, `missing`, `failed`) sur `Metrics`, et
 pose `projection_last_event_age_ms`, l'âge du dernier événement appliqué au moment où il l'a été :
-le retard. Une projection est abonnée comme consommateur sous son nom, si bien que chaque
+le retard. `missing` est un changement pour lequel `updateIfNewer` n'a trouvé aucune ligne. Une projection est abonnée comme consommateur sous son nom, si bien que chaque
 livraison est un *span* `process <projection>`, avec les appels à son modèle de lecture en
 dessous, et qu'un événement enterré après ses nouvelles tentatives atteint le rapporteur
 d'erreurs comme pour tout consommateur.
@@ -2211,9 +2328,9 @@ export class AttendanceRecord extends EventSourcedAggregate<AttendanceEvent, Att
 | `appendChanges(aggregate, append)` | Ce qu'appelle un adaptateur de *repository* : les événements enregistrés depuis le chargement et la version que le flux doit encore avoir ; en cas de succès l'agrégat est à la nouvelle version |
 | `EventStore` | Le port : `append(stream, expectedVersion, events)` (une `ConcurrencyError` quand quelqu'un a ajouté d'abord, rien n'en est gardé), `readStream(stream, after?)`, `readAll(after, limit)` dans l'ordre où les ajouts ont été validés, `head()`. `InMemoryEventStore` ici ; PostgreSQL par chaque adaptateur ORM. Tenu à `eventStoreContract` |
 | `defineStoredEvent(Event, spec)` | Comment un événement est stocké : `version` de sa forme, `encode(event): NamedData` (données simples, dates gardées en texte ISO), `decode(data, envelope)` qui lit chaque champ par type (`data.text('x')`, `data.instant('at')`, `data.record('amount')`), et des `upcasters` depuis chaque version antérieure |
-| `EventSerializer<E>` | Chaque événement stocké d'un agrégat (`StoredEventTypes<E>` : une entrée par événement, sinon cela ne compile pas). Un événement stocké n'est jamais réécrit : il passe par un *upcaster* à la lecture. Un événement d'une forme plus récente que ce que connaît la version publiée, ou une version sans *upcaster*, est une `UnreadableEventError` |
+| `EventSerializer<E>` | Chaque événement stocké d'un agrégat (`StoredEventTypes<E>` : une entrée par événement, sinon cela ne compile pas). Un événement stocké n'est jamais réécrit : il passe par un *upcaster* à la lecture. Un événement est stocké sous sa propre identité (`eventIdOf`), qu'aucun générateur ne tire. Un événement d'une forme plus récente que ce que connaît la version publiée, ou une version sans *upcaster*, est une `UnreadableEventError` |
 | `EventSourcedRepository` | Ce à quoi délègue l'adaptateur de *repository* : `findById` rejoue le flux `<category>-<id>` (depuis le dernier *snapshot*), `save` ajoute dans la transaction de l'unité de travail ; les événements partent ensuite avec l'enregistrement comme n'importe quels autres |
-| `SnapshotPolicy` | Par agrégat : `every` tant d'événements, une `version` de la forme (une autre est ignorée, le flux rejoué), `encode` et `decode`. `expectSnapshotEquivalence` de `@ddd-ts-kit/testing` prouve qu'un *snapshot* reconstruit l'état que donne un rejeu complet |
+| `SnapshotPolicy` | Par agrégat : `every` tant d'événements, une `version` de la forme (une autre est ignorée, le flux rejoué), `encode`, qui scelle une valeur personnelle avec `personalData` comme dans un événement, et `decode`. `expectSnapshotEquivalence` de `@ddd-ts-kit/testing` prouve qu'un *snapshot* reconstruit l'état que donne un rejeu complet |
 | `personalData(subject, value)` | Marque une valeur personnelle dans `encode`. `PersonalDataCipher` sur un `SubjectKeyStore` la scelle avec la clé de sa personne concernée (AES-256-GCM) ; `SubjectKeyStore.erase(subject)` détruit la clé, et un rejeu lit alors `ERASED_PERSONAL_DATA`. `decode` lit une valeur personnelle avec `data.personalText('x')`, `data.personalInstant('at')` ou `data.personal('email', Email.of)`, qui répondent `undefined` une fois la personne effacée : une valeur qui n'est pas un texte libre ne rend jamais l'agrégat illisible ; `data.isErased('x')` dit si elle l'a été. Le chiffreur ouvre une valeur effacée en `ErasedValue`, `{ $erased: { key } }`, jamais en texte : `data.text` la lit `ERASED_PERSONAL_DATA`, un texte qui se lit `[erased]` n'est pas pris pour elle, et un upcaster voit cette forme |
 | `EventStorePersonalDataExport({ events, keys, name?, scope? })` | Le `PersonalDataExport` de ce que l'event store garde d'une personne : un enregistrement par événement qui porte une valeur scellée avec une clé de la personne, sous `<name>.<type d'événement>` (`event-store` par défaut), qui nomme son `event` (flux, identifiant de l'agrégat, version, instant), chaque valeur ouverte sous son chemin dans les données. Lit tout le store par tours (`batchSize`, 500) dans l'ordre des positions, celui où un store valide ses ajouts, avec un scope les seuls événements du *tenant* du travail ; une valeur dont la clé a été détruite ne répond rien, une qui ne se déchiffre pas est nommée dans `unreadable`. `runExport` d'un projet en `--event-sourcing on` la remet comme `platform.event-store` |
 
@@ -2271,7 +2388,7 @@ export const personPersonalFields = personalFields<PersonRow>(PERSONS, {
 | `personalFields(table, { subject, fields, erasure, files?, retention? })` | La déclaration : quelles colonnes d'une table sont personnelles, à qui elles appartiennent, et comment les lignes d'une personne sont effacées (`row`, supprimées ; `pseudonymise`, chaque champ texte lit `ERASED_PERSONAL_DATA` et tout autre champ rien). `files` nomme les colonnes qui tiennent la clé d'un fichier de la personne : le fichier est supprimé du `FileStorage` et la colonne vidée, quel que soit le mode. Refusé (`InvalidPersonalFieldsError`) : aucun champ, une colonne listée deux fois, une colonne sujet déclarée personnelle |
 | `PersonalDataErasure` | Le port qu'un contexte étend et nomme, comme il étend `Repository` : `export abstract class PatientErasure extends PersonalDataErasure {}`. `name` est la copie qu'il atteint, telle que le rapport la nomme ; `erase(subject)` efface ce que le contexte garde de la personne dans le *tenant* du travail et répond combien de lignes il a atteintes, aucune la seconde fois. Les *packages* de persistance l'implémentent à partir des déclarations ; `InMemoryPersonalData` ici |
 | `PersonalDataExport` | Le port du droit d'accès et de la portabilité, étendu et nommé par le contexte comme l'effacement : `exportOf(subject)` répond un `PersonalDataRecord` par ligne sur la personne dans le *tenant* du travail, `{ source, values }`, la source `<name>.<table>`, chaque colonne personnelle et chaque colonne de fichier (par sa clé) en données simples (`PersonalDataValue` : un scalaire tel quel, un instant en texte ISO, `null` pour rien, du texte JSON pour tout le reste), aucune autre colonne et rien de personne d'autre. Les paquets de persistance l'implémentent depuis les déclarations (`KnexPersonalDataExport`, `DrizzlePersonalDataExport`, `PrismaPersonalDataExport`, `TypeOrmPersonalDataExport`) ; `InMemoryPersonalData` ici |
-| `eraseDataSubject(subject, { keys?, copies, shared, inEveryTenant, rebuilds, isKnown })` | L'effacement entier, dans l'ordre : la clé de la personne détruite (`SubjectKeyStore.erase`, enveloppé par `auditedSubjectKeys` de `@ddd-ts-kit/audit` pour qu'une entrée datée le prouve ; sans `keys`, rien n'est scellé et seules les copies sont effacées, comme dans un projet dont les agrégats sont des lignes), chaque copie effacée dans chaque *tenant* (chacune enveloppée par `auditedPersonalDataErasure`, dont les entrées prouvent l'effacement avec ou sans clé), `shared`, les copies qu'aucun *tenant* ne confine (l'outbox, le stockage des *jobs*), effacées une fois, chaque projection alimentée par le store reconstruite. Une copie qui échoue n'arrête pas les autres ; le premier échec est levé une fois que tout a tourné, et relancer l'effacement l'achève. Un sujet qui n'est pas un identifiant opaque (`isDataSubjectId`, la grammaire d'un id de *tenant*) est refusé avant qu'une clé ne soit touchée (`NotADataSubjectIdError`) ; un id qui n'a détruit aucune clé, rien effacé et qu'`isKnown` ne connaît pas est refusé avant les reconstructions (`UnknownDataSubjectError`) : une faute de frappe, ou un effacement déjà complet. Répond `{ erased, copies, rebuilt }` : si une clé a été détruite, les lignes atteintes par chaque copie, les événements rejoués par chaque projection |
+| `eraseDataSubject(subject, { keys?, copies, shared, inEveryTenant, rebuilds, isKnown })` | L'effacement entier, dans l'ordre : la clé de la personne détruite (`SubjectKeyStore.erase`, enveloppé par `auditedSubjectKeys` de `@ddd-ts-kit/audit` pour qu'une entrée datée le prouve ; sans `keys`, rien n'est scellé et seules les copies sont effacées, comme dans un projet dont les agrégats sont des lignes), chaque copie effacée dans chaque *tenant* (chacune enveloppée par `auditedPersonalDataErasure`, dont les entrées prouvent l'effacement avec ou sans clé), `shared`, les copies qu'aucun *tenant* ne confine (l'outbox, le stockage des *jobs*), effacées une fois, chaque projection alimentée par le store reconstruite. Une copie ou une reconstruction qui échoue n'arrête pas les autres ; le premier échec est levé une fois que tout a tourné, et relancer l'effacement l'achève. Un sujet qui n'est pas un identifiant opaque (`isDataSubjectId`, la grammaire d'un id de *tenant*) est refusé avant qu'une clé ne soit touchée (`NotADataSubjectIdError`) ; un id qui n'a détruit aucune clé, rien effacé et qu'`isKnown` ne connaît pas est refusé avant les reconstructions (`UnknownDataSubjectError`) : une faute de frappe, ou un effacement déjà complet. Répond `{ erased, copies, rebuilt }` : si une clé a été détruite, les lignes atteintes par chaque copie, les événements rejoués par chaque projection |
 | `inEachTenant(scope, tenants)` | Ce qu'on donne à `inEveryTenant` : exécute une copie une fois par *tenant*, dans le contexte du travail doté de ce *tenant*, et somme les lignes. Une écriture de données de *tenant* est confinée au *tenant* de son contexte et jamais élargie par une élévation : c'est le seul moyen d'effacer dans chaque *tenant* |
 | `exportDataSubject(subject, { exports, inEveryTenant, clock, isKnown })` | Le droit d'accès et la portabilité (RGPD, articles 15 et 20) : chaque export, dans l'ordre listé, dans chaque *tenant*, rassemblé en un `PersonalDataExportDocument` : `format` (`PERSONAL_DATA_EXPORT_FORMAT`, `ddd-ts-kit/personal-data-export@1`, pour qu'un lecteur connaisse la forme et distingue une forme ultérieure), `subject` (l'id opaque, jamais un nom), `exportedAt` (de l'horloge : ce que le document affirme est vrai de cet instant), `records`. Écrit en JSON, c'est la forme structurée, couramment utilisée et lisible par machine que demande l'article 20. Un export qui échoue arrête le rassemblement, puisqu'un document auquel un contexte manquerait en silence affirmerait moins que ce que le système garde ; un sujet qui n'est pas un identifiant opaque est refusé avant toute lecture (`NotADataSubjectIdError` : un export cherche une personne par son id, jamais par un nom ou un email, ce qui serait une recherche dans des données personnelles) ; un id qui ne répond aucun enregistrement et qu'`isKnown` ne connaît pas est refusé (`UnknownDataSubjectError`) plutôt que de recevoir un document vide qui affirmerait que rien n'est gardé. Donnez-lui les exports enveloppés par `auditedPersonalDataExport` de `@ddd-ts-kit/audit`, pour que chaque remise laisse une entrée datée disant qui a lu quoi de qui, jamais les valeurs |
 | `retention: { after, days \| months \| years }` | Combien de temps les lignes gardent la personne (RGPD, article 5(1)(e)), compté depuis une colonne de date de la ligne qui n'est pas une donnée personnelle et date la fin de la relation (`ended_at`), jamais son début : comptée depuis une inscription, la purge effacerait des personnes encore clientes ; une unité, un nombre entier positif de celle-ci (refusé sinon, `InvalidPersonalFieldsError`). Au-delà, la purge efface la ligne comme `erasure` le dit ; une ligne dont la date est vide n'expire jamais. `expiredBefore(period, now)` donne l'instant, en unités de calendrier de l'UTC |
@@ -2298,9 +2415,9 @@ de sa plateforme :
 
 ```ts
 // src/platform/kernel-extensions.d.ts
-import '@ddd-ts-kit/kernel';
+import '@ddd-ts-kit/kernel/application';
 
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionExtensions {
     readonly plan: 'free' | 'team';
   }

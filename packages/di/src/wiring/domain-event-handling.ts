@@ -1,4 +1,4 @@
-import type { DomainEventDispatcher, DomainEventPhase } from '@ddd-ts-kit/kernel';
+import type { DomainEventDispatcher, DomainEventPhase } from '@ddd-ts-kit/kernel/application';
 import type { Token } from '@ddd-ts-kit/kernel/declarations';
 import type { Declarer } from './declarer';
 import type { Resolve } from './resolve';

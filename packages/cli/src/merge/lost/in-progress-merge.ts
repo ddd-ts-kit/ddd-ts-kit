@@ -10,7 +10,7 @@ import type { MergeToVerify } from './merge-to-verify';
  * the index plus the working tree. The trailers are read from the message prepared for its
  * commit (MERGE_MSG), so that the merge is judged on the base it will record.
  */
-export function inProgressMerge(top: string, base: string | undefined): MergeToVerify | undefined {
+export function inProgressMerge(top: string, mergeBase: string | undefined): MergeToVerify | undefined {
   const theirs = commitOf(top, 'MERGE_HEAD');
   const ours = commitOf(top, 'HEAD');
 
@@ -20,19 +20,26 @@ export function inProgressMerge(top: string, base: string | undefined): MergeToV
 
   const message = mergeMessage(top);
   const trailer = /^Merge-Base:\s*(\S+)/m.exec(message)?.[1];
-  const accepted = [...message.matchAll(/^Lost-Accepted:(.*)$/gm)].flatMap((match) => (match[1] ?? '').split(/[\s,]+/));
+
+  const entriesOf = (key: string): string[] =>
+    [...message.matchAll(new RegExp(`^${key}:(.*)$`, 'gm'))]
+      .flatMap((match) => (match[1] ?? '').split(/[\s,]+/))
+      .filter((entry) => entry !== '');
+
+  const accepted = entriesOf('Lost-Accepted');
 
   return {
     subject: message.split('\n')[0]?.trim() || 'merge in progress',
     ...mergeBaseOf(top, {
       ours,
       theirs,
-      ...(base === undefined ? {} : { option: base }),
+      ...(mergeBase === undefined ? {} : { option: mergeBase }),
       ...(trailer === undefined ? {} : { trailer }),
     }),
     ours,
     theirs,
-    accepted: accepted.filter((entry) => entry !== ''),
+    accepted,
+    kitWritten: entriesOf('Kit-Written'),
   };
 }
 

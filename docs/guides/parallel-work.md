@@ -36,7 +36,7 @@ until the other exists, and the two meet in every file.
 | two use case folders of one context | different workers | mostly | they meet in the aggregate, the declarations of their layer and the routes file: merge often |
 | `ddd-ts-kit.config.json` | `init`, `generate context`, `generate service`, `generate worker`, `generate adr --deviation` | **no** | create all contexts and relationships in the bootstrap; later changes one at a time, by the platform owner |
 | `src/platform/composition/compose-application.ts`, `src/platform/composition/platform.module.ts`, `src/platform/composition/platform-test.module.ts` | `generate context` (the composition root), `generate gateway` (the two modules, in the declared style), hand edits | **no** | registration regions are written between markers; two branches adding a context both touch them |
-| the registries of the platform: `src/platform/database/schema.ts` (with Prisma, the datasource of `prisma/schema/schema.prisma`), `src/platform/auth/authorization/permissions.ts`, `src/platform/auth/authorization/role.ts`, `src/platform/auth/authorization/access-policies.ts` (explicit style), `src/platform/audit/audited-events.ts`, `src/platform/jobs/job-settings.ts`, the grants under `src/platform/auth/`, and the helper `src/platform/resilience/own-policy.ts` | `generate context`, `generate repository` (the first of a context), `generate command --aggregate` on an aggregate that has no repository yet, `generate route-group --role` with a new role, `generate policy` (explicit style), `generate integration-event`, `generate job`, `generate adapter` (the first of a project wired on tsyringe) | **no** | run these generators on the trunk before the workers start; `generate --help --json` says which kinds write shared files (`writesShared`) and which ones |
+| the registries of the platform: `src/platform/database/schema.ts` (with Prisma, the datasource of `prisma/schema/schema.prisma`), `src/platform/auth/authorization/permissions.ts`, `src/platform/auth/authorization/role.ts`, `src/platform/auth/authorization/access-policies.ts` (explicit style), `src/platform/audit/audited-events.ts`, `src/platform/jobs/job-settings.ts`, `src/platform/database/read-model-tables.ts` (the read model tables the application checks when it starts), the grants under `src/platform/auth/`, and the helper `src/platform/resilience/own-policy.ts` | `generate context`, `generate repository` (the first of a context), `generate command --aggregate` on an aggregate that has no repository yet, `generate route-group --role` with a new role, `generate policy` (explicit style), `generate integration-event`, `generate job`, `generate read-model` (on one of the four ORM: it lists its store), `generate adapter` (the first of a project wired on tsyringe) | **no** | run these generators on the trunk before the workers start; `generate --help --json` says which kinds write shared files (`writesShared`) and which ones |
 | `src/main.ts` | hand edits | **no** | the platform owner |
 | `test/architecture/extractable.spec.ts`, `knip.json` (the first context) | `init`, `generate context` | **no** | same: written with each context |
 | `<context>.declarations.ts` and the `<layer>.declarations.ts` of each layer (what each constructor is injected), `<context>.dependencies.ts` under discovery | every `generate` in that context, `docs`, and `npm run dev` | per context | derived: never merge by hand, regenerate (below) |
@@ -72,7 +72,7 @@ just before `/people/me`, and git cannot put one after the other. `merge-trunk` 
 
 ```bash
 git fetch origin
-npx ddd-ts-kit merge-trunk                   # origin/HEAD, then origin/main; --trunk <ref> names another
+npx ddd-ts-kit merge-trunk                   # the base of the worker, else origin/HEAD, then origin/main; --trunk <ref> names another
 ```
 
 ```text
@@ -97,6 +97,83 @@ side at the higher of the two versions (the version is the team's, and `regenera
 it finds; a version that is not a semantic version is left to you), the generated regions of `CONTEXT.md` and of the
 context map take the trunk's side, a conflict inside a generated registry
 (`// ddd-ts-kit:<region>`) keeps the lines of both sides (a line one side removed stays removed),
+and the region is written with those lines, as before, unless one of three cases holds. In the
+first two the region of a TypeScript, JavaScript or Prisma file is merged declaration by declaration
+from the three sides instead: when those lines would not pair their brackets (two tables added at
+one place of the tables file of a context on Drizzle or on TypeORM, two functions that create
+them on Knex, two models of Prisma: git keeps once the lines they share, their last ones), and
+when two different statements that each hold a bracket open across several lines open or close
+on the same line in one conflict, a line the union would keep once (a statement both sides added alike is kept once, as
+before, and does not count). The third case is looked for when neither holds, because the lines of
+both sides can pair their brackets and still mix the two sides. Whenever the kit reads the three
+sides of the region with certainty, the region those lines give is read back declaration by
+declaration, a comment belonging to the declaration it stands above. It is written, as before and
+with the same report, when it holds each declaration whole and once, as the three sides merge one
+by one (the one a side added, changed or removed while the other left it alone, the one both wrote
+alike, and for one both changed the lines the kit keeps of that declaration merged alone), and
+when a declaration that reads another one stands below it, as on the side that wrote it; the order
+of the lines of both sides is otherwise kept. When it does not, the region is merged
+declaration by declaration as in the two cases above: the branch adds a column to a table and
+stores an aggregate below it, git sets the column, the end of the table and the start of the next
+one in one hunk, and a column the trunk added at that place would land in the new table; a table
+one side removed and the other moved would come back; a comment would stand above another
+declaration; a constant would stand above the table it reads. Nothing is written in the region,
+and its hunks stay for you, when one side removed a declaration that a declaration the other side
+wrote or changed now reads, or when the region merged by declaration would itself set a
+declaration above one it reads. What a declaration reads is found by name, without reading any
+scope: a declaration that binds the name itself (a parameter, a local constant) is taken to read
+no other declaration of that name. One stop is new where the lines of both sides were right: one
+side gives a table another name and the other changes that table, and the table the other changed
+is left to you as one hunk, the kit not telling a rename from a removal. A region the kit does not
+read with certainty keeps the lines of both sides, as before, and so does one in which a side
+holds lines that end no statement (the entries of a list). The table each side added is then kept whole, one both added alike
+is kept once, one a side changed or removed while the other left it alone follows that side, one
+both changed takes the merge of its lines when they merge without a conflict (a line one side
+removed stays removed), and one the two
+sides wrote differently (two tables of one name, a table both added a column to at one place, a
+table one side changed and the other removed)
+is left to you as one hunk that holds each version whole, the rest of the region merged; the
+declarations both sides hold stand in the order of the side that alone changed it, ours when
+neither did, and what a side alone adds after the declaration it follows on that side (a region
+written with the lines of both sides stands in the order of those lines). What the kit does not merge this way
+keeps the hunks git wrote, for you, and the report says why and to keep each declaration whole,
+once: a bracket that does not pair, a regular expression, a region written inside the region, a
+statement that declares no name and that a side changed, lines that end no statement (entries of
+a list, statements written without `;`) on which the sides differ, two statements with no declared name that
+open alike, one holding every line of the other, declarations the two sides set in two different
+orders, a default export on each side; the report says `the declarations of both sides kept, each
+one whole` for a file merged this way, followed by `and the lines of both sides kept` when
+another region of the file kept them;
+the schema index of Drizzle whose two sides each stored a table of one name, each in the tables
+file of its context, is settled whole as the generators settle it when both sides are read with
+certainty (the table the trunk exports under a name keeps it, whatever the order of the index and
+whether a side laid the context out in modules, each side read as its commit lays it out, and the
+one the branch brings is listed under the name of its context, `shippingOrders`; the report says
+each under `automatic:`, in a dry run too); on TypeORM the merge writes no name of the index, as
+before: it cannot tell by the code whether two imports of one name are two entities or one, so it
+says each name the region of the imports gives more than once, once, with the files it comes
+from, in the dry run as in the merge, and you import each entity but one under its own name and
+list that name in `entities`, or take out the extra import of one entity; `init --force` says it
+the same way. On Drizzle, what the kit does not repair it says, in the dry run as in the
+merge: each table a side had within reach that the merged index exports under no name, with its
+file and the name that hides it (a line written by hand, a module that is no tables file of a
+context), and each name of the trunk or of the branch that names another table after the merge,
+when the table it named is still re-exported whole by the merged index. A line or an import of
+the Drizzle index that names the place a side held a tables file at, which the other side moved, is not
+written again: the report says each, with the place of the file in the merged tree, and the kit
+writes no name in that merge. The lines the kit writes in a Drizzle index are recorded in a
+`Kit-Written:` trailer and never count as the merge's own for the lost-lines check, so a line a
+careless resolution lost still stops the merge. On Drizzle, a context the merged tree
+holds two tables files for (one side laid it out in modules, the other stored a table flat) gets
+no line, nor does any other name of that merge, when the two files declare a name in common: the
+report says it once, with the names both declare, which of the two files keeps each (the one the
+trunk's index exports it from, under that name or another), and what
+must hold once a person made them the one file of `shared/` (then a commit and `init --force`),
+and still names each table hidden and each name moved. Two such files that share no name merge as
+any other.
+A file the kit does not read with certainty makes it write nothing and say, once, which names
+may be shared and who keeps them, with no line to copy; an index it cannot write makes it give
+the lines to write by hand; it gives none when it would hand a name of the trunk to another table. For the rest,
 `slices.md` merges row by row (each status the furthest of both sides), the stored-events lock
 merges by key, the drizzle-kit journal and snapshots take the trunk's side before the replay, the
 lockfile takes the trunk's side and is installed again when the branch changed `package.json`.
@@ -136,7 +213,7 @@ A merge finished by hand with `git commit` keeps those trailers.
 
 `--dry-run` previews (nothing changes), `--abort` undoes the merge in progress (a file the kit regenerates, such as a `docs/behaviour/` page or a `CONTEXT.md`, that was modified after the merge staged it is restored and named; any other file changed by hand makes it refuse, exit 2). `--continue` concludes the trunk commit the merge started from: when the trunk moved since, it prints `trunk moved: ...` and, once the merge is committed, `npx ddd-ts-kit merge-trunk` again brings the rest. With Prisma, a merge that changed a file under `prisma/schema/` runs `npm run db:client` after `regenerate`, so the git-ignored `generated/schema.sql` of the in-process test database is current; Drizzle, Knex and TypeORM derive no such file. The tree must be
 clean (the character devices a sandbox binds over the paths it denies are not counted) and no other merge, rebase or cherry-pick in progress (exit 2 otherwise); the trunk is never
-fetched, the commit it names is printed. `merge-trunk` needs git 2.40; an older git merges only
+fetched, the commit it names is printed. Without `--trunk`, the trunk is the `base` of `.ddd-ts-kit/worker.json` in the worktree of a worker (the ref `worker-scope` cut its branch from), then `origin/HEAD`, then `origin/main`. `merge-trunk` needs git 2.40; an older git merges only
 from the base git computes (`--since <merge base>`), with `git merge` itself.
 
 Under the sandbox of Claude Code, a merge of a trunk that changes a path the session cannot write
@@ -196,7 +273,12 @@ migration of the branch the trunk does not have: a number after the trunk's last
 When a migration the trunk gained since the base changes a table a migration of the branch
 changes too, their order is a decision: the merge stops and says to generate it again on the
 trunk (`npm run db:generate <what-it-does>`). `drizzle-generate --replay` stays for a merge made
-without `merge-trunk`. A decision record of the branch whose number the trunk took meanwhile
+without `merge-trunk`. A migration of the branch that sorts before the last one of the trunk is an
+error of `verify-merge`, `--warn` included, so the pre-push hook stops it: the report names both
+migrations and the command above that brings the order right, and a working migration is left
+out until it lands ([persistence](../tools/persistence.md#migrations-names-merges-and-order)). On
+a branch that already holds the trunk, `merge-trunk --to-land` has nothing to merge and still
+lands the migrations, left to commit. A decision record of the branch whose number the trunk took meanwhile
 gets the next free number (its file, its `# ADR-NNNN` title, the links of its translations).
 
 A decision taken while building a slice (how a late fee is rounded, from which date a deadline
@@ -319,7 +401,7 @@ Scope
   package.json, lockfile, migrations, docs/) and other contexts are refused by the guard:
   report the need, do not work around it. The shell writes inside your scope only, as the editor tools do:
   a write outside it is refused, and the code you run that the guard cannot read (inline code, a script, your tests) is checked after it ran: a shared file it changed stops you until you put it back as the guard says. A slice that changes the stored state generates a
-  working migration only: `npm run db:generate working-<what-it-does>`. A decision taken in a slice is
+  working migration only, one per branch (regenerate it): `npm run db:generate working-<what-it-does>`. A decision taken in a slice is
   recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated
   documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.
 
@@ -431,9 +513,15 @@ notes the state outside the scope before each such command (its files and `HEAD`
 at the worker's next command, and a file it changed there, deleted or committed included, stops
 the worker until it is put back with the command the guard names (`git checkout HEAD -- <path>`,
 the held content of a file already changed, `git mv` back, or `rm` of a new file, allowed for those
-files). The scope is pinned at the worker's first call: a scope file removed or changed stops it. `npx prettier` in a project
-that `format` runs Biome on and a bare `npx biome` are refused. Output to `/dev/null` or the system temp directory stays free, and the conductor
-is not held to any of this. A worker passes `--local-only` to `generate`:
+files). What a merge of the trunk brings in is the trunk's, not a change of the worker: the trunk is the `base`
+its scope file records (an integration branch such as `work/<plan>` as well as the main one), the
+branch `origin/HEAD` names, `main` or `master`, as they stood before the command that merged (a
+worker merges with `merge-trunk`, or fetches in a command of its own). A merge of any other branch is held, and the guard
+then names no command: the worker undoes nothing and reports the merge to the conductor. The scope is pinned at the worker's first call, by the command that names its worktree
+(`cd <worktree> && ...`) where several workers have one, and the pin follows the worker: a call that
+starts in another checkout is judged against the worktree pinned. A scope file removed or changed stops it. `npx prettier` in a project
+that `format` runs Biome on and a bare `npx biome` are refused. Output to `/dev/null` or the system temp directory stays free, so does a lock `flock` takes under `$XDG_RUNTIME_DIR` (one lock for the heavy runs of every checkout of a machine), and the conductor
+is not held to any of this. The guard reads `$TMPDIR`, `$XDG_RUNTIME_DIR` and `$HOME` by their value when the session started and refuses a worker that assigns one; a line that changes one in a form it does not read is judged on the old value. It stops the mistakes of a worker, not a worker that works around it: that is the job of [a sandbox](agent-sandbox.md). A worker passes `--local-only` to `generate`:
 the command then refuses, and writes nothing, when the kind would write outside its context:
 
 ```text
@@ -446,6 +534,9 @@ The refusal of a `job` or an `integration-event` prints the exact command (the s
 `--local-only`). A job or an integration event of a worker's row is a step of the conductor on the
 trunk, before the row of the worker (the contracts first): the plan holds it as a `skeleton` or
 `contract` row the worker's row depends on, the worker merges the trunk, then fills the TODOs.
+A read model kept in a table (`generate read-model` on Drizzle, Knex, Prisma or TypeORM) is such a
+step too, each time: the generator adds its store to `src/platform/database/read-model-tables.ts`,
+the list an application checks when it starts.
 
 ### When an agent stops
 
@@ -469,7 +560,9 @@ report. A resumed agent gets a new turn budget, and its count starts again.
 - the commits of the branch, each closing one row with the trailer `Slice: <id>`: in a worker's
   worktree, `verify-slice` prints the exact commit command, `git commit -m "feat(billing): pay an
   invoice" -m "Slice: M1.14"` (a commit without trailer, from an older kit, is matched in order
-  with the `feat(<context>)` commits and shown `(by order)`);
+  with the `feat(<context>)` commits and shown `(by order)`; on a branch kept for its next rows,
+  the commits made before it brought in the base `worker-scope` recorded are those of the rows
+  that landed, and are not read);
 - `verification.json`, written by `verify-slice` in a worker's worktree: when it ran, at which
   commit, for which row, the steps that failed and the paths it listed to stage;
 - `agent.json`, written by the guard: the agent id, its run (1 at launch, one more at each
@@ -562,7 +655,7 @@ Wave 1
     likely to touch the same files as W1.3
   W1.2 conductor, billing (aggregate Customer)
     #US2.01 skeleton "Customer"
-    on the trunk, by the conductor
+    on the trunk, by the conductor, in the worktree of the plan (`npx ddd-ts-kit worktree <plan>`)
   ...
 Wave 2
   W2.3 billing (aggregate unknown)
@@ -645,7 +738,11 @@ conflicts: plain git merge 3, own diff since base 1, automatic 1, for you 0
 
 A base found too old shows as more conflicts, never as a silent loss: when the first branch was
 deleted and nothing proves where it landed, the report names each branch sharing commits that was
-not found, with the `--since <commit>` to pass once a person has checked. `status --workers`
+not found, with the `--since <commit>` to pass once a person has checked. A `--since` too new is
+the one way to lose work: the merge drops what the branch added before it. `--since` at the head
+of the branch is refused, and `verify-merge` stops the merge on each file the branch added that
+the result lacks while the trunk never touched its path. The worker of a stacked branch has that
+other branch as its base: once it landed, name the trunk, `merge-trunk --trunk origin/main`. `status --workers`
 previews it for every worker: where its branch landed, its commits ahead and files changed counted
 from there (no more false overlaps with what already landed), its commits behind, and what
 `merge-trunk` would leave conflicted now.

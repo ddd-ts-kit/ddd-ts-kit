@@ -9,7 +9,7 @@ import {
   type Decision,
   type ListRequest,
 } from '@ddd-ts-kit/auth';
-import { isAnonymous, type Actor } from '@ddd-ts-kit/kernel';
+import { isAnonymous, type Actor } from '@ddd-ts-kit/kernel/application';
 import { relationNameOf } from '../model/relation-name-of';
 import type { OpenFgaAuthorizerOptions } from './open-fga-authorizer-options';
 

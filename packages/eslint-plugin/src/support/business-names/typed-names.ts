@@ -1,8 +1,7 @@
+import { locate, toPosix } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
 import { ESLintUtils, type TSESLint, type TSESTree } from '@typescript-eslint/utils';
 import type { LintedFile } from '../../project/linted-file';
-import { locate } from '../../project/locate';
-import { toPosix } from '../../project/to-posix';
 import { camel } from './camel';
 import type { ProposedName } from './proposed-name';
 

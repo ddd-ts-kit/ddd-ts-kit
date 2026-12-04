@@ -50,6 +50,7 @@ describe('the declarations of a context generated in the declared style', () => 
       "export * from '@/contexts/billing/infrastructure/external/remote-tax-rates.adapter';",
       "export * from '@/contexts/billing/infrastructure/external/simulated-exchange-rates.adapter';",
       "export * from '@/contexts/billing/infrastructure/persistence/drizzle-invoice.repository';",
+      "export * from '@/contexts/billing/infrastructure/persistence/drizzle-issued-invoices.repository';",
       "export * from '@/contexts/billing/infrastructure/persistence/in-memory-search-invoices-reader.repository';",
       "export * from '@/contexts/billing/presentation/http/invoices/cancel-invoice/cancel-invoice.controller';",
       "export * from '@/contexts/billing/presentation/http/invoices/issue-invoice/issue-invoice.controller';",
@@ -65,7 +66,7 @@ describe('the declarations of a context generated in the declared style', () => 
     expect(application.split('\n')[0]).toBe("import { injected } from '@ddd-ts-kit/kernel/declarations';");
 
     expect(application).toContain(
-      "import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher, ProcessRunner } from '@ddd-ts-kit/kernel';",
+      "import {\n  Clock,\n  CommandBus,\n  IdGenerator,\n  IntegrationEventPublisher,\n  ProcessRunner,\n} from '@ddd-ts-kit/kernel/application';",
     );
 
     expect(application.trimEnd().split('\n').at(-1)).toMatch(/^injected\(/);

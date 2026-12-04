@@ -1,4 +1,4 @@
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler } from '@ddd-ts-kit/kernel/declarations';
 import { UnknownAppointment } from '@/contexts/scheduling/calendars/domain/errors/unknown-appointment.error';
 import { NoDocument } from '@/contexts/scheduling/calendars/domain/errors/no-document.error';

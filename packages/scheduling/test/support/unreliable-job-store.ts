@@ -1,5 +1,5 @@
 import { InMemoryJobStore, type ClaimRequest, type ClaimedJob, type JobLease } from '../../src';
-import type { QueuedJob } from '@ddd-ts-kit/kernel';
+import type { QueuedJob } from '@ddd-ts-kit/kernel/application';
 
 class StoreDown extends Error {
   readonly code = 'STORE_DOWN';

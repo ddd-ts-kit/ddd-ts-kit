@@ -1,22 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import { evaluateCriteria, type StampedRow } from '@ddd-ts-kit/kernel/application';
 import {
-  FixedClock,
+  InMemoryCheckpointStore,
+  InMemoryEventStore,
+  InMemorySnapshotStore,
+  InMemorySubjectKeyStore,
+} from '@ddd-ts-kit/kernel/event-sourcing';
+import {
   InMemoryCache,
   InMemoryCachePurger,
   RepeatedCachePurger,
   InMemoryEventBus,
-  InMemoryCheckpointStore,
-  FixedExecutionScope,
-  InMemoryEventStore,
-  InMemorySnapshotStore,
-  InMemorySubjectKeyStore,
   InMemoryLock,
   InMemoryProcessedEventStore,
   InMemoryRateLimiter,
-  InMemoryReadModelTable,
   InMemoryUnitOfWork,
-  evaluateCriteria,
-} from '@ddd-ts-kit/kernel';
+  UniqueViolationError,
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { InMemoryReadModelStore, InMemoryReadModelTable } from '@ddd-ts-kit/kernel/read-model';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryOutboxStore } from '@ddd-ts-kit/events';
 import { InMemoryRepository, resetSequences, snapshots } from '../src';
 import {
@@ -31,6 +34,8 @@ import {
   outboxStoreContract,
   processedEventStoreContract,
   rateLimiterContract,
+  readModelContract,
+  readModelRowsContract,
   readModelStoreContract,
   repositoryContract,
   type CriteriaContractRow,
@@ -131,7 +136,7 @@ eventStoreContract(runner, {
 
 eventStoreUnitOfWorkContract(runner, {
   name: 'an event store and an outbox in memory with transactions',
-  createSubject: () => new TransactionalJournal(),
+  createStoreInUnitOfWork: () => new TransactionalJournal(),
 });
 
 processedEventStoreContract(runner, {
@@ -154,7 +159,7 @@ cacheContract(runner, { name: 'InMemoryCache', createCache: () => new InMemoryCa
 
 cachePurgerContract(runner, {
   name: 'InMemoryCachePurger',
-  createCache: () => {
+  createPurger: () => {
     const purger = new InMemoryCachePurger();
 
     return { purger, store: (key, tags) => purger.store(key, tags), holds: (key) => purger.holds(key) };
@@ -163,7 +168,7 @@ cachePurgerContract(runner, {
 
 cachePurgerContract(runner, {
   name: 'RepeatedCachePurger, around the in-memory one',
-  createCache: () => {
+  createPurger: () => {
     const purger = new InMemoryCachePurger();
     const repeated = new RepeatedCachePurger(purger, { againAfterMs: 0 });
 
@@ -186,10 +191,100 @@ criteriaContract(runner, {
   }),
 });
 
+const contractRow = (key: string): CriteriaContractRow => ({
+  id: key,
+  status: 'booked',
+  title: `The row ${key}`,
+  seats: 2,
+  price: '12.50',
+  startsAt: new Date('2026-10-10T12:00:00.000Z'),
+  cancelledAt: null,
+  room: null,
+  remote: false,
+  tenantId: 'acme',
+});
+
+readModelContract<CriteriaContractRow>(runner, {
+  name: 'InMemoryReadModelStore',
+  createStore: () => new InMemoryReadModelStore(criteriaContractDefinition),
+  createRow: contractRow,
+  change: (row) => ({ ...row, seats: row.seats + 1 }),
+});
+
+readModelContract<CriteriaContractRow>(runner, {
+  name: 'InMemoryReadModelStore, without a change',
+  createStore: () => new InMemoryReadModelStore(criteriaContractDefinition),
+  createRow: contractRow,
+});
+
+readModelRowsContract(runner, {
+  name: 'InMemoryReadModelTable, rows alone',
+  createTable: () => ({ table: new InMemoryReadModelTable<CriteriaContractRow>() }),
+});
+
+const NO_DATA = {
+  status: null,
+  title: null,
+  seats: null,
+  price: null,
+  startsAt: null,
+  cancelledAt: null,
+  room: null,
+  remote: null,
+  tenantId: null,
+};
+
+/** The in-memory table holding `title` unique among its live rows, as a unique index would. */
+class UniqueTitles extends InMemoryReadModelTable<CriteriaContractRow> {
+  private readonly titles = new Map<string, string | undefined>();
+
+  override insert(entry: StampedRow<CriteriaContractRow>): Promise<boolean> {
+    return this.holding(entry, () => super.insert(entry));
+  }
+
+  override replace(entry: StampedRow<CriteriaContractRow>, held: EventStamp): Promise<boolean> {
+    return this.holding(entry, () => super.replace(entry, held));
+  }
+
+  /** The title is taken before the write, as an index takes it for writers at once, and given back when nothing was written. */
+  private async holding(entry: StampedRow<CriteriaContractRow>, write: () => Promise<boolean>): Promise<boolean> {
+    const taken = [...this.titles].some(([key, title]) => key !== entry.key && title === entry.row?.title);
+
+    if (entry.row !== undefined && taken) {
+      throw new UniqueViolationError(entry.key);
+    }
+
+    const before = this.titles.get(entry.key);
+
+    this.titles.set(entry.key, entry.row?.title);
+
+    const written = await write();
+
+    if (!written) {
+      this.titles.set(entry.key, before);
+    }
+
+    return written;
+  }
+}
+
+// A store without a rebuild that holds a unique value: the writes at once are checked on its table alone.
+readModelRowsContract(runner, {
+  name: 'InMemoryReadModelTable holding a unique value, rows alone',
+  createTable: () => ({ table: new UniqueTitles() }),
+  uniqueTitle: true,
+});
+
+let readModelTable = new UniqueTitles();
+
+// In memory a deleted row is its key and its stamp.
 readModelStoreContract(runner, {
   name: 'InMemoryReadModelTable',
-  createTable: () => ({
-    table: new InMemoryReadModelTable<CriteriaContractRow>(),
-    unitOfWork: new InMemoryUnitOfWork(),
-  }),
+  createTableInUnitOfWork: () => {
+    readModelTable = new UniqueTitles();
+
+    return { table: readModelTable, unitOfWork: new InMemoryUnitOfWork() };
+  },
+  stored: async (key) => ({ ...NO_DATA, ...(await readModelTable.find(key))?.row, id: key }),
+  uniqueTitle: true,
 });

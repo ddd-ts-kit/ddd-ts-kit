@@ -1,5 +1,5 @@
 import type { AccessScope } from '@ddd-ts-kit/auth';
-import type { PageRequest } from '@ddd-ts-kit/kernel';
+import type { PageRequest } from '@ddd-ts-kit/kernel/application';
 import type {
   SearchNotificationsResult,
   SearchNotificationsSort,

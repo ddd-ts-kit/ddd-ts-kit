@@ -143,9 +143,9 @@ ruleTester.run('authz-in-application', authzInApplication, {
     ),
     at(
       ROUTE,
-      "import { resolveSession, sessionOf, type SessionAuthenticator } from '@ddd-ts-kit/auth';\nimport type { Session } from '@ddd-ts-kit/kernel';",
+      "import { resolveSession, sessionOf, type SessionAuthenticator } from '@ddd-ts-kit/auth';\nimport type { Session } from '@ddd-ts-kit/kernel/application';",
     ),
-    at(HANDLER, "import type { ExecutionContext, Session } from '@ddd-ts-kit/kernel';"),
+    at(HANDLER, "import type { ExecutionContext, Session } from '@ddd-ts-kit/kernel/application';"),
     at(AGGREGATE, "import type { Session } from '../value-objects/session.vo.js';"),
   ],
   invalid: [
@@ -217,14 +217,17 @@ ruleTester.run('authz-in-application', authzInApplication, {
       errors: [{ messageId: 'authInDomain' }],
     },
     {
-      ...at(AGGREGATE, "import { AggregateRoot, type Actor, type Actored } from '@ddd-ts-kit/kernel';"),
+      ...at(
+        AGGREGATE,
+        "import { AggregateRoot } from '@ddd-ts-kit/kernel';\nimport type { Actor, Actored } from '@ddd-ts-kit/kernel/application';",
+      ),
       errors: [
         { messageId: 'actorInDomain', data: { name: 'Actor' } },
         { messageId: 'actorInDomain', data: { name: 'Actored' } },
       ],
     },
     {
-      ...at(AGGREGATE, "import type { ExecutionContext, Session } from '@ddd-ts-kit/kernel';"),
+      ...at(AGGREGATE, "import type { ExecutionContext, Session } from '@ddd-ts-kit/kernel/application';"),
       errors: [
         { messageId: 'actorInDomain', data: { name: 'ExecutionContext' } },
         { messageId: 'actorInDomain', data: { name: 'Session' } },

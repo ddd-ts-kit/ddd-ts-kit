@@ -1,10 +1,11 @@
+export { CONCURRENCY_CONFLICT, ConcurrencyError, type ConcurrencyReason } from '@ddd-ts-kit/kernel';
 export {
-  CONCURRENCY_CONFLICT,
-  ConcurrencyError,
+  aggregateMapper,
+  loadedAt,
   optimisticUpdate,
   schemaNameOf,
   type VersionStep,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 export * from './unit-of-work/knex-context';
 export * from './unit-of-work/create-knex-unit-of-work';
 export * from './event-sourcing/add-event-store-tenant-column';
@@ -18,12 +19,18 @@ export * from './outbox/add-outbox-tenant-column';
 export * from './outbox/knex-outbox-store';
 export * from './outbox/knex-processed-event-store';
 export * from './columns/audit-columns';
+export * from './columns/json-column';
 export * from './columns/tenant-column';
 export * from './columns/audit-row';
 export * from './columns/tenant-row';
 export * from './columns/add-tenant-column-options';
 export * from './columns/add-tenant-column';
 export * from './sql/insert-ignoring-conflict';
+export * from './aggregates/aggregate-table';
+export * from './aggregates/save-aggregate';
+export * from './aggregates/save-tenant-aggregate';
+export * from './locks/advisory-lock';
+export * from './locks/try-advisory-lock';
 export * from './read-model/read-model-columns';
 export * from './read-model/predicate-to-knex';
 export * from './read-model/criteria-to-knex';
@@ -34,6 +41,7 @@ export * from './tenancy/cleared-tenant-condition-error';
 export * from './tenancy/ungrouped-or-error';
 export * from './tenancy/where-tenant';
 export * from './tenancy/tenant-table-target';
+export * from './tenancy/table-in';
 export * from './tenancy/tenant-table';
 export * from './tenancy/own-tenant-table';
 export * from './tenancy/derived-table';

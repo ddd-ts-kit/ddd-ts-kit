@@ -28,8 +28,6 @@ export const errorsFactoryName = defineRule<MessageId>({
   id: 'errors/factory-name',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Under "stack.refusals": "factories", a static factory of an error class is named after the refusal, in the words of the business, and its code is that name in constant case, alone or with the name of the concept. Under "named", the class is named after the refusal, never `...Error`, and a factory after what the refusal is about: for, with, because, on or at, then an upper-case letter, no digit.',
   messages: {
     vagueName:
       '`{{className}}.{{name}}` says that an error is built, not which rule refused. Name the factory after the refusal, as a domain expert would say it: `slotTaken`, `alreadyConfirmed`, `notFound`.',

@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { Command, Query } from '@ddd-ts-kit/kernel/application';
 import {
-  Command,
-  FixedClock,
   InMemoryCommandBus,
   InMemoryLogger,
   InMemoryMetrics,
-  Query,
   InMemoryQueryBus,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { loggingMiddleware, metricsMiddleware } from '../src';
 import { PairNotQuoted } from './support/pair-not-quoted';
 

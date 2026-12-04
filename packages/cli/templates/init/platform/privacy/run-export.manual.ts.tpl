@@ -2,9 +2,6 @@
 import { auditedPersonalDataExport } from '@ddd-ts-kit/audit';
 {{/if}}
 import {
-{{#if eventSourcing.on}}
-  EventStorePersonalDataExport,
-{{/if}}
   executionContext,
   exportDataSubject,
 {{#if tenancy.any}}
@@ -13,7 +10,10 @@ import {
   type Actor,
   type PersonalDataExport,
   type PersonalDataExportDocument,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+{{#if eventSourcing.on}}
+import { EventStorePersonalDataExport } from '@ddd-ts-kit/kernel/event-sourcing';
+{{/if}}
 import type { Platform } from '{{alias.platform}}/composition/platform{{alias.ext}}';
 import { dataSubjectExports } from '{{alias.platform}}/privacy/data-subject-exports{{alias.ext}}';
 

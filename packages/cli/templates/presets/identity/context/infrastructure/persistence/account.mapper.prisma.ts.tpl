@@ -1,4 +1,5 @@
-import type { AuditStamp } from '@ddd-ts-kit/kernel';
+import type { AuditStamp } from '@ddd-ts-kit/kernel/application';
+import { aggregateMapper } from '@ddd-ts-kit/kernel/infrastructure';
 import { Account } from '{{alias.context}}/domain/aggregates/account.aggregate{{alias.ext}}';
 import { DisplayName } from '{{alias.context}}/domain/value-objects/display-name.vo{{alias.ext}}';
 import { EmailAddress } from '{{alias.context}}/domain/value-objects/email-address.vo{{alias.ext}}';
@@ -6,19 +7,15 @@ import type { {{context.pascal}}Account as AccountRow } from '{{alias.generated}
 
 export type AccountColumns = Omit<AccountRow, 'version' | keyof AuditStamp>;
 
-export const AccountMapper = {
+export const AccountMapper = aggregateMapper({
   toDomain(row: AccountRow): Account {
-    const loaded = Account.rehydrate(row.id, {
+    return Account.rehydrate(row.id, {
       email: EmailAddress.create(row.email),
       displayName: DisplayName.create(row.displayName),
       status: row.status,
       provisionedAt: row.provisionedAt,
       deactivatedAt: row.deactivatedAt ?? undefined,
     });
-
-    loaded.version = row.version;
-
-    return loaded;
   },
 
   toRow(saved: Account): AccountColumns {
@@ -33,4 +30,4 @@ export const AccountMapper = {
       deactivatedAt: state.deactivatedAt ?? null,
     };
   },
-};
+});

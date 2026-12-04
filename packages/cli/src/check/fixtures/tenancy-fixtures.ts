@@ -1,6 +1,8 @@
+import { ADVISORY_LOCK_FIXTURES } from './tenancy-advisory-lock-fixtures';
 import type { Fixture } from './fixture';
 import { PATHS } from './paths';
 import { project } from './project';
+import { readModelListFiles } from './read-model-list-files';
 import { controlPlaneFixtures } from './control-plane-fixtures';
 import { tenancyBypass } from './tenancy-bypass';
 import { TENANCY_CONJUNCT_FIXTURES } from './tenancy-conjunct-fixtures';
@@ -33,7 +35,7 @@ const KNEX_UNSCOPED = `export class KnexInvoiceRepository {
 `;
 
 const DRIZZLE_SCOPED = `import { ownTenantCondition, tenantCondition } from '@ddd-ts-kit/drizzle/postgres';
-import { tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 
 export class DrizzleInvoiceRepository {
   findById(id: string) {
@@ -82,7 +84,7 @@ const readModel = (name: string, source: string, expected: Fixture['expect']): F
   ruleId: RULE,
   name: `read model store ${name}`,
   expect: expected,
-  files: project({ [READ_MODEL]: source }, tenancyConfig('knex')),
+  files: project({ [READ_MODEL]: source, ...readModelListFiles('KnexInvoiceTotals') }, tenancyConfig('knex')),
 });
 
 export const TENANCY_FIXTURES: readonly Fixture[] = [
@@ -208,6 +210,7 @@ export const TENANCY_FIXTURES: readonly Fixture[] = [
     'export class KnexInvoiceTotals extends KnexReadModelStore<Total> {\n  constructor(context: KnexContext, scope: ExecutionScope) {\n    super(context, { table: TABLE, tenant: scope });\n  }\n}\n',
     'pass',
   ),
+  ...ADVISORY_LOCK_FIXTURES,
   {
     ruleId: RULE,
     name: 'a project of one customer, which says nothing of tenancy',

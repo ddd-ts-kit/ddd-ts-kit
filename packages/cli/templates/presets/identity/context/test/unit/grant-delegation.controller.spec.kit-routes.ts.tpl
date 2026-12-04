@@ -1,6 +1,6 @@
 import { describe, expect, it } from '{{tests.module}}';
 import { routeOf } from '@ddd-ts-kit/http/testing';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { RecordingCommandBus } from '@ddd-ts-kit/kernel/testing';
 import { GrantDelegationCommand } from '{{alias.context}}/application/commands/grant-delegation/grant-delegation.command{{alias.ext}}';
 import { GrantDelegationController } from '{{alias.context}}/presentation/http/organisations/grant-delegation/grant-delegation.controller{{alias.ext}}';

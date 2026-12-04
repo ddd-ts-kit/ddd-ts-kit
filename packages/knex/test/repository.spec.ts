@@ -1,5 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Clock, DomainError, ExecutionScope, FixedClock } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainError } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { loadedAt } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { repositoryContract } from '@ddd-ts-kit/testing/contracts';
 import {
@@ -8,6 +11,7 @@ import {
   KnexContext,
   createKnexUnitOfWork,
   optimisticUpdate,
+  saveAggregate,
   schemaNameOf,
 } from '../src';
 import { createDatabase, type TestDatabase } from './support/database';
@@ -40,13 +44,14 @@ let next = 0;
 repositoryContract<Invoice>(
   { describe, it, expect, beforeEach, afterEach },
   {
-    name: 'A knex repository built on executor() and optimisticUpdate',
+    name: 'A knex repository built on executor() and saveTenantAggregate',
     createRepository: async () => {
       await database.truncate();
 
       return repository();
     },
     createAggregate: () => Invoice.draft(`inv-${(next += 1)}`, 100),
+    createAggregateKeepingJson: (value) => Invoice.draftWithDetails(`inv-${(next += 1)}`, 100, value),
     mutate: (invoice) => invoice.addCharge(50),
     idOf: (invoice) => invoice.id,
     stateOf: (invoice) => invoice.state,
@@ -61,8 +66,42 @@ describe('a repository declared with @Repository', () => {
   });
 });
 
+describe('saveAggregate, on a table no tenant column confines', () => {
+  const clock = new FixedClock(new Date('2026-03-01T10:00:00.000Z'));
+  const INVOICES = { schema: BILLING, table: 'invoices' };
+
+  const saved = (invoice: Invoice): Promise<void> =>
+    saveAggregate(createKnexUnitOfWork(database.knex), INVOICES, {
+      aggregate: invoice,
+      row: { id: invoice.id, amount: invoice.state.amount, status: invoice.state.status, tenant_id: 'acme' },
+      scope: scopeOf(ada),
+      clock,
+    });
+
+  it('inserts the row at version 1 with its creation stamp, then updates it while it holds the version it read', async () => {
+    await database.truncate();
+
+    const invoice = Invoice.draft('inv-plain', 100);
+
+    await saved(invoice);
+    invoice.addCharge(50);
+    await saved(invoice);
+
+    const row: unknown = await database.knex('invoices').withSchema(BILLING).where({ id: 'inv-plain' }).first();
+
+    expect(row).toMatchObject({ amount: 150, version: 2, created_by: 'ada', updated_by: 'ada' });
+    await expect(saved(loadedAt(Invoice.draft('inv-plain', 1), 1))).rejects.toBeInstanceOf(ConcurrencyError);
+  });
+});
+
 describe('optimisticUpdate', () => {
-  const aggregate = (version: number) => ({ id: 'inv-1', version });
+  class Versioned extends AggregateRoot {
+    constructor() {
+      super('inv-1');
+    }
+  }
+
+  const aggregate = (version: number) => loadedAt(new Versioned(), version);
 
   it('tells the write which version to expect and which to store, then moves the aggregate on', async () => {
     const invoice = aggregate(3);
@@ -94,7 +133,7 @@ describe('optimisticUpdate', () => {
   });
 
   it('raises a domain error, so presentation maps it like any other', () => {
-    expect(new ConcurrencyError('inv-1')).toBeInstanceOf(DomainError);
+    expect(new ConcurrencyError('inv-1', 'stale-write')).toBeInstanceOf(DomainError);
     expect(CONCURRENCY_CONFLICT).toBe('CONCURRENCY_CONFLICT');
   });
 

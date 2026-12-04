@@ -1,4 +1,4 @@
-import type { JobDefinition } from '@ddd-ts-kit/kernel';
+import type { JobDefinition } from '@ddd-ts-kit/kernel/application';
 import type { Instrumentation } from '../kernel/instrumentation';
 import type { Resolve } from '../wiring/resolve';
 import type { EffectiveJob } from './effective-job';

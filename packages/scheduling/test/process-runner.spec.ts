@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ConcurrencyError, InMemoryUnitOfWork, UnreadableProcessStateError } from '@ddd-ts-kit/kernel';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+import { UnreadableProcessStateError } from '@ddd-ts-kit/kernel/application';
+import { InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
 import { NoTimeoutJobError, StoredProcessRunner } from '../src';
 import { aProcessBench } from './support/a-process-bench';
 import { CloseDunning, DunningProcess, SendPaymentReminder } from './support/dunning-process';

@@ -1,4 +1,4 @@
-import type { IntegrationEvent, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 
 /** A provider that keeps every publication waiting until the test opens the gate. */
 export class GatedPublisher implements IntegrationEventPublisher {

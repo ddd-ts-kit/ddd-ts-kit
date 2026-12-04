@@ -1,7 +1,8 @@
 import { describe, expect, it } from '{{tests.module}}';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
 import { AllowAll } from '@ddd-ts-kit/auth/testing';
-import { createTestApplication, type ContextModule } from '@ddd-ts-kit/di';
+import { type ContextModule } from '@ddd-ts-kit/di';
+import { createTestApplication } from '{{di.entry}}';
 import { platformTestModule } from '{{alias.platform}}/composition/platform-test.module{{alias.ext}}';
 // ddd-ts-kit:imports
 // /ddd-ts-kit:imports

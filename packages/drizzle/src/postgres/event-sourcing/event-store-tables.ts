@@ -1,5 +1,5 @@
 import { bigint, integer, jsonb, smallint, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
-import { EVENT_STORE_TABLES } from '@ddd-ts-kit/kernel';
+import { EVENT_STORE_TABLES } from '@ddd-ts-kit/kernel/event-sourcing';
 import { tableIn } from '../schema/table-in';
 
 /**

@@ -1,4 +1,4 @@
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 /**
  * For a read model of tenant data: every row is written with the tenant of the work in

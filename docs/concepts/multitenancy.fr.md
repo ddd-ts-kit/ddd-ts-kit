@@ -1,5 +1,5 @@
 [English](multitenancy.md) · **Français**
-<!-- translation-of: multitenancy.md sha256:9684c7978f39f36a -->
+<!-- translation-of: multitenancy.md sha256:8799ec499884d1e4 -->
 
 # Multitenance
 
@@ -43,6 +43,9 @@ qui en porte un, `executionContext`, `InMemoryTenantDirectory` et les réglages 
 niveau des lignes lèvent `InvalidTenantIdError`, et `acrossTenants` refuse une élévation qui en
 nomme un (`InvalidTenantElevationError`). Rien de ce que contient un identifiant de *tenant* ne
 peut alors se lire comme un joker (`*`), une liste (`a,b`) ou un morceau de clé (`a:b`).
+`isTenantId` est exporté par la racine de `@ddd-ts-kit/kernel` : un objet-valeur qui lit un
+identifiant de *tenant* dans une adresse ou un jeton le vérifie avec la même grammaire, sous
+`domain/`.
 
 `tenantScopeOf(scope)` répond le *tenant* unique que nomme une écriture et refuse le travail qui
 n'en nomme aucun (`NoCurrentTenantError`) : une instruction ne peut pas s'exécuter sans portée
@@ -53,13 +56,13 @@ d'une élévation. Avec le double de test de la portée, ce que chacun répond :
 ```ts
 import {
   executionContext,
-  FixedExecutionScope,
   NoCurrentTenantError,
   systemActor,
   tenantKey,
   tenantReachOf,
   tenantScopeOf,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 
 const inAcme = new FixedExecutionScope(
   executionContext({ correlationId: 'req-42', actor: systemActor('demo'), origin: 'cli', tenantId: 'acme' }),
@@ -108,8 +111,14 @@ Ce que fournit chaque adaptateur, prouvé par `tenantIsolationContract`
 *repository* passe par les *helpers*, l'outbox garde le *tenant*, et la règle
 `tenancy/scoped-statement` du *checker* signale une instruction qui atteint une table directement
 depuis l'exécuteur, le client ou le *manager*, une ligne atteinte par sa seule clé, un registre de
-modèles de lecture construit sans son *tenant*. Les trois autres se câblent à la main à partir des *packages* pour l'instant ;
-`init` les refuse et dit quoi ajouter.
+modèles de lecture construit sans son *tenant*. Elle tient aussi l'autorisateur aux *tenants* de
+l'acteur, quel que soit le modèle d'accès (`TenantBoundAuthorizer` de `@ddd-ts-kit/auth`, autour
+de `createAuthorizer()`) : un cas d'usage dont l'exigence nomme un *tenant* est refusé à qui n'y
+appartient pas, et une liste à qui n'appartient pas au *tenant* du travail. Les trois autres se câblent à la main à partir des *packages* pour l'instant ;
+`init` les refuse et dit quoi ajouter. Avec
+`init --search opensearch`, les modèles de lecture tenus dans OpenSearch suivent la même stratégie :
+un index, chaque *tenant* derrière un alias filtré, depuis la plateforme seule
+([Modèles de lecture de recherche](../tools/search-read-models.fr.md)).
 
 La condition du *tenant* ne vaut pour chaque ligne que si elle reste en `and` avec tout le reste de
 l'instruction. SQL lie `and` avant `or` : une alternative écrite à côté de la condition est donc
@@ -139,7 +148,8 @@ passe par un *helper* qui lit le *tenant* dans la portée, lit par `tenantTable`
 <!-- checked sample -->
 ```ts
 // contexts/appointments/infrastructure/persistence/knex-appointment.repository.ts
-import { AggregateRoot, tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import {
   insertIgnoringConflict,
   optimisticUpdate,
@@ -207,6 +217,11 @@ export class KnexAppointmentRepository {
   }
 }
 ```
+
+La sauvegarde est écrite ici en entier pour montrer où va le *tenant*. Un *repository* généré
+appelle `saveTenantAggregate` de son *package* d'ORM, qui écrit la ligne dans le *tenant* du travail
+et y confine sa mise à jour ; `tenancy/scoped-statement` refuse `saveAggregate` sur des données de
+*tenant*.
 
 Un projet d'un seul client qui devient multitenant garde ses données : sur Knex, une migration
 appelle `addTenantColumn(knex, { schema, table, tenantOfExistingRows })` pour chaque table de
@@ -279,7 +294,8 @@ Trois règles tiennent quelle que soit la stratégie :
   *tenant* : `tenantCacheKey(scope, ...)`, `tenantKey(scope, ...)`, chaque segment encodé en
   pourcentage pour que deux listes de segments ne donnent jamais la même clé. Une clé construite
   sans eux est partagée par tous les *tenants*, ce qui ne convient qu'aux données de la
-  plateforme.
+  plateforme. L'aspect `cached` confine ses propres clés au *tenant* du travail, sauf s'il reçoit
+  `shared: true`.
 - **Journaux, traces, remontées d'erreurs et journal d'audit.** `logFieldsOf` écrit `tenantId`
   sur chaque ligne ; le journal d'audit garde une chaîne de hachage par *tenant* (`tenant:<id>`),
   pour que l'historique d'un *tenant* puisse être remis et vérifié seul. Sa recherche est
@@ -343,7 +359,13 @@ une brèche dans chaque *tenant*. À la place :
 <!-- checked sample -->
 ```ts
 // platform/support/appointments-for-a-ticket.ts
-import { acrossTenants, type AuditTrail, type Clock, type ExecutionScope, type IdGenerator } from '@ddd-ts-kit/kernel';
+import {
+  acrossTenants,
+  type AuditTrail,
+  type Clock,
+  type ExecutionScope,
+  type IdGenerator,
+} from '@ddd-ts-kit/kernel/application';
 
 // Résolus depuis le conteneur par la plateforme :
 declare const scope: ExecutionScope;
@@ -394,8 +416,9 @@ Un projet qui veut une purge confinée la lance plutôt par *tenant*, dans des c
   posé sur un élément n'atteint que cet élément, dont aucun autre *tenant* ne partage
   l'identifiant, mais celui posé sur le contexte d'un cas d'usage
   (`context:ordering operator user:olivia`) tient dans chaque *tenant* où la personne travaille.
-  Décidez par *tenant* ce que permet un cas d'usage sur aucun élément, par des rôles avec la
-  vérification du *tenant* ou sur un objet qui nomme le *tenant*
+  Décidez par *tenant* ce que permet un cas d'usage sur aucun élément, par une exigence qui nomme
+  son *tenant*, que `TenantBoundAuthorizer` refuse à qui n'y appartient pas quel que soit le
+  modèle, ou sur un objet qui nomme le *tenant*
   ([Choisir le contrôle d'accès](../guides/choosing-access-control.fr.md#préréglage-3--des-relations-zanzibar)).
 - **Un tenant par unité de travail.** Une requête HTTP qui doit écrire dans deux *tenants* fait
   deux unités de travail, à dessein : une transaction ne couvre jamais plusieurs *tenants*. Avec

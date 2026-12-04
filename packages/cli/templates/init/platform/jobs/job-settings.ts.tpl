@@ -1,4 +1,4 @@
-import type { JobSettings } from '@ddd-ts-kit/kernel';
+import type { JobSettings } from '@ddd-ts-kit/kernel/application';
 
 type Environment = Readonly<Record<string, string | undefined>>;
 

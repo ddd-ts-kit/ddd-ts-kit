@@ -1,4 +1,4 @@
-import { AuthorizedQuery, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor } from '@ddd-ts-kit/kernel/application';
 import type { Document } from '../../../domain/document';
 
 export class GetDocument extends AuthorizedQuery<Document> {

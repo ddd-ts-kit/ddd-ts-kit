@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:902a26aedf229889 -->
+<!-- translation-of: README.md sha256:a136a2bc61540947 -->
 
 # @ddd-ts-kit/events
 
@@ -12,7 +12,7 @@ une outbox transactionnelle, ainsi que le document AsyncAPI et le catalogue d'é
 npm i @ddd-ts-kit/events @ddd-ts-kit/validation zod
 ```
 
-![Un événement d'intégration à travers le package : dans la transaction de la commande, l'agrégat enregistre un événement du domaine, son publisher crée l'événement d'intégration à partir de sa déclaration et le publie vers le port IntegrationEventPublisher, lié à l'OutboxPublisher, qui ajoute un enregistrement en attente à la table outbox ; après la validation, l'OutboxRelay réclame l'enregistrement et le publie vers le broker ou le bus en mémoire, qui le livre au moins une fois à consume dans le contexte consommateur, qui le déduplique et lance le gestionnaire, ici la commande IssueInvoice. Une seule déclaration alimente le producteur, le consommateur, le registre, le document AsyncAPI et le catalogue](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/events-package-place.fr.svg)
+![Un événement d'intégration à travers le package : dans la transaction de la commande, l'agrégat enregistre un événement du domaine, son publisher crée l'événement d'intégration à partir de sa déclaration et le publie vers le port IntegrationEventPublisher, lié à l'OutboxPublisher, qui ajoute un enregistrement en attente à la table outbox ; après la validation, l'OutboxRelay réclame l'enregistrement et le publie vers le broker ou le bus en mémoire, qui le livre au moins une fois à consume dans le contexte consommateur, qui le déduplique et lance le gestionnaire, ici la commande IssueInvoice. Une seule déclaration alimente le producteur, le consommateur, le registre, le document AsyncAPI et le catalogue](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/events-package-place.fr.svg)
 
 ## Ce que contient le package
 
@@ -40,7 +40,12 @@ celui du consommateur ne changent pas.
 ```ts
 import { z } from 'zod';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
-import { InMemoryEventBus, InMemoryProcessedEventStore, InMemoryUnitOfWork, SystemClock } from '@ddd-ts-kit/kernel';
+import {
+  InMemoryEventBus,
+  InMemoryProcessedEventStore,
+  InMemoryUnitOfWork,
+  SystemClock,
+} from '@ddd-ts-kit/kernel/infrastructure';
 import {
   consume,
   defineIntegrationEvent,
@@ -196,7 +201,7 @@ Un consommateur qui copie l'un de ces champs garde une copie de la personne : il
 `personalFields` à côté de son *mapper*, et l'efface quand la plateforme annonce l'effacement de
 cette personne.
 
-Cette annonce est `dataSubjectErasedV1` de `@ddd-ts-kit/kernel`, type
+Cette annonce est `dataSubjectErasedV1` de `@ddd-ts-kit/kernel/application`, type
 `privacy.data-subject.erased`, charge utile `{ subjectId, erasedAt }` : l'id de la personne et de personne d'autre (qui a demandé est dans le journal d'audit), des
 identifiants seulement, l'événement n'efface rien par lui-même et ne porte rien à effacer. Il vit
 dans le kernel, puisque la couche application de chaque contexte le traite, et il a la forme d'une
@@ -219,7 +224,7 @@ après la validation, jamais pour une commande annulée. Un *publisher* n'est ja
 
 ```ts
 // contexts/ordering/application/integration/publishers/order-placed.publisher.ts
-import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @DomainEventHandler(OrderPlacedEvent)
@@ -282,8 +287,15 @@ export const messagingModule = defineContextModule({
 <!-- checked sample -->
 ```ts
 // main.ts
-import { createApplication, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
-import { Clock, ExecutionScope, Logger, scopedPublisher, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
+import {
+  Clock,
+  ExecutionScope,
+  Logger,
+  scopedPublisher,
+  type IntegrationEventPublisher,
+} from '@ddd-ts-kit/kernel/application';
 import {
   createEventRegistry,
   OutboxPublisher,
@@ -351,7 +363,7 @@ efface une personne des enregistrements des événements listés, quel que soit 
 lit la liste qu'écrit `ddd-ts-kit docs`), et `store.purgePublished(before)` garde
 la table petite.
 
-![La vie d'un enregistrement de l'outbox : ajouté en attente par la validation de la commande, réclamé par le relais quand il est dû, publié puis purgé ; une publication en échec le laisse en attente jusqu'à sa tentative suivante, après une attente exponentielle ; après maxAttempts tentatives, il est mort jusqu'à ce que retryDead le remette en attente](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/transactional-outbox-record-lifecycle.fr.svg)
+![La vie d'un enregistrement de l'outbox : ajouté en attente par la validation de la commande, réclamé par le relais quand il est dû, publié puis purgé ; une publication en échec le laisse en attente jusqu'à sa tentative suivante, après une attente exponentielle ; après maxAttempts tentatives, il est mort jusqu'à ce que retryDead le remette en attente](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/transactional-outbox-record-lifecycle.fr.svg)
 
 Le relais publie les enregistrements d'un lot un par un, si bien qu'un événement refusé par le
 fournisseur ne fait pas échouer ses voisins. Avec les valeurs par défaut (`baseMs: 1000`,
@@ -368,7 +380,8 @@ parcours :
 Le délai vaut `min(maxMs, baseMs * factor ** (attempts - 1))` ; passez
 `backoff: { baseMs, factor, maxMs }` pour le changer. `code` est le `code` de l'erreur quand il a
 la forme d'un identifiant, sinon le nom de sa classe : jamais son message, qui peut citer la
-charge utile, si bien que `onFailure` peut être journalisé tel quel.
+charge utile, si bien que `onFailure` peut être journalisé tel quel. Ce que lève `onFailure` est
+abandonné : un hook qui échoue n'interrompt jamais un tick et n'arrête jamais le relais.
 
 **Le traçage à travers l'outbox.** L'enveloppe porte `traceparent`, et chaque stockage d'outbox
 le persiste et le restitue exactement (la suite de contrat le vérifie). Avec
@@ -427,12 +440,12 @@ antérieur de même clé est encore en attente ou en échec. Le prix est le bloc
 suivants de sa clé (et de sa clé seulement) jusqu'à ce qu'il parte ou soit mort. Les événements
 pour lesquels `keyOf` donne `undefined` ne sont pas ordonnés.
 
-![Cinq enregistrements dans l'outbox, dans l'ordre de leur ajout : A1, A2, B1, A3, B2, où A est la clé order-1 et B la clé order-2, et la publication de A1 échoue. Avec l'ordre par défaut, A2, B1, A3 et B2 sont publiés dans le même tour et A1 est retenté plus tard, si bien que A2 et A3 doublent A1. Avec l'ordre per-key, B1 et B2 sont publiés, A2 et A3 sont retenus avec le code OUTBOX_HELD_FOR_ORDER, et une fois A1 parti lors de sa nouvelle tentative, A2 puis A3 suivent dans l'ordre](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/events-package-per-key-ordering.fr.svg)
+![Cinq enregistrements dans l'outbox, dans l'ordre de leur ajout : A1, A2, B1, A3, B2, où A est la clé order-1 et B la clé order-2, et la publication de A1 échoue. Avec l'ordre par défaut, A2, B1, A3 et B2 sont publiés dans le même tour et A1 est retenté plus tard, si bien que A2 et A3 doublent A1. Avec l'ordre per-key, B1 et B2 sont publiés, A2 et A3 sont retenus, reportés avec A1, et une fois A1 parti lors de sa nouvelle tentative, A2 puis A3 suivent dans l'ordre](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/events-package-per-key-ordering.fr.svg)
 
 Ce sur quoi il repose, et ce qu'il ne donne pas :
 
 - **Faites tourner un seul relais.** La mémoire de quel enregistrement bloque quelle clé vit dans
-  le relais, pas dans le stockage : le port `OutboxStore` est inchangé, et `claimBatch` seul ne
+  le relais, pas dans le stockage : le port `OutboxStore` ne garde aucune clé, et `claimBatch` seul ne
   peut pas savoir qu'un enregistrement antérieur attend sa nouvelle tentative. Deux relais côte à
   côte publient en concurrence.
 - **Un redémarrage l'oublie.** Si le processus redémarre pendant qu'un enregistrement est en
@@ -440,9 +453,10 @@ Ce sur quoi il repose, et ce qu'il ne donne pas :
   premier est publié le premier, une fois. Un ordre strict à travers les redémarrages exige la
   clé stockée avec l'enregistrement et une réclamation qui saute les clés ayant une ligne
   antérieure non publiée : un changement du port et de la table, qui n'est pas fait ici.
-- Un enregistrement retenu est replanifié avec la tête de sa clé et apparaît dans
-  `stats().failed` avec le code `OUTBOX_HELD_FOR_ORDER` ; les réclamations qu'il passe à attendre
-  ne sont pas comptées comme des tentatives de livraison par ce relais.
+- Un enregistrement retenu est reporté avec la tête de sa clé (`store.postpone(id, until)`) : il
+  attend, il n'a pas échoué. Les réclamations qu'il passe à attendre ne sont pas des tentatives,
+  et il n'apparaît pas dans `stats().failed`, sauf si l'une de ses propres publications a échoué
+  auparavant.
 - Un enregistrement **mort** cesse de bloquer sa clé (`onFailure` le signale avec `dead: true`).
   Réglez `maxAttempts: Infinity` si une clé doit plutôt rester bloquée que sauter un événement.
 - Le *broker* et le consommateur doivent eux aussi garder l'ordre : une partition ou une file
@@ -462,7 +476,7 @@ racine de composition ne construit aucun gestionnaire à la main :
 
 ```ts
 // contexts/billing/application/integration/handlers/invoice-on-order-placed.integration-handler.ts
-import { CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { orderPlaced, type OrderPlaced } from '@/contexts/ordering/published-language';
 
@@ -516,7 +530,7 @@ dont le gestionnaire a levé une exception est traité de nouveau quand il revie
 `run` imbriqué rejoint la transaction englobante), si bien que le gestionnaire n'a besoin de rien
 de particulier.
 
-![Une livraison à travers consume : la déclaration analyse l'événement ; un autre type ou une autre version est ignoré sans marque ; une charge utile invalide lève InvalidEventPayloadError, si bien que le fournisseur la retente ou l'envoie en file de rejet. Un événement valide entre dans une seule unité de travail, dans la portée d'exécution quand elle est fournie : le stockage des événements traités marque le couple du consommateur et de l'identifiant de l'événement ; quand le couple était déjà marqué, le gestionnaire est sauté ; sinon le gestionnaire s'exécute, et son succès valide la marque avec le changement d'état, tandis que son échec annule les deux, si bien que la nouvelle livraison est traitée](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/events-package-consume.fr.svg)
+![Une livraison à travers consume : la déclaration analyse l'événement ; un autre type ou une autre version est ignoré sans marque ; une charge utile invalide lève InvalidEventPayloadError, si bien que le fournisseur la retente ou l'envoie en file de rejet. Un événement valide entre dans une seule unité de travail, dans la portée d'exécution quand elle est fournie : le stockage des événements traités marque le couple du consommateur et de l'identifiant de l'événement ; quand le couple était déjà marqué, le gestionnaire est sauté ; sinon le gestionnaire s'exécute, et son succès valide la marque avec le changement d'état, tandis que son échec annule les deux, si bien que la nouvelle livraison est traitée](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/events-package-consume.fr.svg)
 
 Le nom du consommateur est la portée de l'idempotence : deux consommateurs du même événement le
 traitent chacun une fois, et renommer un consommateur lui fait traiter de nouveau chaque
@@ -643,9 +657,8 @@ ce qu'il ne garantit pas.
   `wakeOn` (le signal en mémoire, ou `LISTEN/NOTIFY` sur PostgreSQL) et gardez un long intervalle
   comme filet de sécurité.
 - **Exigences du publisher.** Aucune au-delà du port. Le bus en mémoire exécute les gestionnaires
-  dans `publish` et rejette quand l'un d'eux échoue, avec une `AggregateError` par défaut ;
-  construit avec `{ failures: 'as-thrown' }`, il rejette avec l'erreur du seul gestionnaire en
-  échec telle quelle, et le relais enregistre son `code` (`CONCURRENCY_CONFLICT`) comme
+  dans `publish` et rejette quand l'un d'eux échoue, avec l'erreur du seul gestionnaire en
+  échec telle quelle : le relais enregistre son `code` (`CONCURRENCY_CONFLICT`) comme
   `lastErrorCode`. Le relais retente alors l'enregistrement, si bien que la politique de nouvelles
   tentatives des consommateurs EST l'attente exponentielle du relais.
 - **Exigences du consommateur.** `consume` avec le stockage des événements traités et l'unité de
@@ -726,12 +739,19 @@ ce qu'il ne garantit pas.
 
 ### Ce qu'il faut surveiller sur l'outbox
 
-`store.stats()` donne `{ pending, failed, dead }` ; exposez-les comme des jauges.
+`store.stats()` donne `{ pending, failed, dead }`. Un relais qui reçoit `metrics` (le port
+`Metrics` du noyau) les pose après chaque passage comme les jauges `outbox_pending`,
+`outbox_failed` et `outbox_dead` ; le `startOutboxRelay` d'un projet généré lui passe les
+métriques de l'application.
+
+```ts
+const relay = new OutboxRelay({ store, publisher: broker, clock, metrics });
+```
 
 | Signal | Sens | Réaction |
 |---|---|---|
 | `dead > 0` | des enregistrements ont abandonné après `maxAttempts` | alerte ; corrigez la cause, puis `retryDead` |
-| `failed > 0` longtemps | le fournisseur refuse ou est hors service ; sous `per-key`, les enregistrements retenus comptent aussi ici (`OUTBOX_HELD_FOR_ORDER`) | regardez les codes donnés à `onFailure` |
+| `failed > 0` longtemps | le fournisseur refuse ou est hors service ; un enregistrement retenu pour l'ordre derrière un échec ne compte pas ici | regardez les codes donnés à `onFailure` |
 | `pending` qui grossit | le relais est plus lent que les producteurs, ou arrêté | vérifiez qu'il tourne ; augmentez `batchSize` |
 | âge de l'enregistrement en attente le plus ancien | le vrai délai de livraison | alerte au-delà de votre tolérance ; c'est une requête sur la table (`min(created_at) where status = 'pending'`), `stats()` ne le porte pas |
 | `onFailure({ kind: 'tick' })` | le stockage lui-même a échoué | santé de la base de données |

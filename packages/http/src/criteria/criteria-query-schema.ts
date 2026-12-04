@@ -1,4 +1,4 @@
-import type { Criteria, CriteriaDefinition } from '@ddd-ts-kit/kernel';
+import type { Criteria, CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
 import { customSchema, type Schema } from '@ddd-ts-kit/validation';
 import { criteriaParameters } from './criteria-parameters';
 import type { CriteriaQueryOptions } from './criteria-query-options';

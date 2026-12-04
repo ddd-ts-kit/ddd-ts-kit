@@ -88,7 +88,7 @@ describe('nest/no-parallel-pipeline', () => {
     const files = {
       'src/platform/http/invoices.controller.ts': lines(
         "import { Controller, Post } from '@nestjs/common';",
-        "import type { CommandBus } from '@ddd-ts-kit/kernel';",
+        "import type { CommandBus } from '@ddd-ts-kit/kernel/application';",
       ),
       'src/platform/http/billing.controller.ts': lines(
         "import { Controller, Get } from '@nestjs/common';",
@@ -96,13 +96,13 @@ describe('nest/no-parallel-pipeline', () => {
       ),
       'src/platform/http/served.controller.ts': lines(
         "import { Controller, Post } from '@nestjs/common';",
-        "import type { CommandBus } from '@ddd-ts-kit/kernel';",
+        "import type { CommandBus } from '@ddd-ts-kit/kernel/application';",
         "import { KitRoute } from '@ddd-ts-kit/http/nest';",
       ),
       'src/platform/http/health.controller.ts': lines("import { Controller, Get } from '@nestjs/common';"),
       'src/platform/http/invoices.controller.spec.ts': lines(
         "import { Controller } from '@nestjs/common';",
-        "import type { CommandBus } from '@ddd-ts-kit/kernel';",
+        "import type { CommandBus } from '@ddd-ts-kit/kernel/application';",
       ),
     };
 

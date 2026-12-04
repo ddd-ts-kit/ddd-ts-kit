@@ -1,4 +1,4 @@
-import type { AuthenticationMethod } from '@ddd-ts-kit/kernel';
+import type { AuthenticationMethod } from '@ddd-ts-kit/kernel/application';
 import type { Claims } from './claims';
 import { isServiceAccount } from './is-service-account';
 

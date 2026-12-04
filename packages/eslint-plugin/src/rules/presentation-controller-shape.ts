@@ -13,8 +13,6 @@ export const presentationControllerShape = defineRule<MessageId>({
   id: 'presentation/controller-shape',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A `*.controller.ts` file whose class carries `@Controller` of `@ddd-ts-kit/http` exports that one class, whose single public method is `handle`: one class per route.',
   messages: {
     severalClasses:
       'This controller file also exports {{className}}. One class answers one route: move {{className}} to its own folder under presentation/http/, next to its own schemas.',

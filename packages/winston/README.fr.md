@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:ab7605c80e1a9d8d -->
+<!-- translation-of: README.md sha256:16719f51cdd81550 -->
 
 # @ddd-ts-kit/winston
 
@@ -28,7 +28,7 @@ code qui journalise est le même avec `@ddd-ts-kit/pino` ou `StdoutLogger` : voi
 <!-- checked sample -->
 ```ts
 // platform/observability/create-logger.ts
-import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 import { createWinstonLogger, type WinstonLogger } from '@ddd-ts-kit/winston';
 
@@ -49,8 +49,9 @@ export function createLogger(scope: ExecutionScope, settings: LogSettings): Wins
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // en premier
 import { createLogger } from '@/platform/observability/create-logger';
-import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
 const scope = new AsyncLocalStorageExecutionScope();
 const logger = createLogger(scope, config.log);
@@ -62,7 +63,7 @@ const app = createApplication({
 process.once('SIGTERM', () => void shutdown());
 
 async function shutdown(): Promise<void> {
-  await app.stop(); // vide le rapporteur d'erreurs, puis le logger, en dernier : cela clôt le logger winston
+  await app.stop(); // vide le rapporteur d'erreurs, puis le logger, en dernier
   await tracing.shutdown();
 }
 ```
@@ -78,7 +79,7 @@ Une ligne de l'application, telle qu'elle est écrite :
 {"actorId":"user-1","context":"shipping","correlationId":"9f2c","environment":"production","level":"info","message":"order shipped","origin":"http","service":"shop-api","span_id":"00f067aa0ba902b7","tenantId":"acme","time":"2026-03-01T10:00:00.000Z","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
 ```
 
-![Le chemin d'un appel à logger.info à travers winston : sous le seuil, l'adaptateur s'arrête après une comparaison ; sinon il décrit les erreurs parmi les champs et en tient à l'écart level et message ; winston fusionne les champs de la ligne, les champs des enfants et son defaultMeta ; puis les formats s'exécutent dans l'ordre : correlationFields remplit depuis fields() les clés que personne n'a données, redactCredentials masque les clés de secret, isoTime écrit time, json ou la ligne lisible sérialise ; chaque transport écrit la ligne : la console par défaut, ou les fichiers, syslog ou le flux que vous donnez](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/winston-path-of-a-line.fr.svg)
+![Le chemin d'un appel à logger.info à travers winston : sous le seuil, l'adaptateur s'arrête après une comparaison ; sinon il décrit les erreurs parmi les champs et en tient à l'écart level et message ; winston fusionne les champs de la ligne, les champs des enfants et son defaultMeta ; puis les formats s'exécutent dans l'ordre : correlationFields remplit depuis fields() les clés que personne n'a données, redactCredentials masque les clés de secret, isoTime écrit time, json ou la ligne lisible sérialise ; chaque transport écrit la ligne : la console par défaut, ou les fichiers, syslog ou le flux que vous donnez](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/winston-path-of-a-line.fr.svg)
 
 **Corrélation.** `fields` est lu à chaque ligne écrite, par un format winston : aucun point
 d'appel ne passe d'identifiant. `traceLogFields(scope)` renvoie les identifiants de trace et de
@@ -92,14 +93,14 @@ l'emportent sur `fields` : le format ne remplit que les clés que personne n'a d
 un enfant) : ne liez donc pas dans un enfant une clé que `fields` renvoie si le *logger* peut
 être remplacé.
 
-![La valeur que prend une clé donnée deux fois, de la plus faible à la plus forte : avec pino et StdoutLogger, service, environment et base, puis les enfants, puis fields(), puis la ligne, qui l'emporte ; avec winston, fields(), puis les enfants, puis la ligne, puis service, environment et base, qui l'emportent](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/pino-which-value-wins.fr.svg)
+![La valeur que prend une clé donnée deux fois, de la plus faible à la plus forte : avec pino et StdoutLogger, service, environment et base, puis les enfants, puis fields(), puis la ligne, qui l'emporte ; avec winston, fields(), puis les enfants, puis la ligne, puis service, environment et base, qui l'emportent](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/pino-which-value-wins.fr.svg)
 
 **Une instance à vous.** Le projet qui configure déjà winston continue de le faire, et prend les
 formats qu'il veut :
 
 <!-- checked sample -->
 ```ts
-import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 import winston from 'winston';
 import { WinstonLogger, correlationFields, redactCredentials } from '@ddd-ts-kit/winston';
@@ -171,11 +172,14 @@ ligne, d'un enfant et de `fields` de la même façon. La valeur de ces clés est
 `[redacted]`, au premier niveau d'une ligne et un niveau en dessous (`headers.authorization`,
 `body.password`) :
 
-`password`, `authorization`, `cookie`, `set-cookie`, `token`, `secret`, `apiKey`, `api_key`,
-`access_token`, `refresh_token`, `accessToken`, `refreshToken`, `client_secret`
+`password`, `passwd`, `authorization`, `cookie`, `set-cookie`, `token`, `secret`, `apiKey`,
+`api_key`, `x-api-key`, `access_token`, `refresh_token`, `id_token`, `accessToken`,
+`refreshToken`, `idToken`, `client_secret`, `clientSecret`, `client-secret`, `private_key`,
+`privateKey`
 
-`redact: ['iban', 'ssn']` complète la liste. Les noms sont comparés exactement, casse comprise,
-et rien n'est cherché plus profond qu'un niveau : journalisez la partie que vous visez, pas une
+`redact: ['iban', 'ssn']` complète la liste. Les noms sont comparés quelle que soit leur casse
+(`Authorization`, `X-Api-Key`, `IBAN`), par `hiddenKeys` du noyau, et rien n'est cherché
+plus profond qu'un niveau, ni dans une liste : journalisez la partie que vous visez, pas une
 requête HTTP entière. Les objets que vous passez ne sont jamais modifiés : un objet imbriqué est
 copié quand une clé doit être masquée.
 
@@ -242,7 +246,7 @@ Une ligne sous le seuil coûte une comparaison : l'adaptateur interroge d'abord
 n'écartent la ligne. Le seuil d'une instance modifié en cours d'exécution
 (`instance.level = 'debug'`) est suivi par l'adaptateur et par ses enfants. `isLevelEnabled(level)`
 du port répond à la même question pour le niveau correspondant : interrogez-le avant de
-construire des champs coûteux. Une fois le *logger* vidé, il répond `false` pour chaque niveau.
+construire des champs coûteux. Une fois le *logger* clos, il répond `false` pour chaque niveau.
 
 `child(fields)` est un enfant winston : les champs sont liés une fois, et winston les fusionne
 sous les champs de chaque ligne. Trois choses diffèrent de ce que fait winston appelé
@@ -255,25 +259,38 @@ l'emporte sur un champ du même nom sur une ligne ou dans un enfant, là où les
 
 ## Vidage
 
-`flush(): Promise<void>` clôt le *logger* winston et se résout une fois que chacun de ses
-transports a écrit ce qui lui a été confié (leur événement `finish`). Il ne rejette jamais, et un
-second appel renvoie la même promesse. `app.stop()` l'appelle, en dernier, après l'arrêt des
-modules et le vidage du rapporteur d'erreurs : l'arrêt journalise lui aussi. Sans l'application
-du *package* di, appelez-le vous-même à cet endroit.
+`flush(): Promise<void>` se résout une fois que winston a confié à chacun de ses transports
+chaque ligne journalisée jusque-là, par le *logger* ou un enfant : aucune n'attend dans le flux
+du *logger* ni dans celui d'un transport. Il ne rejette jamais, et attend dix secondes au plus
+un transport qui ne répond pas. `app.stop()` l'appelle,
+en dernier, après l'arrêt des modules et le vidage du rapporteur d'erreurs : l'arrêt journalise
+lui aussi. Sans l'application du *package* di, appelez-le vous-même à cet endroit.
 
-| Une fois `flush()` résolu | `@ddd-ts-kit/winston` | `@ddd-ts-kit/pino` |
+Un vidage ne clôt rien, comme le dit le port et comme le fait `@ddd-ts-kit/pino` : une ligne
+journalisée ensuite est écrite comme les autres, et un vidage ultérieur l'attend à son tour. Ce
+qu'un transport fait d'une ligne qu'il a prise n'est pas attendu : le transport `File` de
+winston a pris chaque ligne quand `flush()` se résout et écrit les dernières dans son fichier
+pendant que le processus continue, et un transport sur un flux que vous avez ouvert vous-même
+(une *socket*, un flux de fichier donné au transport `Stream`) a confié ses lignes à ce flux,
+dont la fermeture vous revient.
+
+`end(): Promise<void>`, sur le `WinstonLogger`, est l'autre verbe : il clôt le *logger* winston
+et se résout une fois que chaque transport a terminé (leur événement `finish`), un fichier fermé
+sur toutes ses lignes. Il est définitif, puisqu'un *logger* winston ne se rouvre pas : ce qui
+est journalisé ensuite, par ce *logger* ou l'un de ses enfants, est écarté sans erreur,
+`isLevelEnabled` répond `false`, et un second appel renvoie la même promesse. Appelez-le là où
+le processus s'apprête à sortir de lui-même, après `app.stop()` :
+
+```ts
+await app.stop();
+await logger.end(); // avant un process.exit() : le transport File a fermé son fichier
+```
+
+| Une fois résolu | `flush()` | `end()` |
 |---|---|---|
-| une ligne journalisée | écartée, sans erreur | écrite, comme avant |
-| `isLevelEnabled(level)` | `false` pour chaque niveau | le seuil, comme avant |
-| un second `flush()` | la même promesse | un nouveau vidage |
-
-Le port appelle un vidage une fois, à l'arrêt, et ne précise pas ce qui est journalisé ensuite.
-Ici le vidage est définitif : un *logger* winston ne se rouvre pas, donc ce qui est journalisé
-ensuite, par ce *logger* ou l'un de ses enfants, est écarté sans erreur, et `isLevelEnabled`
-répond `false`. Tout ce qui doit être journalisé à propos de l'arrêt l'est avant le retour de
-`app.stop()`. Un transport sur un flux que vous avez ouvert vous-même (une *socket*, un flux de
-fichier donné au transport `Stream`) a confié ses lignes à ce flux quand `flush()` se résout :
-fermer ce flux vous revient.
+| une ligne journalisée | écrite, comme avant | écartée, sans erreur |
+| `isLevelEnabled(level)` | le seuil, comme avant | `false` pour chaque niveau |
+| un second appel | un nouveau vidage | la même promesse |
 
 ## Performances
 
@@ -335,7 +352,7 @@ contrat :
 ```ts
 import { Writable } from 'node:stream';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 import { loggerContract, type LoggedLine } from '@ddd-ts-kit/testing/contracts';
 import { createWinstonLogger } from '@ddd-ts-kit/winston';
 import winston from 'winston';

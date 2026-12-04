@@ -22,7 +22,7 @@ import { ExpireDelegationsJob } from '@/contexts/identity/application/scheduling
 import { DelegationRepository } from '@/contexts/identity/domain/repositories/delegation.repository';
 import { PersonRepository } from '@/contexts/identity/domain/repositories/person.repository';
 import { PracticeRepository } from '@/contexts/identity/domain/repositories/practice.repository';
-import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 
 export * from '@/contexts/identity/application/commands/add-member/add-member.command';
 export * from '@/contexts/identity/application/commands/add-member/add-member.handler';

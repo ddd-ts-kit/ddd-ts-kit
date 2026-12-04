@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ERRORS_DOCS } from '../src/check/explain/errors-docs';
-import { STANDARD_DOCS } from '../src/check/explain/standard-docs';
+import { errorsCodeUnique } from '../src/check/rules/errors-code-unique';
+import { governanceRecordedDeviation } from '../src/check/rules/governance-recorded-deviation';
 import { cli, exists, read, REPO_ROOT, tempDir, walk, write } from './helpers';
 
 const page = (file: string): string => fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
@@ -115,19 +115,19 @@ describe('guides, the examples of explain, in a project init wrote', () => {
   });
 
   it('errors/code-unique: the Bad sample is reported, the Good sample is accepted', () => {
-    const doc = ERRORS_DOCS['errors/code-unique'];
+    const { doc } = errorsCodeUnique;
 
-    write(root, CODES, `${doc?.bad}\n`.replace(/^\/\/ .*\n/, ''));
+    write(root, CODES, `${doc.bad}\n`.replace(/^\/\/ .*\n/, ''));
 
     expect(cli(root, 'check', '--rule', 'errors/code-unique').code).toBe(1);
 
-    write(root, CODES, `${doc?.good}\n`.replace(/^\/\/ .*\n/, ''));
+    write(root, CODES, `${doc.good}\n`.replace(/^\/\/ .*\n/, ''));
 
     expect(cli(root, 'check', '--rule', 'errors/code-unique').code).toBe(0);
   });
 
   it('governance/recorded-deviation: the Good sample is accepted without a warning', () => {
-    const good = STANDARD_DOCS['governance/recorded-deviation']?.good ?? '';
+    const { good } = governanceRecordedDeviation.doc;
     const lines = good.split('\n').filter((line) => line.startsWith('"'));
     const config = JSON.parse(read(root, 'ddd-ts-kit.config.json')) as Record<string, unknown>;
 
@@ -152,9 +152,13 @@ describe('guides, the examples of explain, in a project init wrote', () => {
 describe('guides, deploy-and-rollback, on the observability a generated project has', () => {
   const tree = tempDir('guides-deploy');
 
-  it('promises no metric the platform does not emit, and names the file init writes', () => {
+  it('names the metrics the platform emits and the file init writes them from', () => {
     expect(cli(tree, 'init').code).toBe(0);
-    expect(read(tree, 'src/platform/observability/create-metrics.ts')).toContain('return new NoopMetrics();');
+
+    expect(read(tree, 'src/platform/observability/create-metrics.ts')).toContain(
+      'return openTelemetryMetrics({ meterName: ',
+    );
+
     expect(exists(tree, '.env.example')).toBe(true);
     expect(exists(tree, 'docker')).toBe(false);
 
@@ -162,6 +166,9 @@ describe('guides, deploy-and-rollback, on the observability a generated project 
       expect(page(file), file).not.toMatch(/docker\/\.env/);
       expect(page(file), file).toContain('create-metrics.ts');
       expect(page(file), file).toContain('store.stats()');
+      expect(page(file), file).toMatch(/`openTelemetryMetrics\(\)` (of|de) `@ddd-ts-kit\/tracing`/);
+      expect(page(file), file).toMatch(/`outbox_pending`, `outbox_failed` (and|et) `outbox_dead`/);
+      expect(page(file), file).not.toContain('TODO(platform)');
     }
   });
 });
@@ -211,12 +218,12 @@ describe('guides, persistence, a jsonb column on Knex', () => {
     const mapper = walk(root).find((file) => file.endsWith('order.mapper.ts')) ?? '';
 
     expect(read(root, mapper)).toContain(
-      'A `jsonb` column holding an array or a string takes `JSON.stringify(value)` on Knex',
+      'A `jsonb` column holding an array or a string takes `jsonColumn(value)` of `@ddd-ts-kit/knex` on Knex',
     );
 
     for (const file of ['docs/tools/persistence.md', 'docs/tools/persistence.fr.md']) {
       expect(page(file), file).toContain('22P02');
-      expect(page(file), file).toContain('`JSON.stringify(value)`');
+      expect(page(file), file).toContain('`jsonColumn(value)`');
     }
   });
 });

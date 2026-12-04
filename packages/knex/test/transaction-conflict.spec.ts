@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TransactionConflictError, type EventToAppend } from '@ddd-ts-kit/kernel';
+import { TransactionConflictError } from '@ddd-ts-kit/kernel/infrastructure';
+import type { EventToAppend } from '@ddd-ts-kit/kernel/application';
 import { createEventStoreTables, createKnexEventSourcing, createKnexUnitOfWork } from '../src';
 import { createDatabase, type TestDatabase } from './support/database';
 

@@ -1,4 +1,4 @@
-import { isAnonymous, type Actor } from '@ddd-ts-kit/kernel';
+import { isAnonymous, type Actor } from '@ddd-ts-kit/kernel/application';
 import type { AccessScope } from '../authorization/access-scope';
 import type { Authorizer } from '../authorization/authorizer';
 import type { CheckRequest } from '../authorization/check-request';

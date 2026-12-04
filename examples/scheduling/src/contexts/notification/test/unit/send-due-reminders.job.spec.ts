@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { RoleBasedAuthorizer } from '@ddd-ts-kit/auth';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
-import { contextModule, createTestApplication, fake } from '@ddd-ts-kit/di';
+import { contextModule, fake } from '@ddd-ts-kit/di';
+import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 import * as notificationDeclarations from '@/contexts/notification/notification.declarations';
-import type { Message } from '@ddd-ts-kit/kernel';
+import type { Message } from '@ddd-ts-kit/kernel/application';
 import { platformTestModule } from '@/platform/composition/platform-test.module';
 import { notificationPermissions } from '@/contexts/notification/notification.permissions';
 import { SendDueRemindersCommand } from '@/contexts/notification/application/commands/send-due-reminders/send-due-reminders.command';

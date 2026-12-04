@@ -1,4 +1,4 @@
-import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel';
+import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel/application';
 import {
   tenantKeyOf,
   type ClaimedJob,
@@ -72,13 +72,15 @@ export class PrismaJobStore<Tx extends PrismaRawQueries> implements JobStore {
       skipDuplicates: true,
     });
 
-    if (count === 1 || job.idempotencyKey === undefined) {
+    if (count === 1) {
       return { id: job.id, duplicate: false };
     }
 
-    const kept = await this.jobs().findFirst({
-      where: { name: job.name, tenantId, idempotencyKey: job.idempotencyKey },
-    });
+    // Skipped for the key, or for the id alone: a job already kept either way.
+    const kept =
+      job.idempotencyKey === undefined
+        ? undefined
+        : await this.jobs().findFirst({ where: { name: job.name, tenantId, idempotencyKey: job.idempotencyKey } });
 
     return { id: kept?.id ?? job.id, duplicate: true };
   }
@@ -98,7 +100,12 @@ export class PrismaJobStore<Tx extends PrismaRawQueries> implements JobStore {
 
       await this.jobs().updateMany({
         where: { id: { in: ids } },
-        data: { status: 'running', attempts: { increment: 1 }, leaseUntil: new Date(now.getTime() + leaseMs) },
+        data: {
+          status: 'running',
+          attempts: { increment: 1 },
+          claims: { increment: 1 },
+          leaseUntil: new Date(now.getTime() + leaseMs),
+        },
       });
 
       const order = new Map(ids.map((id, index) => [id, index]));
@@ -190,10 +197,10 @@ export class PrismaJobStore<Tx extends PrismaRawQueries> implements JobStore {
     return { waiting, running, dead };
   }
 
-  /** Changes the row only while this attempt holds it. */
+  /** Changes the row only while the claim of this lease holds it. */
   private async holding(lease: JobLease, data: PrismaJobUpdate): Promise<boolean> {
     const { count } = await this.jobs().updateMany({
-      where: { id: lease.id, status: 'running', attempts: lease.attempt },
+      where: { id: lease.id, status: 'running', claims: lease.claim },
       data,
     });
 

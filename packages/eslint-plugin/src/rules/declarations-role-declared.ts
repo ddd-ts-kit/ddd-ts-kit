@@ -1,3 +1,4 @@
+import type { DeclaredRole } from '@ddd-ts-kit/architecture';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 import { className, type ClassNode } from '../support/classes/class-name';
 import { exportedClasses } from '../support/classes/exported-classes';
@@ -13,7 +14,6 @@ import { WRITTEN_NAMES } from '../support/declarations/written-names';
 import { declaredRoleOf } from '../support/declarations/declared-role-of';
 import { isDeclaredStyle } from '../support/declarations/is-declared-style';
 import { writtenName } from '../support/declarations/written-name';
-import type { DeclaredRole } from '../support/declarations/declared-role';
 import { defineRule, type Report } from '../support/rule/define-rule';
 import { inContext } from '../support/imports/in-context';
 
@@ -24,8 +24,6 @@ export const declarationsRoleDeclared = defineRule<MessageId>({
   id: 'declarations/role-declared',
   type: 'problem',
   recommended: 'error',
-  description:
-    'In a declared-style project, a role file exports a class carrying the decorator of its role, names are written as string literals, and the domain declares nothing.',
   messages: {
     undeclared: `This file is a role file of the declared style (\`*.{{suffix}}.ts\` under {{folder}}/) but exports no class carrying \`@{{expected}}\`. Put \`@{{expected}}(...)\` from "${DECLARATIONS_ENTRY}" on the exported class: a class that does not say what it is is in no assembly and is never registered.`,
     wrongRole:

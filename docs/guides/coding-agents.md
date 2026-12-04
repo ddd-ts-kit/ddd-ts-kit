@@ -2,14 +2,14 @@
 
 # The plugin for coding agents: Claude Code, Codex, GitHub Copilot
 
-The [ddd-ts-kit repository](https://github.com/gbourgeat/ddd-ts-kit) is the marketplace of the plugin
+The [ddd-ts-kit repository](https://github.com/ddd-ts-kit/ddd-ts-kit) is the marketplace of the plugin
 for three coding agents:
 
 | Agent | Install | A skill is called |
 |---|---|---|
-| Claude Code | `/plugin marketplace add gbourgeat/ddd-ts-kit`, then `/plugin install ddd-ts-kit@ddd-ts-kit` | `/ddd-ts-kit:start` |
-| Codex | `codex plugin marketplace add gbourgeat/ddd-ts-kit`, then install `ddd-ts-kit` from `/plugins` and trust its hooks in `/hooks` | `$start` |
-| Copilot CLI | `copilot plugin marketplace add gbourgeat/ddd-ts-kit`, then `copilot plugin install ddd-ts-kit@ddd-ts-kit` | by its name, `start` |
+| Claude Code | `/plugin marketplace add ddd-ts-kit/ddd-ts-kit`, then `/plugin install ddd-ts-kit@ddd-ts-kit` | `/ddd-ts-kit:start` |
+| Codex | `codex plugin marketplace add ddd-ts-kit/ddd-ts-kit`, then install `ddd-ts-kit` from `/plugins` and trust its hooks in `/hooks` | `$start` |
+| Copilot CLI | `copilot plugin marketplace add ddd-ts-kit/ddd-ts-kit`, then `copilot plugin install ddd-ts-kit@ddd-ts-kit` | by its name, `start` |
 | Copilot cloud agent, VS Code | declared by the `.github/copilot/settings.json` that `init` writes: the cloud agent installs it, VS Code recommends it | by its name, `start` |
 
 Twenty-six skills, in the order a project meets them:
@@ -95,15 +95,18 @@ an `alias.*`, a diff, merge or filter driver, `diff.external`, an `include.path`
 helper, a pager, a tool of `mergetool` or `difftool`, a `gpg` program, a `protocol.*`), given by
 `-c` or `--config-env`, or a variable of the environment that hands git a program or settings
 (`GIT_EXTERNAL_DIFF`, `GIT_PAGER`, `GIT_EDITOR`, `GIT_SSH_COMMAND`, `GIT_CONFIG_*`...), asks the
-project owner before a suppression, a skipped test or a change of the rules is written by the
-editor tools, checks
+project owner before a suppression or a skipped test is written in a source, a test or a script
+(a document that only names one is prose), or a change of the rules is written by the editor
+tools, checks
 every written file and returns the violations with their fix (the first five of a Codex patch, the
 others named as not checked; with `"dependenciesBeforeWrite": true`, on trial,
 it refuses before the write a new import that breaks a dependency rule), and refuses to finish while
 architecture errors remain in a tree with uncommitted changes (a clean tree is left to the
 pre-commit hook and the pipeline; a check that does not end in time, or that answers more than the
-64 MiB the guard reads, lets the session finish and says so;
-a session start past ten seconds of CLI calls skips the ones left and says it was cut short). With `"formatOnWrite": true` in the config (written by `init` for a new project), it first runs the Biome
+64 MiB the guard reads, lets the session finish and says so; while a `context-builder` the
+session launched still works in that checkout, seen within three minutes and not stopped since, the
+turn ends to wait for it and the guard says why, then refuses again once none works;
+a session start past ten seconds of CLI calls skips the ones left and says it was cut short). With `"formatOnWrite": true` in the config (written by `init` for a new project), and outside the regulated profile, it first runs the Biome
 the project installed on the written file (the bin of its `@biomejs/biome` package, `format --write`, one file,
 never another formatter), so that the layout is settled at the write and the lint findings
 that follow a wrapped line come back in the same output; a run that fails changes nothing. It reminds, without blocking, when the uncommitted changes exceed
@@ -154,17 +157,33 @@ that does not answer in full compares nothing, and the guard says so. A file of 
 worker until it is put back with the command the guard names: its committed content (`git checkout
 <commit> -- <path>`, then `git commit` when a commit changed it), the content it had before the
 command when it was already changed (kept under `.ddd-ts-kit/guard/held/`), `git mv` back for a
-rename, `rm` for a new file. A file left changed in the working tree of the session's checkout (not
-one the conductor commits or merges meanwhile) or a change of those packages is said once, for the
-conductor, who alone knows whether it made it. What the project's own scripts (`npm run format`,
+rename, `rm` for a new file. A file past 16 MiB is compared by its size and time, unread, and no copy
+of it is kept: already changed before the command, it is said, not held, and the worker names it in
+its report. A file left changed in the working tree of the session's checkout (not
+one the conductor commits or merges meanwhile) is said to the worker once and refuses nothing: the
+worker puts nothing back there and names it in its report, for the conductor, who alone knows
+whether it made the change. A change of those packages refuses the next call once, for the conductor too,
+and so does a change of what the guard stands on there: the config of the kit, the settings, hooks
+and plugins of a coding agent, a scope file. What the project's own scripts (`npm run format`,
 `lint:fix`, `regenerate`, `docs:generate`, `openapi:generate`, `events:generate`, not run in another
 folder by `--prefix`, `-C`, `--dir` or `--filter`), alone on the line, rewrite outside the scope among the files their tools rewrite (code, JSON, `docs/`) is said
 with the script that rewrote it, not held: the worker leaves it out of its commits. The scope is pinned at the worker's first
-call: a scope file removed or changed stops it until the conductor restores it, and the mode of the
-guard is pinned with it, so a config of the worktree that turns the guard off, or grows past what
+call, and the pin follows the worker: it is kept under the git directory the worktrees of the
+repository share (`ddd-ts-kit/guard/` there), so a call that starts in another checkout is judged
+against the worktree pinned, and told to run as `cd <worktree> && ...`. Where several workers have
+a worktree, a first command that names none pins nothing: it reads, and what it writes is refused
+until a command names its worktree, or an editor tool a file under it. A pin that cannot be read
+holds every call until the conductor launches the worker again. A scope file removed or changed (its context, its base, its base commit or its branch) stops the worker until the conductor restores it, and the mode of the
+guard is pinned with it, so a config that turns the guard off, in the worktree or in another checkout
+of the repository, or grows past what
 the guard reads, does not lift a worker, its change being compared as any other. A branch the worker
-merges into its own is its work: only what the trunk holds is the trunk's. The kit's own
-`merge-trunk` is not noted, and an install of the lockfile leaves the packages out of the note. It
+merges into its own is its work: only what the trunk holds is the trunk's. The trunk is the `base`
+its scope file recorded when the worker was pinned (a branch of the repository, an integration
+branch as well as the main one), the branch `origin/HEAD` names, `main` or `master`, each as it
+stood before the command that merged: a trunk fetched and merged by one command is not known yet,
+so the fetch goes in a command of its own, or `merge-trunk` does both. A merge of any other branch
+is held without a command to undo it, and the worker reports it to the conductor. The kit's own
+`merge-trunk` is not noted, unless `--trunk` names another ref than that base, and an install of the lockfile leaves the packages out of the note. It
 refuses a dependency change and another formatter than `npm run format`. The `architecture-reviewer`, the
 `domain-explorer` and the `story-verifier` change no file of a project by the shell, nor its work
 tree by git (they read with `git show` and `git diff`). A sub-agent is refused
@@ -228,13 +247,19 @@ program (a bare `npx` or `pnpm`, `git checkout`/`stash`), or a redirection to a 
 which only the CLI and that agent make. The judge itself reads git without adding or committing,
 and runs the kit only to read (`acceptance` without `--lock`, `list`, `describe`, `explain`,
 `status`, `story`, `stories`, `story-check`). No hook
-runs on every tool call: an ordinary session starts no more processes than before. It fails open: a broken guard never blocks work, which makes it a guide, not a security boundary: it runs the project's own `ddd-ts-kit` CLI and Biome from `node_modules` (the bin each package names, with Node, never one installed above the top of the repository, and no config nor CLI in a folder another user may write, the shared temp directory above all), and of what code it cannot read writes, it compares only what is noted above: other git-ignored files and the places outside those checkouts are not enumerated, and the state it keeps between two calls lies in the project, within reach of code that aims at the guard; to isolate an agent, see [Sandboxing coding agents](agent-sandbox.md). Set
-`"guard": "advise"` in the config to be asked instead of refused, `"off"` to silence it.
+runs on every tool call: an ordinary session starts no more processes than before. It fails open: a broken guard never blocks work, which makes it a guide, not a security boundary: it runs the project's own `ddd-ts-kit` CLI and Biome from `node_modules` (the bin each package names, with Node, never one installed above the top of the repository, and no config nor CLI in a folder another user may write, the shared temp directory above all; under [the regulated profile](agent-sandbox.md#the-regulated-profile) it runs neither, so no check at the write nor at the stop), and of what code it cannot read writes, it compares only what is noted above: other git-ignored files and the places outside those checkouts are not enumerated, and the state it keeps between two calls lies in the project, within reach of code that aims at the guard; to isolate an agent, see [Sandboxing coding agents](agent-sandbox.md). Set
+`"guard": "advise"` in the config to be asked instead of refused, `"off"` to silence it. A refusal or
+a question of the guard opens with the id of the rule that took it (`ddd-ts-kit [worker-scope]: ...`,
+`ddd-ts-kit [held-changes]: ...`): a report, an issue or a deviation cites the rule by it.
 
 Each agent gets what its host runs. The skills work in all three. The six agents are sub-agents
 of Claude Code; Codex loads no agent from a plugin, and one session per worktree takes the place
 of `context-builder`. The hook runs wherever the host runs the hooks of a plugin: it reads the
-patches of Codex and the tool calls of Copilot as well as those of Claude Code. Codex cannot put
+patches of Codex, the tool calls of Copilot and the editor tools of VS Code as well as those of
+Claude Code. VS Code keeps no matcher, so there each hook of an event runs on every tool: a tool
+the guard names a reader (`read_file`, `list_dir`, the searches, `memory` when it views) writes
+nothing, and a tool it does not name that gives a `path` is judged as a write
+([ADR-0007](../adr/0007-the-guard-names-the-readers-of-vs-code.md)). Codex cannot put
 a question to the user, so what Claude Code asks the project owner is said to the user there,
 and left to the checks of the pipeline.
 
@@ -288,17 +313,17 @@ rule id named here is unknown to the CLI, or when a skill has no row.
 | `fix` | `story-scope --kind fix`, `acceptance <code> --gate written` and `--lock` on the regression specs of `## Regression`, the guard in the worktree of a fix (no code before the lock, no edit of a locked spec by a sub-agent), the `acceptance-judge` agent | the locked spec is held unchanged; that it passes is proven by the test runner, not by `acceptance` |
 | `pull-request` | the checks of the pull request and the branch protection (a code owner approves); the guard of the worktree of the story while it works | nothing of the kit reads the review threads: the skill does |
 | `scaffold` | the guard refuses a hand-written file of a role; `tree/closed`, `tree/documented-paths`, `naming/suffix`, `naming/one-concept-per-file`, `naming/business-name`, `naming/search-not-list`, `test/spec-required`, `test/builder-required`, `lifecycle/status-through-machine`, `process/sends-commands-only`, `scheduling/job-name`, `scheduling/job-registered`, `scheduling/job-triggers-use-case` | |
-| `use-case` | the controls of `scaffold`, then `application/handler-shape`, `application/command-query-separation`, `domain/aggregate-encapsulation`, `domain/value-object-class`, `domain/value-object-immutability`, `domain/no-generic-error`, `domain-events/dispatched-on-save`, `domain-events/transactional-before-commit`, `errors/code-listed`, `errors/code-unique`, `errors/through-factory`, `presentation/controller-shape`, `presentation/controller-delegates`, `schema/presentation-only`, `schema/no-duplicate-shape`, the tests of the context run by `verify-slice` | |
+| `use-case` | the controls of `scaffold`, then `application/handler-shape`, `application/command-query-separation`, `domain/aggregate-encapsulation`, `domain/value-object-class`, `domain/value-object-immutability`, `domain/no-generic-error`, `domain-events/dispatched-on-save`, `domain-events/transactional-before-commit`, `errors/code-listed`, `errors/code-unique`, `errors/through-factory`, `files/upload-content-rule`, `presentation/controller-shape`, `presentation/controller-delegates`, `schema/presentation-only`, `schema/no-duplicate-shape`, the tests of the context run by `verify-slice` | |
 | `integration-event` | `events/defined-in-published-language`, `events/name-declared-once`, `events/name-format`, `events/outbox-required`, `events/consumer-idempotent`, `event-sourcing/upcaster-required` (the stored-events lock), the event catalog and the AsyncAPI document compared by `docs --check` | |
 | `wiring` | `ports/abstract-class`, `ports/no-token-constant`, `ports/no-concrete-dependency`, `ports/implements-never-extends`, `ports/value-import`, `declarations/role-declared`, `declarations/constructor-injection`, `declarations/barrel-current`, `declarations/port-adapter-wired`, `composition/only-in-module`, the barrel regenerated by `docs` | |
-| `persistence` | `layer/domain-purity`, `layer/application-inward`, `files/port-not-connector`, `persistence/migration-history`, `persistence/primary-key-order`, `persistence/no-file-content`, `tenancy/scoped-statement`, the contract suites, the coverage floor of `infrastructure/` (`test/coverage-governed`) | an adapter without its contract suite is reported by `test/spec-required` only when its spec file is missing |
+| `persistence` | `layer/domain-purity`, `layer/application-inward`, `files/port-not-connector`, `search/store-from-platform`, `persistence/migration-history`, `persistence/primary-key-order`, `persistence/no-file-content`, `persistence/read-model-listed`, `tenancy/scoped-statement`, the contract suites, the coverage floor of `infrastructure/` (`test/coverage-governed`) | an adapter without its contract suite is reported by `test/spec-required` only when its spec file is missing |
 | `access-control` | `authz/declared`, `authz/granted`, `authz/in-application`, `authz/actor-explicit`, `authz/policy-asked`, `authz/scope-narrows`, `authz/resource-modelled`, `authz/system-actor-granted`, `authz/fields-by-schema`, `presentation/guard-at-the-edge` | |
-| `cross-cutting` | `aspects/outside-in`, `tracing/platform-only`, `standard/no-parallel-interface`, `purity/no-system-clock`, `purity/no-ambient-randomness`, `purity/no-environment`, `presentation/shared-cache-varies` | |
+| `cross-cutting` | `aspects/outside-in`, `aspects/timeout-covers-delegate`, `tracing/platform-only`, `standard/no-parallel-interface`, `purity/no-system-clock`, `purity/no-ambient-randomness`, `purity/no-environment`, `presentation/shared-cache-varies` | |
 | `testing` | `test/no-mocks`, `test/spec-required`, `test/builder-required`, `test/helper-placed`, `test/coverage-governed`, `test/acceptance-black-box`, the shape of a test (`test/no-only-no-skip`, `test/title-states-a-rule`, `test/no-logic`, `test/assertion-present`, `test/refusal-by-code`, `test/no-snapshot`), the acceptance lock | a regression spec is locked only inside a fix story |
 | `clean-code` | `clean/stepdown`, `clean/function-size`, `clean/file-size`, `clean/blank-lines`, `clean/braces`, `clean/one-export-per-file`, `clean/no-escape-hatch`, `clean/no-commented-out-code`, `clean/no-noise-comment`, `clean/no-flag-argument`, `clean/no-hash-private`, `clean/no-magic-number`, `clean/formatted` (Biome in the commit hook and in the pipeline), `language/no-technical-name` | the formatter runs at the commit and in CI, not at the write |
 | `document` | `docs --check` (`npm run docs:check`, the `docs` gate of the pipeline), `declarations/barrel-current`, `tree/context-doc`, `sdk --check` | |
 | `extract-service` | `context/extractable`, `context/published-language-only`, `imports/alias-only`, the per-context entry point `generate service` writes and its boot test | |
-| `deviation` | `governance/recorded-deviation`, `config/suppression-needs-reason`, `config/rule-off-everywhere`, the guard asks the owner before a suppression, a skipped test or a change of the rules | |
+| `deviation` | `governance/recorded-deviation`, `config/suppression-needs-reason`, `config/unused-suppression`, `config/rule-off-everywhere`, the guard asks the owner before a suppression, a skipped test or a change of the rules | |
 | `quality-gate` | `npm run verify`, the `Stop` hook of the guard (it refuses to finish while architecture errors remain in uncommitted changes), the `gate` job of the pipeline | |
 | `commit-discipline` | `check --commit-size` (advice), commitlint in the `commit-msg` hook and the title check of the pipeline | the size is advised, never refused: a choice of the kit, kept |
 

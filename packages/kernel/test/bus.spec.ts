@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  Command,
-  DuplicateHandlerError,
-  HandlerNotFoundError,
-  InMemoryCommandBus,
-  InMemoryQueryBus,
-  Query,
-  unitOfWorkMiddleware,
-} from '../src';
+import { Command, DuplicateHandlerError, HandlerNotFoundError, Query, type CommandHandler } from '../src/application';
+import { InMemoryCommandBus, InMemoryQueryBus, InMemoryUnitOfWork, unitOfWorkMiddleware } from '../src/infrastructure';
 
 class PlaceOrder extends Command<string> {
   constructor(readonly sku: string) {
@@ -44,6 +37,23 @@ describe('InMemoryCommandBus', () => {
     await expect(bus.execute(new PlaceOrder('x'))).rejects.toBeInstanceOf(HandlerNotFoundError);
 
     expect(() => bus.register(CancelOrder, { execute: async () => undefined })).toThrow(DuplicateHandlerError);
+  });
+
+  it('rejects, and never throws, whenever the handler fails, with or without a middleware', async () => {
+    const failing: CommandHandler<CancelOrder> = {
+      execute: () => {
+        throw new Error('before its first await');
+      },
+    };
+
+    const bare = new InMemoryCommandBus().register(CancelOrder, failing);
+    const wrapped = new InMemoryCommandBus().register(CancelOrder, failing).use((_message, next) => next());
+
+    for (const bus of [bare, wrapped]) {
+      const executed = bus.execute(new CancelOrder('o-1'));
+
+      await expect(executed).rejects.toThrow('before its first await');
+    }
   });
 
   it('runs middlewares outside in, around the handler', async () => {
@@ -93,12 +103,13 @@ describe('InMemoryCommandBus', () => {
 
   it('opens a unit of work for commands only', async () => {
     let opened = 0;
+    const unitOfWork = new InMemoryUnitOfWork();
 
     const middleware = unitOfWorkMiddleware({
       run: (work) => {
         opened += 1;
 
-        return work();
+        return unitOfWork.run(work);
       },
     });
 

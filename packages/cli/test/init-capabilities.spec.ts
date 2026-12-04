@@ -75,7 +75,7 @@ describe('integration events', () => {
     const root = initProject();
 
     const relay =
-      'const relay = startOutboxRelay({\n  store: persistence.outbox,\n  publisher: application.eventBus,\n  intervalMs: config.outboxRelayIntervalMs,\n  logger: application.logger,\n});';
+      'const relay = startOutboxRelay({\n  store: persistence.outbox,\n  publisher: application.eventBus,\n  intervalMs: config.outboxRelayIntervalMs,\n  logger: application.logger,\n  metrics: application.metrics,\n});';
 
     expect(read(root, 'src/main.ts')).toContain(relay);
     expect(read(root, 'src/main.ts')).toContain('events: inProcessEvents(),');
@@ -101,7 +101,7 @@ describe('integration events', () => {
     expect(initFailure('--broker', 'rabbitmq', '--orm', 'none').code).toBe(2);
 
     expect(platform(root, 'events/custom-event-bus.ts')).toContain(
-      "private readonly delivery = new InMemoryEventBus({ failures: 'as-thrown' });",
+      'private readonly delivery = new InMemoryEventBus();',
     );
 
     expect(exists(root, 'src/platform/events/custom-event-bus.contract.spec.ts')).toBe(true);
@@ -109,6 +109,27 @@ describe('integration events', () => {
 });
 
 describe('authentication and authorization', () => {
+  it.each(['rbac', 'abac', 'rebac', 'custom'])(
+    'in a project with tenants, holds the model %s to the tenants of the actor, the same way',
+    (authz) => {
+      const bound = "new TenantBoundAuthorizer({ model: createAuthorizer(), rowsConfinedBy: 'stores' })";
+      const container = initProject('--authz', authz, '--orm', 'knex', '--tenancy', 'shared-table');
+      const byHand = initProject('--authz', authz, '--orm', 'knex', '--tenancy', 'shared-table', '--di', 'manual');
+
+      expect(platform(container, 'auth/authorization/authorization.ts')).toContain(`return ${bound};`);
+      expect(platform(container, 'auth/authorization/authorization.ts')).toContain('authorizer: tenantBound(),');
+      expect(platform(byHand, 'composition/create-platform.ts')).toContain(`const authorizer = ${bound};`);
+
+      expect(platform(byHand, 'composition/create-platform.ts')).toContain(
+        'new UseCaseProtection(authorizer, onDecision, scope);',
+      );
+
+      expect(platform(initProject('--authz', authz), 'auth/authorization/authorization.ts')).not.toContain(
+        'TenantBound',
+      );
+    },
+  );
+
   it.each([
     ['rbac', 'roles/roles.ts', 'new RoleBasedAuthorizer({ roles, systemRole: Role.System })'],
     ['abac', 'attributes/attribute-policies.ts', 'policies: attributePolicies'],
@@ -139,7 +160,7 @@ describe('authentication and authorization', () => {
     const root = initProject('--authz', 'rebac');
 
     expect(platform(root, 'auth/authorization/permissions.ts')).toContain(
-      'export const permissions = PermissionRegistry.of(',
+      'export const permissions = PermissionRegistry.of(...permissionSets);',
     );
 
     expect(platform(root, 'auth/authorization/permissions.ts')).toContain('// ddd-ts-kit:permission-sets');
@@ -162,6 +183,17 @@ describe('authentication and authorization', () => {
     );
 
     expect(platform(initProject(), 'config/load-config.ts')).not.toContain('development header');
+  });
+
+  it('refuses to start without NODE_ENV while the relation tuples live in memory', () => {
+    const root = initProject('--authz', 'rebac');
+
+    expect(platform(root, 'config/load-config.ts')).toContain(
+      "'NODE_ENV must be set: the in-memory relation tuple store of createTupleStore runs in development and test only, and an unset NODE_ENV says neither'",
+    );
+
+    expect(read(root, '.env.example')).toContain('the application refuses to start without NODE_ENV');
+    expect(platform(initProject(), 'config/load-config.ts')).not.toContain('relation tuple store');
   });
 
   it('writes the .env a new project starts from, NODE_ENV=development in it, and keeps the one of the team', () => {

@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CommandBus,
-  DomainError,
-  ErrorReporter,
-  InMemoryErrorReporter,
-  NoopErrorReporter,
-  type ErrorReport,
-} from '@ddd-ts-kit/kernel';
-import { createApplication, createTestApplication, defineContextModule, fake, kernelModule } from '../src';
+import { DomainError } from '@ddd-ts-kit/kernel';
+import { CommandBus, ErrorReporter, type ErrorReport } from '@ddd-ts-kit/kernel/application';
+import { InMemoryErrorReporter, NoopErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
+import { defineContextModule, fake, kernelModule } from '../src';
+import { createApplication, createTestApplication } from './support/on-container';
 import { lazyErrorReporter } from '../src/kernel/lazy-error-reporter';
 import { PlaceOrder } from './support/ordering/application/commands/place-order/place-order.command';
 import { OrderRepository } from './support/ordering/domain/repositories/order.repository';

@@ -1,16 +1,19 @@
 import {
-  AsyncLocalStorageExecutionScope,
   NoCurrentTenantError,
   executionContext,
   systemActor,
   type ExecutionScope,
   type StoredProcess,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { asTenant } from '../execution/as-tenant';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';
 import { ContractSuite } from './contract-suite';
-import { failureOf } from './failure-of';
+import { failureOf } from '../scenarios/failure-of';
+import { codeOf } from '../scenarios/code-of';
+import { conflictOf } from './conflict-of';
+import { STALE_WRITE } from './stale-write';
 
 /** The process store port of the kernel, restated so that a store of any package fits. */
 export interface ProcessStoreUnderContract {
@@ -28,20 +31,21 @@ export interface ProcessStoreContractOptions {
   /** A fresh, empty store; called before each test. */
   createStore(): Awaitable<ProcessStoreUnderContract>;
   /** The unit of work over the same context as the store just created: the contract then proves that a rolled back save leaves nothing. */
-  readonly unitOfWork?: () => UnitOfWorkOfTheStore;
+  readonly createUnitOfWork?: () => UnitOfWorkOfTheStore;
   /**
    * The store over the same table as the one `createStore` just created, keeping each instance in
    * the tenant `scope` names; called after `createStore`, it empties nothing. The contract then
    * proves that each tenant has its instances of its own, under the keys another tenant uses too.
    */
-  readonly storeInTenant?: (scope: ExecutionScope) => Awaitable<ProcessStoreUnderContract>;
+  readonly createStoreInTenant?: (scope: ExecutionScope) => Awaitable<ProcessStoreUnderContract>;
 }
 
 /**
  * What every `ProcessStore` guarantees: an instance comes back as saved, JSON state, armed
  * timeouts and end included; a save at a version that is not the next one is refused with the
- * code `CONCURRENCY_CONFLICT`, also when two first saves race; in a unit of work, a save
- * shares its fate; and, in the tenant of the work, an instance is its tenant's alone.
+ * code `CONCURRENCY_CONFLICT` and the reason `stale-write`, the code also when two first saves
+ * race; in a unit of work, a save shares its fate; and, in the tenant of the work, an instance is
+ * its tenant's alone.
  */
 export function processStoreContract(runner: ContractRunner, options: ProcessStoreContractOptions): void {
   new ProcessStoreSuite(runner, options).describe(`${options.name} (process store contract)`);
@@ -65,12 +69,12 @@ class ProcessStoreSuite extends ContractSuite<ProcessStoreUnderContract> {
     this.keeps();
     this.refusesStaleVersions();
 
-    if (this.options.unitOfWork !== undefined) {
-      this.sharesTheUnitOfWork(this.options.unitOfWork);
+    if (this.options.createUnitOfWork !== undefined) {
+      this.sharesTheUnitOfWork(this.options.createUnitOfWork);
     }
 
-    if (this.options.storeInTenant !== undefined) {
-      this.keepsEachTenantApart(this.options.storeInTenant);
+    if (this.options.createStoreInTenant !== undefined) {
+      this.keepsEachTenantApart(this.options.createStoreInTenant);
     }
   }
 
@@ -101,7 +105,7 @@ class ProcessStoreSuite extends ContractSuite<ProcessStoreUnderContract> {
         await failureOf(() => this.subject.save(anInstance(3))),
       ];
 
-      this.expect(failures.map(codeOf)).toEqual(['CONCURRENCY_CONFLICT', 'CONCURRENCY_CONFLICT']);
+      this.expect(failures.map(conflictOf)).toEqual([STALE_WRITE, STALE_WRITE]);
       this.expect((await this.subject.load(NAME, 'invoice-1'))?.version).toBe(1);
     });
 
@@ -116,10 +120,10 @@ class ProcessStoreSuite extends ContractSuite<ProcessStoreUnderContract> {
     });
   }
 
-  private sharesTheUnitOfWork(unitOfWork: () => UnitOfWorkOfTheStore): void {
+  private sharesTheUnitOfWork(createUnitOfWork: () => UnitOfWorkOfTheStore): void {
     this.it('leaves nothing behind a unit of work that rolled back', async () => {
       await failureOf(() =>
-        unitOfWork().run(async () => {
+        createUnitOfWork().run(async () => {
           await this.subject.save(anInstance(1));
           throw new Error('the step failed');
         }),
@@ -129,8 +133,10 @@ class ProcessStoreSuite extends ContractSuite<ProcessStoreUnderContract> {
     });
   }
 
-  private keepsEachTenantApart(storeInTenant: (scope: ExecutionScope) => Awaitable<ProcessStoreUnderContract>): void {
-    const tenantStore = () => storeInTenant(ProcessStoreSuite.scope);
+  private keepsEachTenantApart(
+    createStoreInTenant: (scope: ExecutionScope) => Awaitable<ProcessStoreUnderContract>,
+  ): void {
+    const tenantStore = () => createStoreInTenant(ProcessStoreSuite.scope);
 
     this.hidesAnInstanceFromAnotherTenant(tenantStore);
     this.letsTwoTenantsUseOneKey(tenantStore);
@@ -148,7 +154,7 @@ class ProcessStoreSuite extends ContractSuite<ProcessStoreUnderContract> {
 
       const changed = await failureOf(() => this.as(GLOBEX, () => store.save(anInstance(2))));
 
-      this.expect(codeOf(changed)).toBe('CONCURRENCY_CONFLICT');
+      this.expect(conflictOf(changed)).toEqual(STALE_WRITE);
       this.expect(await this.as(ACME, () => store.load(NAME, 'invoice-1'))).toEqual(anInstance(1));
     });
   }
@@ -209,8 +215,4 @@ function anInstance(version: number): StoredProcess {
     ended: false,
     timeouts: { 'second-reminder': 'job-7' },
   };
-}
-
-function codeOf(failure: unknown): unknown {
-  return typeof failure === 'object' && failure !== null ? Reflect.get(failure, 'code') : undefined;
 }

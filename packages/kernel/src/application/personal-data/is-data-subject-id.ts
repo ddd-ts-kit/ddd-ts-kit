@@ -1,4 +1,4 @@
-import { isTenantId } from '../tenancy/is-tenant-id';
+import { isTenantId } from '../../domain/is-tenant-id';
 
 /**
  * Whether a value may name a data subject: letters, digits, `_` and `-`, at most 63 characters,

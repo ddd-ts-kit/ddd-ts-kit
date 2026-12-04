@@ -1,4 +1,4 @@
-import { type Clock, type IdGenerator } from '@ddd-ts-kit/kernel';
+import { type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { Practice } from '@/contexts/identity/domain/aggregates/practice.aggregate';
 import { PersonNotRegistered } from '@/contexts/identity/domain/errors/person-not-registered.error';

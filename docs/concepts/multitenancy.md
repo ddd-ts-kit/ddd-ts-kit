@@ -37,7 +37,8 @@ one, a broker treats an envelope that carries one as poison, `executionContext`,
 `InMemoryTenantDirectory` and the settings of row-level security throw `InvalidTenantIdError`,
 and `acrossTenants` refuses an elevation that names one (`InvalidTenantElevationError`). Nothing
 a tenant id holds can then be read as a wildcard (`*`), a list (`a,b`) or a part of a key
-(`a:b`).
+(`a:b`). `isTenantId` is exported by the root of `@ddd-ts-kit/kernel`: a value object that reads a
+tenant id out of an address or a token checks it with the same grammar, under `domain/`.
 
 `tenantScopeOf(scope)` answers the one tenant a write names and refuses work that names none
 (`NoCurrentTenantError`): a statement cannot run unscoped by omission. `tenantReachOf(scope)` is
@@ -48,13 +49,13 @@ the scope, what each answers:
 ```ts
 import {
   executionContext,
-  FixedExecutionScope,
   NoCurrentTenantError,
   systemActor,
   tenantKey,
   tenantReachOf,
   tenantScopeOf,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 
 const inAcme = new FixedExecutionScope(
   executionContext({ correlationId: 'req-42', actor: systemActor('demo'), origin: 'cli', tenantId: 'acme' }),
@@ -102,8 +103,14 @@ on PostgreSQL:
 `init --tenancy shared-table` generates the first strategy on the four ORMs: every repository
 through the helpers, the outbox keeping the tenant, and the rule `tenancy/scoped-statement` of the
 checker reporting a statement that reaches a table straight from the executor, the client or the
-manager, a row reached by its key alone, a read model store built without its tenant. The three others
-are wired by hand from the packages for now; `init` refuses them and says what to add.
+manager, a row reached by its key alone, a read model store built without its tenant. It holds
+the authorizer to the tenants of the actor too, whatever the access model
+(`TenantBoundAuthorizer` of `@ddd-ts-kit/auth`, around `createAuthorizer()`): a use case whose
+requirement names a tenant is refused to who does not belong to it, and a list to who does not
+belong to the tenant of the work. The three others
+are wired by hand from the packages for now; `init` refuses them and says what to add. With
+`init --search opensearch` the read models kept in OpenSearch follow the same tenancy: one index,
+each tenant behind a filtered alias, from the platform alone ([Search read models](../tools/search-read-models.md)).
 
 The tenant condition holds for every row only as a conjunct of the statement. SQL binds `and`
 before `or`, so an alternative written beside the condition is outside it. Alternatives go in a
@@ -131,7 +138,8 @@ a helper that reads the tenant from the scope, reads through `tenantTable`, writ
 <!-- checked sample -->
 ```ts
 // contexts/appointments/infrastructure/persistence/knex-appointment.repository.ts
-import { AggregateRoot, tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import {
   insertIgnoringConflict,
   optimisticUpdate,
@@ -200,6 +208,10 @@ export class KnexAppointmentRepository {
 }
 ```
 
+The save is written out here to show where the tenant goes. A generated repository calls
+`saveTenantAggregate` of its ORM package, which writes the row in the tenant of the work and
+confines its update to it; `tenancy/scoped-statement` refuses `saveAggregate` on tenant data.
+
 A project of one customer that becomes multi-tenant keeps its data: on Knex, a migration calls
 `addTenantColumn(knex, { schema, table, tenantOfExistingRows })` for each table of tenant data
 (the rows already there go to the customer it served, then the column is required and indexed)
@@ -262,7 +274,8 @@ Three rules hold whatever the strategy:
 - **Caches, rate limits and locks.** A key of a shared store is confined to the tenant:
   `tenantCacheKey(scope, ...)`, `tenantKey(scope, ...)`, each segment percent-encoded so that
   two lists of segments never give one key. A key built without it is shared by every tenant,
-  which is right for platform data only.
+  which is right for platform data only. The `cached` aspect confines its own keys to the tenant of
+  the work, unless told `shared: true`.
 - **Logs, traces, error reports and the audit trail.** `logFieldsOf` writes `tenantId` on every
   line; the audit trail keeps one hash chain per tenant (`tenant:<id>`), so that a tenant's
   history can be handed over and verified alone. Its search is confined to the tenant of the work
@@ -323,7 +336,13 @@ every tenant. Instead:
 <!-- checked sample -->
 ```ts
 // platform/support/appointments-for-a-ticket.ts
-import { acrossTenants, type AuditTrail, type Clock, type ExecutionScope, type IdGenerator } from '@ddd-ts-kit/kernel';
+import {
+  acrossTenants,
+  type AuditTrail,
+  type Clock,
+  type ExecutionScope,
+  type IdGenerator,
+} from '@ddd-ts-kit/kernel/application';
 
 // Resolved from the container by the platform:
 declare const scope: ExecutionScope;
@@ -373,7 +392,8 @@ A purge that a project wants confined runs per tenant instead, in contexts of th
 - **A relationship holds in every tenant.** A tuple of ReBAC names no tenant: one on an element
   reaches that element alone, its id shared by no other tenant, but one on the context of a use
   case (`context:ordering operator user:olivia`) holds in every tenant the person works in.
-  Decide per tenant what a use case on no element allows, by roles with the tenant check or on an
+  Decide per tenant what a use case on no element allows, by a requirement that names its tenant,
+  which `TenantBoundAuthorizer` refuses to who does not belong to it whatever the model, or on an
   object that names the tenant ([Choosing access control](../guides/choosing-access-control.md#preset-3-relationships-zanzibar)).
 - **One tenant per unit of work.** A request that must write to two tenants is two units of
   work, on purpose: one transaction never spans tenants. On database per tenant, work of another

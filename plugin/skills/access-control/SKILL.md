@@ -65,7 +65,7 @@ npx ddd-ts-kit generate query <ctx> <UseCase> --public --json
   generated handler spec already proves that an actor without it is refused.
 - A guard is another thing: a control at the edge over a set of routes, named in `guards` of
   a `@RouteGroup` or of a controller (`Authenticated`, `HasRole(Role.Auditor)`, `HasScope('invoices:read')`, `TenantMember`, `Public`, or a
-  guard of the project in `presentation/http/guards/*.guard.ts`). It reads the caller and the
+  guard of the project in `presentation/http/guards/*.guard.ts`, `shared/presentation/http/guards/` in a context with modules). It reads the caller and the
   request, answers 401 or 403 before the controller runs (before the request is read when it
   decides on the caller alone, through `admit`), and never loads an element
   (`presentation/guard-at-the-edge`). It never replaces the permission: a job or an event
@@ -92,7 +92,7 @@ A policy is a named, pure, unit-tested class in `application/authorization/*.pol
 asks `Access.authorize(command.actor, permission, appointment)`, the loaded aggregate named after its concept. Every
 handler of a use case requiring that permission must ask it: `authz/policy-asked` reports one that
 does not or drops the decision of a `decide`, and at run time its result is refused with `PolicyNotAskedError`, or with `PolicyDenialIgnoredError` when it answers a success with no question on it allowed, and rolled back. The
-generators write the question about the message; replace the message by the loaded aggregate. A rule that holds whoever asks ("not after publication") is an invariant: it goes in
+generated policy refuses everybody until its rule is written, and the generators write the question about an element, never the message: the aggregate a birth builds, what a query read, or a `TODO(domain)` where a handler that still refuses will ask. A rule that holds whoever asks ("not after publication") is an invariant: it goes in
 the aggregate.
 
 ## Searches
@@ -156,6 +156,8 @@ stop at the first answer that changes the model (the guide
    the vocabulary in `SessionScopes`.
 5. Do **several customers** share the deployment? Add a tenancy strategy (skill
    `ddd-ts-kit:persistence`), roles per tenant, `TenantMember` on the routes of tenant data.
+   `init` then wraps the authorizer in `TenantBoundAuthorizer`, outermost: a requirement that
+   names a tenant is refused to who is outside it.
 
 | Model | Fits when | Costs |
 |---|---|---|

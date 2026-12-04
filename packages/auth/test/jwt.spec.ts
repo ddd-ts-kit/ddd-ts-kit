@@ -1,6 +1,6 @@
 import { inspect } from 'node:util';
 import { describe, expect, it } from 'vitest';
-import { anonymousActor } from '@ddd-ts-kit/kernel';
+import { anonymousActor } from '@ddd-ts-kit/kernel/application';
 import { SignJWT, UnsecuredJWT, exportJWK, generateKeyPair, type JWTPayload } from 'jose';
 import { DEFAULT_JWT_ALGORITHMS, InvalidCredentialError } from '../src';
 import { JwtAuthenticator } from '../src/jwt';

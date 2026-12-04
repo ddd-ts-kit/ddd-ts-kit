@@ -243,7 +243,8 @@ describe('init --force keeps what the team wrote where the generators write', ()
     scaffoldEverything(root, DEFAULT_STACK, FULL);
 
     const value = 'builder.bind(InvoiceStatusContract).toValue({ read: () => undefined });';
-    const module = read(root, PLATFORM_MODULE).replace('builder.bind(InvoiceStatusContract).toValue({});', value);
+    const refusing = /builder\.bind\(InvoiceStatusContract\)\.toFactory[^;]*;\n *\}\);/;
+    const module = read(root, PLATFORM_MODULE).replace(refusing, value);
     const settings = "'billing.cancel-stale-invoices': { enabled: environment['STALE'] === 'yes', timeoutMs: 5000 },";
 
     write(root, PLATFORM_MODULE, module);
@@ -286,5 +287,20 @@ describe('init --force keeps what the team wrote where the generators write', ()
     expect(forced.stdout).toContain('Nothing the generators wired is lost');
     expect(forced.stdout).not.toContain('is gone');
     expect(forced.stdout).not.toContain('could not keep');
+  });
+});
+
+describe('init --force with the flags of the first init', () => {
+  it('applies a preset once: its context stays as written and a note says so', () => {
+    const flags = ['--orm', 'knex', '--authn', 'keycloak', '--tenancy', 'shared-table', '--privacy', 'on'];
+    const root = initProject(...flags, '--preset', 'identity');
+
+    commitAll(root);
+
+    const forced = ok(cli(root, 'init', ...flags, '--preset', 'identity', '--force'));
+
+    expect(forced.stdout).toContain('the identity preset is already applied: its context is yours');
+    expect(git(root, 'diff')).toBe('');
+    expect(git(root, 'status', '--short')).toBe('');
   });
 });

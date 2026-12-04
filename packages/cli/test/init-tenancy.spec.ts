@@ -66,10 +66,65 @@ describe('init --tenancy', () => {
     );
 
     expect(knexAdapter).toContain('tenantTable<InvoiceRow>(this.database, this.scope, TABLE)');
-    expect(knexAdapter).toContain('ownTenantTable<InvoiceRow>(this.database, this.scope, TABLE)');
+    expect(knexAdapter).toContain('await saveTenantAggregate(this.database, TABLE, {');
     expect(knexAdapter).not.toContain('executor()<');
     expect(drizzleAdapter).toContain('tenantCondition(invoices.tenantId, this.scope)');
-    expect(drizzleAdapter).toContain('ownTenantCondition(invoices.tenantId, this.scope)');
+    expect(drizzleAdapter).toContain('await saveTenantAggregate(this.database, invoices, {');
+  });
+});
+
+describe('the fake of a tenant-scoped aggregate', () => {
+  const FAKE = 'src/contexts/billing/test/fakes/invoice.repository.fake.ts';
+  const CONTRACT = 'src/contexts/billing/test/integration/invoice.repository.contract.spec.ts';
+
+  const CONFINED =
+    'Both pass tenantIsolationContract too: FakeInvoiceRepository is confined to the tenant of the scope it is given, `acme` when it is built alone. A spec about several tenants hands it the executionScope of its harness.';
+
+  function withInvoices(...flags: string[]): { project: string; notes: string } {
+    const project = initProject(...flags, '--context', 'billing:core');
+
+    cli(project, 'generate', 'aggregate', 'billing', 'Invoice', '--allow-name');
+
+    const notes = cli(project, 'generate', 'repository', 'billing', 'Invoice', '--allow-name').stdout;
+
+    return { project, notes };
+  }
+
+  it.each([
+    ['drizzle', 'Drizzle'],
+    ['knex', 'Knex'],
+    ['prisma', 'Prisma'],
+    ['typeorm', 'TypeOrm'],
+  ])(
+    'is confined to the scope it is given, and passes the tenant isolation contract its %s adapter passes',
+    (orm, prefix) => {
+      const { project, notes } = withInvoices('--orm', orm, '--tenancy', 'shared-table');
+      const fake = read(project, FAKE);
+      const contract = read(project, CONTRACT);
+
+      expect(fake).toContain("import { InMemoryRepository, oneTenantScope, snapshots } from '@ddd-ts-kit/testing';");
+      expect(fake).toContain('  constructor(scope: ExecutionScope = oneTenantScope()) {');
+      expect(fake).toContain('      { confinedTo: scope },\n    );');
+      expect(notes).toContain(CONFINED);
+      expect(notes).toContain(CONFINED);
+
+      expect(contract).toContain(
+        "  name: 'FakeInvoiceRepository',\n  elevatedReads: true,\n  createRepository: (scope) => new FakeInvoiceRepository(scope),",
+      );
+
+      expect(contract).toContain(
+        `  name: '${prefix}InvoiceRepository',\n  elevatedReads: true,\n  createRepository: async (scope) => {\n    await database.reset();\n\n    return new ${prefix}InvoiceRepository(database.persistence.database, scope, clock);`,
+      );
+    },
+  );
+
+  it('stays a repository of no tenant in a project of one customer', () => {
+    const { project, notes } = withInvoices();
+
+    expect(notes).not.toContain('tenantIsolationContract');
+    expect(read(project, FAKE)).toContain('  constructor() {\n    super(\n      snapshots({');
+    expect(read(project, FAKE)).not.toContain('confinedTo');
+    expect(read(project, CONTRACT)).not.toContain('tenantIsolationContract');
   });
 });
 
@@ -116,11 +171,7 @@ describe('init --tenancy on Prisma and TypeORM', () => {
     const schema = read(typeorm, 'src/contexts/billing/infrastructure/persistence/billing.schema.ts');
 
     expect(prismaAdapter).toContain('.findFirst({\n      where: { id, ...tenantWhere(this.scope) },\n    });');
-    expect(prismaAdapter).toContain('where: { id: state.id, version: expected, ...ownTenantWhere(this.scope) },');
-
-    expect(prismaAdapter).toContain(
-      'const row = { ...state, ...tenantScopeOf(this.scope), ...stampCreation(this.scope, this.clock) };',
-    );
+    expect(prismaAdapter).toContain('await saveTenantAggregate(this.database.client().billingInvoice, {');
 
     expect(prismaAdapter).not.toContain('.findUnique(');
     expect(model).toContain('  tenantId     String   @map("tenant_id")\n');
@@ -132,13 +183,7 @@ describe('init --tenancy on Prisma and TypeORM', () => {
 
     expect(typeormAdapter).toContain('findOneBy(invoices, { id, ...tenantWhere(this.scope) })');
 
-    expect(typeormAdapter).toContain(
-      'const guarded = { id: state.id, version: expected, ...ownTenantWhere(this.scope) };',
-    );
-
-    expect(typeormAdapter).toContain(
-      'const row = { ...state, ...tenantScopeOf(this.scope), ...stampCreation(this.scope, this.clock) };',
-    );
+    expect(typeormAdapter).toContain('await saveTenantAggregate(this.database, invoices, {');
 
     expect(schema).toContain("import { auditColumns, schemaNameOf, tenantColumn } from '@ddd-ts-kit/typeorm';");
     expect(schema).toContain('    ...tenantColumn(),\n    ...auditColumns(),');

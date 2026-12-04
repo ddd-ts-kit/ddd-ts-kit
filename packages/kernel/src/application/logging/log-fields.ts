@@ -4,7 +4,7 @@ import type { LogValue } from './log-value';
  * Structured fields of a log entry. The well-known keys are spelled once here so that every
  * adapter and every dashboard agrees on them; a project adds its own by declaration merging:
  *
- *     declare module '@ddd-ts-kit/kernel' {
+ *     declare module '@ddd-ts-kit/kernel/application' {
  *       interface LogFields { orderId?: string; error?: Error }
  *     }
  */

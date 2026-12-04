@@ -1,4 +1,4 @@
-import type { CachePurger } from '@ddd-ts-kit/kernel';
+import type { CachePurger } from '@ddd-ts-kit/kernel/application';
 import { chunksOf } from './chunks-of';
 import { sendPurge } from './send-purge';
 import { VarnishPurgeMode } from './varnish-purge-mode';

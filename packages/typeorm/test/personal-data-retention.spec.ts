@@ -2,14 +2,14 @@ import type { EntitySchema } from 'typeorm';
 import { Readable } from 'node:stream';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
-  FixedExecutionScope,
-  InMemoryFileStorage,
   executionContext,
   personalFields,
   systemActor,
   type ErasureMode,
   type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { personalDataRetentionContract } from '@ddd-ts-kit/testing/contracts';
 import { TypeOrmPersonalDataErasure, createTypeOrmUnitOfWork } from '../src';
 import { expiredRows } from '../src/personal-data/expired-rows';
@@ -86,7 +86,7 @@ const rowsOfTenant = (tenant: string): Promise<PersonRow[]> =>
 for (const erasure of ['row', 'pseudonymise'] as const) {
   personalDataRetentionContract<PersonRow>(runner, {
     name: `TypeOrmPersonalDataErasure, the retention, ${erasure}`,
-    create: async () => {
+    createRetention: async () => {
       await database.truncate();
 
       return {

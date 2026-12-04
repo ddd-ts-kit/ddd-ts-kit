@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { OpenPracticeCommand } from '@/contexts/identity/application/commands/open-practice/open-practice.command';
 import { PersonNotRegistered } from '@/contexts/identity/domain/errors/person-not-registered.error';
 import { UnknownTimeZone } from '@/contexts/identity/domain/errors/unknown-time-zone.error';

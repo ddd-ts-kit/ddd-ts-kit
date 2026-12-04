@@ -4,10 +4,12 @@ import { changedPaths } from './changed-paths';
 import { commitOf } from '../../commit/commit-of';
 import { conflictMarkers } from './conflict-markers';
 import { deletedSpecs } from './deleted-specs';
+import { droppedAdditions } from './dropped-additions';
 import { isGeneratedText } from './is-generated-text';
 import { isLineChecked } from './is-line-checked';
 import { keptRows } from './kept-rows';
 import { lineFindings, type MergeChanges } from './line-findings';
+import { lineKey } from './line-key';
 import { lostMigrations } from './lost-migrations';
 import { lostTests } from './lost-tests';
 import type { MergeCheck } from './merge-check';
@@ -61,21 +63,27 @@ function findingsAt(
   const paths = changedPaths(repo.top, pairs);
   const read = (revision: string): Map<string, string> => revisionFiles(repo.top, revision, paths);
   const sides: MergeSides = { base: read(base), ours: read(ours), theirs: read(theirs), result: read(at.result) };
+  const fork = runGit(repo.top, ['merge-base', ours, theirs])?.trim() ?? '';
+  const forked = fork === '' ? sides.base : read(fork);
+  const slices = `${repo.prefix}${SLICES_FILE}`;
 
   const findings = [
-    ...lineFindings(linesOf(sides, repo), changesOf(repo.top, merge, at.result)),
-    ...keptRows(sides, `${repo.prefix}${SLICES_FILE}`),
+    ...lineFindings(linesOf(sides, repo), changesOf(repo.top, merge, at.result), new Set(merge.kitWritten ?? [])),
+    ...keptRows(sides, slices, forked.get(slices)),
     ...lostTests(sides),
     ...deletedSpecs(sides),
     ...lostMigrations(sides),
     ...conflictMarkers(sides),
   ];
 
-  const fork = runGit(repo.top, ['merge-base', ours, theirs])?.trim();
+  if (fork === '') {
+    return findings;
+  }
 
-  return fork === undefined || fork === ''
-    ? findings
-    : untouchedByBranch(findings, { ours: sides.ours, fork: read(fork) });
+  return [
+    ...untouchedByBranch(findings, { ours: sides.ours, fork: forked }),
+    ...droppedAdditions(repo, { fork, ours, theirs, result: at.result }, findings),
+  ];
 }
 
 /** The hunks of each side against the base, and from each side to the result. */
@@ -125,6 +133,12 @@ function keyOf({ kind, file, line, text }: MergeFinding): string {
   return `${kind === 'rewritten' || kind === 'superseded' ? 'lost-line' : kind}|${file}|${line}|${text}`;
 }
 
-function isAccepted({ file, line }: MergeFinding, entries: readonly string[]): boolean {
-  return entries.some((entry) => entry === file || entry === `${file}:${line}`);
+/**
+ * Whether a trailer names the finding: by its file, or `file:line`, as a person or an earlier
+ * version writes it; or by the file, the side and the text of the line, `file@side#hash`, as the
+ * kit writes the lines it takes out, so that a loss of the other side at the same line is never
+ * accepted for it.
+ */
+function isAccepted({ file, line, side, text }: MergeFinding, entries: readonly string[]): boolean {
+  return entries.some((entry) => entry === file || entry === `${file}:${line}` || entry === lineKey(file, text, side));
 }

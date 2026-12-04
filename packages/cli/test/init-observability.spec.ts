@@ -31,6 +31,10 @@ describe('init --logger', () => {
       'return new StdoutLogger({\n    level,\n    base: { service, environment },\n    scrubMessages,\n    fields: () => traceLogFields(scope),\n  });',
     );
 
+    expect(stdout).toContain(
+      ' * JSON lines on the standard output, the credential keys of the kernel redacted whatever\n * their case',
+    );
+
     expect(pino).toContain('return createPinoLogger({ ...settings, fields: () => traceLogFields(scope) });');
     expect(winston).toContain('return createWinstonLogger({ ...settings, fields: () => traceLogFields(scope) });');
 
@@ -150,6 +154,18 @@ describe('the tracing configuration init writes', () => {
 
     expect(read(initProject(), '.env.example')).toContain('# TRACE_CONSUMERS=continue');
   });
+
+  it('says how to keep the metrics in the process while the spans still leave', () => {
+    const root = initProject();
+
+    expect(read(root, '.env.example')).toContain(
+      'This keeps the metrics in the process, the spans still leave:\n# OTEL_METRICS_EXPORTER=none\n',
+    );
+
+    expect(read(root, 'README.md')).toContain(
+      '| `OTEL_METRICS_EXPORTER` | `none` keeps the metrics in the process, the spans still leave;',
+    );
+  });
 });
 
 describe('a generated command handler', () => {
@@ -180,15 +196,15 @@ describe('a generated command handler', () => {
         '    await this.invoiceRepository.save(invoice);\n\n    return invoice.id;',
       );
 
-      expect(handler, flags.join(' ')).not.toMatch(/pullEvents|DomainEventDispatcher/);
+      expect(handler, flags.join(' ')).not.toMatch(/takeRecordedEvents|DomainEventDispatcher/);
     }
   });
 
   it('wired by hand, is given a repository that dispatches on save, inside its span', () => {
     const create = platform(initProject('--di', 'manual'), 'composition/create-platform.ts');
 
-    expect(create).toContain(
-      "const saving = info.kind === 'repository' ? dispatchingOnSave(resilient, () => domainEvents) : resilient;",
+    expect(create).toMatch(
+      /info\.kind === 'repository'\s+\? dispatchingOnSave\(\s+resilient,\s+\(\) => domainEvents,\s+\(\) => scope,\s+\)\s+: resilient;/,
     );
 
     expect(create).toContain("return traced.binding(saving, { ...info, context: info.context ?? 'platform' });");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { personalData, type StoredEventData } from '@ddd-ts-kit/kernel';
+import { personalData, type StoredEventData } from '@ddd-ts-kit/kernel/application';
 import { expectSnapshotEquivalence, givenEvents } from '../src';
 import { Tally, TallyClosed, TallyClosedError, closed, counted } from './support/tally';
 

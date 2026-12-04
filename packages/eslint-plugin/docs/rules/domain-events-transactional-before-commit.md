@@ -18,19 +18,19 @@ The phase of a handler is `after-commit` when the options object of its `@Domain
 
 For a before-commit handler, a dependency that is:
 
-- `Cache`, `CachePurger`, `Lock`, `RateLimiter`, `JobScheduler` or `EventBus` of `@ddd-ts-kit/kernel`
+- `Cache`, `CachePurger`, `Lock`, `RateLimiter`, `JobScheduler` or `EventBus` of `@ddd-ts-kit/kernel/application`
 - imported from `infrastructure/` of its context
 - imported from another context
 - imported from the platform directory
 - imported from a package other than `@ddd-ts-kit/kernel` and `@ddd-ts-kit/auth`, a Node.js builtin included
 
-For an after-commit handler, a dependency on `IntegrationEventPublisher` of `@ddd-ts-kit/kernel`, and nothing else: after the commit nothing makes the outbox row atomic with a state change, so the handler sends a command through `CommandBus` instead.
+For an after-commit handler, a dependency on `IntegrationEventPublisher` of `@ddd-ts-kit/kernel/application`, and nothing else: after the commit nothing makes the outbox row atomic with a state change, so the handler sends a command through `CommandBus` instead.
 
 Incorrect:
 
 ```ts
 // src/contexts/billing/application/event-handlers/invoice-issued.event-handler.ts
-import { Cache } from '@ddd-ts-kit/kernel';
+import { Cache } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';
 
@@ -84,7 +84,7 @@ export class InvoiceIssuedPublisher {
 
 ## Details
 
-A before-commit handler may depend on anything of the `domain/` layer of its context (a repository port, a domain service), on every other port of `@ddd-ts-kit/kernel` (`IntegrationEventPublisher`, `CommandBus`, `QueryBus`, `Clock`, `IdGenerator`, `Logger`, `Metrics`, `ActorContext`, `ExecutionScope`..), on `@ddd-ts-kit/auth`, and on the files of its context outside `infrastructure/` and `application/ports/`. A kernel port imported under another name (`import { Cache as Entries }`) is recognised by the name the kernel exports.
+A before-commit handler may depend on anything of the `domain/` layer of its context (a repository port, a domain service), on every other port of `@ddd-ts-kit/kernel/application` (`IntegrationEventPublisher`, `CommandBus`, `QueryBus`, `Clock`, `IdGenerator`, `Logger`, `Metrics`, `ActorContext`, `ExecutionScope`..), on `@ddd-ts-kit/auth`, and on the files of its context outside `infrastructure/` and `application/ports/`. A kernel port imported under another name (`import { Cache as Entries }`) is recognised by the name the kernel exports.
 
 Only names that are dependencies are judged: a type-only import that types a method parameter, or an import the class never receives, is not a dependency. A name the file does not import is left alone.
 

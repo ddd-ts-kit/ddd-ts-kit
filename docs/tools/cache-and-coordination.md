@@ -38,7 +38,7 @@ application binds the three Redis adapters on one connection, each under its own
 <!-- checked sample -->
 ```ts
 import { kernelModule } from '@ddd-ts-kit/di';
-import { Metrics } from '@ddd-ts-kit/kernel';
+import { Metrics } from '@ddd-ts-kit/kernel/application';
 import { RedisCache, RedisLock, RedisRateLimiter, connectRedis } from '@ddd-ts-kit/redis';
 
 declare const redisUrl: string;
@@ -141,7 +141,7 @@ the gateway itself knows nothing of it:
 <!-- checked sample -->
 ```ts
 import { cached } from '@ddd-ts-kit/aspects';
-import type { Cache } from '@ddd-ts-kit/kernel';
+import type { Cache } from '@ddd-ts-kit/kernel/application';
 
 interface WorkingHours {
   readonly practitionerId: string;
@@ -157,7 +157,7 @@ export abstract class CalendarGateway {
 declare const httpCalendars: CalendarGateway; // the adapter that calls the calendars context
 declare const cache: Cache; // RedisCache with several instances, InMemoryCache with one
 
-// src/platform/: five minutes of staleness are acceptable for working hours.
+// src/platform/: five minutes of staleness are acceptable for working hours, per tenant.
 export const calendars = cached({
   key: (method, [practitionerId]) => (method === 'workingHoursOf' ? `working-hours:${String(practitionerId)}` : undefined),
   ttlMs: 5 * 60_000,
@@ -165,9 +165,19 @@ export const calendars = cached({
 })(httpCalendars, { kind: 'gateway', context: 'availability' });
 ```
 
-Concurrent identical calls share one call to the calendars context; a failed call is not cached;
-a cache that fails is a miss. With a container, the same aspect goes on the binding:
+Concurrent identical calls of one tenant share one call to the calendars context; a failed call is
+not cached; a cache that fails is a miss, counted as `cache_errors_total`. With a container, the same aspect goes on the binding:
 `.as('gateway').with(cached({ ... }))`.
+
+`cached` needs the `scope` of `installAspectRuntime`, which a generated composition root gives, or
+`shared: true`: without either, a call throws an `AspectRuntimeError` that names the two, since the
+aspect cannot know a project is multi-tenant without the scope. With the scope, the entry belongs
+to the tenant of the work and the key is filed under that tenant as `tenantCacheKey` does, so the
+sample above needs no tenant in its key. A read whose answer depends on no tenant says so with
+`shared: true`, and keeps one entry; without a scope, a shared read cannot see an elevation, which
+is why `shared: true` means an answer that depends on no tenant. Work that names no tenant, a
+global job for one, keeps the key as written and meets no entry of a tenant. Work under an
+elevation (`acrossTenants`) neither reads nor writes the cache: it runs the call.
 
 **Rate limiter.** An exact sliding window: one sorted-set member per allowed call, decided in
 one script, so concurrent instances cannot both take the last place. A refused call is not
@@ -179,7 +189,8 @@ use case, which depends on the port and refuses with a code of its own:
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, RateLimiter } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { RateLimiter } from '@ddd-ts-kit/kernel/application';
 
 // contexts/appointments/appointments.codes.ts
 export const AppointmentsCodes = { TooManyBookingAttempts: 'TOO_MANY_BOOKING_ATTEMPTS' } as const;
@@ -242,7 +253,7 @@ token of the holder that wrote it last, and a holder whose lock expired changes 
 
 <!-- checked sample -->
 ```ts
-import type { LockHandle } from '@ddd-ts-kit/kernel';
+import type { LockHandle } from '@ddd-ts-kit/kernel/application';
 
 interface Database {
   execute(sql: string, values: readonly unknown[]): Promise<{ readonly rowCount: number }>;
@@ -278,7 +289,7 @@ what was already sent:
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare function sendTodaysReminders(): Promise<void>; // idempotent: a reminder already sent is skipped
 

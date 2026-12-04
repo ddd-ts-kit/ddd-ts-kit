@@ -1,4 +1,4 @@
-import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel/application';
 import type { AttendanceFact } from '@/contexts/scheduling/calendars/domain/vocabularies/attendance-fact.vocabulary';
 
 /** One fact of an attendance record, as its history shows it, under the identifier `<record>#<version>`. */

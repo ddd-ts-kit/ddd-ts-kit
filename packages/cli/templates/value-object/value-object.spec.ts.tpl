@@ -3,6 +3,7 @@ import { expectRefusal } from '@ddd-ts-kit/testing';
 {{#if valueObjects.result}}
 import { unwrap } from '@ddd-ts-kit/kernel';
 {{/if}}
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 import { {{name.pascal}} } from '{{alias.context}}/domain/value-objects/{{name.kebab}}.vo{{alias.ext}}';
 
 describe('{{name.title}}', () => {
@@ -22,10 +23,10 @@ describe('{{name.title}}', () => {
 
   it('refuses an empty value with a coded error', () => {
 {{#if valueObjects.throwing}}
-    expectRefusal(() => {{name.pascal}}.create('  '), 'INVARIANT_VIOLATION');
+    expectRefusal(() => {{name.pascal}}.create('  '), KitCodes.InvariantViolation);
 {{/if}}
 {{#if valueObjects.result}}
-    expectRefusal({{name.pascal}}.create('  '), 'INVARIANT_VIOLATION');
+    expectRefusal({{name.pascal}}.create('  '), KitCodes.InvariantViolation);
 {{/if}}
   });
 

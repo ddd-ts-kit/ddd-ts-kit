@@ -32,7 +32,22 @@ export function platformFiles(config: Config): InitFile[] {
     ...when(config.stack.cache === 'redis', [file('redis/open-redis.ts')]),
     ...when(config.stack.errors === 'sentry', [file('observability/errors.ts')]),
     ...fileStorageFiles(config),
+    ...searchFiles(config),
     ...housekeepingFiles(config),
+  ];
+}
+
+/** The read models of OpenSearch: the injectable every context receives, and on a container the module that binds it. */
+function searchFiles(config: Config): InitFile[] {
+  if (config.stack.search === 'none') {
+    return [];
+  }
+
+  return [
+    ...['search-indexes', 'open-search', 'provisioned-indexes', 'store-index', 'search-name-taken-error'].map((name) =>
+      platformFile(config, `search/${name}.ts`),
+    ),
+    ...when(familyOf(config) === 'container', [platformFile(config, 'search/search.module.ts', 'container')]),
   ];
 }
 
@@ -48,7 +63,7 @@ function housekeepingFiles(config: Config): InitFile[] {
   return [
     platformFile(config, 'jobs/housekeeping.ts'),
     platformFile(config, 'jobs/days-before.ts'),
-    ...when(family === 'tsyringe', [platformFile(config, 'jobs/housekeeping.module.ts', family)]),
+    ...when(family === 'container', [platformFile(config, 'jobs/housekeeping.module.ts', family)]),
   ];
 }
 
@@ -65,7 +80,7 @@ function fileStorageFiles(config: Config): InitFile[] {
   return [
     file('config/read-files.ts', storage),
     file('files/open-files.ts', storage),
-    ...(family === 'tsyringe'
+    ...(family === 'container'
       ? [
           file('files/bind-files.ts', family),
           file('files/files.module.ts', family),

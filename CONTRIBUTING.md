@@ -9,12 +9,12 @@ how to start, then the rules every change follows.
 ## Your first contribution
 
 1. **Pick something.** Issues labelled
-   [good first issue](https://github.com/gbourgeat/ddd-ts-kit/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+   [good first issue](https://github.com/ddd-ts-kit/ddd-ts-kit/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
    need no deep knowledge of the checker; those labelled
-   [help wanted](https://github.com/gbourgeat/ddd-ts-kit/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+   [help wanted](https://github.com/ddd-ts-kit/ddd-ts-kit/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
    are larger. Say on the issue that you take it, so that two people do not do the same work. For
    an idea that has no issue yet, open a
-   [discussion](https://github.com/gbourgeat/ddd-ts-kit/discussions) or a proposal first.
+   [discussion](https://github.com/ddd-ts-kit/ddd-ts-kit/discussions) or a proposal first.
 2. **Set up.** Fork the repository, clone it, and run the commands below: they are what CI runs.
    Node 22.12 or later.
 3. **Change, then check what you touched.** A documentation change needs `npm run check:dashes`,
@@ -24,7 +24,14 @@ how to start, then the rules every change follows.
    out in [the decision record of the measure](docs/adr/0001-lines-left-out-of-the-coverage-measure.md),
    never moved onto a line that already runs. The hooks of the plugin are held to 100
    percent of their lines, branches and functions (`npm run test:plugin`): a branch no test
-   reaches fails it, and a branch no hook input can reach is removed.
+   reaches fails it, and a branch no hook input can reach is removed. The guard is
+   `plugin/hooks/guard.mjs`, the entry that holds the modes and the order of the rules, and the
+   modules beside it, each opening with what it holds; all are loaded with it, but
+   `shell-commands.mjs` and `builder-runs.mjs`, loaded when a call needs them. A rule is a row
+   `{ id, applies?, reason }` of a table read by `firstRefusal` (`rule-table.mjs`): the order is the
+   table's, in the entry for a write and in `shell-rules.mjs` for a command. The coverage table names the file,
+   not the branch: `node pipeline/monorepo/uncovered-branches.mjs coverage/plugin.lcov` names
+   each branch the run did not take, from the lcov the run wrote.
 4. **Open a pull request.** Its title is a conventional commit subject; its template asks what
    changes, why, and how it was verified. Every pull request is reviewed by the maintainer.
 
@@ -35,7 +42,7 @@ Kinds of contribution that are especially welcome:
 - tests for the branches of a package that no spec takes yet;
 - documentation: a page that was unclear to you, a missing example, a translation;
 - feedback from a real project: what held, what got in the way, in
-  [Discussions](https://github.com/gbourgeat/ddd-ts-kit/discussions).
+  [Discussions](https://github.com/ddd-ts-kit/ddd-ts-kit/discussions).
 
 You do not write French? Say so in the pull request: the French page can be written in the same
 pull request by the maintainer.
@@ -92,7 +99,10 @@ restarted a desktop. Two things bound them:
   the generator and the checker never disagree.
 - The members of a family of packages (the four ORM, the brokers, the loggers) are at parity:
   an option, or a capability of a contract, that one member has, the others have too, or
-  `pipeline/monorepo/families.mjs` says, member by member, why not. `npm run check:parity` fails
+  `pipeline/monorepo/families.mjs` says, member by member, why not. An option the members share
+  also means the same in each: the same words when it takes a closed list of them, the same
+  default when the sources write one as a literal, or the tables `wordsApart` and `defaultsApart`
+  of a port say, member by member, why not. `npm run check:parity` fails
   on an asymmetry nobody wrote down, and on a written one that is no longer true. A behaviour of
   an adapter is proven by the contract of its port in `@ddd-ts-kit/testing`, never by a spec of
   one package alone: a new option comes with the capability of the contract that proves it,
@@ -107,15 +117,53 @@ restarted a desktop. Two things bound them:
   every kind in a multi-tenant project on each ORM and reads every call of the generated code to a
   class or function of the kit whose options take a `tenant` (read from the sources of the
   packages): a call without it fails, unless `TENANT_GAPS` says why.
+- Inside the CLI, an ORM is one member of `ORM_MEMBERS` (`packages/cli/src/orm`), which answers
+  what the commands ask of it: how its migrations follow those of a trunk (`MigrationHistory`,
+  and the `MigrationTool` of an ORM that orders files), where the tables of a context are
+  declared and what its schema index names (`TablesDeclaration`, `IndexNames`), how the generated
+  code reaches its database (`DatabaseAccess`). A capability a member does not have is absent,
+  never a function that does nothing. A new ORM is a file under `orm/members` and its entry in
+  the record, and the compiler lists what it has to answer; a command that needs something else
+  of an ORM asks the member a new question, it does not compare the name of the ORM.
 - A line of those two registries turns a failing check green, so it is a decision of the
   maintainer, never the shortest way to a green pipeline: its reason says what the member does
   instead (a reason too short, or a promise for later, fails), the run of a pull request annotates
   each line it adds (`pipeline/monorepo/asymmetries.mjs`), and in Claude Code the hook of
   `.claude/settings.json` asks before any edit of them, whatever the permission mode.
-- A new check rule comes with a passing and a failing fixture, a `fix` sentence and an
-  `explain` entry.
+- What the checker of the CLI and the ESLint plugin both judge with is written once, in
+  `packages/architecture`: the reading of the config, the place of a file (`locate`), the target
+  of an import, the aliases, the role a file plays by its place (a port, a job, a role file
+  of the declared style) and the facts of a rule both implement (the tables of the `purity/*`
+  rules, with their description and fix sentence). It imports neither ESLint, nor the CLI, nor a
+  compiler; a spec of its own holds each decision. Neither analyzer keeps a copy of it.
+- A check rule is one file of `packages/cli/src/check/rules/`, named after its id, that says
+  everything about the rule: its `id` and `description`, its default `severity`, its `doc` (the
+  reason and the two examples `ddd-ts-kit explain` shows), its `scope` and its `judge`. A `file`
+  rule judges one source at a time, `judge(file, project)`, and answers findings; the engine walks
+  the sources. It may ask the project for the config, the place of a file and a source it imports,
+  never for the tree, so that `check-file` and `check` agree: what needs every source is its
+  `acrossProject`, or a `project` rule. `standalone: true` says the rule judges a source whatever
+  the project around it (`check --clean-only`). A new rule is listed in
+  `catalogue/architecture-rules.ts` and comes with a passing and a failing fixture and a `fix`
+  sentence.
+- A command of the CLI is one file of `packages/cli/src/commands/` that says everything about the
+  command in one declaration, `defineCommand({ name, positionals, options, usage, takesTheLock,
+  run })`, the sibling of a rule file: its `name`, its `positionals` as the usage writes them, its
+  `options` (a switch or a text; a text says the word that stands for its `value`, or the `values`
+  it is one of, which the parser then holds it to), and `run(args, io)`, whose `args` read only
+  the options declared. Its usage is written from the options; `usage` is written by hand only
+  when they cannot say it (forms that exclude each other, an option it requires). A command that
+  is one mode of another (`check --baseline`, joined to it by `withModes`) says its `mode`: the
+  option that chooses it, which opens its usage line, and `because`, why it takes no option of the
+  other modes, the words of the refusal of one (`check --baseline does not take --rule: it judges
+  every rule on every file.`). A command that reads the shared files of a project and writes them
+  back says `takesTheLock` and never takes the lock itself. A new command is added to the list of `packages/cli/src/commands.ts`, where
+  the reference lists it: `--help`, `<command> --help`, the usage a refused argument is answered
+  with and the reference of `docs/guides/commands.md` (`node pipeline/monorepo/commands-guide.mjs`)
+  are read from the declarations. What a line of the usage cannot say goes in a note of
+  `packages/cli/src/help/`.
 - Before 1.0, a rule that prevents a problem is an error at once: a new rule takes `error` as its
-  default (nothing in `default-severities.ts` for `ddd-ts-kit check`, `recommended: 'error'` for
+  default (`severity: 'error'` in its rule file for `ddd-ts-kit check`, `recommended: 'error'` for
   the ESLint rule), and so does what a rule judges more. There is no warning first and no version
   in which it becomes an error later: a rule left a warning to soften an upgrade is one that a
   project learns to ignore. A rule is `warn` only when what it reports may be right and a reader
@@ -127,8 +175,25 @@ restarted a desktop. Two things bound them:
   can move it.
 - A new template compiles as generated and carries `TODO(domain)` markers only where business
   knowledge is needed.
+- A kind of `generate` is one declaration in `packages/cli/src/generate/kinds/`, listed in
+  `kinds.ts`, as `defineKind({ name, summary, scope, positionals, options, shared, writesInModules,
+  run })`: `options` are declared as a command declares its own (`TERM` when its names are held to
+  the glossary), `shared` says what it writes outside its context and when. A kind that writes in a
+  context gets `run(scope, request)`, the context opened and the rows of `--term` learnt; a kind of
+  the project or of a new context (`adr`, `context`) gets `run(request)`. Its flags are read as it
+  declares them, as the arguments of a command are: `request.flags.text('permission')` compiles
+  only for a kind that declares `--permission`, and a helper names the flags it reads
+  (`Scope<Reading<'permission', 'public'>>`). One concept of the model its templates say whole is a
+  `conceptKind` (`entity-kind.ts`), one name that is not a concept of the model (a port, a guard, a
+  schema, an anti-corruption translator) a `labelKind` (`port-kind.ts`); a kind that writes for
+  the HTTP stack declares `needsHttp`, refused in a project without one. Its usage, the flags it
+  refuses,
+  `generate <kind> --help` and `generate --help --json` are written from the declaration;
+  `shownOptions` writes its flags by hand only for forms that exclude each other or a flag it
+  requires.
 - Runtime packages keep third-party libraries behind optional peer dependencies and subpath
-  entries. `@ddd-ts-kit/kernel` and the CLI have no runtime dependency.
+  entries. `@ddd-ts-kit/kernel` and `@ddd-ts-kit/architecture` have no runtime dependency, and the
+  CLI has one, `@ddd-ts-kit/architecture`.
 - Skills stay short: they tell an agent what to run and what to decide, and point to the
   reference instead of repeating it.
 - A page of documentation says what the code does today: a sample compiles against the
@@ -139,7 +204,7 @@ restarted a desktop. Two things bound them:
   [docs/translation.md](docs/translation.md) for the conventions, the glossary, the style of
   the diagrams and the checked code samples (`npm run docs:translations` and
   `npm run docs:samples`, run by CI).
-- The documentation website (`site/`, published at <https://gbourgeat.github.io/ddd-ts-kit/>)
+- The documentation website (`site/`, published at <https://ddd-ts-kit.github.io/ddd-ts-kit/>)
   is built from these same pages, which stay its only source. `npm run site:dev` assembles the
   pages and serves the site at `http://localhost:4321/ddd-ts-kit/` (run it again after changing
   a page); `npm run site:build` builds it as CI does, and fails on a link or an anchor that
@@ -155,6 +220,13 @@ restarted a desktop. Two things bound them:
   pull requests then never write the same line: one merged leaves the others mergeable as they
   are, with their checks still valid. The static checks job of the CI holds it
   (`node pipeline/monorepo/changes.mjs --check --base <ref>`).
+- A change whose `To move:` line names a form the files of a project tell exactly adds its entry
+  to `packages/cli/src/doctor/moves/upgrade-moves.ts`, the table `ddd-ts-kit doctor --since` reads:
+  the version that will carry it, how the line opens, what to write, the pattern that finds it,
+  and a project each way in `packages/cli/test/upgrade-moves.spec.ts`. A move a pattern would
+  take another form for stays in the changelog alone, and nothing fails for a `To move:` without
+  an entry. The spec finds the line in `changes/` until the release, then in the section of the
+  entry's version: a release under another number than the entry guessed corrects the entry.
 
 ## The eval suite of the plugin
 
@@ -222,6 +294,19 @@ gh pr create --fill
 gh pr merge --auto --squash
 ```
 
+Once these checks pass, auto-merge hands the pull request to the merge queue of `main`. The queue
+squashes it on top of the trunk and of the pull requests queued before it, and runs the same
+checks again on that commit (the `merge_group` event): a pull request that was green alone but
+breaks with another one never reaches `main`, and nobody updates a branch only because `main`
+moved. A failure in the queue takes the pull request out of it, with the run that failed.
+
+An AI review comments on each pull request opened from a branch of this repository, ready for
+review (`.github/workflows/pr-review.yml`): PR-Agent, the open source reviewer of Qodo, on NVIDIA
+Nemotron, with the rules of `AGENTS.md` and `.pr_agent.toml`. It is one comment, never a required
+check nor an approval. Someone who can write here asks for more in a comment: `/review` again,
+`/improve` for code suggestions (posted as review threads, which must then be resolved before the
+merge), `/ask <question>`. A pull request from a fork gets no review, the key being a secret.
+
 What the CI runs depends on the pull request (`docs/proposals/generated-project-families.md`). Open it
 as a draft until the branch is final: a draft runs the fast checks only, and marking it ready runs the
 whole CI. A pull request that changes documents alone, the website, the plugin text or the example
@@ -232,12 +317,22 @@ the pull request of a release (title `chore(release)` or branch `release/*`) add
 intermediate states of the first minute, the coverage gate on ten stacks, the pairs and the migrations.
 
 Workflows pin each action to a commit, with its version in a comment; Dependabot proposes the
-updates. A vulnerability is reported privately: see [SECURITY.md](SECURITY.md). Conduct:
+updates. The Security job fails on an advisory of severity high or critical in a production
+dependency (`npm run ci:audit`). An advisory with no fixed version that cannot reach a project using the
+kit is listed in `pipeline/monorepo/audit-exceptions.json` with its reason and a date at most a month
+away: past that date, or once the advisory is gone, the job fails until the line is removed or renewed.
+The OpenSSF Scorecard (`.github/workflows/scorecard.yml`) scores how the supply chain of the
+repository is held, on each push to `main` and every week; its score is the badge of the README and
+its findings are code scanning alerts. It is never a gate: a check that drops is taken up in a pull
+request of its own.
+A vulnerability is reported privately: see [SECURITY.md](SECURITY.md). Conduct:
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Releasing
 
-The packages of `packages/` are released together, under one version.
+The packages of `packages/` are released together, under one version. A patch version never
+breaks: `--set` refuses one while a file of `changes/` holds a `To move:` line that asks a project to
+act, and names the minor version to set instead ([Versions and stability](docs/versioning.md)).
 
 ```bash
 node pipeline/monorepo/release-version.mjs --set 0.2.0   # every manifest and the versions the CLI writes
@@ -258,8 +353,9 @@ run of the night asked on `main`, `gh workflow run ci.yml --ref main`: the tag p
 that code; if `generated-stacks` still fails, nothing reached npm, so fix on `main`, delete the
 tag, `git push --delete origin v0.2.0 && git tag -d v0.2.0`, and tag the fixed commit with the
 same version), then checks that the tag is the version every package states, builds, checks the tarballs,
-publishes each package to the npm registry with provenance
-and creates the GitHub release. A version with a pre-release part (`0.2.0-rc.1`) is published
+attests each tarball (its build provenance and the bill of materials of the release, CycloneDX,
+written by `pipeline/monorepo/sbom.mjs` from the lockfile), publishes each package to the npm
+registry with provenance and creates the GitHub release, the bill of materials and the signed provenance of the tarballs attached. A version with a pre-release part (`0.2.0-rc.1`) is published
 under the `next` tag. A run that stopped half-way is run again: what is already published is
 skipped. The notes of the GitHub release are generated from the merged pull requests;
 `CHANGELOG.md` at the root says in a few lines what a version changes for a user: setting the
@@ -267,7 +363,7 @@ version folds the files of `changes/` into it, in the order they reached `main`,
 the CLI package ships a copy, which agents read in `node_modules`. The plugin is released with the
 packages, under their version: setting it also writes `version` of
 `plugin/.claude-plugin/plugin.json` and the version the skills describe, in
-`plugin/hooks/guard.mjs`, so that every agent shows one number. The plugin numbered itself apart
+`plugin/hooks/briefing.mjs`, so that every agent shows one number. The plugin numbered itself apart
 until then, ahead of the packages: the first common version is above its version, which `--set`
 holds (it names the first version it accepts), and `--expect` of the release workflow holds the
 plugin to the tag. An urgent fix of the plugin is a patch release of the kit, not a version of
@@ -297,7 +393,7 @@ mkdir /tmp/reserve && cd /tmp/reserve
 npm init -y --scope=@ddd-ts-kit && npm pkg set name=<package> version=0.0.0 license=MIT
 npm publish --access public --tag reserved
 npm deprecate <package>@0.0.0 "Placeholder that reserves the name: install a released version."
-npm trust github <package> --file release.yml --repository gbourgeat/ddd-ts-kit --environment npm --allow-publish
+npm trust github <package> --file release.yml --repository ddd-ts-kit/ddd-ts-kit --environment npm --allow-publish
 ```
 
 Until that is done the release fails on that package alone, and the publish step names it;

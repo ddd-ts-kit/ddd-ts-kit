@@ -1,5 +1,5 @@
 import { LessThan, type ObjectLiteral } from 'typeorm';
-import { expiredBefore } from '@ddd-ts-kit/kernel';
+import { expiredBefore } from '@ddd-ts-kit/kernel/application';
 import type { TypeOrmErasureTenant } from './type-orm-personal-data-erasure-options';
 import type { TypeOrmPersonalFields } from './type-orm-personal-fields';
 

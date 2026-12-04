@@ -16,7 +16,7 @@ npm i -D pino-pretty        # only for the pretty format
 Written against pino 10. `pino-pretty` 13 is an optional peer: it is loaded only when the
 `pretty` format is asked for.
 
-![Where the pino logger sits in an application: the domain and the handlers log nothing; the adapters of infrastructure, the controllers of presentation and the aspects write through the kernel Logger port; the composition root binds PinoLogger to that port; pino writes JSON lines to the standard output, which the platform collects](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/pino-place-in-an-application.svg)
+![Where the pino logger sits in an application: the domain and the handlers log nothing; the adapters of infrastructure, the controllers of presentation and the aspects write through the kernel Logger port; the composition root binds PinoLogger to that port; pino writes JSON lines to the standard output, which the platform collects](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/pino-place-in-an-application.svg)
 
 The domain and the handlers say what happened with events and errors, never with a log line.
 What writes is around them: the adapters of `infrastructure/`, the controllers of
@@ -29,7 +29,7 @@ later changes that one binding, never a call site.
 <!-- checked sample -->
 ```ts
 // platform/observability/create-logger.ts
-import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel/application';
 import { createPinoLogger, type PinoLogger } from '@ddd-ts-kit/pino';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 
@@ -50,8 +50,9 @@ export function createLogger(scope: ExecutionScope, settings: LogSettings): Pino
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // first
 import { createLogger } from '@/platform/observability/create-logger';
-import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
 const scope = new AsyncLocalStorageExecutionScope();
 const logger = createLogger(scope, config.log);
@@ -78,7 +79,7 @@ One line of the application, as it is written:
 {"level":"info","time":"2026-03-01T10:00:00.000Z","service":"shop-api","environment":"production","correlationId":"9f2c","origin":"http","actorId":"user-1","tenantId":"acme","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736","span_id":"00f067aa0ba902b7","context":"shipping","message":"order shipped"}
 ```
 
-![The path of one call to logger.info: below the threshold it stops after one comparison; otherwise the adapter describes the errors among the fields and drops the level and time keys; pino writes the header, then service, environment and base, the fields of the children, what fields() answers and the fields of the line; it replaces the value of every credential key by [redacted]; then it hands the JSON line to its destination, at once on the standard output, through a 4 KiB buffer with asynchronous, or to the pino-pretty worker](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/pino-path-of-a-line.svg)
+![The path of one call to logger.info: below the threshold it stops after one comparison; otherwise the adapter describes the errors among the fields and drops the level and time keys; pino writes the header, then service, environment and base, the fields of the children, what fields() answers and the fields of the line; it replaces the value of every credential key by [redacted]; then it hands the JSON line to its destination, at once on the standard output, through a 4 KiB buffer with asynchronous, or to the pino-pretty worker](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/pino-path-of-a-line.svg)
 
 **Correlation.** `fields` is read at each line that is written, through the pino `mixin`: no
 call site passes an id. `traceLogFields(scope)` answers the trace and span ids inside a span,
@@ -91,27 +92,32 @@ by both is written twice and a JSON parser reads the one of `fields`. `StdoutLog
 them the same way; `@ddd-ts-kit/winston` does not (there a child wins over `fields`). Do not
 bind in a child a key that `fields` answers.
 
-![Which value a key gets when it is given twice, from the weakest to the strongest: with pino and StdoutLogger, service, environment and base, then the children, then fields(), then the line, which wins; with winston, fields(), then the children, then the line, then service, environment and base, which win](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/pino-which-value-wins.svg)
+![Which value a key gets when it is given twice, from the weakest to the strongest: with pino and StdoutLogger, service, environment and base, then the children, then fields(), then the line, which wins; with winston, fields(), then the children, then the line, then service, environment and base, which win](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/pino-which-value-wins.svg)
 
 **An instance of your own.** The project that already configures pino keeps doing so, and
 takes the pieces it wants:
 
 <!-- checked sample -->
 ```ts
-import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { pino } from 'pino';
 import { PinoLogger, correlationMixin, credentialRedaction } from '@ddd-ts-kit/pino';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 
 declare const scope: ExecutionScope; // the one the composition root creates
 
+const redact = [...CREDENTIAL_KEYS, 'iban'];
+
 const instance = pino({
-  mixin: correlationMixin(() => traceLogFields(scope)),
-  redact: credentialRedaction([...CREDENTIAL_KEYS, 'iban']),
+  mixin: correlationMixin(() => traceLogFields(scope), redact),
+  redact: credentialRedaction(redact),
 });
 
-export const logger = new PinoLogger(instance);
+export const logger = new PinoLogger(instance, { redact });
 ```
+
+The three take the same list: pino hides a key at the top of a line as the list writes it, and
+the adapter and the mixin hide it there in any other case.
 
 `createPinoLogger` writes `level` by its name and the message under `message`, like the
 `StdoutLogger` of the aspects package and like `@ddd-ts-kit/winston`: one dashboard reads the
@@ -127,7 +133,7 @@ on each line what changes from one call to the next. The correlation fields are 
 <!-- checked sample -->
 ```ts
 // infrastructure/carrier/carrier-gateway.ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 
 interface Carrier {
   readonly name: string;
@@ -167,7 +173,7 @@ message, a search finds an order by its field, and no personal data slips into t
 
 <!-- checked sample -->
 ```ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 
 declare const logger: Logger;
 declare const order: { readonly id: string; readonly customerEmail: string; readonly lines: readonly unknown[] };
@@ -220,11 +226,16 @@ logger of the port.
 `fields` alike. The value of these keys is replaced by `[redacted]`, at the top of a line and
 one level below (`headers.authorization`, `body.password`):
 
-`password`, `authorization`, `cookie`, `set-cookie`, `token`, `secret`, `apiKey`, `api_key`,
-`access_token`, `refresh_token`, `accessToken`, `refreshToken`, `client_secret`
+`password`, `passwd`, `authorization`, `cookie`, `set-cookie`, `token`, `secret`, `apiKey`,
+`api_key`, `x-api-key`, `access_token`, `refresh_token`, `id_token`, `accessToken`,
+`refreshToken`, `idToken`, `client_secret`, `clientSecret`, `client-secret`, `private_key`,
+`privateKey`
 
-`redact: ['iban', 'ssn']` adds to the list. Names are matched exactly, case included, and
-nothing is looked for deeper than one level: log the part you mean, not a whole request.
+`redact: ['iban', 'ssn']` adds to the list. Every name, of the list or added, is matched
+whatever its case (`Authorization`, `X-Api-Key`, `IBAN`), at the top of a line and one level
+below, by `hiddenKeys` of the kernel: `@ddd-ts-kit/winston` and `StdoutLogger` ask the same
+function. Nothing is looked for deeper than one level, nor inside a list: log the part you
+mean, not a whole request.
 
 **An error passed as a field** (`logger.error('payment failed', { error })`: the `LogValue` of
 the port admits an `Error`) is written as `describeError` of the kernel describes it, the same
@@ -290,9 +301,8 @@ process with nothing else to do, and what the shutdown does after the flush woul
 `app.stop()` calls it, last, after the modules stopped and the error reporter was flushed:
 stopping logs too. Without the application of the di package, call it yourself at that place.
 
-The port calls a flush once, at shutdown, and leaves what is logged afterwards unspecified.
-Here the logger stays usable: a line logged after the flush is written like the others, and
-with `asynchronous: true` it waits in the buffer for pino's exit hook.
+A flush ends nothing, as the port says: a line logged after it is written like the others, and
+with `asynchronous: true` it waits in the buffer for the next flush or for pino's exit hook.
 
 ## Performance
 
@@ -355,7 +365,7 @@ Nothing of this package: the test application binds `InMemoryLogger` of the kern
 <!-- checked sample -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 import { createPinoLogger } from '@ddd-ts-kit/pino';
 import { loggerContract, type LoggedLine } from '@ddd-ts-kit/testing/contracts';
 

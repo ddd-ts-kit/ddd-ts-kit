@@ -1,4 +1,4 @@
-import type { MessageInfo } from '@ddd-ts-kit/kernel';
+import type { MessageInfo } from '@ddd-ts-kit/kernel/application';
 import type { Decision } from './decision';
 import type { ResourceRef } from './resource-ref';
 

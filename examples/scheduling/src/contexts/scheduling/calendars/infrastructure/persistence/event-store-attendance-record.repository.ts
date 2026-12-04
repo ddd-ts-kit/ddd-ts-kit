@@ -1,10 +1,5 @@
-import {
-  EventSerializer,
-  EventSourcedRepository,
-  EventStore,
-  PersonalDataCipher,
-  SnapshotStore,
-} from '@ddd-ts-kit/kernel';
+import { EventStore, SnapshotStore } from '@ddd-ts-kit/kernel/application';
+import { EventSerializer, EventSourcedRepository, PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import {
   AttendanceRecord,

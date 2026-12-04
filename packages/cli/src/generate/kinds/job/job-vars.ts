@@ -36,8 +36,8 @@ export function jobVars(scope: Scope, { name, schedule, command, tenancy }: JobP
     protected: command.isProtected,
     asActor: command.isProtected ? ' as the system actor of the job' : '',
     kernelImport: command.isProtected
-      ? "import { systemActor, type CommandBus } from '@ddd-ts-kit/kernel';"
-      : "import type { CommandBus } from '@ddd-ts-kit/kernel';",
+      ? "import { systemActor, type CommandBus } from '@ddd-ts-kit/kernel/application';"
+      : "import type { CommandBus } from '@ddd-ts-kit/kernel/application';",
     systemActorValueImport: command.isProtected ? 'systemActor, ' : '',
     arguments: [...actor, ...(command.takesInstant ? ['execution.scheduledAt'] : [])].join(', '),
     todo: todoOf(command),

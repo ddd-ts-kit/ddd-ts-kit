@@ -1,10 +1,5 @@
-import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  InMemoryLogger,
-  InMemoryMetrics,
-  SequentialIdGenerator,
-} from '@ddd-ts-kit/kernel';
+import { AsyncLocalStorageExecutionScope, InMemoryLogger, InMemoryMetrics } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { QueueWorker, StoredJobQueue, type BackgroundJobRun, type QueueWorkerOptions } from '../../src';
 import { ManualJobTimers } from '../../src/testing';
 import { UnreliableJobStore } from './unreliable-job-store';

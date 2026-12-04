@@ -1,4 +1,5 @@
-import { ExecutionScope, errorReportingMiddleware, type BusMiddleware } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, type BusMiddleware } from '@ddd-ts-kit/kernel/application';
+import { errorReportingMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import type { Resolve } from '../wiring/resolve';
 import { lazyErrorReporter } from './lazy-error-reporter';
 

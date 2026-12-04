@@ -4,12 +4,12 @@ import { RelationTupleStore } from '@ddd-ts-kit/auth/rebac';
 import {
   DeclaredEdges,
   contextModule,
-  createApplication,
   kernelModule,
   type Application as Container,
   type ContextModule,
   type JobsOptions,
 } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { OutboxPublisher } from '@ddd-ts-kit/events';
 import { ErrorMapper, controllerRoutes, defineRoutes, type Route } from '@ddd-ts-kit/http';
 import {
@@ -20,17 +20,16 @@ import {
   EventBus,
   ExecutionScope,
   FileStorage,
-  InMemoryFileStorage,
-  InMemoryTenantDirectory,
   Logger,
   Metrics,
-  PublishedCacheInvalidation,
   QueryBus,
   RateLimiter,
   scopedPublisher,
   type IntegrationEventPublisher,
   type IntegrationEventSubscriber,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { InMemoryTenantDirectory, PublishedCacheInvalidation } from '@ddd-ts-kit/kernel/infrastructure';
 import { tracedPublisher } from '@ddd-ts-kit/tracing';
 import { auditModule } from '@/platform/audit/audit.module';
 import { SearchAuditEntriesController } from '@/platform/audit/search-audit-entries/search-audit-entries.controller';
@@ -72,6 +71,7 @@ export interface Application {
   /** Where another context, or a test, listens to what this application publishes. */
   readonly eventSubscriber: IntegrationEventSubscriber;
   readonly logger: Logger;
+  readonly metrics: Metrics;
   /** What the HTTP server asks before anything else: on the Redis protocol server, or in the memory of the process without one. */
   readonly rateLimiter: RateLimiter;
 
@@ -119,7 +119,7 @@ export function composeApplication(
   const container = createApplication({
     modules: [
       kernel(foundations, persistence, options),
-      platformModule(persistence, options),
+      platformModule(persistence, options, contexts.modules),
       guard,
       auditModule(foundations.audit),
       filesModule(options.files ?? new InMemoryFileStorage()),
@@ -134,6 +134,7 @@ export function composeApplication(
     metrics: container.resolve(Metrics),
     cache: container.resolve(Cache),
     clock: container.resolve(Clock),
+    scope: container.resolve(ExecutionScope),
   });
 
   return running({ container, foundations, options, contexts });
@@ -201,6 +202,7 @@ function running(composed: Composed): Application {
     // Behind a broker a listener has queues of its own, under its own name.
     eventSubscriber: options.events.forConsumer('observer'),
     logger,
+    metrics: container.resolve(Metrics),
     rateLimiter: container.resolve(RateLimiter),
     ready: () => options.redis?.ready() ?? Promise.resolve(true),
     container,

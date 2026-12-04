@@ -38,14 +38,14 @@ class-validator, its validation library, as a class of decorated fields without 
 ```ts
 // scheduling/application/background/clear-calendar.background-job.ts
 import { z } from 'zod';
+import { isRefusal } from '@ddd-ts-kit/kernel';
 import {
   AuthorizedCommand,
-  isRefusal,
   type Actor,
   type BackgroundJob,
   type BackgroundJobExecution,
   type CommandBus,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Background } from '@ddd-ts-kit/kernel/declarations';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -140,7 +140,7 @@ import {
   type BackgroundJob,
   type BackgroundJobExecution,
   type BackgroundJobPayloadSchema,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // the job of the previous sample, and a repository port of the domain
@@ -247,7 +247,12 @@ its client, or a command sent twice by a consumer, must find the job it already 
 <!-- checked sample -->
 ```ts
 import { randomUUID } from 'node:crypto';
-import type { BackgroundJob, BackgroundJobExecution, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel';
+import type {
+  BackgroundJob,
+  BackgroundJobExecution,
+  BackgroundJobPayloadSchema,
+  JobQueue,
+} from '@ddd-ts-kit/kernel/application';
 
 interface CompileMonthlyReportPayload {
   readonly practiceId: string;
@@ -309,7 +314,7 @@ lets through.
 <!-- checked sample -->
 ```ts
 import { expect } from 'vitest';
-import type { BackgroundJob, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel/application';
 import type { TestBackgroundJobs } from '@ddd-ts-kit/di';
 import { earlierVersionOf } from '@ddd-ts-kit/testing';
 
@@ -389,9 +394,13 @@ queue is idle.
   again when the lease ends, one attempt more. A job is therefore run twice when its worker
   dies after the work and before it said so: the work is idempotent, derived from state or
   keyed behind a unique constraint, as for a [consumed event](delivery-and-idempotency.md).
-- **Only the attempt that holds the job is heard.** Every report names its attempt: once the
-  job was claimed again or cancelled, the store answers no, and the worker aborts the signal
-  of the run (`JobInterruptedError`).
+- **Only the claim that holds the job is heard.** Every report names the lease its claim was
+  handed (`JobLease`), and no two claims of a job ever hold the same one: the store counts the
+  claims of a job (the `claims` column of its table) and never gives one back, where a job
+  released or revived gets its attempt back. Once the job was claimed again or cancelled, the
+  store answers no, and the worker aborts the signal of the run (`JobInterruptedError`): a run
+  left behind by a worker that stopped saves no checkpoint over the one of the run that took
+  its place.
 - **Retries.** A failed attempt waits for its backoff; after `maxAttempts` the job is dead and
   stays in the table until an operator revives it (`retryDead`). A job claimed again after its
   last attempt (its worker died during it) dies at once (`ATTEMPTS_EXHAUSTED`).
@@ -439,7 +448,8 @@ URL names.
 ```ts
 // scheduling/application/queries/get-clearance/get-clearance.handler.ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedQuery, DomainRefusal, JobQueue, type Actor, type QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, JobQueue, type Actor, type QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 const permissions = definePermissions('scheduling', { 'calendar.clear': { description: 'Clear calendar' } });
@@ -559,6 +569,15 @@ hand, the generated spec builds the same pieces on the test buses of `@ddd-ts-ki
 `InMemoryJobStore`, a `StoredJobQueue` and a `QueueWorker` on the clock and the execution scope
 of `createTestBuses()`, the job registered on the worker, `worker.runDue()` in place of
 `application.backgroundJobs.runDue()`.
+
+End to end, on the whole application, the support of the project runs the queue the same way:
+`await application.runDueJobs()` of `test/e2e/support/start-application.ts` stops the worker of
+the process, runs what is due until nothing is left, answers the name of each job run and
+rejects when a run did not succeed. `ddd-ts-kit generate e2e <context> <UseCase>` writes the
+spec of a use case a background job starts on it: the request that enqueues, `runDueJobs()`,
+`settled()`, then what a client observes ([testing strategy](testing-strategy.md)). The worker
+it runs is the one of the application, on the store of the stack: the jobs table, Redis when
+its URL is set, the memory of the process otherwise.
 
 A spec of the example, shortened: the second cancellation fails once, and the next attempt
 resumes from the checkpoint instead of starting over.

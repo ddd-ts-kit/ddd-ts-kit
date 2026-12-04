@@ -1,4 +1,4 @@
-import type { BusMiddleware } from '@ddd-ts-kit/kernel';
+import type { BusMiddleware } from '@ddd-ts-kit/kernel/application';
 
 /**
  * Notifies after each command that succeeded. Install it before `unitOfWorkMiddleware`, so

@@ -1,6 +1,7 @@
 import { KafkaEventBus } from '@ddd-ts-kit/kafka';
 {{#if errors.broker}}
-import { DeadLetterReports, NoopErrorReporter, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports, NoopErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 {{/if}}
 import type { AppConfig } from '{{alias.platform}}/config/app-config{{alias.ext}}';
 import { aggregateKeyOf } from '{{alias.platform}}/events/aggregate-key-of{{alias.ext}}';

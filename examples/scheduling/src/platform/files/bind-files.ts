@@ -1,6 +1,5 @@
 import type { ModuleBuilder } from '@ddd-ts-kit/di';
 import {
-  AcceptEveryFileScanner,
   Clock,
   ErrorReporter,
   ExecutionScope,
@@ -9,8 +8,8 @@ import {
   FileStaging,
   FileStorage,
   IdGenerator,
-  TenantFileKeys,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AcceptEveryFileScanner, StorageFileStaging, TenantFileKeys } from '@ddd-ts-kit/kernel/files';
 
 /**
  * The ports of files on a storage: the keys generated on the server, under the tenant when there
@@ -28,5 +27,5 @@ export function bindFiles(builder: ModuleBuilder, storage: FileStorage): void {
 
   builder
     .bind(FileStaging)
-    .toFactory((resolve) => new FileStaging(resolve(FileStorage), resolve(FileScanner), resolve(ErrorReporter)));
+    .toFactory((resolve) => new StorageFileStaging(resolve(FileStorage), resolve(FileScanner), resolve(ErrorReporter)));
 }

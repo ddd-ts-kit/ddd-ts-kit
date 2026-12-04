@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryEventBus, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { PracticeMemberRemovedPublisher } from '@/contexts/identity/application/integration/publishers/practice-member-removed.publisher';
 import { PracticeMemberRemoved } from '@/contexts/identity/domain/events/practice-member-removed.event';
 

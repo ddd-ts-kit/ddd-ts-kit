@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, SequentialIdGenerator, anonymousActor, executionContext, type Actor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryAuditTrail, auditGuardRefusals } from '../src';
 
 const ada: Actor = { id: 'ada', type: 'user', tenantId: 'acme', roles: [], attributes: {} };

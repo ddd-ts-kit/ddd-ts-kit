@@ -1,4 +1,5 @@
-import { Repository, type DependencyKind } from '@ddd-ts-kit/kernel';
+import { Repository } from '@ddd-ts-kit/kernel';
+import type { DependencyKind } from '@ddd-ts-kit/kernel/application';
 import type { Token } from '@ddd-ts-kit/kernel/declarations';
 
 /**

@@ -25,7 +25,7 @@ Nothing here is imported from `domain/` or `application/`. A use case depends on
 (`Cache`, `Lock`, `RateLimiter` of the kernel); the adapter is chosen in `platform/` and bound
 in the composition root.
 
-![The six ports the code names (Cache, Lock, RateLimiter, RelaySignal, JobStore, EventBus), the six adapters of @ddd-ts-kit/redis that implement them, and the one server they send their commands to; the platform binds them, the outbox and the processed events stay in the database](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/redis-place-in-an-application.svg)
+![The six ports the code names (Cache, Lock, RateLimiter, RelaySignal, JobStore, EventBus), the six adapters of @ddd-ts-kit/redis that implement them, and the one server they send their commands to; the platform binds them, the outbox and the processed events stay in the database](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/redis-place-in-an-application.svg)
 
 The same use case then runs against Redis in production and against the in-memory adapters of
 the kernel in its tests. Instead of naming the adapter, which ties the use case to one server
@@ -34,7 +34,9 @@ reports in `application/`, name the port:
 
 <!-- checked sample -->
 ```ts
-import { Cache, FixedClock, InMemoryCache, cacheKey, type CacheKey } from '@ddd-ts-kit/kernel';
+import { Cache, cacheKey, type CacheKey } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCache } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 interface Quote {
   readonly pair: string;
@@ -138,7 +140,7 @@ name (`redis.client`, `const { client } = redis`) and leaves it out of a spread 
 
 <!-- checked sample -->
 ```ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { redisHealth, type RedisConnection } from '@ddd-ts-kit/redis';
 
 declare const redis: RedisConnection;
@@ -159,8 +161,9 @@ export async function logStartup(): Promise<void> {
 <!-- checked sample -->
 ```ts
 // src/main.ts
-import { Cache, Lock, Metrics, RateLimiter } from '@ddd-ts-kit/kernel';
-import { contextModule, createApplication, defineContextModule, kernelModule, type DeclaredSource } from '@ddd-ts-kit/di';
+import { Cache, Lock, Metrics, RateLimiter } from '@ddd-ts-kit/kernel/application';
+import { contextModule, defineContextModule, kernelModule, type DeclaredSource } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { RedisCache, RedisLock, RedisRateLimiter, type RedisConnection } from '@ddd-ts-kit/redis';
 
 declare const redis: RedisConnection; // connectRedis(config.redisUrl), above
@@ -209,7 +212,7 @@ only, so cache the shape the value really has after the round trip:
 
 <!-- checked sample -->
 ```ts
-import { cacheKey, type Cache } from '@ddd-ts-kit/kernel';
+import { cacheKey, type Cache } from '@ddd-ts-kit/kernel/application';
 
 declare const cache: Cache;
 
@@ -253,7 +256,7 @@ When a popular entry expires, every request that misses it computes it again at 
 
 <!-- checked sample -->
 ```ts
-import { cacheKey, type CacheKey } from '@ddd-ts-kit/kernel';
+import { cacheKey, type CacheKey } from '@ddd-ts-kit/kernel/application';
 import { RedisCache, RedisLock, type RedisConnection } from '@ddd-ts-kit/redis';
 
 declare const redis: RedisConnection;
@@ -298,7 +301,7 @@ interface LockHandle { readonly key: string; readonly fencingToken: number; rele
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare const lock: Lock;
 declare function exportEverything(): Promise<void>;
@@ -362,7 +365,7 @@ server and starts again if that server loses its data, so it is not a proof eith
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare const lock: Lock;
 declare function buildReport(): Promise<string>;
@@ -419,7 +422,7 @@ it. A refused call is not counted. `RedisRateLimiter` keeps one sorted set per k
 per allowed call, and decides in a single script, so concurrent calls from several instances
 cannot both take the last place.
 
-![A limit of three calls per minute: the calls at 20, 30 and 45 seconds are allowed; the call at 60 seconds sees three calls in its window, is refused, not counted, and told to retry after 20 seconds; the call at 82 seconds sees two and is allowed](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/redis-rate-limiter-sliding-window.svg)
+![A limit of three calls per minute: the calls at 20, 30 and 45 seconds are allowed; the call at 60 seconds sees three calls in its window, is refused, not counted, and told to retry after 20 seconds; the call at 82 seconds sees two and is allowed](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/redis-rate-limiter-sliding-window.svg)
 
 `remaining` counts the places left once this call is counted; `retryAfterMs` is 0 for an
 allowed call, and for a refused one the time until the oldest call of the window leaves it.
@@ -459,7 +462,10 @@ written in the use case:
 
 <!-- checked sample -->
 ```ts
-import { Command, DomainRefusal, FixedClock, InMemoryRateLimiter, RateLimiter, type CommandHandler } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { Command, RateLimiter, type CommandHandler } from '@ddd-ts-kit/kernel/application';
+import { InMemoryRateLimiter } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 export class RequestPasswordReset extends Command {
   constructor(readonly accountId: string) {
@@ -519,7 +525,8 @@ processes: the process that committed a command notifies, a relay in any other p
 
 <!-- checked sample -->
 ```ts
-import { InMemoryCommandBus, SystemClock, unitOfWorkMiddleware, type IntegrationEventPublisher, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventPublisher, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, SystemClock, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { OutboxRelay, type OutboxStore } from '@ddd-ts-kit/events';
 import { RedisRelaySignal, relayWakeUpMiddleware, type RedisConnection } from '@ddd-ts-kit/redis';
 
@@ -581,12 +588,20 @@ memory: see [Guarantees and limits](#guarantees-and-limits).
 Handlers never see this package. They publish to the outbox; the relay publishes to the
 streams; each consuming context subscribes through the bus under its own name.
 
-![The outbox relay claims pending records from the outbox table and publishes them with XADD in one MULTI; each event type has one stream; each consumer name has its own group on it, notifications and billing, both receiving every event; the instances of billing share its entries; a failed or poison entry goes to the dead stream of billing](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/redis-streams-topology.svg)
+![The outbox relay claims pending records from the outbox table and publishes them with XADD in one MULTI; each event type has one stream; each consumer name has its own group on it, notifications and billing, both receiving every event; the instances of billing share its entries; a failed or poison entry goes to the dead stream of billing](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/redis-streams-topology.svg)
 
 <!-- checked sample -->
 ```ts
 // main.ts
-import { Command, SystemClock, type CommandBus, type Logger, type Metrics, type ProcessedEventStore, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import {
+  Command,
+  type CommandBus,
+  type Logger,
+  type Metrics,
+  type ProcessedEventStore,
+  type UnitOfWork,
+} from '@ddd-ts-kit/kernel/application';
+import { SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   OutboxPublisher,
   OutboxRelay,
@@ -661,7 +676,7 @@ process.on('SIGTERM', async () => {
   its own name:
 
   ```ts
-  import { EventSubscribers } from '@ddd-ts-kit/kernel';
+  import { EventSubscribers } from '@ddd-ts-kit/kernel/application';
 
   const app = createApplication({
     modules: [
@@ -696,14 +711,14 @@ process.on('SIGTERM', async () => {
 | Option | Default | Effect |
 |---|---|---|
 | `connection` | required | URL, ioredis options or client. A connection opened here takes `FAIL_FAST` and a reconnection delay from `reconnect` |
-| `prefix`, `streamOf` | `integration-events` | the stream of a type is `<prefix>:<type>`, or what `streamOf(type)` answers |
+| `prefix`, `streamOf` | `integration-events` | the stream of a type is `<prefix>:<type>`, or what `streamOf(type)` answers. Several types may share a stream: a handler receives the events of its type only, and an entry of a type the consumer never subscribed to is acknowledged unhandled |
 | `consumer` | none | the consumer `bus.subscribe` reads for |
 | `instance` | host, process id, random suffix | the name of this process inside its groups; unique per process |
 | `batchSize` | 10 | entries read at once per stream (`COUNT`), then handled in order, one at a time |
 | `blockMs` | 1000 | how long a read waits (`BLOCK`): it bounds `close()` and the precision of the retry delay |
 | `retry` | 5 attempts, 5000 ms | deliveries before the dead stream, and the wait after a failure |
 | `visibilityTimeoutMs` | 60000 | idle time after which the pending entries of another instance are taken over; never less than `retry.delayMs` |
-| `startFrom` | `new` | where a group this bus creates starts: what is published from then on, or `beginning` for the whole stream |
+| `startFrom` | `beginning` | where a group this bus creates starts: the whole stream, or `end` for what is published from then on |
 | `retention` | none | `{ maxLength }` or `{ maxAgeMs }`: trimming applied by each publication. See the limits |
 | `deduplication` | none | `{ windowMs }`: the publish-side guard below |
 | `reconnect` | 200 ms doubling up to 30 s | delay between reconnections, and between the attempts of a reader that fails |
@@ -719,7 +734,7 @@ that came back without its data has lost them). For `forConsumer('billing')` sub
 | Object | Name | Properties |
 |---|---|---|
 | events stream | `integration-events:ordering.order.placed` | one per event type, shared by every consumer; created empty by the first group (`MKSTREAM`) or by the first publication |
-| consumer group | `billing`, on that stream | one per consumer name; holds its position and its pending entries; created at `$` (or `0` with `startFrom: 'beginning'`) |
+| consumer group | `billing`, on that stream | one per consumer name; holds its position and its pending entries; created at `0` (or `$` with `startFrom: 'end'`) |
 | group member | the `instance` name | one per process; removed at `close()` when it leaves nothing pending |
 | dead stream | `integration-events:ordering.order.placed:billing:dead` | one per consumer and type, created by the first dead letter; no group reads it |
 
@@ -739,7 +754,7 @@ version in the payload when it matters.
 
 ### Retry and dead-letter behaviour
 
-![An entry delivered with attempt n: without an envelope it goes to the dead stream as poison; past retry.maxAttempts after its instances crashed on it, to the dead stream as ATTEMPTS_EXHAUSTED; otherwise every handler of its type runs; all resolved, it is acknowledged; one threw on the last attempt, it is copied to the dead stream and acknowledged in one script; otherwise it stays pending and is claimed again after retry.delayMs; another instance takes over the entries of a crashed one after visibilityTimeoutMs](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/redis-streams-retry-and-dead-letter.svg)
+![An entry delivered with attempt n: without an envelope it goes to the dead stream as poison; past retry.maxAttempts after its instances crashed on it, to the dead stream as ATTEMPTS_EXHAUSTED; otherwise every handler of its type runs; all resolved, it is acknowledged; one threw on the last attempt, it is copied to the dead stream and acknowledged in one script; otherwise it stays pending and is claimed again after retry.delayMs; another instance takes over the entries of a crashed one after visibilityTimeoutMs](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/redis-streams-retry-and-dead-letter.svg)
 
 1. An entry is acknowledged (`XACK`) after every handler subscribed to its type resolved. Use
    `consume` of `@ddd-ts-kit/events`: the acknowledgement then follows the commit of the unit
@@ -761,7 +776,12 @@ version in the payload when it matters.
 5. An entry that does not hold an envelope (no `envelope` field, unparseable, or without `id`,
    `type`, `version`, `occurredAt`) is poison: it goes straight to the dead stream with
    `dead-reason: poison` and `error-code: POISON_ENTRY`, and no handler sees it.
-6. Only codes travel: `error-code` is the `code` of the error or its class name. The message
+6. An entry whose type has no handler left (they all unsubscribed while the entry was in the
+   batch, or while another type keeps a shared stream read) waits for the next handler: it stays
+   pending and comes back after `retry.delayMs`, never on the spot, with that delivery taken off
+   its counter (`XCLAIM` with `RETRYCOUNT`), so it counts as no attempt and never goes to the dead
+   stream for it. The four brokers of the kit keep such a message for the next handler.
+7. Only codes travel: `error-code` is the `code` of the error or its class name. The message
    of an error is never logged, reported or attached, because it may quote payload data.
 
 Delivery is at least once. An acknowledgement lost to a disconnection, a claim racing a slow
@@ -818,7 +838,8 @@ or poison entry is.
 
 <!-- checked sample -->
 ```ts
-import { DeadLetterReports, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports } from '@ddd-ts-kit/kernel/infrastructure';
 import { RedisStreamsEventBus } from '@ddd-ts-kit/redis/event-bus';
 
 declare const config: { readonly redisUrl: string };
@@ -886,7 +907,8 @@ Housekeeping:
 - **The positions are in the same server.** Groups, pending entries and delivery counters are
   lost or rewound with the data. A server restored from an older snapshot delivers again what
   was handled since (consumers deduplicate); a server that lost everything gets its groups
-  created again at the end of empty streams.
+  created again on empty streams. A group lost alone, its stream kept, is created again at
+  `startFrom`: at the beginning by default, so what the stream still holds is delivered again.
 - **No publish-side deduplication**, as said above.
 - **Retention is bounded by memory.** A stream lives in memory, entirely. By default nothing
   is trimmed. `retention: { maxLength }` (`MAXLEN ~`) and `retention: { maxAgeMs }`
@@ -912,9 +934,11 @@ Housekeeping:
 - **A batch is one transaction on one server**: all its entries are appended, or the
   publication rejects. A rejection does not prove nothing was appended (the answer may have
   been lost); the relay retries and consumers deduplicate.
-- **A new group starts at the end of the stream** by default: what was published before a
-  consumer first subscribed is not delivered to it. `startFrom: 'beginning'` reads what the
-  stream still holds.
+- **A new group starts at the beginning of the stream** (`startFrom: 'beginning'`, the default
+  of every broker of the kit that has a history): a consumer deployed after the producers reads
+  what the stream still holds. Choose `startFrom: 'end'` deliberately: what was published
+  before the group was created is then not delivered to it. The former word `new` is refused
+  at construction with `START_FROM_REFUSED`, which names `end`.
 - **A subscription added while the consumer is reading** is read from the next turn, up to
   `blockMs` later. Nothing is missed: its group exists before the bus publishes.
 - **One server or a primary with replicas.** A read covers the streams of a consumer in one
@@ -944,7 +968,7 @@ business data: it lives in the database.
 | `RedisRateLimiter` | `EVAL` of one script calling `ZREMRANGEBYSCORE`, `ZCARD`, `ZADD`, `PEXPIRE`, `ZRANGE` (with `WITHSCORES`) |
 | `RedisRelaySignal` | `PUBLISH`, `SUBSCRIBE` |
 | `RedisStreamsEventBus`, publishing | `MULTI`, `EXEC`, `XADD` (with `MAXLEN ~` or `MINID ~` under `retention`); under `deduplication`, `EVAL` of one script calling `GET`, `XADD`, `SET` (with `PX`) |
-| `RedisStreamsEventBus`, consuming | `XGROUP CREATE` (with `MKSTREAM`), `XREADGROUP` (with `GROUP`, `COUNT`, `BLOCK`, several streams), `XACK`, `XPENDING` (extended form, with `IDLE` and with a consumer), `XCLAIM` (with a minimum idle time, and with `JUSTID`), `XGROUP DELCONSUMER`, `EVAL` of one script calling `XADD`, `XACK` |
+| `RedisStreamsEventBus`, consuming | `XGROUP CREATE` (with `MKSTREAM`), `XREADGROUP` (with `GROUP`, `COUNT`, `BLOCK`, several streams), `XACK`, `XPENDING` (extended form, with `IDLE` and with a consumer), `XCLAIM` (with a minimum idle time, and with `JUSTID`, alone or after `RETRYCOUNT`), `XGROUP DELCONSUMER`, `EVAL` of one script calling `XADD`, `XACK` |
 | `RedisStreamsEventBus`, `replayDead` | `XRANGE` (with `COUNT`), `EVAL` of one script calling `XRANGE`, `XADD`, `XDEL` |
 | `redisHealth`, `close` | `PING`, `QUIT` |
 | ioredis itself, at connection | `HELLO 3` (ioredis 6; replies are mapped to their classic shape), `INFO`, `CLIENT SETINFO`, and `AUTH`, `SELECT` when the URL asks |
@@ -1018,7 +1042,7 @@ and Dragonfly sees every key a script touches declared.
 
 <!-- checked sample -->
 ```ts
-import type { ErrorReporter, Logger } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, Logger } from '@ddd-ts-kit/kernel/application';
 import { kernelModule } from '@ddd-ts-kit/di';
 import { RedisJobStore, reportLostJobs, type RedisConnection } from '@ddd-ts-kit/redis';
 
@@ -1056,7 +1080,8 @@ of your own (another client library, another store) is held to the same:
 <!-- checked sample -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FixedClock, type Cache, type Clock, type Lock, type RateLimiter } from '@ddd-ts-kit/kernel';
+import type { Cache, Clock, Lock, RateLimiter } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { cacheContract, lockContract, rateLimiterContract } from '@ddd-ts-kit/testing/contracts';
 
 // Your adapters, under test: each call answers a fresh one.

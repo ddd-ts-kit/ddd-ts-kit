@@ -1,4 +1,4 @@
-import { cacheTag, type CacheInvalidation } from '@ddd-ts-kit/kernel';
+import { cacheTag, type CacheInvalidation } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { CalendarOpeningHoursSet } from '@/contexts/scheduling/calendars/domain/events/calendar-opening-hours-set.event';
 

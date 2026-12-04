@@ -1,7 +1,7 @@
 {
   "name": "@ddd-ts-kit/di",
-  "version": "0.105.0",
-  "description": "Port classes and context modules on top of tsyringe, for projects without a heavy framework.",
+  "version": "0.119.0",
+  "description": "Port classes and context modules on top of tsyringe, InversifyJS or Awilix, for projects without a heavy framework.",
   "keywords": [
     "ddd",
     "domain-driven-design",
@@ -10,16 +10,18 @@
     "typescript",
     "dependency-injection",
     "tsyringe",
+    "inversify",
+    "awilix",
     "ioc"
   ],
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/di"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/di/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/di/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -37,21 +39,51 @@
     "./discovery": {
       "types": "./dist/discovery.d.ts",
       "default": "./dist/discovery.js"
+    },
+    "./tsyringe": {
+      "types": "./dist/tsyringe.d.ts",
+      "default": "./dist/tsyringe.js"
+    },
+    "./inversify": {
+      "types": "./dist/inversify.d.ts",
+      "default": "./dist/inversify.js"
+    },
+    "./awilix": {
+      "types": "./dist/awilix.d.ts",
+      "default": "./dist/awilix.js"
     }
   },
   "files": [
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.105.0",
-    "@ddd-ts-kit/scheduling": "0.105.0"
+    "@ddd-ts-kit/kernel": "0.119.0",
+    "@ddd-ts-kit/scheduling": "0.119.0"
   },
   "peerDependencies": {
-    "tsyringe": "^4.10.0",
-    "reflect-metadata": ">=0.2.0"
+    "awilix": "^13.0.6",
+    "inversify": "^8.3.0",
+    "reflect-metadata": ">=0.2.0",
+    "tsyringe": "^4.10.0"
+  },
+  "peerDependenciesMeta": {
+    "awilix": {
+      "optional": true
+    },
+    "inversify": {
+      "optional": true
+    },
+    "reflect-metadata": {
+      "optional": true
+    },
+    "tsyringe": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "tsyringe": "^4.10.0",
-    "reflect-metadata": "^0.2.2"
+    "awilix": "^13.0.6",
+    "inversify": "^8.3.0",
+    "reflect-metadata": "^0.2.2",
+    "tsyringe": "^4.10.0"
   }
 }

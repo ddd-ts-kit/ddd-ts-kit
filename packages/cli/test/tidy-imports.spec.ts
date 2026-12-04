@@ -22,12 +22,13 @@ describe('the imports of a file whose value objects now throw', () => {
 
   it('keeps the helpers of the kernel the file still reads, and drops the ones it no longer does', () => {
     const source = [
-      "import { type Result, err, ok, Clock } from '@ddd-ts-kit/kernel';",
+      "import { type Result, err, ok } from '@ddd-ts-kit/kernel';",
+      "import { Clock } from '@ddd-ts-kit/kernel/application';",
       '',
       'export const read = (clock: Clock): Result<string, string> => ok(clock.now().toISOString());',
       '',
     ].join('\n');
 
-    expect(tidyImports(source)).toBe(source.replace('type Result, err, ok, Clock', 'type Result, ok, Clock'));
+    expect(tidyImports(source)).toBe(source.replace('type Result, err, ok', 'type Result, ok'));
   });
 });

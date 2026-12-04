@@ -6,7 +6,7 @@ import {
   evaluateCriteria,
   offsetPage,
   validateCriteria,
-} from '../src';
+} from '../src/application';
 import { catalogue, p1, p6, products, type ProductRow } from './support/products';
 
 const all = Criteria.of<ProductRow>();
@@ -19,6 +19,19 @@ describe('evaluateCriteria, filtering', () => {
     ['a text different from another', all.where('name', 'ne', 'Anvil'), ['p2', 'p3', 'p4', 'p5', 'p6', 'p7']],
     ['a text that contains another', all.where('name', 'contains', 'olt'), ['p3', 'p4']],
     ['a text that starts with another', all.where('name', 'startsWith', 'An'), ['p1', 'p6', 'p7']],
+    ['a text that contains another, whatever the case', all.where('name', 'containsIgnoringCase', 'OLT'), ['p3', 'p4']],
+    [
+      'a text that contains a letter beyond ASCII in another case',
+      all.where('name', 'containsIgnoringCase', 'É'),
+      ['p5'],
+    ],
+    ['a text that contains another, never without its accent', all.where('name', 'containsIgnoringCase', 'cafe'), []],
+    [
+      'a text that starts with another, whatever the case',
+      all.where('name', 'startsWithIgnoringCase', 'aN'),
+      ['p1', 'p6', 'p7'],
+    ],
+    ['a text that starts with another, not one that holds it', all.where('name', 'startsWithIgnoringCase', 'NT'), []],
     ['texts after another by code point, capitals first', all.where('name', 'gt', 'Bolt'), ['p2', 'p4', 'p5']],
     ['texts up to another, a prefix coming first', all.where('name', 'lte', 'Ant'), ['p6', 'p7']],
     ['texts after a prefix of theirs', all.where('name', 'gt', 'An'), ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']],

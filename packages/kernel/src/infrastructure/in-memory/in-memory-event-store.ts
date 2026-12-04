@@ -6,15 +6,22 @@ import type { EventStore } from '../../application/ports/event-store';
 import type { ExecutionScope } from '../../application/ports/execution-scope';
 import { assertNamesTenant } from '../../application/tenancy/assert-names-tenant';
 import { ConcurrencyError } from '../../domain/errors/concurrency-error';
+import { onRollback } from '../domain-events/on-rollback';
 
-/** Reference implementation, for tests and single-process apps. Not transactional: a failed unit of work keeps what it appended.
+/**
+ * Reference implementation, for tests and single-process apps. An append stores its whole batch or
+ * nothing, and a unit of work that rolls back takes it away: its positions are not handed out
+ * again, a gap as a sequence of a database leaves.
  *
  * Given the execution scope, it holds tenant data, as the SQL stores do: it records the tenant of the
  * work at the first append of a stream, refuses a read or an append of a stream of another tenant
  * (`EventStreamTenantError`) and work that names no tenant (`NoCurrentTenantError`).
  */
 export class InMemoryEventStore implements EventStore {
-  private readonly events: StoredEvent[] = [];
+  private events: StoredEvent[] = [];
+
+  /** The last position handed out. */
+  private position = 0;
 
   constructor(private readonly scope?: ExecutionScope) {}
 
@@ -23,25 +30,28 @@ export class InMemoryEventStore implements EventStore {
     const version = held.length;
 
     if (version !== expectedVersion) {
-      throw new ConcurrencyError(stream);
+      throw new ConcurrencyError(stream, 'stale-write');
     }
 
     const tenantId = held[0]?.tenantId ?? this.scope?.current()?.tenantId;
+    const position = this.position;
 
-    events.forEach((event, index) => {
-      this.events.push(
-        structuredClone({
-          ...event,
-          metadata: event.metadata ?? {},
-          stream,
-          ...(tenantId === undefined ? {} : { tenantId }),
-          version: version + index + 1,
-          position: this.events.length + 1,
-        }),
-      );
-    });
+    const placed = events.map((event, index) =>
+      structuredClone({
+        ...event,
+        metadata: event.metadata ?? {},
+        stream,
+        ...(tenantId === undefined ? {} : { tenantId }),
+        version: version + index + 1,
+        position: position + index + 1,
+      }),
+    );
 
-    return { version: version + events.length, position: this.events.length };
+    this.position += placed.length;
+    this.events.push(...placed);
+    onRollback(() => this.forget(placed));
+
+    return { version: version + events.length, position: this.position };
   }
 
   async readStream(stream: string, after = 0): Promise<readonly StoredEvent[]> {
@@ -51,11 +61,20 @@ export class InMemoryEventStore implements EventStore {
   }
 
   async readAll(after: number, limit: number): Promise<readonly StoredEvent[]> {
-    return this.events.slice(Math.max(0, after), Math.max(0, after) + Math.max(0, limit)).map(copy);
+    return this.events
+      .filter((event) => event.position > after)
+      .slice(0, Math.max(0, limit))
+      .map(copy);
   }
 
   async head(): Promise<number> {
-    return this.events.length;
+    return this.events.at(-1)?.position ?? 0;
+  }
+
+  private forget(placed: readonly StoredEvent[]): void {
+    const gone = new Set(placed);
+
+    this.events = this.events.filter((event) => !gone.has(event));
   }
 
   private reached(stream: string, access: 'read' | 'write'): StoredEvent[] {

@@ -1,17 +1,20 @@
-import {
-  PostgresReadModelRebuild,
-  type CriteriaPlan,
-  type EventStamp,
-  type SearchedRows,
-  type ReadModelRows,
-  type ReadModelTable,
-  type StampedRow,
-  type TouchedKey,
-} from '@ddd-ts-kit/kernel';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import type {
+  CriteriaPlan,
+  SearchedRows,
+  ReadModelRows,
+  ReadModelTable,
+  ReadModelTableState,
+  StampedRow,
+  TouchedKey,
+} from '@ddd-ts-kit/kernel/application';
+import { PostgresReadModelRebuild, PostgresTraceColumns, type TracedTable } from '@ddd-ts-kit/kernel/read-model';
 import type { KnexContext } from '../unit-of-work/knex-context';
 import { criteriaToKnex } from './criteria-to-knex';
 import type { KnexReadModelOptions } from './knex-read-model-options';
+import { TENANT_COLUMN } from '../tenancy/where-tenant';
 import { KnexStampedRows } from './knex-stamped-rows';
+import { postgresOnly, type ReadModelContext } from './postgres-only';
 import { predicateToKnex } from './predicate-to-knex';
 import { recordsOf } from './records-of';
 import { RowMapper } from './row.mapper';
@@ -19,7 +22,8 @@ import { RowMapper } from './row.mapper';
 /**
  * The table of one read model on knex: what `TableReadModelStore` and `ProjectionRebuild` are
  * given. Every statement runs on the executor of the context, so a write made by a projection
- * commits with the processed mark of its event. The rebuild is PostgreSQL only.
+ * commits with the processed mark of its event. PostgreSQL only, the rebuild as the rows: a knex
+ * instance on another database is refused by name (`postgresOnly`).
  */
 export class KnexReadModelTable<Row extends object> implements ReadModelTable<Row> {
   private readonly rows: KnexStampedRows<Row>;
@@ -28,14 +32,27 @@ export class KnexReadModelTable<Row extends object> implements ReadModelTable<Ro
 
   private readonly rebuild: PostgresReadModelRebuild;
 
+  private readonly traces: PostgresTraceColumns;
+
+  private readonly context: ReadModelContext;
+
   constructor(
-    private readonly context: KnexContext,
+    context: KnexContext,
     private readonly options: KnexReadModelOptions<Row>,
   ) {
     const { table, schema } = options;
 
-    this.rows = new KnexStampedRows(context, options);
-    this.copy = new KnexStampedRows(context, { ...options, table: PostgresReadModelRebuild.shadowOf(table) });
+    this.context = postgresOnly(context);
+
+    this.traces = new PostgresTraceColumns(
+      (statement, parameters) => this.run(statement, parameters),
+      () => tracedTable(options),
+    );
+
+    const copied = { ...options, table: PostgresReadModelRebuild.shadowOf(table) };
+
+    this.rows = new KnexStampedRows(this.context, options, this.traces);
+    this.copy = new KnexStampedRows(this.context, copied, this.traces);
 
     this.rebuild = new PostgresReadModelRebuild((statement, parameters) => this.run(statement, parameters), {
       table,
@@ -69,6 +86,11 @@ export class KnexReadModelTable<Row extends object> implements ReadModelTable<Ro
     const counted: unknown = await predicateToKnex(kept(), plan.filter, columns).count({ total: '*' });
 
     return { rows, total: Number(recordsOf(counted)[0]?.['total'] ?? 0) };
+  }
+
+  /** What the table can hold of the trace of a deleted row, read as before the first trace: what `ReadModelTables` asks. */
+  tableState(): Promise<ReadModelTableState> {
+    return this.traces.state();
   }
 
   rebuilding(): Promise<boolean> {
@@ -116,4 +138,18 @@ export class KnexReadModelTable<Row extends object> implements ReadModelTable<Ro
 
     return recordsOf(typeof result === 'object' && result !== null && 'rows' in result ? result.rows : []);
   }
+}
+
+/** The table and the columns of the row, in which a trace holds NULL: every one but the key and the tenant. */
+function tracedTable<Row>({
+  table,
+  schema,
+  columns,
+  keyColumn = 'id',
+  tenant,
+}: KnexReadModelOptions<Row>): TracedTable {
+  const kept = new Set([keyColumn, ...(tenant === undefined ? [] : [TENANT_COLUMN])]);
+  const data = Object.values<string>(columns).filter((column) => !kept.has(column));
+
+  return { table, data, ...(schema === undefined ? {} : { schema }) };
 }

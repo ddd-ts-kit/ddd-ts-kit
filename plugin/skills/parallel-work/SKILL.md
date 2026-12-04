@@ -89,12 +89,12 @@ blocked; plan it, or hold those rows back.
    contract in the upstream's `published-language/` with the owners of both sides, commit. A
    downstream starts only against a committed contract. A job or an integration event that a
    worker's row needs is such a step too, run here before that row starts: a worker's
-   `generate job` or `generate integration-event` with `--local-only` is refused (they write
+   `generate job`, `generate integration-event` or, on an ORM, `generate read-model` with `--local-only` is refused (they write
    shared files), and the refusal prints the exact command to run on the trunk. Route paths and methods of each
    context are the ones written in the slices table.
 2. **Skeleton next.** Run every `skeleton` row: `generate aggregate` (with
    `--event-sourced` when planned so) with its `generate repository` (no flag, an aggregate
-   a command row names always has one), `generate job`, `generate policy`, any new `generate context`, and,
+   a command row names always has one), `generate job`, `generate read-model` (on an ORM), `generate policy`, any new `generate context`, and,
    when a slice plans an adapter and the project has none yet, the first `generate adapter`
    (it writes `platform/resilience/own-policy.ts`, which the next ones only import).
    These kinds write shared files (`generate --help --json` says which, under
@@ -125,7 +125,7 @@ the guard refuses any write of a `context-builder` agent outside `src/contexts/<
 its end-to-end specs and their support in `test/e2e/support/<context>/` (in an acceptance spec, anything but removing `pending(...)`), any generator that writes a shared file, any dependency change, and any
 shell command that writes outside the scope (`sed -i`, `>`, `tee`, `cp`, `mv`, `rm`, or a path
 only the shell knows); code the guard cannot read (inline code, a script, the tests) runs, and a
-file it changed outside the scope stops the worker until it is put back, its scope pinned at its first call; `npx prettier` and a bare `npx biome` are refused too.
+file it changed outside the scope stops the worker until it is put back, its scope pinned at its first call (the first command that names its worktree, where several workers have one; the pin then follows the worker, whichever checkout a call starts in); `npx prettier` and a bare `npx biome` are refused too.
 
 Before briefing a worker in a context that already has one, run
 `npx ddd-ts-kit status --workers` from the trunk: it lists each worker (worktree, branch,
@@ -142,7 +142,7 @@ stale `node_modules`, packages of the kit at another version and submodules not 
 | Shared | Touched by | Kept conflict-free by |
 |---|---|---|
 | `ddd-ts-kit.config.json`, `src/main.ts`, `src/platform/**`, `src/apps/**`, `src/shared-kernel/**` | conductor, on the trunk | workers report the need and wait for the trunk |
-| registries the generators fill between markers (composition root, database schema index, audited events, job settings, access policies) | generators, run by the conductor | skeleton first; at a merge, `merge-trunk` keeps both sides' lines |
+| registries the generators fill between markers (composition root, database schema index, read model tables, audited events, job settings, access policies) | generators, run by the conductor | skeleton first; at a merge, `merge-trunk` keeps both sides' lines, reads them back, and merges the region declaration by declaration where they would leave a table, a model or a function open or would mix the two sides: a column of one side in a table of the other, a table one side removed, a declaration above one it reads (in a region merged this way, one the two sides do not agree on is left as one hunk that holds each version whole: both wrote it differently, both added a column to it at one place while one of them added a table below it, one removed it and the other changed it; a region the kit merges neither way is left as git wrote it, and the report says why); on Drizzle, a table whose name the trunk exports for another context is listed under its context in the schema index (`shippingOrders`), whatever the order of the index and the layout of the context on either side (each side read as its commit lays it out; a line naming a tables file the other side moved is said, not written again, and the kit then writes no name in that merge; on Drizzle, a context left with two tables files, one per layout, that declare a name in common gets no line and one sentence saying which of the two files keeps each name (the one the trunk's index exports it from, under that name or another) and what must hold once they are one file), and the report says so, at `--continue` when the merge stopped on a conflict; what the kit does not repair (a table a line by hand or a module that is no tables file hides, a name that names another table after the merge) the report names, in the dry run too; when a file is not read with certainty it says once which names may be shared and who keeps them, with no line to copy, and it gives the lines to write by hand when the index cannot be written; on TypeORM the merge and `init --force` write no name of the index, as before: each name imported twice is said once, with its files, and you write the alias, or take out the extra import, by hand |
 | `<context>.declarations.ts` and the `<layer>.declarations.ts` of each layer, `docs/context-map.md`, `openapi/*`, `docs/integration/*`, `.dependency-cruiser.cjs`, `clients/*` | `npm run regenerate`, a worker's included | a worker regenerates and commits them with its slice; never merged by hand: `merge-trunk` takes the trunk's side and regenerates |
 | `package.json`, the lockfile | conductor | a worker asks for a dependency; `merge-trunk` takes the trunk's lockfile and installs again when the branch changed `package.json` |
 | migrations and their order | conductor | a worker generates a working one only (`db:generate working-<what>`); `merge-trunk` replays the drizzle ones of both sides, and `merge-trunk --to-land` gives them their real names before the squash merge |
@@ -241,7 +241,9 @@ second merge can conflict. For each branch:
    meanwhile, regenerates and checks nothing was lost; `npm run verify` in the worktree, push,
    then the squash merge (a squash made outside GitHub or GitLab:
    `npx ddd-ts-kit verify-merge <squash commit> --theirs <head of the branch>`). Only you run
-   `--to-land`: the guard refuses it to a sub-agent;
+   `--to-land`: the guard refuses it to a sub-agent. A branch pushed without it fails
+   `verify-merge` on each migration that sorts before the trunk's last; on a branch that already
+   holds the trunk, `--to-land` still lands the migrations and leaves them to commit;
 2. `npm run verify` on the trunk; a red trunk is fixed before the next merge;
 3. mark its rows `done` in `slices.md`, commit (`npx ddd-ts-kit status` shows what is left);
    a slice merges with `TODO(review)` markers, a story or a milestone closes once
@@ -256,7 +258,8 @@ plain merge of the trunk into the second replays them as conflicts. `merge-trunk
 first branch landed (by patch id, on the branch recorded as its base or any local branch sharing
 commits) and merges from there; when the first branch is gone and nothing proves it, it falls
 back to an older base (more conflicts, never a silent loss) and names the `--since <commit>` to
-confirm. `status --workers` shows, per worker, where it landed, what is ahead and behind, and
+confirm. Without `--trunk` it brings in the base of the worker, here the first branch: once that
+one landed, run it with `--trunk origin/main`. `status --workers` shows, per worker, where it landed, what is ahead and behind, and
 what `merge-trunk` would leave conflicted now. Never resolve by taking the trunk's side of a
 whole file.
 

@@ -1,5 +1,5 @@
 [English](authz-actor-explicit.md) · **Français**
-<!-- translation-of: authz-actor-explicit.md sha256:689f93a3deae404a -->
+<!-- translation-of: authz-actor-explicit.md sha256:17b41ae1c6845229 -->
 
 # ddd-ts-kit/authz-actor-explicit
 
@@ -22,7 +22,7 @@ Un cas d'usage qui lit « l'acteur courant » dans l'air ambiant fonctionne derr
 Incorrect :
 
 ```ts
-import { stampCreation, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { stampCreation, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 export class VoidInvoiceHandler {
   constructor(private readonly invoices: InvoiceRepository, private readonly scope: ExecutionScope) {}

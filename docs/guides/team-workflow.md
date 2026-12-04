@@ -142,7 +142,7 @@ something the consumers can argue about:
 import { z } from 'zod';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 // src/contexts/appointments/published-language/appointment-booked.v1.integration-event.ts
 export const appointmentBookedV1 = defineIntegrationEvent({
@@ -292,7 +292,7 @@ reads an event without it as "unknown", never as "on time":
 import { z } from 'zod';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // Step 2, appointments: published-language/appointment-cancelled.v1.integration-event.ts
@@ -413,7 +413,7 @@ the rule explains itself, so the author learns the reason without waiting for a 
 $ npx ddd-ts-kit explain purity/no-system-clock
 purity/no-system-clock
 
-No new Date() without argument, Date.now() or performance.now() in domain/ or application/: time comes from the Clock port.
+No new Date() without argument, Date.now(), Date() or performance.now() in domain/ or application/: time comes from the Clock port.
 
 Why: Code that reads the clock gives a different answer every time it runs, so its tests are either flaky or need a mocked module. Passing the instant in, from the Clock port, makes every rule about time testable with a fixed date and replayable in production.
 

@@ -3,7 +3,7 @@ import { Body, Controller, HttpCode, Inject, Post } from '@nestjs/common';
 import type { Accepted } from '@ddd-ts-kit/http';
 {{/if}}
 import { CurrentActor, KitRoute, KitRoutes } from '@ddd-ts-kit/http/nest';
-import { CommandBus, type Actor } from '@ddd-ts-kit/kernel';
+import { CommandBus, type Actor } from '@ddd-ts-kit/kernel/application';
 {{#if schemas.shared}}
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 {{/if}}

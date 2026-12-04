@@ -1,10 +1,6 @@
+import { type Config, isTestFile, locate, parseConfig, toPosix } from '@ddd-ts-kit/architecture';
 import path from 'node:path';
-import { isTestFile } from './is-test-file';
-import { locate } from './locate';
-import { toPosix } from './to-posix';
 import { isRecord } from './is-record';
-import { parseConfig } from './parse-config';
-import type { Config } from './config';
 import type { Project, LintedFile } from './linted-file';
 import type { LintHost } from './lint-host';
 import type { PluginSettings } from './plugin-settings';

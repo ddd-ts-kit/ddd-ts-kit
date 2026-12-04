@@ -3,12 +3,12 @@ import {
   acrossTenants,
   executionContext,
   NoCurrentTenantError,
-  SequentialIdGenerator,
   systemActor,
   type Actor,
   type AuditRecord,
   type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { jobsOfSubject } from '../src';
 import { aQueueBench } from './support/a-queue-bench';
 import { CompileStatementsJob } from './support/statements-job';

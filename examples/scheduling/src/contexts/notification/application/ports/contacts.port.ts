@@ -1,4 +1,4 @@
-import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel/application';
 
 /** The address at which a recipient is reached, as identity last announced it. */
 export type Contact = {

@@ -120,6 +120,7 @@ const ORM = {
       },
       contract: 'personalDataErasureContract',
     },
+    { port: 'advisory lock', options: NO_OPTIONS, contract: 'advisoryLockContract' },
     { port: 'personal data export', options: NO_OPTIONS, contract: 'personalDataExportContract' },
     { port: 'personal data retention', options: NO_OPTIONS, contract: 'personalDataRetentionContract' },
     { port: 'repository', options: NO_OPTIONS, contract: 'repositoryContract' },
@@ -227,7 +228,6 @@ const BROKERS = {
           redis: 'XADD answers at once, there is no acknowledgement of replicas to wait for',
         },
         connectTimeoutMs: {
-          rabbitmq: 'the connection options of amqplib carry it',
           nats: 'the connection options of the client carry it',
           redis: 'the options of ioredis carry it',
         },

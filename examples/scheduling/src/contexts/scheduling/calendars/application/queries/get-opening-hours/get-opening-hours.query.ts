@@ -1,4 +1,4 @@
-import { Query } from '@ddd-ts-kit/kernel';
+import { Query } from '@ddd-ts-kit/kernel/application';
 import { Public } from '@ddd-ts-kit/kernel/declarations';
 import type { GetOpeningHoursResult } from '@/contexts/scheduling/calendars/application/queries/get-opening-hours/get-opening-hours.result';
 

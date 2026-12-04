@@ -1,10 +1,5 @@
-import {
-  err,
-  ok,
-  type BackgroundJob,
-  type BackgroundJobExecution,
-  type BackgroundJobPayloadSchema,
-} from '@ddd-ts-kit/kernel';
+import { err, ok } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob, BackgroundJobExecution, BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel/application';
 
 export interface StatementsPayload {
   readonly month: string;

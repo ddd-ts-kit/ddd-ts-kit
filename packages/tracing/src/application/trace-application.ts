@@ -7,7 +7,7 @@ import type {
   IntegrationEventCallback,
   IntegrationEventPublisher,
   JobExecution,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { configureTracing } from '../configuration/configure-tracing';
 import { tracedErrorReporter } from '../correlation/traced-error-reporter';
 import { traceBindings, type TracedBinding } from '../dependency/trace-bindings';

@@ -1,12 +1,10 @@
-import { stampCreation, stampUpdate, tenantScopeOf, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel';
-import { optimisticUpdate, ownTenantWhere, rowsCreated, tenantWhere } from '../../../../../src';
-import type { Prisma } from '../../../../generated/client/client';
+import type { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { loadedAt } from '@ddd-ts-kit/kernel/infrastructure';
+import { saveTenantAggregate, tenantWhere } from '../../../../../src';
 import type { Database } from '../../../platform/database/database';
-import { Invoice, type InvoiceState } from '../../domain/invoice';
+import { Invoice } from '../../domain/invoice';
 import type { InvoiceRepository } from '../../domain/repositories/invoice.repository';
 import { statusOf } from './status-of';
-
-type VersionedInvoice = InvoiceState & { version: number };
 
 /**
  * The repository a consuming project would write: no transaction in sight, every statement
@@ -29,36 +27,15 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
       return undefined;
     }
 
-    const invoice = Invoice.rehydrate({ ...row, status: statusOf(row.status) });
-
-    invoice.version = row.version;
-
-    return invoice;
+    return loadedAt(Invoice.rehydrate({ ...row, status: statusOf(row.status) }), row.version);
   }
 
   async save(invoice: Invoice): Promise<void> {
-    await optimisticUpdate(invoice, async ({ expected, next }) => {
-      const state = { ...invoice.state, version: next };
-
-      return expected === 0 ? this.insert(state) : (await this.update(state, expected)).count;
-    });
-  }
-
-  /** `skipDuplicates` skips a row that takes any unique value: `rowsCreated` tells a taken key from another value. */
-  private async insert(state: VersionedInvoice): Promise<number> {
-    const row = { ...state, ...tenantScopeOf(this.scope), ...stampCreation(this.scope, this.clock) };
-    const created = await this.database.client().invoice.createMany({ data: [row], skipDuplicates: true });
-
-    return rowsCreated(created, {
-      id: state.id,
-      holders: () => this.database.client().invoice.count({ where: { id: state.id, ...tenantWhere(this.scope) } }),
-    });
-  }
-
-  private update(state: VersionedInvoice, expected: number): Promise<Prisma.BatchPayload> {
-    return this.database.client().invoice.updateMany({
-      where: { id: state.id, version: expected, ...ownTenantWhere(this.scope) },
-      data: { ...state, ...stampUpdate(this.scope, this.clock) },
+    await saveTenantAggregate(this.database.client().invoice, {
+      aggregate: invoice,
+      row: invoice.state,
+      scope: this.scope,
+      clock: this.clock,
     });
   }
 }

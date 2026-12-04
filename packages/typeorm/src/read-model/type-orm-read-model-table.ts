@@ -1,14 +1,20 @@
-import type { ObjectLiteral } from 'typeorm';
+import type { EntitySchemaColumnOptions, ObjectLiteral } from 'typeorm';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
+import type {
+  CriteriaPlan,
+  SearchedRows,
+  ReadModelRows,
+  ReadModelTable,
+  ReadModelTableState,
+  StampedRow,
+  TouchedKey,
+} from '@ddd-ts-kit/kernel/application';
 import {
   PostgresReadModelRebuild,
-  type CriteriaPlan,
-  type EventStamp,
-  type SearchedRows,
-  type ReadModelRows,
-  type ReadModelTable,
-  type StampedRow,
-  type TouchedKey,
-} from '@ddd-ts-kit/kernel';
+  PostgresTraceColumns,
+  type TracedTable,
+  ReadModelTableNotReadyError,
+} from '@ddd-ts-kit/kernel/read-model';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 import { criteriaToTypeOrm } from './criteria-to-type-orm';
 import { predicateToTypeOrm } from './predicate-to-type-orm';
@@ -27,11 +33,17 @@ const ALIAS = 'row';
 export class TypeOrmReadModelTable<Row extends ObjectLiteral> implements ReadModelTable<Row> {
   private readonly tenant: TenantOfRows;
 
+  private readonly traces = new PostgresTraceColumns(
+    (statement, parameters) => this.run(statement, parameters),
+    () => this.traced(),
+  );
+
   constructor(
     private readonly context: TypeOrmContext,
     private readonly options: TypeOrmReadModelOptions<Row>,
   ) {
     this.tenant = new TenantOfRows(options.tenant);
+    holdsTraces(context, options);
   }
 
   find(key: string): Promise<StampedRow<Row> | undefined> {
@@ -64,6 +76,11 @@ export class TypeOrmReadModelTable<Row extends ObjectLiteral> implements ReadMod
     return plan.kind === 'cursor'
       ? { rows }
       : { rows, total: await predicateToTypeOrm(kept(), plan.filter, { alias: ALIAS }).getCount() };
+  }
+
+  /** What the table can hold of the trace of a deleted row, read as before the first trace: what `ReadModelTables` asks. */
+  tableState(): Promise<ReadModelTableState> {
+    return this.traces.state();
   }
 
   rebuilding(): Promise<boolean> {
@@ -121,22 +138,90 @@ export class TypeOrmReadModelTable<Row extends ObjectLiteral> implements ReadMod
       key: this.options.key ?? 'id',
       mapper: this.mapper(),
       tenant: this.tenant,
+      traces: this.traces,
       ...(copy === undefined ? { entity: this.options.entity } : {}),
     });
   }
 
   private rebuild(): PostgresReadModelRebuild {
-    const { schema, tableName } = this.metadata();
+    const { schema, tableName, columns } = this.metadata();
 
-    return new PostgresReadModelRebuild(
-      async (statement, parameters) => {
-        const rows: unknown = await this.context.manager().query(statement, [...parameters]);
-
-        return Array.isArray(rows)
-          ? rows.filter((row): row is Readonly<Record<string, unknown>> => typeof row === 'object' && row !== null)
-          : [];
-      },
-      { table: tableName, ...(schema === undefined ? {} : { schema }) },
-    );
+    return new PostgresReadModelRebuild((statement, parameters) => this.run(statement, parameters), {
+      table: tableName,
+      deletedColumn: deletedColumnOf(columns),
+      ...(schema === undefined ? {} : { schema }),
+    });
   }
+
+  /** The table and the columns of the row, in which a trace holds NULL: every one but the key, the tenant and the stamp. */
+  private traced(): TracedTable {
+    const { schema, tableName, columns } = this.metadata();
+    const kept = keptOf(this.options);
+    const data = columns.filter((column) => !kept.has(column.propertyName)).map((column) => column.databaseName);
+
+    return {
+      table: tableName,
+      data,
+      deleted: deletedColumnOf(columns),
+      ...(schema === undefined ? {} : { schema }),
+    };
+  }
+
+  private async run(
+    statement: string,
+    parameters: readonly (string | number)[],
+  ): Promise<readonly Readonly<Record<string, unknown>>[]> {
+    const rows: unknown = await this.context.manager().query(statement, [...parameters]);
+
+    return Array.isArray(rows)
+      ? rows.filter((row): row is Readonly<Record<string, unknown>> => typeof row === 'object' && row !== null)
+      : [];
+  }
+}
+
+const STAMPS: readonly string[] = ['lastEventId', 'lastEventAt', 'lastEventVersion', 'deleted'];
+
+/**
+ * Refuses, when the store is built, an entity whose columns could not hold the trace of a
+ * deleted row: every column of the row is `nullable`, the key and the tenant apart. An early
+ * signal: the database is asked before the first trace. The table and its columns are named as
+ * the database will hold them, through the naming strategy of the data source, which is there
+ * before the metadata of the entity is.
+ */
+function holdsTraces<Row>(context: TypeOrmContext, options: TypeOrmReadModelOptions<Row>): void {
+  const { columns, schema, tableName, name } = options.entity.options;
+  const { namingStrategy } = context.manager().dataSource;
+  const kept = keptOf(options);
+  const declared = Object.entries<EntitySchemaColumnOptions | undefined>(columns);
+
+  const named = (property: string): string =>
+    namingStrategy.columnName(property, declared.find(([name]) => name === property)?.[1]?.name, []);
+
+  const data = declared.flatMap(([property, column]) =>
+    column === undefined || kept.has(property) ? [] : [{ name: named(property), nullable: column.nullable }],
+  );
+
+  const refusing = data.filter((column) => column.nullable !== true).map((column) => column.name);
+
+  if (refusing.length > 0) {
+    throw new ReadModelTableNotReadyError({
+      table: namingStrategy.tableName(name, tableName),
+      exists: true,
+      refusing,
+      unfit: [],
+      row: data.map((column) => column.name),
+      deleted: named('deleted'),
+      ...(schema === undefined ? {} : { schema }),
+    });
+  }
+}
+
+/** The properties a trace keeps: the stamp, the key and the tenant. */
+function keptOf<Row>({ key, tenant }: TypeOrmReadModelOptions<Row>): ReadonlySet<string> {
+  return new Set([...STAMPS, key ?? 'id', ...(tenant === undefined ? [] : [tenant.property ?? 'tenantId'])]);
+}
+
+/** The column of the mark of a deleted row, as the database holds it. */
+function deletedColumnOf(columns: readonly { readonly propertyName: string; readonly databaseName: string }[]): string {
+  return columns.reduce((name, column) => (column.propertyName === 'deleted' ? column.databaseName : name), 'deleted');
 }

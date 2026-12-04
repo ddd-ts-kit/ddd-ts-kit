@@ -1,8 +1,9 @@
 import { RoleBasedAuthorizer } from '@ddd-ts-kit/auth';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
 import { anActor } from '@ddd-ts-kit/auth/testing';
-import { contextModule, createTestApplication, fake } from '@ddd-ts-kit/di';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import { contextModule, fake } from '@ddd-ts-kit/di';
+import { createTestApplication } from '{{di.entry}}';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import * as {{context.camel}}Declarations from '{{alias.context}}/{{context.kebab}}.declarations{{alias.ext}}';
 import { platformTestModule } from '{{alias.platform}}/composition/platform-test.module{{alias.ext}}';
 import { {{context.camel}}Permissions } from '{{alias.context}}/{{context.kebab}}.permissions{{alias.ext}}';
@@ -48,7 +49,6 @@ export function arrangeIdentity() {
   };
 
   const application = createTestApplication({
-    eventBusFailures: 'as-thrown',
     modules: [platformTestModule, contextModule('{{context.kebab}}', {{context.camel}}Declarations), people],
     fakes: [
       fake(AccountRepository, ports.accounts),

@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/validation",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "One Schema contract for input validation, with adapters for zod, class-validator, TypeBox and Standard Schema.",
   "keywords": [
     "ddd",
@@ -17,11 +17,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/validation"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/validation/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/validation/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -57,7 +57,7 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.105.0"
+    "@ddd-ts-kit/kernel": "0.119.0"
   },
   "peerDependencies": {
     "class-transformer": ">=0.5.0",
@@ -92,7 +92,7 @@
     "class-validator": "^0.15.1",
     "class-validator-jsonschema": "^5.0.0",
     "reflect-metadata": "^0.2.2",
-    "typebox": "^1.4.3",
+    "typebox": "^1.4.6",
     "valibot": "^1.0.0",
     "zod": "^4.6.5"
   }

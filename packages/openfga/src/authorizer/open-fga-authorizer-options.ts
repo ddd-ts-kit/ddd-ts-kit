@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { Schema } from '@ddd-ts-kit/auth/rebac';
 import type { OpenFgaApi } from '../client/open-fga-api';
 

@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:211b2943c15009bd -->
+<!-- translation-of: parallel-work.md sha256:e119c00d4d275fa1 -->
 
 # Travailler en parallèle sans collisions
 
@@ -37,7 +37,7 @@ est intestable tant que l'autre n'existe pas, et les deux se rencontrent dans ch
 | deux dossiers de cas d'usage d'un même contexte | des *workers* différents | en grande partie | ils se rencontrent dans l'agrégat, les déclarations de leur couche et le fichier des routes : fusionnez souvent |
 | `ddd-ts-kit.config.json` | `init`, `generate context`, `generate service`, `generate worker`, `generate adr --deviation` | **non** | créez tous les contextes et toutes les relations à l'amorçage ; les changements ultérieurs un par un, par le propriétaire de la plateforme |
 | `src/platform/composition/compose-application.ts`, `src/platform/composition/platform.module.ts`, `src/platform/composition/platform-test.module.ts` | `generate context` (la racine de composition), `generate gateway` (les deux modules, dans le style déclaré), des modifications à la main | **non** | les régions d'enregistrement sont écrites entre des marqueurs ; deux branches qui ajoutent chacune un contexte les touchent toutes les deux |
-| les registres de la plateforme : `src/platform/database/schema.ts` (avec Prisma, la datasource de `prisma/schema/schema.prisma`), `src/platform/auth/authorization/permissions.ts`, `src/platform/auth/authorization/role.ts`, `src/platform/auth/authorization/access-policies.ts` (style explicite), `src/platform/audit/audited-events.ts`, `src/platform/jobs/job-settings.ts`, les attributions sous `src/platform/auth/`, et l'utilitaire `src/platform/resilience/own-policy.ts` | `generate context`, `generate repository` (le premier d'un contexte), `generate command --aggregate` sur un agrégat qui n'a pas encore de *repository*, `generate route-group --role` avec un nouveau rôle, `generate policy` (style explicite), `generate integration-event`, `generate job`, `generate adapter` (le premier d'un projet câblé sur tsyringe) | **non** | lancez ces générateurs sur le tronc avant que les *workers* ne commencent ; `generate --help --json` dit quelles sortes écrivent des fichiers partagés (`writesShared`) et lesquels |
+| les registres de la plateforme : `src/platform/database/schema.ts` (avec Prisma, la datasource de `prisma/schema/schema.prisma`), `src/platform/auth/authorization/permissions.ts`, `src/platform/auth/authorization/role.ts`, `src/platform/auth/authorization/access-policies.ts` (style explicite), `src/platform/audit/audited-events.ts`, `src/platform/jobs/job-settings.ts`, `src/platform/database/read-model-tables.ts` (les tables de modèle de lecture que l'application vérifie à son démarrage), les attributions sous `src/platform/auth/`, et l'utilitaire `src/platform/resilience/own-policy.ts` | `generate context`, `generate repository` (le premier d'un contexte), `generate command --aggregate` sur un agrégat qui n'a pas encore de *repository*, `generate route-group --role` avec un nouveau rôle, `generate policy` (style explicite), `generate integration-event`, `generate job`, `generate read-model` (sur l'un des quatre ORM : il liste son registre), `generate adapter` (le premier d'un projet câblé sur tsyringe) | **non** | lancez ces générateurs sur le tronc avant que les *workers* ne commencent ; `generate --help --json` dit quelles sortes écrivent des fichiers partagés (`writesShared`) et lesquels |
 | `src/main.ts` | des modifications à la main | **non** | le propriétaire de la plateforme |
 | `test/architecture/extractable.spec.ts`, `knip.json` (le premier contexte) | `init`, `generate context` | **non** | de même : écrits avec chaque contexte |
 | `<context>.declarations.ts` et le `<layer>.declarations.ts` de chaque couche (ce qui est injecté dans chaque constructeur), `<context>.dependencies.ts` en mode découverte | chaque `generate` dans ce contexte, `docs`, et `npm run dev` | par contexte | dérivés : ne jamais fusionner à la main, régénérer (ci-dessous) |
@@ -75,7 +75,7 @@ après l'autre. `merge-trunk` le règle :
 
 ```bash
 git fetch origin
-npx ddd-ts-kit merge-trunk                   # origin/HEAD, puis origin/main ; --trunk <ref> en nomme un autre
+npx ddd-ts-kit merge-trunk                   # la base du worker, sinon origin/HEAD, puis origin/main ; --trunk <ref> en nomme un autre
 ```
 
 ```text
@@ -102,7 +102,91 @@ celle qu'il trouve ; une version qui n'est pas une version sémantique vous est 
 régions générées de `CONTEXT.md` et de la carte
 des contextes prennent le côté du tronc, un conflit à l'intérieur d'un registre généré
 (`// ddd-ts-kit:<region>`) garde les lignes des deux côtés (une ligne retirée par un côté reste
-retirée), `slices.md` se fusionne ligne par ligne (chaque statut le plus avancé des deux côtés),
+retirée), et la région est écrite avec ces lignes, comme avant, sauf dans trois cas. Dans les
+deux premiers, la région d'un fichier TypeScript, JavaScript ou Prisma est fusionnée
+déclaration par déclaration à partir des trois côtés : quand ces lignes n'apparieraient pas leurs
+parenthèses (deux tables ajoutées au même endroit du fichier de tables d'un contexte sur Drizzle
+ou sur TypeORM, deux fonctions qui les créent sur Knex, deux modèles de Prisma : git garde une
+seule fois les lignes qu'elles partagent, leurs dernières), et quand deux instructions
+différentes qui gardent chacune une parenthèse ouverte sur plusieurs lignes s'ouvrent ou se
+ferment sur la même ligne dans un même conflit, ligne que l'union garderait une seule fois (une instruction que les deux côtés ont
+ajoutée à l'identique est gardée une fois, comme avant, et ne compte pas). Le troisième cas est
+recherché quand aucun des deux ne vaut, car les lignes des deux côtés peuvent apparier leurs
+parenthèses et mélanger quand même les deux côtés. Chaque fois que le kit lit avec certitude les
+trois côtés de la région, la région que donnent ces lignes est relue déclaration par déclaration,
+un commentaire appartenant à la déclaration au-dessus de laquelle il se trouve. Elle est écrite,
+comme avant et avec le même rapport, quand elle contient chaque déclaration entière et une seule
+fois, telle que les trois côtés la fusionnent une à une (celle qu'un côté a ajoutée, modifiée ou
+retirée alors que l'autre n'y a pas touché, celle que les deux ont écrite à l'identique, et pour
+celle que les deux ont modifiée les lignes que le kit garde de cette déclaration fusionnée seule),
+et quand une déclaration qui en lit une autre se trouve en dessous d'elle, comme du côté qui l'a
+écrite ; l'ordre des lignes des deux côtés est gardé pour le reste. Sinon, la région est fusionnée
+déclaration par déclaration comme dans les deux cas ci-dessus : la branche ajoute une colonne à une
+table et stocke un agrégat en dessous, git met la colonne, la fin de la table et le début de la
+suivante dans un seul bloc, et une colonne que le tronc a ajoutée à cet endroit atterrirait dans la
+nouvelle table ; une table qu'un côté a retirée et que l'autre a déplacée reviendrait ; un
+commentaire se retrouverait au-dessus d'une autre déclaration ; une constante se retrouverait
+au-dessus de la table qu'elle lit. Rien n'est écrit dans la région, et ses blocs vous restent,
+quand un côté a retiré une déclaration qu'une déclaration écrite ou modifiée par l'autre côté lit
+désormais, ou quand la région fusionnée déclaration par déclaration mettrait elle-même une
+déclaration au-dessus d'une autre qu'elle lit. Ce qu'une déclaration lit est trouvé par son nom,
+sans lire aucune portée : une déclaration qui lie elle-même le nom (un paramètre, une constante
+locale) est considérée comme ne lisant aucune autre déclaration de ce nom. Un arrêt est nouveau
+là où les lignes des deux côtés étaient justes : un côté donne un autre nom à une table et
+l'autre modifie cette table, et la table que l'autre a modifiée vous est laissée en un seul bloc,
+le kit ne distinguant pas un renommage d'une suppression. Une région que le kit ne lit pas avec
+certitude garde les lignes des deux côtés, comme avant, et de même une région dans laquelle un
+côté contient des lignes qui ne terminent aucune instruction (les entrées d'une liste). La table que chaque
+côté a ajoutée est alors gardée entière, celle que les deux ont ajoutée à l'identique est gardée
+une fois, celle qu'un côté a modifiée ou retirée alors que l'autre n'y a pas touché suit ce côté,
+celle que les deux ont modifiée prend la fusion de ses lignes quand elles fusionnent sans conflit
+(une ligne retirée par un côté reste retirée), et celle que les deux côtés ont écrite différemment (deux tables du même nom, une table à
+laquelle les deux ont ajouté une colonne au même endroit, une table modifiée
+par un côté et retirée par l'autre) vous est laissée en un seul bloc de conflit qui contient
+chaque version entière, le reste de la région étant fusionné ; les déclarations que les deux côtés
+contiennent restent dans l'ordre du côté qui l'a seul changé, le nôtre quand aucun ne l'a fait, et
+ce qu'un côté ajoute seul vient après la déclaration qu'il suit de ce côté (une région écrite avec
+les lignes des deux côtés reste dans l'ordre de ces lignes). Ce que le kit ne fusionne pas ainsi garde les blocs que git
+a écrits, pour vous, et le rapport dit pourquoi et de garder chaque déclaration entière, une
+fois : une parenthèse sans sa paire, une expression régulière, une région écrite dans la région,
+une instruction qui ne déclare aucun nom et qu'un côté a modifiée, des lignes qui ne terminent aucune instruction (les
+entrées d'une liste, des instructions écrites sans `;`) sur lesquelles les côtés diffèrent, deux instructions sans nom déclaré qui
+s'ouvrent de la même façon, l'une contenant chaque ligne de l'autre, des déclarations que les deux
+côtés rangent dans deux ordres différents, un export par défaut de chaque côté ; le rapport dit
+`the declarations of both sides kept, each one whole` pour un fichier fusionné ainsi, suivi de
+`and the lines of both sides kept` quand une autre région du fichier les a gardées ; l'index des schémas de Drizzle dont les deux côtés ont chacun stocké une table du même nom,
+chacune dans le fichier de tables de son contexte, est réglé en entier comme le règlent les
+générateurs quand les deux côtés sont lus avec certitude (la table que le tronc exporte sous un
+nom le garde, quel que soit l'ordre de l'index et qu'un côté ait ou non découpé le contexte en
+modules, chaque côté étant lu tel que son commit le dispose, et celle que la branche apporte est
+listée sous le nom de son contexte, `shippingOrders` ; le rapport dit chacun sous `automatic:`,
+en simulation aussi) ; sur TypeORM, la fusion n'écrit aucun nom de l'index, comme avant : elle ne
+peut pas dire par le code si deux imports d'un même nom sont deux entités ou une, alors elle dit
+chaque nom que la région des imports donne plus d'une fois, une fois, avec les fichiers d'où il
+vient, en simulation comme à la fusion, et vous importez chaque entité sauf une sous son propre
+nom et listez ce nom dans `entities`, ou retirez l'import en trop d'une même entité ;
+`init --force` le dit de la même façon. Sur Drizzle, ce que le kit ne répare pas, il le dit, en simulation comme à la fusion : chaque table
+qu'un côté avait à portée et que l'index fusionné n'exporte sous aucun nom, avec son fichier et
+le nom qui la cache (une ligne écrite à la main, un module qui n'est pas le fichier de tables
+d'un contexte), et chaque nom du tronc ou de la branche qui nomme une autre table après la
+fusion, quand la table qu'il nommait est encore réexportée en entier par l'index fusionné. Une
+ligne ou un import de l'index de Drizzle qui nomme la place où un côté tenait un fichier de tables que
+l'autre côté a déplacé n'est pas réécrit : le rapport dit chacun, avec la place du fichier dans
+l'arbre fusionné, et le kit n'écrit aucun nom dans cette fusion. Les lignes que le kit écrit dans
+un index de Drizzle sont notées dans un *trailer* `Kit-Written:` et ne comptent jamais comme celles de la
+fusion pour la vérification des lignes perdues : une ligne qu'une résolution négligente a perdue
+arrête encore la fusion. Sur Drizzle, un
+contexte pour lequel l'arbre fusionné tient deux fichiers de tables (un côté l'a découpé en
+modules, l'autre a stocké une table à plat) ne reçoit aucune ligne, ni aucun autre nom de cette fusion, quand
+les deux fichiers déclarent un nom en commun : le rapport le dit une fois, avec les noms que les
+deux déclarent, lequel des deux fichiers garde chacun (celui dont l'index du tronc l'exporte,
+sous ce nom ou un autre), et ce qui doit tenir une fois qu'une
+personne en a fait l'unique fichier de `shared/` (puis un *commit* et `init --force`), et nomme
+encore chaque table cachée et chaque nom déplacé. Deux tels fichiers sans nom commun se fusionnent
+comme les autres. Un fichier que le kit ne lit pas avec certitude
+lui fait ne rien écrire et dire, une fois, quels noms peuvent être partagés et qui les garde,
+sans ligne à copier ; un index qu'il ne peut pas écrire lui fait donner les lignes à écrire à la
+main ; il n'en donne aucune quand il donnerait un nom du tronc à une autre table. Pour le reste, `slices.md` se fusionne ligne par ligne (chaque statut le plus avancé des deux côtés),
 le verrou des événements stockés se fusionne par clé, le journal et les *snapshots* de
 drizzle-kit prennent le côté du tronc avant le rejeu, le fichier de verrouillage prend le côté du
 tronc et est réinstallé quand la branche a changé `package.json`.
@@ -144,7 +228,7 @@ base. Une fusion terminée à la main par `git commit` garde ces *trailers*.
 
 `--dry-run` donne l'aperçu (rien ne change), `--abort` défait la fusion en cours (un fichier que le kit régénère, comme une page de `docs/behaviour/` ou un `CONTEXT.md`, et modifié après avoir été indexé par la fusion est restauré et nommé ; tout autre fichier changé à la main la fait refuser, code 2). `--continue` conclut le *commit* du tronc avec lequel la fusion a commencé : si le tronc a avancé depuis, il affiche `trunk moved: ...` et, une fois la fusion validée, `npx ddd-ts-kit merge-trunk` de nouveau apporte le reste. Avec Prisma, une fusion qui a changé un fichier de `prisma/schema/` lance `npm run db:client` après `regenerate`, de sorte que `generated/schema.sql`, ignoré par git et lu par la base de test en processus, est à jour ; Drizzle, Knex et TypeORM ne dérivent aucun fichier de ce genre. L'arbre doit
 être propre (les fichiers de périphérique que le *sandbox* monte sur les chemins qu'il interdit ne comptent pas) et aucune autre fusion, aucun *rebase* ni *cherry-pick* en cours (sortie 2 sinon) ;
-le tronc n'est jamais récupéré, le *commit* qu'il nomme est affiché. `merge-trunk` demande
+le tronc n'est jamais récupéré, le *commit* qu'il nomme est affiché. Sans `--trunk`, le tronc est la `base` de `.ddd-ts-kit/worker.json` dans le *worktree* d'un *worker* (la référence d'où `worker-scope` a coupé sa branche), puis `origin/HEAD`, puis `origin/main`. `merge-trunk` demande
 git 2.40 ; un git plus ancien ne fusionne qu'à partir de la base que git calcule
 (`--since <merge base>`), avec `git merge` lui-même.
 
@@ -208,7 +292,13 @@ et son `name` suivent, Prisma : le dossier), le contenu gardé. Quand une migrat
 tronc depuis la base change une table qu'une migration de la branche change aussi, leur ordre
 est une décision : la fusion s'arrête et dit de la générer de nouveau sur le tronc
 (`npm run db:generate <what-it-does>`). `drizzle-generate --replay` reste pour une fusion faite
-sans `merge-trunk`. Un enregistrement de décision de la branche dont le tronc a pris le numéro
+sans `merge-trunk`. Une migration de la branche qui se trie avant la dernière du tronc est une
+erreur de `verify-merge`, `--warn` compris, donc le *hook* de pre-push l'arrête : le rapport nomme
+les deux migrations et la commande ci-dessus qui remet l'ordre, et une migration de travail est
+laissée de côté jusqu'à son atterrissage
+([persistance](../tools/persistence.fr.md#migrations--noms-fusions-et-ordre)). Sur une branche
+qui contient déjà le tronc, `merge-trunk --to-land` n'a rien à fusionner et fait quand même
+atterrir les migrations, laissées à committer. Un enregistrement de décision de la branche dont le tronc a pris le numéro
 entre-temps reçoit le prochain numéro libre (son fichier, son titre `# ADR-NNNN`, les liens de
 ses traductions).
 
@@ -340,7 +430,7 @@ Scope
   package.json, lockfile, migrations, docs/) and other contexts are refused by the guard:
   report the need, do not work around it. The shell writes inside your scope only, as the editor tools do:
   a write outside it is refused, and the code you run that the guard cannot read (inline code, a script, your tests) is checked after it ran: a shared file it changed stops you until you put it back as the guard says. A slice that changes the stored state generates a
-  working migration only: `npm run db:generate working-<what-it-does>`. A decision taken in a slice is
+  working migration only, one per branch (regenerate it): `npm run db:generate working-<what-it-does>`. A decision taken in a slice is
   recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated
   documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.
 
@@ -460,11 +550,20 @@ périmètre avant chaque telle commande (ses fichiers et `HEAD`) et le compare �
 suivante du *worker*, et un fichier qu'il y a changé, supprimé ou commité compris, arrête le
 *worker* jusqu'à ce qu'il soit remis en état par la commande que la garde nomme
 (`git checkout HEAD -- <path>`, le contenu gardé d'un fichier déjà modifié, `git mv` en retour, ou
-`rm` d'un nouveau fichier, permis pour ces fichiers). Le périmètre est fixé au premier appel du
-*worker* : un fichier de périmètre supprimé ou changé l'arrête. `npx prettier` dans un projet dont `format` lance
+`rm` d'un nouveau fichier, permis pour ces fichiers). Ce qu'une fusion du tronc apporte est au
+tronc, pas un changement du *worker* : le tronc est la `base` que son fichier de périmètre
+enregistre (une branche d'intégration comme `work/<plan>` aussi bien que la principale), la
+branche que nomme `origin/HEAD`, `main` ou `master`, telles qu'elles étaient avant la commande
+qui a fusionné (un *worker* fusionne avec `merge-trunk`, ou fait son `fetch` dans une commande à
+part). Une fusion de toute autre branche est
+retenue, et la garde ne nomme alors aucune commande : le *worker* ne défait rien et signale la
+fusion au chef d'orchestre. Le périmètre est fixé au premier appel du
+*worker*, par la commande qui nomme son *worktree* (`cd <worktree> && ...`) là où plusieurs
+*workers* en ont un, et cette marque suit le *worker* : un appel qui part d'un autre *checkout* est
+jugé d'après le *worktree* fixé. Un fichier de périmètre supprimé ou changé l'arrête. `npx prettier` dans un projet dont `format` lance
 Biome et un `npx biome` nu sont refusés. Une sortie vers
-`/dev/null` ou le répertoire temporaire du système reste libre, et le chef d'orchestre n'est
-tenu à rien de tout cela. Un *worker* passe `--local-only`
+`/dev/null` ou le répertoire temporaire du système reste libre, de même qu'un verrou que `flock` prend sous `$XDG_RUNTIME_DIR` (un seul verrou pour les exécutions lourdes de tous les checkouts d'une machine), et le chef d'orchestre n'est
+tenu à rien de tout cela. La garde lit `$TMPDIR`, `$XDG_RUNTIME_DIR` et `$HOME` par leur valeur au début de la session et refuse un *worker* qui en affecte une ; une ligne qui en change une sous une forme qu'elle ne lit pas est jugée sur l'ancienne valeur. Elle arrête les erreurs d'un *worker*, pas un *worker* qui la contourne : c'est le rôle d'[un bac à sable](agent-sandbox.fr.md). Un *worker* passe `--local-only`
 à `generate` : la commande refuse alors, et n'écrit rien, quand la sorte écrirait hors de son
 contexte :
 
@@ -478,7 +577,10 @@ Le refus d'un `job` ou d'un `integration-event` affiche la commande exacte (la m
 `--local-only`). Un job ou un événement d'intégration de la ligne d'un *worker* est une étape du
 chef d'orchestre sur le tronc, avant la ligne du *worker* (les contrats d'abord) : le plan la tient
 pour une ligne `skeleton` ou `contract` dont dépend la ligne du *worker*, qui fusionne le tronc
-puis remplit les TODO.
+puis remplit les TODO. Un modèle de lecture gardé dans une table (`generate read-model` sur
+Drizzle, Knex, Prisma ou TypeORM) est aussi une telle étape, à chaque fois : le générateur ajoute
+son registre à `src/platform/database/read-model-tables.ts`, la liste qu'une application vérifie
+à son démarrage.
 
 ### Quand un agent s'arrête
 
@@ -506,7 +608,9 @@ repart de zéro.
   *worktree* d'un *worker*, `verify-slice` affiche la commande de *commit* exacte,
   `git commit -m "feat(billing): pay an invoice" -m "Slice: M1.14"` (un *commit* sans *trailer*,
   d'un kit plus ancien, est apparié dans l'ordre aux *commits* `feat(<contexte>)` et affiché
-  `(by order)`) ;
+  `(by order)` ; sur une branche gardée pour ses lignes suivantes, les *commits* faits avant
+  qu'elle n'apporte la base enregistrée par `worker-scope` sont ceux des lignes déjà arrivées, et
+  ne sont pas lus) ;
 - `verification.json`, écrit par `verify-slice` dans le *worktree* d'un *worker* : quand il a
   tourné, à quel *commit*, pour quelle ligne, les étapes en échec et les chemins qu'il a listés à
   indexer ;
@@ -608,7 +712,7 @@ Wave 1
     likely to touch the same files as W1.3
   W1.2 conductor, billing (aggregate Customer)
     #US2.01 skeleton "Customer"
-    on the trunk, by the conductor
+    on the trunk, by the conductor, in the worktree of the plan (`npx ddd-ts-kit worktree <plan>`)
   ...
 Wave 2
   W2.3 billing (aggregate unknown)
@@ -701,7 +805,12 @@ conflicts: plain git merge 3, own diff since base 1, automatic 1, for you 0
 Une base trouvée trop ancienne se voit en conflits de plus, jamais en perte silencieuse : quand la
 première branche a été supprimée et que rien ne prouve où elle est arrivée, le rapport nomme
 chaque branche qui partage des *commits* et n'a pas été trouvée, avec le `--since <commit>` à
-passer une fois qu'une personne a vérifié. `status --workers` en donne l'aperçu pour chaque
+passer une fois qu'une personne a vérifié. Un `--since` trop récent est la seule façon de perdre
+du travail : la fusion laisse tomber ce que la branche a ajouté avant lui. `--since` à la tête de
+la branche est refusé, et `verify-merge` arrête la fusion sur chaque fichier ajouté par la branche
+que le résultat n'a pas alors que le tronc n'a jamais touché son chemin. Le *worker* d'une branche
+empilée a cette autre branche pour base : une fois celle-ci arrivée, nommez le tronc,
+`merge-trunk --trunk origin/main`. `status --workers` en donne l'aperçu pour chaque
 *worker* : où sa branche est arrivée, ses *commits* d'avance et ses fichiers changés comptés à
 partir de là (plus de faux recouvrements avec ce qui est déjà arrivé), ses *commits* de retard, et
 ce que `merge-trunk` laisserait en conflit maintenant.

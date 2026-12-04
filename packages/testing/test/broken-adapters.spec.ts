@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FixedClock, type EventStore, type Lock, type LockHandle, type Repository } from '@ddd-ts-kit/kernel';
+import type { Repository } from '@ddd-ts-kit/kernel';
+import type { EventStore, Lock, LockHandle } from '@ddd-ts-kit/kernel/application';
+import { loadedAt, optimisticUpdate } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryRepository, resetSequences } from '../src';
 import {
   eventStoreUnitOfWorkContract,
   lockContract,
   repositoryContract,
-  type EventStoreUnderContract,
+  type EventStoreInUnitOfWork,
 } from '../src/contracts';
 import { anOrder } from './support/builders';
 import { CollectingRunner } from './support/collecting-runner';
@@ -45,16 +48,15 @@ class LastWriteWinsOrders implements Repository<Order> {
       return undefined;
     }
 
-    const order = Order.rehydrate(row.snapshot);
-
-    order.version = row.version;
-
-    return order;
+    return loadedAt(Order.rehydrate(row.snapshot), row.version);
   }
 
   async save(order: Order): Promise<void> {
-    order.version += 1;
-    this.rows.set(order.id, { snapshot: order.toSnapshot(), version: order.version });
+    await optimisticUpdate(order, async ({ next }) => {
+      this.rows.set(order.id, { snapshot: order.toSnapshot(), version: next });
+
+      return 1;
+    });
   }
 }
 
@@ -178,7 +180,7 @@ describe('the lock contract and a lock that never frees a key', () => {
 });
 
 /** An event store that takes every append and reads every stream back empty. */
-class ForgetfulJournal implements EventStoreUnderContract {
+class ForgetfulJournal implements EventStoreInUnitOfWork {
   private readonly journal = new TransactionalJournal();
 
   readonly unitOfWork = this.journal.unitOfWork;
@@ -197,7 +199,10 @@ describe('the event store contract and a store that loses what it appended', () 
   it('fails it wherever a stream is read back, and says which aggregate was saved and not found', async () => {
     const collecting = new CollectingRunner();
 
-    eventStoreUnitOfWorkContract(collecting, { name: 'forgetful', createSubject: () => new ForgetfulJournal() });
+    eventStoreUnitOfWorkContract(collecting, {
+      name: 'forgetful',
+      createStoreInUnitOfWork: () => new ForgetfulJournal(),
+    });
 
     const { failed, messages } = await collecting.run();
 

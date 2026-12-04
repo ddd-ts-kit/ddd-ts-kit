@@ -1,4 +1,4 @@
-import type { AuditEntry, AuditFilter } from '@ddd-ts-kit/kernel';
+import type { AuditEntry, AuditFilter } from '@ddd-ts-kit/kernel/application';
 
 type EntryTest = (entry: AuditEntry) => boolean;
 

@@ -6,7 +6,7 @@ import {
   personalDataValueOf,
   type PersonalDataExport,
   type PersonalDataRecord,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { columnOf } from '../read-model/column-of';
 import { rowsOf } from '../read-model/rows-of';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';

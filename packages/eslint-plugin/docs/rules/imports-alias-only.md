@@ -14,7 +14,7 @@ The alias is declared once, under `paths` in `tsconfig.json`, which the compiler
 
 ## Reported
 
-- a relative specifier, `./x` or `../x`, with or without an extension, the same directory included: fixed to the alias of the file
+- a relative specifier, `./x` or `../x`, with or without an extension, the same directory included: fixed to the alias of the file (but between two files directly under `test/support/`, see Details)
 - a relative specifier that names a file under no aliased directory (a manifest, a build product): reported, not fixed
 - an alias specifier with a `.` or `..` segment, which could name a file outside the directory of the alias: reported, not fixed
 
@@ -54,6 +54,15 @@ The aliases of a project:
 | `$generated/` | `generated/`, with `stack.orm` `prisma` only | fixed |
 
 The fix computes the alias from the place of the file and the config: the relative specifier is resolved from the directory of the file, and the result is written from the directory its alias names, ending as `importExtension` of the config says: with nothing under `none`, with `.js` under `js` (a config without the key). It keeps the quotes of the specifier. A fixed import is often longer than the line: run the formatter after the fix (`npm run format`). Fixing twice changes nothing.
+
+One relative path stands: a file directly under `test/support/` imports its neighbour by `./<name>`. A test runner loads its global setup, and every file that one imports, before any alias of the project exists: Jest applies no `moduleNameMapper` there, and a setup that imported by alias would load from the script of the project only, not from `NODE_OPTIONS=--experimental-vm-modules npx jest` nor from an editor. Nothing else is spared: from `test/support/`, `../e2e/support/start-application`, `./parts/part`, `./.` and `./..` are reported, and so is `./parts` when the disk holds a directory of that name and no `parts.ts` beside it; a file of any other directory imports its neighbour by alias.
+
+The name of that neighbour is judged against the files on disk, and fixed. Under `"importExtension": "none"` a `.ts` source carries no extension (`./test-database-run`). Under `"importExtension": "js"` the neighbour is named by the name of its source: the runner loads the sources through its transform, which finds the file under the name it has. A `./test-database-run.js` there passes the type check, then stops the run on `Cannot find module`: the fix writes `./test-database-run.ts`, and `./esm.mts` for `./esm.mjs`, `./common.cts` for `./common.cjs`. A file that exists as it is named is not reported (a JSON file, a JavaScript file, an `.mts` source), nor is a name no source answers, which the compiler reports. A directory named as a neighbour is fixed to the alias of its index file under `js` (`$test/support/parts/index.js`), of the directory under `none`. The type check reads that ending with `allowImportingTsExtensions` and `noEmit` in `tsconfig.json`, both set back in `tsconfig.build.json`, which `imports/alias-declared` of `ddd-ts-kit check` holds. Whether `./parts` is a directory is read on the disk when the file is linted; `ddd-ts-kit check` reads it from the files of the project.
+
+```ts
+// test/support/test-database-setup.ts
+import { openRun } from './test-database-run';
+```
 
 Not judged: a file outside the three directories (a config file at the project root, a JavaScript migration), the client under `generated/`, which a tool writes, and a specifier that is neither relative nor one of the aliases (a package, a Node built-in).
 

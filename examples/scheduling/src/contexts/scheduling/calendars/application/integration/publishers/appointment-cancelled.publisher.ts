@@ -1,4 +1,4 @@
-import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { AppointmentCancelled } from '@/contexts/scheduling/calendars/domain/events/appointment-cancelled.event';
 import { appointmentCancelledV1 } from '@/contexts/scheduling/published-language/appointment-cancelled.v1.integration-event';

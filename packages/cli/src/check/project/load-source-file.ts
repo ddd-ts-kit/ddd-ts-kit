@@ -1,10 +1,8 @@
+import { isTestFile, locate, resolveImport } from '@ddd-ts-kit/architecture';
 import type { Config } from '../../config';
 import type { SourceFile } from '../model/source-file';
 import { scan } from '../scan/scan';
 import { readStructure, type Structure } from '../structure/read-structure';
-import { isTestFile } from './is-test-file';
-import { locate } from './locate';
-import { resolveImport } from './resolve-import';
 
 /** What the rules read of one source: where it is, its blanked code, its imports and, on first use, its declarations. */
 export function loadSourceFile(config: Config, file: string, text: string): SourceFile {
@@ -23,12 +21,6 @@ export function loadSourceFile(config: Config, file: string, text: string): Sour
     isTest: isTestFile(file, location),
     text,
     scan: scanned,
-    imports: scanned.imports.map(({ specifier, line, names, typeNames }) => ({
-      specifier,
-      line,
-      names,
-      typeNames,
-      target: resolveImport(config, file, specifier),
-    })),
+    imports: scanned.imports.map((record) => ({ ...record, target: resolveImport(config, file, record.specifier) })),
   };
 }

@@ -1,4 +1,4 @@
-import { InMemoryFileStorage } from '../../src';
+import { InMemoryFileStorage } from '../../src/files';
 
 /** Where a storage away fails: every deletion, or the moves into a prefix. */
 export interface Failures {

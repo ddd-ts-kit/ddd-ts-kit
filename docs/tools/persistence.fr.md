@@ -1,5 +1,5 @@
 [English](persistence.md) · **Français**
-<!-- translation-of: persistence.md sha256:dc431dd2959b4fe0 -->
+<!-- translation-of: persistence.md sha256:4fcd760c5727e2ca -->
 
 # Persistance : Drizzle, Knex, Prisma, TypeORM, et quelle base de données
 
@@ -84,17 +84,10 @@ dans un projet, chaque partie est un fichier à part, nommé dans les commentair
 ```ts
 import type { Knex } from 'knex';
 import { AggregateRoot, DomainRefusal, NamedDomainEvent, Repository } from '@ddd-ts-kit/kernel';
-import { type KnexContext, insertIgnoringConflict, optimisticUpdate } from '@ddd-ts-kit/knex';
+import { aggregateMapper, insertIgnoringConflict, optimisticUpdate, type KnexContext } from '@ddd-ts-kit/knex';
 
 // domain/events/invoice-paid.event.ts : le domaine ne connaît ni ligne, ni SQL, ni bibliothèque.
-export class InvoicePaid extends NamedDomainEvent('billing.invoice.paid') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+export class InvoicePaid extends NamedDomainEvent('billing.invoice.paid') {}
 
 // billing.codes.ts
 export const BillingCodes = { InvoiceAlreadyPaid: 'INVOICE_ALREADY_PAID' } as const;
@@ -153,19 +146,15 @@ type InvoiceRow = {
 };
 
 // infrastructure/persistence/invoice.mapper.ts
-const InvoiceMapper = {
+const InvoiceMapper = aggregateMapper({
   toDomain(row: InvoiceRow): Invoice {
-    const loaded = Invoice.rehydrate(row.id, row.amount_in_cents, row.paid_at);
-
-    loaded.version = row.version;
-
-    return loaded;
+    return Invoice.rehydrate(row.id, row.amount_in_cents, row.paid_at);
   },
 
-  toRow(saved: Invoice, version: number): InvoiceRow {
-    return { id: saved.id, amount_in_cents: saved.amountInCents, paid_at: saved.paidAt, version };
+  toRow(saved: Invoice): Omit<InvoiceRow, 'version'> {
+    return { id: saved.id, amount_in_cents: saved.amountInCents, paid_at: saved.paidAt };
   },
-};
+});
 
 // infrastructure/persistence/knex-invoice.repository.ts
 export class KnexInvoiceRepository implements InvoiceRepository {
@@ -180,7 +169,7 @@ export class KnexInvoiceRepository implements InvoiceRepository {
   /** Aucune ligne écrite signifie qu'une autre transaction l'a sauvegardée d'abord : optimisticUpdate lève ConcurrencyError. */
   async save(saved: Invoice): Promise<void> {
     await optimisticUpdate(saved, async ({ expected, next }) => {
-      const row = InvoiceMapper.toRow(saved, next);
+      const row = { ...InvoiceMapper.toRow(saved), version: next };
 
       if (expected === 0) {
         const inserted = await insertIgnoringConflict(this.database.executor(), invoicesOf(this.database), {
@@ -237,7 +226,7 @@ compose de cette façon dans `platform/database/persistence-over.ts`.
 <!-- checked sample -->
 ```ts
 import knex from 'knex';
-import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { createKnexUnitOfWork, KnexOutboxStore, KnexProcessedEventStore } from '@ddd-ts-kit/knex';
 
 const db = knex({ client: 'pg', connection: 'postgres://localhost:5432/app' });
@@ -271,6 +260,12 @@ Les mêmes pièces, sous le nom que leur donne chaque *package* :
 
 ### La concurrence optimiste, et un seul contrat pour le fake et l'adaptateur
 
+Le *repository* ci-dessus écrit sa sauvegarde en entier, instruction par instruction. Un
+*repository* généré tient un seul appel à la place : `saveAggregate(database, table, { aggregate,
+row: Mapper.toRow(aggregate), scope, clock })` de son *package* d'ORM, et `saveTenantAggregate` sur
+une table que tous les *tenants* partagent. Les deux sont l'insertion ou la mise à jour gardée
+montrée ici, avec les tampons d'audit.
+
 Deux commandes peuvent charger la même facture à la même version. La première sauvegarde
 correspond à la version et la fait avancer ; la seconde ne correspond à aucune ligne, et
 `optimisticUpdate` lève `ConcurrencyError` (code `CONCURRENCY_CONFLICT`), ce qui annule sa
@@ -280,15 +275,63 @@ sérialisation (`40001`, `P2034` de Prisma), quelle que soit l'instruction chois
 `TransactionConflictError`, une `ConcurrencyError` dont la `cause` est l'erreur du pilote, jamais
 une erreur inattendue.
 
+Les deux répondent le même code, et le même 409 sur HTTP, mais pas la même reprise. Une
+`ConcurrencyError` dit lequel des deux cas c'est dans sa `reason`, un fait que chaque adaptateur
+renseigne et que les suites de contrat tiennent : un *handler* ne lit donc ni la classe de
+l'infrastructure ni la `cause` :
+
+| `reason` | Ce qui s'est passé | L'unité de travail | Ce qui se relance |
+|---|---|---|---|
+| `stale-write` | une écriture gardée par ce qui a été lu (la version d'un agrégat, d'un flux, d'un processus, un point de reprise, le tampon d'une ligne d'un modèle de lecture) n'a rien changé : quelqu'un d'autre a écrit en premier | vivante : la base n'a refusé aucune instruction | le travail, dans la même unité de travail : charger de nouveau, décider de nouveau, enregistrer de nouveau ; ou la commande entière |
+| `transaction-given-up` | la base a abandonné la transaction : un interblocage, un échec de sérialisation (`TransactionConflictError`), ou un ajout au store d'événements qu'elle a refusé pour un ajout concurrent | morte : rien n'en sera validé | l'unité de travail entière, une nouvelle |
+
+<!-- checked sample -->
+```ts
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+
+/** `attempt` charge l'agrégat, décide et enregistre, dans l'unité de travail de la commande. */
+export async function replayedOnAStaleWrite<T>(attempt: () => Promise<T>): Promise<T> {
+  try {
+    return await attempt();
+  } catch (failure) {
+    if (failure instanceof ConcurrencyError && failure.reason === 'stale-write') {
+      return await attempt(); // la transaction est vivante : le nouveau chargement voit ce que l'autre a écrit
+    }
+
+    throw failure; // `transaction-given-up` : seul ce qui a ouvert l'unité de travail peut la relancer
+  }
+}
+```
+
+La reprise appartient au travail de l'unité de travail elle-même : un `run` imbriqué qui a échoué
+fait abandonner le tout, quoi qui attrape son échec (`UnitOfWorkAbortedError`). Elle lit ce que
+l'autre transaction a écrit en READ COMMITTED, le niveau par défaut de PostgreSQL. En REPEATABLE
+READ ou SERIALIZABLE il n'y a rien à reprendre : la transaction garde son instantané, et
+PostgreSQL refuse lui-même le premier enregistrement d'une ligne qu'une autre transaction a
+modifiée depuis (`40001`). Cet enregistrement lève l'erreur du pilote, pas un `stale-write`, et
+l'unité de travail finit en `transaction-given-up`. Une `ConcurrencyError` sortie de l'unité de
+travail l'a annulée, comme tout échec, quelle que soit sa raison : ce qui relance alors en ouvre
+une nouvelle.
+
 Un enregistrement qui prend une valeur qu'une autre ligne détient sous une contrainte d'unicité
 (un e-mail, un numéro) n'est pas une mise à jour perdue : le relancer est refusé de nouveau. Les
 quatre ORM y répondent de même, sur une insertion comme sur une mise à jour :
 `UniqueViolationError`, une `ConflictError` (code `CONFLICT`, 409) dont la `cause` est l'erreur
 du pilote (`23505`, `ER_DUP_ENTRY`, `SQLITE_CONSTRAINT_UNIQUE`, `SQLITE_CONSTRAINT_PRIMARYKEY`, un `SQLITE_CONSTRAINT` brut dont le message nomme une clé unique, `P2002`), levée par
-`optimisticUpdate`. Le premier enregistrement n'ignore qu'un conflit sur l'id
-(`ON CONFLICT (id) DO NOTHING`) ; sur Prisma, dont `skipDuplicates` ne nomme aucune cible,
-`rowsCreated` cherche l'id quand rien n'a été écrit. Un *handler* qui a une réponse métier pour
-la valeur prise (`EMAIL_TAKEN`) attrape `UniqueViolationError` et lève son propre refus. Sur
+`optimisticUpdate`. Le premier enregistrement n'ignore qu'un conflit sur l'id :
+`insertIgnoringConflict` de Drizzle, Knex et TypeORM ; sur Prisma, dont `skipDuplicates` ne nomme
+aucune cible, `rowsCreated` cherche l'id quand rien n'a été écrit. Deux premiers enregistrements
+d'un même agrégat faits en même temps (une requête livrée deux fois) sont une mise à jour perdue,
+sur une table qui a une colonne unique aussi : l'un écrit la ligne et l'autre reçoit
+`ConcurrencyError`, jamais une `UniqueViolationError` pour la valeur qu'ils écrivent tous les
+deux. Sur PostgreSQL, une insertion dont la cible de conflit est l'id seul la lèverait, puisque
+les deux insertions se rencontrent d'abord sur l'autre index unique : `insertIgnoringConflict`
+insère donc par `ON CONFLICT DO NOTHING`, et seulement quand rien n'a été écrit par
+`ON CONFLICT (id) DO NOTHING`, ce qui distingue un id pris d'une valeur prise. Un *handler* qui a une réponse métier pour
+la valeur prise (`EMAIL_TAKEN`) attrape la `ConflictError` de l'enregistrement et lève son propre refus :
+`UniqueViolationError` et `TransactionConflictError` sont ce qu'une base a répondu, exportées par
+`@ddd-ts-kit/kernel/infrastructure` pour les adaptateurs qui les lèvent, et un cas d'usage lit
+leurs parentes, `ConflictError` et `ConcurrencyError` du domaine avec sa `reason`, ou le `code`. Sur
 MySQL, qui n'a pas de cible de conflit et dont `INSERT IGNORE` écarte aussi cette ligne,
 `insertIgnoringConflict` de Knex et de TypeORM demande si une ligne détient l'id quand rien n'a
 été écrit, et lève `UniqueViolationError` quand aucune ne le détient, comme `rowsCreated` sur
@@ -367,6 +410,29 @@ facultatif : sans lui, le cas reste en attente (`it.todo`, avec la raison `give 
 mutate that records a change of state`), ce qui est l'état de départ d'un spec de contrat tout juste
 généré. Une sauvegarde sans changement n'est pas jugée : un adaptateur de table avance la version,
 un event store n'ajoute rien.
+
+### Une décision qu'aucune version ne protège : un verrou sur une clé métier
+
+La concurrence optimiste compare la version d'une ligne qui existe. Compter les réservations
+d'un créneau avant d'en insérer une, ou donner le numéro suivant d'une séquence par *tenant*,
+décide sur des lignes qui ne sont pas encore là : deux unités de travail lisent le même compte
+et écrivent toutes les deux. Les quatre *packages* d'ORM donnent pour cela les deux mêmes
+*helpers*. `advisoryLock(context, key, { tenant: scope })` attend qu'aucune autre transaction ne
+tienne le verrou sur `key`, puis le tient jusqu'à ce que l'unité de travail valide ou annule
+(`pg_advisory_xact_lock`) ; `tryAdvisoryLock` répond `false` au lieu d'attendre. La clé est un
+texte que PostgreSQL hache sur 64 bits (`hashtextextended`), préfixé par le *tenant* du travail
+quand `tenant` est donné, si bien que deux *tenants* ne s'attendent jamais ; deux clés de même
+hachage s'attendent, et rien d'autre ne se passe. Hors d'une unité de travail, le verrou serait
+relâché aussitôt, et le *helper* refuse (`AdvisoryLockOutsideUnitOfWorkError`).
+
+Ce sont des fonctions de l'adaptateur, pas un port du kernel : un cas d'usage n'importe aucun
+*package* d'ORM, donc le verrou se place dans la méthode du *repository* qui en a besoin, ou
+derrière un port du contexte dont le *fake* ne fait rien. Le prendre en premier dans l'unité de
+travail et garder l'isolation par défaut (`read committed`), sous laquelle la lecture qui suit
+voit ce que le détenteur précédent a validé. `tenancy/scoped-statement` accepte le *helper* et
+signale un `pg_advisory_xact_lock` écrit à la main. PostgreSQL seulement ;
+`advisoryLockContract` y tient les quatre *packages*, l'attente elle-même sur un vrai serveur,
+puisque PGlite est une seule session.
 
 ## Comparaison
 
@@ -494,7 +560,7 @@ D'après [`packages/cli/README.fr.md`](../../packages/cli/README.fr.md) et
 | PostgreSQL | la base par défaut, et la seule des suites automatisées de chaque adaptateur | rien |
 | MySQL 8 | registres essayés à la main une fois (Knex, Prisma, TypeORM) | pas de persistance générée, pas de journal d'audit SQL ; `DATETIME` sans fuseau horaire sous Knex ; pas de `SKIP LOCKED` sur la 5.7 ; un schéma par contexte devient une base de données ou un préfixe de table |
 | SQLite | registres de Knex automatisés dans l'exécution unitaire, les autres essayés à la main une fois | pas de schémas, prise en charge par comparaison et échange (compare-and-set), un seul écrivain : pour les tests et les outils, pas pour plusieurs instances |
-| MongoDB, autres | pas d'adaptateur | `stack.orm: custom` : votre propre unité de travail (son `run` construit sur `withinUnitOfWork` du noyau), votre registre d'outbox et votre registre des événements traités, chacun passant les suites de contrat ; sans transactions multidocuments, la garantie de l'outbox n'est pas disponible |
+| MongoDB, autres | pas d'adaptateur | `stack.orm: custom` : votre propre unité de travail (construite sur `unitOfWorkOver` du noyau), votre registre d'outbox et votre registre des événements traités, chacun passant les suites de contrat ; sans transactions multidocuments, la garantie de l'outbox n'est pas disponible |
 
 `stack.database` accepte `postgres`, `mysql`, `sqlite`, `mongodb` et `none`
 ([CONFIG.md](../CONFIG.fr.md)). `init` refuse toute autre valeur que `postgres` avec l'un des
@@ -512,11 +578,14 @@ la ligne d'usage de `--help` ne le mentionne pas.
   d'index partiel dans le langage de schéma ; `stats()` fait trois requêtes SQL.
 - **TypeORM.** Un `EntitySchema` est statique : les types de colonnes suivent le `dialect` que
   vous passez. `synchronize: true` est réservé aux tests.
+  Un champ `jsonb` du type `Columns` est `JsonDocument` de `@ddd-ts-kit/typeorm` ou une interface nommée : `Record<string, unknown>` ne compile pas dans
+  `insertIgnoringConflict` et `update` générés, car `QueryDeepPartialEntity` de TypeORM le refuse.
 - **Knex.** Le contenu (payload) est sérialisé avec `JSON.stringify` ; MariaDB le rendrait sous
   forme de texte. Il en va de même d'une colonne `jsonb` du projet : `pg` écrit un tableau JavaScript comme un
   littéral de tableau PostgreSQL et une chaîne telle quelle, donc un tableau ou une chaîne échoue avec
-  `22P02 invalid input syntax for type json` là où Drizzle, Prisma et TypeORM le sérialisent. Le mapper écrit
-  `JSON.stringify(value)` pour une telle valeur (un objet passe dans les deux cas).
+  `22P02 invalid input syntax for type json` là où Drizzle, Prisma et TypeORM le sérialisent. `jsonColumn(value)` de `@ddd-ts-kit/knex`
+  répond le texte JSON que la colonne lit, quelle que soit la valeur : le mapper l'écrit pour une telle valeur
+  (un objet passe dans les deux cas).
 - **Drizzle.** Ne nommez jamais une table dans du SQL brut : interpolez l'objet de table pour que
   la qualification par le schéma suive (*skill* persistence). Le *package* d'audit note que
   Drizzle imprime les paramètres d'une instruction échouée dans son message d'erreur : journalisez
@@ -526,14 +595,45 @@ la ligne d'usage de `--help` ne le mentionne pas.
   l'outillage de migration propre à chaque outil ; il n'exécute aucune migration à lui.
 
 Quand ne pas utiliser d'adaptateur d'ORM du tout : un contexte sans état (un pur traducteur), ou
-un modèle de lecture mieux servi par un moteur de recherche ou un cache, derrière un port à lui.
+un modèle de lecture mieux servi par un moteur de recherche
+([plus bas](#un-modèle-de-lecture-dans-un-moteur-de-recherche--opensearch)) ou un cache, derrière
+un port à lui.
+
+## Un modèle de lecture dans un moteur de recherche : OpenSearch
+
+Un modèle de lecture interrogé sur de nombreux critères et de nombreuses lignes, ou que plusieurs
+services lisent, peut vivre dans OpenSearch plutôt que dans une table : `@ddd-ts-kit/opensearch`
+implémente le même port `ReadModelStore` que les quatre ORM, si bien qu'un projecteur ne sait pas
+dans lequel il écrit. Les critères du port de lecture deviennent le DSL de requête, une écriture
+n'est appliquée que si son événement est plus récent et seulement sur le document qu'elle a lu, et
+les locataires sont tenus à part par un index chacun (`tenancy: { strategy: 'index' }`) ou par un
+champ de locataire et un alias par locataire qu'OpenSearch filtre lui-même
+(`{ strategy: 'attribute' }`). Il parle l'API REST sans bibliothèque cliente.
+
+| | Une table d'un ORM | OpenSearch |
+|---|---|---|
+| Cohérence | la ligne se valide avec la marque d'événement traité | cohérent à terme : une recherche voit une écriture après le rafraîchissement suivant (une seconde par défaut), `refresh: 'wait_for'` l'attend ; l'écriture est hors de la transaction, et une nouvelle livraison est périmée |
+| Locataires | une colonne de locataire, ou un schéma ou une base par locataire | un index par locataire, ou un index et un alias filtré par locataire |
+| Reconstruction | `ProjectionRebuild`, sur PostgreSQL | pas encore construite ; chaque index porte une génération et toute lecture passe par un alias, pour qu'une reconstruction puisse basculer |
+| Recherche plein texte | celle de PostgreSQL, à la main | pas construite : une chaîne est un `keyword`, `contains` un *wildcard* sensible à la casse |
+| Exploitation | la base que le projet fait déjà tourner | un cluster à faire tourner, dimensionner et mettre à jour |
+
+`init --search opensearch` câble le paquet dans la plateforme : ce qui lui convient et ce qui ne
+lui convient pas, comment un contexte écrit et teste son store et tient ses locataires à part sont
+dans [Modèles de lecture de recherche](search-read-models.fr.md). Son
+[README](../../packages/opensearch/README.fr.md) montre la composition à la main, et
+[l'ADR-0008](../adr/0008-a-read-model-store-on-opensearch.fr.md) consigne chaque choix et ce qui le
+défait. Il n'a tourné que sur OpenSearch 3 ; les *endpoints* qu'il appelle sont ceux
+qu'Elasticsearch partage, ce qu'aucune spec n'a prouvé.
 
 ## Migrations : noms, fusions et ordre
 
 Plusieurs personnes ajoutent des migrations en même temps, sur un contexte ou sur plusieurs.
 Chaque migration qu'écrit un projet généré est nommée `<timestamp>_<what-it-does>`, et
 `npm run db:generate` refuse de s'exécuter sans la description : deux branches n'écrivent jamais
-le même fichier.
+le même fichier. Elle refuse aussi une description qu'une migration du dossier porte déjà, et
+nomme cette migration, avec les quatre outils : deux migrations du même nom se lisent comme une
+seule dans une revue, et `verify-merge` reconnaît une migration à sa description.
 
 | Outil | `db:generate` | Écrit | Une migration fusionnée plus ancienne qu'une migration déjà appliquée |
 |---|---|---|---|
@@ -749,6 +849,55 @@ côté que le résultat a perdue. Elle reconnaît une migration à sa descriptio
 numéro et sans `working-` : une migration générée de nouveau sous un autre numéro, ou sans le
 préfixe, est gardée.
 
+**Une migration qui ne suit pas celles du tronc fait échouer `verify-merge`.** Une branche qui vit
+plus d'un jour porte une migration générée avant la dernière que le tronc a reçue entre-temps.
+Sans `<commit>`, `npx ddd-ts-kit verify-merge` lit aussi les migrations de l'arbre de travail
+face au tronc (la base du *worker*, sinon `origin/HEAD`, sinon `origin/main`, tels que git les
+connaît : faites un `git fetch` d'abord) et échoue, en nommant la migration et la dernière du
+tronc. `--warn`, que passe le *hook* de pre-push, adoucit ce qu'une fusion a perdu et jamais
+ceci : le *push* s'arrête.
+
+| Outil | Ce qu'elle signale | Ce qui remet l'ordre |
+|---|---|---|
+| drizzle-kit | une entrée que la branche ajoute au journal et dont le `when` n'est pas après la dernière entrée du journal du tronc, que le *migrator* sauterait ; un fichier `.sql` qu'aucune entrée du journal ne liste et que le tronc ne contient pas, comme après une fusion qui a gardé le journal d'un seul côté (celui que le tronc contient aussi revient au tronc) | `npx ddd-ts-kit merge-trunk`, qui rejoue en ramenant le tronc. Une fois le tronc fusionné autrement : le `meta/` du tronc, puis `npx ddd-ts-kit drizzle-generate --replay --base <trunk>` (ou `merge-trunk --to-land`, qui le fait à l'atterrissage). Le rejeu refuse une branche qui porte deux migrations changeant le schéma : elles sont générées de nouveau à la main, une à la fois, comme plus haut |
+| knex, Prisma, TypeORM | une migration que la branche ajoute et dont le nom se trie avant la dernière migration du tronc : l'outil la jouerait après celle-ci là où elle est appliquée, et avant elle sur une base neuve | `npx ddd-ts-kit merge-trunk --to-land`, qui la renomme après la dernière du tronc en ramenant le tronc. Sur une branche qui contient déjà le tronc, il n'y a rien à fusionner : elle renomme quand même, seulement les migrations qui ne suivent pas déjà celles du tronc, dans leur ordre, et laisse le renommage à committer. Elle s'arrête, sans rien renommer, quand la migration et une migration plus récente du tronc changent la même table : supprimer d'abord cette migration (`git show HEAD:<file>` garde ce qui a été écrit à la main), puis `npm run db:generate <what-it-does>`, qui refuse un nom tant qu'une migration le porte |
+
+Une migration de travail (`working-<what-it-does>`) est laissée de côté : sa place se décide quand
+la branche atterrit, et `persistence/migration-history` la refuse déjà sur le tronc. Ce qui est
+ordonné est ce que l'outil lui-même prend pour une migration, selon ce par quoi il l'ordonne :
+sous knex chaque script de `migrations/`, par son nom (knex les charge tous, quel que soit leur
+nom) ; sous Prisma les dossiers qui contiennent un `migration.sql`, par leur nom ; sous TypeORM
+les classes dont le nom se termine par 13 chiffres, par ce nombre, quel que soit le nom du
+fichier. `verify-merge` et `merge-trunk --to-land` lisent le même ordre. Rien n'est comparé pour
+un commit nommé, sans la configuration du kit, ou quand aucune référence ne nomme un tronc.
+
+**Une base qui a déjà appliqué l'ancien nom.** Une migration renommée ou générée de nouveau est
+une nouvelle migration pour l'outil, sur une base de développement, de prévisualisation ou
+partagée qui l'a appliquée sous son ancien nom. Réinitialiser cette base, ou corriger ce qu'elle
+a enregistré :
+
+| Outil | Ce qui s'y passe | Ce qu'il faut corriger |
+|---|---|---|
+| drizzle-kit | le *migrator* joue la migration de nouveau | `drizzle.__drizzle_migrations` : ajouter une ligne dont le `created_at` est le `when` de la nouvelle entrée du journal, avec un `hash` quelconque (la colonne est obligatoire et jamais comparée) |
+| knex | chaque `migrate` est refusé : `The migration directory is corrupt, the following files are missing` | `knex_migrations` : mettre dans `name` de la ligne le nouveau nom du fichier, extension comprise |
+| Prisma | il connaît encore la migration sous l'ancien nom | enregistrer le nouveau nom comme appliqué : `npx prisma migrate resolve --applied <new name>` |
+| TypeORM | il joue la migration de nouveau | `migrations` : corriger `timestamp`, et `name`, la classe |
+
+Les lignes de knex et de TypeORM sont lues dans le code des deux outils ; la commande de Prisma
+est celle que sa CLI documente, et ce que Prisma fait ensuite de l'ancienne ligne n'a pas été
+vérifié ici.
+
+`merge-trunk --to-land` le dit chaque fois qu'elle renomme ou rejoue, et le correctif de
+`verify-merge` aussi. `--to-land --dry-run` sur une branche qui contient déjà le tronc dit quelles
+migrations bougeraient et n'en bouge aucune. Un atterrissage qui s'y arrête laisse le dossier des
+migrations comme il l'a trouvé, sous drizzle-kit aussi, dont le rejeu supprime avant de générer :
+la même commande se relance une fois la cause corrigée. Un renommage ne prend jamais un numéro
+qu'un fichier du dossier porte déjà : il prend le suivant qui est libre, l'ordre gardé. Quand la
+dernière migration du tronc ne porte aucun numéro qu'une migration puisse suivre (un `helpers.js`
+dans le dossier de knex, que knex chargerait comme une migration et sur lequel il échouerait),
+l'atterrissage s'arrête et dit de déplacer ce fichier : aucun renommage ne peut se trier après. Lu dans le code des quatre outils, et exécuté ici sur des dépôts git portant les fichiers
+de chacun ; non mesuré face à une base de données.
+
 Une migration déjà fusionnée sur la branche principale n'est jamais modifiée ni régénérée : une
 correction est une nouvelle migration.
 
@@ -781,6 +930,40 @@ garder en phase avec la configuration. L'horodatage, la règle et la procédure 
 aussi bien un dossier unique qu'une équipe qui travaille sur un seul contexte. Un contexte extrait
 en service emporte alors ses tables avec lui (`generate service`).
 
+**Ce qu'une migration a laissé de côté, avant un déploiement.** L'ordre ci-dessus se lit dans les
+fichiers ; ce que les migrations font des tables de modèle de lecture se lit dans une base.
+`npm run db:read-models` lit, sur la base que nomme `DATABASE_URL`, les tables de modèle de lecture
+que l'application liste, chacune par son propre registre (`-- --context <contexte>`, une fois par
+contexte, pour les tables de ces seuls contextes, comme un contexte exécuté en service les vérifie
+sur sa base) : il affiche la base qu'il a lue, celles de ses tables qui ne peuvent pas contenir la
+trace d'une ligne supprimée, avec la migration qu'il faut à chacune, et sort avec le code 1 (2
+sans base à lire, 3 quand aucune table n'a pu être lue, 4 quand `--context` nomme un contexte
+auquel aucun modèle de lecture listé n'appartient). Une table n'est lue que si son registre est
+listé : `ddd-ts-kit check` signale un registre écrit à la main dont la liste ne répond pas
+(`persistence/read-model-listed`). L'application fait la même vérification à
+son démarrage, des contextes qu'elle héberge, si bien qu'une table qu'une montée de version a
+laissée telle quelle arrête le démarrage et non le premier événement qui l'atteint
+([Chaque table vérifiée au démarrage, et avant un déploiement](../concepts/cqrs.fr.md#chaque-table-vérifiée-au-démarrage-et-avant-un-déploiement)).
+
+### Une grande table de modèle de lecture : la seconde étape à part
+
+La migration qu'écrit un refus a deux étapes. La première change la définition en une instruction
+et prend ACCESS EXCLUSIVE sur la table, qui arrête ses lecteurs et ses écrivains jusqu'à la fin de
+la transaction. La seconde valide la contrainte de vérification et vide les lignes supprimées
+auparavant : elle lit toute la table. Dans la transaction de la première, elle s'exécute sous ce
+verrou ; hors d'elle, sous SHARE UPDATE EXCLUSIVE et ROW EXCLUSIVE, qui n'arrêtent ni lecteurs ni
+écrivains. **Sur une petite table, écrivez les deux étapes dans une seule migration.** Sur une
+grande, la seconde étape va dans une migration à elle, et ce qui la met hors de la transaction de
+la première diffère selon l'outil. Chaque ligne ci-dessous a été exécutée sur PostgreSQL 18 avec
+les versions que le kit installe, les verrous lus dans `pg_locks` pendant la seconde étape :
+
+| Outil | Ce qu'il fait des migrations en attente | La seconde étape hors de la transaction de la première |
+|---|---|---|
+| knex 3 (`knex migrate:latest`) | les exécute toutes dans une seule transaction : un second fichier tient encore ACCESS EXCLUSIVE | la seconde migration finit par `export const config = { transaction: false };` (`exports.config` en CommonJS) : knex exécute alors les migrations une par une, et celle-ci instruction par instruction |
+| TypeORM (`typeorm migration:run`) | une transaction pour toutes (`migrationsTransactionMode: 'all'`, la valeur par défaut) | `migrationsTransactionMode: 'each'` dans la source de données (`data-source.ts`) : chaque migration a sa transaction, et la seconde étape ne tient que SHARE UPDATE EXCLUSIVE et ROW EXCLUSIVE. `transaction = false` sur la classe de la migration est refusé sous `'all'` (« override the transaction mode ») et fonctionne sous `'each'` |
+| Drizzle (`drizzle-kit migrate`) | une transaction pour tous les fichiers en attente, et aucun réglage ne le change (lu sur `migrate()` de drizzle-orm 0.45, que la commande appelle) | le second fichier est appliqué par une exécution ultérieure : déployez la première migration, puis ajoutez la seconde et migrez de nouveau ; ou exécutez la seconde étape à la main (`psql`) une fois la première appliquée |
+| Prisma 7 (`prisma migrate deploy`) | valide chaque instruction d'un fichier, sauf un fichier qui porte un bloc `do`, qu'il envoie d'un seul tenant : la première étape en porte un, si bien qu'un fichier avec les deux étapes est une seule transaction | deux migrations : la seconde, des instructions simples, ne tient aucun verrou sur la table entre elles. Une instruction qui échoue dans un fichier d'instructions simples laisse appliquées celles qui la précèdent et la commande échoue : les instructions de la seconde étape peuvent être exécutées de nouveau |
+
 ## Recommandation selon la situation
 
 | Situation | Choix |
@@ -791,6 +974,7 @@ en service emporte alors ses tables avec lui (`generate service`).
 | Application TypeORM existante | TypeORM 1.x avec `EntitySchema` ; prévoyez vous-même le registre du journal d'audit |
 | MySQL imposé | Knex ou TypeORM, et faites tourner les suites de contrat contre votre serveur dans votre propre CI |
 | Un autre système de stockage | `custom`, derrière les mêmes ports, avec un enregistrement de décision |
+| Un modèle de lecture interrogé sur de nombreux critères, ou lu par plusieurs services | `@ddd-ts-kit/opensearch` derrière le port du modèle de lecture, à côté de l'ORM du modèle d'écriture |
 
 ## Sources
 

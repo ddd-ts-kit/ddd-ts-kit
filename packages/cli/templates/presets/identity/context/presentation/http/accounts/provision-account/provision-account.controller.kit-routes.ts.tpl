@@ -5,7 +5,7 @@ import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@dd
 {{#if schemas.perRoute}}
 import { Controller, type HttpRequest } from '@ddd-ts-kit/http';
 {{/if}}
-import type { Actor, CommandBus } from '@ddd-ts-kit/kernel';
+import type { Actor, CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { ProvisionAccountCommand } from '{{alias.context}}/application/commands/provision-account/provision-account.command{{alias.ext}}';
 import { ProvisionAccountBody } from '{{alias.context}}/presentation/http/accounts/provision-account/provision-account.body{{alias.ext}}';
@@ -22,7 +22,7 @@ import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@dd
 {{#if schemas.perRoute}}
 import { Controller, type HttpRequest } from '@ddd-ts-kit/http';
 {{/if}}
-import type { Actor, CommandBus } from '@ddd-ts-kit/kernel';
+import type { Actor, CommandBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { ProvisionAccountCommand } from '{{alias.context}}/application/commands/provision-account/provision-account.command{{alias.ext}}';

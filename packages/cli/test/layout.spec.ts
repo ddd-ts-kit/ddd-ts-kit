@@ -116,15 +116,61 @@ describe('a rendered source file', () => {
 describe('the imports of a region', () => {
   const region = (inside: string): string => `// ddd-ts-kit:imports\n${inside}// /ddd-ts-kit:imports\n`;
 
+  // A module file written before the kernel had entries names its ports from the root, until `ddd-ts-kit kernel-entries` moves them.
+  it('never bind a name the region already binds from another module: what a generator adds joins what the file imports', () => {
+    const held = "import { Clock, CommandBus } from '@ddd-ts-kit/kernel';\n";
+
+    const same = insertInRegion(
+      region(held),
+      'imports',
+      "import { CommandBus } from '@ddd-ts-kit/kernel/application';",
+    );
+
+    const more = insertInRegion(
+      region(held),
+      'imports',
+      "import { CommandBus, IdGenerator } from '@ddd-ts-kit/kernel/application';",
+    );
+
+    expect(same).toBe(region(held));
+    expect(more).toBe(region(`${held}import { IdGenerator } from '@ddd-ts-kit/kernel/application';\n`));
+  });
+
+  // Two tables of one name from two modules are two things: the region keeps both, and whoever reads it says so.
+  it('keep a name two other modules give, and one the declarations of the kernel give beside its root', () => {
+    const tables = "import { orders } from '@/contexts/sales/infrastructure/persistence/orders.table';\n";
+    const other = "import { orders } from '@/contexts/shipping/infrastructure/persistence/orders.table';";
+    const port = "import { Repository } from '@ddd-ts-kit/kernel';\n";
+    const decorator = "import { Repository } from '@ddd-ts-kit/kernel/declarations';";
+
+    expect(insertInRegion(region(tables), 'imports', other)).toBe(region(`${tables}${other}\n`));
+    expect(insertInRegion(region(port), 'imports', decorator)).toBe(region(`${port}${decorator}\n`));
+  });
+
+  it('still import the value of a name the region only binds as a type', () => {
+    const held =
+      "import type { Clock } from '@ddd-ts-kit/kernel';\nimport { Lock, type Cache } from '@ddd-ts-kit/kernel';\n";
+
+    const added = "import { Cache, Clock } from '@ddd-ts-kit/kernel/application';";
+
+    expect(insertInRegion(region(held), 'imports', added)).toBe(region(`${held}${added}\n`));
+  });
+
   it('take one name per line once the statement no longer fits, and merge into it afterwards', () => {
     const names = ['Clock', 'ExecutionScope', 'IdGenerator', 'DomainEventDispatcher', 'IntegrationEventPublisher'];
-    const first = `import { ${names.join(', ')} } from '@ddd-ts-kit/kernel';`;
-    const once = insertInRegion(region(`${first}\n`), 'imports', "import { CommandBus } from '@ddd-ts-kit/kernel';");
-    const twice = insertInRegion(once ?? '', 'imports', "import { Cache } from '@ddd-ts-kit/kernel';");
+    const first = `import { ${names.join(', ')} } from '@ddd-ts-kit/kernel/application';`;
+
+    const once = insertInRegion(
+      region(`${first}\n`),
+      'imports',
+      "import { CommandBus } from '@ddd-ts-kit/kernel/application';",
+    );
+
+    const twice = insertInRegion(once ?? '', 'imports', "import { Cache } from '@ddd-ts-kit/kernel/application';");
     const broken = [...names, 'CommandBus'].map((name) => `  ${name},\n`).join('');
 
-    expect(once).toBe(region(`import {\n${broken}} from '@ddd-ts-kit/kernel';\n`));
-    expect(twice).toBe(region(`import {\n${broken}  Cache,\n} from '@ddd-ts-kit/kernel';\n`));
+    expect(once).toBe(region(`import {\n${broken}} from '@ddd-ts-kit/kernel/application';\n`));
+    expect(twice).toBe(region(`import {\n${broken}  Cache,\n} from '@ddd-ts-kit/kernel/application';\n`));
   });
 
   it('keep a single name on its line, whatever its length', () => {

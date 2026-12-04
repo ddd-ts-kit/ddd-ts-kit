@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/kafka",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "Kafka provider for integration events: idempotent keyed publishing for the outbox relay, one consumer group per consumer, offsets committed after handling, bounded retries and a dead-letter topic.",
   "keywords": [
     "ddd",
@@ -17,11 +17,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/kafka"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/kafka/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/kafka/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -41,12 +41,12 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/events": "0.105.0",
-    "@ddd-ts-kit/kernel": "0.105.0"
+    "@ddd-ts-kit/events": "0.119.0",
+    "@ddd-ts-kit/kernel": "0.119.0"
   },
   "devDependencies": {
     "@confluentinc/kafka-javascript": "^1.11.0",
-    "@ddd-ts-kit/testing": "0.105.0"
+    "@ddd-ts-kit/testing": "0.119.0"
   },
   "peerDependencies": {
     "@confluentinc/kafka-javascript": ">=1.11.0 <2"

@@ -2,7 +2,7 @@
 import { z } from 'zod';
 {{/if}}
 import { {{route.httpImports}} } from '@ddd-ts-kit/http';
-import type { {{route.busType}} } from '@ddd-ts-kit/kernel';
+import type { {{route.busType}} } from '@ddd-ts-kit/kernel/application';
 {{#if route.usesInfer}}
 import type { Infer } from '@ddd-ts-kit/validation';
 {{/if}}

@@ -1,17 +1,22 @@
+{{#if tenancy.any}}
+import { PolicyAccess, TenantBoundAuthorizer } from '@ddd-ts-kit/auth';
+{{/if}}
+{{#unless tenancy.any}}
 import { PolicyAccess } from '@ddd-ts-kit/auth';
+{{/unless}}
+import type { DomainEventDispatcher, ExecutionScope } from '@ddd-ts-kit/kernel/application';
+{{#if files.any}}
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+{{/if}}
 import {
   InMemoryDomainEventDispatcher,
-{{#if files.any}}
-  InMemoryFileStorage,
-{{/if}}
 {{#if errors.none}}
   NoopErrorReporter,
 {{/if}}
   ScopedActorContext,
   dispatchingOnSave,
   reportAfterCommitFailures,
-  type DomainEventDispatcher,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 import type { TracedApplication } from '@ddd-ts-kit/tracing';
 import { accessPolicies } from '{{alias.platform}}/auth/authorization/access-policies{{alias.ext}}';
 import { createAuthorizer } from '{{alias.platform}}/auth/authorization/create-authorizer{{alias.ext}}';
@@ -27,6 +32,9 @@ import { layFoundations } from '{{alias.platform}}/composition/lay-foundations{{
 import type { Platform } from '{{alias.platform}}/composition/platform{{alias.ext}}';
 import type { PlatformOptions } from '{{alias.platform}}/composition/platform-options{{alias.ext}}';
 import type { Persistence } from '{{alias.platform}}/database/persistence{{alias.ext}}';
+{{#if persistence.hasDatabase}}
+import { readModelTables } from '{{alias.platform}}/database/read-model-tables{{alias.ext}}';
+{{/if}}
 import { platformEvents } from '{{alias.platform}}/events/platform-events{{alias.ext}}';
 {{#if files.any}}
 import { createFiles, type Files } from '{{alias.platform}}/files/create-files{{alias.ext}}';
@@ -60,9 +68,16 @@ export function createPlatform(persistence: Persistence, options: PlatformOption
   const afterCommitFailed = reportAfterCommitFailures({ reporter: foundations.errors, logger, scope });
 {{/if}}
   const domainEvents = traced.domainEvents(new InMemoryDomainEventDispatcher(afterCommitFailed));
+{{#if tenancy.any}}
+  // The model, and whatever stands in front of it, held to the tenants of the actor: the
+  // repositories keep the rows to the tenant of the work, so its scope stays as it is.
+  const authorizer = new TenantBoundAuthorizer({ model: createAuthorizer(), rowsConfinedBy: 'stores' });
+{{/if}}
+{{#unless tenancy.any}}
   const authorizer = createAuthorizer();
-  const protection = new UseCaseProtection(authorizer, onDecision);
-  const adapter = adapterOf(options.resilience ?? defaultResilienceSettings, { traced, domainEvents });
+{{/unless}}
+  const protection = new UseCaseProtection(authorizer, onDecision, scope);
+  const adapter = adapterOf(options.resilience ?? defaultResilienceSettings, { traced, domainEvents, scope });
 {{#if files.any}}
   const files = filesOf(options, foundations);
 {{/if}}
@@ -77,7 +92,10 @@ export function createPlatform(persistence: Persistence, options: PlatformOption
     queries: createQueryBus(foundations, protection.guard),
     domainEvents,
     persistence,
-    access: new PolicyAccess({ authorizer, clock, policies: accessPolicies, onDecision }),
+{{#if persistence.hasDatabase}}
+    readModelTables: (contexts) => readModelTables(persistence, contexts),
+{{/if}}
+    access: new PolicyAccess({ authorizer, clock, scope, policies: accessPolicies, onDecision }),
     actors: new ScopedActorContext(scope, foundations.ids),
     adapter,
     selfGoverned: (instance, info) => adapter(ownPolicy()(instance, info), info),
@@ -103,19 +121,28 @@ function filesOf(options: PlatformOptions, foundations: Foundations): Files {
 interface Outside {
   readonly traced: TracedApplication;
   readonly domainEvents: DomainEventDispatcher;
+  readonly scope: ExecutionScope;
 }
 
 /**
  * Around every adapter, outermost first: its span, for a repository the dispatch of the domain
- * events of what it saves (handlers only save), then the retries and the time limit of what
+ * events of what it saves (handlers only save, and run in the execution context of the save), then the retries and the time limit of what
  * leaves the process.
  */
-function adapterOf(settings: ResilienceSettings, { traced, domainEvents }: Outside): Platform['adapter'] {
+function adapterOf(settings: ResilienceSettings, { traced, domainEvents, scope }: Outside): Platform['adapter'] {
   const governed = defaultPolicy(settings);
 
   return (instance, info) => {
     const resilient = governed(instance, info);
-    const saving = info.kind === 'repository' ? dispatchingOnSave(resilient, () => domainEvents) : resilient;
+
+    const saving =
+      info.kind === 'repository'
+        ? dispatchingOnSave(
+            resilient,
+            () => domainEvents,
+            () => scope,
+          )
+        : resilient;
 
     return traced.binding(saving, { ...info, context: info.context ?? 'platform' });
   };

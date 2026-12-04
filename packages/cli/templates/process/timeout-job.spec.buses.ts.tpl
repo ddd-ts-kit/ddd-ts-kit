@@ -1,5 +1,6 @@
 import { describe, expect, it } from '{{tests.module}}';
-import { InMemoryProcessStore, type BackgroundJob } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob } from '@ddd-ts-kit/kernel/application';
+import { InMemoryProcessStore } from '@ddd-ts-kit/kernel/infrastructure';
 import { InMemoryJobStore, QueueWorker, StoredJobQueue, StoredProcessRunner } from '@ddd-ts-kit/scheduling';
 {{#unless world.through}}
 import { createTestBuses } from '@ddd-ts-kit/testing';
@@ -16,10 +17,10 @@ describe('The timeout of {{name.words}}, when its job runs', () => {
   it('runs the step of the deadline once it is due, and not before', async () => {
     const { clock, processes, runner, worker } = {{world.await}}arrange();
     const deadline = new Date(clock.now().getTime() + HOUR);
-    const process = new {{name.pascal}}Process();
+    const {{name.camel}} = new {{name.pascal}}Process();
     const id = '{{name.kebab}}-1';
 
-    await runner.run({{name.pascal}}Process, id, (current) => process.started(id, deadline, current));
+    await runner.run({{name.pascal}}Process, id, (current) => {{name.camel}}.started(id, deadline, current));
 
     expect(await worker.runDue()).toEqual([]);
 

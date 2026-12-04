@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   Command,
   Query,
-  unitOfWorkMiddleware,
   type CommandHandler,
   type IntegrationEventPublisher,
   type QueryHandler,
-} from '@ddd-ts-kit/kernel';
-import { ConcurrencyError, InMemoryRepository, createTestBuses, snapshots, type TestBuses } from '../src';
+} from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
+import { ConcurrencyError, InMemoryRepository, createTestBuses, recordedBy, snapshots, type TestBuses } from '../src';
 import { Order, at, type OrderSnapshot } from './support/order';
 
 class PlaceOrder extends Command<string> {
@@ -111,7 +111,7 @@ describe('createTestBuses', () => {
     await orders.save(order);
 
     expect(heard).toEqual(['ordering.order.placed order-1', 'ordering.order.paid order-1']);
-    expect(order.pullEvents()).toEqual([]);
+    expect(recordedBy(order)).toEqual([]);
     expect(orders.count()).toBe(1);
   });
 
@@ -135,6 +135,34 @@ describe('createTestBuses', () => {
 
     expect(journal).toEqual(['before the commit, 1 event published by the handler', 'after the commit']);
     expect(domainEvents.afterCommitFailures).toEqual([]);
+  });
+
+  it('leaves nothing in the fakes of a command that failed: what it saved is undone, its events heard by no one', async () => {
+    const { commandBus, dispatching, domainEvents } = createTestBuses({ now: at });
+    const orders = dispatching(new InMemoryOrders());
+    const heard: string[] = [];
+    const placed = Order.place('order-1', { id: 'c', name: 'Ada' }, [{ sku: 'pen', quantity: 3 }], at);
+
+    await orders.save(placed);
+    domainEvents.on('ordering.order.paid', async (event) => void heard.push(event.aggregateId));
+
+    commandBus.register(PlaceOrder, {
+      execute: async () => {
+        const order = await orders.findById('order-1');
+
+        order?.pay(at);
+        await orders.save(order ?? placed);
+        await orders.save(Order.place('order-2', { id: 'c', name: 'Ada' }, [{ sku: 'ink', quantity: 1 }], at));
+        orders.delete('order-1');
+
+        throw new Error('the card was declined');
+      },
+    });
+
+    await expect(commandBus.execute(new PlaceOrder('pen'))).rejects.toThrow('the card was declined');
+
+    expect(orders.all().map((order) => [order.id, order.status, order.version])).toEqual([['order-1', 'placed', 1]]);
+    expect(heard).toEqual([]);
   });
 
   it('gives a query bus, a frozen clock that can move and a unit of work', async () => {
@@ -170,12 +198,8 @@ describe('createTestBuses, when a handler of an event fails', () => {
     ]);
   };
 
-  it('rejects with an AggregateError holding the failure by default', async () => {
-    await expect(publishRefused(createTestBuses())).rejects.toMatchObject({ errors: [refusal] });
-  });
-
-  it('rejects with the failure as it is when failures are delivered as thrown', async () => {
-    await expect(publishRefused(createTestBuses({ eventBusFailures: 'as-thrown' }))).rejects.toBe(refusal);
+  it('rejects with the failure as it is', async () => {
+    await expect(publishRefused(createTestBuses())).rejects.toBe(refusal);
   });
 });
 

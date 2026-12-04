@@ -14,6 +14,26 @@ const SCHEMA_LIBRARIES = {
   none: [],
 };
 
+// The entries of a package of the kit for a layer outside application/: adapters, wiring, test doubles,
+// what the kernel holds for infrastructure (`outerEntries` of @ddd-ts-kit/architecture, which the CLI reads).
+const OUTER_ENTRIES = [
+  '@ddd-ts-kit/auth/jwt',
+  '@ddd-ts-kit/auth/passport',
+  '@ddd-ts-kit/auth/rebac',
+  '@ddd-ts-kit/auth/di',
+  '@ddd-ts-kit/auth/testing',
+  '@ddd-ts-kit/kernel/testing',
+  '@ddd-ts-kit/kernel/infrastructure',
+  '@ddd-ts-kit/kernel/event-sourcing',
+  '@ddd-ts-kit/kernel/files',
+  '@ddd-ts-kit/kernel/read-model',
+];
+// Outer for the domain too, which imports the kernel by its root alone.
+const OUTER_FOR_THE_DOMAIN = ['@ddd-ts-kit/kernel/application'];
+const DECLARATIONS_ENTRY = '@ddd-ts-kit/kernel/declarations';
+const WHERE_AN_ENTRY_BELONGS =
+  'Import it where it belongs: a port of the use cases in application/, an adapter or the wiring in infrastructure/ or the platform, a test double in a test.';
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 export default buildConfiguration(readProjectConfig());
 
@@ -100,6 +120,7 @@ function layerRules(project) {
     domainPurity(project),
     applicationInward(project),
     backgroundJobInward(project),
+    ...outerEntryRules(project),
     sideways({
       project,
       from: 'presentation',
@@ -189,6 +210,54 @@ function inwardOf(project) {
     own.sharedKernel,
     `^${escape(project.contextsDir)}/(?!$1/)[^/]+/`,
   ];
+}
+
+// The allow-list of a layer names a package, and the rules above let every file of it through: these
+// refuse its entries for an outer layer unless the allow-list names the entry itself. The domain
+// declares nothing, whatever its list names.
+function outerEntryRules(project) {
+  const refused = [
+    {
+      layer: 'domain',
+      name: 'layer-domain-purity',
+      entries: [
+        DECLARATIONS_ENTRY,
+        ...outerEntries([...OUTER_FOR_THE_DOMAIN, ...OUTER_ENTRIES], project.domainPackages),
+      ],
+      comment: `domain/ imports the kernel by its root alone: never its declarations, nor an entry of an allowed package of the kit for an outer layer (the ports of the use cases, adapters, wiring, test doubles) unless domainAllowedPackages names that entry itself. ${WHERE_AN_ENTRY_BELONGS}`,
+    },
+    {
+      layer: 'application',
+      name: 'layer-application-inward',
+      entries: outerEntries(OUTER_ENTRIES, project.applicationPackages),
+      comment: `application/ never imports an entry of an allowed package of the kit for an outer layer (adapters, wiring, test doubles) unless applicationAllowedPackages names that entry itself. ${WHERE_AN_ENTRY_BELONGS}`,
+    },
+  ];
+  return refused
+    .filter(({ entries }) => entries.length > 0)
+    .map(({ layer, name, entries, comment }) => ({
+      name,
+      severity: 'error',
+      comment,
+      from: { path: `${ownLayers(project).context}/${inAnyModule(layer)}/`, pathNot: testFiles(project) },
+      to: { path: entryPatterns(entries) },
+    }));
+}
+
+function outerEntries(entries, allowed) {
+  return entries.filter((entry) => !allowed.includes(entry) && allowed.some((name) => entry.startsWith(`${name}/`)));
+}
+
+// An entry of a package of the kit as resolved in node_modules, where the entry `<name>` is the file
+// `dist/<name>` of its package, or as written when the package is not installed.
+function entryPatterns(entries) {
+  return entries.flatMap((entry) => {
+    const [scope, name, ...below] = entry.split('/');
+    return [
+      `(^|/)node_modules/${escape(`${scope}/${name}`)}/dist/${escape(below.join('/'))}\\.`,
+      `^${escape(entry)}(/|$)`,
+    ];
+  });
 }
 
 /** The patterns a rule of a layer is written with: `$1` is the context of the importing file. */
@@ -318,7 +387,7 @@ function productionRules(project) {
 
 function testFiles(project) {
   return [
-    `^${escape(project.contextsDir)}/[^/]+/test/`,
+    `^${escape(project.contextsDir)}/[^/]+/(?:test|[^/]+/test)/`,
     '\\.(spec|test)\\.[cm]?ts$',
     '(^|/)open-test-database\\.ts$',
     '^test/',

@@ -1,9 +1,7 @@
 import type { EntitySchema } from 'typeorm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { ERASED_PERSONAL_DATA } from '@ddd-ts-kit/kernel';
 import {
-  ERASED_PERSONAL_DATA,
-  FixedExecutionScope,
-  InMemoryFileStorage,
   NoCurrentTenantError,
   NotADataSubjectIdError,
   executionContext,
@@ -11,7 +9,9 @@ import {
   systemActor,
   type ExecutionContext,
   type TenantElevation,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { personalDataExportContract } from '@ddd-ts-kit/testing/contracts';
 import {
   TypeOrmPersonalDataErasure,
@@ -98,7 +98,7 @@ function recordOf(row: PersonRow, table = 'people') {
 
 personalDataExportContract<PersonRow>(runner, {
   name: 'TypeOrmPersonalDataExport',
-  create: async () => {
+  createExport: async () => {
     await database.truncate();
 
     return {

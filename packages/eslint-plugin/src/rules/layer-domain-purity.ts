@@ -1,14 +1,12 @@
-import type { ContextLocation } from '../project/location';
-import type { ImportTarget } from '../project/resolve-import';
+import { describeTarget } from '@ddd-ts-kit/architecture';
+import type { ContextLocation, ImportTarget } from '@ddd-ts-kit/architecture';
 import { DECLARATIONS_ENTRY } from '../support/declarations/declaration-reader';
-import { isDeclaredStyle } from '../support/declarations/is-declared-style';
 import { defineRule } from '../support/rule/define-rule';
-import { describeTarget } from '../support/imports/describe-target';
 import { importListener } from '../support/imports/import-listener';
 import { inLayer } from '../support/imports/in-layer';
 import { OUTSIDE_CONCERN_MESSAGE } from '../support/outside-concerns/outside-concern-message';
 import { judgePackage } from '../support/outside-concerns/judge-package';
-import { OUTER_ENTRY_MESSAGE } from '../support/outside-concerns/outer-entry';
+import { OUTER_ENTRY_MESSAGE } from '../support/outside-concerns/outer-entry-message';
 
 type MessageId =
   | 'package'
@@ -23,8 +21,6 @@ export const layerDomainPurity = defineRule<MessageId>({
   id: 'layer/domain-purity',
   type: 'problem',
   recommended: 'error',
-  description:
-    'domain/ imports only its own domain/, the shared kernel and the allowed kernel packages: no framework, ORM, validation library or Node built-in.',
   messages: {
     outsideConcern: OUTSIDE_CONCERN_MESSAGE,
     entry: OUTER_ENTRY_MESSAGE,
@@ -46,13 +42,12 @@ export const layerDomainPurity = defineRule<MessageId>({
     }
 
     const allowed = file.config.domainAllowedPackages;
-    const declares = isDeclaredStyle(file);
 
     return importListener(file, ({ node, target, specifier }) => {
-      if (declares && specifier === DECLARATIONS_ENTRY) {
+      if (specifier === DECLARATIONS_ENTRY) {
         report({ node, messageId: 'declarations' });
       } else if (target.kind === 'package') {
-        const judgment = judgePackage('The domain', { name: target.name, specifier }, allowed);
+        const judgment = judgePackage('domain', { name: target.name, specifier }, allowed);
 
         if (judgment !== undefined) {
           report({ node, ...judgment });

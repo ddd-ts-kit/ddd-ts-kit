@@ -1,4 +1,4 @@
-import type { JobExecution } from '@ddd-ts-kit/kernel';
+import type { JobExecution } from '@ddd-ts-kit/kernel/application';
 
 /** A job that remembers its executions and, when gated, stays in progress until the test opens the gate. */
 export class RecordingJob {

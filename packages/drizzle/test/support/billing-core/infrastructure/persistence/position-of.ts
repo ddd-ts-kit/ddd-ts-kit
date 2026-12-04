@@ -1,4 +1,4 @@
-import { InvalidPageRequestError, decodeCursor } from '@ddd-ts-kit/kernel';
+import { InvalidPageRequestError, decodeCursor } from '@ddd-ts-kit/kernel/application';
 
 export interface InvoicePosition {
   readonly amount: number;

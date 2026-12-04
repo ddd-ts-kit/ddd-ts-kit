@@ -1,4 +1,4 @@
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 export interface KnexReadModelOptions<Row> {
   readonly table: string;

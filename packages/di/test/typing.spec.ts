@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { Clock, FixedClock, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
-import { createApplication, defineContextModule, fake, override } from '../src';
+import { Clock, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
+import { defineContextModule, fake, override } from '../src';
+import { createApplication } from './support/on-container';
 import { CancelOrder } from './support/ordering/application/commands/cancel-order/cancel-order.command';
 import { CancelOrderHandler } from './support/ordering/application/commands/cancel-order/cancel-order.handler';
 import { PlaceOrder } from './support/ordering/application/commands/place-order/place-order.command';

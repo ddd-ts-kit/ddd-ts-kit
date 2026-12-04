@@ -1,4 +1,4 @@
-import type { Clock, MetricLabels, Metrics } from '@ddd-ts-kit/kernel';
+import type { Clock, MetricLabels, Metrics } from '@ddd-ts-kit/kernel/application';
 import type { AdviceFactory } from '../aspect/advice-factory';
 import type { Aspect } from '../aspect/aspect';
 import { defineAspect } from '../aspect/define-aspect';

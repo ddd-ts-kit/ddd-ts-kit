@@ -1,4 +1,4 @@
-import type { JobRun } from '@ddd-ts-kit/kernel';
+import type { JobRun } from '@ddd-ts-kit/kernel/application';
 import type { ManualJobScheduler } from '@ddd-ts-kit/scheduling/testing';
 
 export interface TestJobs {

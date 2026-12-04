@@ -1,13 +1,13 @@
 import {
-  FixedExecutionScope,
-  InMemoryFileStorage,
   executionContext,
   personalFields,
   systemActor,
   type ErasureMode,
   type ExecutionContext,
   type TenantElevation,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { PrismaPersonalDataErasure, createPrismaUnitOfWork, type PrismaPersonalTable } from '../../../src';
 import type { Prisma, PrismaClient } from '../../generated/client/client';
 

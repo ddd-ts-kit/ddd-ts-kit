@@ -2,8 +2,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CliError } from '../cli-error';
 import { readConfig } from '../config';
-import { withGeneratorLock } from '../generator-lock';
 import { drizzleOutFolder } from '../check/migrations/drizzle-out-folder';
+import { readDrizzleMigrations } from '../check/migrations/read-drizzle-migrations';
 import {
   answeredAsJson,
   appendAuditGuard,
@@ -17,9 +17,9 @@ import {
   warnDroppedContextTables,
 } from '../migration';
 import type { Arguments } from './arguments';
-import type { Command } from './command';
+import { defineCommand } from './command';
 import type { Io } from './io';
-import { parseMigrationArguments } from './parse-migration-arguments';
+import { refuseSecondName } from './refuse-second-name';
 
 /** The trunk a branch merged, when `--replay` is not given another. */
 const DEFAULT_BASE = 'origin/main';
@@ -31,21 +31,28 @@ const DEFAULT_BASE = 'origin/main';
  * context the schema index lost. `--replay` generates again the migrations of a branch on top of
  * the trunk it merged.
  */
-export const drizzleGenerateCommand: Command = (argv, io) => {
-  const args = parseMigrationArguments(argv, {
+export const drizzleGenerateCommand = defineCommand({
+  name: 'drizzle-generate',
+  usage: [
+    'ddd-ts-kit drizzle-generate --name <what-it-does> [--custom]',
+    'ddd-ts-kit drizzle-generate --replay [--base <git-ref>]',
+  ],
+  options: {
     name: { type: 'string' },
-    custom: { type: 'boolean', default: false },
-    replay: { type: 'boolean', default: false },
+    custom: { type: 'boolean' },
+    replay: { type: 'boolean' },
     base: { type: 'string' },
-  });
+  },
+  endsAScript: true,
+  takesTheLock: true,
+  run(args, io) {
+    refuseSecondName(args);
 
-  // drizzle-kit numbers the migration and writes the journal from what it finds: one generator at a time does.
-  return withGeneratorLock({ root: args.projectRoot, command: `ddd-ts-kit drizzle-generate ${argv.join(' ')}` }, () =>
-    generateMigration(args, io),
-  );
-};
+    return generateMigration(args, io);
+  },
+});
 
-function generateMigration(args: Arguments, io: Io): number {
+function generateMigration(args: Arguments<'base' | 'name', 'replay' | 'custom'>, io: Io): number {
   const root = args.projectRoot;
 
   refuseOtherOrm(root, 'drizzle');
@@ -57,7 +64,7 @@ function generateMigration(args: Arguments, io: Io): number {
   return migrate(args, io, process.stdin.isTTY && process.stdout.isTTY);
 }
 
-function migrate(args: Arguments, io: Io, interactive: boolean): number {
+function migrate(args: Arguments<'base' | 'name', 'replay' | 'custom'>, io: Io, interactive: boolean): number {
   const root = args.projectRoot;
 
   if (args.flag('replay')) {
@@ -68,6 +75,7 @@ function migrate(args: Arguments, io: Io, interactive: boolean): number {
 
   const name = namedMigration(args);
 
+  refuseNameOfTheJournal(root, name);
   warnDroppedContextTables(root, io);
 
   const { code, written } = generateAndRead({ root, name, custom: args.flag('custom'), interactive }, io);
@@ -108,7 +116,19 @@ function guardTheAuditTrail(
   );
 }
 
-function refuseNamedReplay(args: Arguments): void {
+/** Two migrations of one name read as one in a review, and a second `add-invoices` is seldom what the first was. */
+function refuseNameOfTheJournal(root: string, name: string): void {
+  const taken = readDrizzleMigrations(root)?.entries.find(({ tag }) => tag.replace(/^\d+_/, '') === name);
+
+  if (taken !== undefined) {
+    throw new CliError(
+      `The journal already holds a migration named ${name}: ${taken.tag}.`,
+      'Name this one by what it changes this time, a column or a table: `npm run db:generate add-due-date-to-invoices`.',
+    );
+  }
+}
+
+function refuseNamedReplay(args: Arguments<'name', 'custom'>): void {
   if (args.text('name') !== undefined || args.flag('custom')) {
     throw new CliError(
       'A replay generates the migrations of the branch again under their own names, custom ones included.',
@@ -117,7 +137,7 @@ function refuseNamedReplay(args: Arguments): void {
   }
 }
 
-function namedMigration(args: Arguments): string {
+function namedMigration(args: Arguments<'name' | 'base'>): string {
   const name = args.text('name')?.trim() ?? '';
 
   if (args.text('base') !== undefined) {

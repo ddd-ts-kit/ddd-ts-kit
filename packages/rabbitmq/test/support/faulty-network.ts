@@ -1,5 +1,6 @@
 import { createConnection, createServer, type Server, type Socket } from 'node:net';
 import type { AddressInfo } from 'node:net';
+import type { BrokerRequest } from './amqp/model';
 import type { Network } from './network';
 
 /**
@@ -44,8 +45,20 @@ export class FaultyNetwork implements Network {
     return through.href;
   }
 
+  get openConnections(): number {
+    throw new Error('A relay in front of a real broker does not count the connections it passes');
+  }
+
+  get openChannels(): number {
+    throw new Error('A relay in front of a real broker does not see the channels of its connections');
+  }
+
   holdReplies(): void {
     this.repliesHeld = true;
+  }
+
+  stopAnswering(request: BrokerRequest): void {
+    throw new Error(`A relay in front of a real broker holds every reply or none, not the answer to a ${request}`);
   }
 
   beginClosing(): void {

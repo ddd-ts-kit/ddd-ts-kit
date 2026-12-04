@@ -1,5 +1,5 @@
 [English](sagas-and-process-managers.md) · **Français**
-<!-- translation-of: sagas-and-process-managers.md sha256:ee53642dbd845965 -->
+<!-- translation-of: sagas-and-process-managers.md sha256:9ecb37295f587ca0 -->
 
 # Sagas et gestionnaires de processus
 
@@ -113,14 +113,14 @@ quand l'échéance passe la première, elle fait expirer le rendez-vous à cet i
 <!-- checked sample -->
 ```ts
 // scheduling/application/processes/confirmation-deadline.process.ts
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
 import {
   AuthorizedCommand,
   systemActor,
   type Actor,
-  type DomainEvent,
   type ProcessDecision,
   type ProcessManager,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 
 // Déclarés ici pour que l'exemple compile seul ; dans l'exemple, ce sont des fichiers du contexte.
 declare class AppointmentBooked implements DomainEvent {
@@ -232,15 +232,15 @@ arrière-plan qui livre le délai d'expiration.
 
 <!-- checked sample -->
 ```ts
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
 import {
   ProcessRunner,
   processTimeoutDuePayload,
   type BackgroundJob,
   type BackgroundJobExecution,
-  type DomainEvent,
   type ProcessDecision,
   type ProcessTimeoutDue,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Background, DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // Déclarés ici pour que l'exemple compile seul : l'événement et le processus montrés plus haut.
@@ -266,14 +266,14 @@ declare class ConfirmationDeadlineProcess {
 /** L'étape de l'échéance d'un rendez-vous réservé, dans l'unité de travail qui l'a réservé. */
 @DomainEventHandler(AppointmentBooked)
 export class ConfirmationDeadlineOnBookedEventHandler implements DomainEventHandler<AppointmentBooked> {
-  private readonly process = new ConfirmationDeadlineProcess();
+  private readonly confirmationDeadline = new ConfirmationDeadlineProcess();
 
   constructor(private readonly processes: ProcessRunner) {}
 
   async handle(event: AppointmentBooked): Promise<void> {
     // La clé de corrélation : une instance du processus par rendez-vous.
     await this.processes.run(ConfirmationDeadlineProcess, event.aggregateId, (current) =>
-      this.process.requested(event, current),
+      this.confirmationDeadline.requested(event, current),
     );
   }
 }
@@ -288,14 +288,14 @@ export class ConfirmationDeadlineTimeoutBackgroundJob implements BackgroundJob<P
 
   static readonly payload = processTimeoutDuePayload;
 
-  private readonly process = new ConfirmationDeadlineProcess();
+  private readonly confirmationDeadline = new ConfirmationDeadlineProcess();
 
   constructor(private readonly processes: ProcessRunner) {}
 
   async run(due: ProcessTimeoutDue, execution: BackgroundJobExecution): Promise<void> {
     // Le runner n'exécute l'étape que tant que ce job précis est celui qui est armé.
     await this.processes.timeout(ConfirmationDeadlineProcess, { ...due, jobId: execution.jobId }, (current) =>
-      this.process.timedOut(due.timeout, current),
+      this.confirmationDeadline.timedOut(due.timeout, current),
     );
   }
 }
@@ -310,7 +310,7 @@ Une étape se teste sans stockage, sans file et sans bus :
 <!-- checked sample -->
 ```ts
 import { givenProcess } from '@ddd-ts-kit/testing';
-import type { ProcessDecision } from '@ddd-ts-kit/kernel';
+import type { ProcessDecision } from '@ddd-ts-kit/kernel/application';
 import { describe, it } from 'vitest';
 
 // Déclarés ici pour que l'exemple compile seul : le processus montré plus haut et un événement de la spec.

@@ -1,5 +1,5 @@
 import type { Attributes } from '@opentelemetry/api';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 export interface MessagingOperation {
   /** What the kit calls it: `publish`, `append`, `process`. */

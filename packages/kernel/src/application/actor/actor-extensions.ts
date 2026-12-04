@@ -3,7 +3,7 @@
  * the `attributes` bag, where authorizers already read them, and are optional when read: the
  * anonymous and system actors carry none.
  *
- *     declare module '@ddd-ts-kit/kernel' {
+ *     declare module '@ddd-ts-kit/kernel/application' {
  *       interface ActorExtensions { readonly department: string }
  *     }
  */

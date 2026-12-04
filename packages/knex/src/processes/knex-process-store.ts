@@ -1,11 +1,11 @@
 import type { Knex } from 'knex';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
 import {
-  ConcurrencyError,
   tenantScopeOf,
   type ExecutionScope,
   type ProcessStore,
   type StoredProcess,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { KnexContext } from '../unit-of-work/knex-context';
 import { PROCESS_TABLE } from './process-table-name';
 import type { ProcessTableOptions } from './process-table-options';
@@ -71,7 +71,7 @@ export class KnexProcessStore implements ProcessStore {
     const written = process.version === 1 ? await this.insert(executor, process) : await this.update(executor, process);
 
     if (written !== 1) {
-      throw new ConcurrencyError(`${process.name}:${process.id}`);
+      throw new ConcurrencyError(`${process.name}:${process.id}`, 'stale-write');
     }
   }
 

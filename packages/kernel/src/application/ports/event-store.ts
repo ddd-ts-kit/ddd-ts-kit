@@ -16,7 +16,9 @@ export abstract class EventStore {
   /**
    * Appends the events to the stream if it still has `expectedVersion` events (0: the stream does
    * not exist yet), and refuses with a ConcurrencyError otherwise: somebody else appended since it
-   * was read. Joins the transaction of the current unit of work when the store is transactional.
+   * was read. Its `reason` is `stale-write` when nothing was refused by a database, so the unit of
+   * work can go on, `transaction-given-up` when only a new one can append again. Joins the
+   * transaction of the current unit of work when the store is transactional.
    */
   abstract append(stream: string, expectedVersion: number, events: readonly EventToAppend[]): Promise<Appended>;
 

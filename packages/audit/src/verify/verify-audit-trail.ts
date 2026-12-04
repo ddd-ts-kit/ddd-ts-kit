@@ -1,4 +1,4 @@
-import type { AuditReader, FileStorage, ScheduledJob } from '@ddd-ts-kit/kernel';
+import type { AuditReader, FileStorage, ScheduledJob } from '@ddd-ts-kit/kernel/application';
 import type { ArchivableAuditTrail } from '../archive/archivable-audit-trail';
 import { AuditTrailBrokenError } from './audit-trail-broken-error';
 import { verifyTrail } from './verify-trail';

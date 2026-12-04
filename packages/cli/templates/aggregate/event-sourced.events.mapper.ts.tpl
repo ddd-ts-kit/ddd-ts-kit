@@ -1,4 +1,4 @@
-import { defineStoredEvent, type StoredEventTypes } from '@ddd-ts-kit/kernel';
+import { defineStoredEvent, type StoredEventTypes } from '@ddd-ts-kit/kernel/application';
 import type { {{name.pascal}}Event } from '{{alias.context}}/domain/aggregates/{{name.kebab}}.aggregate{{alias.ext}}';
 import { {{event.pascal}} } from '{{alias.context}}/domain/events/{{event.kebab}}.event{{alias.ext}}';
 

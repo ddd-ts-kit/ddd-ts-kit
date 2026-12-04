@@ -1,5 +1,8 @@
 import { describe, expect, it } from '{{tests.module}}';
 import { routeOf } from '@ddd-ts-kit/http/testing';
+{{#if route.refusesMissing}}
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
+{{/if}}
 import { {{route.recordingBus}} } from '@ddd-ts-kit/kernel/testing';
 {{route.messageImport}}
 import { {{name.camel}}Route } from '{{alias.context}}/presentation/http/{{name.kebab}}.route{{alias.ext}}';
@@ -28,7 +31,7 @@ describe('{{route.method}} {{route.path}}', () => {
     expect(response).toMatchObject({
       status: 422,
       body: {
-        code: 'VALIDATION_FAILED',
+        code: KitCodes.ValidationFailed,
         issues: expect.arrayContaining([expect.objectContaining({ path: 'body.{{route.missingField}}' })]),
       },
     });

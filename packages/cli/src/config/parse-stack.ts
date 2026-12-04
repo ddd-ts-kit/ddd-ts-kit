@@ -1,8 +1,19 @@
+import {
+  ASSEMBLIES,
+  DEPENDENCY_STATEMENTS,
+  LITERAL_FORMS,
+  REFUSAL_FORMS,
+  SCHEMA_FORMS,
+  STYLES,
+  VALIDATION_STACKS,
+  VALUE_FORMS,
+  parseConfig as parseArchitecture,
+  type Stack as ArchitectureStack,
+} from '@ddd-ts-kit/architecture';
 import { CliError } from '../cli-error';
 import { CONFIG_FILE } from './config-file';
 import { isOneOf } from './is-one-of';
 import {
-  ASSEMBLIES,
   AUDIT_MODES,
   AUTHN_STACKS,
   AUTHZ_STACKS,
@@ -10,7 +21,6 @@ import {
   CACHE_STACKS,
   CI_PLATFORMS,
   DATABASE_STACKS,
-  DEPENDENCY_STATEMENTS,
   DI_STACKS,
   DOCS_UIS,
   ERROR_REPORTERS,
@@ -23,25 +33,25 @@ import {
   ORM_STACKS,
   PACKAGE_MANAGERS,
   PRIVACY_MODES,
-  REFUSAL_FORMS,
   ROUTE_FORMS,
   FORM_MODES,
   REPRESENTATION_MODES,
-  SCHEMA_FORMS,
   STORAGE_STACKS,
-  STYLES,
+  SEARCH_STACKS,
   TENANCY_STRATEGIES,
   QUEUE_STORES,
   TEST_STACKS,
-  VALIDATION_STACKS,
   VALUE_OBJECT_FORMS,
-  LITERAL_FORMS,
-  VALUE_FORMS,
   type Stack,
 } from './stack';
 
 type Choose = <T extends string>(key: string, values: readonly T[], fallback: T) => T;
 
+/**
+ * Every choice of the stack, a wrong one refused: the generators write from them. What a config
+ * without a choice the rules read means is said once, by what the analyzers read of it
+ * (`@ddd-ts-kit/architecture`).
+ */
 export function parseStack(stack: Record<string, unknown>): Stack {
   const choose: Choose = (key, values, fallback) => pick(values, stack[key], { fallback, key: `stack.${key}` });
   const http = choose('http', HTTP_STACKS, 'express');
@@ -59,14 +69,11 @@ export function parseStack(stack: Record<string, unknown>): Stack {
     docsUi: choose('docsUi', DOCS_UIS, http === 'none' ? 'none' : 'swagger'),
     ci: choose('ci', CI_PLATFORMS, 'github'),
     ...parseChoices(choose, orm),
-    refusals: choose('refusals', REFUSAL_FORMS, 'classes'),
+    ...parseWritingForms(choose, parseArchitecture({ stack }).stack),
     routes: choose('routes', ROUTE_FORMS, 'functions'),
     representations: choose('representations', REPRESENTATION_MODES, 'json'),
     forms: choose('forms', FORM_MODES, 'off'),
-    schemas: choose('schemas', SCHEMA_FORMS, 'per-route'),
     valueObjects: choose('valueObjects', VALUE_OBJECT_FORMS, 'result'),
-    literals: choose('literals', LITERAL_FORMS, 'free'),
-    values: choose('values', VALUE_FORMS, 'free'),
     packageManager: choose('packageManager', PACKAGE_MANAGERS, 'npm'),
     tenancy: choose('tenancy', TENANCY_STRATEGIES, 'none'),
     queue: choose('queue', QUEUE_STORES, 'memory'),
@@ -82,14 +89,12 @@ type Choices = Pick<
   | 'httpCache'
   | 'rpc'
   | 'storage'
+  | 'search'
   | 'audit'
   | 'eventSourcing'
   | 'privacy'
   | 'errors'
   | 'logger'
-  | 'style'
-  | 'assembly'
-  | 'dependencies'
 >;
 
 function parseChoices(choose: Choose, orm: Stack['orm']): Choices {
@@ -101,15 +106,28 @@ function parseChoices(choose: Choose, orm: Stack['orm']): Choices {
     httpCache: choose('httpCache', HTTP_CACHE_STACKS, 'none'),
     rpc: choose('rpc', RPC_STACKS, 'none'),
     storage: choose('storage', STORAGE_STACKS, 'none'),
+    search: choose('search', SEARCH_STACKS, 'none'),
     audit: choose('audit', AUDIT_MODES, orm === 'none' ? 'off' : 'on'),
     // Both were written before their choice existed: such a config has no event store and no privacy folder.
     eventSourcing: choose('eventSourcing', EVENT_SOURCING_MODES, 'off'),
     privacy: choose('privacy', PRIVACY_MODES, 'off'),
     errors: choose('errors', ERROR_REPORTERS, 'none'),
     logger: choose('logger', LOGGERS, 'stdout'),
-    style: choose('style', STYLES, 'explicit'),
-    assembly: choose('assembly', ASSEMBLIES, 'barrel'),
-    dependencies: choose('dependencies', DEPENDENCY_STATEMENTS, 'listed'),
+  };
+}
+
+type WritingForms = Pick<Stack, 'style' | 'assembly' | 'dependencies' | 'refusals' | 'schemas' | 'literals' | 'values'>;
+
+/** The choices the rules read: one that is not written is what the analyzers read. */
+function parseWritingForms(choose: Choose, read: ArchitectureStack): WritingForms {
+  return {
+    style: choose('style', STYLES, read.style),
+    assembly: choose('assembly', ASSEMBLIES, read.assembly),
+    dependencies: choose('dependencies', DEPENDENCY_STATEMENTS, read.dependencies),
+    refusals: choose('refusals', REFUSAL_FORMS, read.refusals),
+    schemas: choose('schemas', SCHEMA_FORMS, read.schemas),
+    literals: choose('literals', LITERAL_FORMS, read.literals),
+    values: choose('values', VALUE_FORMS, read.values),
   };
 }
 

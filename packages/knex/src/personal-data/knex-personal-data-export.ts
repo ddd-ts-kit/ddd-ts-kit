@@ -4,7 +4,7 @@ import {
   personalDataValueOf,
   type PersonalDataExport,
   type PersonalDataRecord,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { KnexContext } from '../unit-of-work/knex-context';
 import type { KnexPersonalDataExportOptions } from './knex-personal-data-export-options';
 import type { KnexPersonalFields } from './knex-personal-fields';

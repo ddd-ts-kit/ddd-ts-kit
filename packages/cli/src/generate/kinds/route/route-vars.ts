@@ -103,14 +103,27 @@ function requestVars(scope: Scope, { parameters, method }: Endpoint, reading: Me
 
 function busVars(useCase: UseCase, messageFile: string): RenderContext {
   const message = `import { ${useCase.message} } from '${messageFile}';`;
+  const busType = useCase.isQuery ? 'QueryBus' : 'CommandBus';
 
   return {
     input: useCase.message,
     bus: useCase.isQuery ? 'queries' : 'commands',
-    busType: useCase.isQuery ? 'QueryBus' : 'CommandBus',
+    busType,
+    busImport: busImport(busType, useCase.isProtected),
     useCaseImport: message,
     messageImport: message,
   };
+}
+
+/** The bus the route sends to, with the code list of the kit when the route declares the refusals of a protected use case. */
+function busImport(busType: string, isProtected: boolean): string {
+  if (!isProtected) {
+    return `import type { ${busType} } from '@ddd-ts-kit/kernel/application';`;
+  }
+
+  const names = busType < 'KitCodes' ? `type ${busType}, KitCodes` : `KitCodes, type ${busType}`;
+
+  return `import { ${names} } from '@ddd-ts-kit/kernel/application';`;
 }
 
 /** A protected use case is reached with a credential; the bus decides, the route only says who is calling. */
@@ -121,7 +134,7 @@ function securityVars(scope: Scope, useCase: UseCase): RenderContext {
     protected: useCase.isProtected,
     security: useCase.isProtected ? `['${scheme}']` : 'false',
     actor: useCase.isProtected ? 'actorOf(input.context.principal)' : '',
-    errorCodes: useCase.isProtected ? "'UNAUTHORIZED', 'FORBIDDEN'" : '',
+    errorCodes: useCase.isProtected ? 'KitCodes.Unauthorized, KitCodes.Forbidden' : '',
   };
 }
 

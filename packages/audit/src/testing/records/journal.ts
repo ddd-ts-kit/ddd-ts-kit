@@ -1,4 +1,4 @@
-import type { AuditRecord } from '@ddd-ts-kit/kernel';
+import type { AuditRecord } from '@ddd-ts-kit/kernel/application';
 import { inTenant } from './in-tenant';
 import { later } from './later';
 

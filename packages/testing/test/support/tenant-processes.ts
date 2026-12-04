@@ -1,4 +1,5 @@
-import { ConcurrencyError, tenantScopeOf, type ExecutionScope, type StoredProcess } from '@ddd-ts-kit/kernel';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf, type ExecutionScope, type StoredProcess } from '@ddd-ts-kit/kernel/application';
 import type { ProcessStoreUnderContract } from '../../src/contracts';
 
 /**
@@ -26,7 +27,7 @@ export class TenantProcesses implements ProcessStoreUnderContract {
     const current = this.instances.get(key)?.version ?? 0;
 
     if (process.version !== current + 1) {
-      throw new ConcurrencyError(key);
+      throw new ConcurrencyError(key, 'stale-write');
     }
 
     this.instances.set(key, structuredClone(process));

@@ -2,7 +2,7 @@ import { describe, expect, it } from '{{tests.module}}';
 {{#if routes.nest}}
 import { nestControllerRoutes } from '@ddd-ts-kit/http/nest';
 {{/if}}
-import { DuplicateHandlerError, type Command, type MessageType, type Query } from '@ddd-ts-kit/kernel';
+import { DuplicateHandlerError, type Command, type MessageType, type Query } from '@ddd-ts-kit/kernel/application';
 {{#if routes.nest}}
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 {{/if}}

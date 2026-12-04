@@ -1,3 +1,4 @@
+import { onKitContainer } from '../../config';
 import { CliError } from '../../cli-error';
 import type { Name } from '../../naming';
 import type { RenderContext } from '../../templating';
@@ -6,29 +7,31 @@ import { filesUnder } from '../files-under';
 import { declaredModules, intoModule, roleFoldersOf, treeOf, wiringTextOf } from '../../model-modules';
 import { toName } from '../../naming';
 import { isDeclared } from '../is-declared';
-import type { Kind } from '../kind';
 import { label } from '../label';
 import { named } from '../named';
-import { openScope } from '../open-scope';
 import { requireFile } from '../require-file';
-import type { Scope } from '../scope';
+import type { Reading, Scope } from '../scope';
 import { vars } from '../vars';
 import { wire } from '../wire';
 import { writeOwnPolicy } from './write-own-policy';
+import { defineKind } from '../define-kind';
 
 const ADAPTER_KINDS = ['external', 'gateway', 'simulated'];
 
-export const adapterKind: Kind = {
+export const adapterKind = defineKind({
   name: 'adapter',
-  aliases: [],
-  usage: 'adapter <context> <Port> [--kind external|gateway|simulated] [--decorators]',
   summary:
     'An infrastructure adapter of an existing port towards an outside system, its spec and its registration with a retry and timeout policy; with --decorators its outbound method carries the policy itself. With --kind simulated, an adapter that answers in the memory of the process, for an environment whose provider is simulated. After `generate port <context> <Port>`.',
-  positionals: ['context', 'Port'],
-  writesShared: true,
+  scope: 'context',
+  positionals: ['Port'],
+  options: { kind: { type: 'string', value: 'external|gateway|simulated' }, decorators: { type: 'boolean' } },
+  shared: {
+    files: ['<platformDir>/resilience/own-policy.ts'],
+    when: 'the adapter is the first of a project wired on tsyringe to state its own policy (the helper joins the platform)',
+    worker: 'once the project has its first adapter',
+  },
   writesInModules: true,
-  run: (request) => {
-    const scope = openScope(request);
+  run: (scope, request) => {
     const name = label(scope, request.args[1] ?? '', { what: 'port', strip: ['port'] });
 
     requireFile(scope, {
@@ -37,9 +40,10 @@ export const adapterKind: Kind = {
       createdBy: `ddd-ts-kit generate port ${scope.context.kebab} ${name.pascal}`,
     });
 
-    placeWithItsPort(scope, { name, asked: request.flags.module });
+    placeWithItsPort(scope, { name, asked: scope.module });
+    refuseReadModel(scope, name);
 
-    if (scope.flags.kind === 'simulated') {
+    if (scope.flags.text('kind') === 'simulated') {
       writeSimulated(scope, name);
 
       return;
@@ -60,7 +64,7 @@ export const adapterKind: Kind = {
 
     register(scope, context, { port: name.pascal, kind: adapter.kind, decorated: adapter.decorated });
   },
-};
+});
 
 interface AdapterVars {
   readonly [key: string]: string | boolean;
@@ -73,13 +77,13 @@ interface AdapterVars {
  * How the adapter is bound. Declared, the class says it: `@Gateway` in a `*.gateway.ts` file for
  * a call to another context, `@Adapter` with its kind in a `*.adapter.ts` file for anything else.
  */
-function adapterVars(scope: Scope, name: Name): AdapterVars {
+function adapterVars(scope: Scope<Reading<'kind', 'decorators'>>, name: Name): AdapterVars {
   const kind = bindingKind(scope);
   const towardsContext = kind === 'gateway' && isDeclared(scope.config);
 
   return {
     kind,
-    decorated: scope.flags.decorators,
+    decorated: scope.flags.flag('decorators'),
     file: `remote-${name.kebab}.${towardsContext ? 'gateway' : 'adapter'}`,
     decorator: towardsContext ? 'Gateway' : 'Adapter',
     hasKind: !towardsContext,
@@ -87,8 +91,8 @@ function adapterVars(scope: Scope, name: Name): AdapterVars {
   };
 }
 
-function bindingKind(scope: Scope): string {
-  const kind = scope.flags.kind ?? 'external';
+function bindingKind(scope: Scope<Reading<'kind'>>): string {
+  const kind = scope.flags.text('kind') ?? 'external';
 
   if (ADAPTER_KINDS.includes(kind)) {
     return kind;
@@ -97,6 +101,23 @@ function bindingKind(scope: Scope): string {
   throw new CliError(
     `Unknown value "${kind}" for --kind.`,
     `Use one of: ${ADAPTER_KINDS.join(', ')} (external: a system outside the application; gateway: another bounded context; simulated: an outside system answered in the memory of the process).`,
+  );
+}
+
+/**
+ * The port of a read model is kept in a table of the context, not by an outside system: its store adapter
+ * goes under `infrastructure/persistence`, and `generate read-model` writes it with the table.
+ */
+function refuseReadModel(scope: Scope, name: Name): void {
+  const port = scope.ws.read(`${scope.dir}/application/ports/${name.kebab}.port.ts`) ?? '';
+
+  if (!port.includes('ReadModelStore<')) {
+    return;
+  }
+
+  throw new CliError(
+    `${name.pascal} is the port of a read model: its adapter is a store over a table of "${scope.context.kebab}", not an adapter towards an outside system.`,
+    `Run \`ddd-ts-kit generate read-model ${scope.context.kebab} ${name.pascal}\` with one --field <name>:<type> per field of its row: it keeps the port as it is and writes the table, the store adapter under infrastructure/persistence and the contract suite the fake and the adapter both pass.`,
   );
 }
 
@@ -169,8 +190,8 @@ function secondAdapterFix(bound: string, simulated: boolean): string {
  * process, under infrastructure like the remote one, so production code never reaches a fake of
  * the tests. Nothing leaves the process, so it carries no policy of its own.
  */
-function writeSimulated(scope: Scope, name: Name): void {
-  if (scope.flags.decorators) {
+function writeSimulated(scope: Scope<Reading<never, 'decorators'>>, name: Name): void {
+  if (scope.flags.flag('decorators')) {
     throw new CliError(
       'A simulated adapter carries no policy: nothing it does leaves the process.',
       `Run it without --decorators: \`ddd-ts-kit generate adapter ${scope.context.kebab} ${name.pascal} --kind simulated\`.`,
@@ -201,7 +222,7 @@ function registerSimulated(scope: Scope, context: RenderContext, port: string): 
 
   if (isBound(scope, port)) {
     scope.ws.note(`${port} is already bound in ${module}: bind Simulated${port} in its place, with .as('external').`);
-  } else if (scope.config.stack.di === 'tsyringe') {
+  } else if (onKitContainer(scope.config)) {
     wire(scope, 'adapter/simulated', context);
   } else {
     scope.ws.note(
@@ -235,7 +256,7 @@ function register(scope: Scope, context: RenderContext, { port, kind, decorated 
     scope.ws.note(
       `${port} is already bound in ${module}: bind Remote${port} in its place when the outside system is ready, with .as('${kind}').`,
     );
-  } else if (scope.config.stack.di === 'tsyringe') {
+  } else if (onKitContainer(scope.config)) {
     wire(scope, 'adapter', context);
     writeOwnPolicy(scope, context);
   } else {

@@ -1,4 +1,4 @@
-import type { ProcessedEventStore } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore } from '@ddd-ts-kit/kernel/application';
 import type { PrismaContext } from '../unit-of-work/prisma-context';
 import type { PrismaProcessedEventDelegate } from './prisma-processed-event-delegate';
 

@@ -1,4 +1,4 @@
-import type { ExecutionContext } from '@ddd-ts-kit/kernel';
+import type { ExecutionContext } from '@ddd-ts-kit/kernel/application';
 import type { ErrorContext } from './error-context';
 
 /** A request a guard of its route refused, before any use case: what `onGuardRefusal` is told. */

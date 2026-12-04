@@ -1,12 +1,11 @@
+import { ERASED_PERSONAL_DATA } from '@ddd-ts-kit/kernel';
 import {
-  ERASED_PERSONAL_DATA,
   NotADataSubjectIdError,
-  NotNullablePersonalColumnError,
   isDataSubjectId,
-  pseudonymisedValueOf,
   type PersonalDataErasure,
   type PersonalDataRetention,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { NotNullablePersonalColumnError, pseudonymisedValueOf } from '@ddd-ts-kit/kernel/infrastructure';
 import type { PrismaContext } from '../unit-of-work/prisma-context';
 import { aboutSubject, type Condition } from './about-subject';
 import { expiredRows } from './expired-rows';

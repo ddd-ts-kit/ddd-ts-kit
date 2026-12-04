@@ -1,4 +1,4 @@
-import { AuthorizedCommand, type Actor } from '../../../../../../../../src';
+import { AuthorizedCommand, type Actor } from '../../../../../../../../src/application';
 import { Requires } from '../../../../../../../../src/declarations';
 import { scheduleVisits } from '../../authorization/clinic.permissions';
 

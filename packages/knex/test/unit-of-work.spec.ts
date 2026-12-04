@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FixedClock, InMemoryEventBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { OutboxPublisher, OutboxRelay } from '@ddd-ts-kit/events';
 import { KnexOutboxStore, KnexProcessedEventStore, createKnexUnitOfWork, createOutboxTables } from '../src';
 import { createDatabase, type TestDatabase } from './support/database';

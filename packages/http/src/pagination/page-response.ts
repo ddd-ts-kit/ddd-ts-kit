@@ -1,4 +1,4 @@
-import type { Page } from '@ddd-ts-kit/kernel';
+import type { Page } from '@ddd-ts-kit/kernel/application';
 import type { PageBody } from './page-body';
 
 /** The body of a search answer: the items through `map`, `total` and `nextCursor` when the page has them. */

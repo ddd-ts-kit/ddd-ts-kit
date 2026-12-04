@@ -1,4 +1,5 @@
-import type { FixedClock, JobRun } from '@ddd-ts-kit/kernel';
+import type { JobRun } from '@ddd-ts-kit/kernel/application';
+import type { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { InProcessJobScheduler, type InProcessJobSchedulerOptions } from '../in-process-job-scheduler';
 import { ManualJobTimers } from './manual-job-timers';
 

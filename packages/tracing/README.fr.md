@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:22b81551feed5823 -->
+<!-- translation-of: README.md sha256:2d52d5aa15cd79a1 -->
 
 # @ddd-ts-kit/tracing
 
@@ -11,12 +11,12 @@ l'utilisateur se lit comme une seule trace.
 ```
 npm i @ddd-ts-kit/tracing @opentelemetry/api
 # pour le démarrage Node (@ddd-ts-kit/tracing/node)
-npm i @opentelemetry/sdk-node @opentelemetry/resources @opentelemetry/auto-instrumentations-node @opentelemetry/exporter-trace-otlp-http
+npm i @opentelemetry/sdk-node @opentelemetry/resources @opentelemetry/auto-instrumentations-node @opentelemetry/exporter-trace-otlp-http @opentelemetry/sdk-metrics @opentelemetry/exporter-metrics-otlp-http
 # pour le banc de test (@ddd-ts-kit/tracing/testing)
 npm i -D @opentelemetry/sdk-trace @opentelemetry/context-async-hooks
 ```
 
-![La place du package : la plateforme enveloppe chaque endroit où le travail entre dans un contexte délimité ou en sort, et chaque enveloppe ouvre une sorte de span. tracedRoutes autour du pipeline HTTP ouvre le span SERVER de la requête HTTP. traceApplication, donné une fois à kernelModule, réunit les enveloppes qui ouvrent des spans : traceUseCases sur les bus ouvre les spans command et query, traceBindings sur les repositories, les gateways et les gestionnaires ouvre leurs spans, tracedDomainEvents sur le répartiteur des événements du domaine ouvre les spans unit-of-work et domain-event, tracedPublisher sur le publisher du noyau ouvre outbox append, tracedConsumer ouvre process, et tracedJob et tracedBackgroundJob ouvrent job ; il confie aussi au traçage le rapporteur d'erreurs et la portée d'exécution. tracedPublisher autour du publisher du relais de l'outbox ouvre publish. initTracing démarre le SDK OpenTelemetry avec ses instrumentations et ses processeurs de spans, et exporte en OTLP vers Jaeger ou un collecteur. Le code des contextes n'en importe rien](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-place.fr.svg)
+![La place du package : la plateforme enveloppe chaque endroit où le travail entre dans un contexte délimité ou en sort, et chaque enveloppe ouvre une sorte de span. tracedRoutes autour du pipeline HTTP ouvre le span SERVER de la requête HTTP. traceApplication, donné une fois à kernelModule, réunit les enveloppes qui ouvrent des spans : traceUseCases sur les bus ouvre les spans command et query, traceBindings sur les repositories, les gateways et les gestionnaires ouvre leurs spans, tracedDomainEvents sur le répartiteur des événements du domaine ouvre les spans unit-of-work et domain-event, tracedPublisher sur le publisher du noyau ouvre outbox append, tracedConsumer ouvre process, et tracedJob et tracedBackgroundJob ouvrent job ; il confie aussi au traçage le rapporteur d'erreurs et la portée d'exécution. tracedPublisher autour du publisher du relais de l'outbox ouvre publish. initTracing démarre le SDK OpenTelemetry avec ses instrumentations et ses processeurs de spans, et exporte en OTLP vers Jaeger ou un collecteur. Le code des contextes n'en importe rien](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-place.fr.svg)
 
 Chaque *span* d'une trace est ouvert par l'un de ces quelques endroits, tous dans la plateforme.
 Le domaine, l'application et les adaptateurs d'un contexte restent de simples classes, ce que
@@ -63,7 +63,8 @@ export const tracing = initTracing({ serviceName: 'clinic-api' });
 ```ts
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // premier import, voir « Ordre de chargement »
-import { createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { traceApplication, tracedPublisher, tracedRoutes } from '@ddd-ts-kit/tracing';
 
 const app = createApplication({
@@ -112,6 +113,37 @@ sont évalués avant la première instruction du fichier : gardez l'appel dans s
 importez ce module en premier (comme ci-dessus), ou préchargez-le avec
 `node --import ./dist/platform/observability/tracing.js`. Les *packages* publiés en modules ES ont aussi besoin
 du *hook* de chargement `@opentelemetry/instrumentation`.
+
+### Métriques
+
+`openTelemetryMetrics()` est le port `Metrics` du noyau sur l'API de métriques d'OpenTelemetry :
+`counter(name)` est un compteur, `histogram(name)` un histogramme, `gauge(name)` une jauge
+synchrone qui garde la dernière valeur posée, chacun créé une fois par nom. Les étiquettes
+deviennent les attributs de la mesure, une étiquette indéfinie laissée de côté.
+
+```ts
+// platform/observability/create-metrics.ts
+import type { Metrics } from '@ddd-ts-kit/kernel/application';
+import { openTelemetryMetrics } from '@ddd-ts-kit/tracing';
+
+export function createMetrics(): Metrics {
+  return openTelemetryMetrics({ meterName: 'clinic-api' });
+}
+```
+
+Il prend son *meter* au fournisseur de métriques global au moment où il est appelé, donc après
+`initTracing` : appelé avant, il ne mesure rien. `initTracing` enregistre ce fournisseur avec un
+lecteur OTLP/HTTP périodique quand `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` ou
+`OTEL_EXPORTER_OTLP_ENDPOINT` est définie, les métriques partant toutes les
+`metricsExportIntervalMillis` millisecondes (sinon `OTEL_METRIC_EXPORT_INTERVAL`, sinon
+60 secondes) et une dernière fois à `shutdown()`. Sans aucune des deux variables, il n'en
+enregistre aucun et chaque instrument ne mesure rien, comme les spans n'exportent rien.
+`OTEL_METRICS_EXPORTER=none` n'en enregistre pas non plus, point d'accès défini ou non : les
+métriques restent dans le processus et les spans sortent toujours. Toute autre valeur que `otlp`
+(`prometheus`, `console`, une liste) est lue comme `none`, sans un mot au démarrage : le
+*package* ne sert aucun autre exportateur. Jaeger
+garde les traces, pas les métriques : les métriques vont à un stockage qui reçoit des métriques
+OTLP, un OpenTelemetry Collector devant Prometheus par exemple.
 
 ## À quoi ressemble une trace
 
@@ -228,7 +260,7 @@ l'enregistrement, jamais de la boucle du relais, et appose son propre *span* sur
 bien que les consommateurs sont ses enfants. Un tour qui ne trouve rien à publier ne crée aucun
 *span*, et il n'y a pas de *span* par tour.
 
-![Une seule trace à travers deux chaînes d'appels. Dans la requête HTTP, le span POST /appointments contient la commande, qui contient, à travers les spans unit-of-work, domain-event et handler, outbox append ; outbox append appose son propre traceparent sur l'événement, et l'outbox le stocke avec l'enregistrement. Plus tard, le relais réclame l'enregistrement depuis un minuteur, sans span à lui ; tracedPublisher ouvre publish comme enfant du span que nomme l'enregistrement, et appose son propre traceparent sur le message, dans l'enveloppe et dans un en-tête. Chaque consommateur ouvre process comme enfant de publish. L'identifiant de trace est le même de la requête HTTP jusqu'aux consommateurs](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-across-the-outbox.fr.svg)
+![Une seule trace à travers deux chaînes d'appels. Dans la requête HTTP, le span POST /appointments contient la commande, qui contient, à travers les spans unit-of-work, domain-event et handler, outbox append ; outbox append appose son propre traceparent sur l'événement, et l'outbox le stocke avec l'enregistrement. Plus tard, le relais réclame l'enregistrement depuis un minuteur, sans span à lui ; tracedPublisher ouvre publish comme enfant du span que nomme l'enregistrement, et appose son propre traceparent sur le message, dans l'enveloppe et dans un en-tête. Chaque consommateur ouvre process comme enfant de publish. L'identifiant de trace est le même de la requête HTTP jusqu'aux consommateurs](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-across-the-outbox.fr.svg)
 
 Un événement sans `traceparent` (stocké avant que le traçage soit configuré) poursuit plutôt le
 *span* actif.
@@ -242,7 +274,7 @@ comme une référence à suivre d'un clic, un consommateur à la fois. Choisisse
 retenté si longtemps, qu'une trace ne finirait jamais : chaque livraison est alors la racine de
 sa propre trace, liée à la publication.
 
-![Les deux façons dont un consommateur se rattache à la publication. Avec consumers: continue, le défaut, les spans process des deux consommateurs sont des enfants de publish, dans la trace de la requête HTTP : une action est une trace. Avec consumers: link, publish termine la trace de la requête HTTP, et chaque livraison démarre une trace à elle, dont le span racine process porte un lien vers publish](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-continue-or-link.fr.svg)
+![Les deux façons dont un consommateur se rattache à la publication. Avec consumers: continue, le défaut, les spans process des deux consommateurs sont des enfants de publish, dans la trace de la requête HTTP : une action est une trace. Avec consumers: link, publish termine la trace de la requête HTTP, et chaque livraison démarre une trace à elle, dont le span racine process porte un lien vers publish](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-continue-or-link.fr.svg)
 
 **Les livraisons.** Un fournisseur dit à chaque gestionnaire de quelle livraison il s'agit
 (`EventDelivery` du noyau : tentative, dernière tentative, transport, source, consommateur), et

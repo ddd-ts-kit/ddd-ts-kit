@@ -1,4 +1,4 @@
-import { PersonalDataErasure } from '@ddd-ts-kit/kernel';
+import { PersonalDataErasure } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The right to erasure, for what {{context.kebab}} keeps of a person in clear: the columns its tables declare

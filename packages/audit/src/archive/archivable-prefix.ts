@@ -1,4 +1,4 @@
-import type { AuditEntry } from '@ddd-ts-kit/kernel';
+import type { AuditEntry } from '@ddd-ts-kit/kernel/application';
 
 /**
  * The entries of a chain to archive: from the one after the last archive, in the order of the

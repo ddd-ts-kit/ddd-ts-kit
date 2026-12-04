@@ -14,7 +14,7 @@ npm i @ddd-ts-kit/sentry @sentry/node @opentelemetry/api
 Written against `@sentry/node` 11: the options it relies on (`enableOpenTelemetrySetup`,
 `dataCollection`) do not exist in earlier majors.
 
-![Where the Sentry reporter sits: handlers and aggregates throw and report nothing; five capture points around them, the command and query buses, the HTTP pipeline, the job scheduler, DeadLetterReports on the hooks of the event providers and reportProcessFailures on the process, hand an unexpected failure to the kernel ErrorReporter, once; the composition root binds the SentryErrorReporter of initSentry to it; the event is scrubbed, then passed to the beforeSend of the project, then sent to Sentry or GlitchTip; its trace id leads to the trace in the tracing backend](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/sentry-capture-points.svg)
+![Where the Sentry reporter sits: handlers and aggregates throw and report nothing; five capture points around them, the command and query buses, the HTTP pipeline, the job scheduler, DeadLetterReports on the hooks of the event providers and reportProcessFailures on the process, hand an unexpected failure to the kernel ErrorReporter, once; the composition root binds the SentryErrorReporter of initSentry to it; the event is scrubbed, then passed to the beforeSend of the project, then sent to Sentry or GlitchTip; its trace id leads to the trace in the tracing backend](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/sentry-capture-points.svg)
 
 The code of a use case never sees the reporter. It throws; what stands around it decides whether
 the failure is an incident, describes it with the identifiers of the work in progress and hands
@@ -24,7 +24,7 @@ it to the kernel `ErrorReporter`, the one port this package implements.
 
 ```ts
 // platform/observability/errors.ts: imported second, right after platform/observability/tracing.ts
-import { reportProcessFailures } from '@ddd-ts-kit/kernel';
+import { reportProcessFailures } from '@ddd-ts-kit/kernel/infrastructure';
 import { initSentry } from '@ddd-ts-kit/sentry';
 import { loadConfig } from '@/platform/config/load-config';
 
@@ -39,8 +39,10 @@ reportProcessFailures(errors); // uncaughtException and unhandledRejection: repo
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // first
 import { errors } from '@/platform/observability/errors'; // second
-import { DeadLetterReports, ExecutionScope } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports } from '@ddd-ts-kit/kernel/infrastructure';
+import { kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { reportHttpErrors } from '@ddd-ts-kit/http';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 
@@ -99,7 +101,7 @@ under the name of the command, and the route that answers 500 stays silent. The 
 says where it came from: `origin` is the origin of the execution context (`http`, `schedule`),
 and the correlation id and the trace lead to the request.
 
-![One failure, one report: a request reaches the route, which sends a command on the bus; the handler throws an unexpected error; errorReportingMiddleware of the bus reports it under the name of the command and marks it, then lets it go on; the route answers 500 and reportHttpErrors recognises the marked error and stays silent; the tracker receives one event, with origin http, the correlation id and the trace id](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/sentry-one-failure-one-report.svg)
+![One failure, one report: a request reaches the route, which sends a command on the bus; the handler throws an unexpected error; errorReportingMiddleware of the bus reports it under the name of the command and marks it, then lets it go on; the route answers 500 and reportHttpErrors recognises the marked error and stays silent; the tracker receives one event, with origin http, the correlation id and the trace id](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/sentry-one-failure-one-report.svg)
 
 **Events.** A consumer is retried: its first failures are expected, and reporting them would
 bury the real incidents. The bus middleware therefore says nothing while an event is consumed,
@@ -109,19 +111,18 @@ report carries the real error and its stack. Without it, or for a poison message
 is a `DeadLetterError` naming the code. An event buried by a `DomainError` is reported as a
 `warning`: it is lost to its consumer all the same.
 
-![An event whose handler keeps failing: at each attempt observing remembers what the handler threw and the provider calls onFailure; while the provider retries, onFailure reports nothing; at the last attempt the provider gives the event up, onFailure hears dead and reports once, with the error the handler really threw, origin event and the operation named after the event type and the consumer](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/sentry-event-given-up.svg)
+![An event whose handler keeps failing: at each attempt observing remembers what the handler threw and the provider calls onFailure; while the provider retries, onFailure reports nothing; at the last attempt the provider gives the event up, onFailure hears dead and reports once, with the error the handler really threw, origin event and the operation named after the event type and the consumer](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/sentry-event-given-up.svg)
 
 The same steps, played by hand against the doubles of the kernel, as a test of the wiring would:
 
 <!-- checked sample -->
 ```ts
-import {
-  DeadLetterReports,
-  InMemoryErrorReporter,
-  type IntegrationEvent,
-  type IntegrationEventCallback,
-  type IntegrationEventSubscriber,
-} from '@ddd-ts-kit/kernel';
+import type {
+  IntegrationEvent,
+  IntegrationEventCallback,
+  IntegrationEventSubscriber,
+} from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports, InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 
 // A provider reduced to what matters here: it keeps the handler it is given.
 const handlers = new Map<string, IntegrationEventCallback>();
@@ -166,7 +167,8 @@ export const reports = reporter.reports;
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
 
 interface PaymentGateway {
   capture(paymentId: string): Promise<'captured' | 'declined'>;
@@ -243,7 +245,8 @@ spans themselves are exported once, by the exporter of the kit.
 | tenant | not sent | `tagTenant: true` |
 | local variables | never | |
 | breadcrumbs | none is recorded automatically: no console, no outgoing call | `Sentry.addBreadcrumb` where the project decides |
-| exception message | sent | `scrubMessages: true` removes it for every error that is not a `DomainError` |
+| exception message | sent, the values a failed statement quotes redacted | `scrubMessages: true` removes it for every error that is not a `DomainError` |
+| values a failed statement quotes | never, in a message, a cause or what an integration copied of the error (`extra`, contexts): the statement stays, placeholders included | |
 
 **Messages.** The message is the first thing read in an error tracker, and the first place
 where personal data leaks: a driver quotes the row it refused. The default keeps it, because an
@@ -254,6 +257,16 @@ and trace remain for the others. Turn it on when the tracker is hosted by a thir
 when the data is sensitive enough that no operator should read it there. The loggers of the
 kit (`StdoutLogger`, `@ddd-ts-kit/pino`, `@ddd-ts-kit/winston`) take the option under the same
 name, with the same rule and the same marker, `SCRUBBED_MESSAGE` of the kernel.
+
+**Values of a failed statement.** Whatever `scrubMessages` says, `scrubEvent` replaces by
+`[redacted]` each value a driver quotes, and keeps the statement, which is the signal: the
+parameters Drizzle writes after `params:` in a `DrizzleQueryError`; the key of a violated unique
+or foreign key constraint (`Key (email)=([redacted]) already exists.`, in a message or a
+`detail`); the row a not-null or a check constraint refused (`Failing row contains
+([redacted]).`); a value PostgreSQL could not read (`invalid input syntax for type integer:
+"[redacted]"`); the arguments Prisma renders of a call it refused; a field named `parameters`,
+`params` or `bindings` that an integration copied of the error. Knex on PostgreSQL quotes `$1`,
+and TypeORM the message of the server, whose forms are the ones above.
 
 `beforeSend` runs last, on the scrubbed event, and may drop it by answering `null`.
 

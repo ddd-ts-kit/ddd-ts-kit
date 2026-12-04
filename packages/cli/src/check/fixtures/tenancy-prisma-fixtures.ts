@@ -1,6 +1,7 @@
 import type { Fixture } from './fixture';
 import { PATHS } from './paths';
 import { project } from './project';
+import { readModelListFiles } from './read-model-list-files';
 import { tenancyBypass } from './tenancy-bypass';
 import { tenancyConfig } from './tenancy-config';
 
@@ -10,7 +11,7 @@ const PRISMA_READ_MODEL = `${PATHS.BILLING}/infrastructure/persistence/prisma-in
 
 /** Every statement on the client confined: the where spreads a helper, inline or through a local, the created row names its tenant. */
 const PRISMA_SCOPED = `import { ownTenantWhere, tenantWhere } from '@ddd-ts-kit/prisma';
-import { tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 
 export class PrismaInvoiceRepository {
   findById(id: string) {
@@ -33,6 +34,10 @@ export class PrismaInvoiceRepository {
     const mine = { id: state.id, version: expected, ...ownTenantWhere(this.scope) };
 
     return this.database.client().invoice.updateMany({ where: mine, data: state });
+  }
+
+  save(saved: Invoice) {
+    return saveTenantAggregate(this.database.client().invoice, { aggregate: saved, row: toRow(saved), scope: this.scope, clock: this.clock });
   }
 }
 `;
@@ -83,6 +88,11 @@ export const TENANCY_PRISMA_FIXTURES: readonly Fixture[] = [
     'a count with no tenant condition',
     "return this.database.client().invoice.count({ where: { status: 'issued' } });",
   ),
+  tenancyBypass(
+    'prisma',
+    'an aggregate saved with no tenant',
+    'return saveAggregate(this.database.client().invoice, { aggregate: saved, row, scope: this.scope, clock: this.clock });',
+  ),
   tenancyBypass('prisma', 'raw SQL', 'return this.database.client().$queryRaw`select * from billing.invoices`;'),
   tenancyBypass(
     'prisma',
@@ -102,6 +112,7 @@ export const TENANCY_PRISMA_FIXTURES: readonly Fixture[] = [
       {
         [PRISMA_READ_MODEL]:
           'export class PrismaInvoiceTotals extends PrismaReadModelStore<Total, Prisma.TransactionClient> {\n  constructor(database: Database) {\n    super(database, { ...TOTALS, definition });\n  }\n}\n',
+        ...readModelListFiles('PrismaInvoiceTotals'),
       },
       tenancyConfig('prisma'),
     ),

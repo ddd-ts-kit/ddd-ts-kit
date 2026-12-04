@@ -1,4 +1,9 @@
-import { EventBus, type IntegrationEvent, type IntegrationEventCallback, type Subscription } from '@ddd-ts-kit/kernel';
+import {
+  EventBus,
+  type IntegrationEvent,
+  type IntegrationEventCallback,
+  type Subscription,
+} from '@ddd-ts-kit/kernel/application';
 
 /**
  * A bus that behaves as a broker does: `publish` only hands the events over, each subscriber gets
@@ -11,8 +16,11 @@ export class RedeliveringBus extends EventBus {
 
   async publish(events: readonly IntegrationEvent[]): Promise<void> {
     for (const event of events) {
+      // As a broker carries it.
+      const carried = JSON.parse(JSON.stringify(event)) as IntegrationEvent;
+
       for (const handler of this.handlers.get(event.type) ?? []) {
-        this.deliveries.push(this.deliver(handler, event));
+        this.deliveries.push(this.deliver(handler, carried));
       }
     }
   }

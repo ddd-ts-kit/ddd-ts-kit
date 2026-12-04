@@ -1,7 +1,8 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { gunzipSync } from 'node:zlib';
-import { InMemoryErrorReporter, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import { InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCredentials } from '$test/e2e/support/create-credentials';
 import { testEnvironment } from '$test/e2e/support/test-environment';

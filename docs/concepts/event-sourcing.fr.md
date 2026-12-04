@@ -1,5 +1,5 @@
 [English](event-sourcing.md) · **Français**
-<!-- translation-of: event-sourcing.md sha256:f9ec77314e83d3a8 -->
+<!-- translation-of: event-sourcing.md sha256:87168dc1a7ef9356 -->
 
 # Event sourcing, par agrégat
 
@@ -50,7 +50,7 @@ l'agrégat.
 | Les événements stockés sont immuables | la forme d'un événement stocké une fois est lue aussi longtemps que vit l'agrégat : un changement est une nouvelle version avec un *upcaster*, pour toujours (`event-sourcing/upcaster-required`) |
 | Données personnelles | un événement ne peut pas être modifié pour oublier une personne : les valeurs personnelles sont scellées avec une clé par personne concernée, et l'effacement détruit la clé (ci-dessous) |
 | Les projections sont en retard | une projection alimentée par le store est cohérente à terme avec les flux ; une lecture qui doit voir l'écriture qu'elle suit lit l'agrégat, ou une projection alimentée dans l'unité de travail |
-| Les ajouts sont sérialisés | le store PostgreSQL donne les positions dans l'ordre des validations en verrouillant la tête du store jusqu'à la fin de chaque transaction qui ajoute : deux ajouts ne s'exécutent jamais côte à côte, quels que soient leurs flux. Cela convient à un agrégat métier, pas à un flot massif. Un ajout qui perd face à un autre est une `ConcurrencyError` que l'appelant réessaie : une version en double, mais aussi un échec de sérialisation (une unité de travail en REPEATABLE READ ou SERIALIZABLE) ou un interblocage avec des verrous de ligne que la même transaction a pris dans un autre ordre. PostgreSQL peut abandonner l'autre instruction du cycle, la mise à jour d'une ligne : l'unité de travail est alors rejetée par une `TransactionConflictError`, une `ConcurrencyError` elle aussi. Ajoutez en dernier dans une unité de travail pour garder la tête verrouillée le moins longtemps possible |
+| Les ajouts sont sérialisés | le store PostgreSQL donne les positions dans l'ordre des validations en verrouillant la tête du store jusqu'à la fin de chaque transaction qui ajoute : deux ajouts ne s'exécutent jamais côte à côte, quels que soient leurs flux. Cela convient à un agrégat métier, pas à un flot massif. Un ajout qui perd face à un autre est une `ConcurrencyError` que l'appelant réessaie : une version en double, mais aussi un échec de sérialisation (une unité de travail en REPEATABLE READ ou SERIALIZABLE) ou un interblocage avec des verrous de ligne que la même transaction a pris dans un autre ordre. PostgreSQL peut abandonner l'autre instruction du cycle, la mise à jour d'une ligne : l'unité de travail est alors rejetée par une `TransactionConflictError`, une `ConcurrencyError` elle aussi. La `reason` dit ce qui peut se relancer : `stale-write` pour un ajout que la vérification du store a refusé, l'unité de travail toujours vivante, `transaction-given-up` pour un ajout que la base a refusé, que seule une nouvelle unité de travail ajoute de nouveau. Ajoutez en dernier dans une unité de travail pour garder la tête verrouillée le moins longtemps possible |
 | Le débogage | l'état n'est pas dans une ligne : un bogue se trouve en rejouant un flux, ce que font les tests sans base de données (`givenEvents`) |
 | L'équipe | méthodes apply, *upcasters*, *snapshots* et reconstructions sont de nouvelles habitudes ; les règles tiennent la partie mécanique |
 
@@ -119,37 +119,35 @@ disent les commentaires.
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
+import {
+  NamedDomainEvent,
   DomainRefusal,
-  EventSerializer,
   EventSourcedAggregate,
-  EventSourcedRepository,
-  InMemoryEventStore,
-  defineStoredEvent,
   type AggregateHistory,
   type Appliers,
   type DomainEvent,
-  type StoredEventTypes,
 } from '@ddd-ts-kit/kernel';
+import { defineStoredEvent, type StoredEventTypes } from '@ddd-ts-kit/kernel/application';
+import { EventSerializer, EventSourcedRepository, InMemoryEventStore } from '@ddd-ts-kit/kernel/event-sourcing';
 
 // domain/events : des faits, au passé
 export class AttendanceRecordCreated extends NamedDomainEvent('scheduling.attendance-record.created') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly patientId: string,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
 export class AttendanceRecordNoShowNoted extends NamedDomainEvent('scheduling.attendance-record.no-show-noted') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly appointmentId: string,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -336,15 +334,16 @@ qui lit une version 1 comme une version 2 ; les événements déjà stockés res
 <!-- checked sample -->
 ```ts
 // contexts/scheduling/infrastructure/persistence/attendance-record-events.mapper.ts (une entrée)
-import { defineStoredEvent, personalData, NamedDomainEvent, type PersonalValue } from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { defineStoredEvent, personalData, type PersonalValue } from '@ddd-ts-kit/kernel/application';
 
 export class AttendanceRecordCancellationNoted extends NamedDomainEvent('scheduling.attendance-record.cancellation-noted') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly cancelled: { readonly patientId: string; readonly appointmentId: string; readonly reason: string | undefined },
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -388,7 +387,9 @@ toute façon. Le kit scelle plutôt les valeurs personnelles :
 - `SubjectKeyStore` est le port des clés, une par personne concernée : en mémoire, ou une table
   du store PostgreSQL. `erase(subject)` supprime la clé, et un rejeu lit alors
   `ERASED_PERSONAL_DATA` (`[erased]`) à la place de chaque valeur scellée avec elle. Une clé
-  ultérieure de la même personne n'ouvre jamais une valeur plus ancienne.
+  ultérieure de la même personne n'ouvre jamais une valeur plus ancienne. La constante est
+  exportée par la racine de `@ddd-ts-kit/kernel` : un service de domaine reconnaît ce texte, ou
+  l'écrit quand il pseudonymise lui-même une valeur.
 - `decode` lit une valeur personnelle avec `data.personalText('reason')`, `data.personalInstant('bornOn')`
   ou `data.personal('email', Email.of)` : chacune répond `undefined` une fois la personne effacée,
   et `read` ne voit jamais `[erased]`. Une date ou un objet-valeur lu avec `data.instant` ou dans
@@ -406,27 +407,28 @@ Tout le mécanisme en quelques lignes, sur les stores en mémoire du kernel :
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
-  ERASED_PERSONAL_DATA,
+import { ERASED_PERSONAL_DATA, NamedDomainEvent, type DomainEvent } from '@ddd-ts-kit/kernel';
+import {
+  defineStoredEvent,
+  personalData,
+  type PersonalValue,
+  type StoredEventTypes,
+} from '@ddd-ts-kit/kernel/application';
+import {
   EventSerializer,
   InMemoryEventStore,
   InMemorySubjectKeyStore,
   PersonalDataCipher,
-  defineStoredEvent,
-  personalData,
-  type DomainEvent,
-  type PersonalValue,
-  type StoredEventTypes,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/event-sourcing';
 
 export class AttendanceRecordCancellationNoted extends NamedDomainEvent('scheduling.attendance-record.cancellation-noted') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly patientId: string,
     readonly reason: string | undefined, // les mots du patient : une donnée personnelle
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -471,7 +473,12 @@ if (stored !== undefined) {
 
 Ce qu'atteint un effacement, c'est exactement ce qui perd la clé :
 
-- les flux et les *snapshots* vivants, immédiatement ;
+- les flux vivants, immédiatement, et les *snapshots* pour ce que leur *mapper* a scellé : un
+  *snapshot* garde ce qu'`encode` écrit, donc une valeur personnelle y passe par `personalData`
+  comme dans un événement, et `decode` la lit avec `data.personalText` ou `data.personalInstant`.
+  Une valeur qu'un *snapshot* garde en clair survit à l'effacement et est rechargée avec l'agrégat,
+  jusqu'à ce que le *snapshot* suivant la remplace ; `privacy/snapshot-sealed` la signale par son
+  nom ;
 - chaque sauvegarde des événements prise après l'effacement, qui contient les valeurs scellées
   sans leur clé ;
 - une sauvegarde prise avant l'effacement contient à la fois les valeurs scellées et leur clé
@@ -538,8 +545,9 @@ sous son nom, qui lit le store après son point de reprise, applique un lot et a
 reprise dans une même unité de travail. Une projection ajoutée plus tard commence à la position
 zéro et est donc remplie à partir de tout l'historique. `EventStoreProjectionRebuild` rejoue le
 store dans une copie vide du modèle de lecture et l'échange contre l'ancien, sans arrêter
-l'abonnement. Chaque ligne est estampillée de la version de son flux (`storedStampOf`), si bien
-qu'un événement appliqué deux fois ne change rien.
+l'abonnement. Chaque ligne est estampillée du rang de son événement dans son flux (`stampOf`,
+l'estampille que porte le même événement quand sa sauvegarde le distribue), si bien qu'un
+événement appliqué deux fois ne change rien.
 
 Le modèle de lecture de l'historique de l'exemple est une telle projection (un extrait) :
 
@@ -550,8 +558,8 @@ export class AttendanceHistoryProjection {
 
   @On(AttendanceRecordNoShowNoted)
   async noShowNoted(event: AttendanceRecordNoShowNoted): Promise<ReadModelWrite> {
-    const stamp = storedStampOf(event) ?? stampOf(event); // la version du flux : appliqué deux fois, ne change rien
-    // ... insère ou met à jour l'entrée `${event.aggregateId}#${stamp.version}` si elle est plus récente
+    const stamp = stampOf(event); // sa version est le rang dans le flux : appliqué deux fois, ne change rien
+    // ... insère ou met à jour l'entrée `${event.aggregateId}#${rankOf(event)}` si elle est plus récente
   }
 }
 ```
@@ -617,21 +625,21 @@ import { EventSourcedAggregate, type AggregateHistory, type Appliers, NamedDomai
 
 class AttendanceRecordCreated extends NamedDomainEvent('scheduling.attendance-record.created') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly patientId: string,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
 class AttendanceRecordNoShowNoted extends NamedDomainEvent('scheduling.attendance-record.no-show-noted') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly appointmentId: string,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 

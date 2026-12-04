@@ -11,7 +11,7 @@ import {
   type ProcessType,
   type StoredProcess,
   type UnitOfWork,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { NoTimeoutJobError } from './no-timeout-job-error';
 
 export interface StoredProcessRunnerOptions {

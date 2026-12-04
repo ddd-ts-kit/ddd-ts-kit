@@ -13,7 +13,9 @@ import {
   GATEWAY,
   ADAPTER,
 } from '../support/declared-style';
-import { at, ruleTester } from '../support/rule-tester';
+import { at, BILLING, ruleTester } from '../support/rule-tester';
+
+const BACKGROUND_JOB = `${BILLING}/application/background/send-receipt.background-job.ts`;
 
 const role = (suffix: string, folder: string, expected: string): Record<string, string> => ({
   suffix,
@@ -25,8 +27,21 @@ ruleTester.run(
   'declarations-role-declared, a role left undeclared or declared in the wrong place',
   declarationsRoleDeclared,
   {
-    valid: [],
+    valid: [
+      at(
+        BACKGROUND_JOB,
+        declaring(
+          'Background',
+          "@Background({ name: 'billing.send-receipt', payload: Receipt }, [ReceiptSender])\nexport class SendReceiptJob {}",
+        ),
+        DECLARED,
+      ),
+    ],
     invalid: [
+      {
+        ...at(BACKGROUND_JOB, 'export class SendReceiptJob {}', DECLARED),
+        errors: [{ messageId: 'undeclared', data: role('background-job', 'application/background', 'Background') }],
+      },
       {
         ...at(HANDLER, 'export class IssueInvoiceHandler {}', DECLARED),
         errors: [

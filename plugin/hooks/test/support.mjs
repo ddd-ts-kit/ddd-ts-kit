@@ -112,12 +112,16 @@ export function runFrom(directory, mode, input) {
   return guardIn(directory, mode, { input, env: {} });
 }
 
+// The folder Claude Code started a session in is the test's to name in `env`: the one of the session
+// that runs the tests is never inherited.
 function guardIn(directory, mode, { input, env }) {
+  const inherited = { ...process.env };
+  delete inherited.CLAUDE_PROJECT_DIR;
   const result = spawnSync('node', [guard, mode], {
     cwd: directory,
     input: JSON.stringify(input),
     encoding: 'utf8',
-    env: { ...process.env, TMPDIR: guardTemp, ...env },
+    env: { ...inherited, TMPDIR: guardTemp, ...env },
   });
   return {
     status: result.status,
@@ -152,6 +156,12 @@ export function reason(result) {
   return result.output.hookSpecificOutput.permissionDecisionReason;
 }
 
+// The id of the rule that took the decision, which opens its message: `ddd-ts-kit [<id>]: ...`.
+export function rule(result) {
+  const said = result.output?.hookSpecificOutput?.permissionDecisionReason ?? result.output?.permissionDecisionReason;
+  return /^ddd-ts-kit \[([a-z-]+)\]: /.exec(said ?? '')?.[1];
+}
+
 export function worker(root, context = 'ordering') {
   put(root, '.ddd-ts-kit/worker.json', JSON.stringify({ context }));
   return { agent_type: 'ddd-ts-kit:context-builder' };
@@ -179,8 +189,8 @@ export function edit(file, { from, to }, extra = {}) {
 }
 
 // A project committed in a repository of its own, ignoring what init's .gitignore ignores of the kit.
-export function committed(config = {}) {
-  const root = project(config);
+export function committed(config = {}, flags = []) {
+  const root = project(config, flags);
   writeFileSync(join(root, '.gitignore'), 'node_modules\n.ddd-ts-kit/\n');
   git(root, 'init', '--quiet');
   git(root, 'add', '--all');

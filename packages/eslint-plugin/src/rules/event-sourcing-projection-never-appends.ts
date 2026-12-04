@@ -10,8 +10,6 @@ export const eventSourcingProjectionNeverAppends = defineRule<'appends'>({
   id: 'event-sourcing/projection-never-appends',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A projection never appends to a stream: it names no event store, and a projection fed by the event store names no repository of domain/repositories/ either.',
   messages: {
     appends:
       'The projection names {{name}}: it could append to a stream, and would append again at every rebuild. A projection writes its read model through its port; a fact worth keeping is decided by a command.',

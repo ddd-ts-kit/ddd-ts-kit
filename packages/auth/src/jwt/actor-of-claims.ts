@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { InvalidCredentialError } from '../errors/invalid-credential-error';
 import type { Claims } from './claims';
 import { profileAttributesOf } from './profile-attributes-of';

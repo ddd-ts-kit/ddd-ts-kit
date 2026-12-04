@@ -1,11 +1,11 @@
 import { CacheScope, Controller, type HttpRequest } from '@ddd-ts-kit/http';
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { GetCalendarDayQuery } from '@/contexts/scheduling/calendars/application/queries/get-calendar-day/get-calendar-day.query';
 import { GetCalendarDayParams } from '@/contexts/scheduling/calendars/presentation/http/calendars/get-calendar-day/get-calendar-day.params';
 import { GetCalendarDayAnswer } from '@/contexts/scheduling/calendars/presentation/http/calendars/get-calendar-day/get-calendar-day.answer';
 import type { GetCalendarDaySerializer } from '@/contexts/scheduling/calendars/presentation/http/calendars/get-calendar-day/get-calendar-day.serializer';
-import { CalendarsRoutes } from '@/contexts/scheduling/presentation/http/calendars.routes';
+import { CalendarsRoutes } from '@/contexts/scheduling/shared/presentation/http/calendars.routes';
 
 const params = classSchema(GetCalendarDayParams);
 const answer = classSchema(GetCalendarDayAnswer);

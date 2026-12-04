@@ -1,4 +1,4 @@
-import type { PageRequest } from '@ddd-ts-kit/kernel';
+import type { PageRequest } from '@ddd-ts-kit/kernel/application';
 import type {
   SearchMembersResult,
   SearchMembersSort,

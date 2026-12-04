@@ -1,4 +1,4 @@
-import type { ErasureMode, RetentionPeriod } from '@ddd-ts-kit/kernel';
+import type { ErasureMode, RetentionPeriod } from '@ddd-ts-kit/kernel/application';
 import type { TenantTableTarget } from '../tenancy/tenant-table-target';
 
 /** A `personalFields` declaration on a Knex table, whatever its row type: the table named as `tenantTable` names it, the columns by their SQL names. */

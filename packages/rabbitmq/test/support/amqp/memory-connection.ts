@@ -20,6 +20,10 @@ export class MemoryConnection extends EventEmitter implements ChannelModel, Seve
     super();
   }
 
+  get channelCount(): number {
+    return this.channels.size;
+  }
+
   async createChannel(): Promise<Channel> {
     return this.channel();
   }
@@ -33,6 +37,8 @@ export class MemoryConnection extends EventEmitter implements ChannelModel, Seve
   }
 
   async close(): Promise<void> {
+    await this.wire.answered('close');
+
     if (!this.open) {
       throw new IllegalOperation('Connection closed');
     }
@@ -57,7 +63,9 @@ export class MemoryConnection extends EventEmitter implements ChannelModel, Seve
     this.channels.delete(channel);
   }
 
-  private channel(): MemoryChannel {
+  private async channel(): Promise<MemoryChannel> {
+    await this.wire.answered('channel');
+
     if (!this.open) {
       throw new IllegalOperation('Connection closed');
     }

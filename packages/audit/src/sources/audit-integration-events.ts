@@ -10,7 +10,7 @@ import {
   type IntegrationEvent,
   type ProcessedEventStore,
   type UnitOfWork,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { AuditSubscription } from './audit-subscription';
 import type { AuditedEvents } from './audited-events';
 import { recordIn } from './record-in';

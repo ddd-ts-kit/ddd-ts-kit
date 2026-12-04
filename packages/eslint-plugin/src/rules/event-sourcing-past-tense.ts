@@ -1,8 +1,8 @@
+import { isPastFact } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 import { isAggregateFile } from '../support/event-sourcing/is-aggregate-file';
 import { isEventSourcedClass } from '../support/event-sourcing/is-event-sourced-class';
 import { factWords } from '../support/event-sourcing/fact-words';
-import { isPastFact } from '../support/event-sourcing/is-past-fact';
 import { importListener, type ImportedName } from '../support/imports/import-listener';
 import { defineRule } from '../support/rule/define-rule';
 
@@ -10,8 +10,6 @@ export const eventSourcingPastTense = defineRule<'presentTense'>({
   id: 'event-sourcing/past-tense',
   type: 'suggestion',
   recommended: 'error',
-  description:
-    'The events an event-sourced aggregate imports from domain/events/ are named in the past tense: one word of the fact, the name after the aggregate, is a past participle that does not read as a command at its head.',
   messages: {
     presentTense:
       'The event {{name}} is not named in the past tense. Name it after what happened (`InvoiceIssued`, `NoShowNoted`, `AmountWithdrawn`): a stored event is a fact replayed for years, a name in the present reads as a command.',

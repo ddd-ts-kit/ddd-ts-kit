@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 /**
  * Who is calling. A platform concern at the boundary: an adapter verifies the credential and

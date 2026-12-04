@@ -1,4 +1,4 @@
-import { CommandBus, systemActor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { CommandBus, systemActor, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { OrderPlaced, type OrderPlacedPayload } from '../../../published-language/order-placed';
 import { IssueInvoice } from '../../commands/issue-invoice/issue-invoice.command';

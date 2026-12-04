@@ -1,4 +1,4 @@
-import type { JobQueue } from '@ddd-ts-kit/kernel';
+import type { JobQueue } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { ClearCalendarBackgroundJob } from '@/contexts/scheduling/calendars/application/background/clear-calendar.background-job';
 import { ClearCalendarCommand } from '@/contexts/scheduling/calendars/application/commands/clear-calendar/clear-calendar.command';

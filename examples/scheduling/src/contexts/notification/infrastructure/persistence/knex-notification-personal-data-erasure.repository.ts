@@ -1,4 +1,9 @@
-import { NotADataSubjectIdError, isDataSubjectId, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import {
+  NotADataSubjectIdError,
+  isDataSubjectId,
+  type Clock,
+  type ExecutionScope,
+} from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { KnexContext } from '@ddd-ts-kit/knex';
 import { NotificationPersonalDataErasure } from '@/contexts/notification/application/ports/notification-personal-data-erasure.port';
@@ -32,6 +37,7 @@ export class KnexNotificationPersonalDataErasure implements NotificationPersonal
 
     const stamp = storableStamp({ eventId: `erasure:${personId}`, occurredAt: this.clock.now() });
 
+    // `traced` is not counted: no contact was there, and the trace keeps a creation still on its way from bringing one.
     return (await this.contacts.delete(personId, stamp)) === 'applied' ? 1 : 0;
   }
 }

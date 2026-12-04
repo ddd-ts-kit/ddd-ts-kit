@@ -1,4 +1,4 @@
-import type { Actor, Session } from '@ddd-ts-kit/kernel';
+import type { Actor, Session } from '@ddd-ts-kit/kernel/application';
 import type { HttpMethod } from '../route/http-method';
 import type { RawHeaders } from '../route/raw-headers';
 

@@ -1,4 +1,4 @@
-import { stampOf, type IntegrationEvent, type ReadModelWrite } from '../../../../../../../src';
+import { stampOf, type IntegrationEvent, type ReadModelWrite } from '../../../../../../../src/application';
 import { On, Projection } from '../../../../../../../src/declarations';
 import { VisitScheduled } from '../../domain/events/visit-scheduled.event';
 import { PatientRegistered, type PatientRegisteredPayload } from '../../published-language/patient-registered';

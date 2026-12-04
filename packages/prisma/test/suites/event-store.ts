@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { eventStoreContract, eventStoreUnitOfWorkContract } from '@ddd-ts-kit/testing/contracts';
 import { PrismaOutboxStore, createPrismaEventSourcing, createPrismaUnitOfWork } from '../../src';
 import { createDatabase, type TestDatabase } from '../support/database';
@@ -38,7 +38,7 @@ eventStoreContract(runner, {
 
 eventStoreUnitOfWorkContract(runner, {
   name: 'createPrismaEventSourcing on PostgreSQL',
-  createSubject: async () => {
+  createStoreInUnitOfWork: async () => {
     await database.truncate();
 
     const unitOfWork = createPrismaUnitOfWork(database.prisma);

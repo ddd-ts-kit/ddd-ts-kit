@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:8fe829429d03f69b -->
+<!-- translation-of: README.md sha256:cd2a86f66feac516 -->
 
 # @ddd-ts-kit/pino
 
@@ -18,7 +18,7 @@ npm i -D pino-pretty        # seulement pour le format lisible
 Écrit pour pino 10. `pino-pretty` 13 est un *peer* facultatif : il n'est chargé que lorsque le
 format `pretty` est demandé.
 
-![La place du logger pino dans une application : le domaine et les gestionnaires ne journalisent rien ; les adaptateurs de l'infrastructure, les contrôleurs de la présentation et les aspects écrivent par le port Logger du noyau ; la racine de composition lie PinoLogger à ce port ; pino écrit des lignes JSON sur la sortie standard, que la plateforme collecte](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/pino-place-in-an-application.fr.svg)
+![La place du logger pino dans une application : le domaine et les gestionnaires ne journalisent rien ; les adaptateurs de l'infrastructure, les contrôleurs de la présentation et les aspects écrivent par le port Logger du noyau ; la racine de composition lie PinoLogger à ce port ; pino écrit des lignes JSON sur la sortie standard, que la plateforme collecte](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/pino-place-in-an-application.fr.svg)
 
 Le domaine et les gestionnaires (handlers) disent ce qui s'est passé par des événements et des
 erreurs, jamais par une ligne de journal. Ce qui écrit les entoure : les adaptateurs de
@@ -32,7 +32,7 @@ jamais un point d'appel.
 <!-- checked sample -->
 ```ts
 // platform/observability/create-logger.ts
-import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel/application';
 import { createPinoLogger, type PinoLogger } from '@ddd-ts-kit/pino';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 
@@ -53,8 +53,9 @@ export function createLogger(scope: ExecutionScope, settings: LogSettings): Pino
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // en premier
 import { createLogger } from '@/platform/observability/create-logger';
-import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
 const scope = new AsyncLocalStorageExecutionScope();
 const logger = createLogger(scope, config.log);
@@ -82,7 +83,7 @@ Une ligne de l'application, telle qu'elle est écrite :
 {"level":"info","time":"2026-03-01T10:00:00.000Z","service":"shop-api","environment":"production","correlationId":"9f2c","origin":"http","actorId":"user-1","tenantId":"acme","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736","span_id":"00f067aa0ba902b7","context":"shipping","message":"order shipped"}
 ```
 
-![Le chemin d'un appel à logger.info : sous le seuil, il s'arrête après une comparaison ; sinon l'adaptateur décrit les erreurs parmi les champs et écarte les clés level et time ; pino écrit l'en-tête, puis service, environment et base, les champs des enfants, ce que renvoie fields() et les champs de la ligne ; il remplace la valeur de chaque clé de secret par [redacted] ; puis il confie la ligne JSON à sa destination : tout de suite sur la sortie standard, par un tampon de 4 Kio avec asynchronous, ou au worker de pino-pretty](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/pino-path-of-a-line.fr.svg)
+![Le chemin d'un appel à logger.info : sous le seuil, il s'arrête après une comparaison ; sinon l'adaptateur décrit les erreurs parmi les champs et écarte les clés level et time ; pino écrit l'en-tête, puis service, environment et base, les champs des enfants, ce que renvoie fields() et les champs de la ligne ; il remplace la valeur de chaque clé de secret par [redacted] ; puis il confie la ligne JSON à sa destination : tout de suite sur la sortie standard, par un tampon de 4 Kio avec asynchronous, ou au worker de pino-pretty](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/pino-path-of-a-line.fr.svg)
 
 **Corrélation.** `fields` est lu à chaque ligne écrite, par le `mixin` de pino : aucun point
 d'appel ne passe d'identifiant. `traceLogFields(scope)` renvoie les identifiants de trace et de
@@ -96,27 +97,32 @@ si bien qu'une clé donnée par les deux est écrite deux fois et qu'un analyseu
 `fields`. `StdoutLogger` les ordonne de la même façon ; `@ddd-ts-kit/winston` non (là, un enfant
 l'emporte sur `fields`). Ne liez pas dans un enfant une clé que `fields` renvoie.
 
-![La valeur que prend une clé donnée deux fois, de la plus faible à la plus forte : avec pino et StdoutLogger, service, environment et base, puis les enfants, puis fields(), puis la ligne, qui l'emporte ; avec winston, fields(), puis les enfants, puis la ligne, puis service, environment et base, qui l'emportent](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/pino-which-value-wins.fr.svg)
+![La valeur que prend une clé donnée deux fois, de la plus faible à la plus forte : avec pino et StdoutLogger, service, environment et base, puis les enfants, puis fields(), puis la ligne, qui l'emporte ; avec winston, fields(), puis les enfants, puis la ligne, puis service, environment et base, qui l'emportent](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/pino-which-value-wins.fr.svg)
 
 **Une instance à vous.** Le projet qui configure déjà pino continue de le faire, et prend les
 pièces qu'il veut :
 
 <!-- checked sample -->
 ```ts
-import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { pino } from 'pino';
 import { PinoLogger, correlationMixin, credentialRedaction } from '@ddd-ts-kit/pino';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 
 declare const scope: ExecutionScope; // celle que crée la racine de composition
 
+const redact = [...CREDENTIAL_KEYS, 'iban'];
+
 const instance = pino({
-  mixin: correlationMixin(() => traceLogFields(scope)),
-  redact: credentialRedaction([...CREDENTIAL_KEYS, 'iban']),
+  mixin: correlationMixin(() => traceLogFields(scope), redact),
+  redact: credentialRedaction(redact),
 });
 
-export const logger = new PinoLogger(instance);
+export const logger = new PinoLogger(instance, { redact });
 ```
+
+Les trois prennent la même liste : pino masque une clé du premier niveau d'une ligne telle que
+la liste l'écrit, l'adaptateur et le *mixin* l'y masquent dans toute autre casse.
 
 `createPinoLogger` écrit `level` par son nom et le message sous `message`, comme le
 `StdoutLogger` du *package* des aspects et comme `@ddd-ts-kit/winston` : un même tableau de bord
@@ -133,7 +139,7 @@ corrélation y sont déjà : `fields` les ajoute.
 <!-- checked sample -->
 ```ts
 // infrastructure/carrier/carrier-gateway.ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 
 interface Carrier {
   readonly name: string;
@@ -174,7 +180,7 @@ personnelle ne se glisse dans le texte.
 
 <!-- checked sample -->
 ```ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 
 declare const logger: Logger;
 declare const order: { readonly id: string; readonly customerEmail: string; readonly lines: readonly unknown[] };
@@ -229,12 +235,16 @@ d'une ligne, d'un enfant et de `fields` de la même façon. La valeur de ces cl�
 `[redacted]`, au premier niveau d'une ligne et un niveau en dessous (`headers.authorization`,
 `body.password`) :
 
-`password`, `authorization`, `cookie`, `set-cookie`, `token`, `secret`, `apiKey`, `api_key`,
-`access_token`, `refresh_token`, `accessToken`, `refreshToken`, `client_secret`
+`password`, `passwd`, `authorization`, `cookie`, `set-cookie`, `token`, `secret`, `apiKey`,
+`api_key`, `x-api-key`, `access_token`, `refresh_token`, `id_token`, `accessToken`,
+`refreshToken`, `idToken`, `client_secret`, `clientSecret`, `client-secret`, `private_key`,
+`privateKey`
 
-`redact: ['iban', 'ssn']` complète la liste. Les noms sont comparés exactement, casse comprise,
-et rien n'est cherché plus profond qu'un niveau : journalisez la partie que vous visez, pas une
-requête HTTP entière.
+`redact: ['iban', 'ssn']` complète la liste. Chaque nom, de la liste ou ajouté, est comparé
+quelle que soit sa casse (`Authorization`, `X-Api-Key`, `IBAN`), au premier niveau d'une ligne
+et un niveau en dessous, par `hiddenKeys` du noyau : `@ddd-ts-kit/winston` et `StdoutLogger`
+interrogent la même fonction. Rien n'est cherché plus profond qu'un niveau, ni dans une liste :
+journalisez la partie que vous visez, pas une requête HTTP entière.
 
 **Une erreur passée en champ** (`logger.error('payment failed', { error })` : la `LogValue` du
 port admet une `Error`) est écrite telle que la décrit `describeError` du noyau, de la même façon
@@ -303,9 +313,9 @@ après le vidage ne s'exécuterait jamais. `app.stop()` l'appelle, en dernier, a
 d'erreurs : l'arrêt journalise lui aussi. Sans l'application du *package* di, appelez-le
 vous-même à cet endroit.
 
-Le port appelle un vidage une fois, à l'arrêt, et ne précise pas ce qui est journalisé ensuite.
-Ici le *logger* reste utilisable : une ligne journalisée après le vidage est écrite comme les
-autres, et avec `asynchronous: true` elle attend dans le tampon le crochet de sortie de pino.
+Un vidage ne clôt rien, comme le dit le port : une ligne journalisée ensuite est écrite comme
+les autres, et avec `asynchronous: true` elle attend dans le tampon le vidage suivant ou le
+crochet de sortie de pino.
 
 ## Performances
 
@@ -374,7 +384,7 @@ contrat :
 <!-- checked sample -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 import { createPinoLogger } from '@ddd-ts-kit/pino';
 import { loggerContract, type LoggedLine } from '@ddd-ts-kit/testing/contracts';
 

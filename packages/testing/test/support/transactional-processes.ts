@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { ConcurrencyError, type StoredProcess } from '@ddd-ts-kit/kernel';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+import type { StoredProcess } from '@ddd-ts-kit/kernel/application';
 import type { ProcessStoreUnderContract } from '../../src/contracts';
 
 /**
@@ -26,7 +27,7 @@ export class TransactionalProcesses implements ProcessStoreUnderContract {
     const current = this.visible(key)?.version ?? 0;
 
     if (process.version !== current + 1) {
-      throw new ConcurrencyError(key);
+      throw new ConcurrencyError(key, 'stale-write');
     }
 
     (this.current.getStore() ?? this.committed).set(key, structuredClone(process));

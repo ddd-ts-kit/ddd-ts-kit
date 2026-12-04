@@ -1,10 +1,10 @@
-import {
-  InMemoryEventBus,
-  type EventBus,
-  type IntegrationEvent,
-  type IntegrationEventCallback,
-  type Subscription,
-} from '@ddd-ts-kit/kernel';
+import type {
+  EventBus,
+  IntegrationEvent,
+  IntegrationEventCallback,
+  Subscription,
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
 
 /**
  * The adapter of the `EventBus` port for your broker or queue service. This stub delivers in
@@ -13,7 +13,7 @@ import {
  */
 // TODO(platform): publish with a confirmation of the broker (resolve only once it took every event, reject otherwise) and consume from one durable queue per consumer, acknowledging after the handler succeeded.
 export class CustomEventBus implements EventBus {
-  private readonly delivery = new InMemoryEventBus({ failures: 'as-thrown' });
+  private readonly delivery = new InMemoryEventBus();
 
   publish(events: readonly IntegrationEvent[]): Promise<void> {
     return this.delivery.publish(events);

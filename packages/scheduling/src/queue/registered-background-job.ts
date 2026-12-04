@@ -1,4 +1,4 @@
-import { backgroundJobPolicy, type BackgroundJobPolicy } from '@ddd-ts-kit/kernel';
+import { backgroundJobPolicy, type BackgroundJobPolicy } from '@ddd-ts-kit/kernel/application';
 import type { BackgroundJobDefinition } from './background-job-definition';
 
 /** A background job a worker knows, its options read once. */

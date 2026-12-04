@@ -1,8 +1,8 @@
+import { locate } from '@ddd-ts-kit/architecture';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { TSESLint } from '@typescript-eslint/utils';
 import type { Project } from '../../project/linted-file';
-import { locate } from '../../project/locate';
 import { parseSource } from '../parse/parse-source';
 import type { DeclaredValue } from './declared-value';
 import { valuesDeclaredIn } from './values-declared-in';

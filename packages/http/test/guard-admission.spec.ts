@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { anonymousActor, type Actor, type Session } from '@ddd-ts-kit/kernel';
+import { anonymousActor, type Actor, type Session } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import {
   Authenticated,

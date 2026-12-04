@@ -24,7 +24,7 @@ kernel (`UnitOfWork`, `IntegrationEventPublisher`) and of its domain (a reposito
 package gives the adapters of the kernel ports, your `infrastructure/` writes the adapters of
 the domain ports on top of it, and the platform binds them all at start-up.
 
-![The PrismaInvoiceRepository adapter of the project implements the InvoiceRepository port that a command handler calls, and queries database.client(); the package gives the unit of work (bound to UnitOfWork and Database), the processed-event store and the outbox store, where the handler's events are appended; the OutboxRelay of @ddd-ts-kit/events claims them and publishes to the broker; every statement goes through the generated Prisma client to PostgreSQL](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/prisma-place-in-an-application.svg)
+![The PrismaInvoiceRepository adapter of the project implements the InvoiceRepository port that a command handler calls, and queries database.client(); the package gives the unit of work (bound to UnitOfWork and Database), the processed-event store and the outbox store, where the handler's events are appended; the OutboxRelay of @ddd-ts-kit/events claims them and publishes to the broker; every statement goes through the generated Prisma client to PostgreSQL](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/prisma-place-in-an-application.svg)
 
 | Piece | What it provides | Section |
 |---|---|---|
@@ -135,7 +135,7 @@ that `Database`. Bind it to both:
 // platform/database/persistence.module.ts
 import { PrismaPg } from '@prisma/adapter-pg';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createPrismaUnitOfWork,
@@ -196,14 +196,14 @@ of work and on the root client outside. Because `append` uses the current client
 published by a handler that then fails is rolled back with the business write: that is the
 whole point of the outbox.
 
-![One command in a Prisma unit of work: the command bus calls run, which opens the Prisma transaction and keeps its client in an AsyncLocalStorage; the handler saves the invoice and appends its events on that client; when the work returns, the domain events go to their before-commit handlers, then the transaction commits, then the after-commit handlers run; a failure before the commit leaves no row and no outbox record](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/prisma-unit-of-work-timeline.svg)
+![One command in a Prisma unit of work: the command bus calls run, which opens the Prisma transaction and keeps its client in an AsyncLocalStorage; the handler saves the invoice and appends its events on that client; when the work returns, the domain events go to their before-commit handlers, then the transaction commits, then the after-commit handlers run; a failure before the commit leaves no row and no outbox record](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/prisma-unit-of-work-timeline.svg)
 
 The same two calls, with the publisher bound to the broker or to the outbox, do not give the
 same guarantee:
 
 <!-- checked sample -->
 ```ts
-import { EventBus, IntegrationEventPublisher, UnitOfWork, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { EventBus, IntegrationEventPublisher, UnitOfWork, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 interface Invoice {
   issue(): void;
@@ -254,12 +254,17 @@ default: not more, since a caller gives up near 30 seconds, and a connection hel
 nobody reads sheds no load. Knex, Drizzle and TypeORM bound no transaction
 in time: they need no such setting.
 
-`run` is built on `withinUnitOfWork` of the kernel. The domain events of the aggregates saved
+`run` is built on `unitOfWorkOver` of the kernel. The domain events of the aggregates saved
 inside it wait until `work` has returned, then are dispatched inside the transaction, before
 the commit: their handlers see every save, and what they write commits or rolls back with it.
 If `work`, a handler or the commit fails, nothing is left: no row, no outbox record, no handler
 run after the commit. Handlers declared `after-commit` run once the transaction has committed.
 A nested `run` joins the unit of work in progress: one dispatch, at the end of the outermost.
+Called inside the unit of work of another database, `run` opens its own: its events are
+dispatched before its own commit.
+The unit of work commits or rolls back as a whole: once a nested `run` has failed it no longer
+commits, and when the work caught that failure and went on the outermost `run` rejects with a
+`UnitOfWorkAbortedError` whose `cause` it is.
 A `run` called directly (a consumer, a script) has the same timing as a command.
 `unitOfWorkContract` of `@ddd-ts-kit/testing/contracts` proves it, with a deferred constraint
 for the commit that fails; on a real PostgreSQL (`DDD_TS_KIT_TEST_DATABASE_URL`) it also proves
@@ -294,7 +299,7 @@ export abstract class InvoiceRepository extends Repository<Invoice> {}
 // contexts/billing-core/infrastructure/persistence/prisma-invoice.repository.ts
 import type { AggregateRoot } from '@ddd-ts-kit/kernel';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
-import { optimisticUpdate, PrismaContext, rowsCreated } from '@ddd-ts-kit/prisma';
+import { loadedAt, optimisticUpdate, PrismaContext, rowsCreated } from '@ddd-ts-kit/prisma';
 
 @Repository(InvoiceRepository)
 export class PrismaInvoiceRepository implements InvoiceRepository {
@@ -308,10 +313,7 @@ export class PrismaInvoiceRepository implements InvoiceRepository {
       return undefined;
     }
 
-    const invoice = InvoiceMapper.toDomain(row);
-    invoice.version = row.version;
-
-    return invoice;
+    return loadedAt(InvoiceMapper.toDomain(row), row.version);
   }
 
   async save(invoice: Invoice): Promise<void> {
@@ -370,9 +372,28 @@ In the explicit style, without the decorator, the same binding is one line of
 assignable to it: declare `Database` as `PrismaContext<PrismaTransactionClient<typeof prisma>>`
 instead.
 
+The save above is written out to show each statement. `saveAggregate` does the same in one
+call: it takes a model that keeps the key under `id` and the version under `version`, and one
+save, the aggregate, the columns its mapper gave, the scope and the clock that stamp the audit
+columns. `saveTenantAggregate` is the same for a model every tenant shares: it writes the row in
+the tenant of the work in progress and confines its update to that tenant. A generated repository
+saves this way and holds nothing else of the plumbing.
+
+```ts
+async save(invoice: Invoice): Promise<void> {
+  await saveAggregate(this.database.client().invoice, {
+    aggregate: invoice,
+    row: InvoiceMapper.toRow(invoice),
+    scope: this.scope,
+    clock: this.clock,
+  });
+}
+```
+
 `optimisticUpdate` gives the version to expect and the version to write, raises a
-`ConcurrencyError` (a `DomainError` with code `CONCURRENCY_CONFLICT`) when the guarded
-statement wrote no row, and moves `invoice.version` on otherwise. Use `createMany` and
+`ConcurrencyError` (a `DomainError` with code `CONCURRENCY_CONFLICT` and reason `stale-write`:
+the transaction can go on) when the guarded statement wrote no row, and moves
+`invoice.version` on otherwise. Use `createMany` and
 `updateMany` for the guarded write: they return a count, where `create` and `update` throw,
 and a thrown unique violation aborts the surrounding PostgreSQL transaction. `upsert` cannot
 carry the version guard. `skipDuplicates` names no conflict target: it skips the row of an
@@ -382,7 +403,7 @@ the id, it raises `UniqueViolationError` (code `CONFLICT`, 409), what the other 
 a statement the database refuses for a unique value (`P2002`) is raised the same by
 `optimisticUpdate`.
 
-![Two transactions load invoice inv-1 at version 3; A saves first, its update matches version 3 and the row moves to version 4; B saves after, its update still expects version 3, matches no row, and optimisticUpdate throws ConcurrencyError with the code CONCURRENCY_CONFLICT; the transaction of B rolls back](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/persistence-optimistic-concurrency.svg)
+![Two transactions load invoice inv-1 at version 3; A saves first, its update matches version 3 and the row moves to version 4; B saves after, its update still expects version 3, matches no row, and optimisticUpdate throws ConcurrencyError with the code CONCURRENCY_CONFLICT; the transaction of B rolls back](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/persistence-optimistic-concurrency.svg)
 
 A `ConcurrencyError` is an expected outcome, not a bug: the command can be retried on a fresh
 load, or the caller told that someone else changed the invoice.
@@ -417,6 +438,47 @@ export async function saveOrReport(invoice: Invoice): Promise<'saved' | 'changed
   }
 }
 ```
+
+### A lock on a business key
+
+Optimistic concurrency protects a row that exists. A decision taken on rows that do not exist
+yet (count the bookings of a slot then insert one, give the next number of a sequence per
+tenant) has no version to compare: two units of work read the same count and both write.
+`advisoryLock(context, key, { tenant })` serialises them: it waits until no other transaction
+holds the lock on `key`, then holds it until the unit of work commits or rolls back
+(`pg_advisory_xact_lock`). Nothing releases it by hand.
+
+```ts
+// infrastructure/persistence/prisma-invoice-numbers.repository.ts
+import { advisoryLock } from '@ddd-ts-kit/prisma';
+
+async next(): Promise<number> {
+  // First in the unit of work, before the read it protects.
+  await advisoryLock(this.database, 'invoice-number', { tenant: this.scope });
+
+  return (await this.lastNumber()) + 1;
+}
+```
+
+- **The key is a text**, hashed by PostgreSQL into the 64-bit number it locks on
+  (`hashtextextended(text, 0)`). With `tenant`, an `ExecutionScope`, the text is
+  `tenant:<id>:<key>` (`tenantKey` of the kernel): two tenants never wait for each other, and
+  work that names no tenant is refused. Two texts of the same hash, about one pair in 2^64,
+  wait for each other as one key would: a wait, never a wrong answer.
+- **Inside a unit of work only.** Outside of one the lock would be released as its statement
+  ends: `AdvisoryLockOutsideUnitOfWorkError`. Keep the default isolation, `read committed`:
+  the read that follows the lock then sees what the previous holder committed, where
+  `repeatable read` and `serializable` read as of the moment the lock was asked.
+- **`tryAdvisoryLock(context, key, { tenant })`** does not wait: `true` when it took the lock,
+  `false` when another transaction holds it (`pg_try_advisory_xact_lock`).
+- **A use case imports no ORM package.** The lock sits in the method of the repository that
+  needs it, or behind a port of the context (`InvoiceNumbering.reserve()`) whose adapter is
+  this one call and whose fake does nothing.
+- PostgreSQL only. In a tenant-scoped project, `tenancy/scoped-statement` accepts the helper
+  and reports a raw `pg_advisory_xact_lock`, as any raw SQL.
+- Held to `advisoryLockContract` of `@ddd-ts-kit/testing/contracts`. The wait of a second unit
+  of work is proven on a real server: PGlite is one session, where the second one waits for
+  the connection itself.
 
 ## Audit columns, tenant scoping and pages
 
@@ -460,7 +522,7 @@ The rule `tenancy/scoped-statement` of the CLI holds the adapters of a `--tenanc
 it, and `generate repository` writes them this way.
 
 ```ts
-import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { optimisticUpdate, ownTenantWhere, rowsCreated, tenantWhere } from '@ddd-ts-kit/prisma';
 
@@ -517,7 +579,7 @@ export abstract class InvoiceQueries {
 
 ```ts
 // contexts/billing-core/infrastructure/persistence/prisma-invoice-queries.reader.ts
-import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { tenantWhere, type TenantWhere } from '@ddd-ts-kit/prisma';
 
@@ -623,7 +685,7 @@ The rules these examples hold, and that the tests of this package check on a rea
 by the tie-breaker), `take` and `skip`. `predicateToPrisma(predicate, fields?)` gives one
 `where`. They are data, never text: Prisma binds every value. The fields of the read model
 are the fields of the model; `fields` renames those that differ. The text of `contains` and
-`startsWith` has its `%`, `_` and `\` escaped, which Prisma does not do.
+`startsWith` has its `%`, `_` and `\` escaped, which Prisma does not do. `containsIgnoringCase` and `startsWithIgnoringCase` are the same filters with `mode: 'insensitive'`, an `ILIKE`, which PostgreSQL folds with the locale of the database (the rule and its limits are in the README of the kernel, "What a criteria means"); no b-tree index serves it, a GIN index of `pg_trgm` on the column does.
 
 ```ts
 // infrastructure/persistence/prisma-appointment-queries.reader.ts
@@ -649,7 +711,7 @@ ended on the appointment `a2` at 10:00:
 
 <!-- checked sample -->
 ```ts
-import { Criteria, cursorPage, defineCriteria, planCriteria } from '@ddd-ts-kit/kernel';
+import { Criteria, cursorPage, defineCriteria, planCriteria } from '@ddd-ts-kit/kernel/application';
 import { criteriaToPrisma } from '@ddd-ts-kit/prisma';
 
 interface AppointmentRow {
@@ -705,8 +767,8 @@ the template, with the four fields that order the events of a projection.
 ```prisma
 model AppointmentRow {
   id               String   @id
-  status           String
-  startsAt         DateTime @map("starts_at") @db.Timestamptz(3)
+  status           String?   // NULL in a deleted row, as every field of the row
+  startsAt         DateTime? @map("starts_at") @db.Timestamptz(3)
   lastEventId      String   @map("last_event_id")
   lastEventAt      DateTime @map("last_event_at") @db.Timestamptz(3)
   lastEventVersion BigInt?  @map("last_event_version")
@@ -735,9 +797,16 @@ export class PrismaAppointmentList extends PrismaReadModelStore<AppointmentRow, 
 
 Every write goes through `TableReadModelStore` of the kernel: a row is written only if its
 event is newer than the one it holds, on the executor of the unit of work, so the row and the
-processed-event mark commit together. A removed row stays in the table with `deleted` set:
-a query of your own on the table leaves those rows out, and so does a unique index
-(`WHERE NOT deleted`). `store.table` is what `ProjectionRebuild` takes; the rebuild is
+processed-event mark commit together. A removed row stays in the table as a trace, with `deleted`
+set: its key and its stamp, and NULL in every other column, which is why every column of the row
+is nullable. A deletion of a key the table does not hold yet leaves the same trace. A check
+constraint keeps the live rows whole (`check (deleted or (status is not null and starts_at is
+not null))`), a query of your own on the table leaves the deleted rows out (`deleted = false`),
+and a table whose columns refuse NULL is refused with `ReadModelTableNotReadyError` before the first trace is written, from one read of the columns of the table
+([What a deleted row leaves](../../docs/concepts/cqrs.md#the-table-of-a-read-model-and-what-a-deleted-row-leaves)). An application does not wait for that first trace: `tableState()` of a `PrismaReadModelStore` reads its table as the store does before its first trace, for the columns it maps and no other, and `ReadModelTables` of the kernel asks it of every store the application lists, then refuses with `ReadModelTablesNotReadyError`, which names each table that is not ready, what keeps it from it and the migration to write in two steps, and each table it could not read; a generated project keeps the list, checks at its start the tables of the contexts it hosts, and `npm run db:read-models` checks it before a deployment ([Every table checked at the start, and before a deployment](../../docs/concepts/cqrs.md#every-table-checked-at-the-start-and-before-a-deployment)). The
+fields of the model are optional as well (`String?`): the store reads the columns of the table,
+not the model, so a field left required over a nullable column makes the Prisma client refuse the
+trace with its own validation error, before any statement, and not with the named one. `store.table` is what `ProjectionRebuild` takes; the rebuild is
 PostgreSQL only (a copy `<table>__rebuild` made `LIKE ... INCLUDING ALL`, the keys written
 meanwhile in `<table>__touched`, the swap by rename in one transaction) and its guarantees
 and limits are in the README of `@ddd-ts-kit/kernel` ("Rebuild"). The store passes
@@ -838,7 +907,7 @@ every copy, and `auditedPersonalDataRetention` of `@ddd-ts-kit/audit` records ea
   no tenant, and the events published before the field existed): its consumers then run in that
   tenant. A model that has the field is read back either way.
 
-![The two claim strategies side by side: skip-locked locks the due rows with a raw select for update skip locked, reads them and leases them in one short transaction, so relays pass over each other's rows; compare-and-set reads the due rows, takes each one with an updateMany guarded by the attempt count it read, and reads again to replace the rows another relay took; both hide a claimed record for leaseMs, so the records of a relay that died are claimed again](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/prisma-outbox-claim.svg)
+![The two claim strategies side by side: skip-locked locks the due rows with a raw select for update skip locked, reads them and leases them in one short transaction, so relays pass over each other's rows; compare-and-set reads the due rows, takes each one with an updateMany guarded by the attempt count it read, and reads again to replace the rows another relay took; both hide a claimed record for leaseMs, so the records of a relay that died are claimed again](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/prisma-outbox-claim.svg)
 
 <!-- checked sample -->
 ```ts
@@ -889,7 +958,7 @@ disappears with them if it fails. A declared `@IntegrationEventHandler`, or `con
 
 <!-- checked sample -->
 ```ts
-import type { IntegrationEvent, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 
 declare const unitOfWork: UnitOfWork;
 declare const processedEvents: ProcessedEventStore;

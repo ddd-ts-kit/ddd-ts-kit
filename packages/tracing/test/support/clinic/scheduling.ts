@@ -1,17 +1,14 @@
+import { AggregateRoot, DomainError, type DomainEvent, Repository } from '@ddd-ts-kit/kernel';
 import {
-  AggregateRoot,
   Clock,
   Command,
   CommandBus,
-  DomainError,
   DomainEventDispatcher,
   IdGenerator,
   IntegrationEventPublisher,
   Query,
-  Repository,
-  type DomainEvent,
   type JobExecution,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { defineContextModule } from '@ddd-ts-kit/di';
 
 export class AppointmentBooked implements DomainEvent {

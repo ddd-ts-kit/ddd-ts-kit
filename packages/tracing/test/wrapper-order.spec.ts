@@ -1,19 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import {
-  AggregateRoot,
-  Command,
-  CommandBus,
-  DomainEventDispatcher,
-  Repository,
-  type DomainEvent,
-} from '@ddd-ts-kit/kernel';
-import {
-  createApplication,
-  defineContextModule,
-  kernelModule,
-  type Application,
-  type BindingAspect,
-} from '@ddd-ts-kit/di';
+import { AggregateRoot, type DomainEvent, Repository } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, DomainEventDispatcher } from '@ddd-ts-kit/kernel/application';
+import { defineContextModule, kernelModule, type Application, type BindingAspect } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { resetTracingConfiguration, traceApplication } from '../src';
 import { expectSpanTree, installTestTracing, type ExpectedSpan, type TestTracing } from '../src/testing';
 

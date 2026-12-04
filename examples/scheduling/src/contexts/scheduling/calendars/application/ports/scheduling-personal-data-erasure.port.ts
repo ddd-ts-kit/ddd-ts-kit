@@ -1,4 +1,4 @@
-import { PersonalDataErasure } from '@ddd-ts-kit/kernel';
+import { PersonalDataErasure } from '@ddd-ts-kit/kernel/application';
 
 /**
  * What scheduling keeps of a person in clear, erased when that person asks: the notes the staff

@@ -142,11 +142,11 @@ describe('the guidance init writes', () => {
     const rule = (name: string): string => read(root, `.claude/rules/${name}.md`);
 
     expect(rule('application')).toContain(
-      'never `pullEvents()`, never a `DomainEventDispatcher` here (`domain-events/dispatched-on-save`)',
+      'never `takeRecordedEvents()`, never a `DomainEventDispatcher` here (`domain-events/dispatched-on-save`)',
     );
 
     expect(rule('infrastructure')).toContain(
-      'A repository only persists: no `pullEvents()`, no dispatcher (`domain-events/dispatched-on-save`)',
+      'A repository only persists: no `takeRecordedEvents()`, no dispatcher (`domain-events/dispatched-on-save`)',
     );
 
     expect(rule('platform')).toContain(
@@ -202,7 +202,7 @@ describe('the guidance of each coding agent', () => {
     const settings = JSON.parse(read(root, '.github/copilot/settings.json')) as unknown;
 
     expect(settings).toEqual({
-      extraKnownMarketplaces: { 'ddd-ts-kit': { source: { source: 'github', repo: 'gbourgeat/ddd-ts-kit' } } },
+      extraKnownMarketplaces: { 'ddd-ts-kit': { source: { source: 'github', repo: 'ddd-ts-kit/ddd-ts-kit' } } },
       enabledPlugins: { 'ddd-ts-kit@ddd-ts-kit': true },
     });
 

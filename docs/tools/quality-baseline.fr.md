@@ -1,5 +1,5 @@
 [English](quality-baseline.md) · **Français**
-<!-- translation-of: quality-baseline.md sha256:21b845ad7dd437da -->
+<!-- translation-of: quality-baseline.md sha256:6f0d829e97881143 -->
 
 # Base de qualité
 
@@ -114,7 +114,7 @@ d'abord et sur ce qui a changé ; les plus larges tournent plus tard, sur tous l
 | graphe des dépendances | kit `depcruise` (dans `ci:arch`) ; exemple et projet `depcruise` | kit `ci:arch` ; exemple et projet `ci:arch:graph` | non |
 | architecture | kit `check:self`, les *fixtures* de chaque règle, et les tests des *hooks* du plugin, tenus à 100 % de leurs lignes, branches et fonctions (`test:plugin`, dans `ci:arch`) ; exemple et projet `check:arch` | kit `ci:arch` ; exemple et projet `ci:arch:check` | projet et exemple : fichiers indexés, avant un *commit* ; à chaque écriture par le *hook* d'éditeur |
 | familles à parité | kit `check:parity` : les quatre ORM, les brokers et les loggers offrent les mêmes options et exécutent leurs contrats avec les mêmes capacités, ou `pipeline/monorepo/families.mjs` dit pourquoi non (dans `ci:arch`) | kit `ci:arch` | non |
-| migrations sur un vrai PostgreSQL | kit `ci:test:migrations` : un projet avec un journal d'audit sur chacun des quatre ORM, installé pour de vrai, exécute telles quelles les lignes de base de données de son README depuis une base vide (`DATABASE_URL` dans `.env` seulement, le garde d'audit ajouté), amène une seconde table avec `db:generate` et `db:migrate`, construit une base neuve à partir des seules migrations et passe chaque porte | le job `migrations` la nuit, à la demande et sur la pull request d'une release, et la release | non |
+| migrations sur un vrai PostgreSQL | kit `ci:test:migrations` : un projet avec un journal d'audit sur chacun des quatre ORM, installé pour de vrai, exécute telles quelles les lignes de base de données de son README depuis une base vide (`DATABASE_URL` dans `.env` seulement, le garde d'audit ajouté), exécute ses *specs* de bout en bout deux fois en même temps sur ce serveur pendant que la base migrée contient 80 Mo de lignes, chaque fichier sur une copie de ses tables, vidées, sans en laisser aucune, une exécution pour laquelle le serveur n'a pas de connexion étant refusée avec ses nombres, trois fichiers sur 19 *workers* recevant les connexions de trois, une fois de plus sous Jest, amène une seconde table avec `db:generate` et `db:migrate`, construit une base neuve à partir des seules migrations et passe chaque porte ; le support de ces exécutions est aussi appelé comme le font une mise en place globale et un fichier de *spec* (`test-databases-*.spec.ts`) : une base qui contient des lignes, des tables que le projet garde ou qu'un autre rôle possède, un rôle à qui il reste peu de connexions, les bases d'une exécution morte et d'une exécution qui vit, une session que le serveur termine | le job `migrations` la nuit, à la demande et sur la pull request d'une release, et la release | non |
 | paires de valeurs de capacité | kit `ci:test:pairwise` : des *stacks* choisies pour faire rencontrer chaque valeur d'un flag de capacité à chaque valeur de tous les autres qu'`init` accepte (`test/support/pairwise.ts`), générées entières et typées ; l'exécution unitaire prouve que toutes les paires sont rencontrées | le job `pairwise` la nuit et sur la pull request d'une release, et la release | non |
 | matrice de support du générateur | kit `support-matrix.spec.ts` de la CLI : chaque refus d'`init` et des presets sur chaque paire de flags, et les TODO de plateforme et les paquets du kit de chaque membre d'une famille de flags, déclarés `decided` ou `not yet` | `ci:test:unit` | avant un push |
 | chaque règle prouvée sur l'exemple | kit : `example:verify` lance `example:conformance` après la porte propre à l'exemple | kit : le *job* `example` | non |
@@ -264,7 +264,7 @@ ne peuvent pas dériver (la moitié droite du dessin en haut de cette page) :
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.3/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
   "root": false,
   "extends": "//"
 }

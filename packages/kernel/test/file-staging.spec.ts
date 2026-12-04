@@ -1,20 +1,9 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import {
-  AcceptEveryFileScanner,
-  FileError,
-  FileStaging,
-  FixedClock,
-  InMemoryErrorReporter,
-  InMemoryFileStorage,
-  InMemoryUnitOfWork,
-  PurgeStagedFiles,
-  atCommit,
-  stagedKeyOf,
-  type FileScanner,
-  type FileStorage,
-  type ScanVerdict,
-} from '../src';
+import { FileError, stagedKeyOf, type FileScanner, type FileStorage, type ScanVerdict } from '../src/application';
+import { AcceptEveryFileScanner, InMemoryFileStorage, PurgeStagedFiles, StorageFileStaging } from '../src/files';
+import { InMemoryErrorReporter, InMemoryUnitOfWork, atCommit } from '../src/infrastructure';
+import { FixedClock } from '../src/testing';
 import { FailingFileStorage } from './support/failing-file-storage';
 
 const NOW = new Date('2026-03-01T10:00:00.000Z');
@@ -47,7 +36,7 @@ function aDesk(scanner: FileScanner = new AcceptEveryFileScanner()) {
     clock,
     storage,
     reporter,
-    staging: new FileStaging(storage, scanner, reporter),
+    staging: new StorageFileStaging(storage, scanner, reporter),
     unitOfWork: new InMemoryUnitOfWork(),
   };
 }
@@ -55,7 +44,7 @@ function aDesk(scanner: FileScanner = new AcceptEveryFileScanner()) {
 function onFailing(storage: FileStorage) {
   const reporter = new InMemoryErrorReporter();
 
-  return { reporter, staging: new FileStaging(storage, { scan: async () => ({ accepted: true }) }, reporter) };
+  return { reporter, staging: new StorageFileStaging(storage, { scan: async () => ({ accepted: true }) }, reporter) };
 }
 
 const codeOf = (work: Promise<unknown>) =>
@@ -66,7 +55,7 @@ const codeOf = (work: Promise<unknown>) =>
 
 const aPdf = () => Readable.from([PDF]);
 
-describe('FileStaging', () => {
+describe('StorageFileStaging', () => {
   it('stages a file under staging/, invisible under its key, and answers the reference with the final key', async () => {
     const { staging, storage } = aDesk();
 
@@ -189,7 +178,7 @@ describe('FileStaging', () => {
       },
     };
 
-    const staging = new FileStaging(storage, slowScanner, new InMemoryErrorReporter());
+    const staging = new StorageFileStaging(storage, slowScanner, new InMemoryErrorReporter());
 
     expect(await codeOf(staging.stage(KEY, aPdf(), { mediaType: 'application/pdf' }))).toBe('FILE_NOT_FOUND');
   });
@@ -204,7 +193,7 @@ describe('FileStaging', () => {
   });
 });
 
-describe('FileStaging, after the commit', () => {
+describe('StorageFileStaging, after the commit', () => {
   it('is purged every hour by the job of the platform, of what was staged a day ago or more', async () => {
     const { staging, storage, clock } = aDesk();
     const job = new PurgeStagedFiles(staging, clock);

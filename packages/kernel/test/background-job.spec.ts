@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { ok } from '../src';
 import {
-  InMemoryUnitOfWork,
   InvalidJobScheduleError,
   backgroundJobPolicy,
   executionContextOfBackgroundJob,
   retryDelayMs,
-  ok,
   processTimeoutDuePayload,
-  whenCommitted,
   type BackgroundJob,
   type BackgroundJobOptions,
   type BackgroundJobPayloadSchema,
-} from '../src';
+} from '../src/application';
+import { InMemoryUnitOfWork, whenCommitted } from '../src/infrastructure';
 import { Background, DeclarationError, declarationOf } from '../src/declarations';
 
 describe('the options of a background job', () => {

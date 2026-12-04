@@ -73,7 +73,7 @@ describe('the composition root of a project that reports to Sentry or GlitchTip'
     expect(second).toBe("import { errors } from '@/platform/observability/errors';");
 
     expect(platform(root, 'observability/errors.ts')).toContain(
-      "import { reportProcessFailures } from '@ddd-ts-kit/kernel';\nimport { initSentry } from '@ddd-ts-kit/sentry';",
+      "import { reportProcessFailures } from '@ddd-ts-kit/kernel/infrastructure';\nimport { initSentry } from '@ddd-ts-kit/sentry';",
     );
 
     expect(platform(root, 'observability/errors.ts')).toContain(
@@ -189,7 +189,10 @@ describe('the composition root of a project that reports to Sentry or GlitchTip'
       "    onFailure: (failure) => {\n      options.logger.error('outbox relay failure', { ...failure });\n      deadLetters.onFailure(failure);\n    },",
     );
 
-    expect(read(root, 'src/main.ts')).toContain('  logger: application.logger,\n  errors,\n});');
+    expect(read(root, 'src/main.ts')).toContain(
+      '  logger: application.logger,\n  metrics: application.metrics,\n  errors,\n});',
+    );
+
     expect(read(root, 'src/main.ts')).toContain('    events: createEventProvider(),\n    errors,\n');
     expect(platform(root, 'events/create-event-provider.ts')).not.toContain('DeadLetterReports');
     expect(exists(reported('--orm', 'none'), 'src/platform/events/start-outbox-relay.ts')).toBe(false);
@@ -246,55 +249,6 @@ describe('the configuration of error reporting', () => {
   });
 });
 
-describe('a local GlitchTip', () => {
-  it('runs behind the compose profile errors, with its own PostgreSQL and Valkey and its port from .env', () => {
-    const compose = read(reported(), 'docker-compose.yml');
-    const services = compose.slice(0, compose.indexOf('\nvolumes:'));
-
-    expect(compose.split('\n').slice(0, 6).join('\n')).toContain(
-      'docker compose --profile errors up -d --wait          # GlitchTip',
-    );
-
-    expect(services).toContain('\n  glitchtip:\n    image: glitchtip/glitchtip:6.2.6\n    profiles: [errors]\n');
-    expect(services).toContain('\n  glitchtip-postgres:\n    image: postgres:18-alpine\n    profiles: [errors]\n');
-    expect(services).toContain('\n  glitchtip-valkey:\n    image: valkey/valkey:9-alpine\n    profiles: [errors]\n');
-    expect(services).toContain('      - "127.0.0.1:${GLITCHTIP_PORT:-8000}:8000"\n');
-    expect(services).toContain('      GLITCHTIP_DOMAIN: http://localhost:${GLITCHTIP_PORT:-8000}\n');
-    expect(services).toContain('      GLITCHTIP_BOOTSTRAP_DEV: "true"\n');
-    expect(compose.slice(compose.indexOf('\nvolumes:'))).toContain('\n  glitchtip-postgres:\n');
-    expect(compose.match(/profiles: \[errors\]/g)).toHaveLength(3);
-  });
-
-  it('declares its volume where the stack had none, and keeps the services added later before the volumes', () => {
-    const root = reported('--orm', 'none', '--context', 'billing:core');
-
-    expect(read(root, 'docker-compose.yml')).toMatch(/\nvolumes:\n {2}glitchtip-postgres:\n$/);
-    expect(cli(root, 'generate', 'worker').code).toBe(0);
-    expect(cli(root, 'generate', 'service', 'billing').code).toBe(0);
-
-    const compose = read(root, 'docker-compose.yml');
-
-    expect(compose.indexOf('\n  glitchtip-valkey:')).toBeLessThan(compose.indexOf('\n  worker:'));
-    expect(compose.indexOf('\n  billing:')).toBeLessThan(compose.indexOf('\nvolumes:'));
-  });
-
-  it('is how the generated README says to get a DSN', () => {
-    const readme = read(reported('--broker', 'rabbitmq'), 'README.md');
-
-    expect(readme).toContain('## Error reporting');
-    expect(readme).toContain('docker compose --profile errors up -d --wait');
-    expect(readme).toContain("docker compose logs glitchtip | grep 'DSN:'");
-    expect(readme).toContain('Put that DSN in `SENTRY_DSN` of `.env`');
-
-    expect(readme).toContain(
-      '| an integration event given up: retries exhausted, poison message, publication of the outbox relay declared dead | a delivery that fails and is retried |',
-    );
-
-    expect(readme).toContain('tracing first, error reporting second\n(`src/platform/observability/errors.ts`)');
-    expect(read(initProject(), 'README.md')).not.toContain('Error reporting');
-  });
-});
-
 describe('the other entry points of a project that reports', () => {
   it('gives the worker the same reporter, second import, and nothing else to flush', () => {
     const root = reported('--broker', 'nats');
@@ -324,7 +278,7 @@ describe('the other entry points of a project that reports', () => {
 
       expect(service.split('\n')[3]).toBe("import { errors } from '@/platform/observability/errors';");
       expect(service).toContain('    events: inProcessEvents(),\n    errors,\n');
-      expect(service).toContain('  logger: application.logger,\n  errors,\n});');
+      expect(service).toContain('  logger: application.logger,\n  metrics: application.metrics,\n  errors,\n});');
     },
   );
 

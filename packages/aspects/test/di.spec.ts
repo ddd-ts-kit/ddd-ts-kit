@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createApplication,
-  createTestApplication,
-  defineContextModule,
-  kernelModule,
-  type Decorate,
-} from '@ddd-ts-kit/di';
-import { Cache, Clock, InMemoryLogger, InMemoryMetrics, Logger, Metrics } from '@ddd-ts-kit/kernel';
+import { defineContextModule, kernelModule, type Decorate } from '@ddd-ts-kit/di';
+import { createApplication, createTestApplication } from '@ddd-ts-kit/di/tsyringe';
+import { Cache, Clock, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { InMemoryLogger, InMemoryMetrics } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import {
   aspects,
   cached,
@@ -110,6 +107,7 @@ describe('aspects on every binding, as the decorate hook', () => {
       metrics: app.resolve(Metrics),
       cache: app.resolve(Cache),
       clock: app.resolve(Clock),
+      scope: new FixedExecutionScope(),
     });
 
     await app.resolve(Quotes).quote('EUR-USD');

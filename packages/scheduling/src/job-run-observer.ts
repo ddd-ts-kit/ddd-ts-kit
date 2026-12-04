@@ -1,4 +1,4 @@
-import type { JobRun } from '@ddd-ts-kit/kernel';
+import type { JobRun } from '@ddd-ts-kit/kernel/application';
 
 /** What the run carried that its `JobRun` does not say. */
 export interface JobRunDetail {

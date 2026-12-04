@@ -1,4 +1,4 @@
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { KnexContext, KnexPersonalDataExport } from '@ddd-ts-kit/knex';
 import { NotificationPersonalDataExport } from '@/contexts/notification/application/ports/notification-personal-data-export.port';

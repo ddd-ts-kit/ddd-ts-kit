@@ -1,4 +1,4 @@
-import type { ProcessedEventStore } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore } from '@ddd-ts-kit/kernel/application';
 
 /** A store of its own, outside any transaction: it can only give a mark back when asked. */
 export class ReleasingProcessedEvents implements ProcessedEventStore {

@@ -43,15 +43,25 @@ export interface Consumer {
   unacked: number;
 }
 
+/** A request of a client that a stalled broker may leave unanswered. */
+export type BrokerRequest = 'connection' | 'channel' | 'declaration' | 'get' | 'close';
+
 /** What a connection asks of the network it was opened on. */
 export interface Wire {
   holdingReplies(): boolean;
+  /** Resolves once the broker answers this request: at once, or late, when a broker that stopped answering is back. */
+  answered(request: BrokerRequest): Promise<void>;
   /** The closing of the channels started and the broker did not answer yet: they refuse to send. */
   closingChannels(): boolean;
   sent(): void;
 }
 
-export const RELIABLE: Wire = { holdingReplies: () => false, closingChannels: () => false, sent: () => undefined };
+export const RELIABLE: Wire = {
+  holdingReplies: () => false,
+  answered: async () => undefined,
+  closingChannels: () => false,
+  sent: () => undefined,
+};
 
 /** A queue, as the broker and the channels reach it. */
 export interface QueueState {
@@ -101,6 +111,8 @@ export interface ChannelOwner {
 
 /** A connection the network can cut. */
 export interface Severable extends ChannelModel {
+  /** The channels open on this connection. */
+  readonly channelCount: number;
   sever(): void;
 }
 

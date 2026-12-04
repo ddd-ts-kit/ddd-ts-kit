@@ -1,4 +1,4 @@
-import type { EventBus, IntegrationEventSubscriber } from '@ddd-ts-kit/kernel';
+import type { EventBus, IntegrationEventSubscriber } from '@ddd-ts-kit/kernel/application';
 
 /** The provider integration events are delivered to, and how each consuming context listens to it. */
 export interface EventProvider {

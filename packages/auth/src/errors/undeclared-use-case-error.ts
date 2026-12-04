@@ -1,4 +1,4 @@
-import type { MessageInfo } from '@ddd-ts-kit/kernel';
+import type { MessageInfo } from '@ddd-ts-kit/kernel/application';
 
 /**
  * A command or query reached the bus without `requires` or `publicUseCase`. A programming

@@ -1,6 +1,7 @@
 import { RoleBasedAuthorizer } from '@ddd-ts-kit/auth';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
-import { contextModule, createTestApplication, fake, type ContextModule, type Override } from '@ddd-ts-kit/di';
+import { contextModule, fake, type ContextModule, type Override } from '@ddd-ts-kit/di';
+import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 import * as identityDeclarations from '@/contexts/identity/identity.declarations';
 import { platformTestModule } from '@/platform/composition/platform-test.module';
 import { DelegationRepository } from '@/contexts/identity/domain/repositories/delegation.repository';
@@ -39,7 +40,6 @@ export async function anIdentityWorld({ modules = [nobody], given, ...settings }
 
   const application = createTestApplication({
     ...settings,
-    eventBusFailures: 'as-thrown',
     modules: [platformTestModule, context, ...modules],
     fakes: overridden(settings.fakes, [
       fake(DelegationRepository, fakes.delegationRepository),

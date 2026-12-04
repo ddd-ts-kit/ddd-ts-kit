@@ -1,4 +1,4 @@
-import { isAuthenticated, type Actor } from '@ddd-ts-kit/kernel';
+import { isAuthenticated, type Actor } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { Policy } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}

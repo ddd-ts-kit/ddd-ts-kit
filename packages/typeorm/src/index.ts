@@ -1,10 +1,11 @@
+export { CONCURRENCY_CONFLICT, ConcurrencyError, type ConcurrencyReason } from '@ddd-ts-kit/kernel';
 export {
-  CONCURRENCY_CONFLICT,
-  ConcurrencyError,
+  aggregateMapper,
+  loadedAt,
   optimisticUpdate,
   schemaNameOf,
   type VersionStep,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 export * from './unit-of-work/type-orm-context';
 export * from './unit-of-work/create-type-orm-unit-of-work';
 export * from './event-sourcing/create-type-orm-event-sourcing';
@@ -31,6 +32,10 @@ export * from './columns/tenant-column';
 export * from './tenancy/tenant-where';
 export * from './tenancy/own-tenant-where';
 export * from './sql/insert-ignoring-conflict';
+export * from './aggregates/save-aggregate';
+export * from './aggregates/save-tenant-aggregate';
+export * from './locks/advisory-lock';
+export * from './locks/try-advisory-lock';
 export * from './read-model/read-model-stamps';
 export * from './read-model/read-model-columns';
 export * from './read-model/predicate-to-type-orm';

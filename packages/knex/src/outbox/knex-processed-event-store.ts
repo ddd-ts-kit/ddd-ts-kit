@@ -1,4 +1,4 @@
-import type { ProcessedEventStore } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore } from '@ddd-ts-kit/kernel/application';
 import { insertIgnoringConflict } from '../sql/insert-ignoring-conflict';
 import type { KnexContext } from '../unit-of-work/knex-context';
 import { PROCESSED_EVENTS_TABLE } from './table-names';

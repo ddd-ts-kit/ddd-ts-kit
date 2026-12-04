@@ -101,14 +101,14 @@ and when the deadline passes first, it expires the appointment at that very inst
 <!-- checked sample -->
 ```ts
 // scheduling/application/processes/confirmation-deadline.process.ts
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
 import {
   AuthorizedCommand,
   systemActor,
   type Actor,
-  type DomainEvent,
   type ProcessDecision,
   type ProcessManager,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 
 // Declared here so that the sample compiles alone; in the example they are files of the context.
 declare class AppointmentBooked implements DomainEvent {
@@ -214,15 +214,15 @@ delivers the timeout.
 
 <!-- checked sample -->
 ```ts
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
 import {
   ProcessRunner,
   processTimeoutDuePayload,
   type BackgroundJob,
   type BackgroundJobExecution,
-  type DomainEvent,
   type ProcessDecision,
   type ProcessTimeoutDue,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Background, DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // Declared here so that the sample compiles alone: the event and the process shown above.
@@ -248,14 +248,14 @@ declare class ConfirmationDeadlineProcess {
 /** The step of the deadline of an appointment that is booked, in the unit of work that booked it. */
 @DomainEventHandler(AppointmentBooked)
 export class ConfirmationDeadlineOnBookedEventHandler implements DomainEventHandler<AppointmentBooked> {
-  private readonly process = new ConfirmationDeadlineProcess();
+  private readonly confirmationDeadline = new ConfirmationDeadlineProcess();
 
   constructor(private readonly processes: ProcessRunner) {}
 
   async handle(event: AppointmentBooked): Promise<void> {
     // The correlation key: one instance of the process per appointment.
     await this.processes.run(ConfirmationDeadlineProcess, event.aggregateId, (current) =>
-      this.process.requested(event, current),
+      this.confirmationDeadline.requested(event, current),
     );
   }
 }
@@ -270,14 +270,14 @@ export class ConfirmationDeadlineTimeoutBackgroundJob implements BackgroundJob<P
 
   static readonly payload = processTimeoutDuePayload;
 
-  private readonly process = new ConfirmationDeadlineProcess();
+  private readonly confirmationDeadline = new ConfirmationDeadlineProcess();
 
   constructor(private readonly processes: ProcessRunner) {}
 
   async run(due: ProcessTimeoutDue, execution: BackgroundJobExecution): Promise<void> {
     // The runner runs the step only while this very job is the armed one.
     await this.processes.timeout(ConfirmationDeadlineProcess, { ...due, jobId: execution.jobId }, (current) =>
-      this.process.timedOut(due.timeout, current),
+      this.confirmationDeadline.timedOut(due.timeout, current),
     );
   }
 }
@@ -292,7 +292,7 @@ A step is tested without a store, a queue or a bus:
 <!-- checked sample -->
 ```ts
 import { givenProcess } from '@ddd-ts-kit/testing';
-import type { ProcessDecision } from '@ddd-ts-kit/kernel';
+import type { ProcessDecision } from '@ddd-ts-kit/kernel/application';
 import { describe, it } from 'vitest';
 
 // Declared here so that the sample compiles alone: the process shown above and an event of the spec.

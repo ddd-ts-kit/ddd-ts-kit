@@ -1,5 +1,5 @@
 [English](transactional-outbox.md) · **Français**
-<!-- translation-of: transactional-outbox.md sha256:89f6b8e6534ac1b8 -->
+<!-- translation-of: transactional-outbox.md sha256:785016846042a3ea -->
 
 # Outbox transactionnelle
 
@@ -84,7 +84,8 @@ await this.broker.publish([booked]); // perdu si le processus s'arrête entre le
 ```ts
 // contexts/appointments/application/integration/publishers/appointment-booked.publisher.ts
 import type { IntegrationEventDefinition } from '@ddd-ts-kit/events';
-import type { DomainEvent, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import type { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // L'événement du domaine de l'agrégat, et l'événement d'intégration du langage publié :
@@ -134,7 +135,7 @@ import {
   type ExecutionScope,
   type IntegrationEventPublisher,
   type Logger,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 
 declare const store: OutboxStore; // l'adaptateur du package d'ORM : il rejoint la transaction
 declare const broker: IntegrationEventPublisher; // RabbitMQ, Kafka, NATS..., ou le bus en mémoire

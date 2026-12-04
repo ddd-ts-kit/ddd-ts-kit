@@ -5,7 +5,7 @@ import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@dd
 {{#if schemas.perRoute}}
 import { Controller, type HttpRequest } from '@ddd-ts-kit/http';
 {{/if}}
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { OpenOrganisationCommand } from '{{alias.context}}/application/commands/open-organisation/open-organisation.command{{alias.ext}}';
 import { OpenOrganisationBody } from '{{alias.context}}/presentation/http/organisations/open-organisation/open-organisation.body{{alias.ext}}';
@@ -22,7 +22,7 @@ import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@dd
 {{#if schemas.perRoute}}
 import { Controller, type HttpRequest } from '@ddd-ts-kit/http';
 {{/if}}
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { OpenOrganisationCommand } from '{{alias.context}}/application/commands/open-organisation/open-organisation.command{{alias.ext}}';

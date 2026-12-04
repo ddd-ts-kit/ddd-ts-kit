@@ -8,7 +8,7 @@ import {
   type SpanContext,
   type SpanOptions,
 } from '@opentelemetry/api';
-import type { EventDelivery, IntegrationEvent, IntegrationEventCallback } from '@ddd-ts-kit/kernel';
+import type { EventDelivery, IntegrationEvent, IntegrationEventCallback } from '@ddd-ts-kit/kernel/application';
 import { CORRELATION_ID_ATTRIBUTE, ORIGIN_ATTRIBUTE } from '../local-root/correlate';
 import { spanContextFromTraceparent } from '../propagation/span-context-from-traceparent';
 import { inSpan, type SpanStart } from '../span/in-span';

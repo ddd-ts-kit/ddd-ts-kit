@@ -1,6 +1,6 @@
 import { describe, expect, it } from '{{tests.module}}';
 import { routeOf } from '@ddd-ts-kit/http/testing';
-import { pageOf, type Actor } from '@ddd-ts-kit/kernel';
+import { pageOf, type Actor } from '@ddd-ts-kit/kernel/application';
 import { RecordingQueryBus } from '@ddd-ts-kit/kernel/testing';
 import { SearchMembersQuery } from '{{alias.context}}/application/queries/search-members/search-members.query{{alias.ext}}';
 import { MemberRole } from '{{alias.context}}/domain/vocabularies/member-role.vocabulary{{alias.ext}}';

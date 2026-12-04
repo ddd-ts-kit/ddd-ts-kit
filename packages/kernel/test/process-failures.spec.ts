@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { describe, expect, it } from 'vitest';
-import { InMemoryErrorReporter, reportProcessFailures, type ErrorReporter } from '../src';
+import type { ErrorReporter } from '../src/application';
+import { InMemoryErrorReporter, reportProcessFailures } from '../src/infrastructure';
 
 describe('reportProcessFailures', () => {
   class FakeProcess extends EventEmitter {

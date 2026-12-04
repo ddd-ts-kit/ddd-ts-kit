@@ -1,4 +1,4 @@
-import type { JobDefinition, JobDescription, JobRun, JobScheduler } from '@ddd-ts-kit/kernel';
+import type { JobDefinition, JobDescription, JobRun, JobScheduler } from '@ddd-ts-kit/kernel/application';
 
 /** The fake of the port: remembers what it was asked, in order, and runs a job on demand. */
 export class RecordingJobScheduler implements JobScheduler {

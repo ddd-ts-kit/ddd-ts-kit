@@ -1,5 +1,4 @@
-import type { ContextLocation } from '../model/context-location';
-import type { Layer } from '../model/layer';
+import type { ContextLocation, Layer } from '@ddd-ts-kit/architecture';
 import type { SourceFile } from '../model/source-file';
 import { inContext } from './in-context';
 

@@ -346,8 +346,8 @@ export abstract class Mailer {
 }
 
 // test/contracts/mailer.contract.ts: what any Mailer must do, with no runner imported
-export function mailerContract(runner: ContractRunner, options: { name: string; create(): Awaitable<Mailer> }): void {
-  new MailerSuite(runner, () => options.create()).describe(`${options.name} (mailer contract)`);
+export function mailerContract(runner: ContractRunner, options: { name: string; createMailer(): Awaitable<Mailer> }): void {
+  new MailerSuite(runner, () => options.createMailer()).describe(`${options.name} (mailer contract)`);
 }
 
 class MailerSuite extends ContractSuite<Mailer> {
@@ -375,12 +375,16 @@ class InMemoryMailer implements Mailer {
 }
 
 // test/unit/in-memory-mailer.contract.spec.ts: the runner hands its functions over
-mailerContract({ describe, it, expect, beforeEach, afterEach }, { name: 'InMemoryMailer', create: () => new InMemoryMailer() });
+mailerContract({ describe, it, expect, beforeEach, afterEach }, { name: 'InMemoryMailer', createMailer: () => new InMemoryMailer() });
 ```
 
-The adapter's spec, under `test/integration/`, calls the same `mailerContract` with a `create`
+The adapter's spec, under `test/integration/`, calls the same `mailerContract` with a `createMailer`
 that builds the real adapter. Under Jest the first line imports the five functions from
 `@jest/globals` instead; `ContractRunner` asks nothing more of them.
+
+A subject that has a `close()`, such as one holding a connection the factory opened, is closed
+by `ContractSuite` after each test when the runner gives `afterEach`: a suite of your own writes
+no hook for it.
 
 **With Vitest (the default):**
 
@@ -394,19 +398,22 @@ that builds the real adapter. Under Jest the first line imports the five functio
 ```ts
 // vitest.config.ts
 import { governedCoverage } from '@ddd-ts-kit/testing/coverage';
-import { decorators } from '@ddd-ts-kit/testing/vitest';
+import { decoratorCoverage, decorators } from '@ddd-ts-kit/testing/vitest';
 import { defineConfig } from 'vitest/config';
 
-const INTEGRATION_SPECS = 'src/contexts/*/test/integration/**/*.spec.ts';
+const INTEGRATION_SPECS = [
+  'src/contexts/*/test/integration/**/*.spec.ts',
+  'src/contexts/*/*/test/integration/**/*.spec.ts',
+];
 
 export default defineConfig(({ mode }) => ({
   // standard decorators, compiled by the compiler of the project; legacy ones need no plugin
-  plugins: [decorators({ compiler: '@typescript/native' })],
+  plugins: [decorators({ compiler: '@typescript/native' }), decoratorCoverage()],
   resolve: { tsconfigPaths: true },
   test: {
     projects: [
-      { extends: true, test: { name: 'unit', include: ['src/**/*.spec.ts'], exclude: [INTEGRATION_SPECS], isolate: false } },
-      { extends: true, test: { name: 'integration', include: [INTEGRATION_SPECS] } },
+      { extends: true, test: { name: 'unit', include: ['src/**/*.spec.ts'], exclude: INTEGRATION_SPECS, isolate: false } },
+      { extends: true, test: { name: 'integration', include: INTEGRATION_SPECS } },
     ],
     // what is measured and the floor of each layer: read from ddd-ts-kit.config.json
     coverage: { provider: 'v8', reporter: ['text', 'cobertura', 'lcov'], ...governedCoverage(mode) },
@@ -467,10 +474,22 @@ export default {
   one once it holds more than 800 MB (`workerIdleMemoryLimit`). Jest keeps the modules of every spec
   file it ran in the process, about 15 MB each with ES modules, and a single worker runs in band,
   where that limit does not apply: a suite of about 200 end-to-end files then ran out of heap. With
-  `DATABASE_URL` set (a shared server, whose tables the files would empty for one another) the
-  config keeps one worker, in band, and the heap of a long suite needs
-  `NODE_OPTIONS=--max-old-space-size=<MB>`. Vitest isolates each file in a process of its own, so
-  its end-to-end suite has no such growth;
+  `DATABASE_URL` set the two workers stay: each file runs on a database of its own, copied from the
+  template its run made of the migrated one (`test/support/test-database-clone.ts`), and the config
+  names the global setup that opens that run (`test/support/test-database-setup.ts`), since a hook
+  has the 20 seconds of a test there. Jest loads that setup, and what it imports, before any
+  alias exists (no `moduleNameMapper` applies there): the files directly under `test/support/`
+  import one another by a relative path, which ends with the `.ts` of the source under
+  `"importExtension": "js"`, so the setup loads however Jest is started. The spec files do not:
+  they are ES modules, and a bare `npx jest -c jest.e2e.config.js` fails with
+  `Must use import to load ES Module`. Start it as the scripts do, with
+  `NODE_OPTIONS=--experimental-vm-modules npx jest -c jest.e2e.config.js`, and give the runner of
+  an editor the same variable. A broker or a Redis protocol server is one for every
+  file, which would consume the events and read the keys of the others: with its address set
+  (`AMQP_URL`, `KAFKA_BROKERS`, `NATS_URL`, `REDIS_URL`) the config keeps one worker, in band, and
+  the heap of a long suite needs `NODE_OPTIONS=--max-old-space-size=<MB>`. Vitest isolates each
+  file in a process of its own, so its end-to-end suite has no such growth, and runs its files one
+  after the other on the same servers (`fileParallelism`);
 - on an ORM, the global setup that starts PostgreSQL in process once per run and saves its
   cluster (`test/support/test-database-template.ts`), each spec opening a copy, and its global
   teardown (`test/support/test-database-teardown.ts`), both named in `jest.config.js`;

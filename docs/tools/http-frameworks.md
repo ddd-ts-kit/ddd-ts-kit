@@ -27,7 +27,7 @@ The route is written once, as data plus a handler, and knows no framework:
 // contexts/scheduling/presentation/http/book-appointment.route.ts
 import { z } from 'zod';
 import { acceptedSchema, defineRoute, defineRoutes } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
 // application/commands/book-appointment/book-appointment.command.ts (declared here for the sample)
@@ -81,8 +81,7 @@ declare const options: ExecuteOptions; // resolvePrincipal, executionScope, erro
 
 export function onExpress(): void {
   const app = express();
-  app.use(express.json()); // the adapter does not parse bodies
-  mountExpress(app, routes, options);
+  mountExpress(app, routes, options); // reads the body of each route itself
   app.listen(3000);
 }
 
@@ -279,7 +278,7 @@ From [`packages/http/README.md`](../../packages/http/README.md) and
 ## Limits and when not to use it
 
 - A body the framework itself refuses (malformed JSON, payload too large) is refused before the
-  pipeline on Express (`express.json()`, 100 kB by default), Fastify (1 MiB) and NestJS. It is
+  pipeline on Express (1 MiB by default, `bodyLimit` of `mountExpress`), Fastify (1 MiB) and NestJS. It is
   answered as a problem, 400 `MALFORMED_BODY` or 413 `BODY_TOO_LARGE`, by `problemErrorHandler`
   of `@ddd-ts-kit/http/express` and `@ddd-ts-kit/http/fastify` and by `ProblemExceptionFilter` of
   `@ddd-ts-kit/http/nest`, which the
@@ -297,7 +296,11 @@ From [`packages/http/README.md`](../../packages/http/README.md) and
   (`multipart/form-data`, size and media types in the contract); a large download goes through a
   signed link of the storage. Server-sent events and WebSockets are written natively in the
   framework, outside the generated contract.
-- Express needs `express.json()` installed by you: the adapter does not parse bodies.
+- On Express the adapter reads the body of each route itself, any JSON value. An `express.json()`
+  of the application that runs first wins, with its limit of 100 kB, and refuses with 400 a JSON
+  value that is no object or array (`null`, a number, a text) unless given `strict: false`, as the
+  parser of NestJS over Express does (`app.useBodyParser('json', { strict: false })`); the
+  generated `start-http-server.ts` sets both.
 - Paths are literal segments and `:name` parameters only, the form Express and Fastify share:
   no regular expression routes, no wildcards.
 - Query values arrive as strings: coerce in the schema.
@@ -315,7 +318,7 @@ a GraphQL API: the route declaration models request and response JSON over REST.
 | High request volume, pino already in place, plugin encapsulation wanted | Fastify |
 | A service that may move to Bun, Deno or an edge runtime, or a team at home with Web standard requests | Hono (proven on Node only) |
 | An existing Nest application adopting the kit context by context | NestJS, explicit style, routes of the kit for the contexts and native Nest for the rest |
-| A new project, Nest chosen "because it has structure" | reconsider: the structure here comes from the kit's tree and rules; Express or Fastify with tsyringe keeps the declared style |
+| A new project, Nest chosen "because it has structure" | reconsider: the structure here comes from the kit's tree and rules; Express or Fastify on a container of `@ddd-ts-kit/di` keeps the declared style |
 | No HTTP at all (worker, consumer) | `none` |
 
 Changing later is a change of mount in the composition root and of the platform's server

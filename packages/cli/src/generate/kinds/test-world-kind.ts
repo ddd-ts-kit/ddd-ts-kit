@@ -1,24 +1,22 @@
+import { onKitContainer } from '../../config';
 import { CliError } from '../../cli-error';
 import { toName } from '../../naming';
 import { emit } from '../emit';
-import type { Kind } from '../kind';
-import { openScope } from '../open-scope';
 import { vars } from '../vars';
 import { contextFakes } from './world/context-fakes';
 import { worldVars } from './world/world-vars';
+import { defineKind } from '../define-kind';
 
-export const testWorldKind: Kind = {
+export const testWorldKind = defineKind({
   name: 'test-world',
-  aliases: [],
-  usage: 'test-world <context> [Name]',
   summary:
     'The arrangement several specs of a context share, in test/worlds/: the test application, or the buses, with every fake of test/fakes/.',
-  positionals: ['context'],
+  scope: 'context',
+  positionals: [],
   optionalPositionals: ['Name'],
-  writesShared: false,
+  options: {},
   writesInModules: false,
-  run: (request) => {
-    const scope = openScope(request);
+  run: (scope, request) => {
     const name = toName(request.args[1] ?? scope.context.kebab);
 
     if (!/^[a-z]/.test(name.kebab)) {
@@ -29,7 +27,7 @@ export const testWorldKind: Kind = {
     }
 
     const { fakes, leftOut } = contextFakes(scope);
-    const stack = scope.config.stack.di === 'tsyringe' ? 'tsyringe' : 'buses';
+    const stack = onKitContainer(scope.config) ? 'container' : 'buses';
 
     emit(scope, vars(scope, { world: worldVars(scope, name, fakes) }), [
       [`test-world/world.${stack}.ts.tpl`, `test/worlds/${name.kebab}.world.ts`],
@@ -37,10 +35,10 @@ export const testWorldKind: Kind = {
 
     if (fakes.length === 0) {
       scope.ws.note(
-        `${scope.dir}/test/fakes/ holds no fake the world can build: it gives the ${stack === 'tsyringe' ? 'test application' : 'buses'} alone. Generate a port or a repository (each comes with its fake), then run again with --force.`,
+        `${scope.dir}/test/fakes/ holds no fake the world can build: it gives the ${stack === 'container' ? 'test application' : 'buses'} alone. Generate a port or a repository (each comes with its fake), then run again with --force.`,
       );
     }
 
     leftOut.forEach((reason) => scope.ws.note(`Not in the world: ${reason}`));
   },
-};
+});

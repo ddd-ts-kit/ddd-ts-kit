@@ -1,7 +1,7 @@
+import { resolveImport } from '@ddd-ts-kit/architecture';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AST_NODE_TYPES, type TSESLint, type TSESTree } from '@typescript-eslint/utils';
-import { resolveImport } from '../../project/resolve-import';
 import type { LintedFile } from '../../project/linted-file';
 import { parseSource } from '../parse/parse-source';
 import { topLevelClasses } from './top-level-classes';

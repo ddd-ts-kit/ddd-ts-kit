@@ -3,6 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+  # The merge queue checks each pull request again on top of the trunk and of the pull requests queued before it,
+  # as a pull request: the jobs and the scope of its change, the queued commit compared with its first parent.
+  merge_group:
+    types: [checks_requested]
   pull_request:
     # A pull request in draft runs the fast checks only; marking it ready runs the whole of them (ready_for_review).
     types: [opened, synchronize, reopened, ready_for_review]
@@ -47,7 +51,7 @@ jobs:
       - name: What this run covers (everything on the default branch and at night, the affected packages on a pull request)
         id: affected
         env:
-          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+          BASE: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'HEAD^1' || '' }}
         run: node pipeline/monorepo/affected-packages.mjs --base "$BASE" --format github | tee -a "$GITHUB_OUTPUT"
       # `all` on the default branch, at night and on a release; on another pull request the script says `cover` when the change
       # touches anything a generated project runs or is built from (`packages/`, `pipeline/`, the root configuration) and `none` when it touches none of it (docs/proposals/generated-project-families.md).
@@ -57,7 +61,8 @@ jobs:
           EVENT: ${{ github.event_name }}
           DRAFT: ${{ github.event.pull_request.draft }}
           INTEGRATED: ${{ steps.affected.outputs.integrated }}
-          TITLE: ${{ github.event.pull_request.title }}
+          # In the merge queue, the queued squash commit, whose subject is the title of the pull request.
+          TITLE: ${{ github.event.pull_request.title || github.event.merge_group.head_commit.message }}
           HEAD_REF: ${{ github.head_ref }}
           STACKS: ${{ steps.affected.outputs.stacks }}
         run: |
@@ -100,7 +105,7 @@ jobs:
       - name: No em dash or en dash, and the French documentation complete and current
         run: npm run ci:docs
       - name: What the change does for a user in a file of changes/, CHANGELOG.md and the plugin version left to the release
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         run: node pipeline/monorepo/changes.mjs --check --base HEAD^1
       - name: The asymmetries this pull request accepts, shown for the review
         if: ${{ github.event_name == 'pull_request' }}
@@ -118,7 +123,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" != "pull_request" ] \
+          if { [ "$EVENT" != "pull_request" ] && [ "$EVENT" != "merge_group" ]; } \
             || git diff --name-only HEAD^1 HEAD \
               | grep -qE '(\.md$|^docs/|^site/|^pipeline/monorepo/translations\.mjs$|^package-lock\.json$|^\.github/workflows/(ci|pages)\.yml$|^\.github/actions/setup/)'; then
             echo "build=true" >> "$GITHUB_OUTPUT"
@@ -156,7 +161,8 @@ jobs:
     name: Architecture
     needs: install
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    # The suite of the plugin hooks takes six to nine minutes, more on a loaded runner: ten cancelled green runs.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -164,23 +170,73 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Rule fixtures (check --self), dependency graph, the guard and the affected selection
         run: npm run ci:arch
+      # The coverage table names the file under its floor, not the branch: the lcov the run wrote names it (#723).
+      - name: The branches of the plugin hooks no spec took
+        if: failure()
+        run: node pipeline/monorepo/uncovered-branches.mjs coverage/plugin.lcov
 
-  unit:
-    name: Unit tests (Node 26, coverage floors)
+  # The whole suite with coverage took 19 to 26 minutes on one runner on 2026-11-17. It runs in three shards, each measuring the
+  # files it runs and held to no floor; the next job merges their measures and holds each package to its floor (vitest.config.ts).
+  # Measured on 2026-11-18 with the durations of that run: the heaviest shard holds 36 percent of the work, about 9 minutes.
+  unit-shard:
+    name: Unit tests (Node 26, shard ${{ matrix.shard }}/3)
     needs: install
     runs-on: ubuntu-26.04
-    timeout-minutes: 25
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - name: Unit specs, each package held to its coverage floor (vitest.config.ts)
+      # A pull request that reaches one small package has fewer spec files than shards: a shard left without one passes.
+      - name: A third of the unit spec files, measured, their results and their measure written as a blob report
         if: ${{ needs.install.outputs.scope != 'none' }}
         env:
           KIT_AFFECTED: ${{ needs.install.outputs.packages }}
           FILTERS: ${{ needs.install.outputs.filters }}
-        run: npm run ci:test:unit -- $FILTERS
+        run: npm run ci:test:unit -- --shard=${{ matrix.shard }}/3 --reporter=default --reporter=blob --passWithNoTests $FILTERS
+      # Once, on the shard that held the least work in the measured run.
+      - name: The specs of @ddd-ts-kit/di on InversifyJS and Awilix
+        if: ${{ needs.install.outputs.scope != 'none' && matrix.shard == 3 }}
+        run: npm run test:containers
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ needs.install.outputs.scope != 'none' }}
+        with:
+          name: unit-blob-${{ matrix.shard }}
+          path: .vitest/blob
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  unit:
+    name: Unit tests (Node 26, coverage floors)
+    needs: [install, unit-shard]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          build: 'false'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ needs.install.outputs.scope != 'none' }}
+        with:
+          pattern: unit-blob-*
+          merge-multiple: true
+          path: .vitest/blob
+      # The same KIT_AFFECTED as the shards: the floors of the packages they measured, and of no other.
+      - name: The measures of the shards merged, each package held to its coverage floor (vitest.config.ts)
+        if: ${{ needs.install.outputs.scope != 'none' }}
+        env:
+          KIT_AFFECTED: ${{ needs.install.outputs.packages }}
+        run: npm run ci:test:unit -- --merge-reports
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -195,7 +251,7 @@ jobs:
     # Not a gate: the floors of vitest.config.ts are. The report feeds the badge of the README and the history.
     # The unit report, and the integration one when that job passed: Codecov adds what the specs on a server cover.
     # `!cancelled()` keeps a failed integration job from skipping the unit report.
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.install.outputs.scope == 'all' && needs.unit.result == 'success' }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.event_name != 'merge_group' && needs.install.outputs.scope == 'all' && needs.unit.result == 'success' }}
     needs: [install, unit, integration]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -228,11 +284,16 @@ jobs:
           flags: integration
           fail_ci_if_error: false
 
+  # 13 to 22 minutes on one runner on 2026-11-17 and 18, the longest unit job once the coverage run was split: three shards too.
   unit-oldest:
-    name: Unit tests (Node 22)
+    name: Unit tests (Node 22, shard ${{ matrix.shard }}/3)
     needs: install
     runs-on: ubuntu-26.04
-    timeout-minutes: 25
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -240,11 +301,12 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           node-version: 22
-      - name: The same specs on the oldest supported Node (coverage is measured once, on Node 26)
+      # A pull request that reaches one small package has fewer spec files than shards: a shard left without one passes.
+      - name: A third of the specs on the oldest supported Node (coverage is measured once, on Node 26)
         if: ${{ needs.install.outputs.scope != 'none' }}
         env:
           FILTERS: ${{ needs.install.outputs.filters }}
-        run: npm test -- $FILTERS
+        run: npm test -- --shard=${{ matrix.shard }}/3 --passWithNoTests $FILTERS
 
   alias:
     name: Import alias at run time (Node ${{ matrix.node }})
@@ -301,6 +363,12 @@ jobs:
       - name: MinIO for the S3 connector (pinned by digest, pulled with retries)
         if: ${{ needs.install.outputs.integration == 'true' }}
         run: sh pipeline/github/scripts/start-minio.sh
+      # Started only when its specs run: every package on the trunk, at night and on a release, or a change that reaches it.
+      - name: OpenSearch for the read model store of @ddd-ts-kit/opensearch (pinned by digest, pulled with retries)
+        if: ${{ needs.install.outputs.integration == 'true' && (needs.install.outputs.scope == 'all' || contains(needs.install.outputs.filters, 'packages/opensearch/')) }}
+        run: |
+          sh pipeline/github/scripts/start-opensearch.sh
+          echo "DDD_TS_KIT_TEST_OPENSEARCH_URL=http://localhost:9200" >> "$GITHUB_ENV"
       - name: Dragonfly for the Redis package, its event bus, job store, cache, lock and rate limiter (pinned by digest, pulled with retries)
         if: ${{ needs.install.outputs.integration == 'true' }}
         run: sh pipeline/github/scripts/start-dragonfly.sh
@@ -421,7 +489,7 @@ jobs:
       # pnpm then follows the release each project pins (pmOnFail: download).
       - name: The package manager a generated project pins
         run: npm install --global pnpm@12.11.2
-      # Packed once for the whole job: each spec file packed the 26 packages again.
+      # Packed once for the whole job: each spec file packed every package again.
       - name: The kit as npm packs it, once, for every project this job installs
         run: echo "DDD_TS_KIT_PACKED_KIT=$(node pipeline/monorepo/pack-kit.mjs "$RUNNER_TEMP/packed-kit")" >> "$GITHUB_ENV"
       - name: Installed for real from the packed kit and held to verify (every kind generated on the default stack and a heavy one; from the first minute, the quick start of the README and the other proven stacks)
@@ -494,7 +562,7 @@ jobs:
         run: npm run ci:audit
       - name: Dependency review
         if: ${{ github.event_name == 'pull_request' && !cancelled() }}
-        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
       - name: Secrets
@@ -506,8 +574,8 @@ jobs:
   oxlint:
     name: Trial, Oxlint beside ESLint
     needs: install
-    # The default branch and the night, not a pull request: nothing of this run is read before a merge.
-    if: ${{ github.event_name != 'pull_request' }}
+    # The default branch and the night, not a pull request nor the merge queue: nothing of this run is read before a merge.
+    if: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     continue-on-error: true
@@ -630,7 +698,7 @@ jobs:
   gate:
     name: gate
     if: ${{ always() }}
-    needs: [install, checks, lint, architecture, unit, unit-oldest, alias, integration, e2e, managers, example, conformance, security]
+    needs: [install, checks, lint, architecture, unit-shard, unit, unit-oldest, alias, integration, e2e, managers, example, conformance, security]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

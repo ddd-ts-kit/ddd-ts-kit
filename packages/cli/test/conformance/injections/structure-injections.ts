@@ -13,6 +13,11 @@ const CHANNEL_SPEC = `${NOTIFICATION}/test/unit/channel.vo.spec.ts`;
 const MANAGER = `${NOTIFICATION}/domain/services/reminder-manager.service.ts`;
 const SECOND = `${PATHS.SCHEDULING}/published-language/appointment-expired.v1.second.integration-event.ts`;
 const DOCUMENT_HANDLER = `${PATHS.SCHEDULING}/calendars/application/queries/get-appointment-document/get-appointment-document.handler.ts`;
+const DOCUMENT_CONTROLLER = `${PATHS.SCHEDULING}/calendars/presentation/http/appointments/attach-appointment-document/attach-appointment-document.controller.ts`;
+
+const CONNECTOR_ENTRY =
+  'a connector is exported by the files entry of the kernel alone: a use case cannot name one without importing an entry its layer is refused.';
+
 const TWO_EXPORTS = 'Two exported classes in one file break the rule of the role and the rule of every file at once.';
 
 const DECLARED_TWICE = `import { defineIntegrationEvent } from '@ddd-ts-kit/events';
@@ -258,6 +263,19 @@ export const STRUCTURE_INJECTIONS: readonly Injection[] = [
     ],
   },
   {
+    rule: 'config/unused-suppression',
+    what: 'a suppression of a rule the next line does not break',
+    file: HANDLER,
+    changes: [
+      {
+        file: HANDLER,
+        from: '    reminder.withdraw();\n',
+        to: '    // ddd-ts-kit-disable-next-line tenancy/scoped-statement -- ADR-0004: the history keeps no network yet\n    reminder.withdraw();\n',
+      },
+    ],
+    checker: true,
+  },
+  {
     rule: 'tenancy/scoped-statement',
     what: 'a statement of a reader that reaches its table straight from the executor, outside the network of the work',
     file: SEARCH_READER,
@@ -289,8 +307,8 @@ export const STRUCTURE_INJECTIONS: readonly Injection[] = [
     changes: [
       {
         file: DOCUMENT_HANDLER,
-        from: "import type { FileStorage } from '@ddd-ts-kit/kernel';",
-        to: "import type { LocalFileStorage } from '@ddd-ts-kit/kernel';",
+        from: "import type { FileStorage } from '@ddd-ts-kit/kernel/application';",
+        to: "import type { LocalFileStorage } from '@ddd-ts-kit/kernel/files';",
       },
       {
         file: DOCUMENT_HANDLER,
@@ -305,6 +323,21 @@ export const STRUCTURE_INJECTIONS: readonly Injection[] = [
         rule: 'declarations/barrel-current',
         reason: 'the constructor names another class than the list the generated file of the context registers for it',
       },
+      { tool: 'checker', rule: 'layer/application-inward', reason: CONNECTOR_ENTRY },
+      { tool: 'eslint', rule: 'ddd-ts-kit/layer-application-inward', reason: CONNECTOR_ENTRY },
     ],
+  },
+  {
+    rule: 'files/upload-content-rule',
+    what: 'an upload that accepts bytes of any kind without stating their content rule',
+    file: DOCUMENT_CONTROLLER,
+    changes: [
+      {
+        file: DOCUMENT_CONTROLLER,
+        from: "mediaTypes: ['application/pdf', 'image/png', 'image/jpeg'] },",
+        to: "mediaTypes: ['application/pdf', 'application/octet-stream'] },",
+      },
+    ],
+    checker: true,
   },
 ];

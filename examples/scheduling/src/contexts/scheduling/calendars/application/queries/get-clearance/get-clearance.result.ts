@@ -1,4 +1,4 @@
-import type { QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import type { QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 
 /** Where a clearance stands: the status of its job, the attempts it took and the appointments handled out of all. */
 export interface GetClearanceResult {

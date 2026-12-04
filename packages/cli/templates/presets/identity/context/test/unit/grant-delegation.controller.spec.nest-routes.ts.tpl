@@ -1,7 +1,7 @@
 import { describe, expect, it } from '{{tests.module}}';
 import { nestControllerRoute } from '@ddd-ts-kit/http/nest';
 import { routeOf } from '@ddd-ts-kit/http/testing';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { RecordingCommandBus } from '@ddd-ts-kit/kernel/testing';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { GrantDelegationCommand } from '{{alias.context}}/application/commands/grant-delegation/grant-delegation.command{{alias.ext}}';

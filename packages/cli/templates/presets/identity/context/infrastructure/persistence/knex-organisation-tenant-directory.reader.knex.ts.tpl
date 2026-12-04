@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import type { TenantDirectory } from '@ddd-ts-kit/kernel';
+import type { TenantDirectory } from '@ddd-ts-kit/kernel/application';
 import type { KnexContext } from '@ddd-ts-kit/knex';
 import { {{context.constant}}_SCHEMA } from '{{alias.context}}/infrastructure/persistence/{{context.kebab}}.schema{{alias.ext}}';
 import type { OrganisationRow } from '{{alias.context}}/infrastructure/persistence/organisation-row.schema{{alias.ext}}';

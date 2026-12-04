@@ -76,17 +76,10 @@ application.
 ```ts
 import type { Knex } from 'knex';
 import { AggregateRoot, DomainRefusal, NamedDomainEvent, Repository } from '@ddd-ts-kit/kernel';
-import { type KnexContext, insertIgnoringConflict, optimisticUpdate } from '@ddd-ts-kit/knex';
+import { aggregateMapper, insertIgnoringConflict, optimisticUpdate, type KnexContext } from '@ddd-ts-kit/knex';
 
 // domain/events/invoice-paid.event.ts: the domain knows no row, no SQL, no library.
-export class InvoicePaid extends NamedDomainEvent('billing.invoice.paid') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+export class InvoicePaid extends NamedDomainEvent('billing.invoice.paid') {}
 
 // billing.codes.ts
 export const BillingCodes = { InvoiceAlreadyPaid: 'INVOICE_ALREADY_PAID' } as const;
@@ -145,19 +138,15 @@ type InvoiceRow = {
 };
 
 // infrastructure/persistence/invoice.mapper.ts
-const InvoiceMapper = {
+const InvoiceMapper = aggregateMapper({
   toDomain(row: InvoiceRow): Invoice {
-    const loaded = Invoice.rehydrate(row.id, row.amount_in_cents, row.paid_at);
-
-    loaded.version = row.version;
-
-    return loaded;
+    return Invoice.rehydrate(row.id, row.amount_in_cents, row.paid_at);
   },
 
-  toRow(saved: Invoice, version: number): InvoiceRow {
-    return { id: saved.id, amount_in_cents: saved.amountInCents, paid_at: saved.paidAt, version };
+  toRow(saved: Invoice): Omit<InvoiceRow, 'version'> {
+    return { id: saved.id, amount_in_cents: saved.amountInCents, paid_at: saved.paidAt };
   },
-};
+});
 
 // infrastructure/persistence/knex-invoice.repository.ts
 export class KnexInvoiceRepository implements InvoiceRepository {
@@ -172,7 +161,7 @@ export class KnexInvoiceRepository implements InvoiceRepository {
   /** No row written means another transaction saved it first: optimisticUpdate throws ConcurrencyError. */
   async save(saved: Invoice): Promise<void> {
     await optimisticUpdate(saved, async ({ expected, next }) => {
-      const row = InvoiceMapper.toRow(saved, next);
+      const row = { ...InvoiceMapper.toRow(saved), version: next };
 
       if (expected === 0) {
         const inserted = await insertIgnoringConflict(this.database.executor(), invoicesOf(this.database), {
@@ -229,7 +218,7 @@ stores query through `KnexContext`. The example application composes it this way
 <!-- checked sample -->
 ```ts
 import knex from 'knex';
-import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { createKnexUnitOfWork, KnexOutboxStore, KnexProcessedEventStore } from '@ddd-ts-kit/knex';
 
 const db = knex({ client: 'pg', connection: 'postgres://localhost:5432/app' });
@@ -263,6 +252,11 @@ The same pieces, under the name each package gives them:
 
 ### Optimistic concurrency, and one contract for the fake and the adapter
 
+The repository above writes its save out, statement by statement. A generated repository holds
+one call instead: `saveAggregate(database, table, { aggregate, row: Mapper.toRow(aggregate), scope,
+clock })` of its ORM package, and `saveTenantAggregate` on a table every tenant shares. Both are
+the guarded insert or update shown here, with the audit stamps.
+
 Two commands may load the same invoice at the same version. The first save matches the
 version and moves it on; the second matches no row, and `optimisticUpdate` throws
 `ConcurrencyError` (code `CONCURRENCY_CONFLICT`), which rolls its transaction back. The four
@@ -271,14 +265,59 @@ concurrent one, a deadlock (`40P01`) or a serialization failure (`40001`, Prisma
 whichever statement it chose: `TransactionConflictError`, a `ConcurrencyError` whose `cause` is
 the error of the driver, never an unexpected error.
 
+Both answer the same code, and the same 409 over HTTP, but not the same retry. A
+`ConcurrencyError` says which it is in its `reason`, a fact every adapter sets and the contract
+suites hold, so a handler never reads the class of the infrastructure nor the `cause`:
+
+| `reason` | What happened | The unit of work | What runs again |
+|---|---|---|---|
+| `stale-write` | a write guarded by what was read (the version of an aggregate, of a stream, of a process, a checkpoint, the stamp of a row of a read model) changed nothing: somebody else wrote first | alive: the database refused no statement | the work, inside the same unit of work: load again, decide again, save again; or the whole command |
+| `transaction-given-up` | the database gave the transaction up: a deadlock, a serialization failure (`TransactionConflictError`), or an append to the event store it refused for a concurrent one | dead: nothing of it can commit | the whole unit of work, a new one |
+
+<!-- checked sample -->
+```ts
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+
+/** `attempt` loads the aggregate, decides and saves, in the unit of work of the command. */
+export async function replayedOnAStaleWrite<T>(attempt: () => Promise<T>): Promise<T> {
+  try {
+    return await attempt();
+  } catch (failure) {
+    if (failure instanceof ConcurrencyError && failure.reason === 'stale-write') {
+      return await attempt(); // the transaction is alive: the fresh load sees what the other one wrote
+    }
+
+    throw failure; // `transaction-given-up`: only what opened the unit of work can run it again
+  }
+}
+```
+
+The replay belongs to the work of the unit of work itself: a `run` nested in it that failed
+aborts the whole, whatever catches its failure (`UnitOfWorkAbortedError`). It reads what the
+other transaction wrote at READ COMMITTED, the default of PostgreSQL. At REPEATABLE READ or
+SERIALIZABLE there is nothing to replay: the transaction keeps its snapshot, and PostgreSQL
+itself refuses the first save of a row another transaction changed since (`40001`). That save
+raises the error of the driver, no `stale-write`, and the unit of work ends as a
+`transaction-given-up`. A `ConcurrencyError` that left the unit of work rolled it back, like any
+failure, whatever its reason: what retries then runs a new one.
+
 A save that takes a value another row holds under a unique constraint (an email, a number) is
 not a lost update: running it again is refused again. The four ORM answer it alike, on an
 insert and on an update: `UniqueViolationError`, a `ConflictError` (code `CONFLICT`, 409) whose
 `cause` is the error of the driver (`23505`, `ER_DUP_ENTRY`, `SQLITE_CONSTRAINT_UNIQUE`, `SQLITE_CONSTRAINT_PRIMARYKEY`, a raw `SQLITE_CONSTRAINT` whose message names a unique key,
-`P2002`), raised by `optimisticUpdate`. The first save ignores a conflict on the id alone
-(`ON CONFLICT (id) DO NOTHING`); on Prisma, whose `skipDuplicates` names no target,
-`rowsCreated` looks the id up when nothing was written. A handler that has a business answer
-for the taken value (`EMAIL_TAKEN`) catches `UniqueViolationError` and raises its own refusal.
+`P2002`), raised by `optimisticUpdate`. The first save ignores a conflict on the id alone:
+`insertIgnoringConflict` of Drizzle, Knex and TypeORM; on Prisma, whose `skipDuplicates` names
+no target, `rowsCreated` looks the id up when nothing was written. Two first saves of one
+aggregate made at once (a request delivered twice) are a lost update, on a table with a unique
+column too: one writes the row and the other is answered `ConcurrencyError`, never a
+`UniqueViolationError` for the value they both write. On PostgreSQL an insert whose conflict
+target is the id alone would raise it, since the two inserts meet on the other unique index
+first, so `insertIgnoringConflict` inserts with `ON CONFLICT DO NOTHING`, and only when that
+wrote nothing with `ON CONFLICT (id) DO NOTHING`, which tells a taken id from a taken value. A handler that has a business answer
+for the taken value (`EMAIL_TAKEN`) catches the `ConflictError` of the save and raises its own refusal:
+`UniqueViolationError` and `TransactionConflictError` are what a database answered, exported by
+`@ddd-ts-kit/kernel/infrastructure` for the adapters that raise them, and a use case reads their
+parents, `ConflictError` and `ConcurrencyError` of the domain with its `reason`, or the `code`.
 On MySQL, which has no conflict target and whose `INSERT IGNORE` skips that row too,
 `insertIgnoringConflict` of Knex and of TypeORM asks whether a row holds the id when nothing was
 written, and raises `UniqueViolationError` when none does, as `rowsCreated` does on Prisma.
@@ -354,6 +393,27 @@ instead of waiting for a conflict that never comes. `mutate` is optional: withou
 stays pending (`it.todo`, with the reason `give the contract a mutate that records a change of
 state`), which is how a freshly generated contract spec starts. A save without a change is not
 judged: a table adapter moves the version, an event store appends nothing.
+
+### A decision no version protects: a lock on a business key
+
+Optimistic concurrency compares the version of a row that exists. Counting the bookings of a
+slot before inserting one, or giving the next number of a sequence per tenant, decides on rows
+that are not there yet: two units of work read the same count and both write. The four ORM
+packages give the same two helpers for it. `advisoryLock(context, key, { tenant: scope })`
+waits until no other transaction holds the lock on `key`, then holds it until the unit of work
+commits or rolls back (`pg_advisory_xact_lock`); `tryAdvisoryLock` answers `false` instead of
+waiting. The key is a text PostgreSQL hashes into 64 bits (`hashtextextended`), prefixed with
+the tenant of the work when `tenant` is given, so two tenants never wait for each other; two
+keys of the same hash wait for each other and nothing else happens. Outside a unit of work the
+lock would be released at once, and the helper refuses (`AdvisoryLockOutsideUnitOfWorkError`).
+
+They are functions of the adapter, not a port of the kernel: a use case imports no ORM
+package, so the lock sits in the repository method that needs it, or behind a port of the
+context whose fake does nothing. Take it first in the unit of work and keep the default
+isolation (`read committed`), under which the read that follows sees what the previous holder
+committed. `tenancy/scoped-statement` accepts the helper and reports a raw
+`pg_advisory_xact_lock`. PostgreSQL only; `advisoryLockContract` holds the four packages to it,
+the wait itself on a real server, since PGlite is one session.
 
 ## Comparison
 
@@ -471,7 +531,7 @@ From [`packages/cli/README.md`](../../packages/cli/README.md) and
 | PostgreSQL | the default, and the only one in the automated suites of every adapter | nothing |
 | MySQL 8 | stores run by hand once (Knex, Prisma, TypeORM) | no generated persistence, no SQL audit trail; `DATETIME` without time zone under Knex; no `SKIP LOCKED` on 5.7; one schema per context becomes one database or a table prefix |
 | SQLite | Knex stores automated in the unit run, the others run by hand once | no schemas, compare-and-set claim, single writer: tests and tools, not several instances |
-| MongoDB, others | no adapter | `stack.orm: custom`: your own unit of work (its `run` built on `withinUnitOfWork` of the kernel), outbox store and processed-event store, each passing the contract suites; without multi-document transactions the outbox guarantee is not available |
+| MongoDB, others | no adapter | `stack.orm: custom`: your own unit of work (built on `unitOfWorkOver` of the kernel), outbox store and processed-event store, each passing the contract suites; without multi-document transactions the outbox guarantee is not available |
 
 `stack.database` accepts `postgres`, `mysql`, `sqlite`, `mongodb` and `none`
 ([CONFIG.md](../CONFIG.md)). `init` refuses anything but `postgres` with one of the four
@@ -489,10 +549,13 @@ package. `init --database mongodb` is accepted with `--orm custom` although the 
   `stats()` is three queries.
 - **TypeORM.** An `EntitySchema` is static: column types follow the `dialect` you pass.
   `synchronize: true` is for tests only.
+  A `jsonb` field of the `Columns` type is `JsonDocument` of `@ddd-ts-kit/typeorm` or a named interface:
+  `Record<string, unknown>` does not compile in the generated `insertIgnoringConflict` and `update`: `QueryDeepPartialEntity` of TypeORM refuses it.
 - **Knex.** The payload is serialized with `JSON.stringify`; MariaDB would return it as text. The same goes for a
   `jsonb` column of your own: `pg` writes a JavaScript array as a PostgreSQL array literal and a string as it is, so
   an array or a string fails with `22P02 invalid input syntax for type json` where Drizzle, Prisma and TypeORM
-  serialize it. The mapper writes `JSON.stringify(value)` for such a value (an object passes either way).
+  serialize it. `jsonColumn(value)` of `@ddd-ts-kit/knex` answers the JSON text the column reads, whatever the value: the
+  mapper writes it for such a value (an object passes either way).
 - **Drizzle.** Never name a table in raw SQL: interpolate the table object so the schema
   qualification follows (persistence skill). The audit package notes that Drizzle prints the
   parameters of a failed statement in its error message: log the code, not the message.
@@ -501,13 +564,43 @@ package. `init --database mongodb` is accepted with `--orm custom` although the 
   tooling; it runs no migration of its own.
 
 When not to use an ORM adapter at all: a context with no state (a pure translator), or a read
-model better served by a search engine or a cache, behind a port of its own.
+model better served by a search engine ([below](#a-read-model-in-a-search-engine-opensearch)) or
+a cache, behind a port of its own.
+
+## A read model in a search engine: OpenSearch
+
+A read model searched by many criteria over many rows, or one that several services read, may live
+in OpenSearch rather than in a table: `@ddd-ts-kit/opensearch` implements the same
+`ReadModelStore` port as the four ORM, so a projector does not know which one it writes to. The
+criteria of the read port become the query DSL, a write is applied only if its event is newer and
+only on the document it read, and the tenants are kept apart by an index each
+(`tenancy: { strategy: 'index' }`) or by a tenant field and an alias per tenant that OpenSearch
+filters itself (`{ strategy: 'attribute' }`). It speaks the REST API with no client library.
+
+| | A table of an ORM | OpenSearch |
+|---|---|---|
+| Consistency | the row commits with the processed-event mark of the event | eventually consistent: a search sees a write after the next refresh (one second by default), `refresh: 'wait_for'` waits for it; the write is outside the transaction, and a redelivery is stale |
+| Tenants | a tenant column, or a schema or a database per tenant | an index per tenant, or one index and a filtered alias per tenant |
+| Rebuild | `ProjectionRebuild`, on PostgreSQL | not built yet; each index carries a generation and every read goes through an alias, so that a rebuild can switch |
+| Full-text search | the full-text search of PostgreSQL, by hand | not built: a string is a `keyword`, `contains` a case-sensitive wildcard |
+| Operations | the database the project already runs | a cluster to run, size and upgrade |
+
+`init --search opensearch` wires the package in the platform: what fits it and what does not, how
+a context writes and tests its store and keeps its tenants apart are in
+[Search read models](search-read-models.md). Its
+[README](../../packages/opensearch/README.md) shows the composition by hand, and
+[ADR-0008](../adr/0008-a-read-model-store-on-opensearch.md) records each choice and what
+reverses it. It was run on OpenSearch 3 only; the endpoints it calls are the ones Elasticsearch
+shares, which no spec has proven.
 
 ## Migrations: names, merges and order
 
 Several people add migrations at the same time, on one context or on several. Every migration
 a generated project writes is named `<timestamp>_<what-it-does>`, and `npm run db:generate`
-refuses to run without the description: two branches never write the same file.
+refuses to run without the description: two branches never write the same file. It refuses a
+description a migration of the folder already carries too, and names that migration, on the four
+tools: two migrations of one name read as one in a review, and `verify-merge` knows a migration
+by its description.
 
 | Tool | `db:generate` | Writes | A migration merged older than one already applied |
 |---|---|---|---|
@@ -701,6 +794,52 @@ by hand is refused, and the folder is as before the replay.
 result lost. It knows a migration by its description, its name without its number and without
 `working-`: a migration generated again under another number, or without the prefix, is kept.
 
+**A migration that does not follow the trunk's fails `verify-merge`.** A branch that lives more
+than a day holds a migration generated before the last one the trunk gained meanwhile. Without a
+`<commit>`, `npx ddd-ts-kit verify-merge` also reads the migrations of the working tree against
+the trunk (the base of the worker, else `origin/HEAD`, else `origin/main`, as git knows them:
+fetch first) and fails, naming the migration and the last one of the trunk. `--warn`, which the
+pre-push hook passes, softens what a merge lost and never this: the push stops.
+
+| Tool | What it reports | What brings the order right |
+|---|---|---|
+| drizzle-kit | an entry the branch adds to the journal whose `when` is not after the last entry of the trunk's journal, which the migrator would skip; a `.sql` file no entry of the journal lists and the trunk does not hold, as after a merge that kept the journal of one side (one the trunk holds too is the trunk's to list) | `npx ddd-ts-kit merge-trunk`, which replays as it brings the trunk in. Once the trunk is merged otherwise: the `meta/` of the trunk, then `npx ddd-ts-kit drizzle-generate --replay --base <trunk>` (or `merge-trunk --to-land`, which does it at the landing). The replay refuses a branch with two migrations that change the schema: they are generated again by hand, one at a time, as above |
+| knex, Prisma, TypeORM | a migration the branch adds whose name sorts before the last migration of the trunk: the tool would run it after that one where it is applied, and before it on a new database | `npx ddd-ts-kit merge-trunk --to-land`, which renames it after the last of the trunk as it brings the trunk in. On a branch that already holds the trunk there is nothing to merge: it renames all the same, only the migrations that do not follow the trunk's already, in their order, and leaves the rename to commit. It stops, nothing renamed, when the migration and a later one of the trunk change one table: delete that migration first (`git show HEAD:<file>` keeps what was written by hand), then `npm run db:generate <what-it-does>`, which refuses a name while a migration carries it |
+
+A working migration (`working-<what-it-does>`) is left out: its place is decided when the branch
+lands, and `persistence/migration-history` already refuses it on the trunk. What is ordered is
+what the tool itself takes for a migration, by what it orders it by: under knex every script of
+`migrations/`, by its name (knex loads them all, whatever their name); under Prisma the folders
+that hold a `migration.sql`, by their name; under TypeORM the classes whose name ends with 13
+digits, by that number, however the file is named. `verify-merge` and `merge-trunk --to-land`
+read the same order. Nothing is compared for a named commit, without the config of the kit, or
+when no ref names a trunk.
+
+**A database that already applied the old name.** A migration renamed or generated again is a new
+one for the tool, on a database of development, of a preview or shared that applied it under its
+old name. Reset that database, or correct what it recorded:
+
+| Tool | What happens there | What to correct |
+|---|---|---|
+| drizzle-kit | the migrator runs the migration again | `drizzle.__drizzle_migrations`: add a row whose `created_at` is the `when` of the new entry of the journal, with any `hash` (the column is required and never compared) |
+| knex | every `migrate` is refused: `The migration directory is corrupt, the following files are missing` | `knex_migrations`: set `name` of the row to the new file name, extension included |
+| Prisma | it still knows the migration by the old name | record the new name as applied: `npx prisma migrate resolve --applied <new name>` |
+| TypeORM | it runs the migration again | `migrations`: correct `timestamp`, and `name`, the class |
+
+The knex and TypeORM lines are read in the code of the two tools; the Prisma command is the one
+its CLI documents, and what Prisma then does with the old row was not verified here.
+
+`merge-trunk --to-land` says so each time it renames or replays, and so does the fix of
+`verify-merge`. `--to-land --dry-run` on a branch that already holds the trunk says which
+migrations would move and moves nothing. A landing that stops there leaves the migrations folder
+as it found it, under drizzle-kit too, whose replay deletes before it generates: the same command
+runs again once the cause is fixed. A rename never takes a number a file of the folder carries
+already: it takes the next free one, the order kept. When the last migration of the trunk carries
+no number a migration can follow (a `helpers.js` in the folder of knex, which knex would load as a
+migration and fail on), the landing stops and says to move that file: no rename can sort after it. Read in the code
+of the four tools, and run here on git repositories with the files of each; not measured against
+a database.
+
 A migration already merged on the main branch is never edited or regenerated: a correction is a
 new migration.
 
@@ -731,6 +870,39 @@ config. The timestamp, the rule and the procedure above cover a single folder an
 working on one context alike. A context extracted as a service takes its tables with it then
 (`generate service`).
 
+**What a migration left undone, before a deployment.** The order above is read from the files;
+what the migrations make of the read model tables is read from a database. `npm run
+db:read-models` reads, on the database `DATABASE_URL` names, the read model tables the application
+lists, each by its own store (`-- --context <context>`, once per context, for the tables of those
+contexts alone, as a context run as a service checks them on its database): it prints the
+database it read, those of its tables that cannot hold the trace of a deleted row, with the
+migration each needs, and exits 1 (2 without a database to read, 3 when no table could be read,
+4 when `--context` names a context no listed read model belongs to).
+A table is read only when its store is listed: `ddd-ts-kit check` reports a store written by hand
+that the list does not answer for (`persistence/read-model-listed`).
+The application makes the same check when it starts, of the contexts it hosts, so a table an
+upgrade left as it was stops the start and not the first event that reaches it
+([Every table checked at the start, and before a deployment](../concepts/cqrs.md#every-table-checked-at-the-start-and-before-a-deployment)).
+
+### A large read model table: the second step apart
+
+The migration a refusal writes has two steps. The first changes the definition in one statement
+and takes ACCESS EXCLUSIVE on the table, which stops its readers and its writers until the
+transaction ends. The second validates the check constraint and empties the rows deleted before:
+it reads the whole table. In the transaction of the first it runs under that lock; outside it,
+under SHARE UPDATE EXCLUSIVE and ROW EXCLUSIVE, which stop neither readers nor writers. **On a
+small table, write both steps in one migration.** On a large one, the second step goes in a
+migration of its own, and what puts it outside the transaction of the first differs by tool. Each
+line below was run on PostgreSQL 18 with the versions the kit installs, the locks read in
+`pg_locks` while the second step ran:
+
+| Tool | What it does with the pending migrations | The second step outside the transaction of the first |
+|---|---|---|
+| knex 3 (`knex migrate:latest`) | runs them all in one transaction: a second file still holds ACCESS EXCLUSIVE | the second migration ends with `export const config = { transaction: false };` (`exports.config` in CommonJS): knex then runs the migrations one by one, and that one statement by statement. |
+| TypeORM (`typeorm migration:run`) | one transaction for all (`migrationsTransactionMode: 'all'`, the default) | `migrationsTransactionMode: 'each'` in the data source (`data-source.ts`): each migration has its transaction, and the second step holds SHARE UPDATE EXCLUSIVE and ROW EXCLUSIVE alone. `transaction = false` on the migration class is refused under `'all'` ("override the transaction mode") and works under `'each'` |
+| Drizzle (`drizzle-kit migrate`) | one transaction for every pending file, and no setting changes it (read on `migrate()` of drizzle-orm 0.45, which the command calls) | the second file is applied by a later run: deploy the first migration, then add the second and migrate again; or run the second step by hand (`psql`) once the first is applied |
+| Prisma 7 (`prisma migrate deploy`) | commits each statement of a file, except a file that holds a `do` block, which it sends in one piece: the first step holds one, so a file with both steps is one transaction | two migrations: the second, plain statements, holds no lock on the table between them. A statement that fails in a file of plain statements leaves the statements before it applied and the command fails: the statements of the second step can be run again |
+
 ## Recommendation by situation
 
 | Situation | Choice |
@@ -741,6 +913,7 @@ working on one context alike. A context extracted as a service takes its tables 
 | Existing TypeORM application | TypeORM 1.x with `EntitySchema`; plan the audit trail store yourself |
 | MySQL imposed | Knex or TypeORM, and run the contract suites against your server in your own CI |
 | Another store | `custom`, behind the same ports, with a decision record |
+| A read model searched by many criteria, or read by several services | `@ddd-ts-kit/opensearch` behind the read model port, beside the ORM of the write model |
 
 ## Sources
 

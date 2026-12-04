@@ -1,4 +1,4 @@
-import type { Page } from '@ddd-ts-kit/kernel';
+import type { Page } from '@ddd-ts-kit/kernel/application';
 
 export interface {{name.pascal}}Item {
   readonly id: string;

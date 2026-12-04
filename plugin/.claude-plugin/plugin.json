@@ -1,11 +1,11 @@
 {
   "name": "ddd-ts-kit",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "Domain-Driven Design (DDD), Clean Architecture and Clean Code for TypeScript backends, for Claude Code, Codex and GitHub Copilot: a guided path from needs to bounded contexts (strategic design first), bootstrap, scaffolding from templates, collision-free parallel work, commit discipline and architecture checks at every write. Framework-agnostic (Express, Fastify, Hono, NestJS).",
   "author": {
     "name": "Gary Bourgeat"
   },
-  "repository": "https://github.com/gbourgeat/ddd-ts-kit",
+  "repository": "https://github.com/ddd-ts-kit/ddd-ts-kit",
   "license": "MIT",
   "keywords": [
     "ddd",
@@ -23,5 +23,5 @@
     "codex",
     "github-copilot"
   ],
-  "homepage": "https://github.com/gbourgeat/ddd-ts-kit#readme"
+  "homepage": "https://github.com/ddd-ts-kit/ddd-ts-kit#readme"
 }

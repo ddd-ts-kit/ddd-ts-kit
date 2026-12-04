@@ -1,27 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { Clock, DomainEventDispatcher, JobScheduler, QueryBus } from '@ddd-ts-kit/kernel/application';
 import {
   AsyncLocalStorageExecutionScope,
-  Clock,
-  DomainEventDispatcher,
-  FixedClock,
   InMemoryDomainEventDispatcher,
   InMemoryLock,
   InMemoryLogger,
   InMemoryMetrics,
   InMemoryQueryBus,
-  JobScheduler,
-  QueryBus,
-  SequentialIdGenerator,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { ManualJobScheduler } from '@ddd-ts-kit/scheduling/testing';
-import {
-  createApplication,
-  createTestApplication,
-  defineContextModule,
-  kernelModule,
-  overrideForTests,
-  type Application,
-} from '../src';
+import { defineContextModule, kernelModule, overrideForTests, type Application } from '../src';
+import { createApplication, createTestApplication } from './support/on-container';
 import { createTestKernel } from '../src/testing/create-test-kernel';
 import { testApplicationOf } from '../src/testing/test-application-of';
 import type { Resolve } from '../src/wiring/resolve';

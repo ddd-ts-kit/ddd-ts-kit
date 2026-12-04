@@ -26,6 +26,8 @@ const IMPORTS: Readonly<Record<string, string>> = {
   DomainError: '@ddd-ts-kit/kernel',
   InvariantViolation: '@ddd-ts-kit/kernel',
   AggregateRoot: '@ddd-ts-kit/kernel',
+  InvalidCriteriaError: '@ddd-ts-kit/kernel/application',
+  Criteria: '@ddd-ts-kit/kernel/application',
   Money: '@/contexts/billing/domain/value-objects/money.vo',
   Email: './email.vo',
 };
@@ -160,6 +162,8 @@ describe('the refusal-texts ignorer, what a mutation run leaves out of the strin
   it('leaves the message of an error built with new out, and keeps the argument of any other new', () => {
     expect(refusalTextsIgnorer(argumentOf(newCall('InvariantViolation', TEXT), TEXT))).toMatch(/text of a refusal/);
     expect(refusalTextsIgnorer(argumentOf(newCall('SlotTaken', TEXT), TEXT))).toMatch(/text of a refusal/);
+    expect(refusalTextsIgnorer(argumentOf(newCall('InvalidCriteriaError', TEXT), TEXT))).toMatch(/text of a refusal/);
+    expect(refusalTextsIgnorer(argumentOf(newCall('Criteria', TEXT), TEXT))).toBeUndefined();
     expect(refusalTextsIgnorer(argumentOf(newCall('Email', TEXT), TEXT))).toBeUndefined();
     expect(refusalTextsIgnorer(argumentOf(newCall('Date', TEXT), TEXT))).toBeUndefined();
   });

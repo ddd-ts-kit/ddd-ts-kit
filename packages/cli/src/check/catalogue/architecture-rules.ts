@@ -1,5 +1,6 @@
 import type { Rule } from '../model/rule';
 import { aspectsOutsideIn } from '../rules/aspects-outside-in';
+import { aspectsTimeoutCoversDelegate } from '../rules/aspects-timeout-covers-delegate';
 import { authzActorExplicit } from '../rules/authz-actor-explicit';
 import { authzFieldsBySchema } from '../rules/authz-fields-by-schema';
 import { authzDeclared } from '../rules/authz-declared';
@@ -11,6 +12,7 @@ import { privacyDeclaredField } from '../rules/privacy-declared-field';
 import { privacyErasureReachesCopies } from '../rules/privacy-erasure-reaches-copies';
 import { privacyEventPayloadDeclared } from '../rules/privacy-event-payload-declared';
 import { privacyNoPersonalDataInLogs } from '../rules/privacy-no-personal-data-in-logs';
+import { privacySnapshotSealed } from '../rules/privacy-snapshot-sealed';
 import { privacySubjectIsOpaque } from '../rules/privacy-subject-is-opaque';
 import { authzInApplication } from '../rules/authz-in-application';
 import { authzPolicyAsked } from '../rules/authz-policy-asked';
@@ -51,6 +53,8 @@ import { eventSourcingStoreBehindRepository } from '../rules/event-sourcing-stor
 import { eventSourcingUpcasterRequired } from '../rules/event-sourcing-upcaster-required';
 import { errorsKnownCode } from '../rules/errors-known-code';
 import { filesPortNotConnector } from '../rules/files-port-not-connector';
+import { filesUploadContentRule } from '../rules/files-upload-content-rule';
+import { searchStoreFromPlatform } from '../rules/search-store-from-platform';
 import { eventsConsumerIdempotent } from '../rules/events-consumer-idempotent';
 import { eventsDefinedInPublishedLanguage } from '../rules/events-defined-in-published-language';
 import { eventsNameDeclaredOnce } from '../rules/events-name-declared-once';
@@ -77,6 +81,7 @@ import { nestNoParallelPipeline } from '../rules/nest-no-parallel-pipeline';
 import { persistenceMigrationHistory } from '../rules/persistence-migration-history';
 import { persistenceNoFileContent } from '../rules/persistence-no-file-content';
 import { persistencePrimaryKeyOrder } from '../rules/persistence-primary-key-order';
+import { persistenceReadModelListed } from '../rules/persistence-read-model-listed';
 import { portsAbstractClass } from '../rules/ports-abstract-class';
 import { portsImplementsNeverExtends } from '../rules/ports-implements-never-extends';
 import { portsNoConcreteDependency } from '../rules/ports-no-concrete-dependency';
@@ -180,7 +185,9 @@ export const ARCHITECTURE_RULES: readonly Rule[] = [
   privacyErasureReachesCopies,
   privacySubjectIsOpaque,
   privacyNoPersonalDataInLogs,
+  privacySnapshotSealed,
   aspectsOutsideIn,
+  aspectsTimeoutCoversDelegate,
   tracingPlatformOnly,
   tenancyScopedStatement,
   standardNoParallelInterface,
@@ -213,5 +220,8 @@ export const ARCHITECTURE_RULES: readonly Rule[] = [
   persistenceMigrationHistory,
   persistenceNoFileContent,
   persistencePrimaryKeyOrder,
+  persistenceReadModelListed,
   filesPortNotConnector,
+  filesUploadContentRule,
+  searchStoreFromPlatform,
 ];

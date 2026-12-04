@@ -1,10 +1,11 @@
+export { CONCURRENCY_CONFLICT, ConcurrencyError, type ConcurrencyReason } from '@ddd-ts-kit/kernel';
 export {
-  CONCURRENCY_CONFLICT,
-  ConcurrencyError,
+  aggregateMapper,
+  loadedAt,
   optimisticUpdate,
   schemaNameOf,
   type VersionStep,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 export * from './postgres/unit-of-work/drizzle-context';
 export * from './postgres/unit-of-work/create-drizzle-unit-of-work';
 export * from './postgres/schema/context-schema';
@@ -16,6 +17,13 @@ export * from './postgres/outbox/processed-events-table';
 export * from './postgres/outbox/drizzle-outbox-store';
 export * from './postgres/outbox/drizzle-processed-event-store';
 export * from './postgres/sql/primary-key-of';
+export * from './postgres/sql/insert-ignoring-conflict';
+export * from './postgres/aggregates/aggregate-table';
+export * from './postgres/aggregates/save-aggregate';
+export * from './postgres/aggregates/save-tenant-aggregate';
+export * from './postgres/locks/drizzle-locking-context';
+export * from './postgres/locks/advisory-lock';
+export * from './postgres/locks/try-advisory-lock';
 export * from './postgres/columns/audit-columns';
 export * from './postgres/columns/tenant-column';
 export * from './postgres/read-model/read-model-columns';

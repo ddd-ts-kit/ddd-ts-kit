@@ -2,46 +2,53 @@ import { CLASSIFICATIONS, CONFIG_FILE, editConfigText, isOneOf } from '../../con
 import { isRecord } from '../../config/values/is-record';
 import { withModuleRow } from '../../check/modules/with-module-row';
 import { CliError } from '../../cli-error';
-import { moduleFileOf, moduleNameFlaw } from '../../model-modules';
+import { earlierFolders, moduleFileOf, moduleNameFlaw } from '../../model-modules';
+import { filesUnder } from '../files-under';
 import { renderTemplate } from '../../templating';
 import { readName, type Name } from '../../naming';
-import type { Kind } from '../kind';
-import { learnTerms } from '../learn-terms';
+import { TERM } from '../kind-options';
 import { named } from '../named';
-import { openScope } from '../open-scope';
-import type { Scope } from '../scope';
+import type { Reading, Scope } from '../scope';
 import { spokenInLanguage } from '../spoken-in-language';
 import { vars } from '../vars';
 import { wire } from '../wire';
 import { wiringFamily } from '../wiring-family';
+import { defineKind } from '../define-kind';
 
-export const moduleKind: Kind = {
+export const moduleKind = defineKind({
   name: 'module',
-  aliases: [],
-  usage:
-    'module <context> <module> [--purpose "<what it holds>"] [--classification <core|supporting|generic>] [--term "<Term>=<meaning>"]...',
   summary:
     'A module of the model of a context (Evans, Modules): declared in contexts.<name>.modules, given its row in the "## Modules" table of CONTEXT.md, its terms added to the glossary, and, in the explicit style, its module file <module>/<module>.module.ts, composed by <context>.module.ts. Run again, it adds what is missing. Generate into it with --module, move files into it with `ddd-ts-kit move-to-module`. After `generate context <name>`.',
-  positionals: ['context', 'module'],
-  writesShared: true,
+  scope: 'context',
+  positionals: ['module'],
+  options: {
+    purpose: { type: 'string', value: '"<what it holds>"' },
+    classification: { type: 'string', value: '<core|supporting|generic>' },
+    term: TERM,
+  },
+  shared: { files: ['ddd-ts-kit.config.json'] },
   writesInModules: false,
-  run: (request) => {
-    const scope = openScope(request);
-
-    learnTerms(scope);
-
+  declaresModule: true,
+  run: (scope, request) => {
     const module = moduleName(scope, request.args[1] ?? '');
     const doc = `${scope.dir}/CONTEXT.md`;
 
     declareModule(scope, module.kebab);
-    scope.ws.update(doc, withModuleRow(scope.ws.read(doc) ?? '', module.kebab, scope.flags.purpose));
+    scope.ws.update(doc, withModuleRow(scope.ws.read(doc) ?? '', module.kebab, scope.flags.text('purpose')));
     writeModuleFile(scope, module);
+
+    // What the context held before its first module is laid out for none: its tests and what no module owns move once.
+    if (earlierFolders(filesUnder(scope.ws, scope.dir), [module.kebab]).length > 0) {
+      scope.ws.note(
+        `A context divided into modules keeps its tests in its modules and what belongs to none in shared/: run \`ddd-ts-kit context-layout ${scope.context.kebab}\` now, which moves the specs, fakes and builders of ${scope.context.kebab}, its schema, its route groups and its worlds, and every import of them.`,
+      );
+    }
 
     scope.ws.note(
       `Generate into the module with \`--module ${module.kebab}\`, or move files of ${scope.context.kebab} into it with \`ddd-ts-kit move-to-module ${scope.context.kebab} ${module.kebab} <path>...\`, one cluster of concepts per commit.`,
     );
   },
-};
+});
 
 /**
  * In the explicit style, the module file of the module, `<module>/<module>.module.ts`, composed by
@@ -82,6 +89,13 @@ function moduleName(scope: Scope, input: string): Name {
     );
   }
 
+  if (flaw?.reason === 'shared-folder') {
+    throw new CliError(
+      `"${name.kebab}" cannot name a module of the model.`,
+      `${name.kebab}/ is where a context divided into modules keeps what belongs to none of its modules: it is never declared. Name the module after the cluster of concepts it holds, with terms of the glossary.`,
+    );
+  }
+
   if (flaw?.reason === 'technical') {
     throw new CliError(
       `"${name.kebab}" names a grouping of code ("${flaw.word}"), not a part of the model.`,
@@ -94,8 +108,8 @@ function moduleName(scope: Scope, input: string): Name {
   return name;
 }
 
-function declareModule(scope: Scope, module: string): void {
-  const { classification } = scope.flags;
+function declareModule(scope: Scope<Reading<'classification'>>, module: string): void {
+  const classification = scope.flags.text('classification');
 
   if (classification !== undefined && !isOneOf(CLASSIFICATIONS, classification)) {
     throw new CliError(

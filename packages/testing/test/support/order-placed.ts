@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 /** The event an ordering application announces once an order is placed. */
 export function orderPlaced(order: { readonly id: string }): IntegrationEvent {

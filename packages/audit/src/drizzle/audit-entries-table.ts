@@ -1,4 +1,4 @@
-import type { AuditChanges } from '@ddd-ts-kit/kernel';
+import type { AuditChanges } from '@ddd-ts-kit/kernel/application';
 import { bigint, index, jsonb, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 import { AUDIT_ENTRIES_TABLE } from '../sql/audit-entries-table-name';
 import { tableIn } from './table-in';

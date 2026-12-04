@@ -341,20 +341,26 @@ where the stored version matches the loaded one, and otherwise raises a concurre
 suite requires). The caller retries or reports the conflict. No lock is held while the user
 thinks. A deadlock or a serialization failure that the database raises anywhere in the
 transaction is the same outcome: the unit of work rejects with `TransactionConflictError`, a
-`ConcurrencyError` whose `cause` is the error of the driver. A save the database refuses for a
+`ConcurrencyError` whose `cause` is the error of the driver. The `reason` of a
+`ConcurrencyError` tells the two apart: after a `stale-write` the unit of work is alive and the
+work can load and save again inside it, after a `transaction-given-up` only a new unit of work
+can ([Persistence](../tools/persistence.md)). A save the database refuses for a
 value another row holds under a unique constraint (an email) is not one: it raises
 `UniqueViolationError`, a `ConflictError` (code `CONFLICT`), since running it again is refused
 again.
 
 ![Requests A and B both load appointment a-1 at version 3; A's update guarded by version 3 writes one row and moves it to version 4; B's update with the same guard writes no row and raises a ConcurrencyError](../assets/diagrams/aggregates-optimistic-concurrency.svg)
 
-`optimisticUpdate` of the kernel is that guard, around the two statements of the adapter (the
-ORM packages and the generated repositories call it the same way):
+`optimisticUpdate` of the kernel is that guard, around the two statements of the adapter. A
+generated repository does not write it: it saves with `saveAggregate` of its ORM package
+(`saveTenantAggregate` on a table every tenant shares), which is this guard with the insert, the
+update and the audit stamps. Written out, the guard reads:
 
 <!-- checked sample -->
 ```ts
 // contexts/appointments/infrastructure/persistence/appointment-versioning.ts
-import { AggregateRoot, optimisticUpdate } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { optimisticUpdate } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare class Appointment extends AggregateRoot<string> {
   private constructor();
@@ -372,7 +378,8 @@ declare function insertUnlessExists(row: AppointmentRow): Promise<boolean>;
 declare function updateWhereVersion(row: AppointmentRow, expected: number): Promise<number>;
 
 export async function save(appointment: Appointment): Promise<void> {
-  // expected: the version loaded (0: never saved); next: the version to write.
+  // expected: the version loaded (0: never saved); next: the version to write, the rank of the last
+  // event the aggregate recorded (expected + 1 when it recorded none).
   await optimisticUpdate(appointment, async ({ expected, next }) => {
     const row = { ...rowOf(appointment), version: next };
 

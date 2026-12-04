@@ -1,4 +1,4 @@
-import type { IntegrationEvent, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 
 class BrokerDown extends Error {
   readonly code = 'BROKER_DOWN';

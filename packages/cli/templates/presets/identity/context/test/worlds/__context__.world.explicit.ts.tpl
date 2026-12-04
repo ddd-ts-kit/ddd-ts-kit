@@ -8,7 +8,8 @@ import {
 } from '@ddd-ts-kit/auth';
 import { anActor } from '@ddd-ts-kit/auth/testing';
 import { on, subscribeAll } from '@ddd-ts-kit/events';
-import { InMemoryProcessedEventStore, type Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryProcessedEventStore } from '@ddd-ts-kit/kernel/infrastructure';
 import { createTestBuses, type TestBuses } from '@ddd-ts-kit/testing';
 import { {{context.camel}}Permissions } from '{{alias.context}}/{{context.kebab}}.permissions{{alias.ext}}';
 import { AcceptInvitationCommand } from '{{alias.context}}/application/commands/accept-invitation/accept-invitation.command{{alias.ext}}';
@@ -128,7 +129,7 @@ const people = authorizationMiddleware({
  */
 export function arrangeIdentity() {
   const ports = fakePorts();
-  const buses = createTestBuses({ eventBusFailures: 'as-thrown' });
+  const buses = createTestBuses();
   const wired = { buses, ports, repositories: dispatchedBy(buses, ports), access: accessOn(buses) };
 
   buses.commandBus.use(people);

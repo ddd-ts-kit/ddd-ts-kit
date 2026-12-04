@@ -1,13 +1,12 @@
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import type { DomainEventCallback, DomainEventPhase } from '@ddd-ts-kit/kernel/application';
 import {
   InMemoryDomainEventDispatcher,
   InMemoryErrorReporter,
   InMemoryLogger,
   dispatchingOnSave,
   reportAfterCommitFailures,
-  type DomainEvent,
-  type DomainEventCallback,
-  type DomainEventPhase,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 import { Parcel } from './parcel';
 import { Parcels } from './parcels';
 import type { UnitOfWorkUnderContract } from './unit-of-work-under-contract';

@@ -12,7 +12,8 @@ tenant is, the four strategies and the propagation of the tenant are in
   `tenantCondition` and `ownTenantCondition` (Drizzle), `tenantWhere` and `ownTenantWhere` spread
   into the where (Prisma, TypeORM; `findFirst`, never `findUnique` or `save`: the key holds no
   tenant).
-- `tenantScopeOf` in every inserted row.
+- `tenantScopeOf` in every inserted row; an aggregate is saved with `saveTenantAggregate`, never
+  `saveAggregate`.
 - Never a table straight from the executor, the client or the manager; a read model store is
   built with its `tenant` option (`tenancy/scoped-statement`).
 - The condition is a conjunct of the statement: SQL binds `and` before `or`, so an alternative
@@ -32,6 +33,11 @@ tenant is, the four strategies and the propagation of the tenant are in
     an `orWhere` at its top, and the condition in its last `where` or an `andWhere` after it: a
     `where` resets what comes before it.
 - Reads may widen under an audited elevation, writes never.
+- The fake of the aggregate is confined too (`{ confinedTo: scope }` of `InMemoryRepository`), and
+  the contract spec runs `tenantIsolationContract` on the fake and on the adapter. A spec about
+  several tenants hands the fake the `executionScope` of its harness.
+- A read model in OpenSearch takes the tenancy of the platform (`SearchIndexes`), never its own:
+  [search.md](search.md).
 - A measure grouped then paged selects from the scoped query with `derivedTable`. A raw
   aggregate is fine in its select as a literal (bind a list as one value, `state = any(?)`,
   rather than interpolating placeholders); raw SQL that names a table, calls an unknown function

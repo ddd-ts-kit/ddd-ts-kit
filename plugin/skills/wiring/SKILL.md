@@ -25,6 +25,7 @@ first:
 - under `stack.http: nest`, read [nest.md](nest.md) first: the rest of Nest's request pipeline
   (controllers, guards, pipes, exception filters, interceptors) stays out of every context
   (`nest/no-parallel-pipeline`), and the file says where each tool of Nest goes;
+- for a container the kit does not wire, read [explicit.md](explicit.md) first;
 - under `stack.dependencies: listed`, or when `declarations/barrel-current` reports declarations
   an earlier version wrote, read [earlier-layouts.md](earlier-layouts.md) first.
 
@@ -45,14 +46,14 @@ first:
   `bind(Port)`), the port is imported as a value (`ports/value-import`).
 - A value that is not a port (settings, a database handle) is carried the same way: an
   abstract class with readonly members, bound to a plain object in the platform.
-- A fake of `test/fakes/` is bound in tests only. An outside system the application runs
+- A fake of `test/fakes/` (`<module>/test/fakes/` with modules) is bound in tests only. An outside system the application runs
   without (a sandbox, a demo) gets a simulated adapter instead,
   `npx ddd-ts-kit generate adapter <ctx> <Port> --kind simulated`: production code under
   `infrastructure/external/`, bound to the port like any adapter (kind `external`). A port has
   one adapter, so the simulated one and the remote one take turns; nothing picks one per
   environment.
 
-## Declared style (default with tsyringe)
+## Declared style (default on the containers of the kit)
 
 A class says what it is on its own file, and that is its registration. There is no
 `<context>.module.ts`.
@@ -66,7 +67,7 @@ A class says what it is on its own file, and that is its registration. There is 
 | scheduled job | `@Scheduled('<context>.<job>', { every } or { cron, timeZone })` |
 | projector of a read model | `@Projection('<context>.<name>')`, with `@On(definition)` on each method that applies an event |
 | policy | `@Policy(permission, { name })` |
-| adapter | `@Repository(Port)`, `@Gateway(Port)`, `@Adapter(Port, { kind })` |
+| adapter | `@Repository(Port)` (a repository, the store of a read model), `@Gateway(Port)`, `@Adapter(Port, { kind })` |
 
 - Nothing under `domain/` carries a decorator. Names (`consumer`, `name`) are string literals.
 - **The constructor states the dependencies, and nothing repeats it.** Each parameter is
@@ -132,5 +133,5 @@ const application = createTestApplication({
 The test application brings a fixed clock, sequential identifiers, in-memory buses, logger,
 metrics and error reporter. Replace every adapter that leaves the process by its fake; never
 mock a module. When several specs of a context share this arrangement,
-`npx ddd-ts-kit generate test-world <ctx>` writes it once, in `test/worlds/`. Details: skill
+`npx ddd-ts-kit generate test-world <ctx>` writes it once, in `test/worlds/` (`shared/test/worlds/` with modules). Details: skill
 `ddd-ts-kit:testing`.

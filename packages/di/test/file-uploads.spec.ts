@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import type { StoredFile } from '@ddd-ts-kit/kernel';
 import {
-  AcceptEveryFileScanner,
   Clock,
   Command,
   ErrorReporter,
@@ -9,11 +9,15 @@ import {
   FileStaging,
   FileUpload,
   IdGenerator,
+} from '@ddd-ts-kit/kernel/application';
+import {
+  AcceptEveryFileScanner,
   InMemoryFileStorage,
+  StorageFileStaging,
   TenantFileKeys,
-  type StoredFile,
-} from '@ddd-ts-kit/kernel';
-import { createTestApplication, defineContextModule } from '../src';
+} from '@ddd-ts-kit/kernel/files';
+import { defineContextModule } from '../src';
+import { createTestApplication } from './support/on-container';
 
 const PDF = Buffer.from('%PDF-1.7\n%%EOF\n');
 
@@ -47,7 +51,9 @@ describe('a command that carries a file, through the command bus of the applicat
 
         builder
           .bind(FileStaging)
-          .toFactory((resolve) => new FileStaging(storage, new AcceptEveryFileScanner(), resolve(ErrorReporter)));
+          .toFactory(
+            (resolve) => new StorageFileStaging(storage, new AcceptEveryFileScanner(), resolve(ErrorReporter)),
+          );
 
         builder.command(AttachDocument).handledBy(AttachDocumentHandler, []);
       },

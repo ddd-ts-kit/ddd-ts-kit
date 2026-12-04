@@ -5,7 +5,7 @@ import { consume, subscribeAll } from '@ddd-ts-kit/events';
 {{#unless consumer.transactional}}
 import { on, subscribeAll } from '@ddd-ts-kit/events';
 {{/unless}}
-import { dataSubjectErasedV1 } from '@ddd-ts-kit/kernel';
+import { dataSubjectErasedV1 } from '@ddd-ts-kit/kernel/application';
 import { {{personal.names.adapter}} } from '{{alias.context}}/infrastructure/persistence/{{personal.names.adapterKebab}}.repository{{alias.ext}}';
 import { DataSubjectErasedIntegrationHandler } from '{{alias.context}}/application/integration/handlers/data-subject-erased.integration-handler{{alias.ext}}';
 @@reactions

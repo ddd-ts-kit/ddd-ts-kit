@@ -1,8 +1,9 @@
 // The runs of a context-builder agent, loaded by the guard only when such an agent calls a tool or
 // starts or stops: every other call of the guard skips it. Counts the agent's tool calls inside the
 // guard calls that already run (pre-bash, pre-write), warns it twice before its turn limit, and
-// records in its worktree what `worker-scope --resume` reads back. Fails open, like the guard.
-import { spawnSync } from 'node:child_process';
+// records in its worktree what `worker-scope --resume` reads back. The stop of a session that leaves
+// architecture errors reads it too, to know whether a builder it launched still works. Fails open,
+// like the guard.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,8 +12,6 @@ import { writeKitFile } from './kit-files.mjs';
 const AGENT_FILE = '.ddd-ts-kit/agent.json';
 const REPORT_FILE = '.ddd-ts-kit/report.md';
 const VERIFICATION_FILE = '.ddd-ts-kit/verification.json';
-// The most read of an answer of git, as in the guard.
-const ANSWER_BYTES = 64 * 1024 * 1024;
 
 // Calibration. The guard sees the shell and the writes (Bash, Write, Edit, MultiEdit), never the
 // reads (Read, Grep, Glob): its count is below the turns taken. Two real context-builder runs,
@@ -25,6 +24,11 @@ const ANSWER_BYTES = 64 * 1024 * 1024;
 const FIRST = { left: 30, counted: 0.75 };
 const SECOND = { left: 12, counted: 0.85 };
 
+// A builder seen this recently, and not stopped since, still works: the bound `worker-scope --resume`
+// reads its record with. A stop at the turn limit runs no hook, so the time since its last counted
+// call alone ends a run nothing stopped.
+const WORKING_MINUTES = 3;
+
 const NOTICES = {
   first:
     'ddd-ts-kit: your turn limit is near (about 30 turns left, or more). Finish the slice under way; start no other one (list it as not done in your report).',
@@ -35,7 +39,8 @@ const NOTICES = {
 /**
  * Counts one tool call of a builder and answers the notice it is due, if any. `places.state` is
  * the file of its run in the guard's folder; `places.worker` the project of its worktree when the
- * call shows it (its scope file is there), else the one recorded earlier.
+ * call shows it (its scope file is there), else the one recorded earlier; `places.git` the git of
+ * the guard, its output or none, which runs only where the guard runs it.
  */
 export function countCall(input, places, command) {
   const run = readJson(places.state) ?? newRun();
@@ -47,9 +52,9 @@ export function countCall(input, places, command) {
   if (notice) {
     run.notices = notice === 'second' ? ['first', 'second'] : ['first'];
   }
-  writeJson(places.state, { ...run, ...(worker ? { worker } : {}) });
+  writeJson(places.state, { ...run, ...(worker ? { worker } : {}), ...seenNow(input) });
   if (worker) {
-    recordAgent(worker, { input, run, command });
+    recordAgent(places.git, worker, { input, run, command });
   }
   return notice ? NOTICES[notice] : undefined;
 }
@@ -58,9 +63,9 @@ export function countCall(input, places, command) {
 export function startRun(input, places) {
   const previous = readJson(places.state);
   const run = { ...newRun(), run: (previous?.run ?? 0) + 1, ...(previous?.worker ? { worker: previous.worker } : {}) };
-  writeJson(places.state, run);
+  writeJson(places.state, { ...run, ...seenNow(input) });
   if (run.worker) {
-    recordAgent(run.worker, { input, run, command: undefined, calls: 0 });
+    recordAgent(places.git, run.worker, { input, run, command: undefined, calls: 0 });
   }
 }
 
@@ -68,15 +73,22 @@ export function startRun(input, places) {
  * The agent ends on its own (a stop at the turn limit runs no hook). Records the stop in its
  * worktree, with `outside`, what the guard found outside its scope, for the conductor, in the record
  * and in the report. Once a run, keeps it going with one instruction when it would leave a slice that
- * passed verify-slice uncommitted, no current report, or a file outside its scope.
+ * passed verify-slice uncommitted, no current report, or a file outside its scope. A stop it does
+ * not keep going is recorded in the state of the run: that builder works no more.
  */
 export function stopRun(input, places, outside) {
   const run = readJson(places.state);
-  if (!run?.worker || !existsSync(run.worker)) {
+  if (!run) {
     return undefined;
   }
+  const reason = run.worker && existsSync(run.worker) ? keptGoing(input, places, { run, outside }) : undefined;
+  writeJson(places.state, reason ? { ...run, stopBlocked: run.run } : { ...run, stoppedAt: new Date().toISOString() });
+  return reason;
+}
+
+function keptGoing(input, places, { run, outside }) {
   writeReport(run.worker, input, outside);
-  const slice = sliceState(run.worker);
+  const slice = sliceState(places.git, run.worker);
   const agent = readJson(join(run.worker, AGENT_FILE));
   if (agent) {
     writeJson(join(run.worker, AGENT_FILE), {
@@ -84,14 +96,30 @@ export function stopRun(input, places, outside) {
       lastStop: { at: new Date().toISOString(), reportCurrent: slice.reportCurrent, ...(outside ? { outside } : {}) },
     });
   }
-  if (input.stop_hook_active || run.stopBlocked === run.run) {
-    return undefined;
-  }
-  const reason = stopReason(slice, outside);
-  if (reason) {
-    writeJson(places.state, { ...run, stopBlocked: run.run });
-  }
-  return reason;
+  return input.stop_hook_active || run.stopBlocked === run.run ? undefined : stopReason(slice, outside);
+}
+
+/**
+ * How many builders `session` launched still work in the checkout `root`, read in the states of the
+ * runs `files`: seen within the bound and not stopped since, in that checkout or in no worktree of
+ * their own (a builder in its worktree leaves nothing wrong in another checkout). A session with no
+ * id has none, and a state that says less than that counts for none: in doubt, the stop is refused.
+ */
+export function workingBuilders(files, { session, root }) {
+  return files
+    .map(readJson)
+    .filter((run) => session && run?.session === session && (run.worker ?? root) === root && isWorking(run)).length;
+}
+
+function isWorking({ lastSeen, stoppedAt }) {
+  const seen = Date.parse(lastSeen);
+  const stopped = stoppedAt === undefined ? Number.NEGATIVE_INFINITY : Date.parse(stoppedAt);
+  return Math.abs(Date.now() - seen) < WORKING_MINUTES * 60_000 && stopped < seen;
+}
+
+// The session that launched the builder and the time of this sign of it, kept in the state of its run.
+function seenNow(input) {
+  return { session: input.session_id ?? '', lastSeen: new Date().toISOString() };
 }
 
 function stopReason(slice, outside) {
@@ -173,7 +201,7 @@ export function limitOf() {
 
 // What the conductor reads of the agent: its id, its run, when it was last seen, its counted
 // calls, and the calls each committed row took (a `git commit` naming its `Slice:`).
-function recordAgent(worker, { input, run, command, calls }) {
+function recordAgent(git, worker, { input, run, command, calls }) {
   const file = join(worker, AGENT_FILE);
   const known = readJson(file) ?? {};
   const now = new Date().toISOString();
@@ -189,7 +217,7 @@ function recordAgent(worker, { input, run, command, calls }) {
     sessionId: input.session_id ?? '',
     run: run.run,
     runStartedAt: sameRun ? known.runStartedAt : run.startedAt,
-    runStartHead: sameRun ? known.runStartHead : gitLine(worker, ['rev-parse', 'HEAD']),
+    runStartHead: sameRun ? known.runStartHead : gitLine(git, worker, ['rev-parse', 'HEAD']),
     lastSeen: now,
     toolCalls: calls ?? run.calls,
     rowCosts,
@@ -200,14 +228,14 @@ function recordAgent(worker, { input, run, command, calls }) {
 
 // Whether the report is current (written after the last commit and the last change of the slice),
 // and whether a verification that passed at this commit is left uncommitted with nothing changed since.
-function sliceState(worker) {
+function sliceState(git, worker) {
   const scope = readJson(join(worker, '.ddd-ts-kit', 'worker.json'));
   const contextsDir = readJson(join(worker, 'ddd-ts-kit.config.json'))?.contextsDir ?? 'src/contexts';
-  const inSlice = changedPaths(worker).filter(
+  const inSlice = changedPaths(git, worker).filter(
     (path) => path.startsWith(`${contextsDir}/${scope?.context}/`) || /^test\/e2e\/[^/]+\.e2e\.spec\.ts$/.test(path),
   );
   const changed = inSlice.map((path) => modifiedAt(join(worker, path)));
-  const committed = Number(gitLine(worker, ['log', '-1', '--format=%ct']) ?? 0) * 1000;
+  const committed = Number(gitLine(git, worker, ['log', '-1', '--format=%ct']) ?? 0) * 1000;
   const report = modifiedAt(join(worker, REPORT_FILE));
   const verification = readJson(join(worker, VERIFICATION_FILE));
   const verifiedAt = Date.parse(verification?.at ?? '');
@@ -216,12 +244,12 @@ function sliceState(worker) {
     verifiedUncommitted:
       verification?.ok === true &&
       inSlice.length > 0 &&
-      verification.head === gitLine(worker, ['rev-parse', 'HEAD']) &&
+      verification.head === gitLine(git, worker, ['rev-parse', 'HEAD']) &&
       changed.every((time) => time <= verifiedAt),
   };
 }
 
-function changedPaths(worker) {
+function changedPaths(git, worker) {
   const status = git(worker, ['status', '--porcelain=v1', '-z', '--untracked-files=all']) ?? '';
   const entries = status.split('\0');
   const paths = [];
@@ -242,22 +270,7 @@ function modifiedAt(file) {
   }
 }
 
-// Neither a core.fsmonitor planted in the config nor a hook planted in the repository runs on this git.
-function git(directory, args) {
-  const run = spawnSync(
-    'git',
-    ['-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '--no-optional-locks', ...args],
-    {
-      cwd: directory,
-      encoding: 'utf8',
-      timeout: 3000,
-      maxBuffer: ANSWER_BYTES,
-    },
-  );
-  return run.status === 0 ? run.stdout : undefined;
-}
-
-function gitLine(directory, args) {
+function gitLine(git, directory, args) {
   return git(directory, args)?.trim() || null;
 }
 

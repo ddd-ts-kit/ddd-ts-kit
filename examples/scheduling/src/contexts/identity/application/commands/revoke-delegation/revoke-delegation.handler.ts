@@ -1,4 +1,4 @@
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { UnknownDelegation } from '@/contexts/identity/domain/errors/unknown-delegation.error';
 import type { DelegationRepository } from '@/contexts/identity/domain/repositories/delegation.repository';

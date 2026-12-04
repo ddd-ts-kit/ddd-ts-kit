@@ -1,3 +1,4 @@
+import { onKitContainer } from '../../config';
 import type { Config } from '../../config';
 import type { InitFile } from './init-file';
 import { WITH_DATABASE } from '../../stack/with-database';
@@ -45,6 +46,8 @@ function onDatabase(orm: string, opening: string): Variants {
     [INERT, opening],
     ['persistence-over.ts', orm],
     ['open-test-database.ts', orm],
+    // The read model tables of the database, checked in one pass at the start and by `npm run db:read-models`.
+    ['read-model-tables.ts'],
     // The stores of the kit as the platform wires them, held to their contracts with the capabilities of the stack.
     ['persistence.contract.spec.ts'],
   ];
@@ -77,6 +80,14 @@ export function persistenceFiles(config: Config): InitFile[] {
     // The global setup that saves the test database once per run, for each spec to open a copy of it; Jest names its teardown apart.
     ...when(WITH_DATABASE.includes(orm), [
       ['test/support/test-database-template.ts', 'init/platform/database/test-database-template.ts.tpl'],
+      // On a server, whatever the ORM: the database of one caller, the run that copies and empties the migrated one,
+      // and what a run is made of. The tables a run does not empty are the list of the project.
+      ...['clone', 'run', 'session', 'leftovers', 'budget', 'copy', 'emptying', 'server', 'kept'].map(
+        (part): InitFile => [
+          `test/support/test-database-${part}.ts`,
+          `init/platform/database/test-database-${part}.ts.tpl`,
+        ],
+      ),
     ]),
     ...when(tests === 'jest' && WITH_DATABASE.includes(orm), [
       ['test/support/test-database-teardown.ts', 'init/platform/database/test-database-teardown.ts.tpl'],
@@ -86,5 +97,5 @@ export function persistenceFiles(config: Config): InitFile[] {
 
 /** The script that lists the routes and the hand-wired architecture test compose the application without a database to reach. */
 function composesWithoutConnecting(config: Config): boolean {
-  return config.stack.http !== 'none' || config.stack.di !== 'tsyringe';
+  return config.stack.http !== 'none' || !onKitContainer(config);
 }

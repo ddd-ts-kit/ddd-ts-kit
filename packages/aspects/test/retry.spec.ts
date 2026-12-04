@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TransactionTimeoutError } from '@ddd-ts-kit/kernel';
+import { TransactionTimeoutError } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   BulkheadFullError,
   CircuitOpenError,

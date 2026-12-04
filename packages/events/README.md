@@ -10,7 +10,7 @@ document and event catalog generated from the declarations.
 npm i @ddd-ts-kit/events @ddd-ts-kit/validation zod
 ```
 
-![One integration event through the package: inside the transaction of the command, the aggregate records a domain event, its publisher creates the integration event from its declaration and publishes it to the IntegrationEventPublisher port, bound to the OutboxPublisher, which appends a pending record to the outbox table; after the commit the OutboxRelay claims the record and publishes it to the broker or the in-memory bus, which delivers it at least once to consume in the consuming context, which deduplicates it and runs the handler, here the command IssueInvoice. One declaration feeds the producer, the consumer, the registry, the AsyncAPI document and the catalog](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/events-package-place.svg)
+![One integration event through the package: inside the transaction of the command, the aggregate records a domain event, its publisher creates the integration event from its declaration and publishes it to the IntegrationEventPublisher port, bound to the OutboxPublisher, which appends a pending record to the outbox table; after the commit the OutboxRelay claims the record and publishes it to the broker or the in-memory bus, which delivers it at least once to consume in the consuming context, which deduplicates it and runs the handler, here the command IssueInvoice. One declaration feeds the producer, the consumer, the registry, the AsyncAPI document and the catalog](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/events-package-place.svg)
 
 ## What is in the package
 
@@ -38,7 +38,12 @@ change.
 ```ts
 import { z } from 'zod';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
-import { InMemoryEventBus, InMemoryProcessedEventStore, InMemoryUnitOfWork, SystemClock } from '@ddd-ts-kit/kernel';
+import {
+  InMemoryEventBus,
+  InMemoryProcessedEventStore,
+  InMemoryUnitOfWork,
+  SystemClock,
+} from '@ddd-ts-kit/kernel/infrastructure';
 import {
   consume,
   defineIntegrationEvent,
@@ -191,7 +196,7 @@ writes under the payload which fields are personal and whose, AsyncAPI extends t
 that copies one of those fields keeps a copy of the person: it declares it with `personalFields`
 next to its mapper, and erases it when the platform announces the erasure of that person.
 
-That announcement is `dataSubjectErasedV1` of `@ddd-ts-kit/kernel`, type
+That announcement is `dataSubjectErasedV1` of `@ddd-ts-kit/kernel/application`, type
 `privacy.data-subject.erased`, payload `{ subjectId, erasedAt }`: the id of the person and nobody else (who asked is in the audit trail),
 the event erases nothing by itself and carries nothing to erase. It lives in the kernel, since
 the application layer of every context handles it, and it is shaped as a definition of this
@@ -212,7 +217,7 @@ never declared `phase: 'after-commit'`: the transaction that would hold its outb
 
 ```ts
 // contexts/ordering/application/integration/publishers/order-placed.publisher.ts
-import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @DomainEventHandler(OrderPlacedEvent)
@@ -274,8 +279,15 @@ export const messagingModule = defineContextModule({
 <!-- checked sample -->
 ```ts
 // main.ts
-import { createApplication, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
-import { Clock, ExecutionScope, Logger, scopedPublisher, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
+import {
+  Clock,
+  ExecutionScope,
+  Logger,
+  scopedPublisher,
+  type IntegrationEventPublisher,
+} from '@ddd-ts-kit/kernel/application';
 import {
   createEventRegistry,
   OutboxPublisher,
@@ -342,7 +354,7 @@ check, `store.purgePublished(before)` keeps the table small, and
 whatever their status (`personalEventsInOutbox(store, events)` gives it to `eraseDataSubject` as a
 copy; a generated project reads the list `ddd-ts-kit docs` writes).
 
-![The life of an outbox record: appended pending by the commit of the command, claimed by the relay when it is due, published then purged; a failed publication leaves it pending until its next attempt, after an exponential backoff; after maxAttempts attempts it is dead until retryDead puts it back pending](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/transactional-outbox-record-lifecycle.svg)
+![The life of an outbox record: appended pending by the commit of the command, claimed by the relay when it is due, published then purged; a failed publication leaves it pending until its next attempt, after an exponential backoff; after maxAttempts attempts it is dead until retryDead puts it back pending](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/transactional-outbox-record-lifecycle.svg)
 
 The relay publishes the records of a batch one by one, so one event the provider refuses does
 not fail its neighbours. With the defaults (`baseMs: 1000`, `factor: 2`, `maxMs: 300000`,
@@ -358,7 +370,7 @@ not fail its neighbours. With the defaults (`baseMs: 1000`, `factor: 2`, `maxMs:
 The delay is `min(maxMs, baseMs * factor ** (attempts - 1))`; pass `backoff: { baseMs, factor, maxMs }`
 to change it. `code` is the `code` of the error when it is shaped like an identifier, else its
 class name: never its message, which may quote the payload, so `onFailure` can be logged as it
-is.
+is. What `onFailure` throws is dropped: a hook that fails never aborts a tick nor stops the relay.
 
 **Tracing across the outbox.** The envelope carries `traceparent`, and every outbox store
 persists and restores it exactly (the contract suite checks it). With
@@ -414,20 +426,20 @@ key is still pending or failed. The price is head-of-line blocking: one event th
 published holds back every later event of its key (and only of its key) until it goes out or
 is dead. Events for which `keyOf` gives `undefined` are not ordered.
 
-![Five records in the outbox, in the order they were appended: A1, A2, B1, A3, B2, where A is the key order-1 and B the key order-2, and the publication of A1 fails. With the default ordering, A2, B1, A3 and B2 are published in the same tick and A1 is retried later, so A2 and A3 overtake A1. With ordering per-key, B1 and B2 are published, A2 and A3 are held with the code OUTBOX_HELD_FOR_ORDER, and once A1 goes out on its retry, A2 then A3 follow in order](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/events-package-per-key-ordering.svg)
+![Five records in the outbox, in the order they were appended: A1, A2, B1, A3, B2, where A is the key order-1 and B the key order-2, and the publication of A1 fails. With the default ordering, A2, B1, A3 and B2 are published in the same tick and A1 is retried later, so A2 and A3 overtake A1. With ordering per-key, B1 and B2 are published, A2 and A3 are held, postponed with A1, and once A1 goes out on its retry, A2 then A3 follow in order](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/events-package-per-key-ordering.svg)
 
 What it relies on, and what it does not give:
 
 - **Run a single relay.** The memory of which record blocks which key lives in the relay, not
-  in the store: the `OutboxStore` port is unchanged, and `claimBatch` alone cannot tell that an
+  in the store: the `OutboxStore` port keeps no key, and `claimBatch` alone cannot tell that an
   earlier record is waiting for its retry. Two relays side by side publish concurrently.
 - **A restart forgets it.** If the process restarts while a record is in backoff or leased,
   a later record of the same key that becomes due first is published first, once. Strict
   ordering across restarts needs the key stored with the record and a claim that skips keys
   with an earlier unpublished row: a change of the port and of the table, not done here.
-- A record held back is rescheduled with the head of its key and shows in `stats().failed`
-  with the code `OUTBOX_HELD_FOR_ORDER`; the claims it spends waiting are not counted as
-  delivery attempts by this relay.
+- A record held back is postponed with the head of its key (`store.postpone(id, until)`): it
+  waits, it did not fail. The claims it spends waiting are not attempts, and it does not show in
+  `stats().failed` unless one of its own publications failed before.
 - A **dead** record stops blocking its key (`onFailure` reports it with `dead: true`). Set
   `maxAttempts: Infinity` if a key must rather stay blocked than skip an event.
 - The broker and the consumer must keep the order too: one partition or one queue with a
@@ -446,7 +458,7 @@ handler by hand:
 
 ```ts
 // contexts/billing/application/integration/handlers/invoice-on-order-placed.integration-handler.ts
-import { CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { CommandBus, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { orderPlaced, type OrderPlaced } from '@/contexts/ordering/published-language';
 
@@ -499,7 +511,7 @@ back, because its mark was rolled back with the rest. The command bus middleware
 unit of work (a nested `run` joins the outer transaction), so the handler needs nothing
 special.
 
-![One delivery through consume: the declaration parses the event; another type or version is skipped without a mark; an invalid payload throws InvalidEventPayloadError, so the provider retries or dead-letters it. A valid event enters one unit of work, inside the execution scope when one is given: the processed-event store marks the pair of the consumer and the event id; when the pair was already marked, the handler is skipped; otherwise the handler runs, and its success commits the mark with the state change, while its failure rolls both back, so the redelivery is handled](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/events-package-consume.svg)
+![One delivery through consume: the declaration parses the event; another type or version is skipped without a mark; an invalid payload throws InvalidEventPayloadError, so the provider retries or dead-letters it. A valid event enters one unit of work, inside the execution scope when one is given: the processed-event store marks the pair of the consumer and the event id; when the pair was already marked, the handler is skipped; otherwise the handler runs, and its success commits the mark with the state change, while its failure rolls both back, so the redelivery is handled](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/events-package-consume.svg)
 
 The consumer name is the idempotency scope: two consumers of the same event each handle it
 once, and renaming a consumer makes it handle again every event it is redelivered. Write it
@@ -620,9 +632,8 @@ not guarantee.
   (the in-memory signal, or `LISTEN/NOTIFY` on PostgreSQL) and keep a long interval as the
   safety net.
 - **Publisher requirements.** None beyond the port. The in-memory bus runs the handlers inside
-  `publish` and rejects when one fails, with an `AggregateError` by default; built with
-  `{ failures: 'as-thrown' }`, it rejects with the error of a single failed handler as it is,
-  and the relay stores its `code` (`CONCURRENCY_CONFLICT`) as `lastErrorCode`. The relay then
+  `publish` and rejects when one fails, with the error of a single failed handler as it is:
+  the relay stores its `code` (`CONCURRENCY_CONFLICT`) as `lastErrorCode`. The relay then
   retries the record, so the retry policy of the consumers IS the backoff of the relay.
 - **Consumer requirements.** `consume` with the processed-event store and the unit of work of
   the consuming context. A redelivery runs every handler of the type again, so every one of
@@ -688,12 +699,19 @@ not guarantee.
 
 ### What to monitor on the outbox
 
-`store.stats()` gives `{ pending, failed, dead }`; expose them as gauges.
+`store.stats()` gives `{ pending, failed, dead }`. A relay given `metrics` (the kernel `Metrics`
+port) sets them after each tick as the gauges `outbox_pending`, `outbox_failed` and
+`outbox_dead`; the `startOutboxRelay` of a generated project passes the metrics of the
+application.
+
+```ts
+const relay = new OutboxRelay({ store, publisher: broker, clock, metrics });
+```
 
 | Signal | Meaning | Reaction |
 |---|---|---|
 | `dead > 0` | records gave up after `maxAttempts` | alert; fix the cause, then `retryDead` |
-| `failed > 0` for long | the provider refuses or is down; under `per-key`, held records count here too (`OUTBOX_HELD_FOR_ORDER`) | look at the codes given to `onFailure` |
+| `failed > 0` for long | the provider refuses or is down; a record held for order behind a failed one does not count here | look at the codes given to `onFailure` |
 | `pending` growing | the relay is slower than the producers, or stopped | check that it runs; raise `batchSize` |
 | age of the oldest pending record | the real delivery delay | alert above your tolerance; it is one query on the table (`min(created_at) where status = 'pending'`), `stats()` does not carry it |
 | `onFailure({ kind: 'tick' })` | the store itself failed | database health |

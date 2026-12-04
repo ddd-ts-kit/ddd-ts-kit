@@ -10,12 +10,25 @@ logger, no dependency at all. It is the only package of the kit `domain/` may im
 npm i @ddd-ts-kit/kernel
 ```
 
-Three entries: `@ddd-ts-kit/kernel` (the building blocks, the ports, the standard interfaces and
-their doubles), `@ddd-ts-kit/kernel/declarations` (the decorators with which a class says
-what it is, see "Declarations") and `@ddd-ts-kit/kernel/testing` (the recording buses of a
-spec, see "The spec of a reaction").
+One entry per layer and per topic of infrastructure, and a name lives in exactly one:
 
-![The domain and the application of a bounded context import the kernel; the kernel declares the ports as abstract classes; its own doubles, the adapter packages of the kit and the infrastructure of the context implement them; the platform binds one implementation to each port at start-up](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/kernel-ports-and-implementations.svg)
+| Entry | What it holds | Imported by |
+|---|---|---|
+| `@ddd-ts-kit/kernel` | the tactical patterns of the domain: `AggregateRoot`, `Entity`, `ValueObject`, `DomainEvent`, `EventSourcedAggregate`, the errors and refusals, `Result`, `StateMachine`, `Repository`, `StoredFile`, and three things a domain decides on: the stamp of the last event heard and its order (`EventStamp`, `isNewer`), the grammar of a tenant id (`isTenantId`), the text that stands for an erased personal value (`ERASED_PERSONAL_DATA`). It imports no Node built-in, no package and no file of another entry | `domain/`, and every layer above it |
+| `@ddd-ts-kit/kernel/application` | what a use case and its ports are written with: the ports (`Clock`, `UnitOfWork`, `Logger`, ...), `Command` and `Query`, the actor, the session, the execution context, pagination, criteria, jobs, tenancy, personal data, the types of files and of stored events, the code list of the kit (`KitCodes`). It loads no Node built-in | `application/`, and the layers that call it |
+| `@ddd-ts-kit/kernel/declarations` | the decorators with which a class says what it is (see "Declarations") | `application/`, `infrastructure/`, `presentation/` |
+| `@ddd-ts-kit/kernel/infrastructure` | the single-process adapters (`InMemoryCommandBus`, `InMemoryUnitOfWork`, `InMemoryCache`, `SystemClock`, `UuidGenerator`, the `Noop*`), the unit of work and the domain events on save, `aggregateMapper`, `optimisticUpdate`, the errors an adapter raises on what a database answered (`UniqueViolationError`, a `ConflictError`; `TransactionConflictError`, a `ConcurrencyError`; `TransactionTimeoutError`), the `AsyncLocalStorage` scopes | `infrastructure/` and the platform |
+| `@ddd-ts-kit/kernel/event-sourcing` | the event stores (`InMemoryEventStore`, `PostgresEventStore`), `EventSourcedRepository`, `EventSerializer`, `PersonalDataCipher`, snapshots, checkpoints, `CatchUpSubscription` | `infrastructure/` and the platform |
+| `@ddd-ts-kit/kernel/files` | the file storage connectors (`LocalFileStorage`, `InMemoryFileStorage`), `StorageFileStaging`, `FileInspection`, `TenantFileKeys`, `fileUploadsMiddleware` | the platform |
+| `@ddd-ts-kit/kernel/read-model` | the read model stores (`TableReadModelStore`, `InMemoryReadModelStore`, `ShadowReadModelStore`), `ProjectionRebuild`, `ReadModelTables` | `infrastructure/` and the platform |
+| `@ddd-ts-kit/kernel/testing` | the doubles of a spec: `FixedClock`, `SequentialIdGenerator`, `FixedActorContext`, `FixedExecutionScope`, `RecordingCommandBus`, `RecordingQueryBus` (see "The spec of a reaction") | tests |
+
+The root exports the domain alone, and a name lives in one entry. `ddd-ts-kit check` and the
+ESLint plugin hold the layers to it (`layer/domain-purity`, `layer/application-inward`): `domain/`
+imports the root only, `application/` the root, `/application` and `/declarations`. A project
+written when the root exported every name moves in one command, `npx ddd-ts-kit kernel-entries`.
+
+![The domain and the application of a bounded context import the kernel; the kernel declares the ports as abstract classes; its own doubles, the adapter packages of the kit and the infrastructure of the context implement them; the platform binds one implementation to each port at start-up](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kernel-ports-and-implementations.svg)
 
 The kernel says **what** a context needs (a `Clock`, a `UnitOfWork`, a `Logger`) and never
 **how**: every port is an abstract class with abstract members only. Its implementations live
@@ -29,25 +42,25 @@ starts, so a business rule never changes with a library.
 
 | Area | Exports |
 |---|---|
-| Domain | `Entity`, `AggregateRoot` (version, recorded events), `ValueObject`, `DomainEvent`, `DomainError` with a stable `code`, `ConceptError` (the errors of one concept, each built by a static factory: see "Domain errors"), `DomainRefusal` (one class per refusal, built by static factories), `FactualRefusal`, `isRefusal`, `CodeOf`, `RefusalOf`, `Refusal`, `RefusalFacts`, the generic `InvariantViolation`, `NotFoundError`, `ConflictError` (and `UniqueViolationError`, a value a unique constraint keeps already held), `ConcurrencyError`, `PreconditionFailedError`, `Result` with `ok`, `err`, `unwrap` |
+| Domain | `Entity`, `AggregateRoot` (version, recorded events), `ValueObject`, `DomainEvent`, `DomainError` with a stable `code`, `ConceptError` (the errors of one concept, each built by a static factory: see "Domain errors"), `DomainRefusal` (one class per refusal, built by static factories), `FactualRefusal`, `isRefusal`, `CodeOf`, `RefusalOf`, `Refusal`, `RefusalFacts`, the generic `InvariantViolation`, `NotFoundError`, `ConflictError`, `ConcurrencyError`, `PreconditionFailedError`, `Result` with `ok`, `err`, `unwrap` |
 | Ports | `Clock`, `IdGenerator`, `UnitOfWork`, `Repository` (abstract classes: each one is its own injection token), `UseCase`, `DependencyKind` (the roles a binding declares, read by di, tracing and aspects: `repository`, `gateway`, `external`, `use-case`, `publisher`, `consumer`, `domain-event-handler`, `job`) |
 | Buses | `Command`, `Query`, `CommandBus`, `QueryBus`, `BusMiddleware`, the in-process `InMemoryCommandBus` and `InMemoryQueryBus` (`register(type, handler, { context })` names the bounded context in `MessageInfo`), `unitOfWorkMiddleware` |
-| Events | `IntegrationEvent`, `IntegrationEventPublisher`, `IntegrationEventSubscriber`, `EventBus` (both at once), `EventSubscribers` (the subscriber of each bounded context), `ProcessedEventStore`, `idempotent`, `InMemoryEventBus` (runs every handler of an event, then rejects with an `AggregateError` of the failures; with `{ failures: 'as-thrown' }`, the default in a later minor version, the failure of a single handler is rethrown as it is, with its `code`), `EventBusFailures`, `DomainEventDispatcher`, `IntegrationEventCallback` and `DomainEventCallback` (the functions a subscriber and a dispatcher are given), `executionContextOfEvent`, `inEventScope`, `scopedPublisher`, `EventDelivery` (what a provider says of one delivery: attempt, last attempt, transport, source, consumer), `messagingSystemOf` |
-| Domain events and the unit of work | `dispatchingOnSave` (the wrapper that makes a repository hand over what the aggregates it is given recorded), `announceDomainEvents`, `withinUnitOfWork` (what every `UnitOfWork.run` is built on: queue, dispatch before the commit, `after-commit` phase), `unitOfWorkStage` and `UnitOfWorkStage`, `DomainEventPhase`, `DomainEventSubscription`, `SaveAfterCommitError`, `AfterCommitFailure`, `reportAfterCommitFailures`, `InMemoryDomainEventDispatcher` |
+| Events | `IntegrationEvent`, `IntegrationEventPublisher`, `IntegrationEventSubscriber`, `EventBus` (both at once), `EventSubscribers` (the subscriber of each bounded context), `ProcessedEventStore`, `idempotent`, `InMemoryEventBus` (runs every handler of an event, then rejects with the failure of a single handler as it is, with its `code`, and with an `AggregateError` of several; an event is delivered and logged in `published` as a broker carries it, as JSON: a copy, a `Date` as its text, an event JSON cannot carry refused), `DomainEventDispatcher`, `IntegrationEventCallback` and `DomainEventCallback` (the functions a subscriber and a dispatcher are given), `executionContextOfEvent`, `inEventScope`, `scopedPublisher`, `EventDelivery` (what a provider says of one delivery: attempt, last attempt, transport, source, consumer), `messagingSystemOf` |
+| Domain events and the unit of work | `dispatchingOnSave` (the wrapper that makes a repository hand over what the aggregates it is given recorded), `announceDomainEvents`, `unitOfWorkOver` (what every `UnitOfWork` is built on: queue, dispatch before the commit, `after-commit` phase), `UnscopedUnitOfWorkError`, `UnitOfWorkAbortedError`, `unitOfWorkStage` and `UnitOfWorkStage`, `DomainEventPhase`, `DomainEventSubscription`, `SaveAfterCommitError`, `AfterCommitFailure`, `reportAfterCommitFailures`, `InMemoryDomainEventDispatcher` |
 | State machines | `defineStateMachine`, `StateMachine`, `TransitionError`, `InvalidStateMachineError`, `mermaidOfStateMachine` (see "State machines") |
 | Actor | `Actor`, `AuthorizedCommand`, `AuthorizedQuery`, `ActorContext`, `systemActor` |
-| Standard interfaces | `Session`, `ExecutionContext` and `ExecutionScope`, `Logger`, `Metrics`, `ErrorReporter`, `Cache`, `CacheInvalidation` and `CachePurger` (with `cacheTag`, `tenantCacheTags`, `CachePurgeRequest`, `PublishedCacheInvalidation`, `PurgingPublisher`, `RepeatedCachePurger`: see "Purging the HTTP caches"), `Lock`, `RateLimiter`, `Page` and `PageRequest`, `AuditStamp`, `TenantScoped`, `AuditTrail`, `AuditReader` and `AuditEntry` |
+| Standard interfaces | `Session`, `ExecutionContext` and `ExecutionScope`, `Logger`, `Metrics`, `ErrorReporter`, `Cache`, `CacheInvalidation` and `CachePurger` (with `cacheTag`, `tenantCacheTags`, `CachePurgeRequest`, `PublishedCacheInvalidation`, `PurgingPublisher`, `RepeatedCachePurger`: see "Purging the HTTP caches"), `Lock`, `RateLimiter`, `Page` and `PageRequest`, `AuditStamp`, `TenantScoped`, `AuditTrail`, `AuditReader` and `AuditEntry`, `safely` (runs a hook, a logger or a meter and drops what it throws: observation never breaks what it observes) |
 | Scheduled jobs | `JobScheduler`, `ScheduledJob`, `JobExecution`, `JobSchedule`, `JobOptions`, `JobDefinition`, `JobRun`, `JobDescription`, `parseJobSchedule`, `describeJobSchedule`, `jobPolicy`, `executionContextOfJob` |
 | Background jobs | `JobQueue`, `BackgroundJob`, `BackgroundJobExecution`, `BackgroundJobPayloadSchema`, `processTimeoutDuePayload`, `EnqueueOptions`, `QueuedJob`, `QueuedJobStatus`, `backgroundJobPolicy`, `retryDelayMs`, `executionContextOfBackgroundJob`, `whenCommitted` (see "JobQueue") |
 | Process managers | `ProcessManager`, `ProcessDecision`, `ProcessRunner`, `ProcessStore`, `InMemoryProcessStore`, `UnreadableProcessStateError` (see "ProcessRunner and ProcessStore") |
-| Files | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (see "FileStorage, StoredFile, FileScanner") |
+| Files | `FileStorage`, `StoredFile`, `FileScanner`, `FileKeys`, `TenantFileKeys`, `FileStaging`, `StorageFileStaging`, `FileUpload`, `fileUploadsMiddleware`, `FileInspection`, `assertContent`, `FileError`, `InMemoryFileStorage`, `LocalFileStorage`, `PurgeStagedFiles` (see "FileStorage, StoredFile, FileScanner") |
 | Tenancy | `tenantScopeOf`, `tenantReachOf`, `acrossTenants`, `tenantKey`, `tenantCacheKey`, `isTenantId`, `TenantDirectory`, `InMemoryTenantDirectory` (see "Tenancy") |
 | Event sourcing | `EventSourcedAggregate`, `EventStore`, `defineStoredEvent`, `EventSerializer`, `EventSourcedRepository`, `SnapshotPolicy`, `personalData`, `PersonalDataCipher`, `CatchUpSubscription`, `EventStoreProjectionRebuild`, `InMemoryEventStore`, `PostgresEventStore` (see "Event sourcing") |
 | Personal data | `personalFields`, `PersonalDataErasure`, `PersonalDataExport`, `eraseDataSubject`, `exportDataSubject`, `PersonalDataExportDocument`, `inEachTenant`, `recordsInEachTenant`, `isDataSubjectId`, `PersonalDataRecord`, `InMemoryPersonalData` (see "Personal data") |
 | Read side | `Criteria`, `defineCriteria`, `validateCriteria`, `scoped`, `planCriteria`, `evaluateCriteria`, `pageOfPlan`, `hydrate`, `ReadModelStore`, `stampOf`, `TableReadModelStore`, `ProjectionRebuild`, `InMemoryReadModelStore` (see "Criteria", "Hydration" and "Projections") |
-| Persistence helpers | `optimisticUpdate`, `expectVersion` (the version a caller read, `If-Match` over HTTP, still the current one, else `PreconditionFailedError`: 412), `schemaNameOf`, `stampCreation`, `stampUpdate`, `tenantScopeOf`, `encodeCursor`, `decodeCursor` |
+| Persistence helpers | `aggregateMapper` (a mapper that declares the state and never the version), `loadedAt`, `optimisticUpdate`, `expectVersion` (the version a caller read, `If-Match` over HTTP, still the current one, else `PreconditionFailedError`: 412), `schemaNameOf`, `stampCreation`, `stampUpdate`, `restamped`, `tenantScopeOf`, `encodeCursor`, `decodeCursor` |
 | Error reporting | `ErrorReporter`, `ErrorReport`, `errorReportOf`, `reportOnce`, `isUnexpectedError`, `errorReportingMiddleware`, `DeadLetterReports`, `reportProcessFailures`, `NoopErrorReporter` |
-| Doubles | `FixedClock`, `SequentialIdGenerator`, `InMemoryUnitOfWork`, `FixedActorContext`, `FixedExecutionScope`, `InMemoryLogger`, `InMemoryMetrics`, `InMemoryErrorReporter`, `InMemoryCache`, `InMemoryCacheInvalidation`, `InMemoryCachePurger`, `InMemoryLock`, `InMemoryRateLimiter` |
+| Doubles | `FixedClock`, `SequentialIdGenerator`, `InMemoryUnitOfWork`, `RollbackMap`, `onRollback`, `FixedActorContext`, `FixedExecutionScope`, `InMemoryLogger`, `InMemoryMetrics`, `InMemoryErrorReporter`, `InMemoryCache`, `InMemoryCacheInvalidation`, `InMemoryCachePurger`, `InMemoryLock`, `InMemoryRateLimiter` |
 | Testing (`@ddd-ts-kit/kernel/testing`) | `RecordingCommandBus`, `RecordingQueryBus`: buses that keep every message they are handed, in order (`executed`), and answer what the spec told them (`answering(type, answer)`), nothing otherwise (see "The spec of a reaction") |
 | Declarations (`@ddd-ts-kit/kernel/declarations`) | `Requires`, `Public`, `CommandHandler`, `QueryHandler`, `IntegrationEventHandler`, `DomainEventHandler`, `Scheduled`, `Background`, `Projection`, `On`, `applyingProjection`, `Repository`, `Gateway`, `Adapter`, `Policy`, `Edge` (for the decorators of a transport package, such as `@Controller`), `injected`, `injectedDependencies`, `declarationOf`, `listDeclarations`, `DeclarationError`, `Token`, `describeToken`, `tokenIdentity`, `portDefect` |
 
@@ -61,6 +74,7 @@ file, and `ddd-ts-kit generate` writes them):
 <!-- checked sample -->
 ```ts
 import { AggregateRoot, DomainRefusal, Entity, ValueObject, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { recordedEventsOf } from '@ddd-ts-kit/kernel/infrastructure';
 
 // The codes of the context, in <context>.codes.ts, and its refusals, one class each (see "Domain errors").
 export const OrderingCodes = {
@@ -125,11 +139,11 @@ export class OrderLine extends Entity {
 // A domain event: a fact of the past, named <context>.<aggregate>.<fact>.
 export class OrderPlaced extends NamedDomainEvent('ordering.order.placed') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly lineCount: number,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -173,7 +187,7 @@ const order = Order.open('o-1');
 order.add('p-7', Quantity.create(2));
 order.place(new Date('2026-01-05T09:00:00Z'));
 
-order.pullEvents(); // [OrderPlaced { aggregateId: 'o-1', lineCount: 1, ... }]
+recordedEventsOf(order); // [OrderPlaced { aggregateId: 'o-1', lineCount: 1, ... }]
 Quantity.create(2).equals(Quantity.create(2)); // true: same value
 new OrderLine('p-7', Quantity.create(1)).equals(new OrderLine('p-7', Quantity.create(5))); // true: same identity
 ```
@@ -181,9 +195,9 @@ new OrderLine('p-7', Quantity.create(1)).equals(new OrderLine('p-7', Quantity.cr
 | Block | What the kernel gives it |
 |---|---|
 | `Entity<Id>` | `id` and `equals`: two entities are equal when their class and their id are |
-| `ValueObject<Props>` | frozen `props`, `equals` by value (dates by their time, lists and records deeply), `toJSON` |
-| `AggregateRoot<Id>` | an entity with `version`, the optimistic concurrency token its repository adapter manages, `record(event)` for its methods and `pullEvents()`. The recorded events are not enumerable: spreading, comparing or serialising an aggregate never sees them |
-| `DomainEvent` | an interface: `name`, `occurredAt`, `aggregateId` |
+| `ValueObject<Props>` | a copy of its `props` frozen in depth (`ValueObjectProps`: primitives, dates, value objects, lists and plain records of those), `equals` by value (dates by their time, lists and records deeply, a value object it holds by its own `equals`), `toJSON` |
+| `AggregateRoot<Id>` | an entity with a read-only `version`, the optimistic concurrency token its repository adapter moves (`loadedAt`, `optimisticUpdate`), and `record(event)` for its methods. A save moves the version to the rank of the last event the aggregate recorded, and by one when it recorded none. The version and the recorded events are not enumerable: spreading, comparing or serialising an aggregate never sees them |
+| `DomainEvent` | an interface: `name`, `occurredAt`, `aggregateId`. `NamedDomainEvent('<name>')` is its base class: it writes the name once and carries the other two, the id of the aggregate as text whatever its type, so an event with no fact of its own is `class OrderPlaced extends NamedDomainEvent('ordering.order.placed') {}`. The aggregate that records an event gives it its rank in its history, from 1 (`rankOf(event)`), and its identity follows from both: `eventIdOf(event)` is `<name>:<aggregateId>:<rank>`, the same for the event a save dispatches and for the one read back from a stream. A test that builds an event by hand says where it stands: `ranked(event, rank)` |
 
 Instead of changing the state from outside, where every caller has to remember the rule:
 
@@ -278,6 +292,17 @@ The HTTP status of each code is chosen in the presentation layer, in one place; 
 logs, the spans and the audit trail record the `code`, and the error reporter leaves a
 `DomainError` alone (the two exceptions are under "ErrorReporter").
 
+The codes the packages of the kit raise are a list too, `KitCodes`, with its type `KitCode`, of
+`@ddd-ts-kit/kernel/application`: it names the codes of every layer, the transport and the files
+included, so the domain does not hold it, and an error of the domain keeps its own `code`.
+`KitCodes.Forbidden` is `'FORBIDDEN'`, `KitCodes.ValidationFailed` is `'VALIDATION_FAILED'`, and so on for
+`NotFound`, `Conflict`, `InvariantViolation`, `Unauthorized`, `NotAcceptable`, `ConcurrencyConflict`,
+`InvalidCriteria`, `InvalidPageRequest`, `Timeout`, `CircuitOpen`, `BulkheadFull`, `AttemptsExhausted`,
+`ServiceUnavailable`, `PreconditionFailed`, `PreconditionRequired`, `FileTooLarge`, `UnsupportedMediaType`,
+`FileNotFound`, `FileRejected`, `InvalidFileKey`, `InvalidFileUrlExpiry` and `ForbiddenTransition`. A route names them in `errors` and a test expects them
+(`rejects.toMatchObject({ code: KitCodes.Forbidden })`) without writing the string: the editor completes
+the key, and a misspelled one does not compile.
+
 The codes of a context are a closed vocabulary, `SchedulingCode`: `isRefusal(error, SchedulingCodes)`
 narrows what was caught to one of them, so a `switch` on its code is exhaustive, and the class of
 one refusal knows its facts:
@@ -336,7 +361,10 @@ export type AppointmentErrorCode = CodeOf<typeof AppointmentError>; // 'SLOT_TAK
 **One class per error** is the form of 0.1 and 0.2, and keeps working: `DomainError` is still
 abstract over `code`, its constructor still public, and `InvariantViolation`, `NotFoundError`,
 `ConflictError` and `ConcurrencyError`, each one refusal under a fixed code, are still built
-with `new`.
+with `new`. A `ConcurrencyError` is built with its `reason`, which says what can run again:
+`new ConcurrencyError(id, 'stale-write')` for a guarded write that changed nothing, the unit of
+work still alive, `'transaction-given-up'` for a transaction the database gave up, which only
+a new unit of work runs again (`TransactionConflictError` always says the second).
 
 ```ts
 export class SlotTakenError extends DomainError {
@@ -456,7 +484,7 @@ loads. Why, and the rule that holds the aggregate to it:
 
 An effect of a domain event exists only if the state change that recorded it is committed.
 
-![A timeline of one unit of work: the transaction begins, two saves each queue the event their cart recorded, the work returns and the before-commit handlers run in recording order and see both saves, the transaction commits, the after-commit handlers run, then the command answers; a failure before the commit rolls everything back and drops the queued events](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/kernel-unit-of-work-timeline.svg)
+![A timeline of one unit of work: the transaction begins, two saves each queue the event their cart recorded, the work returns and the before-commit handlers run in recording order and see both saves, the transaction commits, the after-commit handlers run, then the command answers; a failure before the commit rolls everything back and drops the queued events](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kernel-unit-of-work-timeline.svg)
 
 An aggregate records its events; nothing in a use case hands them over. A repository wrapped
 by `dispatchingOnSave(repository, () => dispatcher)` pulls them itself, once a method that was
@@ -482,7 +510,8 @@ failures, wrapper order) is in the README of that package. In short:
   without recursion. Then the transaction commits.
 - The events are pulled only when the call succeeded. The first `before-commit` handler that
   fails rejects the unit of work; so does the work, a later save or the commit. The queued
-  events are then dropped and never put back on the aggregates: a retry reloads them.
+  events then reach no handler, and the aggregates the work saved are put back as it found them,
+  at the version they were loaded at and with their events: the same instances can be saved again.
 - Outside any unit of work the save dispatches before it resolves, `before-commit` handlers
   then `after-commit` ones.
 
@@ -490,22 +519,14 @@ The whole timeline, with the doubles of the kernel and nothing else, as a spec w
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
-  AggregateRoot,
+import { NamedDomainEvent, AggregateRoot, type DomainEvent } from '@ddd-ts-kit/kernel';
+import {
   InMemoryDomainEventDispatcher,
   InMemoryUnitOfWork,
   dispatchingOnSave,
-  type DomainEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 
-class CartOpened extends NamedDomainEvent('shop.cart.opened') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+class CartOpened extends NamedDomainEvent('shop.cart.opened') {}
 
 class Cart extends AggregateRoot {
   static open(id: string, now: Date): Cart {
@@ -551,9 +572,11 @@ await unitOfWork.run(async () => {
 //          after-commit c1, after-commit c2
 ```
 
-`pullEvents()` stays public for this wrapper and for the specs of an aggregate; a use case and
-a repository adapter never call it. An aggregate is recognised by what it does (it has
-`pullEvents`), so a context compiled against another copy of the kernel is followed too.
+An aggregate has no method that hands its events over. The wrapper takes them with
+`takeRecordedEvents(aggregate)`, a function of the infrastructure that a use case and a repository
+adapter never call; a spec reads them with `recordedBy(aggregate)` of `@ddd-ts-kit/testing`. What
+the infrastructure keeps of an aggregate (its version, its recorded events) is keyed process-wide,
+so a context compiled against another copy of the kernel is followed too.
 
 ### Two phases
 
@@ -598,7 +621,8 @@ the same for queries. The specs `ddd-ts-kit generate` writes for these roles sta
 
 <!-- checked sample -->
 ```ts
-import { Command, type CommandBus, type DomainEvent } from '@ddd-ts-kit/kernel';
+import type { DomainEvent } from '@ddd-ts-kit/kernel';
+import { Command, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { RecordingCommandBus } from '@ddd-ts-kit/kernel/testing';
 
 class ScheduleReminderCommand extends Command {
@@ -626,26 +650,39 @@ export const sent = commands.executed; // [new ScheduleReminderCommand('invoice-
 
 ### A unit of work of your own
 
-The queue lives in an `AsyncLocalStorage` scope opened by `withinUnitOfWork(work, transaction)`.
-`InMemoryUnitOfWork` and the units of work of the ORM packages are built on it, so a `run`
-called directly (a consumer, a script) has the timing of a command. `unitOfWorkMiddleware`
-calls it too: a command is covered even with a `UnitOfWork` that does not. A nested `run`, or a
-command sent from inside a unit of work, joins the scope in progress: one dispatch, at the end
-of the outermost, and the `after-commit` phase after the outermost commit. Two concurrent
-commands never share a scope.
+The queue lives in an `AsyncLocalStorage` scope opened by the unit of work that
+`unitOfWorkOver(transaction)` answers. `InMemoryUnitOfWork` and the units of work of the ORM
+packages are built on it, so a `run` called directly (a consumer, a script) has the timing of a
+command. `unitOfWorkMiddleware` only calls `run`: a `UnitOfWork` that opens no scope is refused
+before the handler (`UnscopedUnitOfWorkError`). A nested `run`, or a command sent from inside a
+unit of work, joins the scope in progress: one dispatch, at the end of the outermost, and the
+`after-commit` phase after the outermost commit. Two concurrent commands never share a scope,
+and neither do two databases: a unit of work run inside the one of another database opens its
+own transaction and dispatches its events before its own commit.
 
-A `UnitOfWork` written in a project builds `run` on it. `transaction` begins, calls what it is
-given, commits when it resolved and rolls back when it rejected:
+A unit of work commits or rolls back as a whole. A nested `run` that fails aborts it: when the
+failure travels up, the outermost `run` rejects with it; when the work caught it and went on
+(`await unitOfWork.run(step).catch(fallback)`, a retry around a command sent from a handler),
+the outermost `run` rejects with a `UnitOfWorkAbortedError` whose `cause` is that failure,
+before any event is dispatched. What the failed step wrote is never committed apart from the
+rest: decide before the write, or let the failure through.
+
+`InMemoryUnitOfWork` has no transaction, and rolls back all the same: a store in memory hands
+`onRollback` the undo of each write, and the outermost `run` that rejects runs them, newest first.
+A `RollbackMap` is a Map that does so for each key, and leaves a key a command running alongside
+wrote since; the fakes of the kit are built on it, and a fake of your own can be too.
+
+A `UnitOfWork` written in a project is built on it. `transaction` begins, calls what it is
+given, commits when it resolved and rolls back when it rejected; it is called to open a
+transaction, never by a `run` that joins one:
 
 ```ts
-run<T>(work: () => Promise<T>): Promise<T> {
-  return withinUnitOfWork(work, (scoped) => {
-    if (this.current.getStore() !== undefined) { // nested: join the transaction
-      return scoped();
-    }
+private readonly unitOfWork = unitOfWorkOver((work) =>
+  this.database.transaction((transaction) => this.current.run(transaction, work)),
+);
 
-    return this.database.transaction((transaction) => this.current.run(transaction, scoped));
-  });
+run<T>(work: () => Promise<T>): Promise<T> {
+  return this.unitOfWork.run(work);
 }
 ```
 
@@ -672,7 +709,7 @@ export abstract class OrderRepository extends Repository<Order> {
 
 ```ts
 // contexts/ordering/application/commands/place-order/place-order.handler.ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { OrderRepository } from '@/contexts/ordering/domain/repositories/order.repository';
 import { PlaceOrder } from '@/contexts/ordering/application/commands/place-order/place-order.command';
@@ -690,7 +727,7 @@ export class PlaceOrderHandler implements CommandHandler<PlaceOrder> {
 
 ```ts
 // contexts/ordering/infrastructure/persistence/knex-order.repository.ts
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { Database } from '@/contexts/ordering/application/ports/database.port';
 import { OrderRepository } from '@/contexts/ordering/domain/repositories/order.repository';
@@ -737,7 +774,7 @@ object literal stands for a port without ceremony.
 
 <!-- checked sample -->
 ```ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { Adapter } from '@ddd-ts-kit/kernel/declarations';
 
 interface Money {
@@ -859,7 +896,8 @@ signatures from the sources into the generated file of the context, which regist
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, Clock, Command, Repository } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { Clock, Command } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, injected, injectedDependencies } from '@ddd-ts-kit/kernel/declarations';
 
 declare class Order extends AggregateRoot {
@@ -1129,7 +1167,8 @@ What every unit of work carries, whatever started it: `correlationId`, `causatio
 `locale?`, `deadline?`, `scheduledAt?` (for a scheduled job, the instant it was due), `origin`
 (`http`, `event`, `schedule`, `queue` for a background job, `cli`, or a string of the project)
 and `extensions`. `executionContext(init)` builds one and takes the tenant of the actor;
-`withActor(context, actor)` is the same work seen as another actor.
+`withActor(context, actor)` is the same work seen as another actor, without the session and
+the elevation of the previous one.
 
 `ExecutionScope` (`current()`, `require()`, `run(context, work)`) gives the context of the work
 in progress to code that is not handed it. The boundary sets it once:
@@ -1148,14 +1187,9 @@ Both ends, with the implementation that follows the asynchronous call chain:
 
 <!-- checked sample -->
 ```ts
-import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  executionContext,
-  stampCreation,
-  tenantScopeOf,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+import { executionContext, stampCreation, tenantScopeOf, type Actor } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 const scope = new AsyncLocalStorageExecutionScope();
 const clock = new FixedClock(new Date('2026-01-05T09:00:00Z'));
@@ -1254,16 +1288,18 @@ logger and its children. Ask it before building fields that cost; the kit does, 
 `loggingMiddleware` and the scheduler. `NoopLogger` answers `false`.
 
 **`flush()`** resolves once every entry logged so far, through the logger or a child, was
-handed to its destination, and never rejects. It is called once, when the process stops, after
-the last entry: the application of `@ddd-ts-kit/di` calls it at the end of `stop()`. What is
-logged after a flush is unspecified, and never throws: pino and `StdoutLogger` still write it,
-winston, whose flush ends the logger, drops it. A second call resolves too.
+handed to its destination, and never rejects. It ends nothing: an entry logged afterwards is
+written like the others, by every logger of the kit, and a later call flushes it in turn. The
+application of `@ddd-ts-kit/di` calls it at the end of `stop()`, after the last entry of its
+modules.
 
 `InMemoryLogger` takes `{ level?, fields?, base?, scrubMessages? }` like a real adapter: a
 threshold (default `debug`, every entry), fields read at each entry, fields added to every
 entry. Its `entries` hold what a logger writes: an error passed as a field is recorded as its
-description. `CREDENTIAL_KEYS` and `REDACTED` are the field names and the marker the pino and
-winston adapters redact with; `StdoutLogger` and `InMemoryLogger` redact nothing.
+description. `CREDENTIAL_KEYS` and `REDACTED` are the field names and the marker `StdoutLogger`
+and the pino and winston adapters redact with. `hiddenKeys(added)` is the one question they
+ask of a field name: whether it is one of `CREDENTIAL_KEYS` (`isCredentialKey(name)`) or of the
+names a project adds through `redact`, without case. `InMemoryLogger` redacts nothing.
 
 ### Metrics
 
@@ -1305,7 +1341,9 @@ and tenant ids come from the execution context, never threaded by hand.
 
 <!-- checked sample -->
 ```ts
-import { FixedClock, InMemoryCache, cacheKey } from '@ddd-ts-kit/kernel';
+import { cacheKey } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCache } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 interface Quote {
   readonly pair: string;
@@ -1325,7 +1363,9 @@ await cache.get(quoteKey('EUR-USD')); // undefined: expired, by the clock
 ```
 
 The key carries the type of its value. `InMemoryCache(clock, { maxEntries? })` expires by the
-`Clock` and is bounded. `tenantCacheKey<Quote>(scope, 'quote', pair)` is the same key confined to
+`Clock` and is bounded; it keeps and hands a value as a shared cache does, as JSON carries it: a
+copy at each write and each read, a `Date` as its text, a value JSON cannot carry (a bigint, a
+cycle) refused at the write. `tenantCacheKey<Quote>(scope, 'quote', pair)` is the same key confined to
 the tenant of the work in progress: what one tenant cached is never served to another.
 
 ### Purging the HTTP caches
@@ -1356,7 +1396,7 @@ and reached the cache after the first purge; the second purge is best effort, re
 
 <!-- checked sample -->
 ```ts
-import type { Lock } from '@ddd-ts-kit/kernel';
+import type { Lock } from '@ddd-ts-kit/kernel/application';
 
 declare function exportEverything(): Promise<void>;
 
@@ -1415,8 +1455,10 @@ staged file before it is accepted; `AcceptEveryFileScanner` is the one of a proj
 none yet. `FileError` carries the refusals: `FILE_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`,
 `FILE_NOT_FOUND`, `INVALID_FILE_KEY`, `FILE_REJECTED`, `INVALID_FILE_URL_EXPIRY`.
 
-A write to the storage is not rolled back with a transaction. `FileStaging(storage, scanner,
-reporter)` gives the order that keeps both consistent, each step once:
+A write to the storage is not rolled back with a transaction. The `FileStaging` port, which a
+use case names from `@ddd-ts-kit/kernel/application`, gives the order that keeps both consistent,
+each step once; `StorageFileStaging(storage, scanner, reporter)` of `@ddd-ts-kit/kernel/files`
+implements it over a `FileStorage`, and the platform binds it:
 
 - `stage(key, content, options)` writes under `staging/<key>` and scans; a refused file is
   removed (`FILE_REJECTED`). A file from a client travels in its command as a `FileUpload`
@@ -1435,7 +1477,9 @@ reporter)` gives the order that keeps both consistent, each step once:
 
 For a large file the client uploads straight to the storage: `uploadUrl(key, { expiresInSeconds,
 mediaType, accepted, maxBytes })` answers the `link` for the client and the `pending` grant
-(`PendingUpload`: key, size cap, media types) that the command records on the aggregate;
+(`PendingUpload`: key, size cap, media types, and the `text` rule and `contentRules` given with
+them) that the command records on the aggregate; it throws when an accepted type has no content
+rule, since no file of it could be confirmed;
 `confirm(pending)`, called by a command that reads the grant back from the aggregate, never
 from the client, checks what arrived against the cap and on its bytes (`contentMatches`), scans
 it, and answers the `StoredFile`. No final key may start with `staging/` (`assertFinalKey`).
@@ -1445,6 +1489,26 @@ with an expectation holds back the first bytes until they prove the declared med
 (`acceptsMediaType`, `contentMatches`: a PDF starts with `%PDF-`, office documents are zip
 archives, text is UTF-8 without control characters, SVG and unknown binary formats never
 match).
+
+A use case that already holds the bytes of a content (a small file read out of a payload, a
+document it has just written) checks them before it stages them, with
+`assertContent(bytes, { maxBytes, expected: { mediaType, accepted } })` of
+`@ddd-ts-kit/kernel/application`: the same ceiling and the same proof of the media type on the
+first bytes, refused with `FILE_TOO_LARGE` and `UNSUPPORTED_MEDIA_TYPE`. The rule is written once:
+`FileInspection` applies it to a stream, `assertContent` to bytes in memory, and it answers the
+content it was given.
+
+Each media type has a content rule (`contentRuleOf`): a signature (`SIGNED_MEDIA_TYPES`), text
+(`TEXT_MEDIA_TYPES`), or the one the expectation states in `contentRules` for a type the kit
+has none for, `text` or `unchecked` (the bytes are taken as they are); a rule stated for a
+family (`image/*`) never reaches a type a browser runs (`NAMED_ONLY_MEDIA_TYPES`: SVG, HTML,
+JavaScript), which is stated by its name. `contentRuleDefects`
+lists, before any content arrives, the accepted types no content could prove and the stated
+rules that do nothing: `@ddd-ts-kit/http` refuses a route on it, `uploadUrl` a link. The
+expectation also says the text it takes (`TextRule`): `utf-8`, the default, or `single-byte`,
+which also passes text in Windows-1252 or ISO-8859-1 (no NUL, no control character, no UTF-16
+or UTF-32 byte order mark) and still refuses a binary file. The bytes are never decoded by the
+kit: `isUtf8(bytes)` tells a reader which decoder to take.
 
 Connectors: `InMemoryFileStorage` for the tests (`keys()` lists what it holds) and
 `LocalFileStorage({ directory, baseUrl, secret })` for development, both `ServedFileStorage`:
@@ -1542,7 +1606,8 @@ the instances as JSON, for tests and one process. The runner is `StoredProcessRu
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, type RateLimiter } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import type { RateLimiter } from '@ddd-ts-kit/kernel/application';
 
 export const IdentityCodes = { TooManyResetAttempts: 'TOO_MANY_RESET_ATTEMPTS' } as const;
 
@@ -1604,7 +1669,7 @@ One shape for every search, in two variants:
 
 <!-- checked sample -->
 ```ts
-import { cursorPage, offsetPage } from '@ddd-ts-kit/kernel';
+import { cursorPage, offsetPage } from '@ddd-ts-kit/kernel/application';
 
 declare const cursor: string; // the nextCursor of the previous page
 
@@ -1640,7 +1705,7 @@ const row = { ...toRow(order), ...tenantScopeOf(scope), ...stampCreation(scope, 
 await update({ ...toRow(order), ...stampUpdate(scope, clock) }, { id: order.id, ...tenantScopeOf(scope) });
 ```
 
-`stampUpdate(stamp, scope, clock)` is the form for an adapter that holds the stored stamp (a
+`restamped(stamp, scope, clock)` is for an adapter that holds the stored stamp (a
 document store rewriting the whole record): it answers it whole, creation untouched.
 `tenantScopeOf` raises `NoCurrentTenantError` for work that names no tenant, so a statement can
 never run unscoped by omission. Every adapter package names the columns the same way:
@@ -1684,7 +1749,7 @@ business predicate on an aggregate and lives in the domain; a criteria describes
 <!-- checked sample -->
 ```ts
 // contexts/scheduling/application/ports/appointment-list.port.ts
-import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, defineCriteria } from '@ddd-ts-kit/kernel/application';
 
 export interface AppointmentRow {
   readonly id: string;
@@ -1729,7 +1794,7 @@ return this.appointments.search(scoped(criteria, scope, { ids: 'id', filter: { t
 From the handler to the store, a criteria is checked twice, and the scope of the actor travels
 with it:
 
-![The path of a criteria: in the application, the query handler builds it and the compiler checks it, scoped joins the access scope by AND, the read port receives the scoped criteria; in the infrastructure, planCriteria validates it against the definition, the plan is rendered by a translator of an ORM package or evaluated in memory by a fake, and pageOfPlan turns the rows into the page the handler answers](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/kernel-criteria-path.svg)
+![The path of a criteria: in the application, the query handler builds it and the compiler checks it, scoped joins the access scope by AND, the read port receives the scoped criteria; in the infrastructure, planCriteria validates it against the definition, the plan is rendered by a translator of an ORM package or evaluated in memory by a fake, and pageOfPlan turns the rows into the page the handler answers](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kernel-criteria-path.svg)
 
 **Checked by the compiler.** `where` takes a field of the row, an operator that applies to
 what the field holds, and a value of its type: `where('seats', 'contains', '2')`, an order on
@@ -1767,7 +1832,8 @@ held to the same table by `criteriaContract` of `@ddd-ts-kit/testing/contracts`.
 | `eq`, `ne`, `in` | by value: two instants of the same time are equal whatever the zone they were written in, `10.5` is `10.50` |
 | `gt`, `gte`, `lt`, `lte` | numbers, decimals and instants by value; strings by Unicode code point, so upper case comes before lower case (`'B' < 'a'`); not on a boolean |
 | `between` | both bounds included |
-| `contains`, `startsWith` | on a string only, case sensitive, the text taken literally: `%`, `_` and `\` are characters. A search that ignores case reads a lower-cased column the projection writes |
+| `contains`, `startsWith` | on a string only, case sensitive, the text taken literally: `%`, `_` and `\` are characters; an empty text is refused |
+| `containsIgnoringCase`, `startsWithIgnoringCase` | the same searches with each letter of both sides in lower case, and nothing else folded: an accent is kept (`e` does not find `é`), no letter is rewritten (`ss` does not find `ß`). Every store answers the same for the ASCII letters and for a letter with one upper-case and one lower-case form, each one character long (`É` and `é`, `Ñ` and `ñ`, Greek and Cyrillic included); see below for the others |
 | `isNull` | `true` keeps the rows without a value, `false` those with one; only on a field declared `nullable` |
 | A null | never satisfies a comparison, `ne` included; only `isNull` sees it |
 | Conditions | joined by AND |
@@ -1779,6 +1845,17 @@ held to the same table by `criteriaContract` of `@ddd-ts-kit/testing/contracts`.
 | Offset page | the slice and `total`, the count of the filtered rows |
 | Cursor page | no `total`; `nextCursor` when another page follows. The cursor holds the sort values of the last row, is checked against the declared types when it comes back, and belongs to one sort |
 | No page | the first page of the default size |
+
+**A search that ignores case.** `foldCase(text)` is the rule in memory: `toLowerCase()` of
+JavaScript on both sides. The ORM packages write an `ILIKE` (the `insensitive` mode of Prisma),
+which PostgreSQL folds with the locale of the database: a database created with the `C` locale
+folds the ASCII letters alone. OpenSearch gets a regular expression that names both forms of
+each letter. Outside the letters the table above guarantees, each store follows its own table:
+the dotted and dotless `I` of Turkish, `ß` and `ẞ`, the final sigma, the ligatures and the
+Kelvin sign may be found by one store and not by another. A b-tree index serves neither
+`LIKE '%x%'` nor any `ILIKE`: on PostgreSQL, a GIN index of the `pg_trgm` extension on the
+column (`gin_trgm_ops`) serves both, for a text of three characters or more. The kit does not
+create it: it goes in a migration of the project.
 
 Two things follow from where a store keeps its data, and are written in each adapter README.
 **Strings are ordered by the collation of their column**: the reference is the `"C"` collation
@@ -1810,7 +1887,7 @@ What that means on four rows, run in memory with the reference semantics:
 
 <!-- checked sample -->
 ```ts
-import { Criteria, defineCriteria, evaluateCriteria, scoped } from '@ddd-ts-kit/kernel';
+import { Criteria, defineCriteria, evaluateCriteria, scoped } from '@ddd-ts-kit/kernel/application';
 
 interface BookingRow {
   readonly id: string;
@@ -1906,7 +1983,7 @@ else: it sends no command and reads no other context.
 
 ```ts
 // contexts/scheduling/application/projections/appointment-list.projection.ts
-import { stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { On, Projection } from '@ddd-ts-kit/kernel/declarations';
 
 @Projection('scheduling.appointment-list')
@@ -1920,9 +1997,10 @@ export class AppointmentListProjection {
 
   @On(PaymentCaptured)
   paid(event: IntegrationEvent<PaymentCapturedPayload>) {
-    return this.appointments.upsertIfNewer(event.payload.appointmentId, stampOf(event), (row) =>
-      row === undefined ? undefined : { ...row, paid: true },
-    );
+    return this.appointments.updateIfNewer(event.payload.appointmentId, stampOf(event), (row) => ({
+      ...row,
+      paid: true,
+    }));
   }
 
   @On(AppointmentCancelled)
@@ -1949,32 +2027,67 @@ the events it applies.
 
 ### Idempotent and ordered by construction
 
-`ReadModelStore<Row>` is the port of a read model: `get`, `upsertIfNewer`, `delete` and
+`ReadModelStore<Row>` is the port of a read model: `get`, `upsertIfNewer`, `updateIfNewer`, `delete` and
 `search(scopedCriteria)`. Every row carries the stamp of the event that last changed it, and a
 write happens only if its event is newer:
 
 | Rule | |
 |---|---|
-| Stamp | `stampOf(event)`: the id and the instant of an integration event; the name, the aggregate and the instant of a domain event; plus `stampOf(event, version)` when the event carries a per-key version |
-| Newer | a greater `version` when both stamps carry one; else a later instant; at the same instant, the greater event id. The same event is never newer than itself |
-| `upsertIfNewer(key, stamp, next)` | writes `next(current)`; `stale` when the row holds this event or a later one; `ignored` when `next` answers `undefined` (a patch of a row that does not exist) |
-| `delete(key, stamp)` | the row is gone for `get` and `search`, and its stamp stays: an older event delivered late does not bring it back, a later one does |
-| Concurrency | a write is conditional on the stamp it read and is read again when another got there first; five attempts, then `ConcurrencyError` and the redelivery of the event |
+| Stamp | `stampOf(event)`: the id and the instant of an integration event, plus `stampOf(event, version)` when its payload carries a per-key version; the identity and the instant of a domain event, with its rank in its aggregate as the version, so the events one command records are applied in the order of the aggregate even at the same instant. A key the events of several aggregates write has no single history: stamp it `{ eventId: eventIdOf(event), occurredAt: event.occurredAt }` |
+| Newer | a greater `version` when both stamps carry one; else a later instant; at the same instant, the greater event id. The same event is never newer than itself. The order is total among stamps that all carry a version, and among stamps that carry none; between one of each the instants decide, which is not an order, so a key should see one kind ([one kind of stamp per key](../../docs/concepts/cqrs.md#which-write-for-which-event)) |
+| `upsertIfNewer(key, stamp, next)` | for an event that says the whole row, or may create it: writes `next(current)`, `current` being `undefined` when the key holds no row; `stale` when the row holds this event or a later one; `ignored` when `next` answers `undefined`, which is a filter (the event does not concern this read model) and never the way to wait for a row |
+| `updateIfNewer(key, stamp, change)` | for an event that changes part of a row another event created: writes `change(current)`; `stale` when the row, or the trace of its deletion, holds this event or a later one; `missing` when the key holds no row, the trace of a deletion older than the event, or a row of another tenant: nothing is written, the store never throws for it, and the projection decides. Right only when the events of the key are applied in order ([which write for which event](../../docs/concepts/cqrs.md#which-write-for-which-event)) |
+| `delete(key, stamp)` | the row is gone for `get` and `search`, and a trace stays, its key and its stamp without any of its data: an older event delivered late does not bring it back, a later one does. A key the read model does not hold takes the same trace and answers `traced`, since no row was removed (as does a deletion over an earlier trace), so the creation this deletion follows is `stale` when it is delivered after it. On an SQL store every column of the row is nullable, or the store refuses the table with `ReadModelTableNotReadyError` ([what a deleted row leaves](../../docs/concepts/cqrs.md#the-table-of-a-read-model-and-what-a-deleted-row-leaves)) |
+| Concurrency | a write is conditional on the whole stamp it read (`sameStamp`: the event id, the instant and the version, in every store) and is read again when another got there first; five attempts, then `ConcurrencyError` and the redelivery of the event |
 | Transaction | the store writes on the executor of the unit of work, so the row and the processed-event mark of the event commit or roll back together |
 
 So a redelivery, a duplicate and two events of one key delivered out of order all end on the
 same row. **What this does not give**: an older event skipped as stale is not applied later, so
 an event should carry the state of the fields it sets, or come in order per key (the outbox
-orders per key); a deletion that reaches a row never seen leaves no trace; with instants and
+orders per key); a change `updateIfNewer` answered `missing` or `stale` for is not applied later
+either; with instants and
 no version, the order of two events of one key is the order of the clocks that stamped them;
 a version is compared with the version the row holds, so pass one only when every event of a
-row comes from the same stream. One write is one row: an event that concerns many rows lists
+row comes from the same stream, and then on every one of them. One write is one row: an event that concerns many rows lists
 them with a criteria and writes each.
 
 `TableReadModelStore` is the one implementation of the port, over a `ReadModelTable` an
 adapter gives (three statements and the query of a plan): `InMemoryReadModelStore` here for
 the fakes, `KnexReadModelStore`, `DrizzleReadModelStore`, `PrismaReadModelStore` and
 `TypeOrmReadModelStore` in the adapter packages, all held to `readModelStoreContract`.
+
+On PostgreSQL the table of such a store holds the trace of a deleted row only if every column the
+store maps as a field of its row accepts NULL. `PostgresTraceColumns` reads it from the database,
+for those columns and no other: which refuse NULL, which nothing can open (a part of the primary
+key, an identity or a generated column, a column of a domain that refuses NULL, a column that is
+not there), whether the table exists, what its check constraint `<table>_live_rows_whole` keeps
+whole, which other check constraints name a column of the row, and whether it is a view. It is
+the refusal of one store before its first trace, and `tableState()` of a `TableReadModelStore`
+answers the same reading as a `ReadModelTableState`. `ReadModelTables` asks it of the stores an
+application lists, each entry a name and what builds the store as the application binds it:
+`hosting(contexts)` keeps the entries of the contexts an application hosts and `contexts` names
+those the list holds; `states()` and `notReady()` list, `require()` refuses with
+`ReadModelTablesNotReadyError`,
+`atStart(logger)` is what an application calls when it starts (`atStart(logger, 'reported')` logs
+the tables as one error and lets the start go on), and `report()` is what a command prints, with
+an `outcome` that tells a table that is not ready from a database that could not be read. Every
+entry is tried: one whose store cannot be built or whose table the database refuses to read is
+told under its name, in `unread` of the error, with its cause in a few words (the message of the
+driver, never the statement), and the others are still read. A database that cannot be reached is
+no refusal of a start: `atStart` logs one warning with the short cause and goes on, `report()`
+answers `unread`. The verdict is the
+store's by construction, a table nobody lists is never read, and a store without a table (memory,
+OpenSearch) has nothing to say. What the check cannot decide is a warning: a constraint that is
+not validated, a constraint of that name that is not written as the kit writes it (the form is
+read exactly, as PostgreSQL prints it), another check on a column of the row unless it is written for the live rows only (`deleted or
+..`), a view, a store the
+application names as not listed. A refusal names the table, what keeps it from holding a trace
+and the migration to write, in `steps` (`statements` holds both in order): the change of
+definition, one statement that touches the mapped columns alone, writes the constraint `not valid`
+and never drops a constraint that is not the kit's; then the validation and the cleaning of the
+rows deleted before, which a large table runs outside the transaction of the first step. It can
+be run twice. All held to `readModelTablesContract` on the four ORM: see
+[Every table checked at the start, and before a deployment](../../docs/concepts/cqrs.md#every-table-checked-at-the-start-and-before-a-deployment).
 
 ### Rebuild
 
@@ -2043,7 +2156,7 @@ await new EventStoreProjectionRebuild({
 |---|---|
 | `CatchUpSubscription` | Reads the store after the checkpoint of its subscriber (`CheckpointStore`), applies a batch and moves the checkpoint in one unit of work. A failure applies none of the batch; two runs of one subscriber never both move it (`ConcurrencyError`). A new projection starts at zero, so it catches up on the whole history |
 | `applyingProjection(projection, serializer)` | (`@ddd-ts-kit/kernel/declarations`) hands each stored event an `@On` method applies, read back by the serializer of its aggregate, to that method; passes over the rest of the store |
-| `storedStampOf(event)` | The stamp of an event read from the store: its id, instant and version in its stream, so the rows of one stream are ordered by the stream, not by clocks. `undefined` for an event that did not come from a store |
+| `stampOf(event)` | The stamp of an event read back from the store is the one of the same event dispatched by its save: its identity, its instant and, as the version, its rank in its stream, so the rows of one stream are ordered by the stream, not by clocks, and an event applied twice changes nothing |
 | `EventStoreProjectionRebuild` | Fills an empty copy of the table by replaying the store from position zero through the projection built over the copy (`ShadowReadModelStore`); then, in one transaction, holds the writers, replays what was appended meanwhile and puts the copy in place of the table. The subscription goes on from its checkpoint; what it applies again is stale against the copy. A failed rebuild leaves the table as it was |
 
 A projection fed by the store applies the domain events of its context only: an integration
@@ -2053,8 +2166,9 @@ throws when the file loads.
 ### Seen from outside
 
 Through the ports that exist. `@ddd-ts-kit/di` counts `projection_events_total` by `context`,
-`projection`, `event` and `result` (`applied`, `stale`, `ignored`, `failed`) on `Metrics`, and
+`projection`, `event` and `result` (`applied`, `traced`, `stale`, `ignored`, `missing`, `failed`) on `Metrics`, and
 sets `projection_last_event_age_ms`, the age of the last event applied when it was: the lag.
+`missing` is a change `updateIfNewer` found no row for.
 A projection is subscribed as a consumer under its name, so each delivery is one `process
 <projection>` span, with the calls to its read model below it, and an event buried after its
 retries reaches the error reporter as for any consumer.
@@ -2122,9 +2236,9 @@ export class AttendanceRecord extends EventSourcedAggregate<AttendanceEvent, Att
 | `appendChanges(aggregate, append)` | What a repository adapter calls: the events recorded since the load and the version the stream must still have; on success the aggregate is at the new version |
 | `EventStore` | The port: `append(stream, expectedVersion, events)` (a `ConcurrencyError` when somebody appended first, nothing kept of it), `readStream(stream, after?)`, `readAll(after, limit)` in the order the appends committed, `head()`. `InMemoryEventStore` here; PostgreSQL through every ORM adapter. Held to `eventStoreContract` |
 | `defineStoredEvent(Event, spec)` | How one event is stored: `version` of its shape, `encode(event): NamedData` (plain data, dates kept as ISO text), `decode(data, envelope)` reading each field by type (`data.text('x')`, `data.instant('at')`, `data.record('amount')`), and `upcasters` from each older version |
-| `EventSerializer<E>` | Every stored event of one aggregate (`StoredEventTypes<E>`: one entry per event, or it does not compile). A stored event is never rewritten: it is upcast when read. An event of a later shape than the release knows, or a version without upcaster, is an `UnreadableEventError` |
+| `EventSerializer<E>` | Every stored event of one aggregate (`StoredEventTypes<E>`: one entry per event, or it does not compile). A stored event is never rewritten: it is upcast when read. An event is stored under its own identity (`eventIdOf`), which no generator draws. An event of a later shape than the release knows, or a version without upcaster, is an `UnreadableEventError` |
 | `EventSourcedRepository` | What the repository adapter delegates to: `findById` replays the stream `<category>-<id>` (from the last snapshot), `save` appends in the transaction of the unit of work; the events then leave with the save like any other |
-| `SnapshotPolicy` | Per aggregate: `every` so many events, a `version` of the shape (another one is ignored, the stream replayed), `encode` and `decode`. `expectSnapshotEquivalence` of `@ddd-ts-kit/testing` proves a snapshot rebuilds the state a full replay does |
+| `SnapshotPolicy` | Per aggregate: `every` so many events, a `version` of the shape (another one is ignored, the stream replayed), `encode`, which seals a personal value with `personalData` as in an event, and `decode`. `expectSnapshotEquivalence` of `@ddd-ts-kit/testing` proves a snapshot rebuilds the state a full replay does |
 | `personalData(subject, value)` | Marks a personal value in `encode`. `PersonalDataCipher` over a `SubjectKeyStore` seals it with the key of its data subject (AES-256-GCM); `SubjectKeyStore.erase(subject)` destroys the key, and a replay then reads `ERASED_PERSONAL_DATA`. `decode` reads a personal value with `data.personalText('x')`, `data.personalInstant('at')` or `data.personal('email', Email.of)`, which answer `undefined` once the subject is erased, so a value that is not free text never makes the aggregate unreadable; `data.isErased('x')` says whether it was. The cipher opens an erased value as an `ErasedValue`, `{ $erased: { key } }`, never as a text: `data.text` reads it `ERASED_PERSONAL_DATA`, a text that reads `[erased]` is not taken for one, and an upcaster sees that shape |
 | `EventStorePersonalDataExport({ events, keys, name?, scope? })` | The `PersonalDataExport` of what the event store keeps of a person: one record per event holding a value sealed with a key of the subject, under `<name>.<event type>` (`event-store` by default), naming its `event` (stream, aggregate id, version, instant), each value opened under its path in the data. Reads the whole store in rounds (`batchSize`, 500) in the order of the positions, which a store commits in, with a scope only the events of the tenant of the work; a value whose key was destroyed answers nothing, one that does not decipher is named in `unreadable`. `runExport` of a project with `--event-sourcing on` hands it over as `platform.event-store` |
 
@@ -2181,7 +2295,7 @@ export const personPersonalFields = personalFields<PersonRow>(PERSONS, {
 | `personalFields(table, { subject, fields, erasure, files?, retention? })` | The declaration: which columns of a table are personal, whose they are, and how the rows of a subject are erased (`row`, deleted; `pseudonymise`, each text field reads `ERASED_PERSONAL_DATA` and any other field nothing). `files` names the columns that hold the key of a file of the subject: the file is deleted from the `FileStorage` and the column emptied, whatever the mode. Refused (`InvalidPersonalFieldsError`): no field, a column listed twice, a subject column declared personal |
 | `PersonalDataErasure` | The port a context extends and names, as it extends `Repository`: `export abstract class PatientErasure extends PersonalDataErasure {}`. `name` is the copy it reaches, as the report names it; `erase(subject)` erases what the context holds of the subject in the tenant of the work and answers how many rows it reached, none the second time. The persistence packages implement it from the declarations; `InMemoryPersonalData` here |
 | `PersonalDataExport` | The port of the right of access and to portability, extended and named by the context as the erasure is: `exportOf(subject)` answers one `PersonalDataRecord` per row about the subject in the tenant of the work, `{ source, values }`, the source `<name>.<table>`, each personal column and each file column (by its key) as plain data (`PersonalDataValue`: a scalar as it is, an instant as ISO text, `null` for nothing, JSON text for anything else), no other column and nothing of anyone else. The persistence packages implement it from the declarations (`KnexPersonalDataExport`, `DrizzlePersonalDataExport`, `PrismaPersonalDataExport`, `TypeOrmPersonalDataExport`); `InMemoryPersonalData` here |
-| `eraseDataSubject(subject, { keys?, copies, shared, inEveryTenant, rebuilds, isKnown })` | The whole erasure, in order: the key of the subject destroyed (`SubjectKeyStore.erase`, wrapped by `auditedSubjectKeys` of `@ddd-ts-kit/audit` so that a dated entry proves it; `keys` left out, nothing is sealed and the copies alone are erased, as in a project whose aggregates are rows), every copy erased in every tenant (each wrapped by `auditedPersonalDataErasure`, whose entries prove the erasure with or without a key), `shared`, the copies no tenant confines (the outbox, the job store), erased once, every projection fed by the store rebuilt. A copy that fails does not stop the others; the first failure is thrown once everything ran, and running the erasure again completes it. A subject that is not an opaque identifier (`isDataSubjectId`, the grammar of a tenant id) is refused before any key is touched (`NotADataSubjectIdError`); an id that destroyed no key, erased nothing and that `isKnown` denies is refused before the rebuilds (`UnknownDataSubjectError`): a mistyped id, or an erasure already complete. Answers `{ erased, copies, rebuilt }`: whether a key was destroyed, the rows each copy reached, the events each projection replayed |
+| `eraseDataSubject(subject, { keys?, copies, shared, inEveryTenant, rebuilds, isKnown })` | The whole erasure, in order: the key of the subject destroyed (`SubjectKeyStore.erase`, wrapped by `auditedSubjectKeys` of `@ddd-ts-kit/audit` so that a dated entry proves it; `keys` left out, nothing is sealed and the copies alone are erased, as in a project whose aggregates are rows), every copy erased in every tenant (each wrapped by `auditedPersonalDataErasure`, whose entries prove the erasure with or without a key), `shared`, the copies no tenant confines (the outbox, the job store), erased once, every projection fed by the store rebuilt. A copy or a rebuild that fails does not stop the others; the first failure is thrown once everything ran, and running the erasure again completes it. A subject that is not an opaque identifier (`isDataSubjectId`, the grammar of a tenant id) is refused before any key is touched (`NotADataSubjectIdError`); an id that destroyed no key, erased nothing and that `isKnown` denies is refused before the rebuilds (`UnknownDataSubjectError`): a mistyped id, or an erasure already complete. Answers `{ erased, copies, rebuilt }`: whether a key was destroyed, the rows each copy reached, the events each projection replayed |
 | `inEachTenant(scope, tenants)` | What `inEveryTenant` is given: runs a copy once per tenant, in the context of the work given that tenant, and sums the rows. A write of tenant data is confined to the tenant of its context and never widened by an elevation, so this is the one way to erase in every tenant |
 | `exportDataSubject(subject, { exports, inEveryTenant, clock, isKnown })` | The right of access and to portability (GDPR articles 15 and 20): every export, in the order listed, in every tenant, gathered into one `PersonalDataExportDocument`: `format` (`PERSONAL_DATA_EXPORT_FORMAT`, `ddd-ts-kit/personal-data-export@1`, so that a reader knows the shape and a later one is told apart), `subject` (the opaque id, never a name), `exportedAt` (from the clock: what the document states is true of that instant), `records`. Written as JSON, it is the structured, commonly used and machine-readable form article 20 asks for. An export that fails stops the gathering, since a document that silently lacked a context would state less than the system keeps; a subject that is not an opaque identifier is refused before anything is read (`NotADataSubjectIdError`: an export looks a person up by id, never by a name or an email, which would be a search in personal data); an id that answers no record and that `isKnown` denies is refused (`UnknownDataSubjectError`) rather than answered with an empty document that would state nothing is kept. Give it the exports wrapped by `auditedPersonalDataExport` of `@ddd-ts-kit/audit`, so that each handover leaves a dated entry naming who read what of whom, never the values |
 | `retention: { after, days \| months \| years }` | How long the rows keep the person (GDPR article 5(1)(e)), counted from a date column of the row that is not personal data and dates the end of the relation (`ended_at`), never its beginning: counted from a registration, the purge would erase people who are still customers; one unit, a positive whole number of it (refused otherwise, `InvalidPersonalFieldsError`). Past that, the purge erases the row as `erasure` says; a row whose date is empty never expires. `expiredBefore(period, now)` gives the instant, in calendar units of UTC |
@@ -2207,9 +2321,9 @@ declaration merging, once, in a declaration file of its platform:
 
 ```ts
 // src/platform/kernel-extensions.d.ts
-import '@ddd-ts-kit/kernel';
+import '@ddd-ts-kit/kernel/application';
 
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionExtensions {
     readonly plan: 'free' | 'team';
   }

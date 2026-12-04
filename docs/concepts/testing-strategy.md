@@ -218,7 +218,7 @@ are regenerated. Shaped like the builder of the example:
 
 <!-- checked sample -->
 ```ts
-// scheduling/test/builders/appointment.builder.ts
+// scheduling/calendars/test/builders/appointment.builder.ts
 import { AggregateRoot } from '@ddd-ts-kit/kernel';
 import { Builder, sequence, type Defaults } from '@ddd-ts-kit/testing';
 
@@ -349,6 +349,20 @@ A helper written among the specs instead, `test/unit/scheduling-application.ts`,
 `test/integration/` hold specs, and a shared arrangement, test data or an in-memory port each
 has its place (`test/worlds/`, `test/builders/`, `test/fakes/`).
 
+### Where the tests of a module live
+
+A context that divides its model into [modules](modules.md) keeps no `test/` folder at its own
+level. Each module holds its tests beside its layers, `<module>/test/` with `unit/`,
+`integration/`, `builders/` and `fakes/`: the specs of a part of the model are opened, moved and
+reviewed with it. A builder and a fake follow their subject, not their use: the builder of an
+aggregate sits in the module of that aggregate, the fake of a port or of a repository in the
+module of that port, and a spec of another module imports them from there. What belongs to no
+module sits in `shared/test/`: the worlds, which arrange a test application over the fakes of
+every module, a fake or a builder named after nothing of a module (a clock), and the spec of a
+guard or of several modules. `generate` writes each of them there, `move-to-module` takes the
+specs of a moved file with it, and `ddd-ts-kit context-layout` moves a context laid out before.
+A context without modules keeps its `test/` folder as this page shows it.
+
 ## Given / when / then
 
 An aggregate spec is a scenario: a built state (or past events), one intention, then the
@@ -432,13 +446,166 @@ creates them stays run, and measured, as before. Measured with PGlite 0.5.9 on a
 (2026-10-18, five runs each): an initdb takes about 770 ms, opening a copy of the saved cluster
 about 170 ms, and creating twenty tables with their keys and indexes on it about 25 ms. Saving the
 tables in the copy as well would spare those 25 ms and leave the code that creates them unrun: it
-is not done. Against a server (a URL), the database is migrated beforehand and each spec only
-empties its tables, so a template database would spare nothing.
+is not done.
 
-Under Vitest the global setup returns its teardown, which deletes the saved cluster. Under Jest
-the setup is the default export of that file, and `test/support/test-database-teardown.ts`, named
-by `globalTeardown` of `jest.config.js`, deletes it; the workers Jest starts after the setup
-inherit the variable that names the file (`TEST_DATABASE_TEMPLATE`). On the identity preset, the
+Against a server (`DATABASE_URL`, which the end-to-end support reads), the database the URL names
+is migrated beforehand (`npm run db:migrate`) and each spec file runs on a database of its own,
+with the tables of that one, emptied. A global setup of the end-to-end run
+(`test/support/test-database-setup.ts`) opens the run once, where no timeout of a hook applies
+(`test/support/test-database-run.ts`): it copies the migrated database
+(`create database ... template`) and empties the copy. `openTestDatabase(url)` then copies that
+template for its file (`test/support/test-database-clone.ts`), connects the persistence to the
+copy, and drops it at `close()`. A file therefore waits a fraction of a second for its database
+whatever the migrated one holds, the files run at the same time on a server as they do in process,
+and the migrated database itself is never written. `reset()` still empties the tables of the copy
+between two tests. Measured on PostgreSQL 18 with a migrated database of 474 MB (2026-11-12): one
+copy takes 6 seconds, four at the same time 46 to 56 seconds each, more than the 30 seconds of a
+hook; with the template of the run, the global setup takes 6 seconds once and each file waits 0.1
+to 0.5 second. Two runs started together copy the migrated database one after the other (a lock
+for the whole server, since two copies at once slow each other): the second waits for the copy of
+the first, in its global setup, and their files never wait for each other. On Prisma, the client
+and `generated/schema.sql` that each run derives first (`npm run db:client`, through
+`ddd-ts-kit prisma-client`) are written by one run at a time, and the second finds them current
+and writes nothing, so that of two runs started from the same sources neither reads a client the
+other is rewriting. A run that watches
+copies once, when it starts: a migration applied meanwhile reaches the files after a restart.
+
+- **A file starts from empty tables, but for those the project keeps.** The run empties every
+  table of its copy except those `KEPT_TABLES` lists in `test/support/test-database-kept.ts`, a
+  file of the project: `<schema>.<table>`, or `<schema>.*`, written as the server stores the name
+  and without quotes, so in lower case unless the table was created between quotes (`"Countries"`
+  is listed as `public.Countries`, `Countries` as `public.countries`). `<schema>.*` keeps every
+  table of the schema whatever its name holds: a table whose name holds a dot or a quote has no
+  name of its own in the list and is kept through `<schema>.*` only, and a schema whose name holds
+  one cannot be listed. Any other shape (`*`, `public`, a quoted name, `public.plans.v2`) refuses
+  the run with the shapes a name takes, and a name that is no
+  table of the database (a misspelling, another case, a view) is said in one line, since it keeps
+  nothing; the names the generated list holds for a table its tool has not created yet are not.
+  As generated it lists what the
+  migration tool writes of what it applied and, with an audit trail, the `audit` schema, which is
+  left as the migrated database holds it (its guard refuses a truncate, and the
+  [audit package](../../packages/audit/README.md) advises a trail the role of the application
+  does not own). A migration tool told to name its table otherwise (`tableName` of the knexfile,
+  `migrationsTableName` of the data source, `migrations.table` of `drizzle.config.ts`) has that
+  name written there by hand. Add a table whose rows a migration inserts and the application reads:
+  everything else a migration inserts, an application or a spec left, never reaches a spec, as on
+  PostgreSQL in process. The tables are emptied in one `truncate` without `cascade`, each one alone
+  (`only`): a kept table that references an emptied one refuses the run with both names, and is
+  kept with the one it references; a kept table that inherits from an emptied one keeps its rows.
+  A partition is emptied with its table: a kept partition of an emptied table refuses the run with
+  both names, and so does a kept table that references a partition of one. A table another role
+  owns, or one in a schema the role of the run may not use, is left with its rows and named in one
+  line, a table of an extension is left too, the materialized views are refreshed, and a sequence
+  no column owns keeps its value. The run names on its error output the tables it emptied that
+  held rows, up to 20 of them, so that a row a spec misses has its cause on screen, and above
+  64 MB what the copy took: give the tests a database of their own, migrated and empty, to spare
+  that time.
+- **The connections are shared between the files that run at once.** The global setup counts the
+  files that run at the same time, the workers of the run and no more than the files of this run
+  (3 files on a machine of 16 workers count 3). Under Vitest that is the list of the runner once
+  the filters of the command line are applied, and the share of a shard. Jest hands no list to a
+  global setup: the count is the spec files under `test/` that the patterns of the command line
+  match, on the path from the root of the project or on the whole path as Jest matches them, less
+  those `testPathIgnorePatterns` ignores, and the share of a shard, a number the run cannot
+  exceed. When the count cannot be made, or finds nothing (a run that watches, a runner that
+  lists nothing, a pattern that is no expression, no `test/` directory, no spec file under `test/`
+  among those of the run, which then has files this count does not see) the workers alone count.
+  The setup then
+  reads what the server has left (`max_connections`, less
+  what it reserves and what is open, and no more than the connection limit of the role), and gives
+  each file its share, less one connection to spare: the application under test opens a pool of
+  that size, 10 at most (`DatabaseClone.poolSize`, which the four ORM hand to their connection),
+  and the spare one is the connection that copies and drops the database, or a client a spec
+  opens itself. A second application started in the same file, or an adapter that opens a pool of
+  its own, is not counted. Under two connections for the pool the run is refused before any file
+  starts, with its numbers, the number of files at once that fits (`--maxWorkers`) and what raises
+  the bound that holds it (`max_connections`, the limit of the role, or the variable below),
+  instead of `too many clients` from the driver in the middle of a spec.
+  `TEST_DATABASE_CONNECTIONS` states a smaller number than the server leaves, for a server other
+  runs are about to use; a value that is not a whole number, or more than the server leaves, is
+  refused. The count is taken when the run starts: a run started later sees what the first has
+  open, not what it will open.
+- **A run says that it lives, twice.** A database of a run is named
+  `<database>_test_<run>_template` or `<database>_test_<run>_<random>`. The run holds an advisory
+  lock keyed by its name, on a session to the `postgres` database of the server, from before its
+  first database until its teardown, and every 15 seconds it writes the time of the server in the
+  comment of its template (`comment on database`). The global setup of a run drops a database
+  named after a run only when the lock of that run is free, it has not written for a minute, and
+  nobody is connected to the database: a run that lives, in another checkout or on another
+  machine, keeps its databases, and a database with any other name is never dropped. The lock
+  alone would not do: a server ends sessions (a restart, a failover, a timeout of idle sessions,
+  a laptop that slept), the run then takes another session and its lock again at once, and the
+  comment covers that moment; the sessions on a database would not do either, since a pool that
+  is idle has none and a template has none between two files. What a run killed a moment ago
+  left is therefore dropped by a run that starts a minute later, not by the very next one. A run
+  that cannot take a session again says so, and its teardown never throws: it drops what is its
+  own on another session. A run that takes a session again and finds its template gone (it had
+  none for more than a minute and another run dropped what it held dead, or an administrator did)
+  says that it lost its databases, and each file that then cannot copy the template fails with
+  the same sentence instead of the `template database ... does not exist` of the server. The copy
+  of the migrated database has a session of its own: when the server ends that one, what is left
+  of the copy is dropped and the copy made once more, and a second end is said as such. A
+  statement of the run that somebody cancels (`pg_cancel_backend`, a job that cancels the
+  statements that last) is no ended session: the run says that its copy was cancelled and does
+  not take it again. **The address is a direct one**: behind a pooler in transaction mode a
+  session lock means nothing, and the run needs the server itself. `DATABASE_URL` cannot name the
+  `postgres` database, where the runs hold their sessions: the run says so.
+- **Outside an end-to-end run** (`openTestDatabase(url)` called by a spec of the unit run, or a
+  project without an HTTP stack) no global setup opened a run: the call opens one of its own,
+  which copies and empties the migrated database itself, in the time that takes, and holds one
+  more session, the one of its lock. Nothing counts the files that do so at the same time, each a
+  run that sees the connections left when it starts: each opens a small pool, 4 connections at
+  most (16 such files at once fit in the 100 connections of a server left as installed), and is
+  refused when the server has no room for it at that moment. A refusal before any file
+  starts, and a share of what the server leaves, are what an end-to-end run gives; outside one,
+  bound the workers of the run yourself.
+
+What this asks of the server:
+
+- the role of the URL may create a database (`alter role <role> createdb`) and owns the migrated
+  one, or is a superuser, and the server is PostgreSQL 13 or later
+  (`drop database ... with (force)`);
+- nobody else is connected to the migrated database while the run starts, because PostgreSQL
+  copies a database only then: an application left running on it, or a console, makes the global
+  setup fail after about ten seconds with a message that says so. The files never connect to it:
+  they copy the template of their run through the `postgres` database of the server;
+- nothing of the timeouts a role, a database or the server sets for the requests of an
+  application (`alter role <role> set statement_timeout = '30s'`): the sessions of the run itself,
+  the one that holds its lock and those that copy, empty and drop its databases, set
+  `statement_timeout`, `lock_timeout` and, from PostgreSQL 17, `transaction_timeout` to 0 for
+  themselves, since what they do lasts as long as the database is large and a run waits its turn
+  behind another. They open no transaction of their own, so
+  `idle_in_transaction_session_timeout` never applies to them. The pool of the application under
+  test is no session of the run: it keeps the timeouts of its role, as in production.
+
+A broker or a Redis protocol server stays one for every file: with its address in the environment,
+the configuration of the end-to-end run keeps the files one after the other.
+
+Under Vitest each global setup returns its teardown: one deletes the saved cluster, the other ends
+the run on the server, and `vitest.e2e.config.ts` names both. Under Jest a setup is the default
+export of its file: `jest.config.js` names the one that saves the cluster, `jest.e2e.config.js`
+the one of the end-to-end run, which saves the cluster or opens the run on a server, and
+`test/support/test-database-teardown.ts`, named by `globalTeardown`, deletes the cluster or ends
+the run; the workers Jest starts after the setup inherit the variables it sets
+(`TEST_DATABASE_TEMPLATE`, or `TEST_DATABASE_RUN` and `TEST_DATABASE_POOL_SIZE` on a server). A
+runner loads its global setup, and what that file imports, before any import alias of the project
+exists (Jest applies no `moduleNameMapper` there): the files directly under `test/support/` import
+one another by a relative path of that directory (`./test-database-run`), the one place where
+[`imports/alias-only`](../tools/import-aliases.md) lets a relative path stand. The global setup
+therefore asks nothing of what starts the runner. The spec files of a project on Jest still do:
+they are ES modules, which Jest loads only when Node runs with `--experimental-vm-modules`. The
+generated scripts pass it; a bare `npx jest -c jest.e2e.config.js` fails with
+`Must use import to load ES Module`, and
+`NODE_OPTIONS=--experimental-vm-modules npx jest -c jest.e2e.config.js`, or the runner of an
+editor given that variable, starts the run as the script does. Under `"importExtension": "js"`
+the relative path ends with the `.ts` of the source (`./test-database-run.ts`): the runner loads
+the sources through its transform, which finds the file under the name it has, where a `.js` names
+a file that does not exist and stops the run (`Cannot find module`), although the compiler would
+accept it. `imports/alias-only` holds that ending, and `tsconfig.json` lets the type check read
+it: `"allowImportingTsExtensions": true`, which the compiler accepts only with `"noEmit": true`,
+both set back to `false` in `tsconfig.build.json`, so that the build emits what it emitted without
+them. `imports/alias-declared` holds those four lines.
+On the identity preset, the
 integration specs under Jest took 45 CPU seconds with an initdb per spec file and 26 with the copy
 ([measured](../tools/test-runners.md#speed-measured)).
 
@@ -466,6 +633,21 @@ of the shared support, awaits `application.settled()`, and leaves what to observ
 generator looks for a route, then a handler that sends the command, then a job that sends it, and
 names the three when it finds none. `runJob` fails when the job is per-tenant and the run reached no
 tenant (`JobRun.tenants` is `0`, the job was never called): open a tenant first, after `reset()`.
+
+A use case a background job starts (`generate background-job`, enqueued by another use case) is
+found the same way, and its spec has three steps: the request whose use case enqueues the job,
+sent through the API; `const ran = await application.runDueJobs()`, which runs what is due on the
+queues as the worker would, until none is left, and answers the name of each job run; then
+`application.settled()` and what a client observes. The generated spec asserts that the job is
+among `ran`, so it fails until the request that enqueues is written. `runDueJobs` rejects when a
+run did not succeed, naming the job, the outcome and the code of the error (`The background job
+billing.void-invoice ended retried (UNEXPECTED_ERROR).`), never its message. From its first call
+the spec is the one consumer of the queues: the worker of the process, which a queue kept in
+memory starts, is stopped first, so no job ends behind the spec. A job enqueued with a delay is
+not due before its time: the spec of its use cases on a clock it moves is the unit spec of the
+job. `--job <JobName>` names one job, scheduled or background, by its class or the name it runs
+under, also for a use case a route reaches: its spec is written beside the one of the route, in
+`test/e2e/<use-case>-<job>.e2e.spec.ts`.
 
 The acceptance of a story is an end-to-end spec written before its code, from the criteria of the
 story (`docs/architecture/stories/<story>.md`): `test/acceptance/<story>.acceptance.spec.ts`, one

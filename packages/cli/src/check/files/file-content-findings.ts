@@ -8,7 +8,7 @@ const TRAILING_COMMENT = /(?:(?<!:)\/\/|\s--\s).*$/;
 const URL_STRING = /(['"`])[a-z][\w+.-]*:\/\/[^'"`]*\1/gi;
 
 const FIX =
-  'Keep the content in the `FileStorage` port of @ddd-ts-kit/kernel (`ddd-ts-kit generate file-upload` writes the use case) and store in the row the reference `put` answers, a `StoredFile`: key, size, media type, checksum. A small binary value that is not a file (a hash, a key) is a decision: record it as a deviation of this rule.';
+  'Keep the content in the `FileStorage` port of @ddd-ts-kit/kernel/application (`ddd-ts-kit generate file-upload` writes the use case) and store in the row the reference `put` answers, a `StoredFile`: key, size, media type, checksum. A small binary value that is not a file (a hash, a key) is a decision: record it as a deviation of this rule.';
 
 /** The lines of a schema or a migration that declare a column of file content; comments are not read. */
 export function fileContentFindings(text: string): Finding[] {

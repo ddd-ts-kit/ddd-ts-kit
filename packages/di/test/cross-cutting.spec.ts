@@ -4,35 +4,30 @@ import {
   Cache,
   CacheInvalidation,
   CachePurgeRequest,
-  InMemoryEventBus,
   ExecutionScope,
-  FixedClock,
-  FixedExecutionScope,
+  Lock,
+  Logger,
+  Metrics,
+  RateLimiter,
+  cacheKey,
+  cacheTag,
+  executionContext,
+  type Actor,
+} from '@ddd-ts-kit/kernel/application';
+import {
+  InMemoryEventBus,
   InMemoryCache,
   InMemoryLock,
   InMemoryLogger,
   InMemoryMetrics,
   InMemoryRateLimiter,
-  Lock,
-  Logger,
-  Metrics,
   NoopLogger,
   NoopMetrics,
-  RateLimiter,
   ScopedActorContext,
-  cacheKey,
-  cacheTag,
-  executionContext,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
-import {
-  createApplication,
-  createTestApplication,
-  defineContextModule,
-  kernelModule,
-  type BindingAspect,
-  type BindingAspectInfo,
-} from '../src';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
+import { defineContextModule, kernelModule, type BindingAspect, type BindingAspectInfo } from '../src';
+import { createApplication, createTestApplication } from './support/on-container';
 
 const ada: Actor = { id: 'ada', type: 'user', tenantId: 'acme', roles: [], attributes: {} };
 const bob: Actor = { id: 'bob', type: 'user', roles: [], attributes: {} };

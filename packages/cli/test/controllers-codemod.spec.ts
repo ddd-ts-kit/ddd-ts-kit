@@ -12,7 +12,7 @@ const ROUTES_OF = 'src/platform/composition/routes-of.ts';
 const EXECUTED_SPEC = [
   "import { describe, expect, it } from 'vitest';",
   "import { executeRoute } from '@ddd-ts-kit/http';",
-  "import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';",
+  "import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';",
   "import { CancelInvoiceCommand } from '@/contexts/billing/application/commands/cancel-invoice/cancel-invoice.command';",
   "import { cancelInvoiceRoute } from '@/contexts/billing/presentation/http/cancel-invoice.route';",
   '',
@@ -76,10 +76,13 @@ describe('controllers, on a declared project of function routes', () => {
 
     expect(controller).toContain('await this.commands.execute(new CancelInvoiceCommand(request.actor));');
     expect(controller).not.toContain('actorOf');
-    expect(controller).not.toContain("'UNAUTHORIZED'");
+    expect(controller).not.toContain('UNAUTHORIZED');
+    expect(controller).toContain('errors: [],');
+    expect(controller).not.toContain('KitCodes');
+    expect(controller).toContain("import type { CommandBus } from '@ddd-ts-kit/kernel/application';");
 
-    expect(read(root, `${HTTP}/invoices.routes.ts`)).toContain(
-      "@RouteGroup({ prefix: '/invoices', tags: ['billing'], guards: [Authenticated], errors: ['FORBIDDEN'] })",
+    expect(read(root, `${HTTP}/invoices.routes.ts`)).toBe(
+      "import { Authenticated, RouteGroup } from '@ddd-ts-kit/http';\nimport { KitCodes } from '@ddd-ts-kit/kernel/application';\n\n@RouteGroup({ prefix: '/invoices', tags: ['billing'], guards: [Authenticated], errors: [KitCodes.Forbidden] })\nexport class InvoicesRoutes {}\n",
     );
   });
 
@@ -152,7 +155,7 @@ describe('controllers, where it stops', () => {
     const root = initProject(...FUNCTIONS, '--context', 'billing:core');
 
     const route = (handler: string, responses = "{ 204: { description: 'Done.' } }"): string =>
-      `import { defineRoute, type Route } from '@ddd-ts-kit/http';\nimport type { CommandBus } from '@ddd-ts-kit/kernel';\n\nexport function pingRoute(commands: CommandBus): Route {\n  return defineRoute(\n    { method: 'POST', path: '/', operationId: 'ping', summary: 'Ping', responses: ${responses}, security: ['bearer'] },\n    ${handler},\n  );\n}\n`;
+      `import { defineRoute, type Route } from '@ddd-ts-kit/http';\nimport type { CommandBus } from '@ddd-ts-kit/kernel/application';\n\nexport function pingRoute(commands: CommandBus): Route {\n  return defineRoute(\n    { method: 'POST', path: '/', operationId: 'ping', summary: 'Ping', responses: ${responses}, security: ['bearer'] },\n    ${handler},\n  );\n}\n`;
 
     const refused = (source: string): string => {
       write(root, `${HTTP}/ping.route.ts`, source);

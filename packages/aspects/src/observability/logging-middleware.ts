@@ -1,4 +1,4 @@
-import type { BusMiddleware, Clock, LogLevel, Logger } from '@ddd-ts-kit/kernel';
+import type { BusMiddleware, Clock, LogLevel, Logger } from '@ddd-ts-kit/kernel/application';
 import { clockOr } from '../runtime/clock-or';
 import { logCall } from './log-call';
 

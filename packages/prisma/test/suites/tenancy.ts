@@ -1,14 +1,14 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  FixedExecutionScope,
   NoCurrentTenantError,
   executionContext,
   systemActor,
   type ExecutionScope,
   type TenantElevation,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { ReadModelKeyHeldElsewhereError, writeIfNewer } from '@ddd-ts-kit/kernel/read-model';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { anExecutionContext, asTenant, scoped } from '@ddd-ts-kit/testing';
 import { tenantIsolationContract, type CriteriaContractRow } from '@ddd-ts-kit/testing/contracts';
 import { ConcurrencyError, PrismaReadModelTable, createPrismaUnitOfWork, ownTenantWhere, tenantWhere } from '../../src';
@@ -43,7 +43,7 @@ const staffOver = (tenants: TenantElevation['tenants']) =>
 tenantIsolationContract<Invoice>(runner, {
   name: 'Prisma, shared tables',
   createAggregate: () => Invoice.draft(`inv-${(next += 1)}`, 100),
-  recreate: (invoice) => Invoice.draft(invoice.id, 100),
+  createAggregateAgain: (invoice) => Invoice.draft(invoice.id, 100),
   mutate: (invoice) => invoice.addCharge(50),
   idOf: (invoice) => invoice.id,
   stateOf: (invoice) => invoice.state,
@@ -151,6 +151,18 @@ describe('a read model of tenant data', () => {
 
     expect((await asTenant(scope, 'acme', () => table().find('a1')))?.row?.tenantId).toBe('acme');
     expect(await asTenant(scope, 'globex', () => table().find('a1'))).toBeUndefined();
+    // The trace of a deleted row is written in the tenant of the work too, under a key it did not hold.
+    expect(await asTenant(scope, 'acme', () => table().insert({ key: 't1', row: undefined, stamp }))).toBe(true);
+    expect(await asTenant(scope, 'acme', () => table().find('t1'))).toEqual({ key: 't1', row: undefined, stamp });
+    expect(await asTenant(scope, 'globex', () => table().find('t1'))).toBeUndefined();
+
+    // A key another tenant holds is out of reach: a deletion finds nothing to delete, an upsert is refused by name.
+    const elsewhere = { key: 'a1', stamp: { eventId: 'evt-9', occurredAt: new Date('2026-10-10T13:00:00.000Z') } };
+    const upsert = () => asTenant(scope, 'globex', () => writeIfNewer(table(), { ...elsewhere, next: () => row }));
+
+    expect(await asTenant(scope, 'globex', () => writeIfNewer(table(), elsewhere))).toBe('ignored');
+    await expect(upsert()).rejects.toThrow(ReadModelKeyHeldElsewhereError);
+    expect((await asTenant(scope, 'acme', () => table().find('a1')))?.stamp).toEqual(stamp);
     expect(await asTenant(scope, 'globex', () => table().replace({ key: 'a1', row, stamp }, stamp))).toBe(false);
     expect(await asTenant(scope, 'globex', () => table().search(plan))).toEqual({ rows: [], total: 0 });
     expect((await asTenant(scope, 'acme', () => table().search(plan))).total).toBe(1);
@@ -159,7 +171,7 @@ describe('a read model of tenant data', () => {
 
   it('widens the reads of an elevation to the tenants it names, and never its writes', async () => {
     await asTenant(scope, 'acme', () => table().insert({ key: 'a1', row, stamp }));
-    await asTenant(scope, 'globex', () => table().insert({ key: 'g1', row: { ...row, id: 'g1' }, stamp }));
+    await asTenant(scope, 'globex', () => table().insert({ key: 'g1', row: { ...row, id: 'g1', title: 'g' }, stamp }));
 
     expect(await idsSeenBy('all')).toEqual(['a1', 'g1']);
     expect(await idsSeenBy(['globex'])).toEqual(['g1']);

@@ -1,23 +1,24 @@
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  EventStreamTenantError,
+  executionContext,
+  systemActor,
+  type EventToAppend,
+  type StoredEvent,
+} from '../src/application';
+import {
   CatchUpSubscription,
   EventStoreProjectionRebuild,
-  EventStreamTenantError,
-  FixedExecutionScope,
   InMemoryCheckpointStore,
   InMemoryEventStore,
-  InMemoryReadModelTable,
-  InMemoryUnitOfWork,
-  executionContext,
   eventStoreTablesSql,
   eventStoreTenantColumnSql,
   postgresEventSourcing,
-  systemActor,
-  type EventToAppend,
-  type SqlRun,
-  type StoredEvent,
-} from '../src';
+} from '../src/event-sourcing';
+import { InMemoryUnitOfWork } from '../src/infrastructure';
+import { InMemoryReadModelTable, type SqlRun } from '../src/read-model';
+import { FixedExecutionScope } from '../src/testing';
 
 const inTenant = (tenantId: string) =>
   executionContext({ correlationId: 'req', actor: systemActor('test'), origin: 'http', tenantId });

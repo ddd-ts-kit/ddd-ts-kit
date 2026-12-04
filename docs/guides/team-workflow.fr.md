@@ -1,5 +1,5 @@
 [English](team-workflow.md) · **Français**
-<!-- translation-of: team-workflow.md sha256:fc412c7c9517eb0e -->
+<!-- translation-of: team-workflow.md sha256:c5105c6afaf540d0 -->
 
 # Travailler en équipe sur un projet DDD
 
@@ -152,7 +152,7 @@ un point dont les consommateurs peuvent débattre :
 import { z } from 'zod';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 // src/contexts/appointments/published-language/appointment-booked.v1.integration-event.ts
 export const appointmentBookedV1 = defineIntegrationEvent({
@@ -309,7 +309,7 @@ consommateur lit un événement qui ne l'a pas comme « inconnu », jamais comme
 import { z } from 'zod';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // Étape 2, appointments : published-language/appointment-cancelled.v1.integration-event.ts
@@ -433,7 +433,7 @@ relecteur :
 $ npx ddd-ts-kit explain purity/no-system-clock
 purity/no-system-clock
 
-No new Date() without argument, Date.now() or performance.now() in domain/ or application/: time comes from the Clock port.
+No new Date() without argument, Date.now(), Date() or performance.now() in domain/ or application/: time comes from the Clock port.
 
 Why: Code that reads the clock gives a different answer every time it runs, so its tests are either flaky or need a mocked module. Passing the instant in, from the Clock port, makes every rule about time testable with a fixed date and replayable in production.
 
@@ -456,6 +456,23 @@ d'agent (le *hook* du *plugin*), sur les fichiers indexés (pre-commit), et en C
 commence après une porte verte est une revue de conception.
 
 ![Où tournent les vérifications : à chaque écriture de fichier dans une session d'agent, sur les fichiers indexés avant un commit, et dans le pipeline de la pull request, dont le job gate est la vérification requise ; la revue humaine vient après une porte verte et juge la conception](../assets/diagrams/team-workflow-checks.fr.svg)
+
+## Un projet dans un dossier d'un dépôt plus large
+
+`ddd-ts-kit init` écrit ses fichiers dans le dossier où il tourne. Dans un monorepo, ce dossier est
+`apps/api`, pas la racine du dépôt git, et certains outils ne lisent leurs fichiers qu'à la racine : GitHub
+lit `.github/workflows/` et `.github/dependabot.yml`, GitLab lit `.gitlab-ci.yml`, et lefthook lit
+`lefthook.yml` et installe ses hooks pour tout le dépôt. Les copies sous `apps/api` ne tournent jamais. `init`
+affiche alors une note qui le dit, et `ddd-ts-kit doctor` rapporte un constat `hook project folder` ; le kit ne
+déplace rien.
+
+- Déplacez ces fichiers à la racine du dépôt, et donnez à chaque job GitHub `working-directory: apps/api` (ou
+  `defaults.run.working-directory`), à chaque job GitLab un `cd apps/api` ; pointez aussi vers le dossier les
+  chemins du cache et des artefacts.
+- Avec pnpm, `allowBuilds` et `strictDepBuilds` vont dans le `pnpm-workspace.yaml` de la racine de
+  l'espace de travail, le seul que pnpm y lit : un `pnpm install` lancé à la racine échoue sur
+  `ERR_PNPM_IGNORED_BUILDS` quand ils restent dans `apps/api`.
+- Lancez `ddd-ts-kit check`, `verify` et les générateurs depuis `apps/api`, puisque le projet y est.
 
 ## Accueillir un nouvel arrivant en une journée
 

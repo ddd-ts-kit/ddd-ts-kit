@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryLogger } from '@ddd-ts-kit/kernel';
+import { InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
 import { DURATION_HISTOGRAM, RUNS_COUNTER } from '../src';
 import { aBench } from './support/a-bench';
 import { MINUTE } from './support/durations';

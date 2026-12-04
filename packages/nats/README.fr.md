@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:87eba9ed236712b2 -->
+<!-- translation-of: README.md sha256:398660243e3b2897 -->
 
 # @ddd-ts-kit/nats
 
@@ -36,7 +36,7 @@ dans NATS ; chaque contexte consommateur écoute par le bus, sous son propre nom
 l'outbox, et `EventSubscribers` remet à chaque contexte l'abonné de son propre nom de
 consommateur.
 
-![Le gestionnaire de ordering écrit la commande client et un enregistrement d'outbox dans une seule transaction ; le relais de l'outbox donne l'enregistrement à NatsEventBus, qui le publie dans le flux integration-events avec l'identifiant de l'événement comme Nats-Msg-Id et attend l'acquittement ; le flux écarte un second message de même identifiant dans sa fenêtre de déduplication ; un consommateur durable par consommateur et par type d'événement tire le message et le remet aux gestionnaires de son contexte, acquitté après la validation de leur unité de travail ; ce qu'un consommateur abandonne est copié dans le flux integration-events-dead](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/nats-outbox-to-consumers.fr.svg)
+![Le gestionnaire de ordering écrit la commande client et un enregistrement d'outbox dans une seule transaction ; le relais de l'outbox donne l'enregistrement à NatsEventBus, qui le publie dans le flux integration-events avec l'identifiant de l'événement comme Nats-Msg-Id et attend l'acquittement ; le flux écarte un second message de même identifiant dans sa fenêtre de déduplication ; un consommateur durable par consommateur et par type d'événement tire le message et le remet aux gestionnaires de son contexte, acquitté après la validation de leur unité de travail ; ce qu'un consommateur abandonne est copié dans le flux integration-events-dead](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/nats-outbox-to-consumers.fr.svg)
 
 `init --broker nats` écrit ce câblage dans la plateforme du projet : le bus est construit par
 `platform/events/create-event-provider.ts`, `platform/composition/platform.module.ts` lie à nouveau
@@ -47,7 +47,7 @@ main, la même chose s'écrit :
 ```ts
 // platform/messaging.module.ts
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { EventSubscribers, IntegrationEventPublisher, type Logger, type Metrics } from '@ddd-ts-kit/kernel';
+import { EventSubscribers, IntegrationEventPublisher, type Logger, type Metrics } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import { NatsEventBus } from '@ddd-ts-kit/nats';
 
@@ -80,7 +80,7 @@ export const messagingModule = defineContextModule({
 
 <!-- checked sample -->
 ```ts
-import { Command, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -120,8 +120,9 @@ export class InvoiceOnOrderPlacedIntegrationHandler {
 <!-- checked sample -->
 ```ts
 // main.ts
-import { contextModule, createApplication, kernelModule, type ContextModule, type DeclaredSource } from '@ddd-ts-kit/di';
-import { Clock } from '@ddd-ts-kit/kernel';
+import { contextModule, kernelModule, type ContextModule, type DeclaredSource } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { OutboxRelay, OutboxStore } from '@ddd-ts-kit/events';
 import type { NatsEventBus } from '@ddd-ts-kit/nats';
 
@@ -174,7 +175,7 @@ process.on('SIGTERM', async () => {
 <!-- checked sample -->
 ```ts
 import { consume, defineIntegrationEvent, subscribeAll } from '@ddd-ts-kit/events';
-import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { NatsEventBus } from '@ddd-ts-kit/nats';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
@@ -270,7 +271,7 @@ l'ordre d'un agrégat compte.
 
 ## Comportement des nouvelles tentatives et du flux de rejet
 
-![Ce que devient un message livré à un consommateur durable : un message rejoué pour un autre consommateur est acquitté et ignoré ; un corps qui n'est pas une enveloppe est copié dans le flux de rejet comme empoisonné, puis terminé ; sinon chaque gestionnaire du type s'exécute ; quand tous se sont résolus, le message est acquitté ; quand l'un a levé une exception avant la dernière tentative, le message est refusé avec un délai et le serveur le livre à nouveau, compteur de livraisons plus un ; à la tentative retry.maxAttempts, il est copié dans le flux de rejet avec max-attempts, puis terminé](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/nats-retry-and-dead-letter.fr.svg)
+![Ce que devient un message livré à un consommateur durable : un message rejoué pour un autre consommateur est acquitté et ignoré ; un corps qui n'est pas une enveloppe est copié dans le flux de rejet comme empoisonné, puis terminé ; sinon chaque gestionnaire du type s'exécute ; quand tous se sont résolus, le message est acquitté ; quand l'un a levé une exception avant la dernière tentative, le message est refusé avec un délai et le serveur le livre à nouveau, compteur de livraisons plus un ; à la tentative retry.maxAttempts, il est copié dans le flux de rejet avec max-attempts, puis terminé](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/nats-retry-and-dead-letter.fr.svg)
 
 1. Un message est acquitté après que chaque gestionnaire abonné à son consommateur durable s'est
    résolu. Un `@IntegrationEventHandler` déclaré (ou `consume` de `@ddd-ts-kit/events` à la
@@ -288,7 +289,13 @@ l'ordre d'un agrégat compte.
    `occurredAt`, ou avec un `tenantId` que `isTenantId` du noyau refuse) est empoisonné (poison) :
    il va directement dans le flux de rejet avec `x-dead-reason: poison` et
    `x-error-code: POISON_MESSAGE`, et aucun gestionnaire ne le voit.
-5. Seuls des codes voyagent : `x-error-code` est le `code` de l'erreur ou le nom de sa classe. Le
+5. Un message qui atteint un consommateur dont tous les gestionnaires se sont désabonnés (il
+   était en route quand le dernier est parti) attend le prochain gestionnaire : le bus le refuse
+   avec le même délai (`nak` avec `retry.delayMs`), jamais sur-le-champ, et il ne va jamais dans
+   le flux de rejet pour cela. Les quatre brokers du kit gardent un tel message pour le prochain
+   gestionnaire ; sur NATS le serveur compte cette livraison, si bien que le prochain gestionnaire
+   lit une tentative de plus.
+6. Seuls des codes voyagent : `x-error-code` est le `code` de l'erreur ou le nom de sa classe. Le
    message d'une erreur n'est jamais journalisé, remonté ni joint, car il peut citer des données
    du *payload*.
 
@@ -315,7 +322,7 @@ une seule copie, parce que la copie a son propre identifiant de message
 Sur une connexion perdue, le client se reconnecte de lui-même et ses consommateurs *pull*
 reprennent : les flux et les consommateurs durables vivent sur le serveur, rien n'est à déclarer
 à nouveau. Tant que le serveur est absent, `publish` rejette aussitôt avec `BROKER_UNAVAILABLE`,
-et une publication en cours rejette après `publishTimeoutMs` (5 s par défaut) avec
+et une publication en cours rejette après `publishTimeoutMs` (30 s par défaut, comme sur RabbitMQ et Kafka) avec
 `PUBLISH_NOT_ACKNOWLEDGED`, si bien que le relais de l'outbox garde les enregistrements et les
 retente. Les messages qui étaient en cours de traitement sont livrés à nouveau après
 `ackWaitMs`. Le bus ouvre lui-même la première connexion, avec un recul exponentiel

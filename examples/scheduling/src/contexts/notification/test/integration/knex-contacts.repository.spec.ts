@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
-import { Criteria, scoped, FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { Criteria, scoped } from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import type { Contact, Contacts } from '@/contexts/notification/application/ports/contacts.port';
 import { KnexContacts } from '@/contexts/notification/infrastructure/persistence/knex-contacts.repository';
 import { storableStamp } from '@/shared-kernel/storable-stamp';

@@ -7,7 +7,7 @@ import type {
   IntegrationEventCallback,
   IntegrationEventPublisher,
   JobExecution,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { BindingAspect } from '@ddd-ts-kit/kernel/declarations';
 
 /** The consumer a handler of integration events is subscribed as. */

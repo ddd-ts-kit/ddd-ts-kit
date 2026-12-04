@@ -9,7 +9,7 @@ const HANDLER = `${BILLING}/application/commands/issue-invoice/issue-invoice.han
 const DECLARATIONS = "import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';\n";
 
 const KERNEL =
-  "import { ActorContext, Cache, CacheInvalidation, CachePurger, Clock, CommandBus, EventBus, ExecutionScope, IdGenerator, IntegrationEventPublisher, JobScheduler, Lock, Logger, Metrics, QueryBus, RateLimiter } from '@ddd-ts-kit/kernel';\n";
+  "import { ActorContext, Cache, CacheInvalidation, CachePurger, Clock, CommandBus, EventBus, ExecutionScope, IdGenerator, IntegrationEventPublisher, JobScheduler, Lock, Logger, Metrics, QueryBus, RateLimiter } from '@ddd-ts-kit/kernel/application';\n";
 
 const AFTER_COMMIT = "{ phase: 'after-commit' }, ";
 const UNCOVERED = 'a port of the kernel no transaction covers';
@@ -116,7 +116,7 @@ ruleTester.run('domain-events-transactional-before-commit', domainEventsTransact
     {
       ...at(
         EVENT_HANDLER,
-        `import { Cache as Entries } from '@ddd-ts-kit/kernel';\n${DECLARATIONS}@DomainEventHandler(InvoiceIssued, [Entries])\nexport class InvoiceIssuedEventHandler {}`,
+        `import { Cache as Entries } from '@ddd-ts-kit/kernel/application';\n${DECLARATIONS}@DomainEventHandler(InvoiceIssued, [Entries])\nexport class InvoiceIssuedEventHandler {}`,
       ),
       errors: [before('Entries', UNCOVERED)],
     },

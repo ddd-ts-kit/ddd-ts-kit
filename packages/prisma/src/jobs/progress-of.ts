@@ -1,4 +1,4 @@
-import type { JobProgress } from '@ddd-ts-kit/kernel';
+import type { JobProgress } from '@ddd-ts-kit/kernel/application';
 
 /** The progress a worker reported, or nothing when the column holds none. */
 export function progressOf(value: unknown): { progress?: JobProgress } {

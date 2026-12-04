@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AsyncLocalStorageExecutionScope, NoCurrentTenantError, type AuditRecord } from '@ddd-ts-kit/kernel';
+import { NoCurrentTenantError, type AuditRecord } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { anExecutionContext, asTenant, scoped } from '@ddd-ts-kit/testing';
 import { InMemoryAuditTrail, TenantAuditReader } from '../src';
 

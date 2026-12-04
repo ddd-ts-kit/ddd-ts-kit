@@ -1,5 +1,5 @@
 [English](layers-and-dependency-rule.md) · **Français**
-<!-- translation-of: layers-and-dependency-rule.md sha256:8df50e600da635e5 -->
+<!-- translation-of: layers-and-dependency-rule.md sha256:267b6b7b1ac4bb6a -->
 
 # Les couches et la règle de dépendance
 
@@ -49,27 +49,12 @@ le fichier où vit chaque partie :
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { NamedDomainEvent, 
-  AggregateRoot,
-  AuthorizedCommand,
-  DomainRefusal,
-  Repository,
-  type Actor,
-  type Clock,
-  type DomainEvent,
-  type IdGenerator,
-} from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent, AggregateRoot, DomainRefusal, Repository, type DomainEvent } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // domain/ : n'importe rien d'autre que le noyau
-export class AppointmentBooked extends NamedDomainEvent('appointments.appointment.booked') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+export class AppointmentBooked extends NamedDomainEvent('appointments.appointment.booked') {}
 
 export const AppointmentsCodes = { SlotTaken: 'SLOT_TAKEN' } as const;
 

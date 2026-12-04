@@ -1,5 +1,5 @@
 import { Access } from '@ddd-ts-kit/auth';
-import { Criteria, hydrate, scoped } from '@ddd-ts-kit/kernel';
+import { Criteria, hydrate, scoped } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler } from '@ddd-ts-kit/kernel/declarations';
 import { UnknownAppointment } from '@/contexts/scheduling/calendars/domain/errors/unknown-appointment.error';
 import { schedulingPermissions } from '@/contexts/scheduling/scheduling.permissions';

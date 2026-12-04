@@ -1,12 +1,13 @@
 import {
   Criteria,
+  InvalidCriteriaError,
   cursorPage,
   offsetPage,
   scoped,
   type Page,
   type ReadScopeMapping,
   type ScopedCriteria,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';
 import { ContractSuite } from './contract-suite';
@@ -14,9 +15,11 @@ import type { CriteriaCase } from './criteria/criteria-case';
 import type { CriteriaContractRow } from './criteria/criteria-contract-row';
 import { criteriaContractRows } from './criteria/criteria-contract-rows';
 import { GROUP_CASES } from './criteria/group-cases';
+import { IGNORING_CASE_CASES } from './criteria/ignoring-case-cases';
 import { OPERATOR_CASES } from './criteria/operator-cases';
 import { SCOPE_CASES } from './criteria/scope-cases';
 import { SORT_CASES } from './criteria/sort-cases';
+import { failureOf } from '../scenarios/failure-of';
 
 /** What the contract reads through: the `search` of a read port over the rows it was given. */
 export interface ReadModelUnderContract {
@@ -35,7 +38,7 @@ const MAPPING: ReadScopeMapping<CriteriaContractRow> = {
   filter: { tenantId: 'tenantId', remote: 'remote' },
 };
 
-const CASES = [...OPERATOR_CASES, ...GROUP_CASES, ...SORT_CASES, ...SCOPE_CASES];
+const CASES = [...OPERATOR_CASES, ...IGNORING_CASE_CASES, ...GROUP_CASES, ...SORT_CASES, ...SCOPE_CASES];
 
 /**
  * What every translator of criteria guarantees, the in-memory evaluator included: the same
@@ -51,16 +54,27 @@ class CriteriaSuite extends ContractSuite<ReadModelUnderContract> {
   }
 
   protected tests(): void {
-    this.afterEach(async () => {
-      await this.subject.close?.();
-    });
-
     for (const example of CASES) {
       this.answers(example);
     }
 
+    this.refusesAnEmptyText();
     this.pagesByOffset();
     this.pagesByCursor();
+  }
+
+  private refusesAnEmptyText(): void {
+    this.it('an empty text to search is refused, whatever the case, where every row would hold it', async () => {
+      for (const operator of ['contains', 'startsWith', 'containsIgnoringCase', 'startsWithIgnoringCase'] as const) {
+        const empty = scoped(Criteria.of<CriteriaContractRow>().where('title', operator, ''), { kind: 'all' });
+        const refusal = await failureOf(() => this.subject.search(empty));
+
+        this.holds(
+          refusal instanceof InvalidCriteriaError,
+          `an empty text given to ${operator} was not refused with InvalidCriteriaError: got ${String(refusal)}`,
+        );
+      }
+    });
   }
 
   private answers(example: CriteriaCase): void {

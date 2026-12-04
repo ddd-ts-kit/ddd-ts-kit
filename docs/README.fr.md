@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:489307aacf9094be -->
+<!-- translation-of: README.md sha256:a099e52c30479566 -->
 
 # Documentation
 
@@ -20,7 +20,7 @@ compilés par le *pipeline* comme ceux de l'anglais.
 
 **Sur le web.** Ces pages, le README de chaque *package* et les documents de l'exemple sont
 aussi publiés sous la forme d'un site, avec une recherche, en français et en anglais :
-<https://gbourgeat.github.io/ddd-ts-kit/fr/>. Les fichiers Markdown d'ici restent sa seule
+<https://ddd-ts-kit.github.io/ddd-ts-kit/fr/>. Les fichiers Markdown d'ici restent sa seule
 source.
 
 ![La référence normative en haut (ARCHITECTURE.md, CONFIG.md, le README du pipeline, les README des packages) ; en dessous, les concepts qui l'expliquent, les pages d'outils qui choisissent une valeur de la stack, les guides qui l'appliquent et les propositions qui pourraient la changer](assets/diagrams/documentation-map.fr.svg)
@@ -31,7 +31,16 @@ source.
 |---|---|
 | [Référence d'architecture](ARCHITECTURE.fr.md) | l'arborescence canonique, chaque identifiant de règle, les règles tactiques, les tests, le clean code |
 | [Configuration](CONFIG.fr.md) | chaque clé de `ddd-ts-kit.config.json` |
+| [Versions et stabilité](versioning.fr.md) | ce que peut contenir une version corrective ou mineure avant 1.0, les plages que tient un projet, la mise à jour, ce que garantira 1.0 |
 | [Lignes laissées hors de la mesure de couverture](adr/0001-lines-left-out-of-the-coverage-measure.fr.md) | les vérifications que rien n'atteint, pourquoi, et quand chacune part |
+| [Entrées de `cached` par locataire](adr/0002-cached-keeps-its-entries-per-tenant-and-needs-the-scope.fr.md) | pourquoi `cached` range une entrée sous le locataire, lève sans la portée et saute une élévation |
+| [Le magasin de tuples en mémoire refuse la production](adr/0003-the-in-memory-tuple-store-refuses-production.fr.md) | ce que `createTupleStore` permet, ce que fait un `NODE_ENV` absent, et ce qui l'inverserait |
+| [La garde du profil régulé n'exécute aucun programme du projet](adr/0004-the-regulated-guard-runs-no-program-of-the-project.fr.md) | comment le profil est lu, pourquoi pas de `denyWrite`, et les vérifications dont le profil se prive |
+| [Un refus est une erreur d'emblée avant la 1.0](adr/0005-a-refusal-is-an-error-at-once-before-1-0.fr.md) | ni transition, ni alias, ni cale avant la 1.0 ; une rupture arrive avec une ligne `To move` |
+| [La garde réglementée ne lance git qu'à sa racine](adr/0006-the-regulated-guard-runs-git-in-its-root-only.fr.md) | le seul dépôt où la garde lance git sous le profil réglementé, et ce qu'elle laisse sans lecture |
+| [La garde nomme les lecteurs de VS Code](adr/0007-the-guard-names-the-readers-of-vs-code.fr.md) | les outils de VS Code qui n'écrivent rien, et pourquoi une liste de lecteurs et non d'écrivains |
+| [Un store de modèle de lecture sur OpenSearch](adr/0008-a-read-model-store-on-opensearch.fr.md) | chaque choix de `@ddd-ts-kit/opensearch`, et ce qui le défait |
+| [init câble OpenSearch](adr/0009-init-wires-opensearch.fr.md) | `init --search opensearch` : la stratégie de locataires, le provisionnement des stores déclarés, pas encore de générateur, et ce qui défait chaque choix |
 | [Pipeline](../pipeline/README.md) | les portes de qualité, les *hooks* git, GitHub et GitLab côte à côte |
 | README des packages sous [`packages/`](../packages) | ce que fait chaque *package*, ses limites et ce qui a été vérifié |
 
@@ -93,8 +102,9 @@ a vérifié, les limites, et une recommandation selon la situation.
 | [Validation](tools/validation.fr.md) | zod, class-validator, TypeBox ou une bibliothèque Standard Schema ; les schémas partagés |
 | [Paires de contrat](tools/contract-pairs.fr.md) | quel framework avec quelle bibliothèque de validation, selon l'équipe : les quatre paires prouvées de bout en bout, mesurées ; oRPC et tRPC comme seconde porte, pas comme paire |
 | [Représentations et formulaires](tools/representations-and-forms.fr.md) | XML et CSV sans bibliothèque, et pourquoi ; les moteurs de rendu JSON Forms pour React, Angular et Vue, et les alternatives |
-| [Injection de dépendances](tools/dependency-injection.fr.md) | tsyringe avec les déclarations du kit, NestJS, ou un câblage manuel |
-| [Persistance](tools/persistence.fr.md) | Drizzle, Knex, Prisma ou TypeORM ; PostgreSQL face aux autres |
+| [Injection de dépendances](tools/dependency-injection.fr.md) | les déclarations du kit sur tsyringe, InversifyJS ou Awilix, NestJS, ou un câblage manuel, comparés et mesurés |
+| [Persistance](tools/persistence.fr.md) | Drizzle, Knex, Prisma ou TypeORM ; PostgreSQL face aux autres ; un modèle de lecture sur OpenSearch |
+| [Modèles de lecture de recherche](tools/search-read-models.fr.md) | un modèle de lecture sur OpenSearch : ce qui convient et ce qui ne convient pas, `init --search opensearch`, le store d'un contexte, ses tests, ses locataires, en production |
 | [Brokers de messages](tools/message-brokers.fr.md) | en processus, RabbitMQ, Kafka, NATS JetStream ou Redis Streams |
 | [Cache et coordination](tools/cache-and-coordination.fr.md) | Redis, Dragonfly ou Valkey ; ce que le verrou garantit et ne garantit pas |
 | [Caches HTTP](tools/http-caches.fr.md) | Varnish, Souin, nginx, Fastly, Cloudflare ou Bunny devant l'API : comment chacun purge par étiquette, ce que le kit a vérifié |
@@ -116,6 +126,7 @@ a vérifié, les limites, et une recommandation selon la situation.
 | [Quelle commande, quand](guides/commands.fr.md) | la commande ou la *skill* de chaque moment d'un projet, une première fonctionnalité en partant de zéro, et la référence de chaque commande et de chaque option |
 | [Une tranche, de bout en bout](guides/first-slice.fr.md) | la requête HTTP `POST /orders` à travers les quatre couches d'une tranche générée, et son code de domaine et d'application une fois rempli |
 | [Le plugin pour agents de code](guides/coding-agents.fr.md) | installer le plugin dans Claude Code, Codex et Copilot, ses vingt-six *skills*, ses six agents et son *hook*, et ce que chaque hôte exécute |
+| [Composer le kit avec d'autres outils](guides/with-other-tools.fr.md) | le kit dans un *workspace* Nx et à côté de Superpowers, à partir de vraies sessions : un seul projet Nx pour le projet du kit, ce qu'il faut contourner, quel outil signale quel import, deux jeux d'instructions pour agents ; quel *plugin* conduit une fonctionnalité, un plan, un test et un bug, et la section d'`AGENTS.md` qui en décide ; Spec Kit et BMAD sur tout un parcours chacun, et les documents que chacun écrit à côté de ceux du kit |
 | [Travail en équipe](guides/team-workflow.fr.md) | la propriété par contexte, le glossaire, les contrats d'abord, la revue, les décisions, l'arrivée d'un nouveau membre |
 | [Travail en parallèle](guides/parallel-work.fr.md) | plusieurs personnes ou agents à la fois : ce qui est sûr, ce qui est séquencé, un plan concret |
 | [Parcours d'une story](guides/story-workflow.fr.md) | une session par *user story*, une *story* par terminal : les questions d'abord, la revue de conception et les tests d'acceptation avant le code, un rapport de chaque décision provisoire |
@@ -157,7 +168,7 @@ a vérifié, les limites, et une recommandation selon la situation.
 | Comment tester un gestionnaire sans *mock* ? | [Stratégie de test](concepts/testing-strategy.fr.md) |
 | Quelle valeur pour une clé de `stack` ? | la page d'outils de la décision, puis [Configuration](CONFIG.fr.md#stack) |
 | Une règle ne convient pas à ce projet | [Dérogations](CONFIG.fr.md#dérogations) : une décision enregistrée, jamais un `off` silencieux |
-| Qu'est-ce qui change après une mise à jour du kit ? | [Migrer après une mise à jour du kit](guides/commands.fr.md#migrer-après-une-mise-à-jour-du-kit) et [une clé absente de `stack`](CONFIG.fr.md#une-clé-absente-de-stack) |
+| Qu'est-ce qui change après une mise à jour du kit ? | [Versions et stabilité](versioning.fr.md#mettre-à-jour), [Migrer après une mise à jour du kit](guides/commands.fr.md#migrer-après-une-mise-à-jour-du-kit) et [une clé absente de `stack`](CONFIG.fr.md#une-clé-absente-de-stack) |
 
 Une partie de la référence répond aussi dans le terminal d'un projet, depuis la version installée
 du kit, si bien qu'elle ne contredit jamais le code que vous exécutez :
@@ -205,7 +216,8 @@ npx ddd-ts-kit describe billing             # un contexte sous forme de faits : 
    [Les couches et la règle de dépendance](concepts/layers-and-dependency-rule.fr.md)
 3. le README du *package* que vous changez, et ceux de la
    [CLI](../packages/cli/README.fr.md) et du
-   [plugin ESLint](../packages/eslint-plugin/README.fr.md), qui portent les règles
+   [plugin ESLint](../packages/eslint-plugin/README.fr.md), qui portent les règles, et celui de
+   [`@ddd-ts-kit/architecture`](../packages/architecture/README.fr.md), avec lequel les deux jugent
 4. [Analyse statique et pipeline](tools/static-analysis-and-pipeline.fr.md) et
    [Stratégie de test](concepts/testing-strategy.fr.md)
 5. la page d'outils du domaine que vous touchez : elle dit ce qui a été vérifié et ce qui ne

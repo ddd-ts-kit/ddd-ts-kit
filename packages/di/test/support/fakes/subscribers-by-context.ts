@@ -1,4 +1,4 @@
-import type { EventSubscribers } from '@ddd-ts-kit/kernel';
+import type { EventSubscribers } from '@ddd-ts-kit/kernel/application';
 import { RecordingSubscriber } from './recording-subscriber';
 
 /** What a broker bus does: each consuming context gets a subscriber of its own, made on first demand. */

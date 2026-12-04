@@ -1,7 +1,11 @@
-import { CONCURRENCY_CONFLICT, type EventStore } from '@ddd-ts-kit/kernel';
+import { CONCURRENCY_CONFLICT } from '@ddd-ts-kit/kernel';
+import type { EventStore } from '@ddd-ts-kit/kernel/application';
 import { ContractSuite } from '../contract-suite';
-import { failureOf } from '../failure-of';
+import { failureOf } from '../../scenarios/failure-of';
 import { eventOf } from './event-of';
+import { codeOf } from '../../scenarios/code-of';
+import { conflictOf } from '../conflict-of';
+import { STALE_WRITE } from '../stale-write';
 
 /** One stream: appended at the version it was read at, read back in order, refused when somebody appended first. */
 export class StreamSuite extends ContractSuite<EventStore> {
@@ -66,7 +70,7 @@ export class StreamSuite extends ContractSuite<EventStore> {
       const refused = await failureOf(() => this.subject.append('consignment-c1', 0, []));
 
       this.expect(unchanged).toEqual({ version: 1, position: 1 });
-      this.expect(codeOf(refused)).toBe(CONCURRENCY_CONFLICT);
+      this.expect(conflictOf(refused)).toEqual(STALE_WRITE);
     });
 
     this.it('reads an unknown stream as empty', async () => {
@@ -83,7 +87,7 @@ export class StreamSuite extends ContractSuite<EventStore> {
         const behind = await failureOf(() => this.subject.append('consignment-c1', 0, [eventOf('e2')]));
         const ahead = await failureOf(() => this.subject.append('consignment-c1', 2, [eventOf('e3')]));
 
-        this.expect([codeOf(behind), codeOf(ahead)]).toEqual([CONCURRENCY_CONFLICT, CONCURRENCY_CONFLICT]);
+        this.expect([conflictOf(behind), conflictOf(ahead)]).toEqual([STALE_WRITE, STALE_WRITE]);
         this.expect((await this.subject.readStream('consignment-c1')).map(({ id }) => id)).toEqual(['e1']);
       },
     );
@@ -113,8 +117,4 @@ export class StreamSuite extends ContractSuite<EventStore> {
       this.expect((await this.subject.readStream('consignment-c1')).length).toBe(2);
     });
   }
-}
-
-function codeOf(failure: unknown): unknown {
-  return typeof failure === 'object' && failure !== null && 'code' in failure ? failure.code : undefined;
 }

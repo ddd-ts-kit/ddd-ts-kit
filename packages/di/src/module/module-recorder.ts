@@ -9,7 +9,7 @@ import type {
   MessageType,
   Query,
   ScheduledJob,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import {
   describeToken,
   type Dependencies,

@@ -160,7 +160,8 @@ with the same function (`cacheTag`), so the two always meet:
 <!-- checked sample -->
 ```ts
 import { CacheScope, Public, RouteGroup } from '@ddd-ts-kit/http';
-import { cacheTag, type CacheInvalidation, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { cacheTag, type CacheInvalidation } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // presentation: every read of the group is kept an hour by a shared cache, filed under calendar:<calendarId>,
@@ -180,14 +181,7 @@ import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 export class CalendarPagesRoutes {}
 
 // domain: what the aggregate records when its opening hours change
-export class CalendarOpeningHoursSet extends NamedDomainEvent('scheduling.calendar.opening-hours-set') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+export class CalendarOpeningHoursSet extends NamedDomainEvent('scheduling.calendar.opening-hours-set') {}
 
 // application: asked before the commit (the default phase), purged after it, through the outbox
 @DomainEventHandler(CalendarOpeningHoursSet)
@@ -210,13 +204,8 @@ application adds the second purge:
 import { OutboxRelay, type OutboxStore } from '@ddd-ts-kit/events';
 import { CacheTagHeader } from '@ddd-ts-kit/http';
 import { CloudflareCachePurger, FastlyCachePurger, VarnishCachePurger } from '@ddd-ts-kit/http/purgers';
-import {
-  PurgingPublisher,
-  RepeatedCachePurger,
-  type CachePurger,
-  type Clock,
-  type IntegrationEventPublisher,
-} from '@ddd-ts-kit/kernel';
+import type { CachePurger, Clock, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
+import { PurgingPublisher, RepeatedCachePurger } from '@ddd-ts-kit/kernel/infrastructure';
 
 type CacheInFront = 'varnish' | 'fastly' | 'cloudflare';
 
@@ -270,7 +259,7 @@ proves Varnish. The sample follows the purge API Souin documents (a `PURGE` nami
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CachePurgeError } from '@ddd-ts-kit/http/purgers';
-import type { CachePurger } from '@ddd-ts-kit/kernel';
+import type { CachePurger } from '@ddd-ts-kit/kernel/application';
 import { cachePurgerContract } from '@ddd-ts-kit/testing/contracts';
 
 // platform/http-cache/souin-cache-purger.ts
@@ -318,7 +307,7 @@ cachePurgerContract(
   { describe, it, expect, beforeEach },
   {
     name: 'SouinCachePurger',
-    createCache: () => {
+    createPurger: () => {
       run += 1;
       const namespace = `/${Date.now()}-${run}`;
 

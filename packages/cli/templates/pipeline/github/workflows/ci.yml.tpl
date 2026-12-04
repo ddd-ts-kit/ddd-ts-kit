@@ -211,7 +211,7 @@ jobs:
       # Opt-in (--ci-extras dependency-review): free on a public repository, GitHub Code Security on a private one.
       - name: Dependency review
         if: ${{ github.event_name == 'pull_request' && !cancelled() }}
-        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
 {{/if}}
@@ -262,6 +262,10 @@ jobs:
   mutation-changed:
     name: Mutation score of the change
     needs: install
+    # gh run list and gh run download read the runs of the workflow: contents alone is refused on a private repository.
+    permissions:
+      contents: read
+      actions: read
     # A pull request: the report of the last night is reused for what the change leaves alone, and the survivors of the files it touched are listed. A reading, not a gate: the floor is held by the night.
     if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-26.04

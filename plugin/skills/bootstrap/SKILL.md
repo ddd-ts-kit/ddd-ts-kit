@@ -74,7 +74,10 @@ with `unwritable` means "hand `init` to the owner", not a failure to retry or to
 the dry run, show the owner the same command without `--dry-run` and `--json`, to run from a
 terminal outside the sandbox, and wait for their word that it ran; resume at `pnpm install`. An
 `init` run in the sandbox anyway exits 3 too, after writing every other file, and ends with a
-note that gives the command to finish: hand it to the owner the same way.
+note that gives the command to finish: hand it to the owner the same way. Exit 3 with
+`src/platform/database/schema.ts` under `left` is another case: `init --force` left the schema
+index as it stood because its rewrite would lose a table, move a name, or drop a line it cannot read; no sandbox is involved,
+and the note says what to move by hand. Hand that note to a person too, never retry around it.
 
 Under `--agent-profile regulated`, the first `pnpm install` is the owner's too, from the same
 terminal outside the agent, right after `init`; resume at `pnpm run verify`. The sandbox makes no
@@ -96,7 +99,8 @@ On an existing project, a note of the dry run that starts with `package.json dep
 dependency the flags contradict: put it to the owner, and run the dry run again with the flag it
 names, or with the owner's reason to change the stack under `## Decisions`.
 
-A project is on pnpm unless `--package-manager npm` was chosen: every command below is said for
+A project is on pnpm unless `--package-manager npm` was chosen, or it is a package of an npm
+workspace (`init` then takes npm and says so in a note): every command below is said for
 pnpm, and reads `npm run <script>` and `npx ddd-ts-kit <command>` on npm. pnpm is pinned in
 `package.json` and installed by npm (`npm install --global pnpm`, once per machine; pnpm then runs the release it pins). A red `verify`
 on a project nothing was generated in is a bug of the kit: report it, do not patch the project.

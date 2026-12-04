@@ -1,6 +1,9 @@
 import { Readable } from 'node:stream';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ERASED_PERSONAL_DATA, FixedExecutionScope, InMemoryFileStorage, personalFields } from '@ddd-ts-kit/kernel';
+import { ERASED_PERSONAL_DATA } from '@ddd-ts-kit/kernel';
+import { personalFields } from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import {
   PrismaContext,
   PrismaPersonalDataErasure,

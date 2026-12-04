@@ -1,4 +1,4 @@
-import { Clock } from '../../../../../../../src';
+import { Clock } from '../../../../../../../src/application';
 import { Adapter } from '../../../../../../../src/declarations';
 import { ReminderSettings } from '../../application/ports/reminder-settings.port';
 import { Reminders } from '../../application/ports/reminders.port';

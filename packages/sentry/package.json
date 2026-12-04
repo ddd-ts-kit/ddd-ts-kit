@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/sentry",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "Error reporting to Sentry or GlitchTip behind the kernel ErrorReporter port: unexpected failures only, correlated with traces, scrubbed before sending.",
   "keywords": [
     "ddd",
@@ -16,11 +16,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/sentry"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/sentry/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/sentry/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -40,15 +40,15 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.105.0"
+    "@ddd-ts-kit/kernel": "0.119.0"
   },
   "devDependencies": {
-    "@ddd-ts-kit/di": "0.105.0",
-    "@ddd-ts-kit/http": "0.105.0",
-    "@ddd-ts-kit/tracing": "0.105.0",
+    "@ddd-ts-kit/di": "0.119.0",
+    "@ddd-ts-kit/http": "0.119.0",
+    "@ddd-ts-kit/tracing": "0.119.0",
     "@opentelemetry/api": "^1.10.0",
-    "@opentelemetry/sdk-trace": "^3.0.0",
-    "@sentry/node": "^11.9.0"
+    "@opentelemetry/sdk-trace": "^3.1.0",
+    "@sentry/node": "^11.16.0"
   },
   "peerDependencies": {
     "@opentelemetry/api": "^1.9.0",

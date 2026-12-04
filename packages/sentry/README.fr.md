@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:4cfe61cbcd2680cf -->
+<!-- translation-of: README.md sha256:2a0ad5cdfa9bb7fd -->
 
 # @ddd-ts-kit/sentry
 
@@ -17,7 +17,7 @@ npm i @ddd-ts-kit/sentry @sentry/node @opentelemetry/api
 (`enableOpenTelemetrySetup`, `dataCollection`) n'existent pas dans les versions majeures
 antérieures.
 
-![La place du rapporteur Sentry : les gestionnaires et les agrégats lèvent des exceptions et ne remontent rien ; cinq points de capture autour d'eux, les bus de commandes et de requêtes, le pipeline HTTP, le planificateur de jobs, DeadLetterReports sur les crochets des fournisseurs d'événements et reportProcessFailures sur le processus, confient un échec inattendu à l'ErrorReporter du noyau, une fois ; la racine de composition y lie le SentryErrorReporter d'initSentry ; l'événement est nettoyé, puis passé au beforeSend du projet, puis envoyé à Sentry ou GlitchTip ; son identifiant de trace mène à la trace dans le backend de traçage](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/sentry-capture-points.fr.svg)
+![La place du rapporteur Sentry : les gestionnaires et les agrégats lèvent des exceptions et ne remontent rien ; cinq points de capture autour d'eux, les bus de commandes et de requêtes, le pipeline HTTP, le planificateur de jobs, DeadLetterReports sur les crochets des fournisseurs d'événements et reportProcessFailures sur le processus, confient un échec inattendu à l'ErrorReporter du noyau, une fois ; la racine de composition y lie le SentryErrorReporter d'initSentry ; l'événement est nettoyé, puis passé au beforeSend du projet, puis envoyé à Sentry ou GlitchTip ; son identifiant de trace mène à la trace dans le backend de traçage](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/sentry-capture-points.fr.svg)
 
 Le code d'un cas d'usage ne voit jamais le rapporteur. Il lève une exception ; ce qui l'entoure
 décide si l'échec est un incident, le décrit avec les identifiants du travail en cours et le
@@ -27,7 +27,7 @@ confie à l'`ErrorReporter` du noyau, le seul port que ce *package* implémente.
 
 ```ts
 // platform/observability/errors.ts : importé en second, juste après platform/observability/tracing.ts
-import { reportProcessFailures } from '@ddd-ts-kit/kernel';
+import { reportProcessFailures } from '@ddd-ts-kit/kernel/infrastructure';
 import { initSentry } from '@ddd-ts-kit/sentry';
 import { loadConfig } from '@/platform/config/load-config';
 
@@ -42,8 +42,10 @@ reportProcessFailures(errors); // uncaughtException et unhandledRejection : remo
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // en premier
 import { errors } from '@/platform/observability/errors'; // en second
-import { DeadLetterReports, ExecutionScope } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports } from '@ddd-ts-kit/kernel/infrastructure';
+import { kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { reportHttpErrors } from '@ddd-ts-kit/http';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 
@@ -105,7 +107,7 @@ fois, par le bus, sous le nom de la commande, et la route qui répond 500 reste 
 rapport dit tout de même d'où il vient : `origin` est l'origine du contexte d'exécution (`http`,
 `schedule`), et l'identifiant de corrélation et la trace mènent à la requête HTTP.
 
-![Un échec, un rapport : une requête HTTP atteint la route, qui envoie une commande sur le bus ; le gestionnaire lève une erreur inattendue ; errorReportingMiddleware du bus la remonte sous le nom de la commande et la marque, puis la laisse poursuivre ; la route répond 500 et reportHttpErrors reconnaît l'erreur marquée et reste silencieux ; l'outil de suivi reçoit un seul événement, avec l'origine http, l'identifiant de corrélation et l'identifiant de trace](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/sentry-one-failure-one-report.fr.svg)
+![Un échec, un rapport : une requête HTTP atteint la route, qui envoie une commande sur le bus ; le gestionnaire lève une erreur inattendue ; errorReportingMiddleware du bus la remonte sous le nom de la commande et la marque, puis la laisse poursuivre ; la route répond 500 et reportHttpErrors reconnaît l'erreur marquée et reste silencieux ; l'outil de suivi reçoit un seul événement, avec l'origine http, l'identifiant de corrélation et l'identifiant de trace](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/sentry-one-failure-one-report.fr.svg)
 
 **Événements.** Un consommateur fait l'objet de nouvelles tentatives : ses premiers échecs sont
 attendus, et les remonter enterrerait les vrais incidents. Le *middleware* du bus ne dit donc
@@ -116,20 +118,19 @@ erreur et sa pile. Sans lui, ou pour un message empoisonné, le rapport est une 
 qui nomme le code. Un événement enterré par une `DomainError` est remonté en `warning` : il est
 perdu pour son consommateur tout de même.
 
-![Un événement dont le gestionnaire échoue sans cesse : à chaque tentative, observing retient ce que le gestionnaire a levé et le fournisseur appelle onFailure ; tant que le fournisseur réessaie, onFailure ne remonte rien ; à la dernière tentative, le fournisseur abandonne l'événement, onFailure apprend dead et remonte une fois, avec l'erreur que le gestionnaire a réellement levée, l'origine event et l'opération nommée d'après le type de l'événement et le consommateur](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/sentry-event-given-up.fr.svg)
+![Un événement dont le gestionnaire échoue sans cesse : à chaque tentative, observing retient ce que le gestionnaire a levé et le fournisseur appelle onFailure ; tant que le fournisseur réessaie, onFailure ne remonte rien ; à la dernière tentative, le fournisseur abandonne l'événement, onFailure apprend dead et remonte une fois, avec l'erreur que le gestionnaire a réellement levée, l'origine event et l'opération nommée d'après le type de l'événement et le consommateur](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/sentry-event-given-up.fr.svg)
 
 Les mêmes étapes, jouées à la main contre les doubles du noyau, comme le ferait un test du
 câblage :
 
 <!-- checked sample -->
 ```ts
-import {
-  DeadLetterReports,
-  InMemoryErrorReporter,
-  type IntegrationEvent,
-  type IntegrationEventCallback,
-  type IntegrationEventSubscriber,
-} from '@ddd-ts-kit/kernel';
+import type {
+  IntegrationEvent,
+  IntegrationEventCallback,
+  IntegrationEventSubscriber,
+} from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports, InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 
 // Un fournisseur réduit à ce qui compte ici : il garde le gestionnaire qu'on lui donne.
 const handlers = new Map<string, IntegrationEventCallback>();
@@ -175,7 +176,8 @@ capture qui l'entoure la remonte.
 
 <!-- checked sample -->
 ```ts
-import { DomainRefusal, type ErrorReporter } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
 
 interface PaymentGateway {
   capture(paymentId: string): Promise<'captured' | 'declined'>;
@@ -255,7 +257,8 @@ par l'exportateur du kit.
 | *tenant* | non envoyé | `tagTenant: true` |
 | variables locales | jamais | |
 | fil d'Ariane (breadcrumbs) | aucun n'est enregistré automatiquement : ni console, ni appel sortant | `Sentry.addBreadcrumb` là où le projet le décide |
-| message de l'exception | envoyé | `scrubMessages: true` le retire pour chaque erreur qui n'est pas une `DomainError` |
+| message de l'exception | envoyé, les valeurs que cite une requête SQL en échec masquées | `scrubMessages: true` le retire pour chaque erreur qui n'est pas une `DomainError` |
+| valeurs que cite une requête SQL en échec | jamais, dans un message, une cause ou ce qu'une intégration a copié de l'erreur (`extra`, contextes) : la requête reste, paramètres positionnels compris | |
 
 **Messages.** Le message est la première chose qu'on lit dans un outil de suivi des erreurs, et
 le premier endroit où fuient des données personnelles : un pilote cite la ligne qu'il a refusée.
@@ -267,6 +270,17 @@ autres. Activez-le quand l'outil de suivi est hébergé par un tiers ou quand le
 assez sensibles pour qu'aucun opérateur ne doive les y lire. Les *loggers* du kit
 (`StdoutLogger`, `@ddd-ts-kit/pino`, `@ddd-ts-kit/winston`) prennent l'option sous le même nom,
 avec la même règle et le même marqueur, `SCRUBBED_MESSAGE` du noyau.
+
+**Valeurs d'une requête SQL en échec.** Quoi que dise `scrubMessages`, `scrubEvent` remplace par
+`[redacted]` chaque valeur que cite un pilote, et garde la requête, qui est le signal : les
+paramètres que Drizzle écrit après `params:` dans une `DrizzleQueryError` ; la clé d'une
+contrainte d'unicité ou de clé étrangère violée (`Key (email)=([redacted]) already exists.`, dans
+un message ou un `detail`) ; la ligne qu'une contrainte `not null` ou `check` a refusée
+(`Failing row contains ([redacted]).`) ; une valeur que PostgreSQL n'a pas su lire
+(`invalid input syntax for type integer: "[redacted]"`) ; les arguments que Prisma affiche d'un
+appel qu'il refuse ; un champ nommé `parameters`, `params` ou `bindings` qu'une intégration a
+copié de l'erreur. Knex sur PostgreSQL cite `$1`, et TypeORM le message du serveur, dont les
+formes sont celles ci-dessus.
 
 `beforeSend` s'exécute en dernier, sur l'événement nettoyé, et peut l'écarter en renvoyant
 `null`.

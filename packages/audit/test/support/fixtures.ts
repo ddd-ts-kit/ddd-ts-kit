@@ -1,11 +1,5 @@
-import {
-  FixedClock,
-  FixedExecutionScope,
-  SequentialIdGenerator,
-  executionContext,
-  type Actor,
-  type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+import { executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 
 export const NOW = new Date('2026-03-01T10:00:00.000Z');
 

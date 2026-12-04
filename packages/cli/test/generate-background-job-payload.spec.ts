@@ -7,7 +7,7 @@ const COMMAND = `${BILLING}/application/commands/remind-invoices/remind-invoices
 const JOB = `${BILLING}/application/background/remind-customer.background-job.ts`;
 const SPEC = `${BILLING}/test/unit/remind-customer.background-job.spec.ts`;
 
-const WITH_INPUTS = `import { Command } from '@ddd-ts-kit/kernel';
+const WITH_INPUTS = `import { Command } from '@ddd-ts-kit/kernel/application';
 
 export class RemindInvoicesCommand extends Command<void> {
   constructor(
@@ -151,8 +151,8 @@ describe('generate background-job, the schema it writes by hand', () => {
   it('writes the kernel import of a job without a validation library within the width of the formatter', () => {
     const job = jobOf(WITH_INPUTS, '--validation', 'none');
 
-    expect(job.startsWith('import {\n  err,\n  ok,\n  type BackgroundJob,\n  type BackgroundJobExecution,\n')).toBe(
-      true,
+    expect(job).toContain(
+      "import { err, ok } from '@ddd-ts-kit/kernel';\nimport type {\n  BackgroundJob,\n  BackgroundJobExecution,\n  BackgroundJobPayloadSchema,\n  CommandBus,\n} from '@ddd-ts-kit/kernel/application';\n",
     );
 
     expect(job.split('\n').filter((line) => line.length > 120 && !line.trimStart().startsWith('//'))).toEqual([]);

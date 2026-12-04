@@ -19,6 +19,8 @@ const BASE = [
   '@opentelemetry/resources',
   '@opentelemetry/auto-instrumentations-node',
   '@opentelemetry/exporter-trace-otlp-http',
+  '@opentelemetry/sdk-metrics',
+  '@opentelemetry/exporter-metrics-otlp-http',
 ];
 
 const BASE_DEV = ['ddd-ts-kit', 'tsx', '@types/node', '@ddd-ts-kit/testing', '@faker-js/faker'];
@@ -26,7 +28,9 @@ const BASE_DEV = ['ddd-ts-kit', 'tsx', '@types/node', '@ddd-ts-kit/testing', '@f
 /** What `@ddd-ts-kit/tracing/testing` is written against: the end-to-end specs assert the trace of a request. */
 const TRACE_ASSERTIONS = ['@opentelemetry/sdk-trace', '@opentelemetry/context-async-hooks'];
 
-/** What each choice of the stack adds: [runtime dependencies, development dependencies]. */
+const QUEUE_WORKER = ['@ddd-ts-kit/scheduling'];
+
+/** What each choice of the stack adds: [runtime dependencies, development dependencies]; a package both lists ask for is a runtime dependency. */
 const BY_CHOICE: Readonly<Record<string, readonly [readonly string[], readonly string[]]>> = {
   'http:express': [
     ['@ddd-ts-kit/http', 'express'],
@@ -38,7 +42,10 @@ const BY_CHOICE: Readonly<Record<string, readonly [readonly string[], readonly s
     ['@ddd-ts-kit/http', '@nestjs/common', '@nestjs/core', '@nestjs/platform-express', 'reflect-metadata', 'rxjs'],
     TRACE_ASSERTIONS,
   ],
-  'di:tsyringe': [['@ddd-ts-kit/di', 'tsyringe', 'reflect-metadata'], []],
+  // On a container the end-to-end support resolves the queue worker by its token (`runDueJobs`), which the scheduling package holds.
+  'di:tsyringe': [['@ddd-ts-kit/di', 'tsyringe', 'reflect-metadata'], QUEUE_WORKER],
+  'di:inversify': [['@ddd-ts-kit/di', 'inversify', 'reflect-metadata'], QUEUE_WORKER],
+  'di:awilix': [['@ddd-ts-kit/di', 'awilix'], QUEUE_WORKER],
   // By hand the platform builds the job scheduler itself; on tsyringe the kernel module of @ddd-ts-kit/di brings it.
   'di:manual': [['@ddd-ts-kit/scheduling'], []],
   'di:nest': [['@ddd-ts-kit/scheduling'], []],
@@ -79,6 +86,8 @@ const BY_CHOICE: Readonly<Record<string, readonly [readonly string[], readonly s
   'audit:on': [['@ddd-ts-kit/audit'], []],
   // The connector and the official SDK it is written against: the three packages are its optional peers.
   'storage:s3': [['@ddd-ts-kit/s3', '@aws-sdk/client-s3', '@aws-sdk/lib-storage', '@aws-sdk/s3-request-presigner'], []],
+  // The store speaks the REST API of OpenSearch through `fetch`: no client library.
+  'search:opensearch': [['@ddd-ts-kit/opensearch'], []],
   // The adapter, and the SDK it is written against; `@opentelemetry/api`, which links a report to its trace, is in the base.
   'errors:sentry': [['@ddd-ts-kit/sentry', '@sentry/node'], []],
   // The pretty format of pino is a transport of its own, loaded by name when `LOG_FORMAT=pretty`: knip knows it as a peer of the adapter.
@@ -102,11 +111,12 @@ export function dependenciesFor(config: Config): Packages {
   // Without an HTTP boundary nothing verifies a credential: the token library would be dead weight.
   const made = Object.entries(config.stack).filter(([key]) => key !== 'authn' || config.stack.http !== 'none');
   const choices = made.map(([key, value]) => BY_CHOICE[`${key}:${value}`] ?? [[], []]);
-  const development = { ...ranges([...BASE_DEV, ...choices.flatMap(([, names]) => names)]), ...analyzers(config) };
+  const runtime = [...BASE, ...choices.flatMap(([names]) => names), ...uploads(config)];
+  const inTests = [...BASE_DEV, ...choices.flatMap(([, names]) => names)].filter((name) => !runtime.includes(name));
 
   return {
-    dependencies: sorted(ranges([...BASE, ...choices.flatMap(([runtime]) => runtime), ...uploads(config)])),
-    devDependencies: sorted(development),
+    dependencies: sorted(ranges(runtime)),
+    devDependencies: sorted({ ...ranges(inTests), ...analyzers(config) }),
   };
 }
 

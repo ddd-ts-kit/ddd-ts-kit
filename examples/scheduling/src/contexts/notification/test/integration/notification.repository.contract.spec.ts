@@ -1,11 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import {
-  FixedClock,
-  FixedExecutionScope,
-  executionContext,
-  type Actor,
-  type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+import { executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { repositoryContract, tenantIsolationContract } from '@ddd-ts-kit/testing/contracts';
 import type { Notification } from '@/contexts/notification/domain/aggregates/notification.aggregate';
 import { KnexNotificationRepository } from '@/contexts/notification/infrastructure/persistence/knex-notification.repository';
@@ -93,7 +88,7 @@ tenantIsolationContract<Notification>(runner, {
 
     return new KnexNotificationRepository(database.persistence.database, scope, clock);
   },
-  recreate: (notification: Notification) => aNotification().identifiedBy(notification.id).build(),
+  createAggregateAgain: (notification: Notification) => aNotification().identifiedBy(notification.id).build(),
   elevatedReads: true,
 });
 

@@ -3,8 +3,10 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { cli, read, tempDir, write } from './helpers';
 import { git } from './support/git';
+import { installHooks } from './support/install-hooks';
 import { installKit } from './support/install-kit';
 import { jsonAt } from './support/json-at';
+import { toEarlierKernel } from './support/to-earlier-kernel';
 
 let root: string;
 
@@ -19,6 +21,7 @@ beforeEach(() => {
   root = path.join(tempDir('doctor'), 'shop');
   cli(root, 'init', '--context', 'billing:core', '--package-manager', 'npm');
   installKit(root);
+  installHooks(root);
 });
 
 describe('doctor', () => {
@@ -80,6 +83,113 @@ describe('doctor', () => {
   });
 });
 
+describe('doctor, on the entries of the kernel', () => {
+  it('counts the files that take from the root a name it no longer exports, and gives the command, failing --strict', () => {
+    toEarlierKernel(root);
+
+    const rewritten = jsonAt(cli(root, 'kernel-entries', '--dry-run', '--json').json(), 'rewritten') as unknown[];
+    const result = cli(root, 'doctor');
+
+    expect(rewritten.length).toBeGreaterThan(1);
+
+    expect(result.stdout).toContain(
+      `  import @ddd-ts-kit/kernel: from the root (each name from the entry that exports it, the root exports the domain alone; yours: ${rewritten.length} files to rewrite)`,
+    );
+
+    expect(result.stdout).toContain(
+      'fix: `npx ddd-ts-kit kernel-entries` takes each name from the entry that exports it',
+    );
+
+    expect(result.stdout).not.toContain('fix: `npx ddd-ts-kit init`');
+    expect(cli(root, 'doctor', '--strict').code).toBe(1);
+  });
+
+  it('has nothing to say once the command ran', () => {
+    toEarlierKernel(root);
+    cli(root, 'kernel-entries');
+
+    const result = cli(root, 'doctor', '--strict', '--json');
+
+    expect(result.code).toBe(0);
+    expect(jsonAt(result.json(), 'findings')).toEqual([]);
+  });
+});
+
+describe('doctor --since, on the moves of the versions a project crossed', () => {
+  it('has no move to say of a project this version wrote, and says what it does not look for', () => {
+    const result = cli(root, 'doctor', '--since', '0.114.1', '--strict');
+
+    expect(result.code).toBe(0);
+
+    expect(result.stdout).toContain(
+      'No move of the versions after 0.114.1 that doctor finds in the files of a project is left in this one: it looks for',
+    );
+
+    expect(result.stdout).toContain(
+      'node_modules/ddd-ts-kit/CHANGELOG.md holds every `To move:` line of each version.',
+    );
+
+    expect(jsonAt(cli(root, 'doctor', '--since', 'v0.114.1', '--json').json(), 'since')).toBe('0.114.1');
+  });
+
+  it('names a move the project still waits for with its version, what to write and each place, failing --strict', () => {
+    write(root, 'src/billing/test/unit/invoice.spec.ts', 'expect(invoice.pullEvents()).toEqual([]);\n');
+
+    const result = cli(root, 'doctor', '--since', '0.114.1');
+
+    expect(result.stdout).toContain('What the versions after 0.114.1 ask of this project, found in its files:');
+
+    expect(result.stdout).toContain(
+      '  move recorded-events: no longer compiles (0.115.0: `aggregate.pullEvents()` no longer compiles (`TS2339`): in a spec, `expect(recordedBy(aggregate)).toEqual([...])`',
+    );
+
+    expect(result.stdout).toContain('; yours: 1 place: src/billing/test/unit/invoice.spec.ts:1)');
+    expect(result.stdout).toContain('`npm run typecheck` names each place that no longer compiles.');
+    expect(result.stdout).toContain('The project has what ddd-ts-kit');
+    expect(result.stdout).not.toContain('fix: `npx ddd-ts-kit init`');
+    expect(cli(root, 'doctor', '--since', '0.114.1', '--strict').code).toBe(1);
+
+    expect(jsonAt(cli(root, 'doctor', '--since', '0.114.1', '--json').json(), 'findings')).toEqual([
+      expect.objectContaining({
+        area: 'move',
+        name: 'recorded-events',
+        version: '0.115.0',
+        places: ['src/billing/test/unit/invoice.spec.ts:1'],
+      }),
+    ]);
+  });
+
+  it('fails --strict on a move the compiler does not name', () => {
+    write(root, 'vitest.config.ts', read(root, 'vitest.config.ts').replace('@ddd-ts-kit/testing/setup/vitest', ''));
+
+    const result = cli(root, 'doctor', '--since', '0.114.1', '--strict');
+
+    expect(result.code).toBe(1);
+    expect(result.stdout).toContain('  move test-setup-files: left to do (0.115.0: add `setupFiles:');
+    expect(result.stdout).toContain('; yours: 1 place: vitest.config.ts)');
+  });
+
+  it('looks for no move without --since, nor of the versions the project already passed', () => {
+    write(root, 'src/billing/test/unit/invoice.spec.ts', 'expect(invoice.pullEvents()).toEqual([]);\n');
+
+    expect(cli(root, 'doctor', '--strict').stdout).not.toContain('move');
+    expect(cli(root, 'doctor', '--strict').code).toBe(0);
+    expect(cli(root, 'doctor', '--since', '0.115.0', '--strict').code).toBe(0);
+  });
+
+  it('refuses a --since that is not a version', () => {
+    const result = cli(root, 'doctor', '--since', 'last-month');
+
+    expect(result.code).toBe(2);
+
+    expect(result.stderr).toContain(
+      '--since takes the version of the kit the project leaves, and "last-month" is not one.',
+    );
+
+    expect(result.stderr).toContain('`ddd-ts-kit doctor --since 0.114.1`');
+  });
+});
+
 describe('doctor, on the review policy', () => {
   it('names a missing REVIEW.md, the file init writes once for the team, failing --strict', () => {
     fs.rmSync(path.join(root, 'REVIEW.md'));
@@ -132,8 +242,22 @@ describe('doctor, on the git hooks', () => {
     expect(cli(root, 'doctor').stdout).toContain('  hook lefthook.yml: missing (the file init writes)');
   });
 
+  it('outside a git repository, says the hooks could not be read and that git init comes first, failing --strict', () => {
+    fs.rmSync(path.join(root, '.git'), { recursive: true });
+
+    const result = cli(root, 'doctor');
+
+    expect(result.stdout).toContain(
+      '  hook git repository: missing (no git repository here: the hooks could not be read; `git init` comes first)',
+    );
+
+    expect(result.stdout).toContain('fix: `git init`, then `npm run hooks:install` installs the hooks');
+    expect(result.stdout).not.toContain('The project has what ddd-ts-kit');
+    expect(cli(root, 'doctor', '--strict').code).toBe(1);
+  });
+
   it('in a clone, says the pre-commit hook is not installed or not from lefthook, without failing --strict', () => {
-    git(root, 'init', '--quiet');
+    fs.rmSync(path.join(root, '.git', 'hooks', 'pre-commit'));
 
     const missing = cli(root, 'doctor', '--strict');
 

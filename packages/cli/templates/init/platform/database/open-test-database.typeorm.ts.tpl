@@ -11,9 +11,17 @@ import type { Persistence } from '{{alias.platform}}/database/persistence{{alias
 {{#if audit.on}}
 import { AUDIT_SCHEMA } from '{{alias.platform}}/database/schema{{alias.ext}}';
 {{/if}}
+import { cloneDatabase } from '{{alias.test}}/support/test-database-clone{{alias.ext}}';
 
 export interface TestDatabase {
   readonly persistence: Persistence;
+
+  /**
+   * On a server, the address of the copy this database is: what the configuration of an application
+   * under test names, so that nothing it opens from that address reaches the migrated database.
+   * Absent in process.
+   */
+  readonly url?: string;
 
   /** Empties every table{{#if audit.on}} but the audit trail, which is append-only whoever asks{{/if}}: call it before each test. */
   reset(): Promise<void>;
@@ -24,7 +32,11 @@ export interface TestDatabase {
 /**
  * PostgreSQL in process (PGlite, served over the wire protocol) by default, with the tables
  * created from the entity schemas: adapter and end-to-end specs need no container. With a URL,
- * the tests run on that server instead, which must already be migrated (`npm run db:migrate`).
+ * the tests run on that server instead, each call on a copy of the database the URL names, which
+ * must already be migrated (`npm run db:migrate`).
+ * The copy holds the tables and no row, but for the tables test/support/test-database-kept.ts
+ * lists: an end-to-end run makes it from the template of its global setup, any other caller
+ * copies the migrated database itself.
  */
 export function openTestDatabase(url?: string): Promise<TestDatabase> {
   return url === undefined ? openInProcess() : openServer(url);
@@ -66,14 +78,26 @@ async function inProcessPostgres(): Promise<PGlite> {
   return PGlite.create(template === undefined ? {} : { loadDataDir: await openAsBlob(template) });
 }
 
+/**
+ * A database of its own on the server, dropped at close (test/support/test-database-clone.ts): the
+ * tables of the migrated one, emptied but for those test/support/test-database-kept.ts lists. No
+ * other file, and no other run, reads or empties its rows. Its pool is the share this file has of
+ * the connections of the server.
+ */
 async function openServer(url: string): Promise<TestDatabase> {
-  const dataSource = createDataSource(url);
+  const clone = await cloneDatabase(url);
+  const dataSource = createDataSource(clone.url, { poolSize: clone.poolSize });
 
   await dataSource.initialize();
 
   const persistence = persistenceOver(dataSource);
 
-  return { persistence, reset: () => emptyTables(dataSource), close: () => persistence.close() };
+  const close = async (): Promise<void> => {
+    await persistence.close();
+    await clone.drop();
+  };
+
+  return { url: clone.url, persistence, reset: () => emptyTables(dataSource), close };
 }
 
 // TypeORM creates tables, not schemas.

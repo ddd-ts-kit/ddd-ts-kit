@@ -68,7 +68,7 @@ specific to the provider, here a service account recognised by a claim of the pr
 // platform/auth/authentication/create-authenticator.ts
 import type { Authenticator } from '@ddd-ts-kit/auth';
 import { JwtAuthenticator } from '@ddd-ts-kit/auth/jwt';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { JWTPayload } from 'jose';
 
 interface OidcSettings {
@@ -105,7 +105,7 @@ HTTP adapters receive as `resolvePrincipal`:
 // platform/http/server.ts
 import { principalResolver, type Authenticator } from '@ddd-ts-kit/auth';
 import type { ExecuteOptions } from '@ddd-ts-kit/http';
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 declare const authenticator: Authenticator; // one of the two above, resolved from the application
 declare const executionScope: ExecutionScope;
@@ -194,7 +194,8 @@ subject and the issue instant; the instants from `iat` and `exp`, multi-factor f
 a claim you name, the locale and time zone from `locale` and `zoneinfo`, the granted scopes from
 `scope` (or `scp`), which the `HasScope` guard of `@ddd-ts-kit/http` reads at the edge.
 
-**The Keycloak preset** maps an access token as follows.
+**The Keycloak preset** maps an access token as follows. Any other token of the realm, an ID token
+whatever its audience, is refused with `NOT_AN_ACCESS_TOKEN`: an access token says `typ: Bearer`.
 
 ![The claims of a Keycloak access token on the left, the fields of the actor and of the session on the right, and which claim fills which field; the token itself is kept nowhere](../assets/diagrams/identity-keycloak-claims.svg)
 

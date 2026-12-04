@@ -1,11 +1,12 @@
+export { CONCURRENCY_CONFLICT, ConcurrencyError, type ConcurrencyReason } from '@ddd-ts-kit/kernel';
 export {
-  CONCURRENCY_CONFLICT,
-  ConcurrencyError,
+  aggregateMapper,
+  loadedAt,
   optimisticUpdate,
   // The name to use in `@@schema("...")` and in the `schemas` list of the datasource.
   schemaNameOf,
   type VersionStep,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 export * from './unit-of-work/prisma-transaction-host';
 export * from './unit-of-work/prisma-transaction-client';
 export * from './unit-of-work/prisma-context';
@@ -14,6 +15,12 @@ export * from './event-sourcing/create-prisma-event-sourcing';
 export * from './tenancy/tenant-where';
 export * from './tenancy/own-tenant-where';
 export * from './repository/rows-created';
+export * from './aggregates/prisma-aggregate-delegate';
+export * from './aggregates/save-aggregate';
+export * from './aggregates/save-tenant-aggregate';
+export * from './locks/prisma-locking-context';
+export * from './locks/advisory-lock';
+export * from './locks/try-advisory-lock';
 export * from './outbox/prisma-json-input';
 export * from './outbox/prisma-outbox-delegate';
 export * from './outbox/prisma-raw-queries';

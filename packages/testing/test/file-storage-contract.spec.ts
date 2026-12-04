@@ -3,13 +3,9 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import {
-  FixedClock,
-  InMemoryFileStorage,
-  LocalFileStorage,
-  contentDisposition,
-  type ServedFileStorage,
-} from '@ddd-ts-kit/kernel';
+import { contentDisposition, type ServedFileStorage } from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage, LocalFileStorage } from '@ddd-ts-kit/kernel/files';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { listenOnRandomPort, type RunningServer } from '../src/e2e';
 import { fileStorageContract, followServed, type SignedRequest } from '../src/contracts';
 import { readAll } from '../src/contracts/file-storage/read-all';

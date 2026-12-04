@@ -1,5 +1,5 @@
 import type { Access } from '@ddd-ts-kit/auth';
-import type { QueryHandler } from '@ddd-ts-kit/kernel';
+import type { QueryHandler } from '@ddd-ts-kit/kernel/application';
 import { {{context.camel}}Permissions } from '{{alias.context}}/{{context.kebab}}.permissions{{alias.ext}}';
 import type { {{name.pascal}}Reader } from '{{alias.context}}/application/ports/{{name.kebab}}-reader.port{{alias.ext}}';
 import type { {{name.pascal}}Query } from '{{alias.context}}/application/queries/{{name.kebab}}/{{name.kebab}}.query{{alias.ext}}';

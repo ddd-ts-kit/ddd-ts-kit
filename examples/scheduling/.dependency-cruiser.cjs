@@ -9,7 +9,7 @@ module.exports = {
       "from": {
         "path": "^src/contexts/([^/]+)/(?:domain|[^/]+/domain)/",
         "pathNot": [
-          "^src/contexts/[^/]+/test/",
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/",
           "\\.(spec|test)\\.[cm]?ts$",
           "(^|/)open-test-database\\.ts$",
           "^test/"
@@ -33,7 +33,7 @@ module.exports = {
       "from": {
         "path": "^src/contexts/([^/]+)/(?:application|[^/]+/application)/",
         "pathNot": [
-          "^src/contexts/[^/]+/test/",
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/",
           "\\.(spec|test)\\.[cm]?ts$",
           "(^|/)open-test-database\\.ts$",
           "^test/",
@@ -63,7 +63,7 @@ module.exports = {
       "from": {
         "path": "^src/contexts/([^/]+)/(?:application|[^/]+/application)/background/[^/]+\\.background-job\\.ts$",
         "pathNot": [
-          "^src/contexts/[^/]+/test/",
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/",
           "\\.(spec|test)\\.[cm]?ts$",
           "(^|/)open-test-database\\.ts$",
           "^test/"
@@ -92,13 +92,83 @@ module.exports = {
       }
     },
     {
+      "name": "layer-domain-purity",
+      "severity": "error",
+      "comment": "domain/ imports the kernel by its root alone: never its declarations, nor an entry of an allowed package of the kit for an outer layer (the ports of the use cases, adapters, wiring, test doubles) unless domainAllowedPackages names that entry itself. Import it where it belongs: a port of the use cases in application/, an adapter or the wiring in infrastructure/ or the platform, a test double in a test.",
+      "from": {
+        "path": "^src/contexts/([^/]+)/(?:domain|[^/]+/domain)/",
+        "pathNot": [
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/",
+          "\\.(spec|test)\\.[cm]?ts$",
+          "(^|/)open-test-database\\.ts$",
+          "^test/"
+        ]
+      },
+      "to": {
+        "path": [
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/declarations\\.",
+          "^@ddd-ts-kit/kernel/declarations(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/application\\.",
+          "^@ddd-ts-kit/kernel/application(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/testing\\.",
+          "^@ddd-ts-kit/kernel/testing(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/infrastructure\\.",
+          "^@ddd-ts-kit/kernel/infrastructure(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/event-sourcing\\.",
+          "^@ddd-ts-kit/kernel/event-sourcing(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/files\\.",
+          "^@ddd-ts-kit/kernel/files(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/read-model\\.",
+          "^@ddd-ts-kit/kernel/read-model(/|$)"
+        ]
+      }
+    },
+    {
+      "name": "layer-application-inward",
+      "severity": "error",
+      "comment": "application/ never imports an entry of an allowed package of the kit for an outer layer (adapters, wiring, test doubles) unless applicationAllowedPackages names that entry itself. Import it where it belongs: a port of the use cases in application/, an adapter or the wiring in infrastructure/ or the platform, a test double in a test.",
+      "from": {
+        "path": "^src/contexts/([^/]+)/(?:application|[^/]+/application)/",
+        "pathNot": [
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/",
+          "\\.(spec|test)\\.[cm]?ts$",
+          "(^|/)open-test-database\\.ts$",
+          "^test/"
+        ]
+      },
+      "to": {
+        "path": [
+          "(^|/)node_modules/@ddd-ts-kit/auth/dist/jwt\\.",
+          "^@ddd-ts-kit/auth/jwt(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/auth/dist/passport\\.",
+          "^@ddd-ts-kit/auth/passport(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/auth/dist/rebac\\.",
+          "^@ddd-ts-kit/auth/rebac(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/auth/dist/di\\.",
+          "^@ddd-ts-kit/auth/di(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/auth/dist/testing\\.",
+          "^@ddd-ts-kit/auth/testing(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/testing\\.",
+          "^@ddd-ts-kit/kernel/testing(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/infrastructure\\.",
+          "^@ddd-ts-kit/kernel/infrastructure(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/event-sourcing\\.",
+          "^@ddd-ts-kit/kernel/event-sourcing(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/files\\.",
+          "^@ddd-ts-kit/kernel/files(/|$)",
+          "(^|/)node_modules/@ddd-ts-kit/kernel/dist/read-model\\.",
+          "^@ddd-ts-kit/kernel/read-model(/|$)"
+        ]
+      }
+    },
+    {
       "name": "layer-presentation-no-infrastructure",
       "severity": "error",
       "comment": "presentation/ never imports infrastructure/. Go through the command or query bus; the adapter is bound in the module file.",
       "from": {
         "path": "^src/contexts/([^/]+)/(?:presentation|[^/]+/presentation)/",
         "pathNot": [
-          "^src/contexts/[^/]+/test/",
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/",
           "\\.(spec|test)\\.[cm]?ts$",
           "(^|/)open-test-database\\.ts$",
           "^test/"
@@ -115,7 +185,7 @@ module.exports = {
       "from": {
         "path": "^src/contexts/([^/]+)/(?:infrastructure|[^/]+/infrastructure)/",
         "pathNot": [
-          "^src/contexts/[^/]+/test/",
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/",
           "\\.(spec|test)\\.[cm]?ts$",
           "(^|/)open-test-database\\.ts$",
           "^test/"
@@ -213,7 +283,7 @@ module.exports = {
       "from": {
         "path": "^src/contexts/[^/]+/published-language(/|\\.ts$)",
         "pathNot": [
-          "^src/contexts/[^/]+/test/",
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/",
           "\\.(spec|test)\\.[cm]?ts$",
           "(^|/)open-test-database\\.ts$",
           "^test/"
@@ -255,8 +325,8 @@ module.exports = {
           "^src/apps/[^/]+/main\\.ts$",
           "^src/platform/(observability/)?tracing\\.ts$",
           "^src/contexts/[^/]+/published-language/",
-          "^src/contexts/[^/]+/test/fakes/",
-          "^src/contexts/[^/]+/test/worlds/",
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/fakes/",
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/worlds/",
           "\\.d\\.[cm]?ts$",
           "\\.(spec|test)\\.[cm]?ts$",
           "(^|/)[^/]+\\.config\\.[cm]?[jt]s$",
@@ -285,7 +355,7 @@ module.exports = {
       "from": {
         "path": "^src/",
         "pathNot": [
-          "^src/contexts/[^/]+/test/",
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/",
           "\\.(spec|test)\\.[cm]?ts$",
           "(^|/)open-test-database\\.ts$",
           "^test/"
@@ -310,7 +380,7 @@ module.exports = {
       "from": {
         "path": "^src/",
         "pathNot": [
-          "^src/contexts/[^/]+/test/",
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/",
           "\\.(spec|test)\\.[cm]?ts$",
           "(^|/)open-test-database\\.ts$",
           "^test/"
@@ -318,7 +388,7 @@ module.exports = {
       },
       "to": {
         "path": [
-          "^src/contexts/[^/]+/test/",
+          "^src/contexts/[^/]+/(?:test|[^/]+/test)/",
           "\\.(spec|test)\\.[cm]?ts$",
           "(^|/)open-test-database\\.ts$",
           "^test/"

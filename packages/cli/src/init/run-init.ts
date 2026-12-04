@@ -9,16 +9,19 @@ import { keptWiring } from './kept-wiring';
 import type { OrphanedWiring } from './orphaned-wiring-notes';
 import { rewireContexts } from './rewire-contexts';
 import { stackBefore } from './stack-before';
+import { endOfTheIndex } from './end-of-the-index';
 import { wiringNotes } from './wiring-notes';
-import { formatJson } from '../json/format-json';
+import { laidOut } from './laid-out';
 import { toName } from '../naming';
 import { ignoreCodeTypesWhereTheyAre } from '../knip';
 import { inDialect } from '../package-manager/in-dialect';
+import { workspaceImageNote } from './workspace-image-note';
+import { workspaceManagerNote } from './workspace-manager-note';
 import { setUpSdk } from '../sdk';
 import { readTemplate, renderTemplate, type RenderContext } from '../templating';
 import { VERSION } from '../version';
 import { Workspace, type DiskWrites, type WorkspaceReport } from '../workspace';
-import { applyPreset } from '../presets/apply-preset';
+import { addPresets } from './add-presets';
 import { presetNamed } from '../presets/preset-named';
 import { addContext } from './add-context';
 import { existingName } from './existing-name';
@@ -29,13 +32,15 @@ import { keepFlatPlatform } from '../platform-folders';
 import { ignoreWorktrees } from './ignore-worktrees';
 import { isTeamFile } from './is-team-file';
 import { forcedNote } from './forced-note';
+import { subfolderOf } from './subfolder-of';
+import { subfolderSentence } from './subfolder-sentence';
 import { keptCombinationNotes } from './kept-combination-notes';
 import { keptFlagNotes } from './stack/kept-flag-notes';
 import { keptOrMerged } from './kept-or-merged';
 import { writeManifest } from './manifest/write-manifest';
 import { dependenciesAgainstStack } from './manifest/dependencies-against-stack';
-import { writeOverrides } from './manifest/write-overrides';
-import { writeInstallScripts } from './manifest/write-install-scripts';
+import { leftToWorkspaceRoot } from './manifest/left-to-workspace-root';
+import { writeInstallSettings } from './manifest/write-install-settings';
 import { recordAgentProfile } from './record-agent-profile';
 import { recordNoOutbox } from './record-no-outbox';
 import { runGit } from '../commit/run-git';
@@ -62,7 +67,7 @@ const KNIP_FILE = 'knip.json';
 
 /** What a new project does next: the recommended path, which the README of the project repeats. */
 const NEXT_STEP =
-  'Next, follow the recommended steps in order, the supported path: discover the domain, find the bounded contexts, write their glossaries and draw the context map before any code (`/ddd-ts-kit:start` in Claude Code conducts them), then declare each context with `npx ddd-ts-kit generate context`, plan the slices and build them one at a time. `npx ddd-ts-kit status` says which step is next; the steps are in README.md and at https://github.com/gbourgeat/ddd-ts-kit/blob/main/docs/guides/methodology.md.';
+  'Next, follow the recommended steps in order, the supported path: discover the domain, find the bounded contexts, write their glossaries and draw the context map before any code (`/ddd-ts-kit:start` in Claude Code conducts them), then declare each context with `npx ddd-ts-kit generate context`, plan the slices and build them one at a time. `npx ddd-ts-kit status` says which step is next; the steps are in README.md and at https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/methodology.md.';
 
 export interface InitOptions extends StackOptions {
   /** `<name>:<classification>` entries. */
@@ -84,7 +89,7 @@ export function runInit(root: string, options: InitOptions, disk: DiskWrites = f
 
   const projectName = existingName(root) ?? (toName(path.basename(path.resolve(root))).kebab || 'app');
   const flat = keepFlatPlatform(ws, config);
-  const earlier = keptPrismaFiles(ws, config);
+  const earlier = [...keptPrismaFiles(ws, config), ...leftToWorkspaceRoot(root, config)];
 
   writeConfig(ws, config);
   recordAgentProfile(ws, config);
@@ -101,7 +106,7 @@ export function runInit(root: string, options: InitOptions, disk: DiskWrites = f
   writeCopilotSettings(ws);
   ws.create(`${config.sharedKernelDir}/.gitkeep`, '');
 
-  const rewired = options.force ? rewireContexts(ws, config) : { contexts: [], repositories: [] };
+  const rewired = rewireContexts(ws, config, options.force);
 
   const declared = addContexts(ws, config, [...options.contexts, ...presetContexts(config, options)]);
   const withContexts = addPresets(ws, declared, [...new Set(options.presets ?? [])]);
@@ -110,7 +115,7 @@ export function runInit(root: string, options: InitOptions, disk: DiskWrites = f
   writeContracts(ws, { config: withContexts, projectName, presetApplied: (options.presets ?? []).length > 0 });
   setUpSdk(ws, withContexts);
 
-  wiringNotes(ws, rewired, orphaned).forEach((note) => ws.note(note));
+  endOfTheIndex(ws, withContexts, wiringNotes(ws, rewired, orphaned));
 
   const report = ws.commit(options.dryRun);
 
@@ -134,6 +139,9 @@ function closingNotes(root: string, report: WorkspaceReport, options: InitOption
 
   return [
     ...unwritable,
+    ...subfolderNote(root, config),
+    ...(created ? workspaceManagerNote(root, options, config) : []),
+    ...([...report.created, ...report.updated].includes('Dockerfile') ? workspaceImageNote(root, config) : []),
     ...(options.force ? [forcedNote(report, options.dryRun)] : []),
     ...(created
       ? [
@@ -143,6 +151,17 @@ function closingNotes(root: string, report: WorkspaceReport, options: InitOption
         ]
       : []),
   ];
+}
+
+/** A project in a folder of a larger repository: the files read at the top only are said, nothing is moved. */
+function subfolderNote(root: string, config: Config): string[] {
+  const folder = subfolderOf(root);
+
+  return folder === undefined
+    ? []
+    : [
+        `This project is in ${folder}, not at the top of the git repository: ${subfolderSentence(folder, config.stack.packageManager)}`,
+      ];
 }
 
 /**
@@ -213,14 +232,6 @@ function presetContexts(config: Config, options: InitOptions): string[] {
     .map((name) => `${name}:${presetNamed(name).classification}`);
 }
 
-/** Each preset is written into the context of its name, which `addContexts` declared. */
-function addPresets(ws: Workspace, config: Config, names: readonly string[]): Config {
-  return names.reduce(
-    (current, name) => applyPreset(ws, current, { context: name, preset: presetNamed(name) }),
-    config,
-  );
-}
-
 /**
  * A template ending in `.tpl` is rendered; any other is copied as it is. A file of the platform a
  * version before the folders wrote flat is written flat again, its imports with it.
@@ -230,7 +241,10 @@ function writeFiles(ws: Workspace, { config, projectName, flat, force, earlier }
   const rewriting: Rewriting = { config, force, earlier: stackBefore(ws.root), orphaned: [] };
 
   for (const [target, template] of initFiles(config, projectName).filter(([file]) => !earlier.includes(file))) {
-    const content = template.endsWith('.tpl') ? renderTemplate(template, context) : readTemplate(template);
+    const content = template.endsWith('.tpl')
+      ? renderTemplate(template, context)
+      : inDialect(readTemplate(template), config.stack.packageManager);
+
     const kept = flat.moved.get(target.replace(/\.ts$/, ''));
     const file = kept === undefined ? target : `${kept}.ts`;
 
@@ -246,9 +260,7 @@ function writeFiles(ws: Workspace, { config, projectName, flat, force, earlier }
     }
   }
 
-  // After the files: under pnpm the overrides join the pnpm-workspace.yaml just written.
-  writeOverrides(ws, config, force);
-  writeInstallScripts(ws, config);
+  writeInstallSettings(ws, config, force);
 
   // Initialised again, a project may keep code lists where 0.86 and 0.87 wrote them: knip is told of both places.
   ignoreCodeTypesWhereTheyAre(ws, config);
@@ -313,7 +325,7 @@ interface Written {
   readonly projectName: string;
   readonly flat: Relocation;
   readonly force: boolean;
-  /** Files of the stack the project keeps in an earlier layout: not written, not even with --force. */
+  /** Files of the stack the project keeps in an earlier layout, or that its pnpm workspace holds: not written, not even with --force. */
   readonly earlier: readonly string[];
 }
 
@@ -333,11 +345,4 @@ function keptPrismaFiles(ws: Workspace, config: Config): readonly string[] {
   );
 
   return [PRISMA_MAIN_SCHEMA, 'prisma.config.ts'];
-}
-
-/** The lists of knip.json depend on the stack: they are laid out as the formatter of the project would, whatever their length. */
-function laidOut(json: string): string {
-  const value: unknown = JSON.parse(json);
-
-  return formatJson(value);
 }

@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import { tenantReachOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { tenantReachOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { conjunctBuilder } from './conjunct-builder';
 
 /** The tenant column every table of tenant data has: `tenantColumn` writes it. */

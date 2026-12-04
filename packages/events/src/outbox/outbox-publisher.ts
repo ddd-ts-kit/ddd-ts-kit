@@ -1,4 +1,4 @@
-import type { IntegrationEvent, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import type { OutboxStore } from './outbox-store';
 
 /**

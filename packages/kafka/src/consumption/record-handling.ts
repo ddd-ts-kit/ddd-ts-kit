@@ -1,5 +1,10 @@
 import type { KafkaJS } from '@confluentinc/kafka-javascript';
-import type { EventDelivery, IntegrationEvent, IntegrationEventCallback, Subscription } from '@ddd-ts-kit/kernel';
+import type {
+  EventDelivery,
+  IntegrationEvent,
+  IntegrationEventCallback,
+  Subscription,
+} from '@ddd-ts-kit/kernel/application';
 import { decode } from '../codec/decode';
 import {
   ATTEMPT_HEADER,

@@ -5,7 +5,7 @@ import { stdoutJson } from '../json/stdout-json';
 import { jsonReport } from './json-report';
 
 /** Prints what a command wrote (or would write), then where the next human decisions are, one line each; answers its exit code. */
-export function printReport(io: Io, args: Arguments, report: WorkspaceReport): number {
+export function printReport(io: Io, args: Arguments<never, 'dry-run'>, report: WorkspaceReport): number {
   const dryRun = args.flag('dry-run');
 
   if (args.json) {
@@ -56,6 +56,10 @@ function fileLines(report: WorkspaceReport, dryRun: boolean): string[] {
 function skippedBecause(report: WorkspaceReport, file: string): string {
   if (report.unwritable.includes(file)) {
     return 'cannot be written here: a sandbox or the permissions protect the path';
+  }
+
+  if (report.left?.includes(file) === true) {
+    return 'left as it stood: the note below says why';
   }
 
   // A file of the team: --force does not replace it either.

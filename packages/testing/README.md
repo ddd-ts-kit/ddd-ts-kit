@@ -21,13 +21,14 @@ npm i -D @ddd-ts-kit/testing
 | `@ddd-ts-kit/testing/vitest` | `decorators()`, the Vite plugin that lets Vitest run standard decorators, and `decoratorCoverage()` | Node only; runs the `tsc` of the project |
 | `@ddd-ts-kit/testing/coverage` | `governedCoverage()`, `governedJestCoverage()`, `unaffectedContexts()`: the coverage the runner measures and its floor, read from `ddd-ts-kit.config.json` | Node only |
 | `@ddd-ts-kit/testing/budget`, `/budget/vitest`, `/budget/jest` | the time budget of each level of specs, read from `ddd-ts-kit.config.json`, and the reporters that hold each spec file to it | Node only; the runner |
+| `@ddd-ts-kit/testing/setup/vitest`, `/setup/jest` | the setup file of the runner: before each test, the sequences start again at 1 and the data generator at its seed | the runner (`vitest`, an optional peer; the `beforeEach` Jest makes global) |
 | `@ddd-ts-kit/testing/mutation` | `governedMutation()`: what Stryker mutates, the ignorer of the kit that leaves the texts of refusals out, the static mutants ignored and the floor, read from `ddd-ts-kit.config.json` | Node only |
 
 The main entry, `/contracts` and `/e2e` follow the
 [test levels](../../docs/ARCHITECTURE.md#7-test-levels); the builders serve every level, and the
 other entries are set up once in the runner config:
 
-![The four test levels and what the package gives each one: given / when / then, givenEvents, givenProcess and expectRefusal for a domain spec; createTestBuses, InMemoryRepository and the execution context builders for an application spec; the contract suites for an adapter spec, run on the fake and on the real adapter; startTestServer, the HTTP client, expectProblem, collectEvents and eventually for an end-to-end spec. The same builders feed every level, and the vitest, coverage and faker entries are set up once in the runner config](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/testing-package-overview.svg)
+![The four test levels and what the package gives each one: given / when / then, givenEvents, givenProcess and expectRefusal for a domain spec; createTestBuses, InMemoryRepository and the execution context builders for an application spec; the contract suites for an adapter spec, run on the fake and on the real adapter; startTestServer, the HTTP client, expectProblem, collectEvents and eventually for an end-to-end spec. The same builders feed every level, and the vitest, coverage and faker entries are set up once in the runner config](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/testing-package-overview.svg)
 
 ## A first test
 
@@ -53,11 +54,11 @@ class OrderAlreadyPaid extends DomainRefusal {
 
 class OrderPaid extends NamedDomainEvent('ordering.order.paid') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly amount: number,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -196,7 +197,7 @@ const order = anOrder().paid().withLine(aLine().with('sku', 'sku-1')).build();
 const orders = anOrder().placedBy(aCustomer().named('Ada')).buildMany(3);
 ```
 
-![How a builder makes its value: the defaults declared once and what the test stated are merged by props(), which draws each sequence, lazy and generated value and builds each nested builder; build() hands the properties to construct, which goes through the public API and gives an aggregate valid by construction, and buildRequest(), a method the project writes on its own builder, gives the request payload of an end-to-end spec from the same properties](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/testing-package-builder.svg)
+![How a builder makes its value: the defaults declared once and what the test stated are merged by props(), which draws each sequence, lazy and generated value and builds each nested builder; build() hands the properties to construct, which goes through the public API and gives an aggregate valid by construction, and buildRequest(), a method the project writes on its own builder, gives the request payload of an end-to-end spec from the same properties](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/testing-package-builder.svg)
 
 For plain data (payloads, DTOs, simple value objects) the functional form is enough. It gives
 the generic `with(key, value)` and `withMany(partial)`, both checked against the properties:
@@ -220,7 +221,18 @@ aLine().with('quantity', 3).build(); // { sku: 'sku-1', quantity: 3 }
   and inside arrays: `.with('lines', [aLine(), { sku: 'pen', quantity: 2 }])`.
 - `sequence('order')` yields `order-1`, `order-2`... at each build; `lazy(() => new Date())`
   computes a default at each build. A value given with `with` consumes nothing.
-- Call `resetSequences()` in `beforeEach`, so a test does not depend on the ones before it.
+- Plain data (an object literal, a list) is copied at each build, in the defaults and in what
+  `with` was given: changing a built value never changes the next one. An instance of a class (a
+  `Date`, a value object, an aggregate) is handed as it is.
+- A test does not depend on the ones before it: the runner config `init` writes lists the setup
+  entry of the package, `setupFiles: ['@ddd-ts-kit/testing/setup/vitest']` or
+  `setupFilesAfterEnv: ['@ddd-ts-kit/testing/setup/jest']`, which calls `restartTestData()` before
+  each test: every sequence starts again at 1 and the data generator of `/faker` at its seed.
+  Without the entry, call `resetSequences()` in `beforeEach`, as the sample above does.
+- What a build needs is a property of the builder's props. A step copies the builder without
+  running its constructor: a field declared `private` or `readonly` follows the copy, a JavaScript
+  `#private` field does not and throws a `TypeError` when the copy reads it, so a builder class
+  declares none.
 - The class form keeps `with`, `withMany` and `adding` protected on purpose: the public
   surface of an aggregate builder is the language of the domain, not its property names.
 
@@ -337,17 +349,25 @@ it('refuses to pay an order twice', () => {
   given(anOrder().paid())
     .when((order) => order.pay())
     .thenError('ORDER_ALREADY_PAID')
+    .thenNoEvent()
     .thenState((order) => expect(order.status).toBe('paid'));
 });
 ```
 
-`given` takes an aggregate or its builder and discards the events of the arrangement
-(`pullEvents()`), so only the events of `when` are asserted. `scenario(() => aggregate)` is
-the same with the arrangement as a function, replayed from a fresh aggregate at each `when`.
+`given` takes an aggregate or its builder and leaves the events of the arrangement aside, so only
+the events of `when` are asserted; it reads them and takes nothing off the aggregate. Outside a
+scenario, `recordedBy(aggregate)` reads what an aggregate recorded and has yet to announce
+(`expect(recordedBy(order)).toEqual([new OrderPlaced('o-1', at)])`), and
+`withoutRecordedEvents(aggregate)` hands the aggregate with none, for a builder that arranges a
+state through intentions. An aggregate has no method for either: its version and its events are
+the infrastructure's. `scenario(() => aggregate)` is
+the same with the arrangement as a function, replayed from a fresh aggregate at each `when`, as
+`given(builder)` is. An aggregate already built is given to one `when`: a second `when` on the same
+`given(aggregate)` would act on what the first one left, and throws a `TypeError` that says so.
 
 | Assertion | Passes when |
 |---|---|
-| `thenEvents([...])` | exactly these events, in order; each described by its name, its class, or the properties that matter |
+| `thenEvents([...])` | exactly these events, in order; each described by its name, its class, or the properties that matter: a subset at any depth, an object of a list included (a list is read position by position and has the expected number of items). A matcher names at least one property: `{}` is refused, since any event would match it |
 | `thenEventNames([...])` | exactly these names, in order |
 | `thenNoEvent()` | nothing was recorded |
 | `thenError(code)`, `thenError(code, facts)` | the action refused with that code, whatever the class of the error, carrying these facts when given (it may carry others) |
@@ -356,7 +376,9 @@ the same with the arrangement as a function, replayed from a fresh aggregate at 
 
 Failures are `AssertionError`s of `node:assert` with the expected and recorded events side by
 side, so they read well under any runner. An error raised by `when` is never swallowed: every
-assertion but `thenError` fails on it. When `when` (or the arrangement) is asynchronous, the
+assertion but `thenError` fails on it. Once `thenError` asserted it, the others read what the action
+left behind, the events recorded before the throw included: `.thenError('ORDER_ALREADY_PAID').thenNoEvent()`
+is a refusal that recorded nothing. When `when` (or the arrangement) is asynchronous, the
 chain is a promise: `await given(order).when(async (o) => ...).thenEventNames([...])`.
 
 ### An event-sourced aggregate
@@ -391,7 +413,9 @@ A step of a process manager is a function of its state and of what happened: `gi
 (or `undefined` for an instance that does not exist) runs it and asserts its decision without a
 store, a queue or a bus. `thenIgnored()`, `thenState(state)`, `thenCommands([...])` (each by its
 class or by the properties that matter), `thenTimeouts([...])`, `thenCancelled([...])` and
-`thenEnded()` chain; a failure is an `AssertionError` that says what differs.
+`thenEnded()` chain; a failure is an `AssertionError` that reads as the one of a scenario does: a
+sentence, then the commands or the timeouts expected and decided side by side, and where they
+differ, positions counted from 1 (`command 1.invoiceId: expected 'invoice-2', decided 'invoice-1'`).
 
 ## Refusals
 
@@ -407,10 +431,17 @@ await expectRefusal(() => commands.execute(command), 'SLOT_TAKEN', { calendarId:
 ```
 
 `expectRefusal(subject, code, facts?)` reads an action, which it runs, a `Result`, or an error
-already caught. An action that returns a promise gives a promise to await. It answers the
+already caught. A promise, the one an action returns or one given in its place
+(`await expectRefusal(commands.execute(command), 'SLOT_TAKEN')`), is awaited and what it answers is
+read the same way, a `Result` included: the assertion is then a promise to await. It answers the
 error, and fails with an `AssertionError` that names what was refused instead, or the facts
 that differ, one line each. The facts given must be carried with those values; the refusal may
 carry others.
+
+The code is any string. A caller that names the codes it may expect has the compiler check each
+one and the editor complete it: `expectRefusal<SchedulingCode>(() => appointment.cancel(at), 'APPOINTMENT_ENDED')`,
+and `expectProblem<SchedulingCode | KitCode>(response, { status: 409, code: 'SLOT_TAKEN' })` end to end. A
+member of a code list needs no type argument: `expectRefusal(() => Email.create(raw), KitCodes.InvariantViolation)`.
 
 Instead of asserting the wording of a message, which breaks when it is rephrased, or the class
 of the error, which says nothing of its facts and is not what a client reads:
@@ -481,14 +512,19 @@ The handler only saves: `await this.orders.save(order); return order.id;`. `disp
 gives the fake what the application gives every repository: once `save` (or any method handed
 the aggregate) resolved, the events the aggregate recorded are handed over to `domainEvents`.
 
-![A handler spec on createTestBuses: the spec executes a command on the command bus, which runs it in the unit of work; the real handler saves into the repository fake wrapped by dispatching, which keeps a copy while the recorded events wait; once the handler has returned, domainEvents hands the events to a before-commit handler, which publishes an integration event on the in-memory event bus; when execute has resolved, the spec reads the state of the fake and the published events](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/testing-package-handler-spec.svg)
+![A handler spec on createTestBuses: the spec executes a command on the command bus, which runs it in the unit of work; the real handler saves into the repository fake wrapped by dispatching, which keeps a copy while the recorded events wait; once the handler has returned, domainEvents hands the events to a before-commit handler, which publishes an integration event on the in-memory event bus; when execute has resolved, the spec reads the state of the fake and the published events](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/testing-package-handler-spec.svg)
 
 A handler spec has the production timing. `commandBus` runs every command in `unitOfWork`
 (an `InMemoryUnitOfWork`), as the bus of the application does: the events of every save wait
 until the command handler has returned, then are dispatched in recording order, and
 `execute` resolves once the handlers of both phases ran. A handler that fails in the
-`before-commit` phase rejects `execute`; nothing is undone, since there is no transaction in
-memory. Called outside a command, `orders.save(order)` dispatches before it resolves.
+`before-commit` phase rejects `execute`, and a failed command leaves nothing in the fakes, as a
+transaction that rolls back: `InMemoryRepository`, the outbox, read model, process, checkpoint,
+snapshot and event stores in memory undo what it wrote (a `RollbackMap` does it for a fake of
+your own), and the aggregates it saved are given back. `eventBus.published` keeps what a handler
+published straight on the bus: the bus stands for a broker, which no transaction covers; in the
+application a publisher writes to the outbox instead. Called outside a command,
+`orders.save(order)` dispatches before it resolves.
 
 ```ts
 domainEvents.on('ordering.order.placed', (event) => board.refresh(event.aggregateId), { phase: 'after-commit' });
@@ -507,6 +543,16 @@ copy of what is saved (through `snapshots({ toSnapshot, fromSnapshot })` or `{ c
 enforces optimistic concurrency on `version`, raising `ConcurrencyError` (code
 `CONCURRENCY_CONFLICT`). Assert its state with `all()` and `count()`.
 
+The fake of a tenant-scoped aggregate is confined as its adapter is: `super(snapshots({ ... }),
+{ confinedTo: scope })` keeps every read and every write to the tenant of the work in progress in
+`scope`. A tenant finds, lists and counts what it saved only, a save under an id another tenant
+holds is refused with `ConcurrencyError`, an elevation widens reads and no write, and work that
+names no tenant is refused (`NoCurrentTenantError`). It passes `tenantIsolationContract`, and
+`generate repository` writes it so for a tenant-scoped aggregate, with a scope that defaults to
+`oneTenantScope()`, the work of a member of `acme`: a spec about one tenant builds the fake alone,
+a spec about a leak between tenants hands it the `executionScope` of its harness and changes
+tenant with `asTenant`.
+
 ### A fake, not a mock
 
 Instead of a mock, which checks the calls the handler made and nothing of their effect:
@@ -521,7 +567,8 @@ run the real handler through the bus on a fake, and assert what is true afterwar
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, Command, Repository, type Clock, type CommandHandler, type IdGenerator } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { Command, type Clock, type CommandHandler, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { createTestBuses, InMemoryRepository, snapshots } from '@ddd-ts-kit/testing';
 import { expect, it } from 'vitest';
 
@@ -591,12 +638,10 @@ green when the saved order cannot be found again; the fake does neither. The
 
 ### When a handler of an event fails
 
-`eventBus.publish` runs every handler of the event, then rejects with an `AggregateError` of
-the failures. `createTestBuses({ eventBusFailures: 'as-thrown' })` rejects with the failure of a
-single handler as it is, so a spec asserts its class or its `code`
-(`rejects.toMatchObject({ code: 'CONCURRENCY_CONFLICT' })`); several failures still come
-together in an `AggregateError`. A project created by `ddd-ts-kit init` sets it in its worlds,
-as its application does on its in-process bus; it becomes the default in a later minor version.
+`eventBus.publish` runs every handler of the event, then rejects with the failure of a single
+handler as it is, so a spec asserts its class or its `code`
+(`rejects.toMatchObject({ code: 'CONCURRENCY_CONFLICT' })`); several failures come together in
+an `AggregateError`.
 
 ### A background job enqueued by an earlier version
 
@@ -632,7 +677,8 @@ Both are classes on `Builder`, immutable like every builder, and accept a builde
 actor or a session is expected (`aSession().of(anActor().withRole('accountant'))` with the
 actor builder of `@ddd-ts-kit/auth/testing`). `scoped(scope, context, work)` runs a block in a
 context given as a value or as a builder, with any `ExecutionScope`; `asTenant(scope, 'acme',
-work)` runs it as a member of a tenant, and `elevatedOver('all')` builds the context of platform
+work)` runs it as a member of a tenant, `oneTenantScope()` is a scope fixed on the work of a member
+of one tenant (`acme` unless named), and `elevatedOver('all')` builds the context of platform
 staff under an elevation, without the audit entry `acrossTenants` writes.
 
 ## End to end
@@ -667,10 +713,10 @@ afterAll(() => server.close());
 | `client.get / post / put / patch / delete` | JSON in, `{ status, headers, body }` out; `body` is parsed when the content type is JSON, text otherwise; a 4xx or 5xx is a response, not an exception |
 | `client.post(path, body, { headers })`, `client.withHeaders(headers)` | headers for one call, or a client for another caller |
 | `expectStatus(response, 201)` | hands the response back, or fails showing the body, where the API says why |
-| `expectProblem(response, { status, code, facts })` | asserts an RFC 9457 `application/problem+json` answer and returns the document; `code` and `facts` are optional, and `facts` names the facts the document must expose, as JSON writes them (a date is its ISO text) |
+| `expectProblem(response, { status, code, facts })` | asserts an RFC 9457 `application/problem+json` answer and returns the document; `code` and `facts` are optional, and `facts` names the facts the document must expose, as JSON writes them (a date is its ISO text). When it fails, it shows what was expected, what was received and the body, where the API says why |
 | `settled(sources, { timeoutMs = 2000, intervalMs = 10 })` | resolves as soon as every source counts no pending work; when the time is up, fails naming each source still pending, how much it holds and how much of it failed |
 | `eventually(assertion, { timeoutMs = 2000, intervalMs = 20 })` | retries until the assertion passes; when the time is up, fails quoting the last error |
-| `pending(body)` | holds an acceptance scenario written before its code: passes while an assertion of `body` fails, fails once `body` passes (remove the wrapper) or stops on anything but an assertion (the scenario is broken); `it('#US5.02 AC1 ...', pending(async () => { ... }))`. An assertion is read by its shape, never by `instanceof Error`: an `AssertionError` of `node:assert`, which Jest loads in another realm than the spec, or a failed matcher of Vitest or Jest, also as the cause of the failure of `eventually` |
+| `pending(body)` | holds an acceptance scenario written before its code: passes while an assertion of `body` fails, fails once `body` passes (remove the wrapper) or stops on anything but an assertion (the scenario is broken); `it('#US5.02 AC1 ...', pending(async () => { ... }))`. An assertion is read by its shape, never by `instanceof Error`: an `AssertionError` of `node:assert`, which Jest loads in another realm than the spec, or a failed matcher of Vitest or Jest, also as the cause of the failure of `eventually`. A wait `until` or `settled` gives up fails as an assertion, so a scenario that waits for a projection or for the outbox is held like any other |
 | `collectEvents(subscriber, types)` | records published integration events: `received(type?)`, `waitFor(type, predicate?, options?)`, `stop()` |
 
 The assertions are those of `node:assert`: they read the same under any runner.
@@ -689,7 +735,7 @@ declaration in the published language, then `await application.settled()`.
 ```ts
 import type { OutboxStore } from '@ddd-ts-kit/events';
 import { collectEvents, expectStatus, settled, type HttpClient } from '@ddd-ts-kit/testing/e2e';
-import type { IntegrationEventSubscriber } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventSubscriber } from '@ddd-ts-kit/kernel/application';
 import { expect } from 'vitest';
 
 // From the project: the client of the application, its outbox and where its events are heard.
@@ -811,7 +857,7 @@ returns each fake under the name of its port ([Testing strategy, worlds](../../d
 A fake is only worth trusting if it behaves like the adapter it stands for. Each suite takes
 the runner's functions and a factory, and is run against both.
 
-![One contract suite, two subjects: repositoryContract runs the same tests against the in-memory fake, which the handler specs use, and against the Drizzle adapter on a real database, which production uses; both implement the repository port of the domain, so what a handler spec proves on the fake holds for production](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/testing-package-contract-suite.svg)
+![One contract suite, two subjects: repositoryContract runs the same tests against the in-memory fake, which the handler specs use, and against the Drizzle adapter on a real database, which production uses; both implement the repository port of the domain, so what a handler spec proves on the fake holds for production](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/testing-package-contract-suite.svg)
 
 <!-- checked sample -->
 ```ts
@@ -854,23 +900,26 @@ repositoryContract(runner, { ...options, name: 'DrizzleOrderRepository', createR
 
 | Suite | Holds |
 |---|---|
-| `repositoryContract` | save then find, unknown id, update, isolation of the stored copy, optimistic concurrency (any error with code `CONCURRENCY_CONFLICT`), and with `createAggregateTaking` a new aggregate that takes a unique value of another refused with code `CONFLICT`, nothing stored |
-| `tenantIsolationContract` | one repository under a strategy of tenant isolation: what a tenant saved is hidden from another; another tenant saving under the same id leaves it untouched, by an update or (given `recreate(aggregate)`, a new aggregate under the same id) by an insert; platform staff elevated over every tenant write nothing, and read the other tenant's aggregate when `elevatedReads` is true (shared tables, row-level security); a write of work that names no tenant is refused (`NoCurrentTenantError`) and a read is refused or finds nothing. `createRepository(scope)` reads the tenant from the scope it is given, on storage where the tenants `acme` and `globex` exist. To prove row-level security itself, run it against a repository that writes no tenant condition |
-| `eventBusContract` | any `EventBus` provider: routing by type, several subscribers, unsubscribe, exact envelope round trip (`traceparent`, `correlationId`, `tenantId`), handler failure surfaces. Redeliveries are accepted; return `settle()` from `createBus` for providers that deliver asynchronously |
-| `unitOfWorkContract` | any `UnitOfWork`, called through `run` without a command bus: domain events wait for the end and are dispatched before the commit, so handlers see every save and what they write, the outbox included, commits with it; a failure in a save, in the work, in a handler or in the commit (a deferred constraint) leaves nothing behind; `after-commit` handlers run once the rows are committed, never otherwise. An adapter not built on `withinUnitOfWork` fails here |
-| `outboxStoreContract` | any outbox store: order, limit, lease, concurrent claims, published, failed, dead, `retryDead`, purge; with `carriesTenant: true`, the tenant of each event kept |
+| `repositoryContract` | save then find, unknown id, update, isolation of the stored copy, optimistic concurrency (any error with code `CONCURRENCY_CONFLICT` and reason `stale-write`), and with `createAggregateTaking` a new aggregate that takes a unique value of another refused with code `CONFLICT`, nothing stored, and with `createAggregateAgain` a new aggregate saved several times at once: one save writes it and the others are refused with code `CONCURRENCY_CONFLICT`, never for its unique value |
+| `tenantIsolationContract` | one repository under a strategy of tenant isolation: what a tenant saved is hidden from another; another tenant saving under the same id leaves it untouched, by an update or (given `createAggregateAgain(aggregate)`, a new aggregate under the same id) by an insert; platform staff elevated over every tenant write nothing, and read the other tenant's aggregate when `elevatedReads` is true (shared tables, row-level security); a write of work that names no tenant is refused (`NoCurrentTenantError`) and a read is refused or finds nothing. Without `mutate`, the case of the update under a held id stays pending. `createRepository(scope)` reads the tenant from the scope it is given, on storage where the tenants `acme` and `globex` exist. To prove row-level security itself, run it against a repository that writes no tenant condition |
+| `eventBusContract` | any `EventBus` provider: routing by type, several subscribers, unsubscribe, exact envelope round trip (`traceparent`, `correlationId`, `tenantId`), an event received as JSON carries it and never the object that was published (a `Date` of the payload as its text), handler failure surfaces. Redeliveries are accepted; return `settle()` from `createBus` for providers that deliver asynchronously |
+| `unitOfWorkContract` | any `UnitOfWork`, called through `run` without a command bus: domain events wait for the end and are dispatched before the commit, so handlers see every save and what they write, the outbox included, commits with it; a failure in a save, in the work, in a handler or in the commit (a deferred constraint) leaves nothing behind, and so does a nested `run` that failed although the work caught its failure; run inside the unit of work of another database it opens its own, both phases around its own commit; `after-commit` handlers run once the rows are committed, never otherwise. An adapter not built on `unitOfWorkOver` fails here |
+| `outboxStoreContract` | any outbox store: order, limit, lease, concurrent claims, published, failed, postponed without an attempt, dead, `retryDead`, purge; with `carriesTenant: true`, the tenant of each event kept |
 | `processedEventStoreContract` | any `ProcessedEventStore`: once per consumer and event, also under concurrent deliveries |
-| `eventStoreContract` | any `EventStore`: a stream created at version 0 and read back in order, numbered from 1, with its type, shape version, data, metadata and instant; an append at a version the stream no longer has (behind or ahead) refused with `CONCURRENCY_CONFLICT` and nothing kept of it; one of two appends at the same version through; streams numbered apart; the whole store read in the order of the appends, positions rising from 1, after a position and within a limit; `head()`; with `createTenantStore`, a stream kept to the tenant of its first append from whatever version it is read, work that names no tenant refused before it reads or appends, an aggregate of another tenant answered as an unknown id |
-| `eventStoreUnitOfWorkContract` | a transactional `EventStore` with the outbox of its database under one `UnitOfWork`: the stream and the outbox records published for its events commit together; nothing left in the outbox for an append rolled back, nor for one refused by a concurrency conflict. `createSubject()` answers `{ unitOfWork, store, outbox }` |
-| `processStoreContract` | any `ProcessStore` of process managers: an instance as saved (JSON state, armed timeouts, end), a version that is not the next one refused with `CONCURRENCY_CONFLICT`, one of two first saves winning, with `unitOfWork` nothing left by a rolled back save, and with `storeInTenant` an instance hidden from another tenant, two tenants each with an instance under the same key, and work that names no tenant refused |
-| `jobStoreContract` | any `JobStore` of background jobs: due jobs earliest first and each to one claim, delayed jobs, idempotency keys scoped by tenant (two tenants never share one), the tenant and the subject `find` shows, the lease and its heartbeats, reports heard only from the attempt that holds the job (progress, checkpoint handed to the next attempt, success, retry, dead and revived, release), cancellation of a waiting and of a running job, purge. With `unitOfWork` (over the same context as the store just created), a job added, cancelled or revived in a unit of work that rolls back is left as it was, and one that commits is added, cancelled or revived. The claims ask for a lease of 30 s |
-| `cacheContract` | any `Cache`: round trip of every shape of value, isolation of entries, deletion, time to live |
+| `eventStoreContract` | any `EventStore`: a stream created at version 0 and read back in order, numbered from 1, with its type, shape version, data, metadata and instant; an append at a version the stream no longer has (behind or ahead) refused with `CONCURRENCY_CONFLICT`, reason `stale-write`, and nothing kept of it; one of two appends at the same version through; streams numbered apart; the whole store read in the order of the appends, positions rising from 1, after a position and within a limit; `head()`; with `createTenantStore`, a stream kept to the tenant of its first append from whatever version it is read, work that names no tenant refused before it reads or appends, an aggregate of another tenant answered as an unknown id |
+| `eventStoreUnitOfWorkContract` | a transactional `EventStore` with the outbox of its database under one `UnitOfWork`: the stream and the outbox records published for its events commit together; nothing left in the outbox for an append rolled back, nor for one refused by a concurrency conflict. `createStoreInUnitOfWork()` answers `{ unitOfWork, store, outbox }` |
+| `processStoreContract` | any `ProcessStore` of process managers: an instance as saved (JSON state, armed timeouts, end), a version that is not the next one refused with `CONCURRENCY_CONFLICT`, reason `stale-write`, one of two first saves winning, with `createUnitOfWork` nothing left by a rolled back save, and with `createStoreInTenant` an instance hidden from another tenant, two tenants each with an instance under the same key, and work that names no tenant refused |
+| `jobStoreContract` | any `JobStore` of background jobs: due jobs earliest first and each to one claim, delayed jobs, idempotency keys scoped by tenant (two tenants never share one), a job already kept under the same id answered as a duplicate and left as it was added, the tenant and the subject `find` shows, the lease and its heartbeats, reports heard only from the claim that holds the job (progress, checkpoint handed to the next attempt, success, retry, dead and revived, release), a lease never handed twice (a job released or revived is claimed under a new one, and the run left behind is not heard), cancellation of a waiting and of a running job, purge. With `createUnitOfWork` (over the same context as the store just created), a job added, cancelled or revived in a unit of work that rolls back is left as it was, and one that commits is added, cancelled or revived. The claims ask for a lease of 30 s |
+| `cacheContract` | any `Cache`: round trip of every shape of value, a copy of its own (a value changed after it was written or after it was read is not what the cache holds), a value given back as JSON carries it (a `Date` as its text), isolation of entries, deletion, time to live |
 | `cachePurgerContract` | any `CachePurger` with its shared cache (`store`, `holds`): a tag purges what it names and nothing else, a kind reaches each element, the tenants stay apart, purging is idempotent |
 | `lockContract` | any `Lock`: one holder at a time also under concurrent requests, release, expiry, a late release ignored, growing fencing token, `waitMs` |
 | `jobSchedulerContract` | any `JobScheduler`: registration and description, a duplicate name and an unreadable schedule refused, `runNow` (also for a disabled job, an unknown name rejected), nothing by time before `start` or after `stop`, no overlap by default, a failing job answered `failed` with its code while the others go on, the execution context of a run |
-| `loggerContract` | any `Logger`: every level with its message and fields of every shape, level and message that no field forges, children that add their fields and nest, fields read at each entry, an entry below the level dropped without reading a field, `isLevelEnabled` answering what is written (for a child too), no throw on a circular field or a getter that throws, at the top of the fields included; an `Error` passed as a field written as its description (`type`, `code` of a `DomainError`, `message`, own `stack`, `cause`, eight errors deep at most), its message replaced when the logger scrubs unless it is a `DomainError`; every entry in the sink once `flush()` resolves, then no throw from a log call or a second flush. `createLogger({ level, fields, scrubMessages })` answers the logger and `lines()`, what its sink received as `{ level, message, fields }`. No capability flag: `InMemoryLogger` takes the same three options and passes the whole suite |
+| `loggerContract` | any `Logger`: every level with its message and fields of every shape, level and message that no field forges, children that add their fields and nest, fields read at each entry, an entry below the level dropped without reading a field, `isLevelEnabled` answering what is written (for a child too), no throw on a circular field or a getter that throws, at the top of the fields included; an `Error` passed as a field written as its description (`type`, `code` of a `DomainError`, `message`, own `stack`, `cause`, eight errors deep at most), its message replaced when the logger scrubs unless it is a `DomainError`; every entry in the sink once `flush()` resolves, and what is logged afterwards written like the others and in the sink after a second flush. `createLogger({ level, fields, scrubMessages })` answers the logger and `lines()`, what its sink received as `{ level, message, fields }`. One capability flag, `redacts`, for a logger that hides field names: `createLogger` then also receives `redact`, and a name added there is hidden whatever its case, at the top of an entry and one level below, in the fields of an entry, of a child and read at each entry, with the credential keys. `InMemoryLogger` takes the three options, records the fields as given, and passes the rest of the suite |
 | `criteriaContract` | any translator of criteria, the in-memory evaluator included: a table of criteria and the ids each answers, in order, over eight fixed rows. Every operator on every type it applies to, decimals as numbers, instants to the millisecond and across zones, case and the characters a `LIKE` would trip on, nulls under each operator, `and`, `or`, `not` and what a negation does to a null, sorts with ties and nulls in both directions, offset pages with their total, every sort walked by cursor one and two rows at a time, the four kinds of access scope, and hostile values. `createReadModel(rows)` answers `{ search(scopedCriteria) }` over exactly those rows, read with `criteriaContractDefinition` |
-| `readModelStoreContract` | any `ReadModelTable` under `TableReadModelStore`: rows of every type round trip, the current row handed to a later event, an event applied once, never one older than the row, order by event id at the same instant and by version when given, concurrent writes ending on the latest, deletions that last, listing by criteria and scope, and `ProjectionRebuild`: rebuilt from the source alone, no event lost while it exports (on a row already copied and on one not yet), stale and new events after the swap, deletions during and before it, a failed export leaving the table as it was, the table still itself after two rebuilds. `createTable()` answers `{ table, unitOfWork }`; `SourceOfTruth` is the fake of the source |
+| `readModelStoreContract` | any `ReadModelTable` under `TableReadModelStore`: rows of every type round trip, the current row handed to a later event, an event applied once, never one older than the row, order by event id at the same instant and by version when given, concurrent writes ending on the latest, deletions that last and leave their trace under a key the table does not hold yet (the older creation delivered after it is stale, also when both arrive at once), a deleted row that keeps no data (`stored`, which reads the table beside the store) and frees a unique value (`uniqueTitle`), writers that insert one row at once of which one takes it and none is refused for the unique value they all write, in the table and in the copy of a rebuild, one of several rows that take a unique value at once and the others refused, listing by criteria and scope, and `ProjectionRebuild`: rebuilt from the source alone, no event lost while it exports (on a row already copied and on one not yet), stale and new events after the swap, deletions during and before it (of a row not copied yet, of a key never held), a failed export leaving the table as it was, the table still itself after two rebuilds. `createTableInUnitOfWork()` answers `{ table, unitOfWork }`; `SourceOfTruth` is the fake of the source |
+| `readModelContract` | the read model port a context declares over `ReadModelStore<Row>`, on rows of its own, fake or adapter (`generate read-model` writes the spec): a row read back as written, nothing for an unknown key or a change that answers nothing, an event delivered twice or older than the row ignored, a deletion an older event does not undo, also when the deletion is delivered first, under a key not held yet, a search that lists the rows held and none removed; with `change(row)`, the current row handed to a later event and what it writes kept (pending without it). `createStore()` answers the store, `createRow(key)` a valid row |
+| `readModelTablesContract` | the read model table of every ORM package and the trace of a deleted row, on PostgreSQL: what `ReadModelTables` says of a listed table is what its store says before its first trace, the same state from the same reading, and a table found ready takes a trace; the verdict follows the columns the store maps, whatever else the table holds (a key that is not the primary key, a tenant column, a column the database fills), and names what no migration opens (a part of the primary key, an identity or a generated column, a table that is not there); the migration of a refusal, run as it is and twice, makes the table ready and touches nothing else; its validation holds no lock that stops readers (`pg_locks`); a constraint not validated or checking something else is a warning, and one of the kit's name that only looks like the kit's is read as another check and never dropped by the migration; a field of a domain that refuses NULL is refused, another check on a field and a view are warnings; a table that cannot be read is told under its name while the others are read; a table nobody lists is never read; the start refused or reported. `createTables()` answers `{ table, execute, transaction }`, the table of the package over a `ReadModelTableShape`; `tenantColumn`, `renamedStamps` and `definition` say what its definition names |
+| `readModelRowsContract` | the rows half of `readModelStoreContract`, for a store without a rebuild yet (`@ddd-ts-kit/opensearch`): the same rows, order, deletion, writes at once and search cases, without `ProjectionRebuild`. `createTable()` answers `{ table }` |
 | `fileStorageContract` | any `FileStorage`: content round trip with size, media type and checksum, several mebibytes streamed, a write beyond `maxBytes` refused leaving the previous content, keys that could leave their place refused, deletion, copy, move, listing by prefix, signed download and upload links that expire, refuse a changed signature or another media type, and are never signed for more than an hour, a download served as an attachment even without a name. `follow` sends a request to a link: `fetch` by default, `followServed(storage)` for a storage the application serves |
 | `rateLimiterContract` | any `RateLimiter`: limit, `remaining` and `retryAfterMs`, refused calls not counted, sliding window, isolation of keys, concurrent calls |
 
@@ -895,7 +944,12 @@ The suites use only `describe`, `it`, `beforeEach`, `expect(...).toBe` and `toEq
 runner is the `ContractRunner` type.
 
 A package that holds a port of its own publishes its contract on the same base, `ContractSuite`:
-a subject created anew before each test, and `it`, `expect`, `afterEach` bound to the runner.
+a subject created anew before each test and closed after it when it has a `close()` and the runner
+an `afterEach`, and `it`, `expect`, `afterEach` bound to the runner.
+`holds(condition, otherwise)` asserts what is no value to compare, and fails with the sentence
+that says what the adapter did: the author of an adapter reads `the key is still refused after
+its holder released it`, never `expected false to be true`. The suites of the package are written
+so.
 
 <!-- checked sample -->
 ```ts
@@ -906,14 +960,20 @@ export interface Geocoder {
   locate(address: string): Promise<{ readonly latitude: number; readonly longitude: number } | undefined>;
 }
 
-export function geocoderContract(runner: ContractRunner, options: { name: string; create(): Awaitable<Geocoder> }): void {
-  new GeocoderSuite(runner, () => options.create()).describe(`${options.name} (geocoder contract)`);
+export function geocoderContract(runner: ContractRunner, options: { name: string; createGeocoder(): Awaitable<Geocoder> }): void {
+  new GeocoderSuite(runner, () => options.createGeocoder()).describe(`${options.name} (geocoder contract)`);
 }
 
 class GeocoderSuite extends ContractSuite<Geocoder> {
   protected tests(): void {
     this.it('answers undefined for an address it does not know', async () => {
       this.expect(await this.subject.locate('nowhere')).toBe(undefined);
+    });
+
+    this.it('locates London north of the equator', async () => {
+      const found = await this.subject.locate('10 Downing Street, London');
+
+      this.holds((found?.latitude ?? 0) > 0, `London was located at the latitude ${String(found?.latitude)}`);
     });
   }
 }
@@ -1021,10 +1081,12 @@ export default defineConfig(({ mode }) => ({
 - `REFERENCE_COVERAGE` is the reference: domain 90/85/90/90, application 85/80/85/85,
   presentation 80/70/80/80, infrastructure 70/60/70/70 (statements, branches, functions, lines).
 
-Under the legacy decorator mode with `emitDecoratorMetadata`, add `decoratorCoverage()` of
-`@ddd-ts-kit/testing/vitest` to `plugins`: the statements the transform writes to apply
-decorators hold, for every type a decorated class names, a branch no test can take; the plugin
-marks them with the hint the `v8` provider reads, as the provider does by itself for SWC.
+Add `decoratorCoverage()` of `@ddd-ts-kit/testing/vitest` to `plugins`, after `decorators()` when
+the project has it: the statements a compiler writes to apply decorators hold code no test can
+reach. Under the legacy mode with `emitDecoratorMetadata` it is a branch for every type a decorated
+class names; under the standard mode, the two `access` closures of every decorated member, which
+only a decorator that reads them calls. The plugin marks these statements with the hint the `v8`
+provider reads, as the provider does by itself for SWC.
 
 ## Time budget of the specs
 

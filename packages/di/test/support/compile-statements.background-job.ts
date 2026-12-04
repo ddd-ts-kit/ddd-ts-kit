@@ -1,4 +1,5 @@
-import { ok, type BackgroundJob } from '@ddd-ts-kit/kernel';
+import { ok } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob } from '@ddd-ts-kit/kernel/application';
 import { Background } from '@ddd-ts-kit/kernel/declarations';
 
 /** A background job that declares itself, for the specs of discovery. */

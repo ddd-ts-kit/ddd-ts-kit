@@ -1,4 +1,4 @@
-import type { AuditRecord, AuditTrail, ExecutionContext, PersonalDataCopy } from '@ddd-ts-kit/kernel';
+import type { AuditRecord, AuditTrail, ExecutionContext, PersonalDataCopy } from '@ddd-ts-kit/kernel/application';
 import type { AuditSource } from './audit-source';
 import { SUBJECT_ERASURE_ACTION } from './audited-subject-keys';
 import { failureReason } from './failure-reason';

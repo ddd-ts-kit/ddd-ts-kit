@@ -1,4 +1,4 @@
-import { FIXED_ALIAS_ROOTS } from './fixed-alias-roots';
+import { FIXED_ALIAS_ROOTS } from '@ddd-ts-kit/architecture';
 
 const SUPPORTED = /^(?:@|\$[a-z][a-z0-9-]*)\/$/;
 const SCOPED = /^@[^/]+\/$/;

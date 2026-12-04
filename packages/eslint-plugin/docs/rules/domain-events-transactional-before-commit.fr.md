@@ -1,5 +1,5 @@
 [English](domain-events-transactional-before-commit.md) · **Français**
-<!-- translation-of: domain-events-transactional-before-commit.md sha256:9a978f4c0a72e179 -->
+<!-- translation-of: domain-events-transactional-before-commit.md sha256:93d5c3eee8d6fcb4 -->
 
 # ddd-ts-kit/domain-events-transactional-before-commit
 
@@ -19,19 +19,19 @@ La phase d'un gestionnaire est `after-commit` quand l'objet d'options de son `@D
 
 Pour un gestionnaire d'avant validation, une dépendance qui est :
 
-- `Cache`, `CachePurger`, `Lock`, `RateLimiter`, `JobScheduler` ou `EventBus` de `@ddd-ts-kit/kernel`
+- `Cache`, `CachePurger`, `Lock`, `RateLimiter`, `JobScheduler` ou `EventBus` de `@ddd-ts-kit/kernel/application`
 - importée de `infrastructure/` de son contexte
 - importée d'un autre contexte
 - importée du répertoire de la plateforme
 - importée d'un *package* autre que `@ddd-ts-kit/kernel` et `@ddd-ts-kit/auth`, module natif de Node.js compris
 
-Pour un gestionnaire d'après validation, une dépendance à `IntegrationEventPublisher` de `@ddd-ts-kit/kernel`, et rien d'autre : après la validation, rien ne rend la ligne de l'outbox atomique avec un changement d'état, le gestionnaire envoie donc plutôt une commande par `CommandBus`.
+Pour un gestionnaire d'après validation, une dépendance à `IntegrationEventPublisher` de `@ddd-ts-kit/kernel/application`, et rien d'autre : après la validation, rien ne rend la ligne de l'outbox atomique avec un changement d'état, le gestionnaire envoie donc plutôt une commande par `CommandBus`.
 
 Incorrect :
 
 ```ts
 // src/contexts/billing/application/event-handlers/invoice-issued.event-handler.ts
-import { Cache } from '@ddd-ts-kit/kernel';
+import { Cache } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';
 
@@ -85,7 +85,7 @@ export class InvoiceIssuedPublisher {
 
 ## Détails
 
-Un gestionnaire d'avant validation peut dépendre de tout ce que contient la couche `domain/` de son contexte (un port de *repository*, un service du domaine), de chacun des autres ports de `@ddd-ts-kit/kernel` (`IntegrationEventPublisher`, `CommandBus`, `QueryBus`, `Clock`, `IdGenerator`, `Logger`, `Metrics`, `ActorContext`, `ExecutionScope`..), de `@ddd-ts-kit/auth`, et des fichiers de son contexte hors de `infrastructure/` et de `application/ports/`. Un port du noyau importé sous un autre nom (`import { Cache as Entries }`) est reconnu par le nom qu'exporte le noyau.
+Un gestionnaire d'avant validation peut dépendre de tout ce que contient la couche `domain/` de son contexte (un port de *repository*, un service du domaine), de chacun des autres ports de `@ddd-ts-kit/kernel/application` (`IntegrationEventPublisher`, `CommandBus`, `QueryBus`, `Clock`, `IdGenerator`, `Logger`, `Metrics`, `ActorContext`, `ExecutionScope`..), de `@ddd-ts-kit/auth`, et des fichiers de son contexte hors de `infrastructure/` et de `application/ports/`. Un port du noyau importé sous un autre nom (`import { Cache as Entries }`) est reconnu par le nom qu'exporte le noyau.
 
 Seuls les noms qui sont des dépendances sont jugés : un import de type seul qui type un paramètre de méthode, ou un import que la classe ne reçoit jamais, n'est pas une dépendance. Un nom que le fichier n'importe pas est laissé tranquille.
 

@@ -1,4 +1,4 @@
-import type { ImportTarget } from '../project/resolve-import';
+import type { ImportTarget } from '@ddd-ts-kit/architecture';
 import type { LintedFile } from '../project/linted-file';
 import { defineRule } from '../support/rule/define-rule';
 import { importListener } from '../support/imports/import-listener';
@@ -14,8 +14,6 @@ export const processSendsCommandsOnly = defineRule<MessageId>({
   id: 'process/sends-commands-only',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A process manager of application/processes decides from its state and what happened, and changes the world only through the commands it sends: it imports no aggregate, entity, repository, domain service, port or infrastructure.',
   messages: {
     writes:
       'This process imports {{target}}. A process never writes an aggregate, of its context or another, nor calls an outside system: it answers a decision whose commands do it, each authorized and transactional in its own handler. Remove the import and send a command instead.',

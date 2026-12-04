@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
-  EventStorePersonalDataExport,
-  InMemoryEventStore,
-  InMemorySubjectKeyStore,
-  PersonalDataCipher,
   executionContext,
   exportDataSubject,
   personalData,
@@ -12,7 +7,14 @@ import {
   storedDataOf,
   systemActor,
   type EventStore,
-} from '../src';
+} from '../src/application';
+import {
+  EventStorePersonalDataExport,
+  InMemoryEventStore,
+  InMemorySubjectKeyStore,
+  PersonalDataCipher,
+} from '../src/event-sourcing';
+import { AsyncLocalStorageExecutionScope } from '../src/infrastructure';
 
 const AT = new Date('2026-03-01T10:00:00.000Z');
 const clock = { now: () => AT };

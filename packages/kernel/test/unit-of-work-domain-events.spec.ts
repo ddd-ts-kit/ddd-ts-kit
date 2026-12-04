@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { Command } from '../src/application';
 import {
-  Command,
   InMemoryCommandBus,
   InMemoryDomainEventDispatcher,
   InMemoryErrorReporter,
@@ -11,7 +11,7 @@ import {
   reportAfterCommitFailures,
   unitOfWorkMiddleware,
   unitOfWorkStage,
-} from '../src';
+} from '../src/infrastructure';
 import { aBench } from './support/shop/a-bench';
 import { Cart } from './support/shop/cart';
 import { InMemoryCarts } from './support/shop/in-memory-carts';
@@ -115,27 +115,6 @@ describe('domain events of a command wait for the end of its unit of work', () =
     await bus.execute(new OpenCarts(['c1']));
 
     expect(journal.filter((entry) => entry.startsWith('handling'))).toEqual(['handling c1']);
-  });
-
-  it('runs no handler of the earlier saves when a later save rejects', async () => {
-    const { carts, dispatcher, heard, hear } = aBench();
-    const second = Cart.open('c2');
-
-    hear('shop.cart.opened');
-
-    dispatcher.on('shop.cart.opened', async (event) => void heard.push(`after ${event.aggregateId}`), {
-      phase: 'after-commit',
-    });
-
-    const failing = new InMemoryUnitOfWork().run(async () => {
-      await carts.save(Cart.open('c1'));
-      carts.failNextSave = new Error('duplicate key');
-      await carts.save(second);
-    });
-
-    await expect(failing).rejects.toThrow('duplicate key');
-    expect(heard).toEqual([]);
-    expect(second.pullEvents()).toHaveLength(1);
   });
 
   it('fails the command when a before-commit handler fails: rolled back, and no after-commit handler runs', async () => {

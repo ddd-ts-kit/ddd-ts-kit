@@ -2,8 +2,9 @@
 
 # @ddd-ts-kit/di
 
-Context modules on top of [tsyringe](https://github.com/microsoft/tsyringe), for projects that
-want dependency injection without a heavy framework.
+Context modules on top of [tsyringe](https://github.com/microsoft/tsyringe),
+[InversifyJS](https://inversify.io) or [Awilix](https://github.com/jeffijoe/awilix), for projects
+that want dependency injection without a heavy framework.
 
 A port is an abstract class, and the class is what you inject by. A class says what it is, and
 the context is assembled from what its classes say: there is no file listing bindings to keep in
@@ -13,13 +14,26 @@ application.
 
 ```
 npm i @ddd-ts-kit/di tsyringe reflect-metadata
+npm i @ddd-ts-kit/di inversify reflect-metadata
+npm i @ddd-ts-kit/di awilix
 ```
 
-`reflect-metadata` is imported by this package before tsyringe loads (tsyringe refuses to load
-without it), so you do not import it yourself. No decorator of the kit needs it: dependencies
-are named, never reflected.
+One line of the three. `createApplication` and `createTestApplication` come from the entry point
+of the container, `@ddd-ts-kit/di/tsyringe`, `@ddd-ts-kit/di/inversify` or
+`@ddd-ts-kit/di/awilix`; everything else comes from `@ddd-ts-kit/di`, whatever the container. The
+kit uses the container as a registry: the checks of the graph, the buses and the lifecycle are its
+own, and the same on the three. `application.container` is the container underneath, a port bound
+under `tokenIdentity(port)`. On InversifyJS, whose `get` is synchronous, a promise bound to a port
+is refused at its first resolution.
 
-![How the classes of a bounded context become a running application: the context declares its ports and classes (or writes an explicit module), one module is made per context by contextModule, discoverContext or defineContextModule, and createApplication records the modules, checks the whole graph, binds everything in a child container and starts nothing; then a separate call, app.start, subscribes the consumers and starts the jobs](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/di-assembly.svg)
+`reflect-metadata` is imported by the tsyringe entry point before tsyringe loads (tsyringe refuses
+to load without it), and by InversifyJS itself, so you do not import it yourself. No decorator of
+the kit needs it: dependencies are named, never reflected.
+
+To run the kit on another container, implement `Container` and call `createApplicationOn` and
+`createTestApplicationOn`, both of `@ddd-ts-kit/di`.
+
+![How the classes of a bounded context become a running application: the context declares its ports and classes (or writes an explicit module), one module is made per context by contextModule, discoverContext or defineContextModule, and createApplication records the modules, checks the whole graph, binds everything in a child container and starts nothing; then a separate call, app.start, subscribes the consumers and starts the jobs](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/di-assembly.svg)
 
 Whatever the style, the path is the same: the classes of a context say what they are, a module
 gathers them, and `createApplication` checks the whole graph before it builds a single instance.
@@ -34,8 +48,9 @@ file.
 <!-- checked sample -->
 ```ts
 // src/main.ts: a whole application in one file, read from top to bottom.
-import { Clock, Command, CommandBus, IdGenerator, type CommandHandler } from '@ddd-ts-kit/kernel';
-import { createApplication, defineContextModule, kernelModule } from '@ddd-ts-kit/di';
+import { Clock, Command, CommandBus, IdGenerator, type CommandHandler } from '@ddd-ts-kit/kernel/application';
+import { defineContextModule, kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
 // A port: an abstract class. It types the parameter and keys the container.
 export abstract class StockGateway {
@@ -102,8 +117,9 @@ a deterministic kernel, a frozen clock and identifiers `id-1`, `id-2`...:
 ```ts
 // src/contexts/ordering/test/unit/place-order.handler.spec.ts
 import { expect, it } from 'vitest';
-import { Command } from '@ddd-ts-kit/kernel';
-import { createTestApplication, fake, type ContextModule } from '@ddd-ts-kit/di';
+import { Command } from '@ddd-ts-kit/kernel/application';
+import { fake, type ContextModule } from '@ddd-ts-kit/di';
+import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 
 // What the spec imports from the context, declared here so that the sample compiles alone.
 declare abstract class StockGateway {
@@ -163,7 +179,7 @@ export abstract class PaymentGateway {
 
 ```ts
 // contexts/billing/application/commands/issue-invoice/issue-invoice.command.ts
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 @Requires(permissions['invoice.issue'], {
@@ -178,7 +194,7 @@ export class IssueInvoice extends AuthorizedCommand<string> {
 
 ```ts
 // contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts
-import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @CommandHandler(IssueInvoice)
@@ -219,7 +235,7 @@ export class GetInvoiceHandler implements QueryHandler<GetInvoice> { /* ... */ }
 
 ```ts
 // contexts/billing/application/integration/handlers/invoice-on-order-placed.integration-handler.ts
-import { CommandBus, systemActor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { CommandBus, systemActor, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { OrderPlaced, type OrderPlacedPayload } from '@/contexts/ordering/published-language';
 
@@ -235,7 +251,7 @@ export class InvoiceOnOrderPlaced implements IntegrationEventHandler<OrderPlaced
 
 ```ts
 // contexts/billing/application/integration/publishers/invoice-issued.publisher.ts
-import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @DomainEventHandler(InvoiceIssued)
@@ -251,7 +267,7 @@ export class InvoiceIssuedPublisher implements DomainEventHandler<InvoiceIssued>
 
 ```ts
 // contexts/billing/infrastructure/persistence/knex-invoice.repository.ts
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 
 @Repository(InvoiceRepository)
@@ -271,8 +287,9 @@ That is the whole context. It is assembled in one line, in one of two ways.
 
 ```ts
 // main.ts, discovered: no file of the context names its classes
-import { CommandBus } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { CommandBus } from '@ddd-ts-kit/kernel/application';
+import { kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { discoverContext } from '@ddd-ts-kit/di/discovery';
 
 const billing = await discoverContext('billing', new URL('./contexts/billing/', import.meta.url));
@@ -283,7 +300,8 @@ const invoiceId = await app.resolve(CommandBus).execute(new IssueInvoice(actor, 
 
 ```ts
 // main.ts, listed: one generated barrel per context and nothing else
-import { contextModule, createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { contextModule, kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import * as billing from '@/contexts/billing/billing.declarations';
 
 const app = createApplication({ modules: [kernelModule(), platformModule, contextModule('billing', billing)] });
@@ -298,9 +316,10 @@ what a constructor takes, and a module made from the classes.
 
 <!-- checked sample -->
 ```ts
-import { Command, CommandBus, IdGenerator } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Gateway, Public, injected } from '@ddd-ts-kit/kernel/declarations';
-import { contextModule, createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { contextModule, kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
 // application/ports/stock.port.ts: a port is never decorated.
 export abstract class StockGateway {
@@ -363,7 +382,7 @@ names what is injected, `app.resolve(Clock)` answers a `Clock`, and nothing else
 the port. The
 ports of the kernel (`Clock`, `IdGenerator`, `UnitOfWork`, `CommandBus`, `QueryBus`,
 `IntegrationEventPublisher`, `ExecutionScope`...) are abstract classes imported from
-`@ddd-ts-kit/kernel`; yours are written the same way.
+`@ddd-ts-kit/kernel/application`; yours are written the same way.
 
 Instead of the usual tsyringe pair, an interface for the type and a constant for the token,
 kept in step by hand:
@@ -384,7 +403,7 @@ write one abstract class, which is both:
 
 <!-- checked sample -->
 ```ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 
 export abstract class PaymentGateway {
   abstract capture(invoiceId: string): Promise<string>;
@@ -445,7 +464,8 @@ constructor like any other dependency, and `resolve` answers each typed by its c
 
 <!-- checked sample -->
 ```ts
-import { createApplication, defineContextModule, kernelModule } from '@ddd-ts-kit/di';
+import { defineContextModule, kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
 // A value: an abstract class with abstract readonly properties.
 export abstract class PaymentSettings {
@@ -725,7 +745,7 @@ in the same files.
 
 ```ts
 // contexts/ordering/ordering.module.ts
-import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule } from '@ddd-ts-kit/di';
 import { PaymentCaptured } from '@/contexts/billing/published-language';
 
@@ -753,8 +773,9 @@ Nothing else is needed: no manual registration on a bus, no subscription code.
 
 ```ts
 // main.ts
-import { CommandBus } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { CommandBus } from '@ddd-ts-kit/kernel/application';
+import { kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
 const app = createApplication({ modules: [kernelModule(), platformModule, orderingModule, billingModule] });
 await app.start();
@@ -764,7 +785,8 @@ process.on('SIGTERM', () => void app.stop());
 
 ```ts
 // contexts/ordering/test/unit/place-order.handler.spec.ts
-import { createTestApplication, fake } from '@ddd-ts-kit/di';
+import { fake } from '@ddd-ts-kit/di';
+import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 
 it('places an order and announces it', async () => {
   const orders = new InMemoryOrderRepository();
@@ -833,7 +855,7 @@ by `start()` and unsubscribed by `stop()`, since a subscription is a side effect
 
 ## The life of an application
 
-![The three phases of an application: createApplication checks the whole graph before it builds any handler, app.start calls onStart of each module then subscribes the consumers and starts the jobs, app.stop stops the jobs first, unsubscribes the consumers, calls onStop in reverse order and flushes the error reporter and the logger last](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/di-lifecycle.svg)
+![The three phases of an application: createApplication checks the whole graph before it builds any handler, app.start calls onStart of each module then subscribes the consumers and starts the jobs, app.stop stops the jobs first, unsubscribes the consumers, calls onStop in reverse order and flushes the error reporter and the logger last](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/di-lifecycle.svg)
 
 Whatever the style of its modules, an application goes through the same three calls:
 
@@ -858,7 +880,8 @@ A module that owns a resource opens it in `onStart` and closes it in `onStop`:
 
 <!-- checked sample -->
 ```ts
-import { createApplication, defineContextModule, kernelModule } from '@ddd-ts-kit/di';
+import { defineContextModule, kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
 interface Pool {
   query(sql: string): Promise<unknown>;
@@ -902,7 +925,7 @@ retries or dead-letters it, and a redelivered event is handled once per `consume
 `ProcessedEventStore` is bound. The name is required: it is the idempotency key, and it must
 survive the renaming of a class.
 
-![What happens to one integration event delivered to one consumer: the contract parses it and skips another type or version or refuses an unreadable event; a valid event is handled in the execution scope of the event and in one unit of work, where the processed event store skips a redelivery, and the mark and the writes of the handler commit or roll back together](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/di-consumer-event.svg)
+![What happens to one integration event delivered to one consumer: the contract parses it and skips another type or version or refuses an unreadable event; a valid event is handled in the execution scope of the event and in one unit of work, where the processed event store skips a redelivery, and the mark and the writes of the handler commit or roll back together](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/di-consumer-event.svg)
 
 ### The execution context of the event
 
@@ -992,8 +1015,10 @@ the kernel, bound by its adapter or given with `fake(Port, store)`.
   database as the read model, the mark and the row commit or roll back together. Without
   them, the stamp each row carries still makes a redelivery a no-op.
 - **Measured.** With `Metrics` bound, `projection_events_total` counts each event by `context`,
-  `projection`, `event` and `result` (`applied`, `stale`, `ignored`, `failed`), and
-  `projection_last_event_age_ms` holds the age of the last event applied when it was.
+  `projection`, `event` and `result` (`applied`, `traced`, `stale`, `ignored`, `missing`, `failed`), and
+  `projection_last_event_age_ms` holds the age of the last event applied when it was. `missing` is
+  a change that found no row (`updateIfNewer`) and that its projection answered: a count that
+  grows is a change that arrived before its creation, or after a removal.
 - **Described.** `describe().projections` lists each projection with the events it applies and
   the method of each; they do not appear among `integrationEventHandlers` and
   `domainEventHandlers`.
@@ -1004,8 +1029,9 @@ Discovery, a broker and a database, with no helper of your own. The complete com
 
 ```ts
 // main.ts
-import { EventSubscribers, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
-import { createApplication, defineContextModule, kernelModule } from '@ddd-ts-kit/di';
+import { EventSubscribers, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { defineContextModule, kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { discoverContext } from '@ddd-ts-kit/di/discovery';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 
@@ -1055,7 +1081,7 @@ barrel instead of discovery the two lines become `contextModule('ordering', orde
 | `UnitOfWork` | `InMemoryUnitOfWork` | `unitOfWork` |
 | `CommandBus` | `InMemoryCommandBus` running each command in the unit of work: the domain events its saves announce are dispatched once the handler has returned, before the commit, then the `after-commit` handlers run | `commandBus` |
 | `QueryBus` | `InMemoryQueryBus` | `queryBus` |
-| `EventBus` | `InMemoryEventBus`, which rejects with an `AggregateError` of what its handlers threw; `eventBusFailures: 'as-thrown'` rethrows the failure of a single handler as it is (the default in a later minor version) | `eventBus`, `eventBusFailures` |
+| `EventBus` | `InMemoryEventBus`, which rejects with the failure of a single handler as it is, and with an `AggregateError` of several | `eventBus` |
 | `IntegrationEventPublisher` | the event bus | `eventPublisher` |
 | `IntegrationEventSubscriber` | the event bus | `eventSubscriber` |
 | `EventSubscribers` | the single `IntegrationEventSubscriber`, for every context | `eventSubscribers` |
@@ -1073,7 +1099,7 @@ barrel instead of discovery the two lines become `contextModule('ordering', orde
 | `JobScheduler` | `InProcessJobScheduler` of `@ddd-ts-kit/scheduling` on `Clock`, `Lock`, `ExecutionScope`, `IdGenerator`, `Logger`, `Metrics` and `ErrorReporter` | `jobScheduler` |
 | `TenantDirectory` | none: a job declared `tenancy: 'per-tenant'` is refused when it is registered. Given, the default scheduler runs such a job once per tenant it lists, in that tenant's scope; the test application takes `tenants` (by default the tenant of its execution context) | `tenants` |
 
-The ports are the abstract classes of `@ddd-ts-kit/kernel`: a handler types a constructor
+The ports are the abstract classes of `@ddd-ts-kit/kernel/application`: a handler types a constructor
 parameter by `Clock` without importing this package.
 
 An option is an instance or a `(resolve) => instance` factory. An adapter with dependencies of
@@ -1101,7 +1127,7 @@ else registers it.
 
 ```ts
 // contexts/billing/application/scheduling/send-reminders.job.ts
-import { CommandBus, systemActor } from '@ddd-ts-kit/kernel';
+import { CommandBus, systemActor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 @Scheduled('billing.send-reminders', { cron: '0 7 * * 1-5', timeZone: 'Europe/Paris' })
@@ -1224,14 +1250,14 @@ const app = createTestApplication({
 `fake(Port, value)` is checked: the value implements the port. An in-memory class, an object
 literal and a class written in the spec all fit, since a port is a shape.
 
-`createTestApplication({ modules, fakes, now?, idPrefix?, actor?, session?, executionContext?, authorization?, jobs?, eventBusFailures? })` puts the modules on a deterministic
+`createTestApplication({ modules, fakes, now?, idPrefix?, actor?, session?, executionContext?, authorization?, jobs? })` puts the modules on a deterministic
 kernel, whether or not they list `kernelModule()`, and returns the application plus what a
 spec touches:
 
 | Member | Is |
 |---|---|
 | `commandBus`, `queryBus` | the in-memory buses, with every declared handler |
-| `eventBus` | `InMemoryEventBus`; `eventBus.published` lists what the use cases announced. Every context listens on it, whatever `EventSubscribers` the modules bind. With `eventBusFailures: 'as-thrown'`, `publish` rejects with the failure of a single handler as it is instead of an `AggregateError` |
+| `eventBus` | `InMemoryEventBus`; `eventBus.published` lists what the use cases announced. Every context listens on it, whatever `EventSubscribers` the modules bind. `publish` rejects with the failure of a single handler as it is, and with an `AggregateError` of several |
 | `domainEvents` | `InMemoryDomainEventDispatcher`: the save of every repository, adapter or fake, announces to it, with the timing of the application (at the end of the command, then after it for `after-commit` handlers); a spec may dispatch a domain event itself to see the declared handlers react, and `domainEvents.afterCommitFailures` holds what `after-commit` handlers threw |
 | `clock` | `FixedClock` at `now` (default `2026-01-01T00:00:00.000Z`); `clock.advance(ms)` |
 | `ids` | `SequentialIdGenerator`: `id-1`, `id-2`... |
@@ -1293,8 +1319,8 @@ place. Consumers receive events once `await app.start()` ran.
 check, and `overrideForTests(app, Port, value)` swaps a binding on an existing application;
 call it before the first `resolve`, since a singleton already built keeps what it was given. An
 override replaces the binding, may stand in for a module that is not loaded, and is not
-decorated. Every application owns a tsyringe child container (`app.container`), so two tests
-never share instances.
+decorated. Every application owns a container of its own (`app.container`), so two tests never
+share instances.
 
 ## Checks
 
@@ -1383,7 +1409,7 @@ of the application applied. What a job did last and when it runs next is not wir
 
 An effect of a domain event exists only if the state change that recorded it is committed.
 
-![The timeline of one command: inside one transaction the handler saves its aggregates and their events wait in a queue, the before-commit handlers run on the queue once the handler has returned, then the transaction commits; the after-commit handlers run after the commit, before the command answers](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/domain-and-integration-events-unit-of-work.svg)
+![The timeline of one command: inside one transaction the handler saves its aggregates and their events wait in a queue, the before-commit handlers run on the queue once the handler has returned, then the transaction commits; the after-commit handlers run after the commit, before the command answers](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/domain-and-integration-events-unit-of-work.svg)
 
 Instead of dispatching the events in the handler (behind `kernelModule()` the save has already
 taken them, so this line dispatches nothing; without it, the reactions would run outside the
@@ -1391,7 +1417,7 @@ timing of the unit of work):
 
 ```ts
 await this.invoices.save(invoice);
-await this.dispatcher.dispatch(invoice.pullEvents());
+await this.dispatcher.dispatch(takeRecordedEvents(invoice));
 return invoice.id;
 ```
 
@@ -1399,16 +1425,10 @@ save the aggregate, and stop there:
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, Clock, Command, Repository, type CommandHandler, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { Clock, Command, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
-export class InvoiceIssued extends NamedDomainEvent('billing.invoice.issued') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+export class InvoiceIssued extends NamedDomainEvent('billing.invoice.issued') {}
 
 export class Invoice extends AggregateRoot {
   private constructor(id: string) {
@@ -1451,7 +1471,7 @@ export class IssueInvoiceHandler implements CommandHandler<IssueInvoice> {
 ```
 
 A handler writes `await this.orders.save(order); return order.id;` and nothing else: no
-`pullEvents()`, no `DomainEventDispatcher` in a use case. `kernelModule()` puts
+`takeRecordedEvents()`, no `DomainEventDispatcher` in a use case. `kernelModule()` puts
 `dispatchingOnSave` of the kernel around every binding of kind `repository`, in every module:
 declared with `@Repository`, bound `.as('repository')`, or bound under a port that extends the
 kernel `Repository` (which is a repository whether the module says so or not). A repository
@@ -1472,7 +1492,7 @@ command dispatches them at its end.
 | A handler sends a command | Before the commit, that command joins the unit of work in progress: one dispatch, at the end of the outermost, one commit. After the commit, it is a unit of work of its own |
 | The same aggregate saved twice | The second save announces what was recorded since the first, which may be nothing |
 | A save outside of any unit of work | Dispatches before it resolves, `before-commit` handlers then `after-commit` ones. Nothing is atomic then: the state is written, the handlers run, and a handler that fails rejects the save without undoing it |
-| An adapter that pulls the events itself | Leaves nothing to dispatch: no double dispatch, and no dispatch at all unless the adapter does it. An adapter never calls `pullEvents()` |
+| An adapter that pulls the events itself | Leaves nothing to dispatch: no double dispatch, and no dispatch at all unless the adapter does it. An adapter never calls `takeRecordedEvents()` |
 | Order of the wrappers | Outermost first: the `decorate` hook, the instrumentation (the span of the save), the hand-over of the events, the aspects other modules put around the kind (`builder.around`), the aspects of the binding (`.with(retry(...))`). A retried save announces once |
 
 A `before-commit` handler may only have effects the transaction covers, because the commit can
@@ -1491,10 +1511,10 @@ export class InvoiceIssuedEventHandler implements DomainEventHandler<InvoiceIssu
 }
 ```
 
-A `UnitOfWork` given through `kernelModule({ unitOfWork })` gets this timing for commands
-whatever it is made of: the default command bus puts `withinUnitOfWork` of the kernel around
-it. Built on `withinUnitOfWork` itself, as the ORM packages are, it gives the same timing to a
-`run` called directly, the one of a consumer included.
+A `UnitOfWork` given through `kernelModule({ unitOfWork })` is built on `unitOfWorkOver` of the
+kernel, as the ORM packages are: it gives this timing to commands and to a `run` called
+directly, the one of a consumer included. The default command bus refuses one that opens no
+scope for the domain events (`UnscopedUnitOfWorkError`).
 
 In a test application, the adapter of a module and the fake given for a repository port both
 announce to `app.domainEvents`, whether `kernelModule()` is listed or not. Without a container,
@@ -1544,11 +1564,13 @@ A `BindingAspect` is `(instance, { kind?, className, context, token }) => instan
 `aspects(...)` builds a `decorate` hook. The `decorate` hook comes around the aspects of a
 binding.
 
-## The tsyringe container
+## The container underneath
 
-`app.container` is the tsyringe child container of the application, for interoperability. A
-port is registered there under `tokenIdentity(port)`, a symbol, never under the class: tsyringe
-would try to build a class it is asked for, and an abstract class is not one of its tokens.
+`app.container` is the container of the application, for interoperability, typed by the entry
+point it was created from: a child container of tsyringe, a `Container` of InversifyJS, an
+`AwilixContainer`. A port is bound there under `tokenIdentity(port)`, a symbol, never under the
+class: tsyringe would try to build a class it is asked for, and an abstract class is not one of
+its tokens. On tsyringe:
 
 ```ts
 import { tokenIdentity } from '@ddd-ts-kit/di';

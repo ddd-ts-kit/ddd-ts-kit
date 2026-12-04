@@ -1,4 +1,4 @@
-import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { Clock, CommandBus, IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { injected } from '@ddd-ts-kit/kernel/declarations';
 import { IssueInvoiceHandler } from './application/commands/issue-invoice/issue-invoice.handler';
 import { InvoiceIssuedPublisher } from './application/integration/publishers/invoice-issued.publisher';

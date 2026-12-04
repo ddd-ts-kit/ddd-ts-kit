@@ -1,100 +1,15 @@
+import { COMMANDS } from './commands';
+import { Arguments } from './commands/arguments';
 import type { Command } from './commands/command';
 import { inProjectDialect } from './package-manager/in-project-dialect';
 import type { Io } from './commands/io';
-import { acceptanceCommand } from './commands/acceptance';
-import { affectedCommand } from './commands/affected';
-import { buildAliasesCommand } from './commands/build-aliases';
-import { checkFileCommand, explainCommand, rulesCommand } from './commands/check';
-import { checksCommand } from './commands/checks';
-import { citedCommand } from './commands/cited';
-import { controllersCommand } from './commands/controllers';
-import { depcruiseConfigCommand } from './commands/depcruise-config';
-import { describeCommand } from './commands/describe';
-import { digestCommand } from './commands/digest';
-import { docsCommand } from './commands/docs';
-import { doctorCommand } from './commands/doctor';
-import { lintCommand } from './commands/lint';
-import { drizzleGenerateCommand } from './commands/drizzle-generate';
-import { knexGenerateCommand } from './commands/knex-generate';
-import { prismaGenerateCommand } from './commands/prisma-generate';
-import { typeormGenerateCommand } from './commands/typeorm-generate';
-import { errorFactoriesCommand } from './commands/error-factories';
-import { generateCommand } from './commands/generate';
-import { initCommand } from './commands/init';
-import { listCommand } from './commands/list';
-import { measuresCommand } from './commands/measures';
-import { mergeTrunkCommand } from './commands/merge-trunk';
-import { planWavesCommand } from './commands/plan-waves';
-import { moveToModuleCommand } from './commands/move-to-module';
-import { contextLayoutCommand } from './commands/context-layout';
-import { platformFoldersCommand } from './commands/platform-folders';
-import { sdkCommand } from './commands/sdk';
-import { statusCommand } from './commands/status';
-import { storyCheckCommand } from './commands/story-check';
-import { storiesCommand } from './commands/stories';
-import { storyCommand } from './commands/story';
-import { storyScopeCommand } from './commands/story-scope';
-import { worktreeCommand } from './commands/worktree';
-import { todoCommand } from './commands/todo';
-import { mutationCommand } from './commands/mutation';
-import { valueObjectsCommand } from './commands/value-objects';
-import { verifyMergeCommand } from './commands/verify-merge';
-import { verifySliceCommand } from './commands/verify-slice';
-import { workerScopeCommand } from './commands/worker-scope';
 import { CliError } from './cli-error';
-import { ArgumentsError } from './commands/arguments-error';
-import { ownEntry } from './config/values/own-entry';
 import { helpFor } from './help/help-for';
 import { usageFor } from './help/usage-for';
 import { ISSUES_URL } from './issues-url';
 import { refuseWindowsShell } from './refuse-windows-shell';
 import { VERSION } from './version';
 import { stdoutJson } from './json/stdout-json';
-
-export const COMMANDS: Readonly<Record<string, Command>> = {
-  affected: affectedCommand,
-  init: initCommand,
-  generate: generateCommand,
-  list: listCommand,
-  describe: describeCommand,
-  status: statusCommand,
-  todo: todoCommand,
-  'plan-waves': planWavesCommand,
-  'story-check': storyCheckCommand,
-  acceptance: acceptanceCommand,
-  'story-scope': storyScopeCommand,
-  story: storyCommand,
-  stories: storiesCommand,
-  digest: digestCommand,
-  measures: measuresCommand,
-  mutation: mutationCommand,
-  worktree: worktreeCommand,
-  'worker-scope': workerScopeCommand,
-  'verify-slice': verifySliceCommand,
-  cited: citedCommand,
-  'verify-merge': verifyMergeCommand,
-  'merge-trunk': mergeTrunkCommand,
-  docs: docsCommand,
-  doctor: doctorCommand,
-  sdk: sdkCommand,
-  'depcruise-config': depcruiseConfigCommand,
-  'build-aliases': buildAliasesCommand,
-  'drizzle-generate': drizzleGenerateCommand,
-  'knex-generate': knexGenerateCommand,
-  'prisma-generate': prismaGenerateCommand,
-  'typeorm-generate': typeormGenerateCommand,
-  'error-factories': errorFactoriesCommand,
-  'value-objects': valueObjectsCommand,
-  'platform-folders': platformFoldersCommand,
-  'context-layout': contextLayoutCommand,
-  'move-to-module': moveToModuleCommand,
-  controllers: controllersCommand,
-  check: checksCommand,
-  'check-file': checkFileCommand,
-  lint: lintCommand,
-  rules: rulesCommand,
-  explain: explainCommand,
-};
 
 /** The exit code of a fault of the kit itself, apart from `1` (violations) and `2` (a mistake of the caller). */
 const INTERNAL_ERROR = 4;
@@ -104,9 +19,6 @@ const processIo: Io = {
   err: (text) => void process.stderr.write(`${text}\n`),
 };
 
-/** The other names of a command, resolved once: the help, the refusals and the command read the canonical one. */
-const ALIASES: Readonly<Record<string, string>> = { g: 'generate' };
-
 /** What the entry reads of its environment: a spec passes `win32` to see what Windows outside WSL 2 gets. */
 export interface RunOptions {
   readonly platform?: NodeJS.Platform;
@@ -114,7 +26,8 @@ export interface RunOptions {
 
 export function run(asked: readonly string[], io: Io = processIo, options?: RunOptions): number {
   const argv = canonical(asked);
-  const [command, ...rest] = argv;
+  const line = Arguments.ofEveryCommand(argv);
+  const [command] = argv;
 
   try {
     if (command === '--version' || command === '-v') {
@@ -123,12 +36,8 @@ export function run(asked: readonly string[], io: Io = processIo, options?: RunO
       return 0;
     }
 
-    if (
-      command === undefined ||
-      command === 'help' ||
-      [command, ...rest].some((argument) => argument === '--help' || argument === '-h')
-    ) {
-      io.out(helpFor(argv));
+    if (asksForHelp(asked, argv)) {
+      io.out(helpFor(argv, line.json));
 
       return 0;
     }
@@ -136,11 +45,28 @@ export function run(asked: readonly string[], io: Io = processIo, options?: RunO
     return dispatch(argv, io, options);
   } catch (error) {
     if (!(error instanceof CliError)) {
-      return internalError(argv, error, io);
+      return internalError(line, error, io);
     }
 
-    return refused(error, argv, io);
+    return refused(error, line, io);
   }
+}
+
+/**
+ * No command, `help`, or `--help` anywhere but in the arguments of a command that passes them on:
+ * `ddd-ts-kit tsc --help` is the help of the compiler, `ddd-ts-kit help tsc` the one of the kit.
+ */
+function asksForHelp(asked: readonly string[], argv: readonly string[]): boolean {
+  const [command] = argv;
+
+  if (command === undefined || command === 'help') {
+    return true;
+  }
+
+  return (
+    declared(asked[0] ?? '')?.spec.passesArgumentsOn !== true &&
+    argv.some((argument) => argument === '--help' || argument === '-h')
+  );
 }
 
 /** The command named, once it is known and, on Windows outside WSL 2, allowed to run a script: refused before any work. */
@@ -157,12 +83,12 @@ function dispatch([name = '', ...rest]: readonly string[], io: Io, options?: Run
  * it, never with the exit code of a violation. Its stack trace, which tells where, follows the
  * line when `DDD_TS_KIT_DEBUG` is set, and is always in the JSON of `--json`.
  */
-function internalError(argv: readonly string[], error: unknown, io: Io): number {
+function internalError(line: Arguments, error: unknown, io: Io): number {
   const message = `internal error of ddd-ts-kit ${VERSION}: ${error instanceof Error ? error.message : String(error)}`;
-  const fix = `Please report it at ${ISSUES_URL} with the command: ddd-ts-kit ${argv.join(' ')}`;
+  const fix = `Please report it at ${ISSUES_URL} with the command: ddd-ts-kit ${line.asWritten.join(' ')}`;
   const stack = error instanceof Error ? error.stack : undefined;
 
-  if (argv.includes('--json')) {
+  if (line.json) {
     io.out(stdoutJson({ error: { message, fix, ...(stack === undefined ? {} : { stack }) }, internal: true }));
   } else {
     io.err(`${message}; ${fix.charAt(0).toLowerCase()}${fix.slice(1)}`);
@@ -176,13 +102,11 @@ function internalError(argv: readonly string[], error: unknown, io: Io): number 
 }
 
 /** Prints a mistake of the caller with its fix; a refused argument is answered with the usage of its command or kind. */
-function refused(error: CliError, argv: readonly string[], io: Io): number {
-  const fix =
-    (error instanceof ArgumentsError ? usageFor(argv) : undefined) ??
-    inProjectDialect(error.fix, workingDirectoryOf(argv));
+function refused(error: CliError, line: Arguments, io: Io): number {
+  const fix = usageFor(error, line.asWritten) ?? inProjectDialect(error.fix, line.workingDirectory);
 
-  if (argv.includes('--json')) {
-    io.out(stdoutJson({ error: { message: error.message, fix } }));
+  if (line.json) {
+    io.out(stdoutJson({ error: { ...error.facts, message: error.message, fix } }));
   } else {
     io.err(`error: ${error.message}\n  fix: ${fix.split('\n').join('\n       ')}`);
   }
@@ -190,31 +114,29 @@ function refused(error: CliError, argv: readonly string[], io: Io): number {
   return error.exitCode;
 }
 
-/** Where the command runs: `--cwd`, else the working directory. */
-function workingDirectoryOf(argv: readonly string[]): string {
-  const asked = argv.indexOf('--cwd');
-
-  return (asked === -1 ? undefined : argv[asked + 1]) ?? process.cwd();
-}
-
-/** The command line with its command under its canonical name; `help <command> ...` read as `<command> ... --help`. */
+/** The command line with its command under its own name, not its alias; `help <command> ...` read as `<command> ... --help`. */
 function canonical(asked: readonly string[]): string[] {
   const [first, ...rest] = asked[0] === 'help' && asked.length > 1 ? [...asked.slice(1), '--help'] : asked;
 
-  return first === undefined ? [] : [ownEntry(ALIASES, first) ?? first, ...rest];
+  return first === undefined ? [] : [declared(first)?.spec.name ?? first, ...rest];
 }
 
 function commandNamed(name: string): Command {
-  const command = ownEntry(COMMANDS, name);
+  const command = declared(name);
 
   if (command !== undefined) {
     return command;
   }
 
-  const aliases = Object.entries(ALIASES).map(([alias, of]) => ` ${alias} is ${of}.`);
+  const aliases = COMMANDS.flatMap(({ spec }) => (spec.alias === undefined ? [] : [` ${spec.alias} is ${spec.name}.`]));
 
   throw new CliError(
     `Unknown command "${name}".`,
-    `Use one of: ${Object.keys(COMMANDS).join(', ')}.${aliases.join('')}`,
+    `Use one of: ${COMMANDS.map(({ spec }) => spec.name).join(', ')}.${aliases.join('')}`,
   );
+}
+
+/** The command declared under a name or under an alias. */
+function declared(name: string): Command | undefined {
+  return COMMANDS.find(({ spec }) => spec.name === name || spec.alias === name);
 }

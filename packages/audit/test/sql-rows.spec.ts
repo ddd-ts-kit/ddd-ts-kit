@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cursorPage } from '@ddd-ts-kit/kernel';
+import { cursorPage } from '@ddd-ts-kit/kernel/application';
 import { GENESIS_HASH } from '../src';
 import { auditTables } from '../src/sql/audit-tables';
 import { PostgresAuditTrail } from '../src/sql/postgres-audit-trail';

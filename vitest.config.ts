@@ -8,7 +8,8 @@ import { ON_A_SERVER } from './pipeline/monorepo/affected-packages.mjs';
 /**
  * The spec files measured over twenty seconds in a full run (2026-10-23, longest first): started
  * first, so that a run does not end waiting on one of them. The runner orders the others by the
- * durations it cached, or by their size when it has none, as on a runner of the pipeline.
+ * durations it cached, or by their size when it has none, as on a runner of the pipeline. A run with
+ * `--shard` first takes the files of its shard, by a hash of their path, then orders them so.
  */
 const SLOW_FIRST = [
   'packages/kernel/test/declarations.spec.ts',
@@ -37,12 +38,13 @@ class SlowFirstSequencer extends BaseSequencer {
  * on purpose: a new line comes with its spec. It says that a line ran, not that each case did: the
  * branches keep their own floor. A floor is raised when the package gains tests, never lowered to
  * make a change pass.
- * rabbitmq, nats, kafka, s3 and redis run the same specs on a server the test holds itself (an AMQP
- * broker in memory, a NATS server, an S3 server and a Redis server in their own process, a Kafka
- * cluster in memory), so this run measures them whole; the integration job runs them on a real
- * server too.
+ * rabbitmq, nats, kafka, s3, redis and opensearch run the same specs on a server the test holds
+ * itself (an AMQP broker in memory, a NATS server, an S3 server, a Redis server and an OpenSearch
+ * node in their own process, a Kafka cluster in memory), so this run measures them whole; the
+ * integration job runs them on a real server too.
  */
 const FLOORS: Readonly<Record<string, readonly [number, number, number, number]>> = {
+  architecture: [100, 99, 100, 100],
   aspects: [99, 97, 99, 100],
   audit: [100, 95, 100, 100],
   auth: [99, 96, 99, 100],
@@ -57,6 +59,7 @@ const FLOORS: Readonly<Record<string, readonly [number, number, number, number]>
   knex: [100, 94, 100, 100],
   nats: [100, 98, 100, 100],
   openfga: [100, 98, 100, 100],
+  opensearch: [100, 95, 100, 100],
   pino: [100, 91, 100, 100],
   prisma: [100, 95, 100, 100],
   rabbitmq: [100, 99, 100, 100],
@@ -87,6 +90,15 @@ const MEASURED = Object.entries(FLOORS).filter(([name]) => AFFECTED.length === 0
  * report is not touched.
  */
 const INTEGRATION = process.env['KIT_COVERAGE'] === 'integration';
+
+/**
+ * The unit job runs the specs in shards (`--shard=<index>/<count>`), each measuring the spec files it runs: a package
+ * whose specs fall in several shards is covered by none of them alone. A shard writes its measure in its blob report
+ * and is held to no floor; `vitest run --coverage --merge-reports` adds the measures of every shard and holds each
+ * package to its floor, as a run of every file does. Read from the command line, so that the run that merges, which
+ * has no `--shard`, can never skip a floor.
+ */
+const SHARD = process.argv.some((argument) => argument.startsWith('--shard'));
 
 const ENTRY_POINTS = ['packages/cli/src/bin.ts', 'packages/cli/src/refresh-declarations.ts'];
 const MEASURED_SOURCES = INTEGRATION ? ON_A_SERVER : AFFECTED;
@@ -157,16 +169,17 @@ export default defineConfig({
       // The two entry points of the CLI run as a process and are never imported: one call each, which the
       // end-to-end specs run from the built package. Left out rather than counted at zero.
       exclude: [...coverageConfigDefaults.exclude, ...ENTRY_POINTS],
-      reporter: INTEGRATION ? ['text-summary', 'lcov'] : ['text', 'cobertura', 'lcov'],
+      reporter: INTEGRATION ? ['text-summary', 'lcov'] : SHARD ? [] : ['text', 'cobertura', 'lcov'],
       reportsDirectory: INTEGRATION ? 'coverage/integration' : 'coverage',
-      thresholds: INTEGRATION
-        ? {}
-        : Object.fromEntries(
-            MEASURED.map(([name, [statements, branches, functions, lines]]) => [
-              `packages/${name}/src/**`,
-              { statements, branches, functions, lines },
-            ]),
-          ),
+      thresholds:
+        INTEGRATION || SHARD
+          ? {}
+          : Object.fromEntries(
+              MEASURED.map(([name, [statements, branches, functions, lines]]) => [
+                `packages/${name}/src/**`,
+                { statements, branches, functions, lines },
+              ]),
+            ),
     },
   },
 });

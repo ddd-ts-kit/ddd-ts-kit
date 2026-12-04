@@ -1,4 +1,5 @@
-import { DomainError, type ErrorReport } from '@ddd-ts-kit/kernel';
+import { DomainError } from '@ddd-ts-kit/kernel';
+import type { ErrorReport } from '@ddd-ts-kit/kernel/application';
 import { frameOrigin } from './frame-origin';
 
 /**

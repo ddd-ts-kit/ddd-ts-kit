@@ -1,5 +1,6 @@
 import { hkdfSync } from 'node:crypto';
-import { isTenantId, type AuditScalar, type SubjectKeyStore } from '@ddd-ts-kit/kernel';
+import { isTenantId } from '@ddd-ts-kit/kernel';
+import { type AuditScalar, type SubjectKeyStore } from '@ddd-ts-kit/kernel/application';
 import type { AuditMasker } from './audit-masker';
 import { hmacMasker } from './hmac-masker';
 import type { MaskingSubject } from './masking-subject';

@@ -1,4 +1,5 @@
-import { Criteria, err, ok, validateCriteria, type CriteriaDefinition, type Result } from '@ddd-ts-kit/kernel';
+import { err, ok, type Result } from '@ddd-ts-kit/kernel';
+import { Criteria, validateCriteria, type CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
 import type { ValidationIssue } from '@ddd-ts-kit/validation';
 import { parsePageQuery } from '../pagination/parse-page-query';
 import { isRecord } from '../support/is-record';

@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryEventBus,
-  InMemoryProcessedEventStore,
-  SequentialIdGenerator,
-  ok,
-  type IntegrationEvent,
-} from '@ddd-ts-kit/kernel';
+import { ok } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus, InMemoryProcessedEventStore } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { createEventRegistry, defineIntegrationEvent, subscribeAll } from '@ddd-ts-kit/events';
 import { InMemoryAuditTrail, auditIntegrationEvents, type AuditRecord, type AuditTrail } from '../src';
 import { NOW, ada, requestOf } from './support/fixtures';
@@ -147,7 +142,7 @@ describe('auditIntegrationEvents when the entry cannot be written or committed',
 
     subscribeAll(bus, auditIntegrationEvents(flaky, { ...options, registry }));
 
-    await expect(bus.publish([cancelled('evt-1')])).rejects.toThrow(AggregateError);
+    await expect(bus.publish([cancelled('evt-1')])).rejects.toThrow('The audit store is unreachable');
     await bus.publish([cancelled('evt-1')]);
 
     expect(committed.entries.map((entry) => entry.causationId)).toEqual(['evt-1']);
@@ -162,7 +157,7 @@ describe('auditIntegrationEvents when the entry cannot be written or committed',
     subscribeAll(bus, auditIntegrationEvents(trail, { ...options, registry, unitOfWork }));
 
     unitOfWork.failOnCommit = true;
-    await expect(bus.publish([cancelled('evt-1')])).rejects.toThrow(AggregateError);
+    await expect(bus.publish([cancelled('evt-1')])).rejects.toThrow('The commit was refused by the database');
     expect(committed.entries).toEqual([]);
 
     unitOfWork.failOnCommit = false;

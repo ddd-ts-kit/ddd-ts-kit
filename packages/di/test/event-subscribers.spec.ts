@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { EventBus, EventSubscribers, IntegrationEventSubscriber, type IntegrationEvent } from '@ddd-ts-kit/kernel';
-import { createApplication, createTestApplication, defineContextModule, kernelModule } from '../src';
+import {
+  EventBus,
+  EventSubscribers,
+  IntegrationEventSubscriber,
+  type IntegrationEvent,
+} from '@ddd-ts-kit/kernel/application';
+import { defineContextModule, kernelModule } from '../src';
+import { createApplication, createTestApplication } from './support/on-container';
 import { RecordingSubscriber } from './support/fakes/recording-subscriber';
 import { SubscribersByContext } from './support/fakes/subscribers-by-context';
 import { twiceListening } from './support/twice-listening';
@@ -201,24 +207,16 @@ describe('the failure of a single event handler on the default bus', () => {
     throw refusal;
   };
 
-  it('reaches the publisher in an AggregateError when nothing is said', async () => {
+  it('reaches the publisher as it is on the event bus of the kernel module', async () => {
     const bus = createApplication({ modules: [kernelModule()] }).resolve(EventBus);
-
-    bus.subscribe(TYPE, refusing);
-
-    await expect(bus.publish([placed('event-1')])).rejects.toMatchObject({ errors: [refusal] });
-  });
-
-  it('reaches the publisher as it is when the kernel module delivers failures as thrown', async () => {
-    const bus = createApplication({ modules: [kernelModule({ eventBusFailures: 'as-thrown' })] }).resolve(EventBus);
 
     bus.subscribe(TYPE, refusing);
 
     await expect(bus.publish([placed('event-1')])).rejects.toBe(refusal);
   });
 
-  it('reaches the publisher as it is when the test application delivers failures as thrown', async () => {
-    const app = createTestApplication({ modules: [], eventBusFailures: 'as-thrown' });
+  it('reaches the publisher as it is on the event bus of the test application', async () => {
+    const app = createTestApplication({ modules: [] });
 
     app.eventBus.subscribe(TYPE, refusing);
 

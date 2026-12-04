@@ -9,7 +9,7 @@ import { CacheTagHeader, tenantFromHeader, type TenantResolver } from '@ddd-ts-k
 {{/if}}
 {{#if errors.none}}
 import type { ErrorContext, ErrorMapper, {{#if audit.on}}GuardRefusal, {{/if}}RouteAround{{#if files.http}}, UploadReader{{/if}} } from '@ddd-ts-kit/http';
-import type { Clock, ExecutionScope, Logger, Session } from '@ddd-ts-kit/kernel';
+import type { Clock, ExecutionScope, Logger, Session } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#if errors.sentry}}
 {{#unless audit.on}}
@@ -38,7 +38,7 @@ import {
 {{/if}}
 } from '@ddd-ts-kit/http';
 {{/if}}
-import type { Clock, ErrorReporter, ExecutionScope, Logger, Session } from '@ddd-ts-kit/kernel';
+import type { Clock, ErrorReporter, ExecutionScope, Logger, Session } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#if files.http}}
 import { multipartUploads } from '@ddd-ts-kit/http/uploads';

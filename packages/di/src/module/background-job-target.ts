@@ -1,4 +1,4 @@
-import type { BackgroundJob, BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob, BackgroundJobPayloadSchema } from '@ddd-ts-kit/kernel/application';
 import type { Dependencies, DependencyList, DependencyTokens } from '@ddd-ts-kit/kernel/declarations';
 import type { Resolve } from '../wiring/resolve';
 

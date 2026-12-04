@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:1340a1a9b38b6626 -->
+<!-- translation-of: README.md sha256:10b6d4234f0d02ea -->
 
 # @ddd-ts-kit/aspects
 
@@ -21,7 +21,7 @@ enveloppé par les aspects que la racine de composition a posés autour de lui. 
 lui-même est enveloppé aussi, mais par les bus : leurs *middlewares* journalisent et mesurent
 chaque commande et chaque requête.
 
-![Une route appelle le bus de commandes, dont les middlewares de journalisation et de métriques s'exécutent autour du gestionnaire ; le gestionnaire appelle le port PaymentGateway ; l'appel traverse logged, timed, retry et timeout avant d'atteindre l'adaptateur StripeGateway, qui appelle l'API Stripe ; la racine de composition a mis en place les aspects et les middlewares, et ni le domaine ni l'application n'importent le package](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/aspects-place-in-an-application.fr.svg)
+![Une route appelle le bus de commandes, dont les middlewares de journalisation et de métriques s'exécutent autour du gestionnaire ; le gestionnaire appelle le port PaymentGateway ; l'appel traverse logged, timed, retry et timeout avant d'atteindre l'adaptateur StripeGateway, qui appelle l'API Stripe ; la racine de composition a mis en place les aspects et les middlewares, et ni le domaine ni l'application n'importent le package](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/aspects-place-in-an-application.fr.svg)
 
 Au lieu d'écrire la politique dans chaque adaptateur, écrivez l'adaptateur seul et posez la
 politique autour de lui :
@@ -66,7 +66,7 @@ export class HttpRates implements ExchangeRates {
   }
 }
 
-// ...et la racine de composition pose la politique autour de lui : le même objet, toujours un HttpRates.
+// ...et la racine de composition pose la politique autour de lui : une enveloppe, toujours un HttpRates, et `new HttpRates()` reste tel qu'il était.
 export const rates: ExchangeRates = compose(retry({ attempts: 3 }), timeout(2000))(new HttpRates(), { kind: 'external' });
 ```
 
@@ -139,8 +139,9 @@ déclaration de l'adaptateur : `@Adapter(PaymentGateway, { kind: 'external', asp
 <!-- checked sample -->
 ```ts
 // main.ts
-import { Cache, Clock, Logger, Metrics } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { Cache, Clock, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { StdoutLogger, aspects, forKinds, installAspectRuntime, logged, retry, timed, timeout, when, type Aspect } from '@ddd-ts-kit/aspects';
 
 declare const tracing: Aspect; // ci-dessous
@@ -250,21 +251,29 @@ dans le *runtime* des aspects au moment d'un appel.
 | `logged({ level?, fields?, logger?, clock? })` | entrées `<Class>.<method> started` (debug), puis `succeeded` (`level`, info par défaut) ou `failed` | une `DomainError` échoue au niveau `warn`, une défaillance au niveau `error` ; champs `class`, `method`, `kind`, `context`, `durationMs`, `errorType`, `errorCode` | les arguments, les résultats, les messages d'erreur |
 | `timed({ name?, metrics?, clock? })` | histogramme `<name>_duration_ms`, compteur `<name>_total` | `name` vaut `dependency_call` ; libellés `class`, `method`, `kind`, `context`, `outcome`, `error_code` | les arguments, les résultats, les messages d'erreur, les identifiants |
 | `retry({ attempts, backoff?, retryOn?, sleep? })` | rappelle après un échec | jamais après une `DomainError`, un circuit ouvert ou une cloison pleine (`isTransient`) ; 100 ms doublés jusqu'à 30 s avec gigue complète | rien : il n'enregistre rien |
-| `timeout(ms, { signal?, scheduler? })` | rejette avec `TimeoutError` (`TIMEOUT`) | l'appel sous-jacent continue de s'exécuter, sauf avec `signal: true` | le message ne nomme que la classe et la méthode |
-| `circuitBreaker({ failureThreshold, resetAfterMs, halfOpenMax?, scope?, isFailure?, onStateChange?, clock? })` | refuse les appels avec `CircuitOpenError` (`CIRCUIT_OPEN`) après des échecs consécutifs, puis laisse passer des appels d'essai | un circuit par instance et par méthode ; une `DomainError` n'est pas un échec ; un appel d'essai | `onStateChange` reçoit la classe, la méthode, le contexte et les deux états |
-| `cached({ key, ttlMs, cache?, allowKinds? })` | répond à une lecture répétée depuis le port `Cache` | refuse les genres `repository` et `use-case` ; un appel dont la clé est `undefined` n'est pas mis en cache ; les échecs ne sont pas mis en cache ; des appels identiques simultanés partagent un seul appel ; un cache défaillant vaut un défaut de cache | la clé est construite par le projet à partir des arguments et ne va qu'au cache |
+| `timeout(ms, { signal?, scheduler?, statedBy? })` | rejette avec `TimeoutError` (`TIMEOUT`) | l'appel sous-jacent continue de s'exécuter, sauf avec `signal: true` | le message ne nomme que la classe et la méthode, puis qui a déclaré le délai quand `statedBy` le dit |
+| `circuitBreaker({ failureThreshold, resetAfterMs, halfOpenMax?, scope?, isFailure?, onStateChange?, clock? })` | refuse les appels avec `CircuitOpenError` (`CIRCUIT_OPEN`) après des échecs consécutifs, puis laisse passer des appels d'essai | un circuit par instance et par méthode ; une `DomainError` n'est pas un échec ; un appel d'essai ; un état n'écoute que les appels qu'il a laissé passer : l'issue tardive d'un appel admis dans un état antérieur ne décide de rien | `onStateChange` reçoit la classe, la méthode, le contexte et les deux états |
+| `cached({ key, ttlMs, cache?, metrics?, shared?, allowKinds? })` | répond à une lecture répétée depuis le port `Cache` | refuse les genres `repository` et `use-case` ; demande `scope` dans le *runtime* ou `shared: true` et lève l'erreur à l'appel sans l'un ni l'autre ; une entrée appartient au *tenant* du travail sauf avec `shared: true`, le travail qui ne nomme aucun *tenant* garde la clé telle qu'elle est écrite, et le travail sous une élévation (`acrossTenants`) ne lit ni n'écrit le cache ; un appel dont la clé est `undefined` n'est pas mis en cache ; les échecs ne sont pas mis en cache ; des appels identiques simultanés d'un même *tenant* partagent un seul appel ; une entrée appartient à un port d'un contexte : sa clé contient le contexte, le port auquel l'instance est liée (le nom de sa classe à défaut), la méthode et la clé de l'appel, et un objet qui n'a ni port ni nom de classe est refusé ; un cache défaillant vaut un défaut de cache, compté dans `cache_errors_total` (étiquettes `operation`, `context`, `class`, `method`) sur `metrics` ou sur les métriques du *runtime* | la clé est construite par le projet à partir des arguments et ne va qu'au cache |
 | `bulkhead({ maxConcurrent, maxQueued?, scope? })` | borne les appels qui s'exécutent en même temps, refuse au-delà avec `BulkheadFullError` (`BULKHEAD_FULL`) | pas de file d'attente ; un compartiment par instance et par méthode | rien |
 
 **Confidentialité.** La règle est celle du traçage : une entrée, un libellé ou une erreur levée
 par ce *package* porte des noms issus du code (classe, méthode, contexte, genre), une durée, la
 classe d'une erreur et son `code` court. Jamais un argument, un résultat ou le message d'une
-erreur capturée : ils citent des données. Les erreurs sont relancées intactes.
+erreur capturée : ils citent des données. Les erreurs sont relancées intactes. Ce que `cached`
+garde est la réponse elle-même : un effacement n'atteint pas le cache, donc ce qu'il tient d'une
+personne dure son `ttlMs`.
 
 **`timeout` et l'annulation.** Avec `signal: true`, la méthode reçoit un `AbortSignal` comme
 dernier paramètre déclaré, interrompu quand le temps est écoulé. Déclarez `signal?: AbortSignal`
 en dernier, sans valeur par défaut, et passez-le à l'appel sous-jacent. Un signal que l'appelant
 a passé à cet endroit est conservé : l'un ou l'autre interrompt. Une méthode sans paramètre n'en
 reçoit aucun.
+
+**`timeout` et qui l'a déclaré.** `statedBy` tient en quelques mots que la `TimeoutError` garde et
+par lesquels son message se termine : `Class.method did not answer within 2000 ms (<statedBy>)`.
+Une politique posée autour d'adaptateurs qui ne l'ont pas demandée, comme celle par défaut d'une
+plateforme, s'y nomme et dit comment un adaptateur déclare la sienne, pour qu'un appel coupé par
+un délai que personne n'a écrit sur cet adaptateur ne se lise pas comme sa faute.
 
 **`retry` et la gigue.** `backoff: { baseMs, factor, maxMs, jitter }`. `jitter` est une fonction
 `(delayMs, attempt) => delayMs` : `fullJitter()` par défaut, `fullJitter(seededRandom)` ou
@@ -275,7 +284,7 @@ soumise à la gigue : `delayBeforeRetry(n, backoff)` la calcule.
 **`circuitBreaker` et les métriques.** `onStateChange: circuitStateGauge()` publie l'état dans
 la jauge `circuit_breaker_state` : 0 fermé, 1 semi-ouvert, 2 ouvert.
 
-![Les trois états d'un circuit : fermé laisse passer chaque appel et compte les échecs consécutifs ; après failureThreshold d'entre eux, il s'ouvre et refuse chaque appel avec CircuitOpenError ; après resetAfterMs, il est semi-ouvert et laisse passer halfOpenMax appels d'essai ; un appel d'essai qui répond le ferme, un appel d'essai qui échoue le rouvre](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/aspects-circuit-breaker-states.fr.svg)
+![Les trois états d'un circuit : fermé laisse passer chaque appel et compte les échecs consécutifs ; après failureThreshold d'entre eux, il s'ouvre et refuse chaque appel avec CircuitOpenError ; après resetAfterMs, il est semi-ouvert et laisse passer halfOpenMax appels d'essai ; un appel d'essai qui répond le ferme, un appel d'essai qui échoue le rouvre](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/aspects-circuit-breaker-states.fr.svg)
 
 Un refus métier (une `DomainError`) prouve que la dépendance répond : il remet le compte à zéro
 comme un succès. Une politique pour un fournisseur qui peut disparaître un moment, dans l'ordre
@@ -308,7 +317,7 @@ chaque appel, et `proceed()` appelle ce qui est à l'intérieur :
 <!-- checked sample -->
 ```ts
 import { defineAspect, type Aspect } from '@ddd-ts-kit/aspects';
-import type { Clock, Logger } from '@ddd-ts-kit/kernel';
+import type { Clock, Logger } from '@ddd-ts-kit/kernel/application';
 
 /** Avertit quand un appel dure plus que le seuil : des noms issus du code et une durée, jamais les arguments. */
 export function warnWhenSlow(thresholdMs: number, logger: Logger, clock: Clock): Aspect {
@@ -345,7 +354,9 @@ export function warnWhenSlow(thresholdMs: number, logger: Logger, clock: Clock):
 import { allOf, cached, forKinds, forMethods, when } from '@ddd-ts-kit/aspects';
 
 // Le seul endroit où les arguments sont lus : construire la clé à partir d'un identifiant, jamais de données personnelles.
-// `undefined` laisse l'appel hors du cache. La clé de cache contient aussi la classe et la méthode.
+// `undefined` laisse l'appel hors du cache. La clé de cache contient aussi le contexte, le port et la méthode, et le
+// tenant du travail, ce qui demande `scope` dans le runtime des aspects : `shared: true` garde une seule
+// entrée pour une lecture dont la réponse ne dépend d'aucun tenant, sans demander de scope.
 const key = (_method: string, [id]: readonly unknown[]): string | undefined => (typeof id === 'string' ? id : undefined);
 
 export const cacheReads = when(allOf(forKinds('gateway', 'external'), forMethods('find*')), cached({ key, ttlMs: 60_000 }));
@@ -362,7 +373,7 @@ remise de ses événements du domaine, puis ceux du module de plateforme), et en
 la liaison elle-même (`.with(...)`, ou `aspects` d'une déclaration). Les décorateurs posés sur
 les méthodes de la classe sont à l'intérieur de tous ceux-là.
 
-![Six niveaux imbriqués autour de la méthode d'une instance (un adaptateur ou un repository), du plus extérieur au plus intérieur : le hook decorate de createApplication ; le span de l'instrumentation de kernelModule ; pour un repository, la remise de ses événements du domaine ; les aspects du module de plateforme posés avec builder.around ; les aspects de la liaison, .with ou les aspects d'une déclaration ; les décorateurs de méthode de la classe ; puis la méthode elle-même](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/aspects-order-of-wrappers.fr.svg)
+![Six niveaux imbriqués autour de la méthode d'une instance (un adaptateur ou un repository), du plus extérieur au plus intérieur : le hook decorate de createApplication ; le span de l'instrumentation de kernelModule ; pour un repository, la remise de ses événements du domaine ; les aspects du module de plateforme posés avec builder.around ; les aspects de la liaison, .with ou les aspects d'une déclaration ; les décorateurs de méthode de la classe ; puis la méthode elle-même](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/aspects-order-of-wrappers.fr.svg)
 
 L'ordre change le sens :
 
@@ -376,7 +387,7 @@ L'ordre change le sens :
   ouvert arrête aussitôt les nouvelles tentatives, puisque `retry` ne retente pas une
   `CircuitOpenError`.
 
-![Deux chronologies. Avec retry à l'extérieur de timeout, chacune des trois tentatives a sa propre limite de 2 s, et l'appel peut durer trois fois 2 s plus les attentes. Avec timeout à l'extérieur de retry, une seule limite de 2 s couvre ensemble les tentatives et les attentes, et l'appel est rejeté avec TimeoutError à 2 s, quelle que soit la tentative en cours](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/aspects-retry-and-timeout-order.fr.svg)
+![Deux chronologies. Avec retry à l'extérieur de timeout, chacune des trois tentatives a sa propre limite de 2 s, et l'appel peut durer trois fois 2 s plus les attentes. Avec timeout à l'extérieur de retry, une seule limite de 2 s couvre ensemble les tentatives et les attentes, et l'appel est rejeté avec TimeoutError à 2 s, quelle que soit la tentative en cours](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/aspects-retry-and-timeout-order.fr.svg)
 
 <!-- checked sample -->
 ```ts
@@ -414,11 +425,13 @@ après l'échec d'un gestionnaire, sans plus aucun événement à diffuser. Pose
 
 `logged`, `timed` et `cached` ont besoin d'un *logger*, de métriques et d'un cache. Ils les
 prennent dans leurs options, ou dans le *runtime* que la racine de composition installe une fois
-avec `installAspectRuntime({ logger, metrics, cache, clock, scheduler })`. Le *runtime* est lu au
-moment d'un appel, jamais quand une classe est décorée ou une instance enveloppée, si bien que
-l'ordre des instructions de `main.ts` n'a pas d'importance. Un collaborateur manquant lève
-`AspectRuntimeError`, qui le nomme. L'horloge et le planificateur valent par défaut ceux du
-système. `Scheduler` est le port de ce *package* pour « exécuter ceci plus tard »
+avec `installAspectRuntime({ logger, metrics, cache, clock, scheduler, scope })`. Le *runtime* est
+lu au moment d'un appel, jamais quand une classe est décorée ou une instance enveloppée, si bien
+que l'ordre des instructions de `main.ts` n'a pas d'importance. Un collaborateur manquant lève
+`AspectRuntimeError`, qui le nomme. `scope` est l'`ExecutionScope` de l'application, où `cached`
+lit le *tenant* du travail : une racine de composition générée le donne, et `cached` lève une erreur à
+l'appel sans lui, sauf avec `shared: true` pour une réponse qui ne dépend d'aucun *tenant*, donc une
+racine écrite à la main doit le donner aussi. L'horloge et le planificateur valent par défaut ceux du système. `Scheduler` est le port de ce *package* pour « exécuter ceci plus tard »
 (`schedule(work, delayMs)`), une classe abstraite comme les ports du noyau : `systemScheduler`
 est sa valeur par défaut, `ManualScheduler` de `./testing` celle d'une *spec*.
 
@@ -429,7 +442,8 @@ Les gestionnaires ne sont pas enveloppés un par un ; ce sont les bus qui le son
 <!-- checked sample -->
 ```ts
 import { loggingMiddleware, metricsMiddleware } from '@ddd-ts-kit/aspects';
-import { InMemoryCommandBus, InMemoryQueryBus, type Logger, type Metrics } from '@ddd-ts-kit/kernel';
+import type { Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare const logger: Logger;
 declare const metrics: Metrics;
@@ -453,7 +467,7 @@ Un petit adaptateur du port `Logger` du noyau qui écrit des lignes JSON :
 <!-- checked sample -->
 ```ts
 import { StdoutLogger } from '@ddd-ts-kit/aspects';
-import { logFieldsOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { logFieldsOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 
 declare const scope: ExecutionScope;
@@ -490,6 +504,9 @@ Il implémente tout le port, tenu par `loggerContract` comme les adaptateurs pin
   `[message removed]` pour le message de toute erreur qui n'est pas une `DomainError` : activez-le
   quand les journaux quittent vos mains. `logged` et `loggingMiddleware` ne sont pas concernés :
   ils ne passent jamais d'erreur, seulement `errorType` et `errorCode`.
+- **Secrets d'authentification.** La valeur de chaque clé de `CREDENTIAL_KEYS` est écrite
+  `[redacted]`, au premier niveau d'une entrée et un niveau en dessous, quelle que soit sa
+  casse. `redact: ['iban', 'ssn']` ajoute des noms à la liste, comparés de la même façon.
 - **`isLevelEnabled(level)`** répond selon le seuil (`level`, `info` par défaut). `logged` et
   `loggingMiddleware` l'interrogent d'abord : sous le seuil, aucun champ n'est construit et la
   fonction `fields` de `logged` n'est pas appelée.
@@ -502,13 +519,24 @@ Il implémente tout le port, tenu par `loggerContract` comme les adaptateurs pin
   lus ni sérialisés (un accesseur qui lève, un objet circulaire), sur une entrée ou sur un
   enfant, donnent l'entrée sans eux, marquée `logError: "unserializable fields"`.
 
-Il ne masque aucun secret d'authentification : `@ddd-ts-kit/pino` et `@ddd-ts-kit/winston`, si.
+Il masque les secrets d'authentification comme `@ddd-ts-kit/pino` et `@ddd-ts-kit/winston` : la
+valeur de chaque clé de `CREDENTIAL_KEYS` du noyau, quelle que soit sa casse (`isCredentialKey`),
+est écrite `[redacted]` au premier niveau d'une entrée et un niveau en dessous
+(`headers.authorization`), dans les champs d'une ligne, d'un enfant, de `base` et de `fields`.
+Rien de plus profond, ni dans une liste. Les objets passés ne sont jamais modifiés.
 
 ## Ce que garantit l'enveloppement
 
-- L'instance est enveloppée sur place : même objet, `instanceof`, `this` et membres `private`
-  intacts. Une instance gelée est placée derrière un proxy du même type, et ses méthodes
-  s'exécutent avec ce proxy comme `this`.
+- Un aspect rend une enveloppe et laisse l'instance qu'il reçoit telle qu'elle était : rien ne
+  lui est ajouté, et qui appelle l'instance elle-même n'est pas intercepté. L'enveloppe est un
+  proxy de la même classe : `instanceof` et les membres `private` fonctionnent toujours, ses
+  méthodes s'exécutent avec l'enveloppe comme `this`, et un champ lu ou affecté à travers elle
+  est le champ de l'instance. Deux aspects posés autour d'une même instance sont deux
+  enveloppes, chacune avec son propre *advice*. Un aspect qui n'intercepte aucune méthode rend
+  l'instance elle-même.
+- Une classe qui garde son état dans des membres privés stricts (`#`) ne peut pas être
+  enveloppée : un tel membre ne s'atteint que sur l'objet qui le déclare, jamais à travers un
+  proxy. Écrivez `private`.
 - **Un aspect appliqué à une instance intercepte les appels qui lui parviennent de l'extérieur.**
   `private` est effacé par le compilateur, et un nom ne dit pas si une méthode est publique (un
   tiret bas est une habitude, pas une règle) : l'API publique ne peut donc pas être distinguée
@@ -535,7 +563,7 @@ Il ne masque aucun secret d'authentification : `@ddd-ts-kit/pino` et `@ddd-ts-ki
 - Une instance gelée reste gelée : ses champs, y compris les champs `private`, ne peuvent pas
   être affectés. L'état qu'elle doit changer vit dans un objet qu'elle détient (une `Map`, un
   tableau).
-- Appliquer deux fois le même aspect à une instance est sans effet.
+- Appliquer un aspect à sa propre enveloppe est sans effet.
 - Les accesseurs, les symboles, les générateurs, les méthodes synchrones et les *hooks* de cycle
   de vie (`LIFECYCLE_HOOKS`) sont laissés tranquilles.
 - Une méthode déclarée `async` est interceptée dès son premier appel. Une méthode qui se contente

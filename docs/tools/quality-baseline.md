@@ -111,7 +111,7 @@ first and on what changed; the wider ones run later, on every file:
 | dependency graph | kit `depcruise` (in `ci:arch`); example and project `depcruise` | kit `ci:arch`; example and project `ci:arch:graph` | no |
 | architecture | kit `check:self`, the fixtures of every rule, and the tests of the hooks of the plugin, held to 100 percent of their lines, branches and functions (`test:plugin`, in `ci:arch`); example and project `check:arch` | kit `ci:arch`; example and project `ci:arch:check` | project and example: staged files, before a commit; at every write through the editor hook |
 | families at parity | kit `check:parity`: the four ORM, the brokers and the loggers offer the same options and run their contracts with the same capabilities, or `pipeline/monorepo/families.mjs` says why not (in `ci:arch`) | kit `ci:arch` | no |
-| migrations on a real PostgreSQL | kit `ci:test:migrations`: a project with an audit trail on each of the four ORM, installed for real, runs the database lines of its README as written from an empty database (`DATABASE_URL` in `.env` alone, the audit guard added), brings a second table with `db:generate` and `db:migrate`, builds a fresh database from the migrations alone and passes every gate | the `migrations` job at night, on demand and on the pull request of a release, and the release | no |
+| migrations on a real PostgreSQL | kit `ci:test:migrations`: a project with an audit trail on each of the four ORM, installed for real, runs the database lines of its README as written from an empty database (`DATABASE_URL` in `.env` alone, the audit guard added), runs its end-to-end specs twice at the same time on that server while the migrated database holds 80 MB of rows, each file on a copy of its tables, emptied, none left behind, a run the server has no connection for refused with its numbers, three files on 19 workers given the connections of three, once more under Jest, brings a second table with `db:generate` and `db:migrate`, builds a fresh database from the migrations alone and passes every gate; the support of those runs is also called as a global setup and a spec file call it (`test-databases-*.spec.ts`): a database that holds rows, tables the project keeps or another role owns, a role that has few connections left, the databases of a run that died and of one that lives, a session the server ends | the `migrations` job at night, on demand and on the pull request of a release, and the release | no |
 | pairs of capability values | kit `ci:test:pairwise`: stacks chosen to meet each value of a capability flag with each value of every other one that `init` accepts (`test/support/pairwise.ts`), generated whole and type-checked; the unit run proves that the pairs are all met | the `pairwise` job at night and on the pull request of a release, and the release | no |
 | support matrix of the generator | kit `support-matrix.spec.ts` of the CLI: every refusal of `init` and of the presets over every pair of flags, and the platform todos and packages of the kit of each member of a family of flags, declared `decided` or `not yet` | `ci:test:unit` | before a push |
 | every rule proven on the example | kit: `example:verify` runs `example:conformance` after the example's own gate | kit: the `example` job | no |
@@ -250,7 +250,7 @@ to a project that asks for clients). The example application extends it instead 
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.3/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
   "root": false,
   "extends": "//"
 }

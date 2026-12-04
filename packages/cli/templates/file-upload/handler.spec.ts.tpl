@@ -4,14 +4,17 @@ import { describe, expect, it } from '{{tests.module}}';
 import { AuthorizationMap, RoleBasedAuthorizer, authorizationMiddleware, requires } from '@ddd-ts-kit/auth';
 import { anActor } from '@ddd-ts-kit/auth/testing';
 {{/if}}
+{{#if access.protected}}
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
+{{/if}}
 import {
   AcceptEveryFileScanner,
-  FileStaging,
-  InMemoryErrorReporter,
   InMemoryFileStorage,
+  StorageFileStaging,
   TenantFileKeys,
   fileUploadsMiddleware,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/files';
+import { InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 import { createTestBuses } from '@ddd-ts-kit/testing';
 {{#if access.protected}}
 import { {{context.camel}}Permissions } from '{{alias.context}}/{{context.kebab}}.permissions{{alias.ext}}';
@@ -30,7 +33,7 @@ const holders = authorizationMiddleware({
 const holder = anActor().withRole('holder').build();
 {{/if}}
 
-const PDF = '%PDF-1.7\n%%EOF\n';
+const {{upload.sampleName}} = {{upload.sample}};
 
 describe('{{name.title}}', () => {
   it('keeps the file under a key of its own, visible once the command has committed', async () => {
@@ -39,7 +42,7 @@ describe('{{name.title}}', () => {
     const key = await commandBus.execute(new {{name.pascal}}Command({{#if access.protected}}holder, {{/if}}aFile()));
 
     expect(storage.keys()).toEqual([key]);
-    expect(await storage.stat(key)).toMatchObject({ size: PDF.length, mediaType: 'application/pdf' });
+    expect(await storage.stat(key)).toMatchObject({ size: {{upload.sampleName}}.length, mediaType: '{{upload.mediaType}}' });
   });
   {{#if access.protected}}
 
@@ -47,7 +50,7 @@ describe('{{name.title}}', () => {
     const { commandBus, storage } = arrange();
     const command = new {{name.pascal}}Command(anActor().build(), aFile());
 
-    await expect(commandBus.execute(command)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(commandBus.execute(command)).rejects.toMatchObject({ code: KitCodes.Forbidden });
     expect(storage.keys()).toEqual([]);
   });
   {{/if}}
@@ -58,13 +61,13 @@ describe('{{name.title}}', () => {
 });
 
 function aFile() {
-  return { fileName: 'scan.pdf', mediaType: 'application/pdf', stream: Readable.from([Buffer.from(PDF)]) };
+  return { fileName: '{{upload.fileName}}', mediaType: '{{upload.mediaType}}', stream: Readable.from([Buffer.from({{upload.sampleName}})]) };
 }
 
 function arrange() {
   const { commandBus, clock, ids } = createTestBuses({ idPrefix: 'file' });
   const storage = new InMemoryFileStorage({ clock });
-  const staging = new FileStaging(storage, new AcceptEveryFileScanner(), new InMemoryErrorReporter());
+  const staging = new StorageFileStaging(storage, new AcceptEveryFileScanner(), new InMemoryErrorReporter());
 
   const keys = new TenantFileKeys(ids, clock);
 

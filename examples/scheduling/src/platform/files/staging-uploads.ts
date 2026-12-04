@@ -1,5 +1,6 @@
 import type { Resolve } from '@ddd-ts-kit/di';
-import { FileKeys, FileStaging, fileUploadsMiddleware, type BusMiddleware } from '@ddd-ts-kit/kernel';
+import { type BusMiddleware, FileKeys, FileStaging } from '@ddd-ts-kit/kernel/application';
+import { fileUploadsMiddleware } from '@ddd-ts-kit/kernel/files';
 
 /**
  * Stages the file a command carries (a `FileUpload`), after the permission and before the

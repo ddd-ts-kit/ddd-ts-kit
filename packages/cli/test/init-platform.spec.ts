@@ -30,7 +30,7 @@ const SHARED: readonly Export[] = [
 const TSYRINGE: readonly Export[] = [
   [
     'composition/platform.module.ts',
-    'export function platformModule(persistence: Persistence, options: PlatformOptions): ContextModule',
+    'export function platformModule(\n  persistence: Persistence,\n  options: PlatformOptions,\n  hosted?: readonly ContextModule[],\n): ContextModule {',
   ],
   ['composition/platform-test.module.ts', 'export const platformTestModule = defineContextModule('],
   ['composition/lay-foundations.ts', 'export function layFoundations('],
@@ -143,6 +143,14 @@ describe('the platform init writes', () => {
     expect(express).toContain('Object.assign(request, { rawBody: bytes })');
     expect(nest).toContain('rawBody: true');
     expect(nestWithControllers).toContain('rawBody: true');
+  });
+
+  it('reads any JSON value on Express and on Nest, an object or not, for the schema of the route to decide', () => {
+    const express = read(initProject(), 'src/platform/http/start-http-server.ts');
+    const nest = read(initProject('--http', 'nest'), 'src/platform/http/start-http-server.ts');
+
+    expect(express).toContain('strict: false,');
+    expect(nest).toContain("app.useBodyParser('json', { strict: false });");
   });
 
   it('makes a Nest project validate with class-validator and write its routes as Nest controllers, unless told otherwise', () => {
@@ -269,7 +277,7 @@ describe('the style of what init writes', () => {
       for (const { path, text } of sourceFiles(initProject(...flags), ...OWN)) {
         expect(text, path).not.toMatch(/^\s+(readonly |static )*#[a-zA-Z]/m);
         expect(text, path).not.toMatch(/this\.#[a-zA-Z]/);
-        expect(text.split('\n').length, path).toBeLessThan(220);
+        expect(text.split('\n').length, path).toBeLessThan(230);
       }
     },
   );

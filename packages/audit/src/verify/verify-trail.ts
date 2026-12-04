@@ -1,4 +1,4 @@
-import type { AuditReader, FileStorage } from '@ddd-ts-kit/kernel';
+import type { AuditReader, FileStorage } from '@ddd-ts-kit/kernel/application';
 import type { ArchivableAuditTrail } from '../archive/archivable-audit-trail';
 import type { AuditArchive } from '../archive/audit-archive';
 import { storedText } from '../archive/stored-text';

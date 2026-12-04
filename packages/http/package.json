@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/http",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "Framework-agnostic route definitions with Express, Fastify, Hono and NestJS adapters, oRPC and tRPC procedures and OpenAPI 3.1 generation.",
   "keywords": [
     "ddd",
@@ -20,11 +20,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/http"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/http/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/http/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -88,8 +88,8 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.105.0",
-    "@ddd-ts-kit/validation": "0.105.0"
+    "@ddd-ts-kit/kernel": "0.119.0",
+    "@ddd-ts-kit/validation": "0.119.0"
   },
   "peerDependencies": {
     "@nestjs/common": ">=11.0.0",
@@ -128,23 +128,23 @@
     }
   },
   "devDependencies": {
-    "@ddd-ts-kit/testing": "0.105.0",
-    "@hono/node-server": "^2.1.4",
-    "@nestjs/common": "^12.2.0",
-    "@nestjs/core": "^12.2.0",
-    "@nestjs/platform-express": "^12.2.0",
-    "@nestjs/platform-fastify": "^12.2.0",
-    "@orpc/client": "^1.16.1",
-    "@orpc/contract": "^1.16.1",
-    "@orpc/server": "^1.16.1",
-    "@trpc/client": "^11.19.0",
-    "@trpc/server": "^11.19.0",
+    "@ddd-ts-kit/testing": "0.119.0",
+    "@hono/node-server": "^2.1.11",
+    "@nestjs/common": "^12.6.0",
+    "@nestjs/core": "^12.6.0",
+    "@nestjs/platform-express": "^12.6.0",
+    "@nestjs/platform-fastify": "^12.6.0",
+    "@orpc/client": "^1.16.5",
+    "@orpc/contract": "^1.16.5",
+    "@orpc/server": "^1.16.5",
+    "@trpc/client": "^11.31.2",
+    "@trpc/server": "^11.28.3",
     "@types/busboy": "^1.5.5",
     "@types/express": "^5.0.0",
     "busboy": "^1.6.0",
     "express": "^5.3.0",
     "fastify": "^5.12.7",
-    "hono": "^4.13.13",
+    "hono": "^4.13.21",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.0",
     "zod": "^4.6.5"

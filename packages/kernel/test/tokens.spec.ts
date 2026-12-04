@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { AggregateRoot, Repository } from '../src';
 import {
-  AggregateRoot,
   Clock,
   CommandBus,
   DomainEventDispatcher,
   IntegrationEventPublisher,
   IntegrationEventSubscriber,
-  Repository,
-} from '../src';
+} from '../src/application';
 import { describeToken, portDefect, tokenIdentity } from '../src/declarations';
 
 describe('tokens', () => {

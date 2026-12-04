@@ -12,7 +12,6 @@ export const applicationHandlerShape = defineRule<MessageId>({
   id: 'application/handler-shape',
   type: 'problem',
   recommended: 'error',
-  description: 'A `*.handler.ts` file exports exactly one class whose single public method is `execute`.',
   messages: {
     noHandler:
       'This handler file exports no class. Export one class named after the use case, with a single public method `execute`.',

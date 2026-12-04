@@ -1,4 +1,4 @@
-import type { IntegrationEvent, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 
 /** An error without a code, whose message quotes what must never be stored or logged. */
 class BrokerDown extends Error {

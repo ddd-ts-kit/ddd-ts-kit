@@ -13,5 +13,3 @@ export * from './precondition-failed-error';
 export * from './refusal-facts';
 export * from './refusal-of';
 export * from './refusal';
-export * from './transaction-conflict-error';
-export * from './unique-violation-error';

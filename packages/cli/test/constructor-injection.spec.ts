@@ -202,7 +202,7 @@ describe('what a constructor may say', () => {
 /** The cancel-invoice handler, which takes nothing here, given a constructor. */
 function taking(...parameters: string[]): string {
   const imports = [
-    "import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel';",
+    "import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';",
     "import type { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';",
   ];
 

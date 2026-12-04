@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:2be6d72d28a74fb9 -->
+<!-- translation-of: README.md sha256:1dd53b65ae1b3a4f -->
 
 # @ddd-ts-kit/auth
 
@@ -22,9 +22,9 @@ npm i jose            # seulement pour @ddd-ts-kit/auth/jwt
 | `@ddd-ts-kit/auth/di` | `authorizationModule`, `authorizationMapOf`, et de nouveau les classes que le module lie : `Authorizer`, `Authenticator`, `Access`, `AuthorizationMap` | `@ddd-ts-kit/di` (dépendance *peer* optionnelle) |
 | `@ddd-ts-kit/auth/testing` | `anActor()` et son `ActorBuilder`, `holdersOf()`, `AllowAll`, `DenyAll`, `RecordingAuthorizer`, `FakeAuthenticator`, les deux suites de contrat | `@ddd-ts-kit/testing` (dépendance *peer* optionnelle), le *runner* que vous passez |
 
-Le modèle de l'acteur vit dans `@ddd-ts-kit/kernel` : `Actor`, `anonymousActor()`,
-`systemActor(name)`, `AuthorizedCommand`, `AuthorizedQuery`, le port `ActorContext` et ses deux
-implémentations.
+Le modèle de l'acteur vit dans `@ddd-ts-kit/kernel/application` : `Actor`, `anonymousActor()`,
+`systemActor(name)`, `AuthorizedCommand`, `AuthorizedQuery` et le port `ActorContext`, dont les deux
+implémentations sont dans `@ddd-ts-kit/kernel/infrastructure`.
 
 ## Trois responsabilités, trois endroits
 
@@ -34,7 +34,7 @@ implémentations.
 | Autorisation | cet acteur a-t-il le droit de faire ceci, sur ceci ? | la couche application de chaque contexte (`application/authorization/`) | des permissions déclarées comme des données, une exigence par cas d'usage vérifiée par un *middleware* du bus, des politiques pour les règles qui ont besoin d'un état chargé, le tout à travers le port `Authorizer` |
 | Invariants | est-ce un état valide du métier ? | le domaine | les agrégats et les `DomainError`. « Une facture ne peut pas être payée deux fois » n'est pas une permission |
 
-![La place du package dans une application : la plateforme transforme le jeton bearer en une Session et son Actor avec principalResolver et un Authenticator ; la route met l'acteur dans la commande ; la garde du bus de commandes refuse un cas d'usage non déclaré et interroge l'Authorizer avant le gestionnaire ; le gestionnaire charge l'élément et interroge Access, qui applique les politiques puis l'Authorizer ; l'agrégat n'importe rien du package ; quatre classes implémentent le port unique Authorizer](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/auth-package-place.fr.svg)
+![La place du package dans une application : la plateforme transforme le jeton bearer en une Session et son Actor avec principalResolver et un Authenticator ; la route met l'acteur dans la commande ; la garde du bus de commandes refuse un cas d'usage non déclaré et interroge l'Authorizer avant le gestionnaire ; le gestionnaire charge l'élément et interroge Access, qui applique les politiques puis l'Authorizer ; l'agrégat n'importe rien du package ; quatre classes implémentent le port unique Authorizer](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/auth-package-place.fr.svg)
 
 Rien n'est accessible par défaut. Une commande ou une requête qui ne déclare ni une permission
 ni qu'elle est publique est refusée, à l'exécution par le *middleware* et, si vous le
@@ -65,7 +65,8 @@ import {
   requires,
   type DecisionRecord,
 } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, InMemoryCommandBus, anonymousActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, anonymousActor, type Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 
 // 1. Les permissions du contexte, comme des données.
 const billingPermissions = definePermissions('billing', {
@@ -149,7 +150,7 @@ production.
 <!-- checked sample -->
 ```ts
 // contexts/billing/application/commands/void-invoice/void-invoice.command.ts
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 
 export class VoidInvoice extends AuthorizedCommand {
   constructor(
@@ -175,7 +176,7 @@ Le style explicite l'écrit dans `<context>.module.ts` :
 // contexts/billing/billing.module.ts
 import { Access } from '@ddd-ts-kit/auth';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 
 export const billingModule = defineContextModule({
   name: 'billing',
@@ -282,11 +283,16 @@ interrogée, avec `UnauthenticatedError` (401), comme sur le bus. Une politique 
 objet : sa *spec* appelle `onlyIssuerVoidsSameDay.allows(actor, invoice, { now })` et n'a
 besoin de rien d'autre.
 
+`allows` est synchrone et répond `true`, `false` ou une décision (`{ allowed: false, reason }`),
+sur ce que le *handler* a chargé. Une réponse qui n'est ni l'un ni l'autre, la promesse d'un
+`allows` écrit `async` comprise, n'autorise personne : `Access` lève `AuthorizationSetupError`
+avec le nom de la politique, un défaut à corriger plutôt qu'un refus de l'acteur.
+
 Un cas d'usage protégé rencontre deux points de contrôle. La garde du bus décide de l'action,
 avant le gestionnaire et avant toute transaction ; `Access` décide de l'élément, une fois que le
 gestionnaire l'a chargé. Chaque refus a son erreur, son code et son statut HTTP :
 
-![Les deux points de contrôle. La garde du bus : un message non déclaré échoue avec UndeclaredUseCaseError, un message public s'exécute sans contrôle, un message protégé sans acteur échoue avec MissingActorError, l'acteur anonyme est refusé avec UnauthenticatedError (401), et un refus de l'Authorizer est une ForbiddenError (403) avec sa raison ; autorisé, l'unité de travail s'ouvre et le gestionnaire s'exécute. Access dans le gestionnaire : l'acteur anonyme est refusé avec UnauthenticatedError, chaque politique de la permission est interrogée, puis l'Authorizer sur la ressource ; autorisé, l'agrégat change. Les deux transmettent chaque décision à onDecision](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/auth-package-two-checkpoints.fr.svg)
+![Les deux points de contrôle. La garde du bus : un message non déclaré échoue avec UndeclaredUseCaseError, un message public s'exécute sans contrôle, un message protégé sans acteur échoue avec MissingActorError, l'acteur anonyme est refusé avec UnauthenticatedError (401), et un refus de l'Authorizer est une ForbiddenError (403) avec sa raison ; autorisé, l'unité de travail s'ouvre et le gestionnaire s'exécute. Access dans le gestionnaire : l'acteur anonyme est refusé avec UnauthenticatedError, chaque politique de la permission est interrogée, puis l'Authorizer sur la ressource ; autorisé, l'agrégat change. Les deux transmettent chaque décision à onDecision](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/auth-package-two-checkpoints.fr.svg)
 
 `UndeclaredUseCaseError` et `MissingActorError` ne sont pas des refus : elles disent que le code
 est faux, font échouer le premier test qui envoie le message, et ne sont jamais traduites en
@@ -303,7 +309,8 @@ permission à laquelle aucune politique ne répond : le refus par défaut tient 
 
 ```ts
 // main.ts
-import { createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { RoleBasedAuthorizer } from '@ddd-ts-kit/auth';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
 import { JwtAuthenticator } from '@ddd-ts-kit/auth/jwt';
@@ -429,7 +436,7 @@ export const voidInvoiceRoute = (commandBus: CommandBus) =>
 ```ts
 // platform/http/server.ts
 import { Authenticator, principalResolver } from '@ddd-ts-kit/auth';
-import { ExecutionScope } from '@ddd-ts-kit/kernel';
+import { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 const options = {
   resolvePrincipal: principalResolver(app.resolve(Authenticator)), // renvoie une Session
@@ -570,7 +577,9 @@ const authenticator = keycloakAuthenticator({
 
 Il dérive l'émetteur (`<baseUrl>/realms/<realm>`) et le jeu de clés
 (`<issuer>/protocol/openid-connect/certs`, récupéré et mis en cache, rotation des clés suivie),
-et fait correspondre un jeton d'accès comme suit :
+refuse tout autre jeton du *realm* avec `NOT_AN_ACCESS_TOKEN` (un jeton d'accès dit `typ: Bearer`,
+un jeton d'identité non, quelle que soit son audience), et fait correspondre un jeton d'accès comme
+suit :
 
 | Champ | *Claim* |
 |---|---|
@@ -653,6 +662,7 @@ Il refuse par défaut :
 | La stratégie | L'appel |
 |---|---|
 | réussit | continue avec l'acteur que répond `actorOf` |
+| réussit, et `actorOf` répond autre chose qu'un acteur | est refusé, l'erreur signalée comme toute autre : un *mapper* qui a oublié `attributes`, ou n'a rien répondu, ne rend jamais l'appelant anonyme |
 | échoue sur une requête qui présente un identifiant | est refusé, 401 (`InvalidCredentialError`) |
 | échoue sur une requête qui n'en présente aucun | continue anonyme, les gardes de la route décident |
 | passe (`pass`) | continue anonyme |
@@ -660,7 +670,9 @@ Il refuse par défaut :
 | redirige (une connexion OAuth) | est refusé : un parcours de connexion est servi par la plateforme, pas par l'authentification d'un appel |
 | ne répond rien avant `timeoutMs` (10 s) | est refusé |
 
-Un identifiant est présenté quand la requête porte un en-tête `Authorization` ; une stratégie qui
+Un identifiant est présenté quand la requête porte un en-tête `Authorization`, même vide : comme
+tous les authentificateurs du kit, le pont refuse un identifiant vide et ne lit comme anonyme
+qu'un identifiant absent. Une stratégie qui
 lit un cookie dit où avec `presented: (raw) => ...`. L'`InvalidCredentialError` d'un refus porte
 la raison avec laquelle la stratégie a échoué quand c'est un code (`fail({ message:
 'NO_EXPIRY' })`, en majuscules séparées par des tirets bas), et `refused-by-strategy` sinon : le
@@ -669,7 +681,8 @@ message d'une bibliothèque (`invalid signature`) n'est pas un code.
 `passportAuthenticator(strategy, { actorOf })` est la même stratégie derrière le port
 `Authenticator` : l'identifiant bearer est remis à la stratégie comme `Authorization: Bearer
 <identifiant>`, de sorte que les procédures, les scripts et les tests de bout en bout
-s'authentifient aussi par elle. `actorOfClaims(claims)` lit les *claims* d'un jeton comme
+s'authentifient aussi par elle ; un identifiant vide est refusé avant que la stratégie ne tourne
+(`MALFORMED_TOKEN`), comme le refuse `JwtAuthenticator`. `actorOfClaims(claims)` lit les *claims* d'un jeton comme
 `JwtAuthenticator`, pour l'`actorOf` d'une stratégie qui transmet sa charge utile.
 `ddd-ts-kit init --authn passport` écrit cette plateforme : une stratégie de `passport-jwt` sur le
 jeu de clés de l'émetteur (`jwks-rsa`), son `actorOf`, et les identifiants de bout en bout signés
@@ -693,12 +706,12 @@ contrat.
 | Classe | `RoleBasedAuthorizer` | `PolicyBasedAuthorizer` | `RelationBasedAuthorizer` (`/rebac`) |
 | La question à laquelle il répond | l'un des rôles de l'acteur accorde-t-il cette action ? | les attributs de l'acteur, de la ressource et du moment satisfont-ils une règle ? | existe-t-il un chemin de relations stockées entre cet élément et l'acteur ? |
 | Le choisir quand | les droits suivent les fonctions et portent sur des actions, les mêmes pour chaque élément | les droits dépendent de propriétés : service, montant, statut, heure de la journée, avec des refus explicites | les droits sont par élément et partagés : propriété, équipes, dossiers, « quiconque peut modifier le parent » |
-| Granularité | l'action, plus un contrôle du *tenant* | l'élément, à travers les attributs que vous fournissez | l'élément, par construction |
+| Granularité | l'action | l'élément, à travers les attributs que vous fournissez | l'élément, par construction |
 | Données à maintenir | une table de rôles dans le code, les rôles dans le jeton | un port `ResourceAttributes` (projection ou cache) | des tuples de relation, écrits quand les agrégats sont créés ou partagés |
 | Coût d'un contrôle | constant, aucune E/S | une lecture d'attributs | plusieurs lectures de tuples, bornées par une limite de profondeur |
-| Lister (`listAccessible`) | `all`, `none`, ou un `filter` sur le *tenant* : constant | non disponible : un prédicat n'est pas une requête | `ids`, par expansion inverse : croît avec ce que l'acteur peut atteindre |
-| Raisons de refus typiques | `NO_MATCHING_ROLE`, `TENANT_MISMATCH` | `NO_MATCHING_POLICY`, `EXPLICIT_DENY` | `NO_RELATION`, `RESOURCE_REQUIRED`, `UNMAPPED_PERMISSION`, `DEPTH_EXCEEDED` |
-| Le pourquoi, en mots (`explain`) | les rôles de l'acteur et ce que chacun accorde, puis où la demande peut agir | ce que l'on sait de l'élément, puis chaque politique qui porte sur la permission et si elle a tenu | chaque question posée aux tuples, chaque voie visitée |
+| Lister (`listAccessible`) | `all` ou `none` : constant | non disponible : un prédicat n'est pas une requête | `ids`, par expansion inverse : croît avec ce que l'acteur peut atteindre |
+| Raisons de refus typiques | `NO_MATCHING_ROLE` | `NO_MATCHING_POLICY`, `EXPLICIT_DENY` | `NO_RELATION`, `RESOURCE_REQUIRED`, `UNMAPPED_PERMISSION`, `DEPTH_EXCEEDED` |
+| Le pourquoi, en mots (`explain`) | les rôles de l'acteur et ce que chacun accorde | ce que l'on sait de l'élément, puis chaque politique qui porte sur la permission et si elle a tenu | chaque question posée aux tuples, chaque voie visitée |
 
 **Ce qui change quand vous passez de l'un à l'autre.** L'adaptateur donné à
 `authorizationModule`, et les données dont il a besoin. De RBAC à ReBAC : ajoutez `resource:`
@@ -713,7 +726,9 @@ pour les quelques règles par élément » ne demande aucun magasin de tuples, e
 faut commencer.
 
 Chaque autorisateur refuse l'acteur anonyme (`ANONYMOUS`), et un acteur de type `system` n'a
-aucun droit à moins que le modèle ne lui en donne un.
+aucun droit à moins que le modèle ne lui en donne un. Aucun modèle ne connaît de *tenant* :
+`TenantBoundAuthorizer` tient celui que le projet a choisi, quel qu'il soit, aux *tenants* de
+l'acteur (`TENANT_MISMATCH`), voir [Tenants](#tenants).
 
 **Pourquoi ce refus.** Chaque autorisateur du kit répond à `explain` par la même décision que
 `check` et une trace en mots, une ligne par question qu'il a posée en chemin ; `traceText` met
@@ -750,13 +765,15 @@ new SignedInGrantsAuthorizer({
 ```
 
 Seul un acteur de type `user` détient ces attributions : un système, un service et l'acteur
-anonyme vont au modèle. Ce qu'elles couvrent liste `all` ; une autre liste relève du modèle, et
-un modèle qui ne sait pas lister la fait échouer avec `ListingNotSupportedError`. Le *preset*
+anonyme vont au modèle. Ce qu'elles couvrent liste `all` (un seul *tenant* de ce tout sous
+`TenantBoundAuthorizer`) ; une autre liste relève du modèle, et un modèle qui ne sait pas lister
+la fait échouer avec `ListingNotSupportedError`. Le *preset*
 d'identité de la CLI écrit cette enveloppe dans `createAuthorizer` et son attribution dans
 `signed-in-grants.ts`.
 
 Une permission de ces attributions liste `all` quel que soit le modèle, avant que le modèle soit
-interrogé : toute personne connectée lit tous les éléments. Ce n'est donc jamais le moyen de
+interrogé : toute personne connectée lit tous les éléments, ceux de son *tenant* quand
+l'autorisateur est tenu aux *tenants*. Ce n'est donc jamais le moyen de
 faire passer le bus à une recherche que le modèle refuse : attribuez-y la permission de lancer la
 recherche (`document.search`), et restreignez la recherche par la portée d'une autre permission
 (`document.view`), dont le modèle décide.
@@ -765,7 +782,7 @@ recherche (`document.search`), et restreignez la recherche par la portée d'une 
 
 <!-- checked sample -->
 ```ts
-import { RoleBasedAuthorizer, tenantOfContext, type PermissionSet } from '@ddd-ts-kit/auth';
+import { RoleBasedAuthorizer, type PermissionSet } from '@ddd-ts-kit/auth';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.void'>;
 
@@ -777,8 +794,6 @@ export const authorizer = new RoleBasedAuthorizer({
     automation: [billingPermissions['invoice.read']],
   },
   inherits: { controller: ['clerk'] },          // un controller a tout ce qu'a un clerk
-  tenantOf: tenantOfContext,                    // active le contrôle du tenant
-  crossTenantRoles: ['admin'],                  // peut agir dans tous les tenants
   systemRole: 'automation',                     // le rôle de systemActor(...), aucun par défaut
 });
 ```
@@ -792,27 +807,14 @@ détiendrait ce que détient le système. Le rôle système peut hériter d'autr
 
 Un droit accordé est une permission, son identifiant, `<context>:*` ou `*`. Un droit qui ne
 pourrait jamais correspondre, un rôle hérité inconnu et un cycle dans la hiérarchie sont refusés
-à la construction, de même qu'un rôle multi-*tenant* ou un rôle système qu'aucun rôle ne déclare,
-et `crossTenantRoles` sans `tenantOf` : chacun ne ferait rien, sans le dire.
+à la construction, de même qu'un rôle système qu'aucun rôle ne déclare : il ne ferait rien, sans
+le dire. De même `tenantOf` et `crossTenantRoles`, qui sont des options de
+`TenantBoundAuthorizer` ([Tenants](#tenants)) : données ici, elles ne tiendraient personne à un
+*tenant*.
 
-Avec `tenantOf`, le *tenant* que vise une requête est lu dans le `context` de l'exigence :
-`requires(X, permission, { context: (command) => ({ tenantId: command.tenantId }) })`. Elle est
-refusée quand l'acteur n'y appartient pas (son `tenantId`, ou ses `tenants` pour un acteur de
-plusieurs), quand ce n'est pas un identifiant de *tenant*, et quand c'est un autre *tenant* que
-celui où s'exécute le travail. La garde du bus et `Access` donnent à l'autorisateur ce *tenant* du
-travail (`workTenantId`), lu dans la portée d'exécution, ce que `authorizationModule` câble de
-lui-même. Un acteur système appartient au *tenant* où s'exécute son travail (une tâche par
-*tenant*, l'événement d'un *tenant*) et à aucun en dehors. Une requête qui ne vise aucun *tenant*
-passe : les dépôts la limitent au *tenant* du travail (voir
-[Multitenancy](../../docs/concepts/multitenancy.fr.md)).
-
-Une liste est filtrée sur le *tenant* du travail quand l'acteur y appartient, sinon sur le seul
-*tenant* d'un acteur qui n'en a qu'un ; un acteur de plusieurs *tenants* hors du travail d'un
-*tenant* ne liste rien.
-
-`explain` dit quel rôle accorde, et à travers quel rôle inclus, puis où la demande peut agir.
-Pourquoi un commis qui porte aussi un rôle que personne n'a déclaré ne peut pas annuler une
-facture, et pourquoi un contrôleur peut en lire une dans le *tenant* acme :
+`explain` dit quel rôle accorde, et à travers quel rôle inclus. Pourquoi un commis qui porte
+aussi un rôle que personne n'a déclaré ne peut pas annuler une facture, et pourquoi un contrôleur
+peut en lire une :
 
 ```text
   billing:invoice.void asked of the roles clerk, intern
@@ -823,7 +825,6 @@ x   intern is not a declared role
 ```text
   billing:invoice.read asked of the roles controller
     controller grants billing:*, which covers billing:invoice.read
-  the actor belongs to acme, the tenant the request targets
 ```
 
 ### Politiques sur des attributs
@@ -840,7 +841,7 @@ import {
   type PermissionSet,
   type ResourceAttributes,
 } from '@ddd-ts-kit/auth';
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.void'>;
 declare const clock: Clock;
@@ -952,7 +953,7 @@ membres de finance voient le dossier reports, et reports est le parent du docume
 ```ts
 import type { PermissionSet } from '@ddd-ts-kit/auth';
 import type { InMemoryRelationTupleStore, RelationBasedAuthorizer } from '@ddd-ts-kit/auth/rebac';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 // le schéma, le magasin et l'autorisateur du bloc précédent
 declare const docsPermissions: PermissionSet<'docs', 'document.edit' | 'document.view' | 'folder.view'>;
@@ -1113,6 +1114,65 @@ retentée, à travers l'outbox. `test/relationship-sync.spec.ts` est la version 
 l'écriture depuis le gestionnaire, avec le cas de l'annulation ; tenez votre magasin SQL à
 `relationTupleStoreContract`.
 
+## Tenants
+
+Qui peut faire quoi relève du modèle ; dans quel *tenant*, c'est la même règle pour tous les
+modèles, écrite une fois : `TenantBoundAuthorizer` tient un autorisateur aux *tenants* de
+l'acteur. Il entoure tout, un `SignedInGrantsAuthorizer` compris, pour que rien ne réponde avant
+que le *tenant* soit interrogé.
+
+<!-- checked sample -->
+```ts
+import { TenantBoundAuthorizer, type Authorizer } from '@ddd-ts-kit/auth';
+
+// Rôles, politiques sur des attributs, relations, un service qui décide, avec ou sans attributions de connexion :
+declare const model: Authorizer;
+
+export const authorizer = new TenantBoundAuthorizer({
+  model,                          // décide d'abord : son refus reste tel quel
+  crossTenantRoles: ['operator'], // peut agir dans tous les tenants
+});
+```
+
+Le *tenant* que vise une requête est lu dans le `context` de l'exigence :
+`requires(X, permission, { context: (command) => ({ tenantId: command.tenantId }) })`
+(`tenantOfContext`, la valeur par défaut de `tenantOf`). Ce que le modèle autorise est refusé
+avec `TENANT_MISMATCH` quand l'acteur n'appartient pas à ce *tenant* (son `tenantId`, ou ses
+`tenants` pour un acteur de plusieurs), quand ce qui le nomme n'est pas un identifiant de
+*tenant* (un autre type qu'un texte compris), et quand c'est un autre *tenant* que celui où
+s'exécute le travail. La garde du bus et `Access` donnent à l'autorisateur ce *tenant* du travail
+(`workTenantId`), lu dans la portée d'exécution, ce que `authorizationModule` câble de lui-même.
+Un acteur système appartient au *tenant* où s'exécute son travail (une tâche par *tenant*,
+l'événement d'un *tenant*) et à aucun en dehors. Une requête qui ne vise aucun *tenant* passe :
+les dépôts la limitent au *tenant* du travail (voir
+[Multitenancy](../../docs/concepts/multitenancy.fr.md)).
+
+Un rôle de `crossTenantRoles` est lu parmi les rôles de l'acteur tels que son justificatif les
+énonce. Un acteur système n'en porte aucun, le `systemRole` des rôles n'en fait pas partie : le
+système agit dans le *tenant* de son travail.
+
+Ce que le modèle liste est tenu à un seul *tenant*, celui du travail quand l'acteur y appartient,
+sinon le seul *tenant* d'un acteur qui n'en a qu'un : `all` devient `filter { tenantId }`, un
+filtre du modèle gagne `tenantId`, les identifiants restent tels que le modèle les a listés. Un
+acteur de plusieurs *tenants* hors du travail d'un *tenant*, et un acteur d'aucun, ne listent
+rien. C'est `rowsConfinedBy: 'read-port'`, la valeur par défaut : le port de lecture fait du
+filtre sa clause `WHERE`. Là où les magasins confinent chaque instruction au *tenant* du travail
+(les aides de *tenant* des paquets d'ORM, `init --tenancy shared-table`),
+`rowsConfinedBy: 'stores'` laisse la portée du modèle telle quelle, et la vide pour un acteur qui
+n'appartient pas au *tenant* du travail ; c'est celle qu'écrit `init`, autour de
+`createAuthorizer()`, dans un projet à *tenants*.
+
+`explain` donne les lignes du modèle, puis où la demande peut agir :
+
+```text
+  billing:invoice.read asked of the roles controller
+    controller grants billing:*, which covers billing:invoice.read
+  the actor belongs to acme, the tenant the request targets
+```
+
+`authorizerContract` le prouve de tout autorisateur : tenu aux *tenants*, ce qu'il autorise est
+refusé dans le *tenant* de quelqu'un d'autre, et il ne liste jamais tout.
+
 ## L'acteur courant
 
 **Les cas d'usage le reçoivent explicitement.** C'est une donnée de la commande ou de la requête
@@ -1131,7 +1191,7 @@ noyau :
 
 ```ts
 // contexts/billing/infrastructure/persistence/drizzle-invoice.repository.ts
-import { stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 
 @Repository(InvoiceRepository)
 export class DrizzleInvoiceRepository implements InvoiceRepository {
@@ -1191,7 +1251,7 @@ Une liste est filtrée par la requête, jamais en mémoire après le chargement.
 après sa lecture montre moins de lignes que demandé, et son total compte des lignes que l'acteur
 ne peut pas voir :
 
-![Filtrer une liste. Au lieu de lire une page de tous les tenants et de la filtrer en mémoire, ce qui montre 3 lignes au lieu de 20 et un total faux, le gestionnaire demande un AccessScope à access.scope et le port de lecture le traduit en clause WHERE : la base de données renvoie la bonne page et le bon total. Pour chaque sorte de périmètre, le port de lecture n'ajoute rien pour all, n'exécute aucune requête pour none, ajoute une égalité par entrée pour filter, et une liste id IN pour ids ; les politiques sur des attributs ne savent pas lister](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/auth-package-list-scope.fr.svg)
+![Filtrer une liste. Au lieu de lire une page de tous les tenants et de la filtrer en mémoire, ce qui montre 3 lignes au lieu de 20 et un total faux, le gestionnaire demande un AccessScope à access.scope et le port de lecture le traduit en clause WHERE : la base de données renvoie la bonne page et le bon total. Pour chaque sorte de périmètre, le port de lecture n'ajoute rien pour all, n'exécute aucune requête pour none, ajoute une égalité par entrée pour filter, et une liste id IN pour ids ; les politiques sur des attributs ne savent pas lister](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/auth-package-list-scope.fr.svg)
 
 Le gestionnaire demande un périmètre et le remet au port de lecture :
 
@@ -1221,9 +1281,9 @@ function whereOf(scope: AccessScope): SQL | undefined {
 
 | `AccessScope` | Donné par | Le port de lecture |
 |---|---|---|
-| `{ kind: 'all' }` | RBAC quand le rôle accorde la permission ; `SignedInGrantsAuthorizer` pour ce que couvrent ses attributions, quel que soit le modèle | n'ajoute rien |
+| `{ kind: 'all' }` | RBAC quand le rôle accorde la permission ; `SignedInGrantsAuthorizer` pour ce que couvrent ses attributions, quel que soit le modèle ; jamais sous `TenantBoundAuthorizer`, sauf quand les magasins confinent les lignes | n'ajoute rien |
 | `{ kind: 'none' }` | n'importe quel modèle, et toujours pour l'acteur anonyme | renvoie une page vide sans interroger la base |
-| `{ kind: 'filter', filter }` | RBAC avec le contrôle du *tenant* : `{ tenantId }` | ajoute une égalité par entrée, sur les colonnes qu'il choisit de faire correspondre |
+| `{ kind: 'filter', filter }` | `TenantBoundAuthorizer`, autour d'un modèle qui liste `all` : `{ tenantId }` | ajoute une égalité par entrée, sur les colonnes qu'il choisit de faire correspondre |
 | `{ kind: 'ids', ids }` | ReBAC | ajoute `id IN (...)`, ou une jointure sur une table temporaire quand la liste est longue |
 
 `Access.scope` lève `ListingNotSupportedError` quand l'autorisateur n'a pas de
@@ -1262,8 +1322,8 @@ const accountant = anActor().named('ada').ofTenant('acme').withRole('accountant'
   `principalResolver` ; un justificatif peut représenter une session entière,
   `{ 'token-of-support': aSession().of(ada).impersonatedBy('support-7').build() }`.
 - **Vos propres adaptateurs.** Tenez un `Authorizer` (un adaptateur OpenFGA, un modèle sur
-  mesure) à `authorizerContract(runner, { name, create })` et un magasin de tuples à
-  `relationTupleStoreContract(runner, { name, create })`, avec `{ describe, it, expect,
+  mesure) à `authorizerContract(runner, { name, createAuthorizer })` et un magasin de tuples à
+  `relationTupleStoreContract(runner, { name, createStore })`, avec `{ describe, it, expect,
   beforeEach }` de votre *runner*.
 
 Une *spec* de politique n'a besoin ni d'application, ni de conteneur, ni de *fake* : la
@@ -1342,7 +1402,7 @@ politique nommée, et la route ne fait que construire la commande.
 <!-- checked sample -->
 ```ts
 import { definePermissions, definePolicy, requires } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 
 declare class Invoice {
   readonly issuedBy: string;

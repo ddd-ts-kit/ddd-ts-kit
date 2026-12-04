@@ -31,7 +31,7 @@ each consuming context listens through the bus under its own name. The bus is gi
 application as two ports of the kernel: `IntegrationEventPublisher` stays the outbox, and
 `EventSubscribers` hands each context the subscriber of its own consumer name.
 
-![The handler of ordering writes the order and an outbox record in one transaction; the outbox relay gives the record to NatsEventBus, which publishes it to the stream integration-events with the event id as Nats-Msg-Id and waits for the acknowledgement; the stream drops a second message with the same id within its duplicate window; one durable consumer per consumer and event type pulls the message and hands it to the handlers of its context, acknowledged after their unit of work committed; what a consumer gives up on is copied to the stream integration-events-dead](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/nats-outbox-to-consumers.svg)
+![The handler of ordering writes the order and an outbox record in one transaction; the outbox relay gives the record to NatsEventBus, which publishes it to the stream integration-events with the event id as Nats-Msg-Id and waits for the acknowledgement; the stream drops a second message with the same id within its duplicate window; one durable consumer per consumer and event type pulls the message and hands it to the handlers of its context, acknowledged after their unit of work committed; what a consumer gives up on is copied to the stream integration-events-dead](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/nats-outbox-to-consumers.svg)
 
 `init --broker nats` writes this wiring in the platform of the project: the bus is built by
 `platform/events/create-event-provider.ts`, `platform/composition/platform.module.ts` rebinds
@@ -42,7 +42,7 @@ same thing reads:
 ```ts
 // platform/messaging.module.ts
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { EventSubscribers, IntegrationEventPublisher, type Logger, type Metrics } from '@ddd-ts-kit/kernel';
+import { EventSubscribers, IntegrationEventPublisher, type Logger, type Metrics } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import { NatsEventBus } from '@ddd-ts-kit/nats';
 
@@ -75,7 +75,7 @@ export const messagingModule = defineContextModule({
 
 <!-- checked sample -->
 ```ts
-import { Command, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -115,8 +115,9 @@ export class InvoiceOnOrderPlacedIntegrationHandler {
 <!-- checked sample -->
 ```ts
 // main.ts
-import { contextModule, createApplication, kernelModule, type ContextModule, type DeclaredSource } from '@ddd-ts-kit/di';
-import { Clock } from '@ddd-ts-kit/kernel';
+import { contextModule, kernelModule, type ContextModule, type DeclaredSource } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { OutboxRelay, OutboxStore } from '@ddd-ts-kit/events';
 import type { NatsEventBus } from '@ddd-ts-kit/nats';
 
@@ -168,7 +169,7 @@ process.on('SIGTERM', async () => {
 <!-- checked sample -->
 ```ts
 import { consume, defineIntegrationEvent, subscribeAll } from '@ddd-ts-kit/events';
-import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { NatsEventBus } from '@ddd-ts-kit/nats';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
@@ -261,7 +262,7 @@ aggregate matters.
 
 ## Retry and dead-letter behaviour
 
-![What becomes of a message delivered to a durable consumer: a message replayed for another consumer is acknowledged and skipped; a body that is not an envelope is copied to the dead-letter stream as poison and terminated; otherwise every handler of the type runs; when they all resolved the message is acknowledged; when one threw before the last attempt the message is refused with a delay and the server delivers it again, delivery count plus one; at the attempt retry.maxAttempts it is copied to the dead-letter stream with max-attempts, then terminated](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/nats-retry-and-dead-letter.svg)
+![What becomes of a message delivered to a durable consumer: a message replayed for another consumer is acknowledged and skipped; a body that is not an envelope is copied to the dead-letter stream as poison and terminated; otherwise every handler of the type runs; when they all resolved the message is acknowledged; when one threw before the last attempt the message is refused with a delay and the server delivers it again, delivery count plus one; at the attempt retry.maxAttempts it is copied to the dead-letter stream with max-attempts, then terminated](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/nats-retry-and-dead-letter.svg)
 
 1. A message is acknowledged after every handler subscribed to its durable consumer
    resolved. A declared `@IntegrationEventHandler` (or `consume` of `@ddd-ts-kit/events` by
@@ -279,7 +280,12 @@ aggregate matters.
    `occurredAt`, or with a `tenantId` that `isTenantId` of the kernel refuses) is poison: it
    goes straight to the dead-letter stream with `x-dead-reason: poison` and
    `x-error-code: POISON_MESSAGE`, and no handler sees it.
-5. Only codes travel: `x-error-code` is the `code` of the error or its class name. The message
+5. A message that reaches a consumer whose handlers all unsubscribed (it was on its way when
+   the last one left) waits for the next handler: the bus refuses it with the same delay (`nak`
+   with `retry.delayMs`), never on the spot, and it never goes to the dead-letter stream for it.
+   The four brokers of the kit keep such a message for the next handler; on NATS the server
+   counts that delivery, so the next handler reads one attempt more.
+6. Only codes travel: `x-error-code` is the `code` of the error or its class name. The message
    of an error is never logged, reported or attached, because it may quote payload data.
 
 **Why an explicit copy and not the advisory.** When a message reaches `max_deliver` the
@@ -303,7 +309,7 @@ has a message id of its own (`<durable>.<sequence>`).
 On a lost connection the client reconnects by itself and its pull consumers resume: streams
 and durable consumers live on the server, nothing has to be declared again. While the server
 is away `publish` rejects at once with `BROKER_UNAVAILABLE`, and a publication in flight
-rejects after `publishTimeoutMs` (5 s by default) with `PUBLISH_NOT_ACKNOWLEDGED`, so the
+rejects after `publishTimeoutMs` (30 s by default, as on RabbitMQ and Kafka) with `PUBLISH_NOT_ACKNOWLEDGED`, so the
 outbox relay keeps the records and retries them. Messages that were being handled are
 delivered again after `ackWaitMs`. The bus opens the first connection itself, with an
 exponential backoff (`reconnect`, 200 ms doubling up to 30 s), and a new one if the client

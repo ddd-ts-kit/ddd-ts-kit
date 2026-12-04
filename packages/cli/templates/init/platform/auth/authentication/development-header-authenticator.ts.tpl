@@ -1,5 +1,5 @@
 import { InvalidCredentialError, type Authenticator } from '@ddd-ts-kit/auth';
-import { anonymousActor, type Actor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, type Actor } from '@ddd-ts-kit/kernel/application';
 
 /** Where a header is believed in place of a credential: nowhere else, production included. */
 const BELIEVED_IN = ['development', 'test'];

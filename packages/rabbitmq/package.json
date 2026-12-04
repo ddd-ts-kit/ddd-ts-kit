@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/rabbitmq",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "RabbitMQ provider for integration events: confirmed publishing for the outbox relay, durable queue per consumer, manual acknowledgement, bounded retries and dead-lettering.",
   "keywords": [
     "ddd",
@@ -17,11 +17,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/rabbitmq"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/rabbitmq/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/rabbitmq/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -41,14 +41,14 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.105.0",
-    "@ddd-ts-kit/events": "0.105.0"
+    "@ddd-ts-kit/kernel": "0.119.0",
+    "@ddd-ts-kit/events": "0.119.0"
   },
   "peerDependencies": {
     "amqplib": ">=0.10.0"
   },
   "devDependencies": {
     "amqplib": "latest",
-    "@ddd-ts-kit/testing": "0.105.0"
+    "@ddd-ts-kit/testing": "0.119.0"
   }
 }

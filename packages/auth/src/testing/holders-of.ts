@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { Authorizer } from '../authorization/authorizer';
 import type { Grant } from '../permissions/grant';
 import { RoleBasedAuthorizer } from '../rbac/role-based-authorizer';

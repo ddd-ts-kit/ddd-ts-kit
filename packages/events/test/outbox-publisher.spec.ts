@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, InMemoryEventBus, messagingSystemOf } from '@ddd-ts-kit/kernel';
+import { messagingSystemOf } from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import {
   DuplicateOutboxEventError,
   InMemoryOutboxStore,

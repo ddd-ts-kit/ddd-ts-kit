@@ -1,4 +1,4 @@
-import { LOG_LEVELS, type LogFields, type LogValue } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS, type LogFields, type LogValue } from '@ddd-ts-kit/kernel/application';
 import type { ContractRunner } from '../contract-runner';
 import { ContractSuite } from '../contract-suite';
 import type { CreateLogger } from './create-logger';

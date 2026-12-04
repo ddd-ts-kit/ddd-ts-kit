@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import * as kernel from '@ddd-ts-kit/kernel';
+import * as kernel from '@ddd-ts-kit/kernel/application';
 import { describeToken, tokenIdentity } from '@ddd-ts-kit/kernel/declarations';
 import { AuditMasker, AuditReader, AuditTrail, InMemoryAuditTrail, hmacMasker } from '../src';
 

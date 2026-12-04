@@ -118,12 +118,18 @@ Versions and licences were read from npm on 2026-10-10.
 | Blind spots | no compiler: barrels and re-exports not resolved, arrow functions not judged for some rules, heuristics on comments | one file at a time: nothing about the project as a whole | says nothing about what a file does, only what it imports | needs correct entry points; discovered files must be declared as entries | does not know the architecture |
 
 Other tools exist for parts of this job (import-boundary ESLint plugins, monorepo boundary
-rules, other dead-code finders). None was evaluated for this page. The kit's configuration for
+rules, other dead-code finders). None was evaluated for this page; the module boundary rule of Nx
+was tried beside the kit in [Composing the kit with other tools](../guides/with-other-tools.md#which-tool-reports-what).
+The kit's configuration for
 dependency-cruiser, `.dependency-cruiser.cjs`, is generated from `ddd-ts-kit.config.json`,
 which is what makes it follow the context map without hand editing:
 `ddd-ts-kit depcruise-config --write` rewrites it (`generate context` does too), and the
 generated `npm run depcruise` starts with `depcruise-config --check`, which fails on a stale
 file.
+It follows the allow-lists as the two other analyzers do: `domainAllowedPackages` and
+`applicationAllowedPackages` let a package through, not its entries for an outer layer
+(`@ddd-ts-kit/kernel/infrastructure`, `/testing`, `@ddd-ts-kit/auth/jwt`, and the others of
+`layer/domain-purity` and `layer/application-inward`), unless the list names the entry itself.
 
 `ddd-ts-kit rules` lists every rule id with its default severity. Most code rules exist in
 both the checker (a fast approximation on text) and the ESLint plugin (the exact one). Thirteen
@@ -253,8 +259,9 @@ What was found on 2026-10-10:
 The kit's answer, as its READMEs state: a generated project installs both. `typescript` 6
 serves the tools that read sources through the compiler API (ESLint with types,
 dependency-cruiser), and `@typescript/native`, an npm alias of `typescript` 7, compiles and
-type-checks, called by its path because both packages declare a `tsc` binary and `npx tsc`
-would pick one of them.
+type-checks, run by `ddd-ts-kit tsc` because both packages declare a `tsc` binary and `npx tsc`
+would pick one of them. `ddd-ts-kit tsc` finds the native one wherever the package manager put
+it, in the project or hoisted to the root of a workspace, and passes its arguments on.
 
 ![typescript 6 is loaded by ESLint with types and by dependency-cruiser; @typescript/native, typescript 7, runs the type check and the build](../assets/diagrams/static-analysis-and-pipeline-two-compilers.svg)
 
@@ -263,8 +270,8 @@ In the `package.json` of a generated project:
 ```json
 {
   "scripts": {
-    "typecheck": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json --noEmit",
-    "build": "node node_modules/@typescript/native/bin/tsc -p tsconfig.build.json && ddd-ts-kit build-aliases"
+    "typecheck": "ddd-ts-kit tsc -p tsconfig.json --noEmit",
+    "build": "ddd-ts-kit tsc -p tsconfig.build.json && ddd-ts-kit build-aliases"
   },
   "devDependencies": {
     "@typescript/native": "npm:typescript@~7.0.2",

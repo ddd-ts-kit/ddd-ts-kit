@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { DomainError } from '../src';
 import {
-  DeadLetterError,
-  DeadLetterReports,
-  DomainError,
-  FixedExecutionScope,
-  InMemoryCommandBus,
-  InMemoryErrorReporter,
-  InMemoryEventBus,
-  NoopErrorReporter,
   Command,
   errorReportOf,
-  errorReportingMiddleware,
   executionContext,
   isUnexpectedError,
   reportOnce,
@@ -18,7 +10,17 @@ import {
   type Actor,
   type ErrorReporter,
   type IntegrationEvent,
-} from '../src';
+} from '../src/application';
+import {
+  DeadLetterError,
+  DeadLetterReports,
+  InMemoryCommandBus,
+  InMemoryErrorReporter,
+  InMemoryEventBus,
+  NoopErrorReporter,
+  errorReportingMiddleware,
+} from '../src/infrastructure';
+import { FixedExecutionScope } from '../src/testing';
 
 class StockExhausted extends DomainError {
   readonly code = 'STOCK_EXHAUSTED';

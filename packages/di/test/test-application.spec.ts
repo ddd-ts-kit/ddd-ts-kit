@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { Clock, CommandBus, FixedClock, IntegrationEventPublisher, UnitOfWork } from '@ddd-ts-kit/kernel';
-import { createTestApplication, fake, kernelModule } from '../src';
+import { Clock, CommandBus, IntegrationEventPublisher, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
+import { fake, kernelModule } from '../src';
+import { createTestApplication } from './support/on-container';
 import { InvoiceLedger } from './support/billing/application/ports/invoice-ledger.port';
 import { billingModule } from './support/billing/billing.module';
 import { InMemoryInvoiceLedger } from './support/billing/infrastructure/persistence/in-memory-invoice-ledger';
@@ -74,15 +77,13 @@ describe('createTestApplication', () => {
   it('runs commands in the unit of work, which a test can fake too', async () => {
     const committed: string[] = [];
 
-    const recording: UnitOfWork = {
-      run: async (work) => {
-        const result = await work();
+    const recording = unitOfWorkOver(async (work) => {
+      const result = await work();
 
-        committed.push('commit');
+      committed.push('commit');
 
-        return result;
-      },
-    };
+      return result;
+    });
 
     const app = createTestApplication({ modules: [orderingModule], fakes: [fake(UnitOfWork, recording)] });
 

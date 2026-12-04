@@ -25,7 +25,7 @@ ports and the application its query ports; the adapters written with this packag
 the hinge: `createKnexUnitOfWork(db)` answers the `UnitOfWork` the command bus runs every
 command in, and the `KnexContext` every adapter reaches the database through.
 
-![The command bus calls run on the UnitOfWork port; repositories, readers, the stores of the package and the audit trail call executor on the KnexContext port; both ports are the one object createKnexUnitOfWork answers, which keeps the open transaction in an AsyncLocalStorage, so every statement of a command runs in one PostgreSQL transaction, one schema per context](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/knex-place-in-an-application.svg)
+![The command bus calls run on the UnitOfWork port; repositories, readers, the stores of the package and the audit trail call executor on the KnexContext port; both ports are the one object createKnexUnitOfWork answers, which keeps the open transaction in an AsyncLocalStorage, so every statement of a command runs in one PostgreSQL transaction, one schema per context](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/knex-place-in-an-application.svg)
 
 Instead of handing a transaction down the calls, which puts a knex type in every signature from
 the handler to the adapter and makes forgetting it a silent bug, the adapter asks the context
@@ -139,6 +139,11 @@ migration of a project that becomes multi-tenant: the events not published yet g
 the database served, or keep none and are refused by tenant-scoped consumers if it is left out), and `new KnexOutboxStore(context, { schema: 'messaging', tenant: true })` writes
 it. A table that has the column is read back either way.
 
+A `jsonb` column of your own takes `jsonColumn(value)`: `pg` writes a JavaScript array as a PostgreSQL array
+literal and a string as it is, so a list or a string fails with `22P02` where Drizzle, Prisma and TypeORM
+serialize it. `jsonColumn` answers the JSON text of any value (an object, a list, a string; `null` for an absent
+one), so the mapper line `details: jsonColumn(state.details)` gives the same result on the four ORMs.
+
 One schema per bounded context: `schemaNameOf('order-management')` gives `order_management`,
 to pass to `knex.schema.createSchemaIfNotExists`, `knex.schema.withSchema` and
 `.withSchema(...)` on queries. Contexts never join each other's tables.
@@ -153,7 +158,7 @@ to pass to `knex.schema.createSchemaIfNotExists`, `knex.schema.withSchema` and
 // platform/database/persistence.module.ts
 import knex from 'knex';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createKnexUnitOfWork,
@@ -220,12 +225,17 @@ rolled back with the business write: that is the whole point of the outbox.
 `createKnexUnitOfWork(db, { isolationLevel: 'repeatable read' })` forwards the transaction
 configuration of knex.
 
-`run` is built on `withinUnitOfWork` of the kernel. The domain events of the aggregates saved
+`run` is built on `unitOfWorkOver` of the kernel. The domain events of the aggregates saved
 inside it wait until `work` has returned, then are dispatched inside the transaction, before
 the commit: their handlers see every save, and what they write commits or rolls back with it.
 If `work`, a handler or the commit fails, nothing is left: no row, no outbox record, no handler
 run after the commit. Handlers declared `after-commit` run once the transaction has committed.
 A nested `run` joins the unit of work in progress: one dispatch, at the end of the outermost.
+Called inside the unit of work of another database, `run` opens its own: its events are
+dispatched before its own commit.
+The unit of work commits or rolls back as a whole: once a nested `run` has failed it no longer
+commits, and when the work caught that failure and went on the outermost `run` rejects with a
+`UnitOfWorkAbortedError` whose `cause` it is.
 A `run` called directly (a consumer, a script) has the same timing as a command.
 `unitOfWorkContract` of `@ddd-ts-kit/testing/contracts` proves it, with a deferred constraint
 for the commit that fails; on a real PostgreSQL (`DDD_TS_KIT_TEST_DATABASE_URL`) it also proves
@@ -255,7 +265,7 @@ export abstract class InvoiceRepository extends Repository<Invoice> {}
 import type { Knex } from 'knex';
 import { AggregateRoot } from '@ddd-ts-kit/kernel';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
-import { insertIgnoringConflict, KnexContext, optimisticUpdate, schemaNameOf } from '@ddd-ts-kit/knex';
+import { insertIgnoringConflict, KnexContext, loadedAt, optimisticUpdate, schemaNameOf } from '@ddd-ts-kit/knex';
 
 const BILLING = schemaNameOf('billing-core'); // billing_core
 
@@ -290,10 +300,7 @@ export class KnexInvoiceRepository implements InvoiceRepository {
       return undefined;
     }
 
-    const invoice = Invoice.rehydrate(row);
-    invoice.version = row.version;
-
-    return invoice;
+    return loadedAt(Invoice.rehydrate(row), row.version);
   }
 
   async save(invoice: Invoice): Promise<void> {
@@ -366,20 +373,80 @@ In the explicit style, without the decorator, the same binding is one line of
 `<context>.module.ts`:
 `builder.bind(InvoiceRepository).toClass(KnexInvoiceRepository, [KnexContext])`.
 
+The save above is written out to show each statement. `saveAggregate` does the same in one
+call: it takes a table that keeps the key under `id` and the version under `version`, and one
+save, the aggregate, the columns its mapper gave, the scope and the clock that stamp the audit
+columns. `saveTenantAggregate` is the same for a table every tenant shares: it writes the row in
+the tenant of the work in progress and confines its update to that tenant. A generated repository
+saves this way and holds nothing else of the plumbing.
+
+```ts
+async save(invoice: Invoice): Promise<void> {
+  await saveAggregate(this.context, { schema: 'billing', table: 'invoices' }, {
+    aggregate: invoice,
+    row: InvoiceMapper.toRow(invoice),
+    scope: this.scope,
+    clock: this.clock,
+  });
+}
+```
+
 `optimisticUpdate` gives the version to expect and the version to write, raises a
-`ConcurrencyError` (a `DomainError` with code `CONCURRENCY_CONFLICT`) when the guarded
-statement wrote no row, and moves `invoice.version` on otherwise. `insertIgnoringConflict`
+`ConcurrencyError` (a `DomainError` with code `CONCURRENCY_CONFLICT` and reason `stale-write`:
+the transaction can go on) when the guarded statement wrote no row, and moves
+`invoice.version` on otherwise. `insertIgnoringConflict`
 inserts unless the key exists and says whether it did; unlike a caught unique violation it
 leaves the surrounding PostgreSQL transaction usable, and it hides the one place where the
 dialects differ (`RETURNING` on PostgreSQL and SQLite, the affected-row count on MySQL). It
 ignores a conflict on `conflict` alone (the id): a row that takes a value another row holds
 under a unique constraint (an email) is refused by the database, and `optimisticUpdate` raises
-`UniqueViolationError` (code `CONFLICT`, 409), not a lost update; on MySQL, which has no conflict target and whose `INSERT IGNORE` skips that row too, the helper asks whether a row holds the key when nothing was written, and raises `UniqueViolationError` when none does.
+`UniqueViolationError` (code `CONFLICT`, 409), not a lost update; on MySQL, which has no conflict target and whose `INSERT IGNORE` skips that row too, the helper asks whether a row holds the key when nothing was written, and raises `UniqueViolationError` when none does. Two first saves of one aggregate made at once (a request delivered twice) are not refused for the unique value they both write: on PostgreSQL a conflict target on the key alone lets them meet on the other unique index first, so the helper inserts with a statement that skips on any unique value, and only when it wrote nothing with a second one that names the key. The one that lost writes no row, a `ConcurrencyError`.
 
-![Two transactions load invoice inv-1 at version 3; the first saves, its update matches version 3 and the row moves to version 4; the second saves afterwards, its update still expects version 3, writes no row, and optimisticUpdate throws ConcurrencyError, code CONCURRENCY_CONFLICT](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/persistence-optimistic-concurrency.svg)
+![Two transactions load invoice inv-1 at version 3; the first saves, its update matches version 3 and the row moves to version 4; the second saves afterwards, its update still expects version 3, writes no row, and optimisticUpdate throws ConcurrencyError, code CONCURRENCY_CONFLICT](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/persistence-optimistic-concurrency.svg)
 
 The second writer is refused instead of silently overwriting the first. Nothing retries it for
 you: the caller receives the `ConcurrencyError` and decides whether to load the invoice again.
+
+### A lock on a business key
+
+Optimistic concurrency protects a row that exists. A decision taken on rows that do not exist
+yet (count the bookings of a slot then insert one, give the next number of a sequence per
+tenant) has no version to compare: two units of work read the same count and both write.
+`advisoryLock(context, key, { tenant })` serialises them: it waits until no other transaction
+holds the lock on `key`, then holds it until the unit of work commits or rolls back
+(`pg_advisory_xact_lock`). Nothing releases it by hand.
+
+```ts
+// infrastructure/persistence/knex-invoice-numbers.repository.ts
+import { advisoryLock } from '@ddd-ts-kit/knex';
+
+async next(): Promise<number> {
+  // First in the unit of work, before the read it protects.
+  await advisoryLock(this.context, 'invoice-number', { tenant: this.scope });
+
+  return (await this.lastNumber()) + 1;
+}
+```
+
+- **The key is a text**, hashed by PostgreSQL into the 64-bit number it locks on
+  (`hashtextextended(text, 0)`). With `tenant`, an `ExecutionScope`, the text is
+  `tenant:<id>:<key>` (`tenantKey` of the kernel): two tenants never wait for each other, and
+  work that names no tenant is refused. Two texts of the same hash, about one pair in 2^64,
+  wait for each other as one key would: a wait, never a wrong answer.
+- **Inside a unit of work only.** Outside of one the lock would be released as its statement
+  ends: `AdvisoryLockOutsideUnitOfWorkError`. Keep the default isolation, `read committed`:
+  the read that follows the lock then sees what the previous holder committed, where
+  `repeatable read` and `serializable` read as of the moment the lock was asked.
+- **`tryAdvisoryLock(context, key, { tenant })`** does not wait: `true` when it took the lock,
+  `false` when another transaction holds it (`pg_try_advisory_xact_lock`).
+- **A use case imports no ORM package.** The lock sits in the method of the repository that
+  needs it, or behind a port of the context (`InvoiceNumbering.reserve()`) whose adapter is
+  this one call and whose fake does nothing.
+- PostgreSQL only. In a tenant-scoped project, `tenancy/scoped-statement` accepts the helper
+  and reports a raw `pg_advisory_xact_lock`, as any raw SQL.
+- Held to `advisoryLockContract` of `@ddd-ts-kit/testing/contracts`. The wait of a second unit
+  of work is proven on a real server: PGlite is one session, where the second one waits for
+  the connection itself.
 
 ## Audit columns, tenant scoping and pages
 
@@ -407,7 +474,7 @@ export async function up(knex: Knex): Promise<void> {
 ```
 
 ```ts
-import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { auditRow, tenantRow, type AuditRow, type TenantRow } from '@ddd-ts-kit/knex';
 
 interface InvoiceRow extends VersionedInvoice, TenantRow, AuditRow {}
@@ -464,7 +531,7 @@ export abstract class InvoiceQueries {
 
 ```ts
 // contexts/billing-core/infrastructure/persistence/knex-invoice-queries.reader.ts
-import { ExecutionScope, encodeCursor, pageOf, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, encodeCursor, pageOf, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 
 @Repository(InvoiceQueries)
@@ -556,7 +623,7 @@ The rules these examples hold, and that the tests of this package check on a rea
 
 What the cursor buys, on invoices sorted by amount, when a row is inserted between two pages:
 
-![Invoices in total order by amount then id; page 1 reads four rows for a limit of 3 and keeps the position of the last, amount 40 and id inv-7, as its cursor; after an invoice of 10 is inserted, page 2 by offset 3 reads inv-7 a second time, while page 2 after the cursor compares the position as a tuple and answers inv-9, inv-2 and inv-4, nothing repeated, nothing skipped, no count](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/knex-cursor-page.svg)
+![Invoices in total order by amount then id; page 1 reads four rows for a limit of 3 and keeps the position of the last, amount 40 and id inv-7, as its cursor; after an invoice of 10 is inserted, page 2 by offset 3 reads inv-7 a second time, while page 2 after the cursor compares the position as a tuple and answers inv-9, inv-2 and inv-4, nothing repeated, nothing skipped, no count](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/knex-cursor-page.svg)
 
 ## Tenant isolation
 
@@ -564,7 +631,7 @@ Four strategies, chosen per project ([Multitenancy](../../docs/concepts/multiten
 when each fits). Every one of them is proven here by `tenantIsolationContract` of
 `@ddd-ts-kit/testing/contracts`, on PGlite and on PostgreSQL.
 
-![The four strategies from the most shared to the most separated, and the helpers of each: shared tables with tenantColumn, tenantTable, ownTenantTable, tenantRow and whereTenant; row-level security with enableTenantIsolation or tenantIsolationStatements, tenantSession and a role without BYPASSRLS; schema per tenant with tenantSchemaOf, tenantSchemaTable, tenantOfMigration, migrateTenantSchema and tenantSearchPath; database per tenant with TenantDatabases, createTenantRoutedUnitOfWork and migrateEveryTenant](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/knex-tenant-isolation-helpers.svg)
+![The four strategies from the most shared to the most separated, and the helpers of each: shared tables with tenantColumn, tenantTable, ownTenantTable, tenantRow and whereTenant; row-level security with enableTenantIsolation or tenantIsolationStatements, tenantSession and a role without BYPASSRLS; schema per tenant with tenantSchemaOf, tenantSchemaTable, tenantOfMigration, migrateTenantSchema and tenantSearchPath; database per tenant with TenantDatabases, createTenantRoutedUnitOfWork and migrateEveryTenant](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/knex-tenant-isolation-helpers.svg)
 
 **Shared tables.** One table per aggregate, a `tenant_id` column, and every statement confined
 by the kit instead of by a condition written by hand:
@@ -585,7 +652,8 @@ no tenant raises `NoCurrentTenantError` before any SQL. The three keep the condi
 the statement: SQL binds `and` before `or`, so `.orWhere*` and `.or` at the top of their builder
 throw `UngroupedOrError` and the alternatives go in a group,
 `.where((either) => either.where(a).orWhere(b))`; the text of a `whereRaw`, or a `knex.raw` given
-to a where, is kept in parentheses as one conjunct, with its bindings; `clearWhere()` and
+to any where (`where`, `whereIn`, `whereBetween`, `whereNull`, `whereLike`...) as its condition,
+its column, a value or a bound, is kept in parentheses as one conjunct, with its bindings; `clearWhere()` and
 `clear('where')` throw `ClearedTenantConditionError`. An `orHaving` applies after the where, and
 is free. A read model of tenant data passes
 `tenant: scope` to `KnexReadModelTable` and `KnexReadModelStore`: each row is written with the
@@ -650,7 +718,8 @@ maxTenants: 20 })` opens one knex (one bounded pool) per tenant on first use. At
 accept more than `maxTenants * pool.max` connections per instance of the application. Work holds
 the instance of its tenant by a lease (`databases.lease(tenantId, (knex) => ...)`): an instance is
 closed only when no work holds it, the least recently used first, and work for another tenant
-waits for a place instead of opening beyond the bound. `createTenantRoutedUnitOfWork(databases,
+waits for a place instead of opening beyond the bound. An idle instance that cannot be closed
+gives its place all the same, and `onCloseFailure(error, tenantId)` is told. `createTenantRoutedUnitOfWork(databases,
 scope)` is the unit of work and `KnexContext`: each transaction holds a lease on the database of
 the tenant of the work until it ends; every statement runs inside it
 (`StatementOutsideUnitOfWorkError` otherwise, so queries go through the unit of work too), work
@@ -666,7 +735,7 @@ filters and the scope of the actor, the keyset of a cursor page, the total order
 tie-breaker, the window. `predicateToKnex(builder, predicate, columns)` adds the filters alone,
 for a count. `columns` maps each field of the read model to its column, and is the only source
 of identifiers: every value is a binding, a text search is `like ? escape ?` with `%`, `_` and
-`\` escaped.
+`\` escaped. `containsIgnoringCase` and `startsWithIgnoringCase` are the same search as an `ILIKE`, which PostgreSQL folds with the locale of the database (the rule and its limits are in the README of the kernel, "What a criteria means"); no b-tree index serves it, a GIN index of `pg_trgm` on the column does.
 
 ```ts
 // infrastructure/persistence/knex-appointment-queries.reader.ts
@@ -686,7 +755,8 @@ async search(criteria: ScopedCriteria<AppointmentRow>): Promise<Page<Appointment
 A cursor page is fetched one row longer than asked, which is how `pageOfPlan` knows whether
 another follows; an offset page takes its total from a second statement
 (`predicateToKnex(...).count()`). A field declared `nullable` is ordered `nulls last`
-ascending and `nulls first` descending on every dialect.
+ascending and `nulls first` descending. The criteria are written for PostgreSQL, as the read
+models are: a search that ignores case is an `ILIKE`.
 
 **Strings.** A text column is ordered and compared by range in the collation of the column;
 criteria order strings by code point. Declare the text columns that are sorted or compared
@@ -701,9 +771,10 @@ An integer is `integer`: a `bigint` comes back as a string from the driver.
 // the migration
 await knex.schema.withSchema('scheduling').createTable('appointment_list', (table) => {
   table.text('id').primary();
-  table.text('status').notNullable();
-  table.datetime('starts_at', { useTz: true, precision: 3 }).notNullable();
+  table.text('status').nullable(); // NULL in a deleted row, as every column of the row
+  table.datetime('starts_at', { useTz: true, precision: 3 }).nullable();
   readModelColumns(table); // last_event_id, last_event_at, last_event_version, deleted
+  table.check('deleted or (status is not null and starts_at is not null)', [], 'appointment_list_live_rows_whole');
 });
 
 // infrastructure/persistence/knex-appointment-list.repository.ts
@@ -722,15 +793,24 @@ export class KnexAppointmentList extends KnexReadModelStore<AppointmentRow> impl
 
 Every write goes through `TableReadModelStore` of the kernel: a row is written only if its
 event is newer than the one it holds, on the executor of the unit of work, so the row and the
-processed-event mark commit together. A removed row stays in the table with `deleted` set:
-a query of your own on the table leaves those rows out, and so does a unique index
-(`WHERE NOT deleted`). `store.table` is what `ProjectionRebuild` takes; the rebuild is
+processed-event mark commit together. A removed row stays in the table as a trace, with `deleted`
+set: its key and its stamp, and NULL in every other column, which is why every column of the row
+is nullable. A deletion of a key the table does not hold yet leaves the same trace. A check
+constraint keeps the live rows whole (`check (deleted or (status is not null and starts_at is
+not null))`), a query of your own on the table leaves the deleted rows out (`deleted = false`),
+and a table whose columns refuse NULL is refused with `ReadModelTableNotReadyError` before the first trace is written, from one read of the columns of the table
+([What a deleted row leaves](../../docs/concepts/cqrs.md#the-table-of-a-read-model-and-what-a-deleted-row-leaves)). An application does not wait for that first trace: `tableState()` of a `KnexReadModelStore` reads its table as the store does before its first trace, for the columns it maps and no other, and `ReadModelTables` of the kernel asks it of every store the application lists, then refuses with `ReadModelTablesNotReadyError`, which names each table that is not ready, what keeps it from it and the migration to write in two steps, and each table it could not read; a generated project keeps the list, checks at its start the tables of the contexts it hosts, and `npm run db:read-models` checks it before a deployment ([Every table checked at the start, and before a deployment](../../docs/concepts/cqrs.md#every-table-checked-at-the-start-and-before-a-deployment)). `store.table` is what `ProjectionRebuild` takes; the rebuild is
 PostgreSQL only (a copy `<table>__rebuild` made `LIKE ... INCLUDING ALL`, the keys written
 meanwhile in `<table>__touched`, the swap by rename in one transaction) and its guarantees
 and limits are in the README of `@ddd-ts-kit/kernel` ("Rebuild"). The store passes
 `criteriaContract` and `readModelStoreContract` of `@ddd-ts-kit/testing/contracts`, on PGlite
 and on PostgreSQL 18.
-Criteria and read models were never run on MySQL or SQLite.
+Read models are PostgreSQL only: a `KnexReadModelStore` (a `KnexReadModelTable`) built on a knex
+instance of another database is refused by name, `The read model of @ddd-ts-kit/knex runs on
+PostgreSQL, and this knex speaks sqlite`, when it is built, or at its first statement under
+database per tenant, where the database is known only inside a unit of work. Its stamps, the
+trace of a deleted row and the rebuild rely on `timestamptz`, `boolean` and the catalog of
+PostgreSQL; on SQLite they answered wrong before they failed.
 
 ## Personal data erasure
 
@@ -810,10 +890,11 @@ every copy, and `auditedPersonalDataRetention` of `@ddd-ts-kit/audit` records ea
   the effects of the handler, and disappears with them if it fails.
 
 The life of one record in the `outbox` table. The relay of `@ddd-ts-kit/events` drives it through
-`claimBatch`, `markPublished` and `markFailed`; `retryDead`, `purgePublished` and `stats` are
+`claimBatch`, `markPublished`, `markFailed` and `postpone` (a record held for order behind an
+earlier one of its key: it waits, untried); `retryDead`, `purgePublished` and `stats` are
 called by an operator or a scheduled job, never by the relay:
 
-![A record is appended pending by the commit of the command; the relay claims it when due and publishes it, then marks it published, and purgePublished removes it later; a failed publication leaves it pending, retried after an exponential backoff; after the last attempt it is dead until retryDead puts it back pending; stats counts pending, failed and dead records](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/transactional-outbox-record-lifecycle.svg)
+![A record is appended pending by the commit of the command; the relay claims it when due and publishes it, then marks it published, and purgePublished removes it later; a failed publication leaves it pending, retried after an exponential backoff; after the last attempt it is dead until retryDead puts it back pending; stats counts pending, failed and dead records](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/transactional-outbox-record-lifecycle.svg)
 
 ## Event store
 

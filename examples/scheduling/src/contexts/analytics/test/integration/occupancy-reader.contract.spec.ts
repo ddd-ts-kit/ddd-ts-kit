@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { anExecutionContext } from '@ddd-ts-kit/testing';
-import { Criteria, cursorPage, offsetPage, scoped, type ReadScope, FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { Criteria, cursorPage, offsetPage, scoped, type ReadScope } from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { openTestDatabase, type TestDatabase } from '@/platform/database/open-test-database';
 import type { Occupancy, OccupancyReader } from '@/contexts/analytics/application/ports/occupancy-reader.port';
 import type { Outcome, OutcomeRegister } from '@/contexts/analytics/application/ports/outcome-register.port';

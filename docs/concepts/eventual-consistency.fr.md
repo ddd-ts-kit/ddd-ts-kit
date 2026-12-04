@@ -1,5 +1,5 @@
 [English](eventual-consistency.md) · **Français**
-<!-- translation-of: eventual-consistency.md sha256:e89f171d8775d363 -->
+<!-- translation-of: eventual-consistency.md sha256:37bc7828e2d5e43e -->
 
 # La cohérence à terme, expliquée à un responsable produit
 
@@ -132,11 +132,14 @@ Les questions 5 et 6 ci-dessus ont une réponse courte dans le code. Une ligne d
 lecture retient l'événement qui l'a modifiée en dernier (son `EventStamp`), et un événement
 entrant ne modifie la ligne que s'il est plus récent (`isNewer`). Un doublon porte le même
 tampon, un événement en retard un tampon plus ancien : ni l'un ni l'autre ne change rien.
-`ReadModelStore.upsertIfNewer` fait cette comparaison à chaque écriture :
+`ReadModelStore.upsertIfNewer` fait cette comparaison à chaque écriture. Les deux noms viennent
+de la racine de `@ddd-ts-kit/kernel`, et `EventStamp` est un `type` qu'un objet-valeur peut
+tenir : un agrégat qui garde le tampon du dernier fait entendu refuse de la même façon un fait
+plus ancien. Le *store*, pour une ligne :
 
 <!-- checked sample -->
 ```ts
-import { ReadModelStore, stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, stampOf, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 // availability : une ligne par créneau, alimentée par les événements d'appointments.
 interface OpenSlotRow {
@@ -160,8 +163,23 @@ export async function project(slots: OpenSlots, event: SlotEvent, open: boolean)
 ```
 
 L'ordre par instant repose sur l'horloge du producteur ; quand l'amont fournit une version par
-clé, `stampOf(event, version)` la porte et l'ordre ne dépend plus des horloges. Les projections
-du kit sont écrites de cette façon ([CQRS tel qu'il est employé ici](cqrs.fr.md)).
+clé, `stampOf(event, version)` la porte et l'ordre ne dépend plus des horloges. Chaque
+événement qui écrit une clé devrait être tamponné de la même façon, avec une version ou sans :
+entre un de chaque les instants décident, ce qui n'est pas un ordre
+([une seule sorte de tampon par clé](cqrs.fr.md#quelle-écriture-pour-quel-événement)). Les projections
+du kit sont écrites de cette façon ([CQRS tel qu'il est employé ici](cqrs.fr.md)). Une
+suppression est ordonnée de la même façon, même livrée avant la création qu'elle suit : elle
+laisse une trace sous sa clé
+([ce que laisse une ligne supprimée](cqrs.fr.md#la-table-dun-modèle-de-lecture-et-ce-que-laisse-une-ligne-supprimée)).
+
+L'exemple écrit toute la ligne, si bien que n'importe quel événement peut arriver le premier. Un
+événement qui ne fait que changer une partie d'une ligne (un créneau déplacé, une note ajoutée)
+n'est juste que si les événements de sa clé sont appliqués dans l'ordre : le registre refuse de
+remonter le temps, et ne peut pas remettre un changement arrivé avant la création de sa ligne ou
+après un changement plus tardif. `ReadModelStore.updateIfNewer` écrit un tel changement et répond
+`missing` quand la ligne n'est pas là ; quelles alimentations gardent l'ordre d'une clé, et que
+faire de `missing` sur chacune, est dans
+[quelle écriture pour quel événement](cqrs.fr.md#quelle-écriture-pour-quel-événement).
 
 ## Limites et cas où s'en passer
 

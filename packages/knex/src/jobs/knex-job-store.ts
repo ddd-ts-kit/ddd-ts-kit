@@ -1,5 +1,5 @@
 import type { Knex } from 'knex';
-import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel';
+import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel/application';
 import {
   tenantKeyOf,
   type ClaimedJob,
@@ -42,19 +42,19 @@ export class KnexJobStore implements JobStore {
   async add(job: NewJob): Promise<EnqueuedJob> {
     const executor = this.context.executor();
 
-    const inserted: unknown[] = await this.rows(executor)
-      .insert(rowOf(job))
-      .onConflict(['name', 'tenant_id', 'idempotency_key'])
-      .ignore()
-      .returning('id');
+    // Any conflict, the key as the id: a job already kept is answered, never raised into the transaction of the command.
+    const inserted: unknown[] = await this.rows(executor).insert(rowOf(job)).onConflict().ignore().returning('id');
 
-    if (inserted.length === 1 || job.idempotencyKey === undefined) {
+    if (inserted.length === 1) {
       return { id: job.id, duplicate: false };
     }
 
-    const kept = await this.rows(executor)
-      .where({ name: job.name, tenant_id: tenantKeyOf(job.enqueuedBy), idempotency_key: job.idempotencyKey })
-      .first('id');
+    const kept =
+      job.idempotencyKey === undefined
+        ? undefined
+        : await this.rows(executor)
+            .where({ name: job.name, tenant_id: tenantKeyOf(job.enqueuedBy), idempotency_key: job.idempotencyKey })
+            .first('id');
 
     return { id: kept?.id ?? job.id, duplicate: true };
   }
@@ -76,6 +76,7 @@ export class KnexJobStore implements JobStore {
           .update({
             status: 'running',
             attempts: transaction.raw('?? + 1', ['attempts']),
+            claims: transaction.raw('?? + 1', ['claims']),
             lease_until: new Date(request.now.getTime() + request.leaseMs),
           });
       }
@@ -183,10 +184,10 @@ export class KnexJobStore implements JobStore {
       .limit(limit);
   }
 
-  /** Changes the row only while this attempt holds it. */
+  /** Changes the row only while the claim of this lease holds it. */
   private async holding(lease: JobLease, change: Readonly<Record<string, unknown>>): Promise<boolean> {
     const changed = await this.rows(this.context.executor())
-      .where({ id: lease.id, status: 'running', attempts: lease.attempt })
+      .where({ id: lease.id, status: 'running', claims: lease.claim })
       .update(change);
 
     return changed === 1;

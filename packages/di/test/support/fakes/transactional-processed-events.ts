@@ -1,4 +1,4 @@
-import type { ProcessedEventStore } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore } from '@ddd-ts-kit/kernel/application';
 import { TransactionalJournal } from './transactional-journal';
 
 /**

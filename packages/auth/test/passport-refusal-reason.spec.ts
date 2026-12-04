@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { passportPrincipal, type PassportStrategyLike } from '../src/passport';
 
 const ada: Actor = { id: 'ada', type: 'user', roles: ['accountant'], attributes: {} };

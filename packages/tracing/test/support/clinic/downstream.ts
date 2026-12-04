@@ -1,13 +1,5 @@
-import {
-  AggregateRoot,
-  Command,
-  CommandBus,
-  Logger,
-  Repository,
-  err,
-  ok,
-  type IntegrationEvent,
-} from '@ddd-ts-kit/kernel';
+import { AggregateRoot, err, ok, Repository } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, Logger, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule, type ContextModule, type EventContract } from '@ddd-ts-kit/di';
 import { traceLogFields } from '../../../src';
 

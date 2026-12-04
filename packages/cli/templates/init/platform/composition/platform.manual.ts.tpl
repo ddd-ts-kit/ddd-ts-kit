@@ -13,8 +13,6 @@ import type {
   {{/if}}
   ExecutionScope,
   IdGenerator,
-  InMemoryCommandBus,
-  InMemoryQueryBus,
   IntegrationEventPublisher,
   IntegrationEventSubscriber,
   JobQueue,
@@ -25,7 +23,11 @@ import type {
   {{#if cache.rateLimit}}
   RateLimiter,
   {{/if}}
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import type { InMemoryCommandBus, InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
+{{#if persistence.hasDatabase}}
+import type { ReadModelTables } from '@ddd-ts-kit/kernel/read-model';
+{{/if}}
 {{#if queue.stored}}
 import type { JobStore } from '@ddd-ts-kit/scheduling';
 {{/if}}
@@ -41,6 +43,9 @@ import type { EventSourcing } from '{{alias.platform}}/event-sourcing/create-eve
 import type { Files } from '{{alias.platform}}/files/create-files{{alias.ext}}';
 {{/if}}
 import type { BackgroundJobs } from '{{alias.platform}}/jobs/background-jobs{{alias.ext}}';
+{{#if search.opensearch}}
+import type { SearchIndexes } from '{{alias.platform}}/search/search-indexes{{alias.ext}}';
+{{/if}}
 
 /** Wraps an adapter from outside: a span for its kind and, for what leaves the process, the default policy unless it states its own. */
 type Adapt = <T extends object>(instance: T, info: AspectInfo) => T;
@@ -65,6 +70,10 @@ export interface Platform {
   /** The provider itself: what the outbox relay delivers to. */
   readonly eventBus: IntegrationEventPublisher;
   readonly persistence: Persistence;
+  {{#if persistence.hasDatabase}}
+  /** The listed read model tables of these contexts, which an application checks in one pass when it starts, before an event reaches a store. */
+  readModelTables(contexts: readonly string[]): ReadModelTables;
+  {{/if}}
   /** Asks the policies about one element, then the authorizer: for the rules that need loaded state. */
   readonly access: Access;
   /**
@@ -114,5 +123,9 @@ export interface Platform {
   {{#if files.any}}
   /** Where files live, the keys they are stored under and the staging that keeps them consistent with the database: never their content in a table. */
   readonly files: Files;
+  {{/if}}
+  {{#if search.opensearch}}
+  /** The read models of OpenSearch, with the transport and the tenancy of the platform: what the adapter of a read model port is built from. */
+  readonly search: SearchIndexes;
   {{/if}}
 }

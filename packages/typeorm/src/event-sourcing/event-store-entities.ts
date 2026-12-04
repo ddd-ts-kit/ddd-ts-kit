@@ -1,5 +1,5 @@
 import { EntitySchema, type EntitySchemaColumnOptions } from 'typeorm';
-import { EVENT_STORE_TABLES, type EventStoreTablesOptions } from '@ddd-ts-kit/kernel';
+import { EVENT_STORE_TABLES, type EventStoreTablesOptions } from '@ddd-ts-kit/kernel/event-sourcing';
 import { INSTANT } from '../columns/instant';
 import { RIGHT_NOW } from '../columns/right-now';
 

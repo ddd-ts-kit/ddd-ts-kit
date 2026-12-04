@@ -1,5 +1,5 @@
 [English](domain-and-integration-events.md) · **Français**
-<!-- translation-of: domain-and-integration-events.md sha256:2c9c3f2a096dff10 -->
+<!-- translation-of: domain-and-integration-events.md sha256:1c3e713dae6780b2 -->
 
 # Événements du domaine et événements d'intégration
 
@@ -39,11 +39,11 @@ import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
 // contexts/scheduling/domain/events/appointment-booked.event.ts (simplifié)
 export class AppointmentBooked extends NamedDomainEvent('scheduling.appointment.booked') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly slot: Slot, // un type du modèle, que les consommateurs ne voient jamais
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 ```
@@ -131,7 +131,7 @@ La déclaration complète est dans [Concevoir la charge utile](#concevoir-la-cha
    mettre en file les événements enregistrés. Une fois que le gestionnaire de commande a rendu la
    main, ils sont distribués aux gestionnaires du même contexte, dans la transaction de la
    commande, avant sa validation. Le gestionnaire de commande écrit
-   `await this.appointments.save(appointment)` et rien d'autre : ni `pullEvents()`, ni
+   `await this.appointments.save(appointment)` et rien d'autre : ni `takeRecordedEvents()`, ni
    distributeur (`domain-events/dispatched-on-save`, [ARCHITECTURE.fr.md](../ARCHITECTURE.fr.md)
    section 4, « Événements du domaine »).
 
@@ -139,7 +139,7 @@ La déclaration complète est dans [Concevoir la charge utile](#concevoir-la-cha
 
    ```ts
    await this.appointments.save(appointment);
-   await this.dispatcher.dispatch(appointment.pullEvents()); // refusé : domain-events/dispatched-on-save
+   await this.dispatcher.dispatch(takeRecordedEvents(appointment)); // refusé : domain-events/dispatched-on-save
    ```
 
    écrivez le `save` seul :
@@ -147,7 +147,8 @@ La déclaration complète est dans [Concevoir la charge utile](#concevoir-la-cha
    <!-- checked sample -->
    ```ts
    // contexts/scheduling/application/commands/book-appointment/book-appointment.handler.ts (simplifié)
-   import { AggregateRoot, Clock, Command, IdGenerator, Repository } from '@ddd-ts-kit/kernel';
+      import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+   import { Clock, Command, IdGenerator } from '@ddd-ts-kit/kernel/application';
    import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
    interface Slot {
@@ -198,7 +199,8 @@ La déclaration complète est dans [Concevoir la charge utile](#concevoir-la-cha
    <!-- checked sample -->
    ```ts
    // contexts/scheduling/application/integration/publishers/appointment-booked.publisher.ts (simplifié)
-   import { IdGenerator, IntegrationEventPublisher, type DomainEvent } from '@ddd-ts-kit/kernel';
+      import type { DomainEvent } from '@ddd-ts-kit/kernel';
+   import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
    import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
    import type { IntegrationEventDefinition } from '@ddd-ts-kit/events';
 
@@ -267,7 +269,13 @@ La déclaration complète est dans [Concevoir la charge utile](#concevoir-la-cha
    <!-- checked sample -->
    ```ts
    // contexts/notification/application/integration/handlers/scheduling-appointment-booked.integration-handler.ts (simplifié)
-   import { AuthorizedCommand, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+      import {
+     AuthorizedCommand,
+     CommandBus,
+     systemActor,
+     type Actor,
+     type IntegrationEvent,
+   } from '@ddd-ts-kit/kernel/application';
    import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
    import type { IntegrationEventDefinition } from '@ddd-ts-kit/events';
 
@@ -326,6 +334,16 @@ peut enregistrer un agrégat : ses événements rejoignent la file derrière ceu
 selon la même règle d'ordre, sans récursion. Un gestionnaire peut ajouter une ligne à l'outbox.
 Puis la transaction est validée, et les gestionnaires de la phase `after-commit` s'exécutent.
 
+Les gestionnaires des deux phases s'exécutent dans le contexte d'exécution du `save` qui a
+enregistré l'événement : son tenant, son acteur, son identifiant de corrélation. Cela compte
+quand une commande s'exécute dans une autre pour un autre tenant (un relais qui n'en a pas, qui
+remet chaque message à l'organisation à laquelle il appartient) : la commande interne rejoint
+l'unité de travail de la commande englobante, ses événements sont distribués à la fin de
+celle-ci, et ce que leurs gestionnaires publient porte toujours le tenant de la commande interne.
+Un repository enveloppé à la main prend le scope en troisième argument :
+`dispatchingOnSave(repository, () => dispatcher, () => scope)` ; sans lui, les gestionnaires
+s'exécutent dans le contexte de l'unité de travail.
+
 | | Garanties | Quand il échoue | Livraison |
 |---|---|---|---|
 | gestionnaire `before-commit` (par défaut) | s'exécute une fois tous les `save` de la commande faits (quand le gestionnaire de commande a rendu la main), dans sa transaction ; ce qu'il écrit est validé ou annulé avec le changement d'état | la commande échoue et tout est annulé | dans la transaction : exactement avec la validation |
@@ -342,14 +360,7 @@ Puis la transaction est validée, et les gestionnaires de la phase `after-commit
 import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
-class AppointmentBooked extends NamedDomainEvent('scheduling.appointment.booked') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+class AppointmentBooked extends NamedDomainEvent('scheduling.appointment.booked') {}
 
 /** Un tableau des créneaux libres gardé dans un cache : le rafraîchir peut échouer sans dommage. */
 export abstract class AvailabilityBoard {
@@ -377,24 +388,15 @@ les adaptateurs des ORM, si bien que quelques lignes montrent quand chaque phase
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
-  AggregateRoot,
+import { NamedDomainEvent, AggregateRoot, Repository, type DomainEvent } from '@ddd-ts-kit/kernel';
+import {
   InMemoryDomainEventDispatcher,
   InMemoryUnitOfWork,
-  Repository,
   dispatchingOnSave,
   unitOfWorkStage,
-  type DomainEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 
-class SlotHeld extends NamedDomainEvent('scheduling.slot.held') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+class SlotHeld extends NamedDomainEvent('scheduling.slot.held') {}
 
 class Slot extends AggregateRoot {
   static hold(id: string, now: Date): Slot {
@@ -513,38 +515,48 @@ contiendrait la ligne d'outbox est terminée.
 
 | Ce qui échoue | Résultat |
 |---|---|
-| un `save` | il ne retire rien : ses événements restent sur l'agrégat et n'atteignent aucun gestionnaire ; l'unité de travail est annulée, les événements des `save` précédents sont abandonnés |
+| un `save` | il ne retire rien : ses événements restent sur l'agrégat et n'atteignent aucun gestionnaire ; l'unité de travail est annulée, les événements des `save` précédents n'atteignent aucun gestionnaire et retournent à leurs agrégats |
 | le gestionnaire de commande, après un `save` | les événements en file sont abandonnés : aucun gestionnaire d'aucune phase ne s'exécute |
 | un gestionnaire `before-commit` | la commande échoue avec ce qu'il a levé ; annulation ; les événements encore en attente sont abandonnés ; aucun gestionnaire `after-commit` ne s'exécute |
 | la validation | annulation ; aucun gestionnaire `after-commit` ne s'exécute, aucune ligne d'outbox n'existe |
 | un gestionnaire `after-commit` | rien n'est défait : l'état est validé et la commande réussit |
 
-Les événements retirés par un `save` d'une unité de travail annulée sont abandonnés et jamais
-remis sur l'instance de l'agrégat. Une nouvelle tentative (retry) exécute à nouveau la commande sur
-des agrégats rechargés, qui enregistrent à nouveau leurs événements ; ceux-ci sont distribués une
-seule fois. Une instance d'agrégat d'une commande qui a échoué n'est pas réutilisée.
+Une unité de travail annulée remet les agrégats qu'elle a sauvegardés comme elle les a trouvés : à
+la version où ils ont été chargés, avec les événements que ses `save` avaient pris. Une nouvelle
+tentative (retry) peut exécuter à nouveau la commande sur des agrégats rechargés ou sauvegarder les
+mêmes instances ; dans les deux cas leurs événements sont distribués une seule fois.
+`InMemoryUnitOfWork` est annulée elle aussi : les magasins en mémoire défont ce que le travail a écrit
+(`onRollback`, une `RollbackMap`), l'outbox en mémoire comprise, et les agrégats sont rendus.
 
 ### Où vit la file
 
-La file appartient à une portée ouverte par `withinUnitOfWork(work, transaction)` du kernel,
-dans un `AsyncLocalStorage`. Chaque `UnitOfWork.run` du kit est construit dessus
-(`InMemoryUnitOfWork`, drizzle, knex, prisma, typeorm), si bien qu'un `run` appelé directement
-par un consommateur ou un script a le même déroulé qu'une commande. `unitOfWorkMiddleware`
-l'appelle aussi : une commande est couverte même avec une `UnitOfWork` propre au projet qui ne le
-fait pas.
+La file appartient à une portée ouverte par l'unité de travail que rend
+`unitOfWorkOver(transaction)` du kernel, dans un `AsyncLocalStorage`. Chaque `UnitOfWork` du kit
+est construite dessus (`InMemoryUnitOfWork`, drizzle, knex, prisma, typeorm), si bien qu'un `run`
+appelé directement par un consommateur ou un script a le même déroulé qu'une commande.
+`unitOfWorkMiddleware` ne fait qu'appeler `run` : une `UnitOfWork` propre au projet qui n'ouvre
+aucune portée est refusée avant le gestionnaire (`UnscopedUnitOfWorkError`).
 
 - Un `run` imbriqué, ou une commande envoyée depuis une unité de travail par un gestionnaire,
   rejoint la portée en cours : une seule distribution, à la fin de la plus externe, et la phase
   `after-commit` après la validation de la plus externe.
 - Deux commandes concurrentes ne partagent jamais une portée.
-- Un projet qui écrit sa propre `UnitOfWork` construit `run` dessus, et exécute
+- Deux bases de données n'en partagent jamais une non plus : une unité de travail exécutée dans
+  celle d'une autre base de données ouvre sa propre transaction, distribue ses événements avant
+  sa propre validation et exécute ses gestionnaires `after-commit` après elle.
+- Une unité de travail est validée ou annulée en entier : dès qu'un `run` imbriqué a échoué,
+  elle n'est plus validée. Quand le travail a intercepté cet échec et continué, le `run` le plus
+  externe est rejeté avec une `UnitOfWorkAbortedError` dont il est la `cause`, et aucun événement
+  n'est distribué.
+- Un projet qui écrit sa propre `UnitOfWork` la construit sur `unitOfWorkOver`, et exécute
   `unitOfWorkContract` de `@ddd-ts-kit/testing/contracts`, qui fait échouer un adaptateur qui
   l'aurait oublié :
 
 <!-- checked sample -->
 ```ts
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { withinUnitOfWork, type UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
 
 /** Le pilote du projet : commence, appelle, valide quand le travail est résolu, annule quand il est rejeté. */
 interface Ledger {
@@ -558,22 +570,21 @@ interface LedgerTransaction {
 export class LedgerUnitOfWork implements UnitOfWork {
   private readonly current = new AsyncLocalStorage<LedgerTransaction>();
 
+  // Appelée pour ouvrir une transaction seulement : un run imbriqué rejoint celle en cours.
+  private readonly unitOfWork = unitOfWorkOver((work) =>
+    this.ledger.transaction((transaction) => this.current.run(transaction, work)),
+  );
+
   constructor(private readonly ledger: Ledger) {}
 
   run<T>(work: () => Promise<T>): Promise<T> {
-    return withinUnitOfWork(work, (scoped) => {
-      if (this.current.getStore() !== undefined) {
-        return scoped(); // un run imbriqué rejoint la transaction en cours
-      }
-
-      return this.ledger.transaction((transaction) => this.current.run(transaction, scoped));
-    });
+    return this.unitOfWork.run(work);
   }
 }
 ```
 
 `transaction` commence, appelle ce qu'on lui donne, valide quand c'est résolu et annule quand
-c'est rejeté. `withinUnitOfWork` fait le reste.
+c'est rejeté. `unitOfWorkOver` fait le reste.
 
 Le contrat est exécuté par les quatre *packages* d'ORM sur PGlite, dans le processus. Les
 *packages* knex, prisma et typeorm l'exécutent aussi sur un vrai PostgreSQL quand
@@ -597,7 +608,7 @@ transaction. Ce qu'il faut vérifier lors de la mise à jour :
 |---|---|
 | un gestionnaire qui comptait s'exécuter entre deux `save` d'une commande | il s'exécute maintenant après les deux : lisez l'état dont il a besoin dans ce qui est enregistré, ou scindez la commande |
 | un gestionnaire avec un effet hors de la base de données (une *gateway*, un cache, un appel distant) | déclarez-le `phase: 'after-commit'`, ou placez le travail derrière un événement d'intégration quand il ne doit pas être perdu ; `domain-events/transactional-before-commit` le signale |
-| sa propre `UnitOfWork` | construisez `run` sur `withinUnitOfWork` et exécutez `unitOfWorkContract` |
+| sa propre `UnitOfWork` | construisez-la sur `unitOfWorkOver` et exécutez `unitOfWorkContract` |
 | son propre `DomainEventDispatcher` | `dispatch(events, phase?)` et `on(name, handler, { phase }?)` : respectez la phase, et ne rejetez jamais dans la phase `after-commit` |
 | un gestionnaire d'événement du domaine qui envoie une commande | envoyée avant la validation, la commande rejoint l'unité de travail en cours : ses événements sont distribués avec les autres, pas avant qu'elle rende la main. Envoyée après la validation, elle ouvre une unité de travail à elle |
 | un appel à `apartFromDomainEventFlow` | retiré de `@ddd-ts-kit/kernel`, sans remplacement : voir la ligne ci-dessus |
@@ -663,6 +674,7 @@ L'application d'exemple déclare le même événement avec class-validator
 | Des données personnelles ? | Seulement quand un consommateur en a besoin. Un *broker* conserve les messages ; l'enveloppe ne porte aucun acteur par défaut pour la même raison (README des événements) |
 | Un fait ou une instruction ? | Un fait. `scheduling.appointment.booked`, pas « send-reminder » : le producteur ne sait pas ce que font les consommateurs |
 | Des consommateurs sensibles à l'ordre ? | Placez une version ou une séquence de l'agrégat dans la charge utile : l'ordre n'est pas garanti par défaut (voir [Livraison et idempotence](delivery-and-idempotency.fr.md)) |
+| Un gestionnaire qui lit une projection alimentée par le même événement ? | Dans le processus, les projections d'un événement s'appliquent avant les gestionnaires qui y réagissent, quel que soit l'ordre des modules. Sur un broker, chaque consommateur a sa propre file et rien ne les ordonne : le gestionnaire lit ce dont il a besoin dans la charge utile, ou échoue et est relivré jusqu'à ce que la ligne soit là |
 | Descriptions des champs | Écrites dans le schéma : elles passent dans le catalogue et dans le document AsyncAPI |
 
 Il existe un vrai compromis entre les événements maigres (identifiants seuls, les consommateurs
@@ -673,6 +685,12 @@ défait l'autonomie que l'événement devait apporter.
 
 ## Ce que fournit le kit
 
+- Un événement du domaine a un rang et une identité qu'il n'écrit pas lui-même. L'agrégat qui
+  l'enregistre lui donne son rang dans son histoire, à partir de 1 (`rankOf(event)`), et
+  `eventIdOf(event)` vaut `<name>:<aggregateId>:<rang>` : rien n'est tiré, si bien que l'événement
+  qu'une sauvegarde distribue et le même événement relu depuis un flux n'en font qu'un.
+  `stampOf(event)` porte le rang comme version de la ligne d'un modèle de lecture, ce qui ordonne
+  les événements qu'une commande enregistre au même instant.
 - `defineIntegrationEvent` donne le type de la charge utile, valide ce qui est publié et ce qui
   est consommé, et alimente le catalogue et le document AsyncAPI générés
   (`events/defined-in-published-language`).

@@ -3,29 +3,33 @@ import type { Name } from '../../naming';
 import type { RenderContext } from '../../templating';
 import { emit } from '../emit';
 import { named } from '../named';
-import { WITH_DATABASE } from '../../stack/with-database';
-import type { Scope } from '../scope';
+import type { Reading, Scope } from '../scope';
 import { vars } from '../vars';
 import { wire } from '../wire';
 import { generateEventSourcedRepository } from './generate-event-sourced-repository';
 import { isEventSourced } from './is-event-sourced';
+import { noteTheMigration } from './note-the-migration';
 import { declareStorage } from './declare-storage';
 import { personalVars } from './personal-data/personal-vars';
 import { REPOSITORY_ADAPTERS } from './repository-adapter';
 import { repositoryPrefix } from './repository-prefix';
 
 /** The port of the repository of an aggregate, the adapter of the ORM of the stack, the fake and the contract both pass. */
-export function generateRepository(scope: Scope, aggregate: Name): RenderContext {
+/** The flags of `generate repository` its files are written from. */
+export type RepositoryFlags = Reading<'erasure' | 'personal' | 'retention' | 'subject', 'tenant-scoped'>;
+
+export function generateRepository(scope: Scope<RepositoryFlags>, aggregate: Name): RenderContext {
   if (isEventSourced(scope, aggregate)) {
     return generateEventSourcedRepository(scope, aggregate);
   }
 
   const adapter = REPOSITORY_ADAPTERS[scope.config.stack.orm];
+  const tenant = tenantVars(scope);
 
   const context = vars(scope, {
     aggregate: named(aggregate),
     adapter: repositoryPrefix(scope.config.stack.orm),
-    tenant: tenantVars(scope),
+    tenant,
     personal: personalVars(scope),
   });
 
@@ -36,7 +40,7 @@ export function generateRepository(scope: Scope, aggregate: Name): RenderContext
     ['repository/contract.spec.ts.tpl', `test/integration/${aggregate.kebab}.repository.contract.spec.ts`],
   ]);
 
-  declareStorage(scope, context);
+  declareStorage(scope, aggregate, context);
   wire(scope, 'repository', context);
   noteTheMigration(scope);
 
@@ -44,25 +48,16 @@ export function generateRepository(scope: Scope, aggregate: Name): RenderContext
     `Fake${aggregate.pascal}Repository (test/fakes) and ${adapter.prefix}${aggregate.pascal}Repository pass the same repositoryContract (test/integration): handlers are tested with the fake.`,
   );
 
+  if (tenant['scoped'] === true) {
+    scope.ws.note(confinedFakeNote(aggregate));
+  }
+
   return context;
 }
 
-/** The specs pass on the in-process database, which builds from the schema: nothing else says that a deployed one lacks the table. */
-function noteTheMigration(scope: Scope): void {
-  const { orm } = scope.config.stack;
-
-  if (!WITH_DATABASE.includes(orm)) {
-    return;
-  }
-
-  const generate =
-    orm === 'typeorm'
-      ? 'npm run build && npm run db:generate migrations/<what-it-does>'
-      : 'npm run db:generate <what-it-does>';
-
-  scope.ws.note(
-    `The table reaches no database until \`${generate}\` writes its migration and \`npm run db:migrate\` applies it: the specs pass before that, on the in-process database.`,
-  );
+/** What the fake of a tenant-scoped aggregate does that a spec has to know: it is confined, and to which tenant when built alone. */
+function confinedFakeNote(aggregate: Name): string {
+  return `Both pass tenantIsolationContract too: Fake${aggregate.pascal}Repository is confined to the tenant of the scope it is given, \`acme\` when it is built alone. A spec about several tenants hands it the executionScope of its harness.`;
 }
 
 const TENANT_AWARE: readonly OrmStack[] = ['drizzle', 'knex', 'prisma', 'typeorm'];
@@ -74,10 +69,10 @@ const TENANT_AWARE: readonly OrmStack[] = ['drizzle', 'knex', 'prisma', 'typeorm
  * `tenantCondition`, `tenantWhere`). Defence in depth: the permission is still decided in the
  * application layer.
  */
-function tenantVars(scope: Scope): RenderContext {
+export function tenantVars(scope: Scope<Reading<never, 'tenant-scoped'>>): RenderContext {
   const { config } = scope;
   const inherited = config.stack.tenancy !== 'none' && !isControlPlane(config, scope.context.kebab);
-  const asked = scope.flags.tenantScoped || inherited;
+  const asked = scope.flags.flag('tenant-scoped') || inherited;
   const scoped = asked && TENANT_AWARE.includes(config.stack.orm);
 
   if (asked && !scoped) {

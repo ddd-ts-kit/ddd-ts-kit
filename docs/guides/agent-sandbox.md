@@ -83,7 +83,8 @@ terms:
 | `sandbox.enabled: true` | `.claude/settings.json` | every shell command of the agent runs in the sandbox (bubblewrap and socat on Linux): it writes where the sandbox allows and reaches the network through its proxy |
 | `sandbox.failIfUnavailable: true` | project | on a machine without the sandbox the session stops at startup instead of running commands unsandboxed: no silent downgrade |
 | `sandbox.allowUnsandboxedCommands: false` | project | the agent cannot run a command outside the sandbox (the `dangerouslyDisableSandbox` request is ignored): no retry around the control |
-| `sandbox.network.allowedDomains: ["registry.npmjs.org", "<git host>", ...]` | project | a command reaches the package registry, the git host of the project (read from `repository` of `package.json`, else from the `origin` remote; add your mirror if you keep one) and the hosts the install scripts of the stack download from (below), and nothing else: no exfiltration by `curl`, no package from an unknown host |
+| `sandbox.autoAllowBashIfSandboxed: false` | project | a sandboxed command is not run for being sandboxed: the key defaults to `true`, under which a bare `Bash` ask rule is skipped for every command the sandbox runs, so the allow-list would no longer be a gate; deny rules and ask rules scoped to a content hold either way (Claude Code documentation, read on 2026-10-31) |
+| `sandbox.network.allowedDomains: ["registry.npmjs.org", "<git host>", ...]` | project | a command reaches the package registry, the git host of the project (read from `repository` of `package.json`, else from the `origin` remote; add your mirror if you keep one) and the hosts the install scripts of the stack download from (below), and no other host: a request to an unknown host is stopped, so no package comes from one. The filter judges the host and the port, never what is sent: it does not stop data sent to an allowed host (a `git push` with a token of another account, a `PUT` to the registry), nor the code that a command already allowed runs, such as a spec, which reaches those hosts without a prompt. `git push` and `npm publish` stay on `ask`; a team that wants more denies the commands that send, in `permissions.deny`, and keeps its tokens out of the sandbox (the `credentials` rows below) |
 | `sandbox.filesystem.allowWrite`: the caches the install of the stack writes | project | a command writes the project, the temporary directory and these caches only: `~/.npm` with npm, the store and the cache of pnpm, `~/.cache/prisma` with Prisma (below) |
 | `sandbox.credentials.files`: `~/.ssh`, `~/.aws`, `~/.config/gcloud`, `~/.azure` denied | project | a command cannot read the keys of the developer: a prompt injection cannot send them |
 | `sandbox.credentials.envVars`: `GITHUB_TOKEN`, `GH_TOKEN`, `GITLAB_TOKEN`, `NPM_TOKEN`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `GOOGLE_APPLICATION_CREDENTIALS`, `AZURE_CLIENT_SECRET` denied | project | the variables are unset before each sandboxed command: a token in the shell of the developer is not in the shell of the agent |
@@ -91,7 +92,7 @@ terms:
 | `allowManagedPermissionRulesOnly: true` | managed settings | the permission rules of the organisation are the only ones: a project or a user file cannot widen them |
 | `permissions.disableBypassPermissionsMode: "disable"` | managed | the mode that skips every permission prompt is refused: no session runs without the gates |
 | `allowManagedHooksOnly: true` | managed | only the hooks of the organisation run; copy the hooks of the profile there, or a project file cannot keep them. A project cannot drop the production gate |
-| `strictKnownMarketplaces: [{ "source": "github", "repo": "gbourgeat/ddd-ts-kit" }]` | managed | plugins come from the marketplaces the organisation names (the kit's, or your mirror of it): no unreviewed skill |
+| `strictKnownMarketplaces: [{ "source": "github", "repo": "ddd-ts-kit/ddd-ts-kit" }]` | managed | plugins come from the marketplaces the organisation names (the kit's, or your mirror of it): no unreviewed skill |
 | `requiredMinimumVersion: "<version>"` | managed | a Claude Code older than the version named does not start: every session has the controls of that version |
 | `hooks.PreToolUse`: `production-gate.mjs` on `Bash` | project, `.claude/hooks/` | a command that names the production environment with a release action does not run without a named approval: the release authorisation of the change process, held at the moment the command would run |
 | `hooks.PreToolUse`: `change-reference.mjs` on `Edit\|Write\|MultiEdit` | project, `.claude/hooks/` | an edit of a migration or of the containers is confirmed by a person with a change reference in mind, recorded as the `Change:` trailer of the commit: the change ticket of the change process, on what reaches production otherwise than through the code |
@@ -99,6 +100,38 @@ terms:
 The managed settings live outside the repository (`managed-settings.json`, deployed by the
 platform team): `init` prints them as a block to paste, with the version left for the team to
 set. Pair the profile with level 1 for the load of the machine.
+
+Under this profile the guard of the plugin runs no program the project holds, at any hook: neither
+the `ddd-ts-kit` nor the Biome of `node_modules`. Hooks run outside the sandbox and a sandboxed
+command may write the project, so a bin started from there would have the rights of the developer.
+The guard knows the profile from `agents.profile`, at the root of the project and in every folder
+above it, and from `.claude/settings.json` at the same levels, when its `sandbox` block has
+`enabled: true` and `allowUnsandboxedCommands: false` (`doctor` reports a project that lacks one).
+The sandbox of Claude Code refuses its commands a write to that file in their working directory and
+above ([Protected paths](https://code.claude.com/docs/en/sandboxing), read on 2026-11-01), so a
+command that rewrites `ddd-ts-kit.config.json`, or leaves another one lower down, does not bring
+those runs back. No `denyWrite` line holds the config itself: `generate context`, `sdk` and the
+presets write it from inside the sandbox.
+
+What it costs: no check at the write and none at the stop. `check-file` after a write, with
+`formatOnWrite` and `dependenciesBeforeWrite`, does not run; `check` does not run when a turn ends,
+so a turn is no longer refused for architecture errors; the build gate and the next step of a story,
+the map of the contexts and the workers to resume are not answered. The session start says so in
+one line. The rules the guard reads itself keep running (a generated file, the scope of a worker,
+the lock of a fix, the size of a commit), an agent runs `npx ddd-ts-kit check` in the sandbox, and
+the pipeline and the commit gate hold those checks.
+
+Git runs in one repository under this profile: the one of the session root, the folder the session
+started in, whose `.git/config` and `.git/hooks` the sandbox protects. A nested repository, a
+submodule and a worktree of another repository are not read, and the session start and the stop say
+so of a project there; `git status` and `git diff` leave the submodules out. Git has no switch that
+turns off every driver a config names, which is why
+([ADR-0006](../adr/0006-the-regulated-guard-runs-git-in-its-root-only.md)).
+
+Two limits stay. On Codex and Copilot no such file exists, so `agents.profile` is the only sign, and
+a command they run can rewrite it. And a person still runs what `node_modules` holds, with the
+rights of the developer, at a commit or a test outside the sandbox: a project that cannot trust what
+a session left there installs again from its lockfile first.
 
 The two hooks are small Node scripts `init` writes once under `.claude/hooks/` (no `jq`, nothing
 to install), registered under `hooks.PreToolUse` of `.claude/settings.json`, owned by the team
@@ -282,7 +315,10 @@ So in a session under the regulated profile the agent writes the schema and the 
 
 When `DATABASE_URL` is set and its server does not answer (unset it to generate on the in-process database), `prisma-generate` and `typeorm-generate`
 stop before the tool, exit 3 (the code of what a session cannot do here) and say it, instead of a
-raw connection error; the command is then handed to the owner as it stands.
+raw connection error; the command is then handed to the owner as it stands. `generate` and
+`init --force` exit 3 too when they leave the schema index as it stood (the report lists it under
+`left`): no sandbox is in the way there, the note says which table would be lost, which name
+would move or which line the kit cannot read, and what to write or move by hand, and that is handed to a person as well.
 
 #### The empty files the sandbox leaves
 

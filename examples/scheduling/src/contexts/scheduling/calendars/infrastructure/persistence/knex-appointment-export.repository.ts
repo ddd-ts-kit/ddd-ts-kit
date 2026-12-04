@@ -1,4 +1,4 @@
-import { decodeCursor, encodeCursor, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { decodeCursor, encodeCursor, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { KnexContext, tenantTable } from '@ddd-ts-kit/knex';
 import {
@@ -7,7 +7,7 @@ import {
   type ExportedAppointmentPage,
 } from '@/contexts/scheduling/published-language/appointment-export.contract';
 import type { AppointmentRow } from '@/contexts/scheduling/calendars/infrastructure/persistence/appointment-row.schema';
-import { SCHEDULING_SCHEMA } from '@/contexts/scheduling/infrastructure/persistence/scheduling.schema';
+import { SCHEDULING_SCHEMA } from '@/contexts/scheduling/shared/infrastructure/persistence/scheduling.schema';
 import { AppointmentStatus } from '@/contexts/scheduling/calendars/domain/vocabularies/appointment-status.vocabulary';
 
 /** The appointments of one page of the export. */

@@ -1,4 +1,4 @@
-import { hasScope, isAnonymous, type SessionScope } from '@ddd-ts-kit/kernel';
+import { hasScope, isAnonymous, type SessionScope } from '@ddd-ts-kit/kernel/application';
 import { DeclarationError } from '@ddd-ts-kit/kernel/declarations';
 import { ForbiddenError } from '../../error/forbidden-error';
 import { UnauthorizedError } from '../../error/unauthorized-error';

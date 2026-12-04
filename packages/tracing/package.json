@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/tracing",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "Non-invasive OpenTelemetry tracing: adapters are wrapped at the composition root, the domain never knows.",
   "keywords": [
     "ddd",
@@ -16,11 +16,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/tracing"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/tracing/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/tracing/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -48,14 +48,16 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.105.0"
+    "@ddd-ts-kit/kernel": "0.119.0"
   },
   "peerDependencies": {
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/auto-instrumentations-node": ">=0.82.0",
     "@opentelemetry/context-async-hooks": ">=3.0.0",
+    "@opentelemetry/exporter-metrics-otlp-http": ">=0.300.0",
     "@opentelemetry/exporter-trace-otlp-http": ">=0.300.0",
     "@opentelemetry/resources": ">=3.0.0",
+    "@opentelemetry/sdk-metrics": ">=3.0.0",
     "@opentelemetry/sdk-node": ">=0.300.0",
     "@opentelemetry/sdk-trace": ">=3.0.0"
   },
@@ -69,6 +71,12 @@
     "@opentelemetry/exporter-trace-otlp-http": {
       "optional": true
     },
+    "@opentelemetry/exporter-metrics-otlp-http": {
+      "optional": true
+    },
+    "@opentelemetry/sdk-metrics": {
+      "optional": true
+    },
     "@opentelemetry/sdk-trace": {
       "optional": true
     },
@@ -80,17 +88,19 @@
     }
   },
   "devDependencies": {
-    "@ddd-ts-kit/audit": "0.105.0",
-    "@ddd-ts-kit/di": "0.105.0",
-    "@ddd-ts-kit/events": "0.105.0",
-    "@ddd-ts-kit/http": "0.105.0",
-    "@ddd-ts-kit/scheduling": "0.105.0",
+    "@ddd-ts-kit/audit": "0.119.0",
+    "@ddd-ts-kit/di": "0.119.0",
+    "@ddd-ts-kit/events": "0.119.0",
+    "@ddd-ts-kit/http": "0.119.0",
+    "@ddd-ts-kit/scheduling": "0.119.0",
     "@opentelemetry/api": "^1.10.0",
-    "@opentelemetry/auto-instrumentations-node": "^0.82.0",
-    "@opentelemetry/context-async-hooks": "^3.0.0",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.300.0",
-    "@opentelemetry/resources": "^3.0.0",
-    "@opentelemetry/sdk-node": "^0.300.0",
-    "@opentelemetry/sdk-trace": "^3.0.0"
+    "@opentelemetry/auto-instrumentations-node": "^0.83.0",
+    "@opentelemetry/context-async-hooks": "^3.1.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.301.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.301.0",
+    "@opentelemetry/resources": "^3.1.0",
+    "@opentelemetry/sdk-metrics": "^3.1.0",
+    "@opentelemetry/sdk-node": "^0.301.0",
+    "@opentelemetry/sdk-trace": "^3.1.0"
   }
 }

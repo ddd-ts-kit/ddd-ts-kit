@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/kernel",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "Framework-agnostic Domain-Driven Design (DDD) building blocks for TypeScript: aggregates, entities, value objects, domain events, CQRS command and query buses, unit of work and application ports, with an in-memory event bus.",
   "keywords": [
     "ddd",
@@ -18,11 +18,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/kernel"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/kernel/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/kernel/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -37,9 +37,29 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./application": {
+      "types": "./dist/application.d.ts",
+      "default": "./dist/application.js"
+    },
     "./declarations": {
       "types": "./dist/declarations.d.ts",
       "default": "./dist/declarations.js"
+    },
+    "./event-sourcing": {
+      "types": "./dist/event-sourcing.d.ts",
+      "default": "./dist/event-sourcing.js"
+    },
+    "./files": {
+      "types": "./dist/files.d.ts",
+      "default": "./dist/files.js"
+    },
+    "./infrastructure": {
+      "types": "./dist/infrastructure.d.ts",
+      "default": "./dist/infrastructure.js"
+    },
+    "./read-model": {
+      "types": "./dist/read-model.d.ts",
+      "default": "./dist/read-model.js"
     },
     "./testing": {
       "types": "./dist/testing.d.ts",

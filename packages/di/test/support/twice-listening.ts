@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { defineContextModule, type ContextModule } from '../../src';
 import { OrderPlaced, type OrderPlacedPayload } from './ordering/published-language/order-placed';

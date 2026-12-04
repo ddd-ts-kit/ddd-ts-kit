@@ -1,5 +1,5 @@
 import type { Readable } from 'node:stream';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { HandlerInput } from '../route/handler-input';
 import type { IncomingFile } from '../route/incoming-file';
 import type { RequestContext } from '../route/request-context';

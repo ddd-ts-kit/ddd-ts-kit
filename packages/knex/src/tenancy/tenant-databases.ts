@@ -1,5 +1,5 @@
 import knex, { type Knex } from 'knex';
-import { assertTenantId } from '@ddd-ts-kit/kernel';
+import { assertTenantId } from '@ddd-ts-kit/kernel/application';
 import type { TenantDatabasesOptions } from './tenant-databases-options';
 
 const DEFAULT_MAX_TENANTS = 20;
@@ -88,10 +88,13 @@ export class TenantDatabases {
   private drain(tenantId: string, pool: TenantPool): void {
     this.pools.delete(tenantId);
 
-    const drained: Promise<void> = pool.knex.destroy().finally(() => {
-      this.draining.delete(drained);
-      this.wake();
-    });
+    const drained: Promise<void> = pool.knex
+      .destroy()
+      .catch((error: unknown) => this.options.onCloseFailure?.(error, tenantId))
+      .finally(() => {
+        this.draining.delete(drained);
+        this.wake();
+      });
 
     this.draining.add(drained);
   }

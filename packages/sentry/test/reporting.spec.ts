@@ -1,5 +1,6 @@
 import { createServer, type Socket } from 'node:net';
-import { errorReportOf, executionContext, NoopErrorReporter, type Actor } from '@ddd-ts-kit/kernel';
+import { errorReportOf, executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
+import { NoopErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 import { close, defaultStackParser, isInitialized, makeNodeTransport, NodeClient } from '@sentry/node';
 import { afterEach, describe, expect, it } from 'vitest';
 import { initSentry, SentryErrorReporter } from '../src';
@@ -7,7 +8,7 @@ import { aTracker, type Tracker } from './support/a-tracker';
 import { LedgerUnavailable } from './support/ledger-unavailable';
 import { UniqueViolation } from './support/unique-violation';
 
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface ErrorReportExtensions {
     readonly deployment: 'blue' | 'green';
   }

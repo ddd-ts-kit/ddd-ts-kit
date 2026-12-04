@@ -1,10 +1,10 @@
 import type { Access } from '@ddd-ts-kit/auth';
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}
 {{#unless style.declared}}
-import type { CommandHandler } from '@ddd-ts-kit/kernel';
+import type { CommandHandler } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{#unless refusals.named}}
 import { DelegationError } from '{{alias.context}}/domain/errors/delegation.error{{alias.ext}}';

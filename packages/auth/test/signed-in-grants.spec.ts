@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { anonymousActor, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import {
   AuthorizationSetupError,
   ListingNotSupportedError,
@@ -31,7 +31,7 @@ authorizerContract(
   { describe, it, expect, beforeEach },
   {
     name: 'SignedInGrantsAuthorizer',
-    create: () => ({
+    createAuthorizer: () => ({
       authorizer,
       granted: { actor: bob, permission: editProduct },
       refused: { actor: bob, permission: issue },

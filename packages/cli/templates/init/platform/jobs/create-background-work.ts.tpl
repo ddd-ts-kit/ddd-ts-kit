@@ -1,8 +1,9 @@
 {{#if queue.processTable}}
-import type { CommandBus, JobQueue, ProcessRunner } from '@ddd-ts-kit/kernel';
+import type { CommandBus, JobQueue, ProcessRunner } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless queue.processTable}}
-import { InMemoryProcessStore, type CommandBus, type JobQueue, type ProcessRunner } from '@ddd-ts-kit/kernel';
+import type { CommandBus, JobQueue, ProcessRunner } from '@ddd-ts-kit/kernel/application';
+import { InMemoryProcessStore } from '@ddd-ts-kit/kernel/infrastructure';
 {{/unless}}
 {{#if queue.database}}
 {{#if errors.sentry}}
@@ -151,6 +152,7 @@ function backgroundJobsOn(worker: QueueWorker, traced: TracedApplication): Backg
     },
     start: () => worker.start(),
     stop: () => worker.stop(),
+    runDue: () => worker.runDue(),
   };
 }
 

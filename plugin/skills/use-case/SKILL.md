@@ -82,8 +82,8 @@ body from those fields (a string, a number or a boolean; a path parameter is rea
 any other type stays a `TODO(domain)`).
 
 `--aggregate` alone generates a command that changes an aggregate that exists: its handler receives
-the repository and writes nothing until its `TODO(domain)` is answered (load, call one intention
-method, save). Add `--creates` only when the use case is the birth of the aggregate: its handler
+the repository and refuses (`undecided`, 501) until its `TODO(domain)` is answered (load, call one
+intention method, save). Add `--creates` only when the use case is the birth of the aggregate: its handler
 calls `<Aggregate>.create`, saves and answers the identifier. A command that a job sends is almost
 never a birth: leave `--creates` out.
 
@@ -91,14 +91,12 @@ In a context divided into modules of the model (a `## Modules` section in its `C
 add `--module <module>` to every `generate` of the slice: the module whose terms the use case
 speaks. The generator refuses without it and names the modules; it finds the aggregate, events
 and ports in whatever module holds them, and writes the route and the specs of the slice in the
-module too (`<module>/presentation/http/`, `test/unit/<module>/`). The code list, the permission
-set and the route groups stay at the level of the context. A use case that needs two modules
+module too (`<module>/presentation/http/`, `<module>/test/unit/`). The codes and permissions stay at the
+root of the context, route groups and world in `shared/`. A use case that needs two modules
 belongs to the one that decides.
 
 A handler whose constructor grows long is a smell, not a limit: walk the table of
-`docs/guides/many-dependencies.md` (a middleware, an event handler, a projection, a process
-manager, one port named in the language, a domain service, or two use cases) before adding a
-dependency.
+`docs/guides/many-dependencies.md` before adding a dependency.
 
 Decide who holds the permission before you generate: in a project whose rights are roles
 (`stack.authz` `rbac`), `--grant <role>` writes the grant in `platform/auth/roles/roles.ts` and adds
@@ -113,15 +111,18 @@ qualifiers `invalid`, `unknown`, `already`, `too`, `no`, `missing`, `required` (
 a missing term is added with `--term` (`language/glossary-term`). `generate error scheduling SlotTaken forCalendar` writes
 `domain/errors/slot-taken.error.ts` (`SlotTaken`, extending `DomainRefusal`, never `...Error`),
 adds `SlotTaken: 'SLOT_TAKEN'` to `SchedulingCodes` in `<context>.codes.ts`, the factory
-`SlotTaken.forCalendar()`, and its case to the spec. Give the factory the facts of the refusal as
+`SlotTaken.forCalendar()`, and its case to the spec. Give the factory the facts as
 typed parameters, and throw it where the rule is kept:
-`throw SlotTaken.forCalendar(calendar.id, slot.startsAt)`. Seen from another place, the same
+`throw SlotTaken.forCalendar(calendar.id, slot.startsAt)`. Elsewhere, the same
 refusal gets a second factory (`generate error scheduling SlotTaken atStart`); a second code is a
 second class. Never `new` an error of `domain/errors/` (`errors/through-factory`). Facts are
-private: add `.exposing('<fact>')` in the factory only for what a client may read, never for what
-identifies a person. Declare the code in `errors` of the route (`errors/known-code`). Under
+private: add `.exposing('<fact>')` only for what a client may read, never for what
+identifies a person. Declare the code in `errors` of the route by its list member
+(`SchedulingCodes.SlotTaken`, `KitCodes.Forbidden` of `@ddd-ts-kit/kernel/application`), not a string
+(`errors/known-code`). A refusal answers 422; an entry of `src/platform/composition/platform-error-mapper.ts`
+gives its code another status wherever it is refused: `createErrorMapper({ [SchedulingCodes.UnknownCalendar]: 404 })`. Under
 `stack.refusals: factories`, read [factories.md](factories.md) first: a refusal is a factory of
-the error class of its concept instead.
+the error class of its concept.
 
 A use case that receives a file is `generate file-upload`, and its content never goes in a
 table: read [file-upload.md](file-upload.md) first (refused under `stack.storage: none` or
@@ -164,7 +165,7 @@ story states it.
    nothing saved or published on failure. The handler loads, calls one intention method,
    saves; an `if` on business state belongs in the aggregate. The save hands over the events
    the aggregate recorded, and they are dispatched once the handler has returned, before the
-   commit: no `pullEvents()`, no dispatcher in a handler
+   commit: no `takeRecordedEvents()`, no dispatcher in a handler
    (`domain-events/dispatched-on-save`). Time and identifiers come from `Clock` and
    `IdGenerator`. Arrange through the world of the context, as the generated spec does:
    `given` stores the aggregates the test starts from, built by the builders;

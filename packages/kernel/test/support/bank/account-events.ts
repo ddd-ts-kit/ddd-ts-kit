@@ -1,4 +1,4 @@
-import { defineStoredEvent, personalData, type PersonalValue, type StoredEventTypes } from '../../../src';
+import { defineStoredEvent, personalData, type PersonalValue, type StoredEventTypes } from '../../../src/application';
 import { AccountOpened, MoneyDeposited, MoneyWithdrawn, type AccountEvent } from './account';
 
 interface AccountOpenedData {

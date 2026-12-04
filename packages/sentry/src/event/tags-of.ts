@@ -1,4 +1,4 @@
-import type { ErrorReport } from '@ddd-ts-kit/kernel';
+import type { ErrorReport } from '@ddd-ts-kit/kernel/application';
 
 /** The tags an issue is searched by. The tenant only when the project asked for it. */
 export function tagsOf(report: ErrorReport, tagTenant: boolean): Record<string, string> {

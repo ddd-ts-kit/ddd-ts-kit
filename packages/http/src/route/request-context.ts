@@ -1,5 +1,5 @@
 import type { Readable } from 'node:stream';
-import type { ExecutionContext } from '@ddd-ts-kit/kernel';
+import type { ExecutionContext } from '@ddd-ts-kit/kernel/application';
 import type { RawHeaders } from './raw-headers';
 
 export interface RequestContext {

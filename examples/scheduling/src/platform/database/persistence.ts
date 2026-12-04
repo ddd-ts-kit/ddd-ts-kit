@@ -1,11 +1,6 @@
 import type { OutboxStore } from '@ddd-ts-kit/events';
-import type {
-  EventSourcingStores,
-  ExecutionScope,
-  ProcessStore,
-  ProcessedEventStore,
-  UnitOfWork,
-} from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, ProcessStore, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
+import type { EventSourcingStores } from '@ddd-ts-kit/kernel/event-sourcing';
 import type { JobStore } from '@ddd-ts-kit/scheduling';
 import type { KnexContext } from '@ddd-ts-kit/knex';
 

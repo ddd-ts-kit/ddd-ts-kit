@@ -1,4 +1,4 @@
-import type { DependencyKind } from '@ddd-ts-kit/kernel';
+import type { DependencyKind } from '@ddd-ts-kit/kernel/application';
 import { describeToken, type Token } from '@ddd-ts-kit/kernel/declarations';
 import { traceDependency } from './trace-dependency';
 

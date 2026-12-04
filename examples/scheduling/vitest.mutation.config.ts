@@ -9,6 +9,8 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     include: ['src/**/*.spec.ts'],
-    exclude: ['src/contexts/*/test/integration/**'],
+    exclude: ['src/contexts/*/test/integration/**', 'src/contexts/*/*/test/integration/**'],
+    // Before each test the sequences of the builders start again at 1 and the data generator at its seed: no value depends on the order of the tests of a file.
+    setupFiles: ['@ddd-ts-kit/testing/setup/vitest'],
   },
 });

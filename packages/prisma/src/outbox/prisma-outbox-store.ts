@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import {
   erasedPayloadOf,
   type OutboxRecord,
@@ -122,6 +122,13 @@ export class PrismaOutboxStore<Tx> implements OutboxStore {
         nextAttemptAt === null
           ? { status: 'dead', lastErrorCode: error.code }
           : { nextAttemptAt, lastErrorCode: error.code },
+    });
+  }
+
+  async postpone(id: string, until: Date): Promise<void> {
+    await this.outbox().updateMany({
+      where: { id, status: 'pending', attempts: { gt: 0 } },
+      data: { attempts: { decrement: 1 }, nextAttemptAt: until },
     });
   }
 

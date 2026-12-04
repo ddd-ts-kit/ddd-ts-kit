@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { z } from 'zod';
-import { expectVersion } from '@ddd-ts-kit/kernel';
+import { expectVersion } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { createErrorMapper, defineRoute, IfMatch, type Route, UnauthorizedError } from '../src';
 import { trpcRouter } from '../src/trpc';

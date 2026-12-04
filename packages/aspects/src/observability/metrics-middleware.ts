@@ -1,4 +1,4 @@
-import type { BusMiddleware, Clock, Metrics } from '@ddd-ts-kit/kernel';
+import type { BusMiddleware, Clock, Metrics } from '@ddd-ts-kit/kernel/application';
 import { clockOr } from '../runtime/clock-or';
 import { timeCall } from './time-call';
 

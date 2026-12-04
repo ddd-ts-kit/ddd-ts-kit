@@ -1,8 +1,9 @@
-import { whenCommitted, type EnqueuedJob, type QueuedJob } from '@ddd-ts-kit/kernel';
+import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel/application';
+import { whenCommitted } from '@ddd-ts-kit/kernel/infrastructure';
 import type { ClaimRequest } from './claim-request';
 import type { ClaimedJob } from './claimed-job';
 import type { JobFailure } from './job-failure';
-import type { JobLease } from './job-lease';
+import { JobLease } from './job-lease';
 import type { JobStoreStats } from './job-store-stats';
 import type { JobStore } from './job-store';
 import type { JobUpdate } from './job-update';
@@ -25,7 +26,7 @@ export class InMemoryJobStore implements JobStore {
   private sequence = 0;
 
   async add(job: NewJob): Promise<EnqueuedJob> {
-    const existing = this.withKey(job);
+    const existing = this.kept(job);
 
     if (existing !== undefined) {
       return { id: existing.id, duplicate: true };
@@ -47,6 +48,7 @@ export class InMemoryJobStore implements JobStore {
     for (const job of due) {
       job.status = 'running';
       job.attempts += 1;
+      job.claims += 1;
       job.leaseUntil = new Date(now.getTime() + leaseMs);
     }
 
@@ -174,6 +176,11 @@ export class InMemoryJobStore implements JobStore {
     });
   }
 
+  /** The job already there under the key, or under the id. */
+  private kept(job: NewJob): StoredJob | undefined {
+    return this.withKey(job) ?? this.jobs.get(job.id);
+  }
+
   /** The key is scoped by the tenant: two tenants never share one. */
   private withKey({ name, idempotencyKey, enqueuedBy }: NewJob): StoredJob | undefined {
     if (idempotencyKey === undefined) {
@@ -186,9 +193,9 @@ export class InMemoryJobStore implements JobStore {
     );
   }
 
-  /** A job of the same key may have committed while this one waited for its own commit. */
+  /** A job of the same key, or of the same id, may have committed while this one waited for its own commit. */
   private store(job: NewJob): void {
-    if (this.withKey(job) !== undefined) {
+    if (this.kept(job) !== undefined) {
       return;
     }
 
@@ -203,6 +210,7 @@ export class InMemoryJobStore implements JobStore {
       sequence: this.sequence,
       status: 'waiting',
       attempts: 0,
+      claims: 0,
       leaseUntil: undefined,
       progress: undefined,
       checkpoint: undefined,
@@ -214,7 +222,7 @@ export class InMemoryJobStore implements JobStore {
   private holding(lease: JobLease, change: (job: StoredJob) => void): boolean {
     const job = this.jobs.get(lease.id);
 
-    if (job?.status !== 'running' || job.attempts !== lease.attempt) {
+    if (job?.status !== 'running' || job.claims !== lease.claim) {
       return false;
     }
 
@@ -251,6 +259,7 @@ function claimedOf(job: StoredJob): ClaimedJob {
     enqueuedBy: structuredClone(job.enqueuedBy),
     enqueuedAt: job.enqueuedAt,
     attempt: job.attempts,
+    lease: JobLease.ofClaim(job.id, job.claims),
     ...(job.checkpoint === undefined ? {} : { checkpoint: plainJson(job.checkpoint) }),
   };
 }

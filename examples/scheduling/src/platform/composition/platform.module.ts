@@ -10,8 +10,8 @@ import {
   EventSubscribers,
   ExecutionScope,
   Lock,
+  Logger,
   Metrics,
-  PersonalDataCipher,
   ProcessStore,
   ProcessedEventStore,
   RateLimiter,
@@ -19,12 +19,15 @@ import {
   SubjectKeyStore,
   UnitOfWork,
   type ErrorReporter,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
+import type { ReadModelTablesAtStart } from '@ddd-ts-kit/kernel/read-model';
 import { KnexContext } from '@ddd-ts-kit/knex';
 import { JobStore } from '@ddd-ts-kit/scheduling';
 import type { ConsumerTrace } from '@ddd-ts-kit/tracing';
 import { createTupleStore } from '@/platform/auth/relationships/create-tuple-store';
 import type { Persistence } from '@/platform/database/persistence';
+import { readModelTables } from '@/platform/database/read-model-tables';
 import type { EventProvider } from '@/platform/events/event-provider';
 import type { LogSettings } from '@/platform/observability/create-logger';
 import type { RedisServices } from '@/platform/redis/open-redis';
@@ -51,6 +54,12 @@ export interface PlatformOptions {
   readonly resilience?: ResilienceSettings;
   /** Whether a consumed event continues the trace of its publication (the default) or starts one linked to it. */
   readonly traceConsumers?: ConsumerTrace;
+  /**
+   * What the start does with a listed read model table that cannot hold the trace of a deleted row. Left out, it
+   * refuses to start, with every such table and the migration to write; `'reported'` logs them as one error
+   * and starts, for a deployment that starts the application before its migrations ran.
+   */
+  readonly readModelTables?: ReadModelTablesAtStart;
   /** Where unexpected failures are reported: the reporter of `errors.ts` in `main.ts`; left out (the tools, the tests), nowhere. */
   readonly errors?: ErrorReporter;
   /** The Redis protocol server; left out, the cache, the lock and the limiter stay in the memory of the process. */
@@ -62,10 +71,19 @@ export interface PlatformOptions {
 /**
  * What this platform puts in place of the in-process defaults of the kernel module: the storage
  * and whatever else `main.ts` opened for it. Replacing a provider happens here and nowhere else.
+ * `hosted` holds the contexts this application hosts: it checks their read model tables and no other.
  */
-export function platformModule(persistence: Persistence, options: PlatformOptions): ContextModule {
+export function platformModule(
+  persistence: Persistence,
+  options: PlatformOptions,
+  hosted?: readonly ContextModule[],
+): ContextModule {
+  const contexts = hosted?.map(({ name }) => name);
+
   return defineContextModule({
     name: 'platform',
+    // Before a consumer is subscribed or a request served, whenever a store is built: each listed read model table of the hosted contexts, read by its own store.
+    onStart: ({ resolve }) => readModelTables(persistence, contexts).atStart(resolve(Logger), options.readModelTables),
     // Closed inside `stop()` of the application, after the jobs and the consumers and before the logger is flushed.
     onStop: () => options.events.close(),
     register(builder) {

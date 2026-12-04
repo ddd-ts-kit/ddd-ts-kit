@@ -15,8 +15,6 @@ export const testRefusalByCode = defineRule<'by'>({
   id: 'test/refusal-by-code',
   type: 'suggestion',
   recommended: 'error',
-  description:
-    'A refusal of the model or of the application is asserted by its code and its facts, never by its message or the class of one error: `thenError`, `expectRefusal`, `rejects.toMatchObject({ code })`, `expectProblem`; `toThrow` with a message, a class or nothing is reported, outside the specs of the adapters and of the platform.',
   messages: {
     by: "`{{matcher}}` asserts a refusal by {{by}}. A refusal is asserted by its code and its facts, which a client and a reader rely on, never by a message or the class of one error: on an aggregate `given(...).when(...).thenError('INVOICE_ALREADY_PAID', facts)`, on an action `expectRefusal(() => Email.create(raw), 'INVALID_EMAIL', facts)`, through the bus `await expect(bus.execute(command)).rejects.toMatchObject({ code: 'FORBIDDEN' })`, end to end `expectProblem(response, { status: 409, code: 'SLOT_TAKEN' })`; a failure the test injected (`mailer.failNextWith(outage)`) is asserted as itself, `rejects.toBe(outage)`.",
   },

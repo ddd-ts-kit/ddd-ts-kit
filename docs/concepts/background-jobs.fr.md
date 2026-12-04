@@ -1,5 +1,5 @@
 [English](background-jobs.md) · **Français**
-<!-- translation-of: background-jobs.md sha256:f557cbcb0fdf846d -->
+<!-- translation-of: background-jobs.md sha256:23cf4a377f02ee88 -->
 
 # Jobs en arrière-plan
 
@@ -43,14 +43,14 @@ valeur, et passerait) :
 ```ts
 // scheduling/application/background/clear-calendar.background-job.ts
 import { z } from 'zod';
+import { isRefusal } from '@ddd-ts-kit/kernel';
 import {
   AuthorizedCommand,
-  isRefusal,
   type Actor,
   type BackgroundJob,
   type BackgroundJobExecution,
   type CommandBus,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Background } from '@ddd-ts-kit/kernel/declarations';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -145,7 +145,7 @@ import {
   type BackgroundJob,
   type BackgroundJobExecution,
   type BackgroundJobPayloadSchema,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // le job de l'exemple précédent, et un port de repository du domaine
@@ -258,7 +258,12 @@ retentée par son client, ou une commande envoyée deux fois par un consommateur
 <!-- checked sample -->
 ```ts
 import { randomUUID } from 'node:crypto';
-import type { BackgroundJob, BackgroundJobExecution, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel';
+import type {
+  BackgroundJob,
+  BackgroundJobExecution,
+  BackgroundJobPayloadSchema,
+  JobQueue,
+} from '@ddd-ts-kit/kernel/application';
 
 interface CompileMonthlyReportPayload {
   readonly practiceId: string;
@@ -322,7 +327,7 @@ charge utile, que `enqueue` laisse passer.
 <!-- checked sample -->
 ```ts
 import { expect } from 'vitest';
-import type { BackgroundJob, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel';
+import type { BackgroundJob, BackgroundJobPayloadSchema, JobQueue } from '@ddd-ts-kit/kernel/application';
 import type { TestBackgroundJobs } from '@ddd-ts-kit/di';
 import { earlierVersionOf } from '@ddd-ts-kit/testing';
 
@@ -406,9 +411,13 @@ interrogation (une seconde par défaut) quand la file est inactive.
   donc exécuté deux fois quand son *worker* meurt après le travail et avant de l'avoir signalé : le
   travail est idempotent, déduit de l'état ou protégé par une contrainte d'unicité, comme pour un
   [événement consommé](delivery-and-idempotency.fr.md).
-- **Seule la tentative qui détient le *job* est entendue.** Chaque rapport nomme sa tentative : une
-  fois le *job* repris ou annulé, le store répond non, et le *worker* interrompt le signal de
-  l'exécution (`JobInterruptedError`).
+- **Seule la prise qui détient le *job* est entendue.** Chaque rapport nomme le bail que sa prise a
+  reçu (`JobLease`), et deux prises d'un *job* ne détiennent jamais le même : le store compte les
+  prises d'un *job* (la colonne `claims` de sa table) et n'en rend jamais une, là où un *job* rendu
+  ou relancé retrouve sa tentative. Une fois le *job* repris ou annulé, le store répond non, et le
+  *worker* interrompt le signal de l'exécution (`JobInterruptedError`) : une exécution laissée
+  derrière par un *worker* qui s'est arrêté n'enregistre aucun point de reprise par-dessus celui de
+  l'exécution qui a pris sa place.
 - **Nouvelles tentatives.** Une tentative en échec attend son délai ; après `maxAttempts`, le *job*
   est mort et reste dans la table jusqu'à ce qu'un opérateur le relance (`retryDead`). Un *job*
   repris après sa dernière tentative (son *worker* est mort pendant celle-ci) meurt aussitôt
@@ -462,7 +471,8 @@ du calendrier que nomme l'URL.
 ```ts
 // scheduling/application/queries/get-clearance/get-clearance.handler.ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedQuery, DomainRefusal, JobQueue, type Actor, type QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, JobQueue, type Actor, type QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 const permissions = definePermissions('scheduling', { 'calendar.clear': { description: 'Clear calendar' } });
@@ -586,6 +596,16 @@ la *spec* générée construit les mêmes pièces sur les bus de test de `@ddd-t
 `InMemoryJobStore`, une `StoredJobQueue` et un `QueueWorker` sur l'horloge et la portée
 d'exécution de `createTestBuses()`, le *job* enregistré sur le *worker*, `worker.runDue()` à la
 place de `application.backgroundJobs.runDue()`.
+
+De bout en bout, sur l'application entière, le support du projet exécute la file de la même
+façon : `await application.runDueJobs()` de `test/e2e/support/start-application.ts` arrête le
+*worker* du processus, exécute ce qui est échu jusqu'à ce qu'il ne reste rien, répond le nom de
+chaque *job* exécuté et rejette quand une exécution n'a pas réussi.
+`ddd-ts-kit generate e2e <context> <UseCase>` écrit dessus la *spec* d'un cas d'usage qu'un *job*
+en arrière-plan lance : la requête qui met en file, `runDueJobs()`, `settled()`, puis ce qu'un
+client observe ([stratégie de test](testing-strategy.fr.md)). Le *worker* qu'il exécute est celui
+de l'application, sur le stockage de la pile : la table des *jobs*, Redis quand son URL est
+donnée, la mémoire du processus sinon.
 
 Une *spec* de l'exemple, raccourcie : la deuxième annulation échoue une fois, et la tentative
 suivante reprend au point de reprise au lieu de recommencer depuis le début.

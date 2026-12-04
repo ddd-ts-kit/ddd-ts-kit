@@ -1,11 +1,11 @@
 import type { EntitySchema } from 'typeorm';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
 import {
-  ConcurrencyError,
   tenantScopeOf,
   type ExecutionScope,
   type ProcessStore,
   type StoredProcess,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { insertIgnoringConflict } from '../sql/insert-ignoring-conflict';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 import { processEntity } from './process-entity';
@@ -57,7 +57,7 @@ export class TypeOrmProcessStore implements ProcessStore {
     const written = process.version === 1 ? await this.insert(process) : await this.update(process);
 
     if (!written) {
-      throw new ConcurrencyError(`${process.name}:${process.id}`);
+      throw new ConcurrencyError(`${process.name}:${process.id}`, 'stale-write');
     }
   }
 

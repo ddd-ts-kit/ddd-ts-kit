@@ -1,5 +1,5 @@
 import { trace, type SpanContext } from '@opentelemetry/api';
-import type { ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
 import { defineRoute, executeRoute, reportHttpErrors } from '@ddd-ts-kit/http';
 import { withSpan } from '@ddd-ts-kit/tracing';
 

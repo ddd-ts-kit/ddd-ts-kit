@@ -3,7 +3,7 @@ import {
   type IntegrationEventCallback,
   type IntegrationEventSubscriber,
   type Subscription,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { ConsumerTrace } from './consumer-trace';
 import { tracedConsumer } from './traced-consumer';
 

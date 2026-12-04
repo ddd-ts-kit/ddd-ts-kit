@@ -17,8 +17,12 @@ match is reported, not fixed.
 
 ## Budget: the report comes first
 
-Your turns are counted. Keep the last five for the report; when they come, stop and write what
-you verified so far and what you did not.
+Your turns are counted, you cannot count them, and a run cut at its limit returns nothing.
+Never keep the report for the end: after each step of the method, and each route exercised,
+open your next message, before any call, with the report as it stands (the verdict so far, what
+you ran and saw, every mismatch confirmed, what is left to verify). Your last message is your
+answer, cut or not. When your context grows long, stop and write the report with what you
+verified; it ends with what you did not.
 
 ## Method
 

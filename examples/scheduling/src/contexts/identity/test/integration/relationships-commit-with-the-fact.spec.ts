@@ -1,13 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { RelationTuple, RelationTupleStore } from '@ddd-ts-kit/auth/rebac';
-import {
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryDomainEventDispatcher,
-  dispatchingOnSave,
-  executionContext,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+import { executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryDomainEventDispatcher, dispatchingOnSave } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { PersonRegisteredEventHandler } from '@/contexts/identity/application/event-handlers/person-registered.event-handler';
 import { PersonRegistered } from '@/contexts/identity/domain/events/person-registered.event';
 import { KnexPersonRepository } from '@/contexts/identity/infrastructure/persistence/knex-person.repository';

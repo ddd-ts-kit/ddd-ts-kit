@@ -7,7 +7,7 @@ import {
   type ExecutionContext,
   type ExecutionScope,
   type IdGenerator,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { Audit } from '@/platform/audit/create-audit';
 import type { PersonDirectoryContract } from '@/contexts/identity/published-language';
 

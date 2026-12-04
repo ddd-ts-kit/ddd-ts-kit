@@ -1,12 +1,12 @@
 import { and, eq, type TablesRelationalConfig } from 'drizzle-orm';
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
 import {
-  ConcurrencyError,
   tenantScopeOf,
   type ExecutionScope,
   type ProcessStore,
   type StoredProcess,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';
 import { processesTable, type ProcessesTable } from './processes-table';
 
@@ -67,7 +67,7 @@ export class DrizzleProcessStore<
     const written = process.version === 1 ? await this.insert(process) : await this.update(process);
 
     if (written !== 1) {
-      throw new ConcurrencyError(`${process.name}:${process.id}`);
+      throw new ConcurrencyError(`${process.name}:${process.id}`, 'stale-write');
     }
   }
 

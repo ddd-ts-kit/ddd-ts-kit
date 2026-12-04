@@ -1,4 +1,4 @@
-import { QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import { QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 import { IsIn, IsInt, IsOptional, IsString, Min } from 'class-validator';
 
 export class GetClearanceAnswer {

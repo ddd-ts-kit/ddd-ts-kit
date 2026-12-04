@@ -1,4 +1,4 @@
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 
 export class CancelAppointmentCommand extends AuthorizedCommand {
   constructor(

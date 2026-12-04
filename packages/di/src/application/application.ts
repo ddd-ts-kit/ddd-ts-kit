@@ -1,8 +1,7 @@
-import type { DependencyContainer } from 'tsyringe';
 import type { WiringDescription } from '../description/wiring-description';
 import type { Resolve } from '../wiring/resolve';
 
-export interface Application {
+export interface Application<Native = unknown> {
   readonly resolve: Resolve;
 
   /** Calls `onStart` of every module, in declaration order, subscribes the consumers, then starts the job scheduler. */
@@ -11,7 +10,8 @@ export interface Application {
   /**
    * Stops the job scheduler, unsubscribes the consumers, calls `onStop` of every started module, in
    * reverse order, gives the `ErrorReporter` two seconds to send what it still holds, then
-   * flushes the `Logger`, last. Nothing may log through the application afterwards.
+   * flushes the `Logger`, last. An entry logged afterwards is written, and waits for a flush of
+   * its own.
    */
   stop(): Promise<void>;
 
@@ -19,8 +19,9 @@ export interface Application {
   describe(): WiringDescription;
 
   /**
-   * The underlying tsyringe child container, for interoperability. A port is registered under
-   * `tokenIdentity(port)`, never under the class: tsyringe would build a class it is asked for.
+   * The underlying container, for interoperability: its type is the one of the entry point the
+   * application was created from. A port is bound under `tokenIdentity(port)`, never under the
+   * class, which some containers would build when asked for it.
    */
-  readonly container: DependencyContainer;
+  readonly container: Native;
 }

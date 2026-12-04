@@ -1,4 +1,4 @@
-import type { EnqueuedBy } from '@ddd-ts-kit/kernel';
+import type { EnqueuedBy } from '@ddd-ts-kit/kernel/application';
 import { NOW, QUEUE } from './job-fixtures';
 
 const TENANT = 'tenant-3';

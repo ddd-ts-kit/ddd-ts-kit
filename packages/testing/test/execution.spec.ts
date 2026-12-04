@@ -1,16 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  AsyncLocalStorageExecutionScope,
-  isExpired,
-  isImpersonated,
-  stampCreation,
-  tenantScopeOf,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+import { isExpired, isImpersonated, stampCreation, tenantScopeOf, type Actor } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { aSession, anExecutionContext, createTestBuses, defineBuilder, resetSequences, scoped } from '../src';
 
 /* What a project declares once in its platform: the extensions its sessions and its work carry. */
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionExtensions {
     readonly plan: 'free' | 'team';
   }
@@ -201,7 +195,7 @@ describe('createTestBuses', () => {
       'grace',
     );
 
-    expect(actorContext.require()).toBe(ada);
+    expect(actorContext.require()).toEqual(ada);
   });
 
   it('keeps the actor context and the scope together', () => {

@@ -20,8 +20,6 @@ export const portsNoTokenConstant = defineRule<MessageId>({
   id: 'ports/no-token-constant',
   type: 'problem',
   recommended: 'error',
-  description:
-    'There is no token constant and no token file: a dependency is named by the abstract class of its port, never by `token(..)`, a symbol, a string or an UPPER_SNAKE constant.',
   messages: {
     tokenCall: `\`{{call}}(..)\` makes an injection token. ${INSTEAD}`,
     madeToken: `{{name}} is a symbol used as an injection token. ${INSTEAD}`,

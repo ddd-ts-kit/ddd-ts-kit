@@ -1,4 +1,4 @@
-import type { IntegrationEventSubscriber, Subscription } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventSubscriber, Subscription } from '@ddd-ts-kit/kernel/application';
 import type { EventSubscription } from './event-subscription';
 
 /** Registers every subscription and returns one handle that removes them all. */

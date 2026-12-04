@@ -1,5 +1,7 @@
 import { CliError } from '../../cli-error';
 import { knownCommit } from '../../commit/known-commit';
+import { migrationOrder } from '../order/migration-order';
+import type { MigrationOrderFinding } from '../order/migration-order-finding';
 import { refuseShallowHistory } from '../refuse-shallow-history';
 import { inProgressMerge } from './in-progress-merge';
 import type { MergeCheck } from './merge-check';
@@ -23,22 +25,24 @@ export interface MergesToVerify {
   /** The commit `since` names, when the caller resolved it already. */
   readonly sinceCommit?: string;
   readonly theirs?: string;
-  readonly base?: string;
+  /** The commit named as the base of the merge in question (`--merge-base`). */
+  readonly mergeBase?: string;
 }
 
 /**
  * Checks the merges of a branch: one named commit, or else every merge commit since the trunk
- * plus the merge in progress. Reads git and the working tree, changes nothing.
+ * plus the merge in progress, and the order of the migrations of the working tree against that
+ * trunk. Reads git and the working tree, changes nothing.
  */
 export function verifyMerges(request: MergesToVerify): MergeVerification {
   const repo = mergeRepositoryOf(request.root);
   const since = request.commit === undefined ? sinceOf(request.root, repo.top, request) : undefined;
   const merges = request.commit === undefined ? listed(repo, request, since) : [named(repo, request.commit, request)];
 
-  return summarized(
-    since?.name,
-    merges.map((merge) => verifyMerge(repo, merge)),
-  );
+  return summarized(since?.name, {
+    merges: merges.map((merge) => verifyMerge(repo, merge)),
+    migrations: since === undefined ? [] : migrationOrder(request.root, since),
+  });
 }
 
 function named(repo: MergeRepository, commit: string, request: MergesToVerify): MergeToVerify {
@@ -65,12 +69,12 @@ function listed(repo: MergeRepository, request: MergesToVerify, since: Since | u
     );
   }
 
-  const inProgress = inProgressMerge(repo.top, request.base);
+  const inProgress = inProgressMerge(repo.top, request.mergeBase);
 
-  if (request.base !== undefined && inProgress === undefined) {
+  if (request.mergeBase !== undefined && inProgress === undefined) {
     throw new CliError(
-      '--base is the base of one merge: a named commit, or the merge in progress, and none is in progress.',
-      'Name the merge: `ddd-ts-kit verify-merge <merge commit> --base <commit>`.',
+      '--merge-base is the base of one merge: a named commit, or the merge in progress, and none is in progress.',
+      'Name the merge: `ddd-ts-kit verify-merge <merge commit> --merge-base <commit>`.',
     );
   }
 
@@ -84,12 +88,16 @@ function listed(repo: MergeRepository, request: MergesToVerify, since: Since | u
   ];
 }
 
-function summarized(since: string | undefined, merges: readonly MergeCheck[]): MergeVerification {
-  const errorCount = merges.reduce((sum, merge) => sum + merge.errors.length, 0);
+function summarized(
+  since: string | undefined,
+  { merges, migrations }: { merges: readonly MergeCheck[]; migrations: readonly MigrationOrderFinding[] },
+): MergeVerification {
+  const errorCount = merges.reduce((sum, merge) => sum + merge.errors.length, migrations.length);
 
   return {
     ...(since === undefined ? {} : { since }),
     merges,
+    migrations,
     errorCount,
     warningCount: merges.reduce((sum, merge) => sum + merge.warnings.length, 0),
     ok: errorCount === 0,

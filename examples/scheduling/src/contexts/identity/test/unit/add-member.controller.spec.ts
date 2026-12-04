@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controllerRoute, executeRoute } from '@ddd-ts-kit/http';
-import { InMemoryCommandBus } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { AddMemberCommand } from '@/contexts/identity/application/commands/add-member/add-member.command';
 import { AlreadyMember } from '@/contexts/identity/domain/errors/already-member.error';
 import { UnknownPractice } from '@/contexts/identity/domain/errors/unknown-practice.error';

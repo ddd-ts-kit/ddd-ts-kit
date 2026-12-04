@@ -1,6 +1,7 @@
 import { inspect } from 'node:util';
 import type { Redis } from 'ioredis';
-import { whenCommitted, type EnqueuedJob, type QueuedJob } from '@ddd-ts-kit/kernel';
+import type { EnqueuedJob, QueuedJob } from '@ddd-ts-kit/kernel/application';
+import { whenCommitted } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   tenantKeyOf,
   type ClaimedJob,
@@ -33,8 +34,8 @@ interface Transition {
   readonly id: string;
   /** The statuses the record may be in, space separated. */
   readonly from: string;
-  /** The attempt that must hold the record, when one must. */
-  readonly attempt?: number;
+  /** The lease that must hold the record, when one must. */
+  readonly lease?: JobLease;
   readonly change: Change;
 }
 
@@ -70,6 +71,10 @@ export class RedisJobStore implements JobStore {
 
     if (kept !== null) {
       return { id: kept, duplicate: true };
+    }
+
+    if ((await this.client.hexists(this.key('records'), job.id)) === 1) {
+      return { id: job.id, duplicate: true };
     }
 
     await whenCommitted(
@@ -255,11 +260,11 @@ export class RedisJobStore implements JobStore {
   }
 
   private holding(lease: JobLease, change: Change): Promise<boolean> {
-    return this.transition({ id: lease.id, from: 'running', attempt: lease.attempt, change });
+    return this.transition({ id: lease.id, from: 'running', lease, change });
   }
 
   /** The queue of a job never changes: it is read first, to name the keys the script may touch. */
-  private async transition({ id, from, attempt, change }: Transition): Promise<boolean> {
+  private async transition({ id, from, lease, change }: Transition): Promise<boolean> {
     const record = await this.record(id);
 
     if (record === undefined) {
@@ -272,7 +277,7 @@ export class RedisJobStore implements JobStore {
       this.key('finished'),
     ];
 
-    const held = attempt === undefined ? '' : String(attempt);
+    const held = lease === undefined ? '' : String(lease.claim);
 
     const applied = await this.client.eval(
       TRANSITION_JOB,

@@ -46,7 +46,7 @@ describe('a context generated in the declared style', () => {
       '@CommandHandler(IssueInvoiceCommand)\nexport class IssueInvoiceHandler implements CommandHandler<IssueInvoiceCommand> {\n  constructor(\n    private readonly invoiceRepository: InvoiceRepository,\n    private readonly ids: IdGenerator,\n    private readonly clock: Clock,\n  ) {}',
     );
 
-    expect(handler).toContain("import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel';");
+    expect(handler).toContain("import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';");
 
     expect(handler).toContain(
       "import type { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository';",
@@ -100,7 +100,8 @@ describe('a context generated in the declared style, towards the outside', () =>
     );
 
     expect(repository).toContain("import type { Database } from '@/platform/database/database';");
-    expect(repository).toContain('  private insert(state: VersionedInvoice) {');
+    expect(repository).toContain('    await saveAggregate(this.database, invoices, {');
+    expect(repository).not.toContain('optimisticUpdate');
 
     expect(
       read(root, `${BILLING}/infrastructure/persistence/in-memory-search-invoices-reader.repository.ts`),
@@ -151,7 +152,7 @@ describe('a context generated in the declared style, towards the outside', () =>
     const gateway = read(root, `${SHIPPING}/infrastructure/external/in-process-invoice-status.gateway.ts`);
 
     expect(gateway).toContain(
-      '@Gateway(InvoiceStatusGateway)\nexport class InProcessInvoiceStatusGateway implements InvoiceStatusGateway {\n  constructor(readonly upstream: InvoiceStatusContract) {}',
+      '@Gateway(InvoiceStatusGateway)\nexport class InProcessInvoiceStatusGateway implements InvoiceStatusGateway {\n  constructor(private readonly upstream: InvoiceStatusContract) {}',
     );
 
     expect(gateway).toContain("import type { InvoiceStatusContract } from '@/contexts/billing/published-language';");
@@ -165,11 +166,12 @@ describe('a context generated in the declared style, towards the outside', () =>
     );
 
     expect(read(root, 'src/platform/composition/platform.module.ts')).toContain(
-      '      // ddd-ts-kit:bindings\n      builder.bind(InvoiceStatusContract).toValue({});\n      // /ddd-ts-kit:bindings',
+      // Set apart from the statement above the region, as the layout rules ask of a statement on several lines.
+      `      // ddd-ts-kit:bindings\n\n${refusalAt('      ')}\n      // /ddd-ts-kit:bindings`,
     );
 
     expect(read(root, 'src/platform/composition/platform-test.module.ts')).toContain(
-      '    // ddd-ts-kit:test-bindings\n    builder.bind(InvoiceStatusContract).toValue({});\n    // /ddd-ts-kit:test-bindings',
+      `    // ddd-ts-kit:test-bindings\n${refusalAt('    ')}\n    // /ddd-ts-kit:test-bindings`,
     );
   });
 });
@@ -260,3 +262,15 @@ describe('a declared context and what hosts it', () => {
     );
   });
 });
+
+/** The binding of a contract nobody implements yet, as `generate gateway` writes it at a depth of the platform. */
+function refusalAt(indent: string): string {
+  return [
+    '// TODO(platform): bind the implementation billing gives of InvoiceStatusContract in place of this refusal.',
+    'builder.bind(InvoiceStatusContract).toFactory(() => {',
+    "  throw undecided('what billing answers as InvoiceStatusContract');",
+    '});',
+  ]
+    .map((line) => `${indent}${line}`)
+    .join('\n');
+}

@@ -3,35 +3,44 @@ import { CliError } from '../../cli-error';
 import { accessVars } from '../access-vars';
 import { concept } from '../concept';
 import { emit } from '../emit';
-import type { Kind } from '../kind';
-import { learnTerms } from '../learn-terms';
+import { TERM } from '../kind-options';
 import { named } from '../named';
-import { openScope } from '../open-scope';
 import type { Scope } from '../scope';
 import { specVars } from '../spec-vars';
 import { vars } from '../vars';
 import { wire } from '../wire';
+import { uploadFileVars } from './file-upload/upload-file-vars';
 import { writeNestUploadController } from './file-upload/write-nest-upload-controller';
 import { writeUploadController } from './file-upload/write-upload-controller';
 import { findUseCase } from './route/find-use-case';
 import { parseEndpoint } from './route/parse-endpoint';
 import { planController } from './route/plan-controller';
+import { NO_HTTP_STACK } from '../refuse-without-http';
+import { GRANTED, GRANTS } from '../shared-write';
+import { defineKind } from '../define-kind';
 
-export const fileUploadKind: Kind = {
+export const fileUploadKind = defineKind({
   name: 'file-upload',
-  aliases: [],
-  usage:
-    'file-upload <context> <UseCaseName> --path <path> (--permission <aggregate>.<action> [--grant <role>] | --public) [--method <POST|PUT>] [--group <Name>] [--term "<Term>=<meaning>"]...',
   summary:
-    'An upload: a controller that declares the file it receives (`@Upload()` of a Nest controller; size and media types in the contract, checked as it streams), the command that carries it as a FileUpload (staged by the command bus before the transaction), the handler that records it and promotes it with the commit, and their specs. Needs "stack.storage".',
-  positionals: ['context', 'UseCaseName'],
-  writesShared: true,
+    'An upload: a controller that declares the file it receives (`@Upload()` of a Nest controller; size and media types in the contract, checked as it streams; with `--text` a text file such as a CSV, `single-byte` when it may be in Windows-1252 as well as UTF-8), the command that carries it as a FileUpload (staged by the command bus before the transaction), the handler that records it and promotes it with the commit, and their specs. Needs "stack.storage".',
+  scope: 'context',
+  positionals: ['UseCaseName'],
+  options: {
+    path: { type: 'string' },
+    permission: { type: 'string', value: '<aggregate>.<action>' },
+    grant: { type: 'string', value: '<role>' },
+    public: { type: 'boolean' },
+    method: { type: 'string', value: '<POST|PUT>' },
+    group: { type: 'string', value: '<Name>' },
+    text: { type: 'string', value: '<utf-8|single-byte>' },
+    term: TERM,
+  },
+  shownOptions:
+    '--path <path> (--permission <aggregate>.<action> [--grant <role>] | --public) [--method <POST|PUT>] [--group <Name>] [--text <utf-8|single-byte>] [--term "<Term>=<meaning>"]...',
+  shared: { files: GRANTS, when: GRANTED, worker: 'without --grant' },
   writesInModules: true,
-  run: (request) => {
-    const scope = openScope(request);
-
+  run: (scope, request) => {
     assertFileStack(scope);
-    learnTerms(scope);
 
     const name = concept(scope, request.args[1] ?? '', {
       what: 'use case',
@@ -39,7 +48,8 @@ export const fileUploadKind: Kind = {
     });
 
     const access = accessVars(scope, { name, kind: 'Command' });
-    const context = vars(scope, { name: named(name), access, spec: specVars(scope, access) });
+    const upload = uploadFileVars(scope);
+    const context = vars(scope, { name: named(name), access, spec: specVars(scope, access), upload });
     const folder = `application/commands/${name.kebab}`;
 
     emit(scope, context, [
@@ -50,12 +60,19 @@ export const fileUploadKind: Kind = {
 
     wire(scope, 'file-upload', context);
 
-    const flags = { ...request.flags, method: request.flags.method ?? 'POST', command: true, query: false };
-    const endpoint = parseEndpoint(flags);
-    // The text fields of an upload are read by its own templates: the route does not read the message from them.
-    const useCase = { ...findUseCase(scope, name, flags), fields: [] };
+    const endpoint = parseEndpoint({
+      method: request.flags.text('method') ?? 'POST',
+      path: request.flags.text('path'),
+    });
 
-    const plan = planController(scope, { name, endpoint, useCase });
+    // The text fields of an upload are read by its own templates: the route does not read the message from them.
+    const useCase = { ...findUseCase(scope, name, { command: true, query: false }), fields: [] };
+
+    const plan = planController(
+      scope,
+      { name, endpoint, useCase },
+      { mapper: false, serializer: false, cache: undefined },
+    );
 
     if (scope.config.stack.routes === 'nest') {
       writeNestUploadController(scope, plan);
@@ -63,7 +80,7 @@ export const fileUploadKind: Kind = {
       writeUploadController(scope, plan);
     }
   },
-};
+});
 
 function assertFileStack(scope: Scope): void {
   const { storage, http } = scope.config.stack;
@@ -73,9 +90,7 @@ function assertFileStack(scope: Scope): void {
   }
 
   throw new CliError(
-    storage === 'none'
-      ? 'This project keeps no files (stack.storage is "none").'
-      : 'This project has no HTTP stack (stack.http is "none").',
+    storage === 'none' ? 'This project keeps no files (stack.storage is "none").' : NO_HTTP_STACK,
     `Run \`ddd-ts-kit init --force --storage local\` (or s3) to wire the file storage, with an HTTP stack in ${CONFIG_FILE}; the content of files never goes in the database.`,
   );
 }

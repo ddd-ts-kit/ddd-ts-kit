@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/auth",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "Authentication and authorization behind ports: actors, permissions declared per use case, role, attribute and relationship (Zanzibar-style) based authorizers, deny by default.",
   "keywords": [
     "ddd",
@@ -19,11 +19,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/auth"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/auth/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/auth/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -63,12 +63,12 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.105.0"
+    "@ddd-ts-kit/kernel": "0.119.0"
   },
   "peerDependencies": {
-    "@ddd-ts-kit/di": "0.105.0",
-    "@ddd-ts-kit/testing": "0.105.0",
-    "jose": "^6.2.13"
+    "@ddd-ts-kit/di": "0.119.0",
+    "@ddd-ts-kit/testing": "0.119.0",
+    "jose": "^6.2.18"
   },
   "peerDependenciesMeta": {
     "@ddd-ts-kit/di": {
@@ -82,13 +82,13 @@
     }
   },
   "devDependencies": {
-    "@ddd-ts-kit/di": "0.105.0",
-    "@ddd-ts-kit/http": "0.105.0",
-    "@ddd-ts-kit/testing": "0.105.0",
-    "@nestjs/common": "^12.2.0",
-    "@nestjs/passport": "^12.0.0",
+    "@ddd-ts-kit/di": "0.119.0",
+    "@ddd-ts-kit/http": "0.119.0",
+    "@ddd-ts-kit/testing": "0.119.0",
+    "@nestjs/common": "^12.6.0",
+    "@nestjs/passport": "^12.0.1",
     "@types/passport-jwt": "^4.0.1",
-    "jose": "^6.2.13",
+    "jose": "^6.2.18",
     "jwks-rsa": "^4.1.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1"

@@ -1,4 +1,4 @@
-import type { PersonalDataRecord } from '@ddd-ts-kit/kernel';
+import type { PersonalDataRecord } from '@ddd-ts-kit/kernel/application';
 import type { {{personal.names.exportPort}} } from '{{alias.context}}/application/ports/{{personal.names.exportPortKebab}}.port{{alias.ext}}';
 
 /** Hands over the records a test gave it of each person, and remembers who was asked. */

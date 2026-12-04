@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { anonymousActor, anonymousSession, executionContext, type Session } from '@ddd-ts-kit/kernel/application';
 import {
   AsyncLocalStorageActorContext,
   AsyncLocalStorageExecutionScope,
   InMemoryQueryBus,
   ScopedActorContext,
-  SequentialIdGenerator,
-  anonymousActor,
-  anonymousSession,
-  executionContext,
-  type Session,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { defineRoute, executeRoute, type RawRequest } from '@ddd-ts-kit/http';
 import {
   AuthorizationMap,

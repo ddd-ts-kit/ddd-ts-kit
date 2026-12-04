@@ -69,7 +69,42 @@ again on top.
 `persistence/migration-history` reports the forked or unordered history otherwise, which
 drizzle's migrator would skip silently.
 
+`npx ddd-ts-kit verify-merge` (the pre-push hook runs it) fails, `--warn` included, on a migration
+of the branch that sorts before the last one of the trunk, or that the drizzle-kit journal does
+not list, and names both and the fix: `merge-trunk` under drizzle-kit (after a merge made
+otherwise, the `meta/` of the trunk then `drizzle-generate --replay --base <trunk>`),
+`merge-trunk --to-land` under knex, Prisma and TypeORM, which renames it after the trunk's last
+even on a branch that already holds the trunk (only those out of order; `--dry-run` lists them),
+and leaves that rename to commit. A working migration is left out until it lands. Fetch first: it
+compares with the trunk git knows. A database that already applied the old name no longer
+matches (knex refuses every migrate, drizzle and TypeORM run it again): reset it, or correct what it
+recorded as the command says. When it stops on a
+table the trunk changed too, delete the migration, then `db:generate` it again.
+
+`db:generate` refuses a name a migration already carries, on the four tools: name the new one by
+what it changes this time.
+
 ## In a parallel build
 
 A worker generates a working migration only, `npm run db:generate working-<what>`, which the
 conductor replaces on the trunk at merge.
+
+## After a migration that touches a read model
+
+Run `npm run db:read-models` on the migrated database (it needs `DATABASE_URL` alone; `-- --context
+<context>` for the tables of a context run as a service): each read model table the project lists
+is read by its own store (a store written by hand joins
+`src/platform/database/read-model-tables.ts`, or `persistence/read-model-listed` reports it). On `ReadModelTablesNotReadyError`, from that command or at the start,
+the error carries the migration of each table in two steps, to copy as they are.
+
+- **A small table**: both steps in one new migration.
+- **A large table**: the first step (the change of definition, brief, under the lock that stops
+  readers and writers) in one migration, the second (the validation and the cleaning, which read
+  the whole table) in another that runs outside the transaction of the first. Knex: the second
+  file ends with `export const config = { transaction: false };`. TypeORM:
+  `migrationsTransactionMode: 'each'` in `data-source.ts`. Drizzle: every pending file shares one
+  transaction, so add and apply the second migration after the first was applied. Prisma: two
+  migrations (the `do` block of the first step makes its file one transaction).
+
+A warning of the check (a constraint not validated, another check on a column of the row, a view,
+a store that is not listed) is to read, not to silence: it names what the check could not decide.

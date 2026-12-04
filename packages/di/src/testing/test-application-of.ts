@@ -1,4 +1,5 @@
-import { executionContext, isSession, withActor, type FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { executionContext, isSession, withActor } from '@ddd-ts-kit/kernel/application';
+import type { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import type { Application } from '../application/application';
 import { delegatingApplications } from '../application/delegating-applications';
 import type { TestApplication } from './test-application';
@@ -9,8 +10,11 @@ import type { TestKernel } from './test-kernel';
  * application and names each member of the test kernel. Nothing is written on the application,
  * so no member of the kernel can replace one of its fields, whatever their names.
  */
-export function testApplicationOf(application: Application, kernel: TestKernel): TestApplication {
-  const front: TestApplication = {
+export function testApplicationOf<Native>(
+  application: Application<Native>,
+  kernel: TestKernel,
+): TestApplication<Native> {
+  const front: TestApplication<Native> = {
     ...membersOf(kernel),
     resolve: application.resolve,
     get: application.resolve,

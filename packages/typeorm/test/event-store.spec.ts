@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FixedExecutionScope } from '@ddd-ts-kit/kernel';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { eventStoreContract, eventStoreUnitOfWorkContract } from '@ddd-ts-kit/testing/contracts';
 import {
   TypeOrmOutboxStore,
@@ -49,7 +49,7 @@ eventStoreContract(runner, {
 
 eventStoreUnitOfWorkContract(runner, {
   name: 'createTypeOrmEventSourcing on PostgreSQL',
-  createSubject: async () => {
+  createStoreInUnitOfWork: async () => {
     await database.truncate();
 
     const unitOfWork = createTypeOrmUnitOfWork(database.dataSource);

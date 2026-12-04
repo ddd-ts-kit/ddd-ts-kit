@@ -41,6 +41,25 @@ listen on in its `ports` entry (`"0.0.0.0:5432:5432"`), with credentials of its 
 Every migration is named `<timestamp>_<what-it-does>`: `npm run db:generate` refuses to run
 without a name, so two branches never write the same file, and `npm run check:arch` reports
 migrations that a merge left out of order (`npx ddd-ts-kit explain persistence/migration-history`).
+`npx ddd-ts-kit verify-merge` fails on a migration of the branch that sorts before the last one of
+the trunk, and names the command that puts it after.
+
+The application checks its read model tables when it starts, whenever their stores are built:
+those `{{config.platformDir}}/database/read-model-tables.ts` lists for the contexts it hosts (a
+context run as a service checks its own, on its database), where `generate read-model` adds each
+store and `init` those of the tree. A table is read by its own store, so the verdict is the one
+that store gives before its first trace; a database that cannot be reached is one warning and the start goes on; one that is not ready stops the start, named with what
+keeps it from it and the migration to write, in two steps, which touches the columns the store
+maps and no other. On a large table the second step runs in a migration of its own, outside the
+transaction of the first (the documentation of the persistence says how on each migration tool).
+Before a deployment, `DATABASE_URL=<its database> npm run db:read-models` says the same of that
+database (`-- --context <context>` for the tables of one context; exit code 1 when a table is not
+ready, 2 without a database to read, 3 when no table could be read, 4 when the context holds no
+listed read model) and needs no other variable:
+it prints the database it read. A pipeline that starts the application before its migrations
+ran passes `readModelTables: 'reported'` to `composeApplication` in `{{config.sourceRoot}}/main.ts`:
+the tables are logged as one error, the start goes on, and each store still refuses by name before
+its first trace.
 
 {{/if}}
 `npm run dev` restarts the application when a source file changes. It runs `tsx watch`, which
@@ -99,8 +118,8 @@ configuration, the storage, and `composeApplication` of `{{config.platformDir}}/
   `implements` its port. There is no token constant and no token file anywhere: a constructor
   parameter typed by a port class names what is injected (`private readonly clock: Clock`), the
   ports of the kernel included (`Clock`, `IdGenerator`, `CommandBus`, `UnitOfWork`... of
-  `@ddd-ts-kit/kernel`).
-{{#if di.tsyringe}}
+  `@ddd-ts-kit/kernel/application`).
+{{#if di.container}}
 - **Three modules, then the contexts.** `kernelModule({...})` binds the ports of the kernel to what
   this platform chose (one execution scope, one clock, the two buses with their middlewares);
   `platformModule` (`{{config.platformDir}}/composition/platform.module.ts`) rebinds what needs the storage{{#if broker.external}}, the broker{{/if}}{{#if cache.redis}} or the Redis protocol server{{/if}}
@@ -108,7 +127,7 @@ configuration, the storage, and `composeApplication` of `{{config.platformDir}}/
   module binds the guard both buses ask first. Replacing a provider happens in the platform module
   and nowhere else.
 {{/if}}
-{{#unless di.tsyringe}}
+{{#unless di.container}}
 - **One `Platform`, handed to each context.** `createPlatform` (`{{config.platformDir}}/composition/create-platform.ts`)
   builds the buses, the clock, the storage and the event ports once; the module file of a context
   receives it and registers its handlers, adapters and jobs on it. Replacing a provider happens
@@ -151,7 +170,8 @@ configuration, the storage, and `composeApplication` of `{{config.platformDir}}/
 | `LOG_FORMAT` | `json` (the default, everywhere) or `pretty` (a developer's terminal) |
 {{/unless}}
 | `LOG_SCRUB_MESSAGES` | `true` writes `[message removed]` for the message of every logged error that is not a `DomainError` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | where spans go; left out, none leaves the process. `docker compose --profile observability up -d jaeger`, then `http://127.0.0.1:4318`, and the traces are on `http://127.0.0.1:16686` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | where spans and metrics go; left out, none leaves the process. `docker compose --profile observability up -d jaeger`, then `http://127.0.0.1:4318`, and the traces are on `http://127.0.0.1:16686` (Jaeger keeps no metrics) |
+| `OTEL_METRICS_EXPORTER` | `none` keeps the metrics in the process, the spans still leave; left out or `otlp`, they leave with the spans, every `OTEL_METRIC_EXPORT_INTERVAL` milliseconds (60000 by default) |
 | `TRACE_SAMPLE_RATIO` | the share of traces kept, 0 to 1; left out, every trace |
 | `TRACE_CONSUMERS` | `continue` (the default): a consumed event stays in the trace of the request that published it; `link`: each delivery starts a trace linked to it |
 
@@ -222,7 +242,7 @@ in `docker-compose.yml` while developing, which creates the bucket at its first 
 aggregate keeps the `StoredFile` reference (key, size, media type, checksum). The command bus
 stages a file a command carries before the transaction opens, `FileStaging` moves it to its key
 with the commit and, every hour, purges what refused or rolled-back commands left in `staging/`. `npx ddd-ts-kit generate file-upload <context> <UseCase>` writes an
-upload; see https://github.com/gbourgeat/ddd-ts-kit/blob/main/docs/concepts/file-storage.md.
+upload; see https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/concepts/file-storage.md.
 {{#if files.local}}
 
 | Variable | Says |
@@ -231,6 +251,26 @@ upload; see https://github.com/gbourgeat/ddd-ts-kit/blob/main/docs/concepts/file
 | `FILES_PUBLIC_URL` | where clients reach `/files`, which signed links point to: required in production, `http://localhost:<PORT>/files` elsewhere |
 | `FILES_SIGNING_SECRET` | signs the links, 32 characters at least: required in production, even before the first file arrives; drawn at each start elsewhere |
 {{/if}}
+{{/if}}
+{{#if search.opensearch}}
+
+## Search
+
+A read model that serves lists with filters, sorts and pages may live in OpenSearch, OpenSearch
+in `docker-compose.yml` while developing: a copy for reading, written by its projection from the
+events and rebuilt from them, never the source of truth nor what an invariant or a right is decided
+on. Its port lives in `application/ports/`, its adapter in `infrastructure/` extends
+`OpenSearchReadModelStore` of `@ddd-ts-kit/opensearch` and takes `SearchIndexes` of
+`{{config.platformDir}}/search/search-indexes.ts`, which sets the node and the tenancy; the
+platform provisions the index of each store built so before a request{{#if tenancy.any}}, for the tenant of the work once
+the tenant directory of the platform lists it: a tenant it does not list creates no index{{/if}}. The start never fails
+on it, and a project with no such store calls nothing at start. The specs of a context bind the port to the in-memory
+store of the kernel; the tests of this project are given no node.
+
+| Variable | Says |
+|---|---|
+| `OPENSEARCH_URL` | the node, or the load balancer in front of the cluster: required |
+| `OPENSEARCH_USERNAME`, `OPENSEARCH_PASSWORD` | the user of the security plugin, both or neither: left out locally, where the plugin is off |
 {{/if}}
 {{#if errors.sentry}}
 
@@ -246,7 +286,7 @@ Unexpected failures go to an error tracker through the kernel `ErrorReporter`, b
 | `SENTRY_DSN` | where the events go. Empty or absent: the application starts and reports nothing. Anything else than a URL refuses the start |
 | `SENTRY_ENVIRONMENT` | the environment issues are filed under; `NODE_ENV` when left out |
 | `SENTRY_RELEASE` | the release issues are attached to; none when left out |
-| `SENTRY_SCRUB_MESSAGES` | `true` removes the message of every reported error that is not a `DomainError`: for a tracker hosted by a third party |
+| `SENTRY_SCRUB_MESSAGES` | `true` removes the message of every reported error that is not a `DomainError`: for a tracker hosted by a third party. Left out, the message is sent with the values a failed statement quotes redacted |
 
 | Reported | Not reported |
 |---|---|
@@ -268,8 +308,9 @@ Unexpected failures go to an error tracker through the kernel `ErrorReporter`, b
 One failure is one report: the first boundary that sees an error reports it, the others recognise
 it. Each report carries the trace id of the active span, which opens the trace in the tracing
 backend. What leaves the process is scrubbed first: no request body, header, cookie or query
-string, no local variable, no breadcrumb, no email or name (the actor id only), no tenant. The
-message of the error is sent: `scrubMessages: true` in `{{config.platformDir}}/observability/errors.ts` removes
+string, no local variable, no breadcrumb, no email or name (the actor id only), no tenant, no
+value a failed statement quotes. The message of the error is sent, the statement it quotes with
+its values redacted: `scrubMessages: true` in `{{config.platformDir}}/observability/errors.ts` removes
 it for everything that is not a `DomainError`, which is the setting for a tracker hosted by a
 third party. The README of `@ddd-ts-kit/sentry` has the full table and the other options
 (`sampleRate`, `tagTenant`, `beforeSend`).
@@ -304,7 +345,7 @@ copy of a person in clear (a row, a contact, a note) declares it next to its map
 A context that keeps a copy of a person in clear (a row, a contact, a note) declares it next to its
 mapper with
 {{/unless}}
-`personalFields` of `@ddd-ts-kit/kernel`, erases it through a port that extends
+`personalFields` of `@ddd-ts-kit/kernel/application`, erases it through a port that extends
 `PersonalDataErasure`, listed in `{{config.platformDir}}/privacy/data-subject-copies.ts`, and hands it
 over through a port that extends `PersonalDataExport`, listed in `data-subject-exports.ts`;
 `npx ddd-ts-kit generate repository <context> <Aggregate> --personal <column>,...` writes the
@@ -406,14 +447,14 @@ records them in `docs/architecture/plan.md`; `npx ddd-ts-kit status` says which 
 
 A step skipped costs later: boundaries drawn from the tables, a glossary written after the
 code, a first integration made by a direct import the checker then refuses. The method, step by
-step: https://github.com/gbourgeat/ddd-ts-kit/blob/main/docs/guides/methodology.md; the command
-for each moment of the project: https://github.com/gbourgeat/ddd-ts-kit/blob/main/docs/guides/commands.md.
+step: https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/methodology.md; the command
+for each moment of the project: https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/commands.md.
 
 | Script | Does |
 |---|---|
 | `npm run dev` | the application with auto reload |
 | `npm test` | domain, application and adapter specs, each spec file held to the time budget of its level |
-| `npm run test:e2e` | the whole application through HTTP, on an in-process database unless `DATABASE_URL` is set |
+| `npm run test:e2e` | the whole application through HTTP, on an in-process database unless `DATABASE_URL` is set: each spec file then runs on a database of its own, the tables of that migrated one, emptied but for those `test/support/test-database-kept.ts` lists (`npm run db:migrate` first; the role creates databases and owns that one; the address is the server itself, not a pooler, and not its `postgres` database; `TEST_DATABASE_CONNECTIONS` states fewer connections than the server leaves) |
 | `npm run check:arch` | `ddd-ts-kit check` |
 | `npm run docs:generate` | context map, OpenAPI, AsyncAPI and event catalog, the pages of what the tests state (`docs/behaviour/`){{#if sdk.on}}, the clients under `clients/`{{/if}} |
 | `npm run regenerate` | every derived file after a change: `.dependency-cruiser.cjs`, then `docs:generate` |

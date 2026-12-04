@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryErrorReporter } from '@ddd-ts-kit/kernel';
+import { InMemoryErrorReporter } from '@ddd-ts-kit/kernel/infrastructure';
 import { reportFailedRuns } from '../src';
 import { aBench } from './support/a-bench';
 import { MINUTE } from './support/durations';

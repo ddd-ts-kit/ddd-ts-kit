@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:850ad6c6eab8788c -->
+<!-- translation-of: README.md sha256:82ccd2e7fa2c0878 -->
 
 # @ddd-ts-kit/s3
 
@@ -16,7 +16,7 @@ npm i @ddd-ts-kit/s3 @aws-sdk/client-s3 @aws-sdk/lib-storage @aws-sdk/s3-request
 Les trois *packages* du SDK AWS v3 officiel sont des dépendances *peer* optionnelles, écrites pour
 la version 3.1150.
 
-![Les cas d'usage et FileStaging dépendent du port FileStorage du noyau ; S3FileStorage l'implémente, place chaque clé sous son préfixe et envoie ses commandes par un S3Client construit par s3ClientOf ; le client envoie et télécharge directement vers le bucket par des liens signés ; le bucket garde les fichiers promus sous leurs clés et les fichiers mis en attente sous staging/](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/s3-place-in-an-application.fr.svg)
+![Les cas d'usage et FileStaging dépendent du port FileStorage du noyau ; S3FileStorage l'implémente, place chaque clé sous son préfixe et envoie ses commandes par un S3Client construit par s3ClientOf ; le client envoie et télécharge directement vers le bucket par des liens signés ; le bucket garde les fichiers promus sous leurs clés et les fichiers mis en attente sous staging/](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/s3-place-in-an-application.fr.svg)
 
 Les cas d'usage parlent au port avec des clés comme `appointment-documents/2026/10/7f3c`,
 générées par `TenantFileKeys`, le `FileKeys` du noyau : la zone, l'année, le mois, puis un
@@ -31,7 +31,7 @@ au bucket, ou de l'API au bucket par parties, et la base de données ne garde qu
 
 <!-- checked sample -->
 ```ts
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 import { S3FileStorage, s3ClientOf } from '@ddd-ts-kit/s3';
 
 declare const config: {
@@ -84,7 +84,8 @@ await s3.send(new PutObjectCommand({ Bucket: 'acme-files', Key: `exports/${id}.c
 
 <!-- checked sample -->
 ```ts
-import { FileKeys, FileStorage, type StoredFile } from '@ddd-ts-kit/kernel';
+import type { StoredFile } from '@ddd-ts-kit/kernel';
+import { FileKeys, FileStorage } from '@ddd-ts-kit/kernel/application';
 
 // Écrire : le port du noyau ; la plateforme y lie S3FileStorage, un test InMemoryFileStorage.
 export class ExportAppointments {
@@ -112,7 +113,7 @@ export class ExportAppointments {
 | Méthode du port | Sur le bucket |
 |---|---|
 | `put(key, stream, { mediaType, maxBytes })` | un envoi *multipart* en parties de `partSize` (8 Mio par défaut, une seule en mémoire à la fois), ou un seul `PutObject` quand le contenu tient dans une partie ; le contenu est compté et haché au passage, et refusé avec `FILE_TOO_LARGE` au-delà de `maxBytes`, ce qui abandonne l'envoi et laisse l'objet précédent |
-| `get`, `stat` | `GetObject` en flux, `HeadObject` ; `undefined` quand l'objet n'existe pas, un rejet quand le service est injoignable |
+| `get`, `stat` | `GetObject` en flux, `HeadObject` ; `undefined` quand l'objet n'existe pas (`NoSuchKey`, le `NotFound` d'un head), un rejet quand le service est injoignable ou répond autre chose, un bucket qui n'existe pas compris (`NoSuchBucket`) |
 | `delete` | `DeleteObject`, idempotent |
 | `copy`, `move` | `CopyObject`, fait par le service (et `DeleteObject` pour un déplacement), jusqu'à 5 Gio par objet |
 | `list(prefix)` | `ListObjectsV2`, page après page |
@@ -128,13 +129,13 @@ pour plus d'une heure avec `INVALID_FILE_URL_EXPIRY`, avant toute requête. La s
 demande pas de requête non plus : un lien signé est calculé à partir des identifiants d'accès, et
 seul le fournisseur le vérifie, quand le client l'utilise.
 
-![Un envoi par lien signé : le client demande un lien, FileStaging.uploadUrl fait signer un PUT localement par S3FileStorage et garde l'autorisation d'envoi sur l'agrégat, le client envoie le fichier directement au bucket, qui vérifie la clé, la méthode, le content-type et l'expiration mais ne peut pas plafonner la taille ; puis le client confirme, et FileStaging.confirm relit l'objet mis en attente pour vérifier sa taille contre le plafond, son type de média, son empreinte et l'analyse](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/s3-signed-upload.fr.svg)
+![Un envoi par lien signé : le client demande un lien, FileStaging.uploadUrl fait signer un PUT localement par S3FileStorage et garde l'autorisation d'envoi sur l'agrégat, le client envoie le fichier directement au bucket, qui vérifie la clé, la méthode, le content-type et l'expiration mais ne peut pas plafonner la taille ; puis le client confirme, et FileStaging.confirm relit l'objet mis en attente pour vérifier sa taille contre le plafond, son type de média, son empreinte et l'analyse](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/s3-signed-upload.fr.svg)
 
 Le client envoie le fichier exactement comme le dit le lien, avec les en-têtes qu'il a reçus :
 
 <!-- checked sample -->
 ```ts
-import type { SignedUpload } from '@ddd-ts-kit/kernel';
+import type { SignedUpload } from '@ddd-ts-kit/kernel/application';
 
 // Dans le client : la signature couvre le content-type, les en-têtes sont donc envoyés tels quels.
 export async function sendFile(link: SignedUpload, file: Blob): Promise<void> {

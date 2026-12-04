@@ -1,6 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { Clock, DomainError, ExecutionScope, FixedClock } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainError } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { loadedAt } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { repositoryContract } from '@ddd-ts-kit/testing/contracts';
 import {
@@ -41,13 +44,14 @@ let next = 0;
 repositoryContract<Invoice>(
   { describe, it, expect, beforeEach, afterEach },
   {
-    name: 'A Drizzle repository built on executor() and optimisticUpdate',
+    name: 'A Drizzle repository built on executor() and saveTenantAggregate',
     createRepository: async () => {
       await database.truncate();
 
       return repository();
     },
     createAggregate: () => Invoice.draft(`inv-${(next += 1)}`, 100),
+    createAggregateKeepingJson: (value) => Invoice.draftWithDetails(`inv-${(next += 1)}`, 100, value),
     mutate: (invoice) => invoice.addCharge(50),
     idOf: (invoice) => invoice.id,
     stateOf: (invoice) => invoice.state,
@@ -63,7 +67,13 @@ describe('a repository declared with @Repository', () => {
 });
 
 describe('optimisticUpdate', () => {
-  const aggregate = (version: number) => ({ id: 'inv-1', version });
+  class Versioned extends AggregateRoot {
+    constructor() {
+      super('inv-1');
+    }
+  }
+
+  const aggregate = (version: number) => loadedAt(new Versioned(), version);
 
   it('tells the write which version to expect and which to store, then moves the aggregate on', async () => {
     const invoice = aggregate(3);
@@ -95,7 +105,7 @@ describe('optimisticUpdate', () => {
   });
 
   it('raises a domain error, so presentation maps it like any other', () => {
-    expect(new ConcurrencyError('inv-1')).toBeInstanceOf(DomainError);
+    expect(new ConcurrencyError('inv-1', 'stale-write')).toBeInstanceOf(DomainError);
     expect(CONCURRENCY_CONFLICT).toBe('CONCURRENCY_CONFLICT');
   });
 

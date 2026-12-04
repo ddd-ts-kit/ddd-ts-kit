@@ -61,7 +61,7 @@ asks the authorizer before the handler runs. Nothing is reachable by default
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // appointments.permissions.ts
@@ -92,7 +92,8 @@ asks every policy of the permission, then the authorizer.
 <!-- checked sample -->
 ```ts
 import { Access, definePermissions, type PolicyContext } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, DomainRefusal, isAuthenticated, type Actor, type Clock } from '@ddd-ts-kit/kernel';
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, isAuthenticated, type Actor, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Policy } from '@ddd-ts-kit/kernel/declarations';
 
 const permissions = definePermissions('appointments', {
@@ -269,7 +270,7 @@ The two mistakes that put access in the model, next to what to write instead:
 
 <!-- checked sample -->
 ```ts
-import { isAuthenticated, type Actor } from '@ddd-ts-kit/kernel';
+import { isAuthenticated, type Actor } from '@ddd-ts-kit/kernel/application';
 
 declare function forbidden(): Error;
 

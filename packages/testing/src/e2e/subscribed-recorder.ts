@@ -1,5 +1,5 @@
 import { AssertionError } from 'node:assert';
-import type { IntegrationEvent, IntegrationEventSubscriber, Subscription } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent, IntegrationEventSubscriber, Subscription } from '@ddd-ts-kit/kernel/application';
 import type { EventRecorder } from './event-recorder';
 import type { EventType } from './event-type';
 import { eventually, type EventuallyOptions } from './eventually';

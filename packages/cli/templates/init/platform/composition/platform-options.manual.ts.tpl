@@ -1,21 +1,27 @@
 {{#if errors.sentry}}
 {{#if files.any}}
-import type { ErrorReporter, FileStorage, JobSettings } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, FileStorage, JobSettings } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless files.any}}
-import type { ErrorReporter, JobSettings } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, JobSettings } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{/if}}
 {{#unless errors.sentry}}
 {{#if files.any}}
-import type { FileStorage, JobSettings } from '@ddd-ts-kit/kernel';
+import type { FileStorage, JobSettings } from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless files.any}}
-import type { JobSettings } from '@ddd-ts-kit/kernel';
+import type { JobSettings } from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{/unless}}
+{{#if persistence.hasDatabase}}
+import type { ReadModelTablesAtStart } from '@ddd-ts-kit/kernel/read-model';
+{{/if}}
 import type { QueueWorkerOptions } from '@ddd-ts-kit/scheduling';
 import type { ConsumerTrace } from '@ddd-ts-kit/tracing';
+{{#if search.opensearch}}
+import type { AppConfig } from '{{alias.platform}}/config/app-config{{alias.ext}}';
+{{/if}}
 import type { EventProvider } from '{{alias.platform}}/events/event-provider{{alias.ext}}';
 {{#if housekeeping.any}}
 import type { Housekeeping } from '{{alias.platform}}/jobs/housekeeping{{alias.ext}}';
@@ -63,6 +69,14 @@ export interface PlatformOptions {
   readonly queues?: Pick<QueueWorkerOptions, 'concurrency' | 'pollIntervalMs' | 'graceMs'>;
   /** Whether a consumed event continues the trace of its publication (the default) or starts one linked to it. */
   readonly traceConsumers?: ConsumerTrace;
+{{#if persistence.hasDatabase}}
+  /**
+   * What the start does with a listed read model table that cannot hold the trace of a deleted row. Left out, it
+   * refuses to start, with every such table and the migration to write; `'reported'` logs them as one error
+   * and starts, for a deployment that starts the application before its migrations ran.
+   */
+  readonly readModelTables?: ReadModelTablesAtStart;
+{{/if}}
 {{#if cache.redis}}
   /** The Redis protocol server; left out, the cache, the lock and the limiter stay in the memory of the process. */
   readonly redis?: RedisServices;
@@ -70,5 +84,9 @@ export interface PlatformOptions {
 {{#if files.any}}
   /** Where the content of files lives: the storage of `main.ts`; left out (the tools, the tests), the memory of the process. */
   readonly files?: FileStorage;
+{{/if}}
+{{#if search.opensearch}}
+  /** Where the read models of OpenSearch live: the configuration of `main.ts`; left out (the tools, the tests), no node, and a store built then is refused at its first request. */
+  readonly search?: AppConfig['search'];
 {{/if}}
 }

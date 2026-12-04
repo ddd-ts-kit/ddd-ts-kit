@@ -1,14 +1,12 @@
 import { and, eq } from 'drizzle-orm';
-import { stampCreation, stampUpdate, tenantScopeOf, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel';
-import { optimisticUpdate, primaryKeyOf } from '../../../../../src/postgres';
+import type { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { loadedAt } from '@ddd-ts-kit/kernel/infrastructure';
+import { saveTenantAggregate } from '../../../../../src/postgres';
 import type { Database } from '../../../platform/database/database';
-import { Invoice, type InvoiceState } from '../../domain/invoice';
+import { Invoice } from '../../domain/invoice';
 import type { InvoiceRepository } from '../../domain/repositories/invoice.repository';
 import { invoices } from './invoices';
 import { ownTenant } from './own-tenant';
-
-/** What the aggregate says of itself, plus the version to store: the rest of the row is the adapter's. */
-type VersionedInvoice = InvoiceState & { readonly version: number };
 
 /**
  * The repository a consuming project would write: no transaction in sight, every statement
@@ -32,37 +30,15 @@ export class DrizzleInvoiceRepository implements InvoiceRepository {
       return undefined;
     }
 
-    const invoice = Invoice.rehydrate(row);
-
-    invoice.version = row.version;
-
-    return invoice;
+    return loadedAt(Invoice.rehydrate(row), row.version);
   }
 
   async save(invoice: Invoice): Promise<void> {
-    await optimisticUpdate(invoice, async ({ expected, next }) => {
-      const state = { ...invoice.state, version: next };
-      const written = expected === 0 ? await this.insert(state) : await this.update(state, expected);
-
-      return written.length;
+    await saveTenantAggregate(this.database, invoices, {
+      aggregate: invoice,
+      row: invoice.state,
+      scope: this.scope,
+      clock: this.clock,
     });
-  }
-
-  private insert(state: VersionedInvoice) {
-    const row = { ...state, ...tenantScopeOf(this.scope), ...stampCreation(this.scope, this.clock) };
-
-    // The key alone: a row that takes a value another row holds under another unique constraint is refused.
-    const insertion = this.database.executor().insert(invoices).values(row);
-
-    return insertion.onConflictDoNothing({ target: primaryKeyOf(invoices) }).returning({ id: invoices.id });
-  }
-
-  private update(state: VersionedInvoice, expected: number) {
-    return this.database
-      .executor()
-      .update(invoices)
-      .set({ ...state, ...stampUpdate(this.scope, this.clock) })
-      .where(and(eq(invoices.id, state.id), eq(invoices.version, expected), ownTenant(this.scope)))
-      .returning({ id: invoices.id });
   }
 }

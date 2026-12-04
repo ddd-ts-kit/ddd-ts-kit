@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:e2638cccf4898f12 -->
+<!-- translation-of: README.md sha256:14fa6b45262a1426 -->
 
 # @ddd-ts-kit/rabbitmq
 
@@ -26,7 +26,7 @@ donné à l'application sous la forme de deux ports du noyau : `IntegrationEvent
 l'outbox, et `EventSubscribers` remet à chaque contexte l'abonné de son propre nom de
 consommateur.
 
-![Le gestionnaire de ordering écrit la commande client et un enregistrement d'outbox dans une seule transaction ; le relais de l'outbox donne l'enregistrement à RabbitMqEventBus, qui le publie sur l'exchange topic integration-events avec le type d'événement comme clé de routage et attend la confirmation du broker ; l'exchange route une copie vers la file de travail de chaque consommateur lié pour ce type, billing.ordering.order.placed et shipping.ordering.order.placed ; chaque file la remet aux gestionnaires de son contexte, acquittée après la validation de leur unité de travail](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/rabbitmq-outbox-to-queues.fr.svg)
+![Le gestionnaire de ordering écrit la commande client et un enregistrement d'outbox dans une seule transaction ; le relais de l'outbox donne l'enregistrement à RabbitMqEventBus, qui le publie sur l'exchange topic integration-events avec le type d'événement comme clé de routage et attend la confirmation du broker ; l'exchange route une copie vers la file de travail de chaque consommateur lié pour ce type, billing.ordering.order.placed et shipping.ordering.order.placed ; chaque file la remet aux gestionnaires de son contexte, acquittée après la validation de leur unité de travail](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/rabbitmq-outbox-to-queues.fr.svg)
 
 `init --broker rabbitmq` écrit ce câblage dans la plateforme du projet : le bus est construit par
 `platform/events/create-event-provider.ts`, `platform/composition/platform.module.ts` lie à nouveau
@@ -37,7 +37,7 @@ main, la même chose s'écrit :
 ```ts
 // platform/messaging.module.ts
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { EventSubscribers, IntegrationEventPublisher, type Logger, type Metrics } from '@ddd-ts-kit/kernel';
+import { EventSubscribers, IntegrationEventPublisher, type Logger, type Metrics } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 
@@ -68,7 +68,7 @@ export const messagingModule = defineContextModule({
 
 <!-- checked sample -->
 ```ts
-import { Command, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -108,8 +108,9 @@ export class InvoiceOnOrderPlacedIntegrationHandler {
 <!-- checked sample -->
 ```ts
 // main.ts
-import { contextModule, createApplication, kernelModule, type ContextModule, type DeclaredSource } from '@ddd-ts-kit/di';
-import { Clock } from '@ddd-ts-kit/kernel';
+import { contextModule, kernelModule, type ContextModule, type DeclaredSource } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { OutboxRelay, OutboxStore } from '@ddd-ts-kit/events';
 import type { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 
@@ -161,7 +162,7 @@ process.on('SIGTERM', async () => {
 <!-- checked sample -->
 ```ts
 import { consume, defineIntegrationEvent, subscribeAll } from '@ddd-ts-kit/events';
-import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
@@ -244,7 +245,7 @@ Deux instances d'un même consommateur partagent sa file : chaque événement va
 
 ## Comportement des nouvelles tentatives et de la file de rejet
 
-![Les trois files du consommateur billing pour le type ordering.order.placed : la file de travail remet un message aux gestionnaires avec sa tentative n lue dans x-attempt ; quand un gestionnaire a levé une exception et que n est inférieur à retry.maxAttempts, le bus envoie une copie confirmée à la file de nouvelles tentatives avec x-attempt n plus 1, puis acquitte l'original ; la copie attend retry.delayMs, la durée de vie de la file de nouvelles tentatives, et le broker la renvoie en dead-letter vers la file de travail ; à n égal à retry.maxAttempts, et aussitôt pour un message empoisonné, la copie va à la place dans la file de rejet ; un consommateur qui plante sans cesse voit le broker lui-même envoyer le message dans la file de rejet, par la limite de livraisons d'une file quorum](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/rabbitmq-retry-and-dead-letter.fr.svg)
+![Les trois files du consommateur billing pour le type ordering.order.placed : la file de travail remet un message aux gestionnaires avec sa tentative n lue dans x-attempt ; quand un gestionnaire a levé une exception et que n est inférieur à retry.maxAttempts, le bus envoie une copie confirmée à la file de nouvelles tentatives avec x-attempt n plus 1, puis acquitte l'original ; la copie attend retry.delayMs, la durée de vie de la file de nouvelles tentatives, et le broker la renvoie en dead-letter vers la file de travail ; à n égal à retry.maxAttempts, et aussitôt pour un message empoisonné, la copie va à la place dans la file de rejet ; un consommateur qui plante sans cesse voit le broker lui-même envoyer le message dans la file de rejet, par la limite de livraisons d'une file quorum](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/rabbitmq-retry-and-dead-letter.fr.svg)
 
 1. Un message est acquitté après que chaque gestionnaire abonné à sa file s'est résolu. Un
    `@IntegrationEventHandler` déclaré (ou `consume` de `@ddd-ts-kit/events` à la main) valide son
@@ -260,7 +261,13 @@ Deux instances d'un même consommateur partagent sa file : chaque événement va
    `occurredAt`, ou avec un `tenantId` que `isTenantId` du noyau refuse) est empoisonné (poison) :
    il va directement dans la file de rejet avec `x-dead-reason: poison` et
    `x-error-code: POISON_MESSAGE`, et aucun gestionnaire ne le voit.
-5. Seuls des codes voyagent : `x-error-code` est le `code` de l'erreur ou le nom de sa classe. Le
+5. Un message qui atteint un consommateur dont tous les gestionnaires se sont désabonnés (il
+   était en route quand le dernier est parti) attend le prochain gestionnaire : le bus l'envoie
+   dans la file de nouvelles tentatives avec son `x-attempt` inchangé, si bien qu'il revient après
+   `retry.delayMs`, jamais sur-le-champ, ne compte pour aucune tentative et ne va jamais dans la
+   file de rejet pour cela. Les quatre brokers du kit gardent un tel message pour le prochain
+   gestionnaire.
+6. Seuls des codes voyagent : `x-error-code` est le `code` de l'erreur ou le nom de sa classe. Le
    message d'une erreur n'est jamais journalisé, remonté ni joint, car il peut citer des données
    du *payload*.
 
@@ -346,9 +353,27 @@ liées, et la file de travail continue de se remplir.
 - **`onUnroutable: 'fail'`** rejette un événement pour lequel aucune file n'est liée ; derrière le
   relais de l'outbox, un tel enregistrement est retenté, puis passe à l'état mort (*dead*). Ne
   l'utilisez que lorsqu'un consommateur manquant est un incident.
-- **`publishTimeoutMs`** (30000 par défaut) : une publication que le broker n'a pas confirmée
-  d'ici là est rejetée avec `PUBLISH_NOT_CONFIRMED`, comme sur NATS et Kafka, si bien que le
-  relais la retente au lieu d'attendre une confirmation qu'un broker bloqué n'envoie jamais.
+- **`publishTimeoutMs`** (30000 par défaut) borne `publish`, ouverture de la connexion et
+  déclaration de ses propres files comprises : une seule échéance pour l'appel, pas une par étape.
+  Une publication que le *broker* n'a pas confirmée d'ici là est rejetée avec
+  `PUBLISH_NOT_CONFIRMED`, comme sur NATS et Kafka, et une publication retenue avant son envoi avec
+  `BROKER_UNAVAILABLE` de raison `REQUEST_TIMEOUT` (comme sur Kafka), si bien que le relais la
+  retente au lieu d'attendre un *broker* bloqué.
+  La même borne vaut pour la copie d'un message en échec vers sa file de nouvelles tentatives ou
+  sa file de rejet, le message étant alors rendu à sa file de travail, et pour chaque attente de
+  `replayDead`, qui est alors rejeté et laisse le message dans la file de rejet : avec
+  `PUBLISH_NOT_CONFIRMED` pour une copie, et avec `BROKER_UNAVAILABLE` de raison
+  `REQUEST_TIMEOUT` quand le *broker* n'ouvre pas son canal ou ne remet pas le message de rejet
+  suivant à temps. `close()` n'attend jamais plus longtemps une réponse du *broker*, fermeture de
+  la connexion comprise.
+- **`connectTimeoutMs`** (10000 par défaut), comme sur Kafka, borne une connexion et une requête
+  d'administration. Une tentative d'ouverture de la connexion que le *broker* ne mène pas à terme
+  à temps (il accepte la connexion et ne répond jamais en AMQP, ou n'ouvre jamais un canal, ou ne
+  répond pas à une déclaration) échoue, est signalée à `onFailure` comme `REQUEST_TIMEOUT` et est
+  retentée avec les délais de `reconnect` ; de même pour le démarrage d'un abonnement dont le
+  *broker* ne répond jamais aux déclarations. `assertTopology` se conclut dans ce délai, quel que
+  soit le nombre de ses déclarations, et rejette avec la même raison. Une connexion ou un canal
+  que le *broker* ouvre après ce délai est fermé dès son arrivée.
 - **Un consommateur qui plante en plein gestionnaire** récupère ses messages sans que `x-attempt`
   soit incrémenté. Les files quorum bornent cela par leur limite de livraisons, au-delà de
   laquelle le *broker* envoie le message dans la file de rejet ; les files classiques ne le

@@ -1,14 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  AsyncLocalStorageExecutionScope,
-  InMemoryErrorReporter,
-  InMemoryEventBus,
   executionContext,
   inEventScope,
   type Actor,
   type ExecutionContext,
   type IntegrationEvent,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import {
+  AsyncLocalStorageExecutionScope,
+  InMemoryErrorReporter,
+  InMemoryEventBus,
+} from '@ddd-ts-kit/kernel/infrastructure';
 import {
   CORRELATION_ID_ATTRIBUTE,
   LocalRootTracker,

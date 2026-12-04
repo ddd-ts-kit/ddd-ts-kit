@@ -1,4 +1,4 @@
-import type { AuditRecord } from '@ddd-ts-kit/kernel';
+import type { AuditRecord } from '@ddd-ts-kit/kernel/application';
 import { fullRecord } from './full-record';
 
 /** A record with `text` in every text it carries, the keys of what it holds included. */

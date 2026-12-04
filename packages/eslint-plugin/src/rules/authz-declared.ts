@@ -30,8 +30,6 @@ export const authzDeclared = defineRule<MessageId>({
   id: 'authz/declared',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Every command, query and route declares the permission it requires, or declares itself public, in its module registration or on the message class: nothing is reachable by default.',
   messages: {
     useCase:
       'The {{kind}} {{name}} is registered without saying who may send it. Insert `.requires(<a permission of application/authorization>)` before `.{{binding}}(...)`, or `.public()` if anybody may: nothing is reachable by default.',

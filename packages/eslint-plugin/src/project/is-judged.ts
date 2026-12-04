@@ -1,4 +1,4 @@
-import type { AliasRoot } from './alias-root';
+import type { AliasRoot } from '@ddd-ts-kit/architecture';
 import type { LintedFile } from './linted-file';
 
 /** Written by a tool and never linted as project code. */

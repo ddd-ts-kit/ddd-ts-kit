@@ -1,5 +1,5 @@
 [English](first-slice.md) · **Français**
-<!-- translation-of: first-slice.md sha256:a1e74f75eb644138 -->
+<!-- translation-of: first-slice.md sha256:5821007082e3f076 -->
 
 # Une tranche, de bout en bout
 
@@ -36,16 +36,8 @@ du contexte ne définissant pas encore `Empty` ; l'événement de
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { NamedDomainEvent, 
-  type Actor,
-  AggregateRoot,
-  AuthorizedCommand,
-  type Clock,
-  DomainRefusal,
-  type DomainEvent,
-  type IdGenerator,
-  Repository,
-} from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent, AggregateRoot, DomainRefusal, type DomainEvent, Repository } from '@ddd-ts-kit/kernel';
+import { type Actor, AuthorizedCommand, type Clock, type IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // ordering.permissions.ts : `generate command` a déclaré la permission
@@ -70,11 +62,11 @@ export class OrderEmpty extends DomainRefusal {
 // domain/events/order-placed.event.ts : un fait, nommé au passé
 export class OrderPlaced extends NamedDomainEvent('ordering.order.placed') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly customerId: string,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 

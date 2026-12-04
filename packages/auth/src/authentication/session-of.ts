@@ -1,4 +1,11 @@
-import { anonymousSession, isActor, isAnonymous, isSession, type Actor, type Session } from '@ddd-ts-kit/kernel';
+import {
+  anonymousSession,
+  isActor,
+  isAnonymous,
+  isSession,
+  type Actor,
+  type Session,
+} from '@ddd-ts-kit/kernel/application';
 
 const NEVER_ISSUED = new Date(0);
 

@@ -1,4 +1,4 @@
-import { Query } from '../../../../../../../../src';
+import { Query } from '../../../../../../../../src/application';
 import { Public } from '../../../../../../../../src/declarations';
 
 @Public()

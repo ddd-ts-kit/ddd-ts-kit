@@ -9,7 +9,7 @@ import type { FileSource } from '../../application/files/file-source';
 import type { ListedFile } from '../../application/files/listed-file';
 import { mediaTypeOf } from '../../application/files/media-type-of';
 import type { PutOptions } from '../../application/files/put-options';
-import type { StoredFile } from '../../application/files/stored-file';
+import type { StoredFile } from '../../domain/stored-file';
 import { FileInspection } from './file-inspection';
 import type { LocalFileStorageOptions } from './local-file-storage-options';
 import { LocalPaths } from './local-paths';

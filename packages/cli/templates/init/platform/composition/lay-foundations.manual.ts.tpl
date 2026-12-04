@@ -1,6 +1,7 @@
 {{#unless audit.on}}
 import type { OnDecision } from '@ddd-ts-kit/auth';
 {{/unless}}
+import type { JobScheduler } from '@ddd-ts-kit/kernel/application';
 import {
   AsyncLocalStorageExecutionScope,
   InMemoryCache,
@@ -13,8 +14,7 @@ import {
 {{/if}}
   SystemClock,
   UuidGenerator,
-  type JobScheduler,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 {{#if errors.none}}
 import { InProcessJobScheduler, type InProcessJobSchedulerOptions } from '@ddd-ts-kit/scheduling';
 {{/if}}
@@ -40,6 +40,9 @@ import { createEventSourcing } from '{{alias.platform}}/event-sourcing/create-ev
 import { ConfiguredJobScheduler } from '{{alias.platform}}/jobs/configured-job-scheduler{{alias.ext}}';
 import { createLogger } from '{{alias.platform}}/observability/create-logger{{alias.ext}}';
 import { createMetrics } from '{{alias.platform}}/observability/create-metrics{{alias.ext}}';
+{{#if search.opensearch}}
+import { openSearch } from '{{alias.platform}}/search/open-search{{alias.ext}}';
+{{/if}}
 
 {{foundations.founded}}
 
@@ -108,6 +111,14 @@ export function layFoundations(persistence: Persistence, options: PlatformOption
 {{/unless}}
 {{#if cache.rateLimit}}
     rateLimiter: options.redis?.rateLimiter ?? new InMemoryRateLimiter(clock),
+{{/if}}
+{{#if search.opensearch}}
+{{#if tenancy.any}}
+    search: openSearch(options.search, { logger, scope, directory: parts.tenants }),
+{{/if}}
+{{#unless tenancy.any}}
+    search: openSearch(options.search, { logger }),
+{{/unless}}
 {{/if}}
 {{#if errors.none}}
     jobs: schedulerOf(options, traced, parts),

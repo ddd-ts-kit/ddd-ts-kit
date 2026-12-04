@@ -46,7 +46,7 @@ An audit trail is not a reason by itself: the kit records who did what around ev
 | Stored events are immutable | the shape of an event stored once is read for as long as the aggregate lives: a change is a new version with an upcaster, forever (`event-sourcing/upcaster-required`) |
 | Personal data | an event cannot be edited to forget a person: personal values are sealed with a key per data subject, and erasure destroys the key (below) |
 | Projections lag | a projection fed by the store is eventually consistent with the streams; a read that must see the write it follows reads the aggregate, or a projection fed inside the unit of work |
-| Appends are serialised | the PostgreSQL store gives positions in commit order by locking the head of the store until each appending transaction ends: two appends never run side by side, whatever their streams. Fine for a business aggregate, not for a firehose. An append that loses to another is a `ConcurrencyError` the caller retries: a duplicate version, and also a serialization failure (a unit of work at REPEATABLE READ or SERIALIZABLE) or a deadlock with row locks the same transaction took in another order. PostgreSQL may give up the other statement of the cycle, an update of a row: the unit of work then rejects with `TransactionConflictError`, a `ConcurrencyError` too. Append last in a unit of work to keep the head locked as briefly as possible |
+| Appends are serialised | the PostgreSQL store gives positions in commit order by locking the head of the store until each appending transaction ends: two appends never run side by side, whatever their streams. Fine for a business aggregate, not for a firehose. An append that loses to another is a `ConcurrencyError` the caller retries: a duplicate version, and also a serialization failure (a unit of work at REPEATABLE READ or SERIALIZABLE) or a deadlock with row locks the same transaction took in another order. PostgreSQL may give up the other statement of the cycle, an update of a row: the unit of work then rejects with `TransactionConflictError`, a `ConcurrencyError` too. The `reason` says what can run again: `stale-write` for an append the check of the store refused, the unit of work still alive, `transaction-given-up` for one the database refused, which only a new unit of work appends again. Append last in a unit of work to keep the head locked as briefly as possible |
 | Debugging | the state is not in a row: a bug is found by replaying a stream, which the tests do without a database (`givenEvents`) |
 | The team | apply methods, upcasters, snapshots and rebuilds are new habits; the rules hold the mechanical part |
 
@@ -112,37 +112,35 @@ project splits it across `domain/` and `infrastructure/persistence/`, as the com
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
+import {
+  NamedDomainEvent,
   DomainRefusal,
-  EventSerializer,
   EventSourcedAggregate,
-  EventSourcedRepository,
-  InMemoryEventStore,
-  defineStoredEvent,
   type AggregateHistory,
   type Appliers,
   type DomainEvent,
-  type StoredEventTypes,
 } from '@ddd-ts-kit/kernel';
+import { defineStoredEvent, type StoredEventTypes } from '@ddd-ts-kit/kernel/application';
+import { EventSerializer, EventSourcedRepository, InMemoryEventStore } from '@ddd-ts-kit/kernel/event-sourcing';
 
 // domain/events: facts, in the past tense
 export class AttendanceRecordCreated extends NamedDomainEvent('scheduling.attendance-record.created') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly patientId: string,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
 export class AttendanceRecordNoShowNoted extends NamedDomainEvent('scheduling.attendance-record.no-show-noted') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly appointmentId: string,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -325,15 +323,16 @@ version 1 as a version 2; the events already stored stay as they are:
 <!-- checked sample -->
 ```ts
 // contexts/scheduling/infrastructure/persistence/attendance-record-events.mapper.ts (one entry)
-import { defineStoredEvent, personalData, NamedDomainEvent, type PersonalValue } from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { defineStoredEvent, personalData, type PersonalValue } from '@ddd-ts-kit/kernel/application';
 
 export class AttendanceRecordCancellationNoted extends NamedDomainEvent('scheduling.attendance-record.cancellation-noted') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly cancelled: { readonly patientId: string; readonly appointmentId: string; readonly reason: string | undefined },
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -376,7 +375,9 @@ personal values instead:
 - `SubjectKeyStore` is the port of the keys, one per subject: in memory, or a table of the
   PostgreSQL store. `erase(subject)` deletes the key, and a replay then reads
   `ERASED_PERSONAL_DATA` (`[erased]`) in place of every value sealed with it. A later key of the
-  same subject never opens an older value.
+  same subject never opens an older value. The constant is exported by the root of
+  `@ddd-ts-kit/kernel`, so a domain service recognises that text, or writes it when it
+  pseudonymises a value itself.
 - `decode` reads a personal value with `data.personalText('reason')`, `data.personalInstant('bornOn')`
   or `data.personal('email', Email.of)`: each answers `undefined` once the subject is erased, and
   `read` never sees `[erased]`. A date or a value object read with `data.instant` or in `decode`
@@ -392,27 +393,28 @@ The whole mechanism in a few lines, on the in-memory stores of the kernel:
 
 <!-- checked sample -->
 ```ts
-import { NamedDomainEvent, 
-  ERASED_PERSONAL_DATA,
+import { ERASED_PERSONAL_DATA, NamedDomainEvent, type DomainEvent } from '@ddd-ts-kit/kernel';
+import {
+  defineStoredEvent,
+  personalData,
+  type PersonalValue,
+  type StoredEventTypes,
+} from '@ddd-ts-kit/kernel/application';
+import {
   EventSerializer,
   InMemoryEventStore,
   InMemorySubjectKeyStore,
   PersonalDataCipher,
-  defineStoredEvent,
-  personalData,
-  type DomainEvent,
-  type PersonalValue,
-  type StoredEventTypes,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/event-sourcing';
 
 export class AttendanceRecordCancellationNoted extends NamedDomainEvent('scheduling.attendance-record.cancellation-noted') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly patientId: string,
     readonly reason: string | undefined, // the words of the patient: personal data
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -457,7 +459,11 @@ if (stored !== undefined) {
 
 What an erasure reaches is exactly what loses the key:
 
-- the live streams and snapshots, at once;
+- the live streams, at once, and the snapshots for what their mapper sealed: a snapshot keeps what
+  `encode` writes, so a personal value goes through `personalData` there as in an event, and
+  `decode` reads it with `data.personalText` or `data.personalInstant`. A value a snapshot keeps in
+  clear outlives the erasure and is loaded back with the aggregate, until the next snapshot replaces
+  it; `privacy/snapshot-sealed` reports one by its name;
 - every backup of the events taken after the erasure, which holds the sealed values without
   their key;
 - a backup taken before the erasure holds both the sealed values and their key **when the key
@@ -518,8 +524,8 @@ it is applied by a `CatchUpSubscription` under its name, which reads the store a
 checkpoint, applies a batch and moves the checkpoint in one unit of work. A projection added
 later starts at position zero and so is filled from the whole history. `EventStoreProjectionRebuild`
 replays the store into an empty copy of the read model and swaps it in, without stopping the
-subscription. Each row is stamped with the version of its stream (`storedStampOf`), so an event
-applied twice changes nothing.
+subscription. Each row is stamped with the rank of its event in its stream (`stampOf`, the stamp
+the same event carries when its save dispatches it), so an event applied twice changes nothing.
 
 The history read model of the example is such a projection (an excerpt):
 
@@ -530,8 +536,8 @@ export class AttendanceHistoryProjection {
 
   @On(AttendanceRecordNoShowNoted)
   async noShowNoted(event: AttendanceRecordNoShowNoted): Promise<ReadModelWrite> {
-    const stamp = storedStampOf(event) ?? stampOf(event); // the version of the stream: applied twice, changes nothing
-    // ... upserts the entry `${event.aggregateId}#${stamp.version}` if it is newer
+    const stamp = stampOf(event); // its version is the rank in the stream: applied twice, changes nothing
+    // ... upserts the entry `${event.aggregateId}#${rankOf(event)}` if it is newer
   }
 }
 ```
@@ -596,21 +602,21 @@ import { EventSourcedAggregate, type AggregateHistory, type Appliers, NamedDomai
 
 class AttendanceRecordCreated extends NamedDomainEvent('scheduling.attendance-record.created') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly patientId: string,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
 class AttendanceRecordNoShowNoted extends NamedDomainEvent('scheduling.attendance-record.no-show-noted') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly appointmentId: string,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 

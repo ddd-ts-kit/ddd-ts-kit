@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/drizzle",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "Drizzle adapters for the kernel ports on PostgreSQL: unit of work, transactional outbox store, processed-event store, event store, background job store, process store, one schema per context.",
   "keywords": [
     "ddd",
@@ -18,11 +18,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/drizzle"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/drizzle/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/drizzle/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -42,17 +42,17 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.105.0",
-    "@ddd-ts-kit/events": "0.105.0",
-    "@ddd-ts-kit/scheduling": "0.105.0"
+    "@ddd-ts-kit/kernel": "0.119.0",
+    "@ddd-ts-kit/events": "0.119.0",
+    "@ddd-ts-kit/scheduling": "0.119.0"
   },
   "peerDependencies": {
     "drizzle-orm": ">=0.40.0"
   },
   "devDependencies": {
     "drizzle-orm": "latest",
-    "@electric-sql/pglite": "0.5.11",
-    "@ddd-ts-kit/testing": "0.105.0",
+    "@electric-sql/pglite": "0.6.0",
+    "@ddd-ts-kit/testing": "0.119.0",
     "pg": "^8.23.1",
     "@types/pg": "^8.23.1"
   }

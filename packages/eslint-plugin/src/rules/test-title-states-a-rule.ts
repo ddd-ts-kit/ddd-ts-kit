@@ -25,8 +25,6 @@ export const testTitleStatesARule = defineRule<MessageId>({
   id: 'test/title-states-a-rule',
   type: 'suggestion',
   recommended: 'error',
-  description:
-    'The title of a test states the rule it proves: in lower case, what the subject does, after the rows and the criterion it cites; never `should`, `test`, `works`, nor the name of a method or a class. A `describe` names the unit.',
   messages: {
     rule: 'The title "{{title}}" does not state the rule the test proves. A title says what the subject does, in the present tense and in lower case (`refuses to pay an invoice twice`, `saves the invoice and answers its identifier`), after the rows and the criterion it cites (`#US5.02 AC1 ...`).',
     word: 'The title "{{title}}" says "{{word}}": a title states the behaviour, not that it is tested. Write what is true afterwards, `records the payment of an invoice`, not `should record` or `works correctly`.',

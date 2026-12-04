@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/eslint-plugin",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "AST-accurate ESLint rules for DDD and Clean Architecture in TypeScript: layer and context isolation, domain purity, clean code ordering.",
   "keywords": [
     "ddd",
@@ -17,11 +17,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/eslint-plugin"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/eslint-plugin/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/eslint-plugin/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -50,13 +50,14 @@
     "typescript-eslint": "^8.71.0"
   },
   "dependencies": {
-    "@stylistic/eslint-plugin": "^5.10.0",
-    "@typescript-eslint/utils": "^8.72.0"
+    "@ddd-ts-kit/architecture": "0.119.0",
+    "@stylistic/eslint-plugin": "^6.0.1",
+    "@typescript-eslint/utils": "^8.72.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@typescript-eslint/rule-tester": "^8.72.0",
-    "eslint": "^10.13.0",
-    "typescript-eslint": "^8.72.0"
+    "@typescript-eslint/rule-tester": "^8.72.1",
+    "eslint": "^10.15.0",
+    "typescript-eslint": "^8.72.1"
   }
 }

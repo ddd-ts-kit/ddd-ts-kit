@@ -1,6 +1,6 @@
 import { parse as parseQueryString } from 'node:querystring';
 import { describe, expect, it } from 'vitest';
-import { type Criteria, type FilterNode } from '@ddd-ts-kit/kernel';
+import { type Criteria, type FilterNode } from '@ddd-ts-kit/kernel/application';
 import { ValidationError } from '@ddd-ts-kit/validation';
 import { criteriaFrom } from '../src';
 import { appointments, type AppointmentRow } from './support/appointments';
@@ -48,6 +48,8 @@ describe('criteriaFrom: the grammar', () => {
     ['filter[cancelledAt]=isNull', [condition('cancelledAt', 'isNull', true)]],
     ['filter[title]=contains:knee', [condition('title', 'contains', 'knee')]],
     ['filter[title]=startsWith:Follow-up: knee', [condition('title', 'startsWith', 'Follow-up: knee')]],
+    ['filter[title]=containsIgnoringCase:KNEE, left', [condition('title', 'containsIgnoringCase', 'KNEE, left')]],
+    ['filter[title]=startsWithIgnoringCase:follow', [condition('title', 'startsWithIgnoringCase', 'follow')]],
   ])('%s', (search, filters) => {
     expect(filtersOf(search)).toEqual(filters);
   });

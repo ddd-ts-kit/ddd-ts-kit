@@ -9,7 +9,7 @@ same declaration.
 Every adapter goes through one pipeline (`executeRoute`): validation, handler, error mapping.
 The behaviour is therefore the same on the four frameworks, and one test suite proves it.
 
-![The place of the package in an application: the adapter of each framework hands every request to the same executeRoute pipeline, which runs the handler of the route, and the handler calls a use case; the same list of routes is mounted on the server and given to generateOpenApi, which writes the contract](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/http-package-overview.svg)
+![The place of the package in an application: the adapter of each framework hands every request to the same executeRoute pipeline, which runs the handler of the route, and the handler calls a use case; the same list of routes is mounted on the server and given to generateOpenApi, which writes the contract](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/http-package-overview.svg)
 
 The package lives in the presentation layer: it turns an HTTP request into a call of your
 handler, and the answer of the handler (or its refusal) into an HTTP response. It decides
@@ -21,7 +21,7 @@ the use case decides.
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { defineRoute, defineRoutes } from '@ddd-ts-kit/http';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -96,7 +96,8 @@ another body than the declared response, is an error on the decorator.
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Authenticated, Controller, RouteGroup, controllerRoutes, type HttpRequest } from '@ddd-ts-kit/http';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -117,7 +118,7 @@ const placed = zodSchema(z.object({ id: z.string() }), { io: 'output' });
 type PlaceOrderBody = Infer<typeof body>; // { customerId: string }
 type Placed = Infer<typeof placed>; // { id: string }
 
-@RouteGroup({ prefix: '/orders', tags: ['orders'], guards: [Authenticated], errors: ['FORBIDDEN'] })
+@RouteGroup({ prefix: '/orders', tags: ['orders'], guards: [Authenticated], errors: [KitCodes.Forbidden] })
 export class OrdersRoutes {}
 
 @Controller({
@@ -157,6 +158,7 @@ It answers 201 with `{ id }`, documents `OUT_OF_STOCK` (its own), `FORBIDDEN` (i
 | `HttpRequest<{ params, query, headers, body }>` | the request as `handle`, a mapper or a guard names it, with `actor` and `context` |
 | `controllerRoutes(controllers, { resolve, security, guards })` | the `Route` of each controller, given as a class (built by `resolve`) or as an instance; `security` names the schemes of the application (`['bearer']` by default); `guards: 'skip'` is for the spec of a controller alone |
 | `controllerRoute(controller, options)` | the one route of one controller, for a spec |
+| `writtenText(response)` | (`@ddd-ts-kit/http/testing`) the text an adapter writes for an answer, read to its end: the XML or the CSV of a representation, a list read as it comes; `response.body` is the value before it was written |
 | `routeOf(controller or route, options)` | (`@ddd-ts-kit/http/testing`) the route of a spec and `send(request)`, through the whole pipeline as an authenticated `caller`, guards included unless `guards: 'skip'` says otherwise, answers checked: see [The spec of a route](#the-spec-of-a-route-routeof) |
 
 A controller with no group and no guard is refused when its class is defined. Guards run in
@@ -176,9 +178,15 @@ are on the [presentation layer](../../docs/concepts/presentation-layer.md) page.
 
 `executeRoute(route, request, options)` is the whole behaviour of the package: an adapter only
 copies the request of its framework into a `RawRequest` (`params`, `query`, `headers`, `body`,
-`raw`, and the body `stream`), calls it, and writes back the `RouteResponse` it returns.
+`raw`, and the body `stream`), calls it, and writes back the `RouteResponse` it returns: a
+`status`, `headers` and a `payload` already decided, `{ kind: 'none' }`, `{ kind: 'text', text }`
+(JSON, another representation, a problem document), `{ kind: 'bytes', bytes }` or
+`{ kind: 'stream', stream }` (a file, or the chunks of a list read as it comes). An adapter
+serializes nothing: a value that cannot be written (a cycle) fails inside the pipeline, is told
+to `onError` and answered 500 as a problem, under the headers of a refusal. `body` holds the
+value answered, before anything wrote it, for a spec and for an RPC procedure.
 
-![The steps executeRoute takes for one request: the identifiers, then, inside the around hook, authentication, upload, validation, If-Match, execution context and tenant, then guards and handle inside the execution scope, the check of the answer, the headers and the 304; each step that can refuse names its status, and every refusal becomes a problem document](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/http-package-pipeline.svg)
+![The steps executeRoute takes for one request: the identifiers, then, inside the around hook, authentication, upload, validation, If-Match, execution context and tenant, then guards and handle inside the execution scope, the check of the answer, the headers and the 304; each step that can refuse names its status, and every refusal becomes a problem document](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/http-package-pipeline.svg)
 
 The steps that are not needed are skipped: no upload, no `If-Match`, no guard, no validator.
 The first refusal ends the request: a request that is not valid never reaches the check of a
@@ -249,7 +257,7 @@ recording bus of `@ddd-ts-kit/kernel/testing`, so that it asserts what the use c
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { RecordingCommandBus } from '@ddd-ts-kit/kernel/testing';
 import { defineRoute } from '@ddd-ts-kit/http';
 import { routeOf } from '@ddd-ts-kit/http/testing';
@@ -480,7 +488,8 @@ relay. The relay hands the requests to a `CachePurger` and every other event to 
 <!-- checked sample -->
 ```ts
 import { OutboxRelay, type OutboxStore } from '@ddd-ts-kit/events';
-import { PurgingPublisher, type Clock, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { Clock, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
+import { PurgingPublisher } from '@ddd-ts-kit/kernel/infrastructure';
 import { VarnishCachePurger } from '@ddd-ts-kit/http/purgers';
 
 declare const store: OutboxStore;
@@ -528,7 +537,7 @@ A handler throws a `DomainError`; its `code` is mapped to a status in one place 
   "detail": "Order 7 does not exist.", "requestId": "..." }
 ```
 
-![How the answer to an error is chosen: an error that is not a DomainError answers 500 with no detail; a DomainError gets the status its code maps to, from the defaults, the codes of the application, else 422; a 5xx answers its status and code only, a 4xx a problem document with its detail, its exposed facts and its issues](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/http-package-error-answer.svg)
+![How the answer to an error is chosen: an error that is not a DomainError answers 500 with no detail; a DomainError gets the status its code maps to, from the defaults, the codes of the application, else 422; a 5xx answers its status and code only, a 4xx a problem document with its detail, its exposed facts and its issues](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/http-package-error-answer.svg)
 
 A refusal built by a factory carries facts, and they are private: the document holds, under
 `facts`, only the ones its factory exposed by name, and no `facts` member when it exposed none.
@@ -635,7 +644,7 @@ Every mount takes the same `ExecuteOptions`, a plain object built where the serv
 ```ts
 import { auditGuardRefusals } from '@ddd-ts-kit/audit';
 import { CacheTagHeader, createErrorMapper, type ExecuteOptions } from '@ddd-ts-kit/http';
-import type { AuditTrail, Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import type { AuditTrail, Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { tracedRoutes } from '@ddd-ts-kit/tracing';
 
 declare function authenticate(raw: unknown): Promise<unknown>;
@@ -696,7 +705,7 @@ as `context.execution`:
 ```ts
 import { principalResolver, type Authenticator } from '@ddd-ts-kit/auth';
 import type { ExecuteOptions } from '@ddd-ts-kit/http';
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 declare const authenticator: Authenticator;
 declare const app: { resolve<T>(token: abstract new (...args: never) => T): T };
@@ -768,9 +777,10 @@ resolved by their class:
 
 <!-- checked sample -->
 ```ts
-import { createApplication, defineContextModule, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { defineContextModule, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { ErrorMapper, createErrorMapper, type ExecuteOptions } from '@ddd-ts-kit/http';
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 declare const orderingModule: ContextModule; // the module of a bounded context
 
@@ -807,7 +817,7 @@ leading `-` for descending).
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import type { Page, PageRequest } from '@ddd-ts-kit/kernel';
+import type { Page, PageRequest } from '@ddd-ts-kit/kernel/application';
 import { defineRoute, pageQuerySchema, pageResponse, pageSchemaOf } from '@ddd-ts-kit/http';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -888,13 +898,14 @@ GET /appointments?filter[status]=in:booked,confirmed&filter[startsAt]=gte:2026-1
 
 | Written | Means |
 |---|---|
-| `filter[<field>]=<operator>:<value>` | one condition. The operators are those of the kernel: `eq`, `ne`, `in`, `gt`, `gte`, `lt`, `lte`, `contains`, `startsWith`, `isNull`, `between` |
+| `filter[<field>]=<operator>:<value>` | one condition. The operators are those of the kernel: `eq`, `ne`, `in`, `gt`, `gte`, `lt`, `lte`, `contains`, `startsWith`, `containsIgnoringCase`, `startsWithIgnoringCase`, `isNull`, `between` |
 | `filter[<field>]=<value>` | `eq`. The text before the first colon is an operator only when it is the name of one: `filter[title]=10:30 review` is an `eq`, and a value that starts like an operator is written `eq:in:the morning` |
 | several `filter[...]` | joined by AND; the same field may be repeated: `filter[seats]=gte:2&filter[seats]=lte:4` |
 | `in:<a>,<b>,<c>` | a list, separated by commas. A comma inside a value is written `\,`, a backslash `\\`; a colon needs nothing |
 | `between:<from>,<to>` | two values, both bounds included |
 | `isNull:true`, `isNull:false`, `isNull` | without a value, or with one; `isNull` alone means `true` |
 | `contains:<text>`, `startsWith:<text>` | the text as it is, commas included; case sensitive |
+| `containsIgnoringCase:<text>`, `startsWithIgnoringCase:<text>` | the same, whatever the case of the letters; accents are kept (the folding rule is in the README of the kernel, "What a criteria means") |
 | `filter[or][<field>]=...` | the conditions written under `or` are alternatives; under `not`, the rows that satisfy them all are refused; `and` exists for symmetry |
 | `filter[or][0][<field>]=...&filter[or][0][<other>]=...&filter[or][1][<field>]=...` | an index holds several conditions together inside a group: `or(and(...), ...)`. It counts as one more level of depth, which the definition allows or not (`maxDepth`, 1 by default) |
 | `sort=-startsAt,id` | comma-separated or repeated, a leading `-` for descending, among the fields declared sortable and the tie-breaker |
@@ -934,7 +945,7 @@ into the text of one media type, chosen per request by the `Accept` header among
 route declares. The application registers its representations once and gives the same set to
 the adapters and to the contract generator:
 
-![A handler answers a typed value; the response schema checks it; field access leaves out what the caller may not read; negotiation on Accept picks JSON, XML or CSV among what the route produces, or refuses with 406 when none is in common](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/representations-and-forms-one-value.svg)
+![A handler answers a typed value; the response schema checks it; field access leaves out what the caller may not read; negotiation on Accept picks JSON, XML or CSV among what the route produces, or refuses with 406 when none is in common](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/representations-and-forms-one-value.svg)
 
 ```ts
 import { Representations, type ExecuteOptions } from '@ddd-ts-kit/http';
@@ -1004,9 +1015,10 @@ JSON (`consumes`), on `@Controller` or on `defineRoute` alike:
   on every route that reads a body, declared in `produces` and `consumes` or not. Without
   `representations`, the contract says JSON only and neither status, as the server answers.
 - **Without `representations`**, nothing changes: every answer is JSON, whatever the request
-  accepts. With them, an answer in the JSON of the kit stays a value in the `RouteResponse` (a
-  spec calling `executeRoute` reads it as before); another representation gives bytes in
-  `body`, or chunks in `stream`.
+  accepts, a list read as it comes included, written as one JSON array. With or without them,
+  `body` of the `RouteResponse` is the value answered (a spec calling `executeRoute` reads it as
+  before) and `payload` what is written: `writtenText(response)` of `@ddd-ts-kit/http/testing`
+  reads it to its end, the XML or the CSV of an answer, the chunks of a streamed list.
 
 ### The serialization rules, the same in every representation
 
@@ -1124,8 +1136,12 @@ const options: ExecuteOptions = { ...boundary, fieldAccess: fieldDeciderOf({ acc
 - **A public cache policy**: an answer with a field some callers may not read differs per caller.
   When the routes are mounted, a `public` policy on such a route is refused unless its `vary`
   names `Authorization` or `Cookie`, whoever may call the route (see "HTTP caching").
-  The rules apply to the properties of the schema given to `withFieldAccess`; a nested object is
-  restricted by wrapping its own schema.
+  The rules apply to the properties of the schema given to `withFieldAccess`, not to what is
+  nested in them: a nested schema is written in the validation library, where the wrapper of the
+  kit does not go, so wrapping it apart reaches no answer. Restrict the property that holds the
+  nested object, which leaves it out whole, or answer the reserved value in a property of its own.
+- An answer of a status the route does not declare falls under the rules of every response the
+  route declares.
 - Without `fieldAccess` in the options, a restricted field is left out of every answer and
   refused in every body: nothing is shown by omission.
 - The rule `authz/fields-by-schema` of the checker and of the ESLint plugin refuses the
@@ -1138,7 +1154,7 @@ A route that declares `form` is described as a form, from what it already declar
 body schema, the restricted fields of that schema, and a few presentation hints. `formRoutes`
 serves one `GET /forms/<operationId>` per such route, mounted and documented like any route:
 
-![The body schema of the booking reserves the internal note; the form route asks the permission to book and Access about the calendar; the practitioner who holds the desk may set every field, an assistant on a delegated desk sees the note read-only, a patient booking for themselves does not see it, and an assistant without a delegation is refused with 403](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/representations-and-forms-one-form-per-caller.svg)
+![The body schema of the booking reserves the internal note; the form route asks the permission to book and Access about the calendar; the practitioner who holds the desk may set every field, an assistant on a delegated desk sees the note read-only, a patient booking for themselves does not see it, and an assistant without a delegation is refused with 403](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/representations-and-forms-one-form-per-caller.svg)
 
 ```ts
 // presentation/http/appointments/book-appointment/book-appointment.controller.ts, next to its schemas
@@ -1219,7 +1235,7 @@ both formats, for the documentation: a project generated by the CLI writes them 
 ```ts
 import express from 'express';
 import type { ExecuteOptions, Route } from '@ddd-ts-kit/http';
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { mountExpress, problemErrorHandler, problemNotFoundHandler } from '@ddd-ts-kit/http/express';
 
 declare const routes: readonly Route[]; // defineRoutes(...), controllerRoutes(...)
@@ -1227,16 +1243,24 @@ declare const options: ExecuteOptions;
 declare const logger: Logger;
 
 const app = express();
-app.use(express.json()); // required: the adapter does not parse bodies
-mountExpress(app, routes, options); // an express.Router() works too
+mountExpress(app, routes, options); // an express.Router() works too; reads the bodies itself
 app.use(problemNotFoundHandler({ logger })); // after the routes: a path none serves
 app.use(problemErrorHandler({ logger })); // last: what Express refuses before a route
 app.listen(3000);
 ```
 
+The adapter reads the body of each route itself, up to `bodyLimit` bytes (1 MiB by default, as
+Fastify and Hono): JSON whatever its value, an object or `null`, a number, a text, for the schema
+of the route to decide (422), and a media type the route consumes as text. A route that reads its
+own stream (an upload, a raw body) gets no parser. A parser of the application that ran first
+wins: `express.json()` refuses a JSON value that is no object or array with 400 unless it is given
+`strict: false`, and reads at most 100 kB.
+
 `problemErrorHandler` answers as a problem what reaches Express before a route of the kit: a body
-`express.json()` cannot parse is 400 `MALFORMED_BODY`, a body over its limit (100 kB by default)
-413 `BODY_TOO_LARGE`, another error that carries a status (`status` or `statusCode`, 4xx or 5xx)
+that is not JSON is 400 `MALFORMED_BODY`, a body over the limit
+413 `BODY_TOO_LARGE`, an error of the kit a middleware passes to `next` (`UnauthorizedError`,
+`ForbiddenError`, a `DomainError` of the project) the problem a route answers for it, under the
+status `errorMapper` gives its code (the default mapping when left out), another error that carries a status (`status` or `statusCode`, 4xx or 5xx)
 that status, with the code the kit gives it (`UNAUTHORIZED`, `VALIDATION_FAILED` for 422,
 `SERVICE_UNAVAILABLE` for the 503 of a store down) and the headers it carries for its client
 (`WWW-Authenticate`, `Allow`, `Retry-After`), and any other error a middleware passes to `next`
@@ -1255,7 +1279,7 @@ path no route serves 404 `NOT_FOUND` as a problem, logged at `info` (not a warni
 ```ts
 import Fastify from 'fastify';
 import type { ExecuteOptions, Route } from '@ddd-ts-kit/http';
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { fastifyRoutes, mountFastify, problemErrorHandler, problemNotFoundHandler } from '@ddd-ts-kit/http/fastify';
 
 declare const routes: readonly Route[];
@@ -1287,7 +1311,7 @@ other read by the JSON parser of Fastify. `problemNotFoundHandler` answers a pat
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import type { ExecuteOptions, Route } from '@ddd-ts-kit/http';
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { mountHono, problemErrorHandler, problemNotFoundHandler } from '@ddd-ts-kit/http/hono';
 
 declare const routes: readonly Route[];
@@ -1302,7 +1326,7 @@ serve({ fetch: app.fetch, port: 3000 });
 ```
 
 The adapter reads the JSON body itself, chunk by chunk and up to `bodyLimit` bytes (1 MiB by
-default, as Fastify; Express stops at 100 kB): a larger body is answered 413 as a problem
+default, as Fastify and Express): a larger body is answered 413 as a problem
 (`BODY_TOO_LARGE`), a body that is not JSON 400 (`MALFORMED_BODY`), both before the pipeline and
 without holding the body whole. A body in a media type the route consumes (`consumes`) is read
 as text under the same limit, for its representation; another media type is not read, and the
@@ -1358,7 +1382,11 @@ problem instead, on Express and on Fastify, and logs it as `problemErrorHandler`
 large is 413 `BODY_TOO_LARGE`, a path no route serves 404 `NOT_FOUND`, a body that is not JSON
 400 `MALFORMED_BODY` as on the other frameworks: Nest wraps the error of its parser in an
 exception of its own before any filter, which the filter tells by its status, its message and a
-JSON request whose body was never read.
+JSON request whose body was never read. Over Express, the parser of Nest refuses a JSON value
+that is no object or array (`null`, a number, a text) with 400, where the schema of the route
+answers 422 on the other frameworks: `app.useBodyParser('json', { strict: false })`, before the
+application listens, lets the route decide. The filter takes the `errorMapper` of the application
+as `problemErrorHandler` does, for an error of the kit a middleware raises.
 
 ### Nest controllers served by the kit
 
@@ -1376,7 +1404,7 @@ tracing and contract, and a procedure over `/rpc` and `/trpc` as every route.
 ```ts
 import { Body, Controller, Inject, Module, Param, Post } from '@nestjs/common';
 import { IsString, MinLength } from 'class-validator';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { Authenticated, type ExecuteOptions } from '@ddd-ts-kit/http';
 import { createControllersModule, CurrentActor, KitRoute, KitRoutes } from '@ddd-ts-kit/http/nest';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
@@ -1712,7 +1740,13 @@ the most it may weigh and the media types it may be, which the OpenAPI document 
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import { AuthorizedCommand, FileUpload, type Actor, type CommandBus, type ReceivedFile } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedCommand,
+  FileUpload,
+  type Actor,
+  type CommandBus,
+  type ReceivedFile,
+} from '@ddd-ts-kit/kernel/application';
 import {
   acceptedSchema,
   Authenticated,
@@ -1796,10 +1830,55 @@ far larger than the file allowed is refused before it is read; a form without th
 Text fields sent after the file are not read. `fileName` is shown back to people, never used as
 a key: the key is generated on the server.
 
+Each media type of `mediaTypes` has a content rule. The kit has one for the formats it
+recognises by their first bytes (PDF, PNG, JPEG, GIF, WebP, zip and the office documents, gzip)
+and for text (`text/plain`, `text/csv`, `text/tab-separated-values`, `text/markdown`,
+`application/json`, `application/csv`). For any other type the route states it in
+`contentRules`: `text`, the content is text under another name, or `unchecked`, the route takes
+the bytes as they are. A type with no rule could receive no file, so the declaration is refused
+when the route is declared (`@Controller`, `defineRoute`, the routes of a Nest controller), with
+the type and the rules it may state, and `ddd-ts-kit check` reports it
+(`files/upload-content-rule`).
+
+Text is valid UTF-8 by default. A route that receives exports in Windows-1252 or ISO-8859-1
+says `text: 'single-byte'`: UTF-8 and any single-byte encoding pass, a binary file under the
+name of a CSV is still refused, and so are UTF-16 and UTF-32. The handler receives the bytes as
+they came and decodes them itself; `isUtf8` of the kernel tells which it holds. The charset a
+client may write on the part is not handed over: browsers send none, and busboy does not expose
+it.
+
+<!-- checked sample -->
+```ts
+import type { UploadSpec } from '@ddd-ts-kit/http';
+import { isUtf8 } from '@ddd-ts-kit/kernel/application';
+
+/** The statement of a bank: a CSV under the names browsers give it, in UTF-8 or in a single-byte encoding. */
+export const statement: UploadSpec = {
+  field: 'statement',
+  maxBytes: 5_000_000,
+  mediaTypes: ['text/csv', 'application/csv', 'application/vnd.ms-excel'],
+  text: 'single-byte',
+  contentRules: { 'application/vnd.ms-excel': 'text' },
+};
+
+/** Bytes of any kind, which the route takes as they are and says so. */
+export const attachment: UploadSpec = {
+  field: 'attachment',
+  maxBytes: 50_000_000,
+  mediaTypes: ['application/pdf', 'application/octet-stream'],
+  contentRules: { 'application/octet-stream': 'unchecked' },
+};
+
+export function decoded(bytes: Uint8Array): string {
+  return new TextDecoder(isUtf8(bytes) ? 'utf-8' : 'windows-1252').decode(bytes);
+}
+```
+
 For a large file, the client uploads straight to the storage instead: a command signs an upload
 link (`FileStaging.uploadUrl`) and records the grant it answers on the aggregate, the client
 sends the file to the link, and a second command confirms from that grant
-(`FileStaging.confirm(pending)`, which checks the size and the media type on what arrived). A
+(`FileStaging.confirm(pending)`, which checks the size and the media type on what arrived, under
+the `text` rule and the `contentRules` given to `uploadUrl`). A
 client that drops the connection part-way fails the file stream, so a handler waiting on it
 rejects instead of waiting forever.
 
@@ -1807,7 +1886,7 @@ rejects instead of waiting forever.
 application serves itself, the local directory of development or the memory of the tests:
 `GET /files?token=` downloads (as an attachment, `nosniff`, `no-store`), `PUT /files?token=`
 uploads, refused with 413 beyond the size the link was signed for. They are public, the token being the grant, and are not part of the contract. With
-Express, mount them before `express.json()`: that parser reads a JSON body first. An object
+Express, mount them before an `express.json()` of the application, if it has one: that parser reads a JSON body first. An object
 store answers its own links and needs no route.
 
 A handler may answer a stream (`Readable`) as its body: it is piped to the response, with its

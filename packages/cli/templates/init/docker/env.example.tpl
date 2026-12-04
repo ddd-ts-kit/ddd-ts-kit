@@ -153,6 +153,10 @@ KEYCLOAK_AUDIENCE={{project.name}}-api
 
 # Authentication is the development header (x-development-actor: <id>;roles=<a>,<b>): the application starts with NODE_ENV=development or test only, never without it.
 {{/if}}
+{{#if authz.rebac}}
+
+# The relation tuples live in memory until createTupleStore binds a store that persists: the application refuses to start without NODE_ENV, and with the in-memory store in production.
+{{/if}}
 {{#if errors.sentry}}
 
 # Unexpected failures go to a Sentry or a GlitchTip project (same protocol, only the DSN differs). Without SENTRY_DSN the
@@ -187,10 +191,21 @@ S3_ACCESS_KEY_ID=minio-app
 S3_SECRET_ACCESS_KEY=minio-app-secret
 MINIO_PORT=9000
 {{/if}}
+{{#if search.opensearch}}
+
+# The read models kept for search (OpenSearch in docker-compose.yml), a copy rebuilt from the events, never the source of truth.
+OPENSEARCH_PORT=9200
+OPENSEARCH_URL=http://localhost:9200
+# The user of the security plugin, both or neither: left out locally, where the plugin is off; a service account in a deployment.
+# OPENSEARCH_USERNAME=
+# OPENSEARCH_PASSWORD=
+{{/if}}
 
 # Traces: start Jaeger with `docker compose --profile observability up -d jaeger`, then open http://127.0.0.1:16686
 # Without an endpoint no span leaves the process.
 # OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+# The metrics leave with the spans, every OTEL_METRIC_EXPORT_INTERVAL milliseconds (60000 by default). This keeps the metrics in the process, the spans still leave:
+# OTEL_METRICS_EXPORTER=none
 # Share of the traces kept, 0 to 1, decided where a trace starts; left out, every trace is kept.
 # TRACE_SAMPLE_RATIO=1
 # continue: a consumed event stays in the trace of the request that published it. link: each delivery starts its own trace, linked to it.

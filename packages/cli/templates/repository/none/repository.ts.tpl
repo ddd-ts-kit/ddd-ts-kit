@@ -1,4 +1,4 @@
-import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+import { RollbackMap, loadedAt, optimisticUpdate } from '@ddd-ts-kit/kernel/infrastructure';
 {{#if style.declared}}
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}
@@ -19,7 +19,8 @@ interface Stored{{aggregate.pascal}} {
 @Repository({{aggregate.pascal}}Repository)
 {{/if}}
 export class InMemory{{aggregate.pascal}}Repository implements {{aggregate.pascal}}Repository {
-  private readonly rows = new Map<string, Stored{{aggregate.pascal}}>();
+  // A command that fails takes back what it saved, as the transaction of a database.
+  private readonly rows = new RollbackMap<string, Stored{{aggregate.pascal}}>();
 
   async findById(id: string): Promise<{{aggregate.pascal}} | undefined> {
     const row = this.rows.get(id);
@@ -28,21 +29,18 @@ export class InMemory{{aggregate.pascal}}Repository implements {{aggregate.pasca
       return undefined;
     }
 
-    const found = {{aggregate.pascal}}.rehydrate(id, structuredClone(row.state));
-
-    found.version = row.version;
-
-    return found;
+    return loadedAt({{aggregate.pascal}}.rehydrate(id, structuredClone(row.state)), row.version);
   }
 
   async save(saved: {{aggregate.pascal}}): Promise<void> {
-    const stored = this.rows.get(saved.id)?.version ?? 0;
+    await optimisticUpdate(saved, async ({ expected, next }) => {
+      if ((this.rows.get(saved.id)?.version ?? 0) !== expected) {
+        return 0;
+      }
 
-    if (stored !== saved.version) {
-      throw new ConcurrencyError(saved.id);
-    }
+      this.rows.set(saved.id, { state: structuredClone(saved.toState()), version: next });
 
-    saved.version = stored + 1;
-    this.rows.set(saved.id, { state: structuredClone(saved.toState()), version: saved.version });
+      return 1;
+    });
   }
 }

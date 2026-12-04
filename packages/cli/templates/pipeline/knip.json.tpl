@@ -4,9 +4,7 @@
     "scripts/*.ts"{{knip.e2eEntry}}{{knip.toolEntry}}{{knip.appsEntry}}
   ],
   "project": ["{{config.sourceRoot}}/**/*.ts", "scripts/**/*.ts"{{knip.e2eProject}}{{#if orm.prisma}}, "prisma/**/*.prisma"{{/if}}],
-{{#if knip.ignores}}
   "ignoreDependencies": {{knip.ignored}},
-{{/if}}
   "ignoreExportsUsedInFile": true,
   "mcp": false,
 {{#if refusals.named}}
@@ -20,6 +18,8 @@
       "{{config.sourceRoot}}/**/*.spec.ts",
       "{{config.contextsDir}}/*/test/fakes/*.ts",
       "{{config.contextsDir}}/*/test/worlds/*.ts",
+      "{{config.contextsDir}}/*/*/test/fakes/*.ts",
+      "{{config.contextsDir}}/*/*/test/worlds/*.ts",
       "test/architecture/**/*.spec.ts"{{knip.e2eSpecs}}{{knip.testDatabase}}
     ]
   }

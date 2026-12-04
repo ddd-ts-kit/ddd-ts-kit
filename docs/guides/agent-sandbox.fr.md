@@ -1,5 +1,5 @@
 [English](agent-sandbox.md) · **Français**
-<!-- translation-of: agent-sandbox.md sha256:1ceb9d5f600a20f1 -->
+<!-- translation-of: agent-sandbox.md sha256:38776153475f6a1c -->
 
 # Isoler les agents de code : sécurité et charge de la machine
 
@@ -86,7 +86,8 @@ ligne apporte, en termes de contrôle :
 | `sandbox.enabled: true` | `.claude/settings.json` | chaque commande *shell* de l'agent tourne dans le bac à sable (bubblewrap et socat sous Linux) : elle écrit où le bac à sable l'autorise et joint le réseau par son *proxy* |
 | `sandbox.failIfUnavailable: true` | projet | sur une machine sans bac à sable, la session s'arrête au démarrage au lieu de lancer les commandes hors bac à sable : aucune dégradation silencieuse |
 | `sandbox.allowUnsandboxedCommands: false` | projet | l'agent ne peut pas lancer une commande hors du bac à sable (la demande `dangerouslyDisableSandbox` est ignorée) : aucune nouvelle tentative en contournant le contrôle |
-| `sandbox.network.allowedDomains: ["registry.npmjs.org", "<hôte git>", ...]` | projet | une commande joint le registre des paquets, l'hôte git du projet (lu dans `repository` de `package.json`, sinon dans le *remote* `origin` ; ajoutez votre miroir si vous en tenez un) et les hôtes d'où les scripts d'installation de la pile téléchargent (plus bas), et rien d'autre : aucune exfiltration par `curl`, aucun paquet d'un hôte inconnu |
+| `sandbox.autoAllowBashIfSandboxed: false` | projet | une commande n'est pas lancée du seul fait qu'elle tourne dans le bac à sable : la clé vaut `true` par défaut, et une règle `ask` sur `Bash` sans contenu est alors sautée pour chaque commande du bac à sable, si bien que la liste d'autorisations ne serait plus une barrière ; les règles `deny` et les règles `ask` limitées à un contenu tiennent dans les deux cas (documentation de Claude Code, lue le 2026-10-31) |
+| `sandbox.network.allowedDomains: ["registry.npmjs.org", "<hôte git>", ...]` | projet | une commande joint le registre des paquets, l'hôte git du projet (lu dans `repository` de `package.json`, sinon dans le *remote* `origin` ; ajoutez votre miroir si vous en tenez un) et les hôtes d'où les scripts d'installation de la pile téléchargent (plus bas), et aucun autre hôte : une requête vers un hôte inconnu est arrêtée, donc aucun paquet n'en vient. Le filtre juge l'hôte et le port, jamais ce qui est envoyé : il n'arrête pas des données envoyées à un hôte autorisé (un `git push` avec le jeton d'un autre compte, un `PUT` vers le registre), ni le code que lance une commande déjà autorisée, comme une *spec*, qui joint ces hôtes sans demande. `git push` et `npm publish` restent en `ask` ; une équipe qui en veut plus refuse dans `permissions.deny` les commandes qui envoient, et garde ses jetons hors du bac à sable (les lignes `credentials` plus bas) |
 | `sandbox.filesystem.allowWrite` : les caches qu'écrit l'installation de la pile | projet | une commande n'écrit que le projet, le répertoire temporaire et ces caches : `~/.npm` avec npm, le *store* et le cache de pnpm, `~/.cache/prisma` avec Prisma (plus bas) |
 | `sandbox.credentials.files` : `~/.ssh`, `~/.aws`, `~/.config/gcloud`, `~/.azure` refusés | projet | une commande ne peut pas lire les clés du développeur : une injection de *prompt* ne peut pas les envoyer |
 | `sandbox.credentials.envVars` : `GITHUB_TOKEN`, `GH_TOKEN`, `GITLAB_TOKEN`, `NPM_TOKEN`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `GOOGLE_APPLICATION_CREDENTIALS`, `AZURE_CLIENT_SECRET` refusées | projet | les variables sont retirées avant chaque commande en bac à sable : un jeton dans le *shell* du développeur n'est pas dans celui de l'agent |
@@ -94,7 +95,7 @@ ligne apporte, en termes de contrôle :
 | `allowManagedPermissionRulesOnly: true` | réglages gérés | les règles de permission de l'organisation sont les seules : un fichier de projet ou d'utilisateur ne peut pas les élargir |
 | `permissions.disableBypassPermissionsMode: "disable"` | gérés | le mode qui saute chaque demande de permission est refusé : aucune session ne tourne sans les portes |
 | `allowManagedHooksOnly: true` | gérés | seuls les *hooks* de l'organisation tournent ; copiez-y les *hooks* du profil, sinon un fichier de projet ne peut pas les garder. Un projet ne peut pas retirer la porte de production |
-| `strictKnownMarketplaces: [{ "source": "github", "repo": "gbourgeat/ddd-ts-kit" }]` | gérés | les *plugins* viennent des *marketplaces* que l'organisation nomme (celle du kit, ou votre miroir) : aucun *skill* non relu |
+| `strictKnownMarketplaces: [{ "source": "github", "repo": "ddd-ts-kit/ddd-ts-kit" }]` | gérés | les *plugins* viennent des *marketplaces* que l'organisation nomme (celle du kit, ou votre miroir) : aucun *skill* non relu |
 | `requiredMinimumVersion: "<version>"` | gérés | un Claude Code plus ancien que la version nommée ne démarre pas : chaque session a les contrôles de cette version |
 | `hooks.PreToolUse` : `production-gate.mjs` sur `Bash` | projet, `.claude/hooks/` | une commande qui nomme l'environnement de production avec une action de mise en production ne tourne pas sans approbation nommée : l'autorisation de mise en production du processus de changement, tenue au moment où la commande tournerait |
 | `hooks.PreToolUse` : `change-reference.mjs` sur `Edit\|Write\|MultiEdit` | projet, `.claude/hooks/` | une modification d'une migration ou des conteneurs est confirmée par une personne avec une référence de changement en tête, enregistrée comme *trailer* `Change:` du *commit* : le ticket de changement du processus, sur ce qui atteint la production autrement que par le code |
@@ -102,6 +103,41 @@ ligne apporte, en termes de contrôle :
 Les réglages gérés vivent hors du dépôt (`managed-settings.json`, déployé par l'équipe
 plateforme) : `init` les affiche comme un bloc à coller, la version laissée à l'équipe. Associez
 le profil au niveau 1 pour la charge de la machine.
+
+Sous ce profil, la garde du *plugin* ne lance aucun programme que le projet contient, à aucun
+*hook* : ni le `ddd-ts-kit` ni le Biome de `node_modules`. Les *hooks* tournent en dehors du bac à
+sable et une commande dans le bac à sable peut écrire le projet, si bien qu'un *bin* lancé de là
+aurait les droits du développeur. La garde connaît le profil par `agents.profile`, à la racine du
+projet et dans chaque dossier au-dessus, et par `.claude/settings.json` aux mêmes niveaux, quand son
+bloc `sandbox` porte `enabled: true` et `allowUnsandboxedCommands: false` (`doctor` signale un
+projet à qui l'un manque). Le bac à sable de Claude Code refuse à ses commandes d'écrire ce fichier
+dans leur répertoire de travail et au-dessus
+([*Protected paths*](https://code.claude.com/docs/en/sandboxing), lu le 2026-11-01) : une commande
+qui réécrit `ddd-ts-kit.config.json`, ou en laisse un autre plus bas, ne ramène donc pas ces
+exécutions. Aucune ligne `denyWrite` ne protège la configuration elle-même : `generate context`,
+`sdk` et les *presets* l'écrivent depuis le bac à sable.
+
+Ce que cela coûte : aucune vérification à l'écriture et aucune à l'arrêt. `check-file` après une
+écriture, avec `formatOnWrite` et `dependenciesBeforeWrite`, ne tourne pas ; `check` ne tourne pas à
+la fin d'un tour, qui n'est donc plus refusée pour des erreurs d'architecture ; la barrière de
+construction et l'étape suivante d'une *story*, la carte des contextes et les *workers* à reprendre
+ne reçoivent pas de réponse. Le démarrage de session le dit en une ligne. Les règles que la garde
+lit elle-même continuent (un fichier généré, le périmètre d'un *worker*, le verrou d'un correctif,
+la taille d'un *commit*), un agent lance `npx ddd-ts-kit check` dans le bac à sable, et le *pipeline*
+et la barrière de *commit* tiennent ces vérifications.
+
+Git ne tourne que dans un dépôt sous ce profil : celui de la racine de la session, le dossier où la
+session a démarré, dont le bac à sable protège `.git/config` et `.git/hooks`. Un dépôt imbriqué, un
+sous-module et un *worktree* d'un autre dépôt ne sont pas lus, et le début de session comme l'arrêt
+le disent d'un projet qui s'y trouve ; `git status` et `git diff` laissent les sous-modules de côté.
+Git n'a aucune option qui éteigne tous les pilotes que nomme une configuration, d'où cette règle
+([ADR-0006](../adr/0006-the-regulated-guard-runs-git-in-its-root-only.fr.md)).
+
+Deux limites demeurent. Sur Codex et Copilot, ce fichier n'existe pas : `agents.profile` est le seul
+signe, et une commande qu'ils lancent peut le réécrire. Et une personne lance toujours ce que
+contient `node_modules`, avec les droits du développeur, à un *commit* ou à un test hors du bac à
+sable : un projet qui ne peut pas se fier à ce qu'une session y a laissé réinstalle d'abord depuis
+son fichier de verrouillage.
 
 Les deux *hooks* sont de petits scripts Node qu'`init` écrit une fois sous `.claude/hooks/` (pas
 de `jq`, rien à installer), enregistrés sous `hooks.PreToolUse` de `.claude/settings.json`,
@@ -303,7 +339,10 @@ Dans une session sous le profil régulé, l'agent écrit donc le schéma et le c
 Quand `DATABASE_URL` est définie et que son serveur ne répond pas (la retirer génère sur la base en processus), `prisma-generate` et
 `typeorm-generate` s'arrêtent avant l'outil, sortent en 3 (le code de ce qu'une session ne peut pas
 faire ici) et le disent, au lieu d'une erreur de connexion brute ; la commande est alors remise au
-propriétaire telle quelle.
+propriétaire telle quelle. `generate` et `init --force` sortent aussi en 3 quand ils laissent
+l'index des schémas tel qu'il était (le rapport le liste sous `left`) : aucun bac à sable n'est en
+cause, la note dit quelle table serait perdue, quel nom passerait à une autre table ou quelle
+ligne le kit ne lit pas, et ce qu'il faut écrire ou déplacer à la main, et cela aussi se remet à une personne.
 
 #### Les fichiers vides que laisse le bac à sable
 

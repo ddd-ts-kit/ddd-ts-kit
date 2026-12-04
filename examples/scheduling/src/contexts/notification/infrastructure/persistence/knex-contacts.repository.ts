@@ -1,4 +1,4 @@
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { KnexContext, KnexReadModelStore } from '@ddd-ts-kit/knex';
 import { Contacts, contactCriteria, type Contact } from '@/contexts/notification/application/ports/contacts.port';

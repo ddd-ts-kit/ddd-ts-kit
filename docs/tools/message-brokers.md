@@ -44,18 +44,19 @@ transaction of the command; the relay sends it after the commit, whichever broke
 <!-- checked sample -->
 ```ts
 import { defineIntegrationEvent } from '@ddd-ts-kit/events';
-import { IdGenerator, IntegrationEventPublisher, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
 
 // contexts/appointments/domain/events/appointment-booked.event.ts
 export class AppointmentBooked extends NamedDomainEvent('appointments.appointment.booked') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly startsAt: Date,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -102,7 +103,7 @@ Server versions and licences checked on 2026-10-10 (GitHub releases and licence 
 | Survives a server crash | no (the outbox does) | yes, with durable quorum queues | yes, with replication factor 3 and `min.insync.replicas=2` | yes, per the stream's storage and replicas | depends on persistence settings; can lose acknowledged entries |
 | Order | per key with one relay, in one process | none | per partition, so per key | none | none across instances |
 | Retention | none | until consumed | by time or size, replayable | by limits you set; replayable | bounded by memory; trimming ignores unread entries |
-| A new consumer sees history | no | no | yes (starts at earliest by default) | yes (deliver policy `all`) | no by default (starts at the end) |
+| A new consumer sees history | no | no | yes (`startFrom: 'beginning'` by default, `'end'` to skip it) | yes (deliver policy `all`) | yes (`startFrom: 'beginning'` by default, `'end'` to skip it) |
 | Publish-side deduplication | not needed | none | client retries only, not relay retries | by message id, in a short window (two minutes by default) | none (optional guard key) |
 | Retries in the kit's provider | the relay's backoff | fixed delay, retry queue | fixed delay, in place, blocks the partition | fixed delay | fixed delay |
 | Dead letters | the outbox (`dead`) | dead queue per consumer queue | dead-letter topic | dead-letter stream | dead stream |
@@ -135,7 +136,7 @@ on any broker, across restarts and redeliveries:
 <!-- checked sample -->
 ```ts
 import { consume, defineIntegrationEvent } from '@ddd-ts-kit/events';
-import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
 
@@ -228,7 +229,7 @@ outbox and the consumers stay as they are:
 <!-- checked sample -->
 ```ts
 import { KafkaEventBus } from '@ddd-ts-kit/kafka';
-import type { EventBus } from '@ddd-ts-kit/kernel';
+import type { EventBus } from '@ddd-ts-kit/kernel/application';
 import { NatsEventBus } from '@ddd-ts-kit/nats';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 import { RedisStreamsEventBus } from '@ddd-ts-kit/redis/event-bus';
@@ -252,6 +253,11 @@ export const bus = providers[broker]();
 When a handler keeps failing, all four do the same thing:
 
 ![After a failed attempt the provider delivers the event again after a fixed delay, up to maxAttempts deliveries; then the event goes to the dead destination of the provider (dead queue, dead-letter topic, dead-letter stream or dead stream), is reported once when DeadLetterReports is wired, and replayDead delivers it again once the cause is fixed](../assets/diagrams/message-brokers-retry-and-dead-letter.svg)
+
+A message whose handlers all unsubscribed is kept for the next handler on all four: it is never
+acknowledged, never sent to the dead destination and never delivered again on the spot (it
+waits the retry delay; on Kafka its partition waits for the handler). It counts as no attempt,
+except on NATS, where the server counts each delivery.
 
 **What the kit does not provide at all**: SQS/SNS, Google Pub/Sub, Azure Service Bus, Pulsar,
 Redpanda (may work as a Kafka-protocol broker; never run), change data capture (described as

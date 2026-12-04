@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import tseslint from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
 import plugin, { dddTsKit, rules, standardRules, VERSION } from '../src';
 import { docsOf } from '../src/support/rule/docs-of';
@@ -10,6 +11,16 @@ const read = (file: string): string => fs.readFileSync(new URL(file, import.meta
 const names = Object.keys(rules);
 /** Held by rules of `@stylistic/eslint-plugin`, by `curly` of ESLint and by the formatter: a page each, no rule of this plugin. */
 const DELEGATED_PAGES = ['clean-blank-lines', 'clean-braces', 'clean-formatted'];
+
+/** The cells of the row of a rule in the table of the README: id, ESLint name, what it holds, default severity, implementation. */
+const readmeRow = (name: string): string[] =>
+  read('../README.md')
+    .split('\n')
+    .find((line) => line.includes(`| \`ddd-ts-kit/${name}\` |`))
+    ?.split(' | ') ?? [];
+
+/** The README writes a path, a name or a keyword of a sentence as code: the words are those of the rule. */
+const withoutCodeSpans = (sentence: string): string => sentence.replaceAll('`', '');
 
 describe('the plugin', () => {
   it('names every rule after its architecture id, but the companion that holds a ceiling', () => {
@@ -28,7 +39,7 @@ describe('the plugin', () => {
     const rule = rules[name];
 
     expect(rule?.meta.docs?.url).toBe(
-      `https://github.com/gbourgeat/ddd-ts-kit/blob/main/packages/eslint-plugin/docs/rules/${name}.md`,
+      `https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/packages/eslint-plugin/docs/rules/${name}.md`,
     );
 
     expect(rule?.meta.docs?.description.length).toBeGreaterThan(20);
@@ -39,11 +50,19 @@ describe('the plugin', () => {
   });
 
   it.each(names)('lists %s in the README with its default severity', (name) => {
-    const row = read('../README.md')
-      .split('\n')
-      .find((line) => line.includes(`\`ddd-ts-kit/${name}\``));
+    expect(readmeRow(name).join(' | ')).toContain(`| \`${rules[name]?.meta.docs?.recommended ?? ''}\` |`);
+  });
 
-    expect(row).toContain(`| \`${rules[name]?.meta.docs?.recommended ?? ''}\` |`);
+  it.each(names)('says of %s in the README the sentence the rule carries, code spans aside', (name) => {
+    const [, , holds] = readmeRow(name);
+
+    expect(withoutCodeSpans(holds ?? '')).toBe(withoutCodeSpans(rules[name]?.meta.docs?.description ?? ''));
+  });
+
+  it.each(names)('says in the README that %s is fixable when it is, and only then', (name) => {
+    const [, , , , implementation] = readmeRow(name);
+
+    expect(implementation?.includes('fixable')).toBe(rules[name]?.meta.fixable !== undefined);
   });
 
   it('has no documentation page without a rule', () => {
@@ -187,6 +206,22 @@ describe('the dddTsKit helper', () => {
 
     expect(named.filter((rule) => typed.has(rule.replace('@typescript-eslint/', '')))).toEqual([]);
     expect(own.some((entry) => entry.languageOptions?.parserOptions?.projectService !== undefined)).toBe(false);
+  });
+});
+
+describe('the conventions of the kit over typescript-eslint strict', () => {
+  it('lets a port be implemented where typescript-eslint has the rule (8.73), and names no rule the installed one lacks', () => {
+    const held: unknown = Reflect.get(tseslint.plugin, 'rules');
+
+    const installed = Object.keys(typeof held === 'object' && held !== null ? held : {}).map(
+      (rule) => `@typescript-eslint/${rule}`,
+    );
+
+    const conventions = Object.keys(standardRules.kitConventions);
+    const portsAsClasses = '@typescript-eslint/no-unsafe-class-instance-assignment';
+
+    expect(conventions.filter((rule) => !installed.includes(rule))).toEqual([]);
+    expect(standardRules.kitConventions[portsAsClasses]).toBe(installed.includes(portsAsClasses) ? 'off' : undefined);
   });
 });
 

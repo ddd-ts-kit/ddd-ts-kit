@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryProcessStore } from '@ddd-ts-kit/kernel';
+import { InMemoryProcessStore } from '@ddd-ts-kit/kernel/infrastructure';
 import { processStoreContract } from '../src/contracts';
 import { TenantProcesses } from './support/tenant-processes';
 import { TransactionalProcesses } from './support/transactional-processes';
@@ -18,7 +18,7 @@ processStoreContract(
   {
     name: 'a process store in memory with transactions',
     createStore: () => (processes = new TransactionalProcesses()),
-    unitOfWork: () => processes.unitOfWork,
+    createUnitOfWork: () => processes.unitOfWork,
   },
 );
 
@@ -30,6 +30,6 @@ processStoreContract(
   {
     name: 'a process store in memory keyed by tenant',
     createStore: () => (tenantProcesses = new TenantProcesses()),
-    storeInTenant: (scope) => tenantProcesses.inTenant(scope),
+    createStoreInTenant: (scope) => tenantProcesses.inTenant(scope),
   },
 );

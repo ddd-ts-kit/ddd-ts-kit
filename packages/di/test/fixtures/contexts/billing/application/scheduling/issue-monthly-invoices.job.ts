@@ -1,4 +1,4 @@
-import { systemActor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { systemActor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 import { IssueInvoice } from '../commands/issue-invoice/issue-invoice.command';
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   ExecutionScope,
-  InMemoryTenantDirectory,
   InvalidJobScheduleError,
   JobQueue,
   JobScheduler,
@@ -9,9 +8,11 @@ import {
   TenantDirectory,
   type Actor,
   type ScheduledJob,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryTenantDirectory } from '@ddd-ts-kit/kernel/infrastructure';
 import { Scheduled } from '@ddd-ts-kit/kernel/declarations';
-import { contextModule, createApplication, createTestApplication, kernelModule } from '../src';
+import { contextModule, kernelModule } from '../src';
+import { createApplication, createTestApplication } from './support/on-container';
 
 /** A job that notes the tenant of each of its runs. */
 function tenantsJob(seen: (string | undefined)[]): new (scope: ExecutionScope) => ScheduledJob {

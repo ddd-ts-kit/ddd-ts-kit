@@ -1,5 +1,5 @@
 [English](scheduled-jobs.md) · **Français**
-<!-- translation-of: scheduled-jobs.md sha256:2d984222a14fb4e8 -->
+<!-- translation-of: scheduled-jobs.md sha256:191bc6a7f1f1d00e -->
 
 # Jobs planifiés
 
@@ -19,7 +19,7 @@ porte le travail vient de l'instant où l'exécution était due, jamais de l'hor
 <!-- checked sample -->
 ```ts
 // notifications/application/scheduling/send-reminders.job.ts
-import { AuthorizedCommand, systemActor, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, systemActor, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 // Le cas d'usage, dans son propre fichier sous application/commands/send-reminders/ : le job ne fait que l'envoyer.
@@ -46,7 +46,7 @@ export class SendRemindersJob implements ScheduledJob {
 ```
 
 La déclaration vient de `@ddd-ts-kit/kernel/declarations`, les types et le bus de
-`@ddd-ts-kit/kernel` : `application/` n'importe rien d'autre. Les dépendances sont ce que prend
+`@ddd-ts-kit/kernel/application` : `application/` n'importe rien d'autre. Les dépendances sont ce que prend
 le constructeur, chacune typée par un port. L'application d'exemple a le même *job* dans
 `examples/scheduling/src/contexts/notification/application/scheduling/send-due-reminders.job.ts`,
 toutes les 15 minutes.
@@ -422,7 +422,8 @@ instant. Deux planificateurs qui partagent une horloge et un verrou sont deux in
 
 <!-- checked sample -->
 ```ts
-import { FixedClock, FixedExecutionScope, InMemoryLock, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryLock } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { ManualJobScheduler } from '@ddd-ts-kit/scheduling/testing';
 import { expect, it } from 'vitest';
 

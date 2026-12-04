@@ -1,6 +1,7 @@
 import type { ExtractTablesWithRelations, TablesRelationalConfig } from 'drizzle-orm';
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { TableReadModelStore, type CriteriaDefinition } from '@ddd-ts-kit/kernel';
+import type { CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
+import { TableReadModelStore } from '@ddd-ts-kit/kernel/read-model';
 import type { DrizzleContext } from '../unit-of-work/drizzle-context';
 import type { DrizzleReadModelOptions } from './drizzle-read-model-options';
 import { DrizzleReadModelTable } from './drizzle-read-model-table';

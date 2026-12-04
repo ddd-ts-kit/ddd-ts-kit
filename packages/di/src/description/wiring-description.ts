@@ -1,4 +1,4 @@
-import type { BackgroundJobPolicy, DependencyKind, JobPolicy } from '@ddd-ts-kit/kernel';
+import type { BackgroundJobPolicy, DependencyKind, JobPolicy } from '@ddd-ts-kit/kernel/application';
 import type { BindingSource } from '../wiring/binding-source';
 import type { Lifetime } from '../wiring/lifetime';
 

@@ -4,7 +4,7 @@ export interface MergeToVerify {
   readonly commit?: string;
   readonly subject: string;
   readonly base: string;
-  /** Where the base comes from: the `Merge-Base:` trailer, `--base`, or `git merge-base`. */
+  /** Where the base comes from: the `Merge-Base:` trailer, `--merge-base`, or `git merge-base`. */
   readonly baseFrom: 'trailer' | 'option' | 'merge-base';
   /** The first parent: the branch the merge was made on. */
   readonly ours: string;
@@ -12,4 +12,6 @@ export interface MergeToVerify {
   readonly theirs: string;
   /** The `file:line` (or `file`) entries of its `Lost-Accepted:` trailer: removals someone decided. */
   readonly accepted: readonly string[];
+  /** The entries of its `Kit-Written:` trailer: lines the kit wrote in the merge, never the merge's own. */
+  readonly kitWritten?: readonly string[];
 }

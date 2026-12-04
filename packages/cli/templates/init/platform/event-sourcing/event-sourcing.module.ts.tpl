@@ -1,5 +1,6 @@
 import { defineContextModule, type ContextModule } from '@ddd-ts-kit/di';
-import { CheckpointStore, EventStore, PersonalDataCipher, SnapshotStore, SubjectKeyStore } from '@ddd-ts-kit/kernel';
+import { CheckpointStore, EventStore, SnapshotStore, SubjectKeyStore } from '@ddd-ts-kit/kernel/application';
+import { PersonalDataCipher } from '@ddd-ts-kit/kernel/event-sourcing';
 import type { EventSourcing } from '{{alias.platform}}/event-sourcing/create-event-sourcing{{alias.ext}}';
 
 /**

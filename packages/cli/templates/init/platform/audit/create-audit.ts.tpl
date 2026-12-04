@@ -34,7 +34,7 @@ import {
 {{/if}}
 import type { OnDecision } from '@ddd-ts-kit/auth';
 import type { EventSubscription } from '@ddd-ts-kit/events';
-import type { AuditRecord, BusMiddleware, Logger } from '@ddd-ts-kit/kernel';
+import type { AuditRecord, BusMiddleware, Logger } from '@ddd-ts-kit/kernel/application';
 import type { Persistence } from '{{alias.platform}}/database/persistence{{alias.ext}}';
 {{#if audit.route}}
 import { auditPermissions } from '{{alias.platform}}/audit/audit.permissions{{alias.ext}}';

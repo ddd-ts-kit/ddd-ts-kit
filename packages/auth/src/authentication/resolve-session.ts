@@ -1,4 +1,4 @@
-import type { Session } from '@ddd-ts-kit/kernel';
+import type { Session } from '@ddd-ts-kit/kernel/application';
 import type { Authenticator } from './authenticator';
 import type { SessionAuthenticator } from './session-authenticator';
 import { sessionOf } from './session-of';

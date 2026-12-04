@@ -1,3 +1,4 @@
+import { type DescribedRuleId, RULE_DESCRIPTIONS } from '@ddd-ts-kit/architecture';
 import { ESLintUtils, type JSONSchema, type TSESLint } from '@typescript-eslint/utils';
 import { configuredSeverity } from '../../project/configured-severity';
 import { describeLintedFile } from '../../project/describe-linted-file';
@@ -5,7 +6,7 @@ import type { LintedFile } from '../../project/linted-file';
 import { suppressedLines } from '../suppressions/suppressed-lines';
 import type { RuleDocs } from './rule-docs';
 
-const DOCS = 'https://github.com/gbourgeat/ddd-ts-kit/blob/main/packages/eslint-plugin/docs/rules';
+const DOCS = 'https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/packages/eslint-plugin/docs/rules';
 
 export type Report<MessageIds extends string> = (descriptor: TSESLint.ReportDescriptor<MessageIds>) => void;
 
@@ -19,13 +20,14 @@ interface RuleRun<MessageIds extends string, Options extends readonly unknown[]>
 }
 
 export interface RuleDefinition<MessageIds extends string, Options extends readonly unknown[]> {
-  readonly id: string;
+  readonly id: DescribedRuleId;
   /** The ESLint name, when it is not the id with a dash: a companion rule holding the part of an id that has its own severity. */
   readonly name?: string;
+  /** What a companion rule says of the part it holds. Every other rule says what the architecture reference says of its id. */
+  readonly description?: string;
   /** `code` for a rule that rewrites what it reports. */
   readonly fixable?: 'code';
   readonly type: 'problem' | 'suggestion';
-  readonly description: string;
   readonly recommended: 'error' | 'warn';
   readonly messages: Readonly<Record<MessageIds, string>>;
   readonly schema?: readonly JSONSchema.JSONSchema4[];
@@ -74,7 +76,7 @@ function docsOfDefinition<MessageIds extends string, Options extends readonly un
   { description, id, recommended }: RuleDefinition<MessageIds, Options>,
   name: string,
 ): RuleDocs {
-  return { description, ruleId: id, name, recommended };
+  return { description: description ?? RULE_DESCRIPTIONS[id], ruleId: id, name, recommended };
 }
 
 function reporter<MessageIds extends string, Options extends readonly unknown[]>(

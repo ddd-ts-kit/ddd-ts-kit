@@ -1,7 +1,5 @@
+import { executionContext, type Actor, type ExecutionContext } from '@ddd-ts-kit/kernel/application';
 import {
-  FixedActorContext,
-  FixedClock,
-  FixedExecutionScope,
   InMemoryCache,
   InMemoryCacheInvalidation,
   InMemoryDomainEventDispatcher,
@@ -14,11 +12,8 @@ import {
   InMemoryProcessStore,
   InMemoryRateLimiter,
   InMemoryTenantDirectory,
-  SequentialIdGenerator,
-  executionContext,
-  type Actor,
-  type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedActorContext, FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import {
   InMemoryJobStore,
   QueueWorker,
@@ -53,7 +48,7 @@ export function createTestKernel(options: TestApplicationOptions, resolve: Resol
   return {
     commandBus: transactionalCommandBus(resolve),
     queryBus: guardedQueryBus(resolve),
-    eventBus: new InMemoryEventBus({ failures: options.eventBusFailures }),
+    eventBus: new InMemoryEventBus(),
     domainEvents: domainEventsReportedTo(errors, observability.logger, executionScope),
     clock,
     ids: new SequentialIdGenerator(options.idPrefix),

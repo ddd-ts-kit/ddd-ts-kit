@@ -9,12 +9,12 @@ composition root, and one user action reads as one trace.
 ```
 npm i @ddd-ts-kit/tracing @opentelemetry/api
 # for the Node bootstrap (@ddd-ts-kit/tracing/node)
-npm i @opentelemetry/sdk-node @opentelemetry/resources @opentelemetry/auto-instrumentations-node @opentelemetry/exporter-trace-otlp-http
+npm i @opentelemetry/sdk-node @opentelemetry/resources @opentelemetry/auto-instrumentations-node @opentelemetry/exporter-trace-otlp-http @opentelemetry/sdk-metrics @opentelemetry/exporter-metrics-otlp-http
 # for the test harness (@ddd-ts-kit/tracing/testing)
 npm i -D @opentelemetry/sdk-trace @opentelemetry/context-async-hooks
 ```
 
-![Where the package sits: the platform wraps each place where work enters or leaves a bounded context, and each wrapper opens one kind of span. tracedRoutes around the HTTP pipeline opens the SERVER span of the request. traceApplication, given once to kernelModule, holds the wrappers that open spans: traceUseCases on the buses opens command and query spans, traceBindings on repositories, gateways and handlers opens their spans, tracedDomainEvents on the domain event dispatcher opens the unit-of-work and domain-event spans, tracedPublisher on the publisher of the kernel opens outbox append, tracedConsumer opens process, and tracedJob and tracedBackgroundJob open job; it also hands the error reporter and the execution scope to the tracing. tracedPublisher around the publisher of the outbox relay opens publish. initTracing starts the OpenTelemetry SDK with its instrumentations and span processors, and exports over OTLP to Jaeger or a collector. The code of the contexts imports none of it](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-place.svg)
+![Where the package sits: the platform wraps each place where work enters or leaves a bounded context, and each wrapper opens one kind of span. tracedRoutes around the HTTP pipeline opens the SERVER span of the request. traceApplication, given once to kernelModule, holds the wrappers that open spans: traceUseCases on the buses opens command and query spans, traceBindings on repositories, gateways and handlers opens their spans, tracedDomainEvents on the domain event dispatcher opens the unit-of-work and domain-event spans, tracedPublisher on the publisher of the kernel opens outbox append, tracedConsumer opens process, and tracedJob and tracedBackgroundJob open job; it also hands the error reporter and the execution scope to the tracing. tracedPublisher around the publisher of the outbox relay opens publish. initTracing starts the OpenTelemetry SDK with its instrumentations and span processors, and exports over OTLP to Jaeger or a collector. The code of the contexts imports none of it](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-place.svg)
 
 Every span of a trace is opened by one of these few places, all of them in the platform. The
 domain, the application and the adapters of a context stay plain classes, which the rule
@@ -60,7 +60,8 @@ export const tracing = initTracing({ serviceName: 'clinic-api' });
 ```ts
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // first import, see "Load order"
-import { createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { traceApplication, tracedPublisher, tracedRoutes } from '@ddd-ts-kit/tracing';
 
 const app = createApplication({
@@ -108,6 +109,35 @@ Auto-instrumentation patches `http` and the database drivers when they are loade
 first statement of the file: keep the call in its own module and import that module first (as
 above), or preload it with `node --import ./dist/platform/observability/tracing.js`. Packages published as ES
 modules also need the `@opentelemetry/instrumentation` loader hook.
+
+### Metrics
+
+`openTelemetryMetrics()` is the `Metrics` port of the kernel on the OpenTelemetry metrics API:
+`counter(name)` is a counter, `histogram(name)` a histogram, `gauge(name)` a synchronous gauge
+that keeps the last value set, each created once per name. The labels become the attributes of
+the measurement, an undefined label left out.
+
+```ts
+// platform/observability/create-metrics.ts
+import type { Metrics } from '@ddd-ts-kit/kernel/application';
+import { openTelemetryMetrics } from '@ddd-ts-kit/tracing';
+
+export function createMetrics(): Metrics {
+  return openTelemetryMetrics({ meterName: 'clinic-api' });
+}
+```
+
+It takes its meter from the global meter provider when it is called, so after `initTracing`:
+called before, it measures nothing. `initTracing` registers that provider with a periodic OTLP/HTTP
+reader when `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` or `OTEL_EXPORTER_OTLP_ENDPOINT` is set, the
+metrics leaving every `metricsExportIntervalMillis` (else `OTEL_METRIC_EXPORT_INTERVAL`, else
+60 seconds) and once more at `shutdown()`. With neither variable, it registers none and every
+instrument measures nothing, as the spans export nothing. `OTEL_METRICS_EXPORTER=none` registers
+no reader either, endpoint set or not: the metrics stay in the process and the spans still
+leave. Any other value than `otlp` (`prometheus`, `console`, a list) is read as `none`, without a
+word at start: the package serves no other exporter. Jaeger keeps traces, not metrics: the
+metrics go to a backend that takes OTLP metrics, an OpenTelemetry Collector in front of
+Prometheus for instance.
 
 ## What a trace looks like
 
@@ -218,7 +248,7 @@ makes `publish <type>` a child of what the record names, never of the loop of th
 stamps its own span on what goes out, so the consumers are its children. A tick that finds
 nothing to publish makes no span, and there is no span per tick.
 
-![One trace across two call chains. In the request, the span POST /appointments contains the command, which contains, through the unit-of-work, domain-event and handler spans, outbox append; outbox append stamps its own traceparent on the event, and the outbox stores it with the record. Later, the relay claims the record from a timer, with no span of its own; tracedPublisher opens publish as a child of the span the record names, and stamps its own traceparent on the message, in the envelope and in a header. Each consumer opens process as a child of publish. The trace id is the same from the request to the consumers](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-across-the-outbox.svg)
+![One trace across two call chains. In the request, the span POST /appointments contains the command, which contains, through the unit-of-work, domain-event and handler spans, outbox append; outbox append stamps its own traceparent on the event, and the outbox stores it with the record. Later, the relay claims the record from a timer, with no span of its own; tracedPublisher opens publish as a child of the span the record names, and stamps its own traceparent on the message, in the envelope and in a header. Each consumer opens process as a child of publish. The trace id is the same from the request to the consumers](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-across-the-outbox.svg)
 
 An event without `traceparent` (stored before tracing was configured) continues the active
 span instead.
@@ -231,7 +261,7 @@ time. Choose `consumers: 'link'` for a system where one event fans out to so man
 or is retried for so long, that a trace would never end: each delivery is then the root of its
 own trace, linked to the publication.
 
-![The two ways a consumer relates to the publication. With consumers: continue, the default, the process spans of the two consumers are children of publish, in the trace of the request: one action is one trace. With consumers: link, publish ends the trace of the request, and each delivery starts a trace of its own, whose root process span carries a link to publish](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-continue-or-link.svg)
+![The two ways a consumer relates to the publication. With consumers: continue, the default, the process spans of the two consumers are children of publish, in the trace of the request: one action is one trace. With consumers: link, publish ends the trace of the request, and each delivery starts a trace of its own, whose root process span carries a link to publish](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/tracing-package-continue-or-link.svg)
 
 **Deliveries.** A provider tells each handler which delivery this is (`EventDelivery` of the
 kernel: attempt, last attempt, transport, source, consumer), and each attempt is a span of its

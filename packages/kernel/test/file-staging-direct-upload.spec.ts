@@ -1,13 +1,8 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import {
-  FileError,
-  FileStaging,
-  InMemoryErrorReporter,
-  InMemoryFileStorage,
-  stagedKeyOf,
-  type PendingUpload,
-} from '../src';
+import { FileError, stagedKeyOf, type PendingUpload } from '../src/application';
+import { InMemoryFileStorage, StorageFileStaging } from '../src/files';
+import { InMemoryErrorReporter } from '../src/infrastructure';
 
 const PDF = new Uint8Array(Buffer.from('%PDF-1.7\n%%EOF\n'));
 const KEY = 'appointment-documents/2026/03/doc-1';
@@ -18,7 +13,7 @@ function aDesk() {
 
   return {
     storage,
-    staging: new FileStaging(storage, { scan: async () => ({ accepted: true }) }, new InMemoryErrorReporter()),
+    staging: new StorageFileStaging(storage, { scan: async () => ({ accepted: true }) }, new InMemoryErrorReporter()),
   };
 }
 
@@ -30,7 +25,7 @@ const codeOf = (work: Promise<unknown>) =>
 
 const tokenOf = (url: string) => new URL(url).searchParams.get('token') ?? '';
 
-describe('FileStaging, for a file sent straight to the storage', () => {
+describe('StorageFileStaging, for a file sent straight to the storage', () => {
   it('signs a link for the client and answers the grant the server keeps: key, cap and media types', async () => {
     const { staging } = aDesk();
 
@@ -81,6 +76,37 @@ describe('FileStaging, for a file sent straight to the storage', () => {
     await storage.put(stagedKeyOf(KEY), Readable.from([PDF]), { mediaType: 'application/pdf' });
     expect(await codeOf(staging.confirm({ ...pending, maxBytes: 4 }))).toBe('FILE_TOO_LARGE');
     expect(await codeOf(staging.confirm(pending))).toBe('FILE_NOT_FOUND');
+  });
+
+  it('keeps in the grant the text rule and the content rules of the upload, which the confirmation applies', async () => {
+    const { staging, storage } = aDesk();
+    const statement = new Uint8Array(Buffer.from('Libell\xe9;Montant\r\nCaf\xe9;3,50\r\n', 'latin1'));
+
+    const { link, pending } = await staging.uploadUrl(KEY, {
+      expiresInSeconds: 300,
+      mediaType: 'application/vnd.ms-excel',
+      accepted: ['text/csv', 'application/vnd.ms-excel'],
+      maxBytes: 1_000,
+      text: 'single-byte',
+      contentRules: { 'application/vnd.ms-excel': 'text' },
+    });
+
+    expect(pending).toMatchObject({ text: 'single-byte', contentRules: { 'application/vnd.ms-excel': 'text' } });
+
+    await storage.acceptSigned(tokenOf(link.url), Readable.from([statement]), 'application/vnd.ms-excel');
+    expect(await staging.confirm(pending)).toMatchObject({ key: KEY, mediaType: 'application/vnd.ms-excel' });
+
+    await storage.put(stagedKeyOf(KEY), Readable.from([statement]), { mediaType: 'application/vnd.ms-excel' });
+    expect(await codeOf(staging.confirm({ ...pending, text: 'utf-8' }))).toBe('UNSUPPORTED_MEDIA_TYPE');
+  });
+
+  it('signs no link for media types no content could prove: a defect, said before a client uploads anything', async () => {
+    const { staging } = aDesk();
+    const signing = staging.uploadUrl(KEY, { ...GRANT, accepted: ['application/pdf', 'application/octet-stream'] });
+
+    await expect(signing).rejects.toThrow(
+      `The upload of "${KEY}" can receive no file: "application/octet-stream" has no content rule`,
+    );
   });
 
   it('reaches only the key of the grant it is given: what a client sent under another key, or a key it made up, is not confirmed', async () => {

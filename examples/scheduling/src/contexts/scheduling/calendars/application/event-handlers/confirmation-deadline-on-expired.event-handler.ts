@@ -1,4 +1,4 @@
-import { ProcessRunner } from '@ddd-ts-kit/kernel';
+import { ProcessRunner } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { ConfirmationDeadlineProcess } from '@/contexts/scheduling/calendars/application/processes/confirmation-deadline.process';
 import { AppointmentExpired } from '@/contexts/scheduling/calendars/domain/events/appointment-expired.event';

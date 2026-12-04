@@ -1,4 +1,5 @@
-import type { IntegrationEvent, Result } from '@ddd-ts-kit/kernel';
+import type { Result } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import type { Schema } from '@ddd-ts-kit/validation';
 import type { EventMeta } from './event-meta';
 import type { EventParseError } from './event-parse-error';

@@ -17,8 +17,6 @@ export const governanceRecordedDeviation = defineRule<'unrecorded' | 'blanket'>(
   id: 'governance/recorded-deviation',
   type: 'problem',
   recommended: 'error',
-  description:
-    'A suppression carries a reason that points to a decision record of docs/adr/, and names the rules it silences.',
   messages: {
     unrecorded:
       '`{{directive}}` on line {{line}} silences a rule without pointing to a decision. Fix the diagnostic; if the deviation is deliberate, record it with `ddd-ts-kit generate adr` (reason, scope, condition for removing it) and end the comment with `-- ADR-<number>: <reason>`.',

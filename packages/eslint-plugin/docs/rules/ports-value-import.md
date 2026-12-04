@@ -18,7 +18,7 @@ The abstract class of a port is a value: it is what a container binds and resolv
 Incorrect:
 
 ```ts
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 
 // billing.module.ts, explicit style
 builder.command(IssueInvoiceCommand).handledBy(IssueInvoiceHandler, [Clock]);
@@ -27,7 +27,7 @@ builder.command(IssueInvoiceCommand).handledBy(IssueInvoiceHandler, [Clock]);
 Correct:
 
 ```ts
-import { Clock } from '@ddd-ts-kit/kernel';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 
 // billing.module.ts, explicit style
 builder.command(IssueInvoiceCommand).handledBy(IssueInvoiceHandler, [Clock]);

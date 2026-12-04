@@ -1,25 +1,36 @@
 import type { Stack } from '../config';
+import { subfolderSentence } from '../init/subfolder-sentence';
 import { inDialect } from '../package-manager/in-dialect';
 import type { DoctorFinding } from './doctor-finding';
+import { lineOf } from './line-of';
+import { moveLines } from './moves/move-lines';
+
+/** How a diagnosis is said: the version of the kit that made it, the dialect of the project, and the version the project leaves when the caller named one. */
+interface Reading {
+  readonly version: string;
+  readonly manager: Stack['packageManager'];
+  readonly since?: string | undefined;
+}
 
 /** The areas of a checkout rather than of the project: two clones of one project may differ in them. */
 const OF_THE_CHECKOUT: ReadonlySet<DoctorFinding['area']> = new Set(['node', 'install', 'submodule']);
 
 /**
  * The findings by area, each with what this version writes, then how to take what is missing;
+ * when the caller named the version the project leaves, the moves of the versions after it;
  * then what this checkout lacks to run the project, and how to give it.
  */
-export function formatDiagnosis(
-  findings: readonly DoctorFinding[],
-  version: string,
-  manager: Stack['packageManager'],
-): string {
-  const ofTheProject = findings.filter((finding) => !OF_THE_CHECKOUT.has(finding.area));
+export function formatDiagnosis(findings: readonly DoctorFinding[], { version, manager, since }: Reading): string {
+  const moves = findings.filter((finding) => finding.area === 'move');
+  const ofTheProject = findings.filter((finding) => finding.area !== 'move' && !OF_THE_CHECKOUT.has(finding.area));
   const ofTheCheckout = findings.filter((finding) => OF_THE_CHECKOUT.has(finding.area));
 
-  return [...projectLines(ofTheProject, version, manager), '', ...checkoutLines(ofTheCheckout, version, manager)].join(
-    '\n',
-  );
+  return [
+    ...projectLines(ofTheProject, version, manager),
+    ...(since === undefined ? [] : ['', ...moveLines(moves, since).map((line) => inDialect(line, manager))]),
+    '',
+    ...checkoutLines(ofTheCheckout, version, manager),
+  ].join('\n');
 }
 
 function projectLines(findings: readonly DoctorFinding[], version: string, manager: Stack['packageManager']): string[] {
@@ -33,9 +44,12 @@ function projectLines(findings: readonly DoctorFinding[], version: string, manag
     `Compared with what ddd-ts-kit ${version} writes:`,
     ...findings.map(lineOf),
     '',
-    ...[...fixesOf(findings), ...folderFixesOf(findings), ...hookFixesOf(findings)].map((fix) =>
-      inDialect(fix, manager),
-    ),
+    ...[
+      ...fixesOf(findings),
+      ...folderFixesOf(findings),
+      ...importFixesOf(findings),
+      ...hookFixesOf(findings, manager),
+    ].map((fix) => inDialect(fix, manager)),
     ...installScriptFixesOf(findings, manager),
   ];
 }
@@ -59,21 +73,12 @@ function checkoutLines(
   ];
 }
 
-function lineOf({ area, name, problem, expected, found }: DoctorFinding): string {
-  const yours = found === undefined ? '' : `; yours: ${found}`;
-
-  return `  ${area} ${name}: ${problem} (${version(area)}${expected}${yours})`;
-}
-
-function version(area: DoctorFinding['area']): string {
-  return area === 'package' ? 'range ' : '';
-}
-
 function fixesOf(findings: readonly DoctorFinding[]): string[] {
   const ofTheProject = findings.filter(
     (finding) =>
       finding.area !== 'hook' &&
       finding.area !== 'folder' &&
+      finding.area !== 'import' &&
       finding.problem !== 'no longer needed' &&
       (finding.area !== 'install-script' || finding.problem === 'missing'),
   );
@@ -85,7 +90,7 @@ function fixesOf(findings: readonly DoctorFinding[]): string[] {
 
   if (ofTheProject.some((finding) => finding.area === 'package' && finding.problem === 'other version')) {
     fixes.push(
-      'fix: upgrade `ddd-ts-kit` and every `@ddd-ts-kit/*` package together, to the ranges above; the steps of each version are in node_modules/ddd-ts-kit/CHANGELOG.md.',
+      'fix: upgrade `ddd-ts-kit` and every `@ddd-ts-kit/*` package together, to the ranges above; the steps of each version are in node_modules/ddd-ts-kit/CHANGELOG.md, and `npx ddd-ts-kit doctor --since <the version you leave>` lists those it finds in your files.',
     );
   }
 
@@ -139,8 +144,16 @@ function folderFixesOf(findings: readonly DoctorFinding[]): string[] {
     : [];
 }
 
+function importFixesOf(findings: readonly DoctorFinding[]): string[] {
+  return findings.some((finding) => finding.area === 'import')
+    ? [
+        'fix: `npx ddd-ts-kit kernel-entries` takes each name from the entry that exports it and says what it leaves to you (`--dry-run` shows what it would do); the project does not compile until then.',
+      ]
+    : [];
+}
+
 /** Written for npm, said in the dialect of the project by the caller. */
-function hookFixesOf(findings: readonly DoctorFinding[]): string[] {
+function hookFixesOf(findings: readonly DoctorFinding[], manager: Stack['packageManager']): string[] {
   const hooks = findings.filter((finding) => finding.area === 'hook');
   const fixes: string[] = [];
 
@@ -158,6 +171,18 @@ function hookFixesOf(findings: readonly DoctorFinding[]): string[] {
 
   if (hooks.some((finding) => finding.name === 'lefthook.yml')) {
     fixes.push('fix: `npx ddd-ts-kit init` writes lefthook.yml; then `npm run hooks:install`.');
+  }
+
+  const folder = hooks.find((finding) => finding.name === 'project folder')?.found;
+
+  if (folder !== undefined) {
+    fixes.push(`fix: ${subfolderSentence(folder, manager)}`);
+  }
+
+  if (hooks.some((finding) => finding.name === 'git repository')) {
+    fixes.push(
+      'fix: `git init`, then `npm run hooks:install` installs the hooks of lefthook.yml in the new repository.',
+    );
   }
 
   if (hooks.some((finding) => finding.name === 'pre-commit')) {
@@ -192,7 +217,7 @@ function checkoutFixesOf(findings: readonly DoctorFinding[]): string[] {
 
   if (has('install', ['other version'])) {
     fixes.push(
-      "fix: upgrade `ddd-ts-kit` and every `@ddd-ts-kit/*` package together to one version (the steps of each version are in node_modules/ddd-ts-kit/CHANGELOG.md), then `npm ci`; with a CLI other than the project's, a global one, run `npx ddd-ts-kit doctor` instead: it checks with the version the project installed.",
+      "fix: upgrade `ddd-ts-kit` and every `@ddd-ts-kit/*` package together to one version (the steps of each version are in node_modules/ddd-ts-kit/CHANGELOG.md, and `npx ddd-ts-kit doctor --since <the version you leave>` lists those it finds in your files), then `npm ci`; with a CLI other than the project's, a global one, run `npx ddd-ts-kit doctor` instead: it checks with the version the project installed.",
     );
   }
 

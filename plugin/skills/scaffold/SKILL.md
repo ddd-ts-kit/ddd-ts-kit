@@ -35,8 +35,8 @@ skill `ddd-ts-kit:use-case`; events between contexts, skill `ddd-ts-kit:integrat
    In a context that declares modules of the model (`## Modules` of its `CONTEXT.md`), add
    `--module <module>` to a kind whose usage shows `[--module <module>]`, the module whose
    glossary terms the name uses; the generator refuses without it and lists the modules. The
-   other kinds (`builder`, `test-world`, `route-group`, `guard`, `schema`, `e2e`, ...) write
-   what the modules share and refuse `--module`. A new module: `generate module <ctx> <module> --purpose
+   other kinds (`test-world`, `route-group`, `guard`, `schema`, `e2e`, ...) write
+   what no module holds, in `shared/`, and refuse `--module`; `builder` takes it. A new module: `generate module <ctx> <module> --purpose
    "..."`, after the owner agreed (`docs/concepts/modules.md`).
 2. **Run with `--json`** (`--dry-run` first when unsure):
    ```bash
@@ -49,12 +49,15 @@ skill `ddd-ts-kit:use-case`; events between contexts, skill `ddd-ts-kit:integrat
    the decision expected. Decide, write, delete the marker. A marker you cannot resolve is a
    question for the user, not a guess. `notes` says what the generator could not do.
 4. **Replace each `it.todo`** of the generated spec by a real test (skill
-   `ddd-ts-kit:testing`).
+   `ddd-ts-kit:testing`). What is left to decide refuses until then: a handler, a reader, a
+   reaction or a translator throws `undecided(...)` (501 at the edge), a policy and a guard
+   refuse everybody, and the one running test of the spec says so. Write the decision, then
+   replace that test: never make a stub answer a success to turn a spec green.
 5. `npx ddd-ts-kit check --changed-since HEAD` and the tests of the context.
 
 ## What the generator settles for you
 
-- **Registration.** In the declared style (the default with tsyringe) the class carries its
+- **Registration.** In the declared style (the default on the containers of the kit) the class carries its
   decorator, and the declarations of its layer (`application/application.declarations.ts`)
   and `<context>.declarations.ts`, which re-exports them, are rewritten; never edit them.
   In the explicit style the binding is added between the markers of `<context>.module.ts`.
@@ -91,7 +94,7 @@ skill `ddd-ts-kit:use-case`; events between contexts, skill `ddd-ts-kit:integrat
   `representation <context> <UseCase> xml,csv` adds what a controller answers in besides JSON,
   `form <context> <UseCase>` the hints of its form.
 - `schema` writes one shape of the HTTP contract several routes use, declared once and shared,
-  in `presentation/http/shared/` of the context, or in `presentation/` of the shared kernel with
+  in `presentation/http/shared/` of the context (`shared/presentation/http/shared/` with modules), or in `presentation/` of the shared kernel with
   `schema shared-kernel <Name>`; a command route answers an identifier with `acceptedSchema`.
 - **The shared kernel** takes a value at least two contexts use and its refusals, nothing else:
   `value-object shared-kernel <Name> --term "<Term>=<meaning>"`, then `error shared-kernel

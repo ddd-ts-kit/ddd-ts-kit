@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:f7fc05e7e73e613c -->
+<!-- translation-of: README.md sha256:1273533e261d8ae4 -->
 
 # @ddd-ts-kit/audit
 
@@ -48,7 +48,7 @@ Ce n'est pas un journal applicatif (les journaux sont échantillonnés, tournés
 l'*event sourcing* (il ne reconstruit pas d'état) et pas l'`AuditStamp` du noyau (`createdBy`,
 `updatedBy` : le dernier auteur d'une ligne, pas l'historique).
 
-![Les sources auditGuardRefusals, auditDecisions, auditMiddleware, auditIntegrationEvents et, à la main, auditRecordOf appellent le port AuditTrail ; un store (en mémoire, knex ou drizzle) l'implémente, scelle chaque enregistrement avec sa chaîne, sa séquence, le hachage précédent et son hachage, et écrit dans PostgreSQL derrière des triggers d'ajout seul ; le même store implémente AuditReader, que lisent le gestionnaire de SearchAuditEntriesQuery et verifyChain ; le scellement remet des points de contrôle à un endroit où l'application ne peut pas écrire](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/audit-place-in-an-application.fr.svg)
+![Les sources auditGuardRefusals, auditDecisions, auditMiddleware, auditIntegrationEvents et, à la main, auditRecordOf appellent le port AuditTrail ; un store (en mémoire, knex ou drizzle) l'implémente, scelle chaque enregistrement avec sa chaîne, sa séquence, le hachage précédent et son hachage, et écrit dans PostgreSQL derrière des triggers d'ajout seul ; le même store implémente AuditReader, que lisent le gestionnaire de SearchAuditEntriesQuery et verifyChain ; le scellement remet des points de contrôle à un endroit où l'application ne peut pas écrire](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/audit-place-in-an-application.fr.svg)
 
 Le schéma est la carte de cette page : [l'entrée](#lentrée) et son hachage, les
 [sources](#brancher-les-sources), le [caviardage](#caviardage), la
@@ -64,15 +64,9 @@ vérification de la chaîne et ce qu'une entrée modifiée lui fait. `InMemoryAu
 
 <!-- checked sample -->
 ```ts
-import {
-  AuthorizedCommand,
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryCommandBus,
-  SequentialIdGenerator,
-  executionContext,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryAuditTrail, auditMiddleware, auditedFields, hmacMasker, masked, verifyChain } from '@ddd-ts-kit/audit';
 
 class RescheduleAppointmentCommand extends AuthorizedCommand {
@@ -184,11 +178,11 @@ noyau, jamais transmis à travers un cas d'usage.
 Un projet ajoute ses propres champs par fusion de déclarations, comme pour la `Session` du noyau.
 Ils vivent sous `extensions`, sont optionnels à la lecture, et doivent être du JSON (une `Date` ou
 une classe se lit comme `never`), puisqu'ils sont hachés et stockés tels quels. L'interface est
-celle du noyau : augmentez `@ddd-ts-kit/kernel`, à côté des autres extensions du projet
+celle du noyau : augmentez `@ddd-ts-kit/kernel/application`, à côté des autres extensions du projet
 (augmenter `@ddd-ts-kit/audit` fonctionne encore) :
 
 ```ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface AuditEntryExtensions {
     readonly region: 'eu' | 'us';
   }
@@ -205,6 +199,14 @@ seule chaîne pour tout ferait attendre chaque commande du système sur le même
 de deux *tenants* n'est donné que par `occurredAt`, pas prouvé par un hachage. Passez `chainOf` à
 un journal pour en décider autrement (une chaîne par contexte délimité, une chaîne unique pour un
 petit système).
+
+Une commande peut agir sur un autre *tenant* que celui du travail : une personne d'`acme` qui
+ouvre une organisation, ou invite quelqu'un dans une autre dont elle est membre. `tenantOf(message)`
+d'`auditMiddleware` nomme ce *tenant*, et l'entrée du message, une fois qu'il a réussi, le prend
+pour `tenantId`, si bien qu'elle s'écrit dans sa chaîne, son `actor.tenantId` restant celui du
+jeton. Un échec, et la décision d'`auditDecisions`, restent dans le *tenant* du travail : ils
+enregistrent ce que l'appelant a demandé, et un appelant qui nomme un *tenant* où il ne peut pas
+agir n'écrit jamais dans sa chaîne, ni n'en ouvre une.
 
 ### Le hachage
 
@@ -236,7 +238,7 @@ commandes compte :
 
 ```ts
 // src/platform/audit/audit.ts
-import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { authorizationMiddleware } from '@ddd-ts-kit/auth';
 import { subscribeAll } from '@ddd-ts-kit/events';
 import { auditDecisions, auditIntegrationEvents, auditMiddleware, auditedFields, hmacMasker, masked } from '@ddd-ts-kit/audit';
@@ -344,7 +346,7 @@ d'audit le passe à `auditMiddleware`, `auditedSubjectKeys`, `auditedPersonalDat
 `auditedPersonalDataExport` et `auditedPersonalDataRetention`, dans l'application et dans les
 scripts de `--privacy on`.
 
-![CancelAppointment passe d'abord par l'autorisation : refusée, elle laisse une entrée authorization denied et n'ouvre aucune transaction ; autorisée, le middleware d'audit ouvre la transaction et le gestionnaire s'y exécute ; en cas de succès, l'entrée succeeded est écrite dans la même transaction et validée avec le changement, ou aucun des deux n'existe ; en cas d'échec, la transaction est annulée, puis l'entrée failed est écrite hors de celle-ci avec le code de l'erreur](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/audit-trail-transaction.fr.svg)
+![CancelAppointment passe d'abord par l'autorisation : refusée, elle laisse une entrée authorization denied et n'ouvre aucune transaction ; autorisée, le middleware d'audit ouvre la transaction et le gestionnaire s'y exécute ; en cas de succès, l'entrée succeeded est écrite dans la même transaction et validée avec le changement, ou aucun des deux n'existe ; en cas d'échec, la transaction est annulée, puis l'entrée failed est écrite hors de celle-ci avec le code de l'erreur](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/audit-trail-transaction.fr.svg)
 
 Sans `unitOfWork` (pas de base de données, le journal en mémoire), le *middleware* enregistre
 après le gestionnaire. Enregistrer par l'outbox serait aussi atomique pour les succès, mais une
@@ -388,7 +390,14 @@ et ce qui le remplace :
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, type Actor, type AuditTrail, type Clock, type ExecutionScope, type IdGenerator } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedCommand,
+  type Actor,
+  type AuditTrail,
+  type Clock,
+  type ExecutionScope,
+  type IdGenerator,
+} from '@ddd-ts-kit/kernel/application';
 import { auditRecordOf, auditedFields } from '@ddd-ts-kit/audit';
 
 class CancelAppointmentCommand extends AuthorizedCommand {
@@ -562,7 +571,7 @@ Le store est lié aux deux ports, et le *masker* au sien, chacun sous sa classe 
 
 ```ts
 // src/platform/audit/audit.module.ts
-import { AuditReader, AuditTrail } from '@ddd-ts-kit/kernel';
+import { AuditReader, AuditTrail } from '@ddd-ts-kit/kernel/application';
 import { defineContextModule } from '@ddd-ts-kit/di';
 import { AuditMasker, hmacMasker } from '@ddd-ts-kit/audit';
 import { KnexAuditTrail } from '@ddd-ts-kit/audit/knex';
@@ -588,8 +597,10 @@ d'audit doit se placer entre les deux, le bus est donc fourni par les options :
 
 ```ts
 // src/main.ts
-import { AuditTrail, InMemoryCommandBus, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
-import { UseCaseGuard, createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { AuditTrail } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
+import { UseCaseGuard, kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { authorizationModule } from '@ddd-ts-kit/auth/di';
 import { AuditMasker, auditDecisions, auditMiddleware } from '@ddd-ts-kit/audit';
 
@@ -638,7 +649,7 @@ auditedFields(RescheduleAppointmentCommand, ['status', 'startsAt', masked('patie
 auditedProjection(ExportAppointmentsCommand, (command) => ({ plain: { format: command.options.format } }));
 ```
 
-![Une RescheduleAppointmentCommand et ses cinq champs, la déclaration, et l'entrée : appointmentId devient la ressource, status est gardé tel quel, startsAt comme un instant ISO, patientEmail comme le HMAC de la valeur sous un secret, et note, du texte libre qui n'est pas listé, n'est jamais lu et ne laisse aucune trace](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/audit-redaction.fr.svg)
+![Une RescheduleAppointmentCommand et ses cinq champs, la déclaration, et l'entrée : appointmentId devient la ressource, status est gardé tel quel, startsAt comme un instant ISO, patientEmail comme le HMAC de la valeur sous un secret, et note, du texte libre qui n'est pas listé, n'est jamais lu et ne laisse aucune trace](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/audit-redaction.fr.svg)
 
 - Un champ qui n'est pas listé n'est jamais lu. Le compilateur refuse un nom que le message n'a
   pas.
@@ -686,7 +697,10 @@ jamais les données :
    masque chaque valeur sous une clé dérivée de la clé de sa personne concernée dans le
    `SubjectKeyStore` du kernel, les mêmes clés qui scellent les valeurs personnelles des
    événements stockés (HKDF du matériau, étiqueté pour le journal ; en mémoire, ou dans la table
-   `subject_keys` de chaque *package* de persistance). Chaque champ masqué doit dire à qui il
+   `subject_keys` que crée l'*event store* de chaque *package* de persistance). Sans *event
+   sourcing*, `init` n'écrit aucun magasin de clés et `privacy:erase` ne détruit aucune clé : un
+   projet qui masque ainsi apporte le magasin et sa table, et donne le magasin comme `keys` à
+   `eraseDataSubject`, sinon ses masques restent recalculables. Chaque champ masqué doit dire à qui il
    appartient, `masked('patientEmail', { subject: 'patientId' })` : le *middleware* refuse celui
    qui ne le dit pas, au câblage (`MissingDataSubjectError`), puisque l'acteur et la ressource
    d'une entrée sont rarement cette personne ; et ce sujet doit être un identifiant opaque (la
@@ -750,7 +764,7 @@ confiance à cette entrée :
 await verifyChain(reader, { chain: 'tenant:acme', from: 313 });
 ```
 
-![Quatre entrées de la chaîne tenant:acme, chacune gardant le hachage de l'entrée précédente et le sien, la première liée au hachage d'origine ; une entrée modifiée est signalée comme altered-content, une entrée supprimée comme missing-entry, deux entrées interverties comme reordered ; une chaîne réécrite en entier redevient valide : c'est donc un point de contrôle copié là où le propriétaire du journal ne peut pas écrire qui le révèle](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/audit-trail-hash-chain.fr.svg)
+![Quatre entrées de la chaîne tenant:acme, chacune gardant le hachage de l'entrée précédente et le sien, la première liée au hachage d'origine ; une entrée modifiée est signalée comme altered-content, une entrée supprimée comme missing-entry, deux entrées interverties comme reordered ; une chaîne réécrite en entier redevient valide : c'est donc un point de contrôle copié là où le propriétaire du journal ne peut pas écrire qui le révèle](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/audit-trail-hash-chain.fr.svg)
 
 **Pourquoi l'ancrage.** La chaîne protège contre quiconque peut modifier quelques lignes.
 Quiconque peut réécrire toute la table (un administrateur de base de données, un attaquant qui a
@@ -944,7 +958,7 @@ verrouillée jusqu'à la fin de cette transaction. Une unité de travail d'une a
 ouverte dans celle en cours se termine avant elle : ses entrées sont écrites à la validation de
 celle du dehors, dans une transaction à elles.
 
-![Trois transactions ajoutent en même temps : T1 verrouille la tête de tenant:acme, écrit l'entrée 42 et valide ; T2, sur la même chaîne, attend cette validation, puis lit 42 et écrit l'entrée 43 ; T3, sur tenant:globex, écrit l'entrée 8 sans attendre](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/audit-chain-append.fr.svg)
+![Trois transactions ajoutent en même temps : T1 verrouille la tête de tenant:acme, écrit l'entrée 42 et valide ; T2, sur la même chaîne, attend cette validation, puis lit 42 et écrit l'entrée 43 ; T3, sur tenant:globex, écrit l'entrée 8 sans attendre](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/audit-chain-append.fr.svg)
 
 **En ajout seul dans la base de données aussi.** Le *helper* de migration crée la fonction
 `audit_entries_append_only` et deux triggers : `UPDATE`, `DELETE` et `TRUNCATE` sur
@@ -1020,7 +1034,7 @@ ci-dessus :
 
 ```ts
 // application/queries/search-audit-entries/search-audit-entries.query.ts
-import { AuthorizedQuery, type AuditEntry, type Page } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type AuditEntry, type Page } from '@ddd-ts-kit/kernel/application';
 
 export class SearchAuditEntriesQuery extends AuthorizedQuery<Page<AuditEntry>> { /* actor, tenantId, filter, page */ }
 
@@ -1032,7 +1046,7 @@ auditMiddleware(trail, { ...source, queries: [SearchAuditEntriesQuery] });
 
 ```ts
 // application/queries/search-audit-entries/search-audit-entries.handler.ts
-import { AuditReader, type AuditEntry, type Page } from '@ddd-ts-kit/kernel';
+import { AuditReader, type AuditEntry, type Page } from '@ddd-ts-kit/kernel/application';
 import { QueryHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @QueryHandler(SearchAuditEntriesQuery)

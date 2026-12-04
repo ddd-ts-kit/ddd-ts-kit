@@ -1,4 +1,4 @@
-import { Command } from '../../../../src';
+import { Command } from '../../../../src/application';
 import { Public } from '../../../../src/declarations';
 
 export function declareTwice(): void {

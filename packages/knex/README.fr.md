@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:1c144cd7c3e0fb65 -->
+<!-- translation-of: README.md sha256:3c91e07d919b9f7f -->
 
 # @ddd-ts-kit/knex
 
@@ -28,7 +28,7 @@ vivent dans l'`infrastructure/` de chaque contexte, et l'unité de travail est c
 `UnitOfWork` dans lequel le bus de commandes exécute chaque commande, et au `KnexContext` par
 lequel chaque adaptateur atteint la base de données.
 
-![Le bus de commandes appelle run sur le port UnitOfWork ; les repositories, les lecteurs, les stores du package et le journal d'audit appellent executor sur le port KnexContext ; les deux ports sont l'objet unique que renvoie createKnexUnitOfWork, qui garde la transaction ouverte dans un AsyncLocalStorage : chaque instruction d'une commande s'exécute ainsi dans une seule transaction PostgreSQL, avec un schéma par contexte](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/knex-place-in-an-application.fr.svg)
+![Le bus de commandes appelle run sur le port UnitOfWork ; les repositories, les lecteurs, les stores du package et le journal d'audit appellent executor sur le port KnexContext ; les deux ports sont l'objet unique que renvoie createKnexUnitOfWork, qui garde la transaction ouverte dans un AsyncLocalStorage : chaque instruction d'une commande s'exécute ainsi dans une seule transaction PostgreSQL, avec un schéma par contexte](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/knex-place-in-an-application.fr.svg)
 
 Plutôt que de faire descendre une transaction le long des appels, ce qui met un type knex dans
 chaque signature, du gestionnaire (handler) à l'adaptateur, et fait de son oubli un bogue
@@ -146,6 +146,12 @@ que la base servait, ou n'en gardent aucun et sont refusés par les consommateur
 `new KnexOutboxStore(context, { schema: 'messaging', tenant: true })` l'écrit. Une table qui a la
 colonne est relue dans les deux cas.
 
+Une colonne `jsonb` du projet prend `jsonColumn(value)` : `pg` écrit un tableau JavaScript comme un littéral de
+tableau PostgreSQL et une chaîne telle quelle, donc une liste ou une chaîne échoue avec `22P02` là où Drizzle,
+Prisma et TypeORM la sérialisent. `jsonColumn` répond le texte JSON de n'importe quelle valeur (un objet, une
+liste, une chaîne ; `null` pour une valeur absente), si bien que la ligne de mapper
+`details: jsonColumn(state.details)` donne le même résultat sur les quatre ORM.
+
 Un schéma par contexte délimité : `schemaNameOf('order-management')` donne `order_management`, à
 passer à `knex.schema.createSchemaIfNotExists`, à `knex.schema.withSchema` et à
 `.withSchema(...)` sur les requêtes SQL. Les contextes ne font jamais de jointure sur les tables
@@ -162,7 +168,7 @@ SQL. Liez-le aux deux :
 // platform/database/persistence.module.ts
 import knex from 'knex';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createKnexUnitOfWork,
@@ -230,14 +236,18 @@ gestionnaire qui échoue ensuite est annulé avec l'écriture métier : c'est to
 de l'outbox. `createKnexUnitOfWork(db, { isolationLevel: 'repeatable read' })` transmet la
 configuration de transaction de knex.
 
-`run` repose sur `withinUnitOfWork` du noyau. Les événements du domaine des agrégats sauvegardés
+`run` repose sur `unitOfWorkOver` du noyau. Les événements du domaine des agrégats sauvegardés
 à l'intérieur attendent que `work` ait rendu la main, puis sont distribués dans la transaction,
 avant la validation (commit) : leurs gestionnaires voient chaque sauvegarde, et ce qu'ils
 écrivent est validé ou annulé avec elle. Si `work`, un gestionnaire ou la validation échoue, il
 ne reste rien : aucune ligne, aucun enregistrement d'outbox, aucun gestionnaire exécuté après la
 validation. Les gestionnaires déclarés `after-commit` s'exécutent une fois la transaction
 validée. Un `run` imbriqué rejoint l'unité de travail en cours : une seule distribution, à la fin
-du plus externe. Un `run` appelé directement (un consommateur, un script) a le même déroulement
+du plus externe. Appelé dans l'unité de travail d'une autre base de données, `run` ouvre la sienne : ses
+événements sont distribués avant sa propre validation. L'unité de travail est validée ou annulée
+en entier : dès qu'un `run` imbriqué a échoué elle n'est plus validée, et quand le travail a
+intercepté cet échec et continué, le `run` le plus externe est rejeté avec une
+`UnitOfWorkAbortedError` dont il est la `cause`. Un `run` appelé directement (un consommateur, un script) a le même déroulement
 qu'une commande. `unitOfWorkContract` de `@ddd-ts-kit/testing/contracts` le prouve, avec une
 contrainte différée pour la validation qui échoue ; sur un vrai PostgreSQL
 (`DDD_TS_KIT_TEST_DATABASE_URL`), il prouve aussi que les lignes d'un gestionnaire
@@ -268,7 +278,7 @@ export abstract class InvoiceRepository extends Repository<Invoice> {}
 import type { Knex } from 'knex';
 import { AggregateRoot } from '@ddd-ts-kit/kernel';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
-import { insertIgnoringConflict, KnexContext, optimisticUpdate, schemaNameOf } from '@ddd-ts-kit/knex';
+import { insertIgnoringConflict, KnexContext, loadedAt, optimisticUpdate, schemaNameOf } from '@ddd-ts-kit/knex';
 
 const BILLING = schemaNameOf('billing-core'); // billing_core
 
@@ -303,10 +313,7 @@ export class KnexInvoiceRepository implements InvoiceRepository {
       return undefined;
     }
 
-    const invoice = Invoice.rehydrate(row);
-    invoice.version = row.version;
-
-    return invoice;
+    return loadedAt(Invoice.rehydrate(row), row.version);
   }
 
   async save(invoice: Invoice): Promise<void> {
@@ -380,21 +387,83 @@ Dans le style explicite, sans le décorateur, la même liaison tient en une lign
 `<context>.module.ts` :
 `builder.bind(InvoiceRepository).toClass(KnexInvoiceRepository, [KnexContext])`.
 
+La sauvegarde ci-dessus est écrite en entier pour montrer chaque instruction. `saveAggregate` fait
+la même chose en un appel : il prend une table qui garde la clé sous `id` et la version sous
+`version`, et une sauvegarde, l'agrégat, les colonnes que son *mapper* a données, le *scope* et
+l'horloge qui tamponnent les colonnes d'audit. `saveTenantAggregate` fait de même pour
+une table que tous les *tenants* partagent : il écrit la ligne dans le *tenant* du travail en
+cours et confine sa mise à jour à ce *tenant*. Un *repository* généré sauvegarde ainsi et ne porte
+rien d'autre de la plomberie.
+
+```ts
+async save(invoice: Invoice): Promise<void> {
+  await saveAggregate(this.context, { schema: 'billing', table: 'invoices' }, {
+    aggregate: invoice,
+    row: InvoiceMapper.toRow(invoice),
+    scope: this.scope,
+    clock: this.clock,
+  });
+}
+```
+
 `optimisticUpdate` donne la version à attendre et la version à écrire, lève une
-`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT`) quand l'instruction gardée
-n'a écrit aucune ligne, et fait avancer `invoice.version` sinon. `insertIgnoringConflict` insère
+`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT` et de raison `stale-write` :
+la transaction peut continuer) quand l'instruction gardée n'a écrit aucune ligne, et fait avancer `invoice.version` sinon. `insertIgnoringConflict` insère
 sauf si la clé existe, et dit s'il l'a fait ; contrairement à une violation d'unicité attrapée, il
 laisse utilisable la transaction PostgreSQL englobante, et il cache le seul endroit où les
 dialectes diffèrent (`RETURNING` sur PostgreSQL et SQLite, le nombre de lignes affectées sur
 MySQL). Il n'ignore qu'un conflit sur `conflict` (l'id) : une ligne qui prend une valeur qu'une
 autre ligne détient sous une contrainte d'unicité (un e-mail) est refusée par la base, et
 `optimisticUpdate` lève `UniqueViolationError` (code `CONFLICT`, 409), pas une mise à jour
-perdue ; sur MySQL, qui n'a pas de cible de conflit et dont `INSERT IGNORE` écarte aussi cette ligne, l'utilitaire demande si une ligne détient la clé quand rien n'a été écrit, et lève `UniqueViolationError` quand aucune ne la détient.
+perdue ; sur MySQL, qui n'a pas de cible de conflit et dont `INSERT IGNORE` écarte aussi cette ligne, l'utilitaire demande si une ligne détient la clé quand rien n'a été écrit, et lève `UniqueViolationError` quand aucune ne la détient. Deux premiers enregistrements d'un même agrégat faits en même temps (une requête livrée deux fois) ne sont pas refusés pour la valeur unique qu'ils écrivent tous les deux : sur PostgreSQL, une cible de conflit sur la clé seule les laisse se rencontrer d'abord sur l'autre index unique, si bien que l'utilitaire insère par une instruction qui passe sur toute valeur unique, et seulement quand elle n'a rien écrit par une seconde qui nomme la clé. Celui qui a perdu n'écrit aucune ligne, une `ConcurrencyError`.
 
-![Deux transactions chargent la facture inv-1 à la version 3 ; la première sauvegarde, sa mise à jour trouve la version 3 et la ligne passe à la version 4 ; la seconde sauvegarde ensuite, sa mise à jour attend toujours la version 3, n'écrit aucune ligne, et optimisticUpdate lève ConcurrencyError, code CONCURRENCY_CONFLICT](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/persistence-optimistic-concurrency.fr.svg)
+![Deux transactions chargent la facture inv-1 à la version 3 ; la première sauvegarde, sa mise à jour trouve la version 3 et la ligne passe à la version 4 ; la seconde sauvegarde ensuite, sa mise à jour attend toujours la version 3, n'écrit aucune ligne, et optimisticUpdate lève ConcurrencyError, code CONCURRENCY_CONFLICT](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/persistence-optimistic-concurrency.fr.svg)
 
 Le second écrivain est refusé au lieu d'écraser le premier en silence. Rien ne le retente pour
 vous : l'appelant reçoit la `ConcurrencyError` et décide s'il recharge la facture.
+
+### Un verrou sur une clé métier
+
+La concurrence optimiste protège une ligne qui existe. Une décision prise sur des lignes qui
+n'existent pas encore (compter les réservations d'un créneau puis en insérer une, donner le
+numéro suivant d'une séquence par *tenant*) n'a pas de version à comparer : deux unités de travail
+lisent le même compte et écrivent toutes les deux. `advisoryLock(context, key, { tenant })` les
+met en file : il attend qu'aucune autre transaction ne tienne le verrou sur `key`, puis le tient
+jusqu'à ce que l'unité de travail valide ou annule (`pg_advisory_xact_lock`). Rien ne le relâche
+à la main.
+
+```ts
+// infrastructure/persistence/knex-invoice-numbers.repository.ts
+import { advisoryLock } from '@ddd-ts-kit/knex';
+
+async next(): Promise<number> {
+  // First in the unit of work, before the read it protects.
+  await advisoryLock(this.context, 'invoice-number', { tenant: this.scope });
+
+  return (await this.lastNumber()) + 1;
+}
+```
+
+- **La clé est un texte**, que PostgreSQL hache vers le nombre de 64 bits qu'il verrouille
+  (`hashtextextended(text, 0)`). Avec `tenant`, un `ExecutionScope`, le texte est
+  `tenant:<id>:<key>` (`tenantKey` du kernel) : deux *tenants* ne s'attendent jamais, et un
+  travail qui ne nomme aucun *tenant* est refusé. Deux textes de même hachage, environ une paire
+  sur 2^64, s'attendent comme le ferait une seule clé : une attente, jamais une réponse fausse.
+- **Dans une unité de travail seulement.** Hors d'une unité de travail, le verrou serait relâché
+  à la fin de son instruction : `AdvisoryLockOutsideUnitOfWorkError`. Garder l'isolation par
+  défaut, `read committed` : la lecture qui suit le verrou voit alors ce que le détenteur
+  précédent a validé, là où `repeatable read` et `serializable` lisent à l'instant où le verrou
+  a été demandé.
+- **`tryAdvisoryLock(context, key, { tenant })`** n'attend pas : `true` quand il a pris le
+  verrou, `false` quand une autre transaction le tient (`pg_try_advisory_xact_lock`).
+- **Un cas d'usage n'importe aucun *package* d'ORM.** Le verrou se place dans la méthode du
+  *repository* qui en a besoin, ou derrière un port du contexte (`InvoiceNumbering.reserve()`)
+  dont l'adaptateur est ce seul appel et dont le *fake* ne fait rien.
+- PostgreSQL seulement. Dans un projet multitenant, `tenancy/scoped-statement` accepte le
+  *helper* et signale un `pg_advisory_xact_lock` écrit à la main, comme tout SQL brut.
+- Tenu au contrat `advisoryLockContract` de `@ddd-ts-kit/testing/contracts`. L'attente d'une
+  seconde unité de travail est prouvée sur un vrai serveur : PGlite est une seule session, où
+  la seconde attend la connexion elle-même.
 
 ## Colonnes d'audit, restriction au tenant et pages
 
@@ -422,7 +491,7 @@ export async function up(knex: Knex): Promise<void> {
 ```
 
 ```ts
-import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { auditRow, tenantRow, type AuditRow, type TenantRow } from '@ddd-ts-kit/knex';
 
 interface InvoiceRow extends VersionedInvoice, TenantRow, AuditRow {}
@@ -480,7 +549,7 @@ export abstract class InvoiceQueries {
 
 ```ts
 // contexts/billing-core/infrastructure/persistence/knex-invoice-queries.reader.ts
-import { ExecutionScope, encodeCursor, pageOf, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, encodeCursor, pageOf, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 
 @Repository(InvoiceQueries)
@@ -578,7 +647,7 @@ base de données :
 Ce que le curseur apporte, sur des factures triées par montant, quand une ligne est insérée entre
 deux pages :
 
-![Des factures dans un ordre total par montant puis par id ; la page 1 lit quatre lignes pour une limite de 3 et garde comme curseur la position de la dernière, montant 40 et id inv-7 ; après l'insertion d'une facture de 10, la page 2 par offset 3 lit inv-7 une seconde fois, tandis que la page 2 après le curseur compare la position comme un tuple et renvoie inv-9, inv-2 et inv-4 : rien de répété, rien de sauté, aucun comptage](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/knex-cursor-page.fr.svg)
+![Des factures dans un ordre total par montant puis par id ; la page 1 lit quatre lignes pour une limite de 3 et garde comme curseur la position de la dernière, montant 40 et id inv-7 ; après l'insertion d'une facture de 10, la page 2 par offset 3 lit inv-7 une seconde fois, tandis que la page 2 après le curseur compare la position comme un tuple et renvoie inv-9, inv-2 et inv-4 : rien de répété, rien de sauté, aucun comptage](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/knex-cursor-page.fr.svg)
 
 ## Isolation des tenants
 
@@ -586,7 +655,7 @@ Quatre stratégies, choisies par projet ([Multitenance](../../docs/concepts/mult
 dit quand chacune convient). Chacune est prouvée ici par `tenantIsolationContract` de
 `@ddd-ts-kit/testing/contracts`, sur PGlite et sur PostgreSQL.
 
-![Les quatre stratégies, de la plus partagée à la plus séparée, et les helpers de chacune : tables partagées avec tenantColumn, tenantTable, ownTenantTable, tenantRow et whereTenant ; sécurité au niveau des lignes avec enableTenantIsolation ou tenantIsolationStatements, tenantSession et un rôle sans BYPASSRLS ; schéma par tenant avec tenantSchemaOf, tenantSchemaTable, tenantOfMigration, migrateTenantSchema et tenantSearchPath ; base par tenant avec TenantDatabases, createTenantRoutedUnitOfWork et migrateEveryTenant](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/knex-tenant-isolation-helpers.fr.svg)
+![Les quatre stratégies, de la plus partagée à la plus séparée, et les helpers de chacune : tables partagées avec tenantColumn, tenantTable, ownTenantTable, tenantRow et whereTenant ; sécurité au niveau des lignes avec enableTenantIsolation ou tenantIsolationStatements, tenantSession et un rôle sans BYPASSRLS ; schéma par tenant avec tenantSchemaOf, tenantSchemaTable, tenantOfMigration, migrateTenantSchema et tenantSearchPath ; base par tenant avec TenantDatabases, createTenantRoutedUnitOfWork et migrateEveryTenant](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/knex-tenant-isolation-helpers.fr.svg)
 
 **Tables partagées.** Une table par agrégat, une colonne `tenant_id`, et chaque instruction
 restreinte par le kit plutôt que par une condition écrite à la main :
@@ -607,7 +676,9 @@ nomme aucun *tenant* lève `NoCurrentTenantError` avant tout SQL. Les trois gard
 `and` avec le reste de l'instruction : SQL lie `and` avant `or`, donc `.orWhere*` et `.or` au sommet
 de leur *builder* lèvent `UngroupedOrError` et les alternatives vont dans un groupe,
 `.where((either) => either.where(a).orWhere(b))` ; le texte d'un `whereRaw`, ou un `knex.raw` donné
-à un *where*, reste entre parenthèses comme un seul terme, avec ses paramètres ; `clearWhere()` et
+à n'importe quel *where* (`where`, `whereIn`, `whereBetween`, `whereNull`, `whereLike`...) comme
+sa condition, sa colonne, une valeur ou une borne, reste entre parenthèses comme un seul terme,
+avec ses paramètres ; `clearWhere()` et
 `clear('where')` lèvent `ClearedTenantConditionError`. Un `orHaving` s'applique après le *where* et
 reste libre. Un modèle de lecture de données
 d'un *tenant* passe `tenant: scope` à `KnexReadModelTable` et à `KnexReadModelStore` : chaque
@@ -679,7 +750,8 @@ que le serveur n'a jamais à accepter plus de `maxTenants * pool.max` connexions
 l'application. Un travail tient l'instance de son *tenant* par un bail
 (`databases.lease(tenantId, (knex) => ...)`) : une instance n'est fermée que lorsqu'aucun travail
 ne la tient, la moins récemment utilisée d'abord, et un travail pour un autre *tenant* attend une
-place au lieu d'ouvrir au-delà de la borne. `createTenantRoutedUnitOfWork(databases, scope)` est
+place au lieu d'ouvrir au-delà de la borne. Une instance inactive qui ne peut pas être fermée
+cède sa place malgré tout, et `onCloseFailure(error, tenantId)` en est averti. `createTenantRoutedUnitOfWork(databases, scope)` est
 l'unité de travail et le `KnexContext` : chaque transaction tient un bail sur la base du *tenant*
 du travail jusqu'à sa fin ; chaque instruction s'exécute à l'intérieur
 (`StatementOutsideUnitOfWorkError` sinon, donc les requêtes passent elles aussi par l'unité de
@@ -695,7 +767,7 @@ les filtres et le périmètre de l'acteur, le jeu de clés (keyset) d'une page p
 total terminé par le départage, la fenêtre. `predicateToKnex(builder, predicate, columns)` ajoute
 les filtres seuls, pour un comptage. `columns` associe chaque champ du modèle de lecture à sa
 colonne, et c'est la seule source d'identifiants : chaque valeur est un paramètre lié, et une
-recherche textuelle est `like ? escape ?`, avec `%`, `_` et `\` échappés.
+recherche textuelle est `like ? escape ?`, avec `%`, `_` et `\` échappés. `containsIgnoringCase` et `startsWithIgnoringCase` sont la même recherche en `ILIKE`, que PostgreSQL replie avec la locale de la base (la règle et ses limites sont dans le README du kernel, « Ce que signifient des critères ») ; aucun index b-tree ne la sert, un index GIN de `pg_trgm` sur la colonne le fait.
 
 ```ts
 // infrastructure/persistence/knex-appointment-queries.reader.ts
@@ -715,7 +787,8 @@ async search(criteria: ScopedCriteria<AppointmentRow>): Promise<Page<Appointment
 Une page par curseur est lue avec une ligne de plus que demandé : c'est ainsi que `pageOfPlan`
 sait si une autre suit ; une page par offset tire son total d'une seconde instruction
 (`predicateToKnex(...).count()`). Un champ déclaré `nullable` est trié `nulls last` en ordre
-croissant et `nulls first` en ordre décroissant, sur tous les dialectes.
+croissant et `nulls first` en ordre décroissant. Les critères sont écrits pour PostgreSQL, comme
+les modèles de lecture : une recherche qui ignore la casse est un `ILIKE`.
 
 **Chaînes.** Une colonne de texte est triée et comparée par plage selon la collation de la
 colonne ; les critères trient les chaînes par point de code. Déclarez avec `COLLATE "C"` les
@@ -731,9 +804,10 @@ de chaîne.
 // la migration
 await knex.schema.withSchema('scheduling').createTable('appointment_list', (table) => {
   table.text('id').primary();
-  table.text('status').notNullable();
-  table.datetime('starts_at', { useTz: true, precision: 3 }).notNullable();
+  table.text('status').nullable(); // NULL dans une ligne supprimée, comme chaque colonne de la ligne
+  table.datetime('starts_at', { useTz: true, precision: 3 }).nullable();
   readModelColumns(table); // last_event_id, last_event_at, last_event_version, deleted
+  table.check('deleted or (status is not null and starts_at is not null)', [], 'appointment_list_live_rows_whole');
 });
 
 // infrastructure/persistence/knex-appointment-list.repository.ts
@@ -753,14 +827,26 @@ export class KnexAppointmentList extends KnexReadModelStore<AppointmentRow> impl
 Chaque écriture passe par le `TableReadModelStore` du noyau : une ligne n'est écrite que si son
 événement est plus récent que celui qu'elle détient, sur l'exécuteur de l'unité de travail, si
 bien que la ligne et la marque d'événement traité sont validées ensemble. Une ligne supprimée
-reste dans la table avec `deleted` positionné : une requête SQL à vous sur la table écarte ces
-lignes, et un index unique aussi (`WHERE NOT deleted`). `store.table` est ce que prend
+reste dans la table comme une trace, avec `deleted` positionné : sa clé et son tampon, et NULL
+dans toutes les autres colonnes, ce pour quoi chaque colonne de la ligne accepte NULL. La
+suppression d'une clé que la table ne tient pas encore laisse la même trace. Une contrainte de
+vérification garde entières les lignes vivantes (`check (deleted or (status is not null and
+starts_at is not null))`), une requête à vous sur la table écarte les lignes supprimées
+(`deleted = false`), et une table dont des colonnes refusent NULL est refusée par
+`ReadModelTableNotReadyError` avant l'écriture de la première trace, par une lecture des colonnes de la table
+([Ce que laisse une ligne supprimée](../../docs/concepts/cqrs.fr.md#la-table-dun-modèle-de-lecture-et-ce-que-laisse-une-ligne-supprimée)). Une application n'attend pas cette première trace : `tableState()` d'un `KnexReadModelStore` lit sa table comme le registre le fait avant sa première trace, pour les colonnes qu'il associe et aucune autre, et `ReadModelTables` du noyau le demande à chaque registre que l'application liste, puis refuse avec `ReadModelTablesNotReadyError`, qui nomme chaque table qui n'est pas prête, ce qui l'en empêche et la migration à écrire en deux étapes, ainsi que chaque table qu'il n'a pas pu lire ; un projet généré garde la liste, vérifie à son démarrage les tables des contextes qu'il héberge, et `npm run db:read-models` la vérifie avant un déploiement ([Chaque table vérifiée au démarrage, et avant un déploiement](../../docs/concepts/cqrs.fr.md#chaque-table-vérifiée-au-démarrage-et-avant-un-déploiement)). `store.table` est ce que prend
 `ProjectionRebuild` ; la reconstruction est réservée à PostgreSQL (une copie `<table>__rebuild`
 faite par `LIKE ... INCLUDING ALL`, les clés écrites entre-temps dans `<table>__touched`,
 l'échange par renommage dans une seule transaction), et ses garanties et ses limites sont dans le
 README de `@ddd-ts-kit/kernel` (« Reconstruction »). Le store passe `criteriaContract` et
 `readModelStoreContract` de `@ddd-ts-kit/testing/contracts`, sur PGlite et sur PostgreSQL 18.
-Les critères et les modèles de lecture n'ont jamais été exécutés sur MySQL ni sur SQLite.
+Les modèles de lecture sont réservés à PostgreSQL : un `KnexReadModelStore` (un
+`KnexReadModelTable`) construit sur une instance knex d'une autre base de données est refusé
+nommément, `The read model of @ddd-ts-kit/knex runs on PostgreSQL, and this knex speaks sqlite`,
+à sa construction, ou à sa première instruction sous une base de données par *tenant*, où la
+base n'est connue que dans une unité de travail. Ses estampilles, la trace d'une ligne supprimée
+et la reconstruction reposent sur `timestamptz`, `boolean` et le catalogue de PostgreSQL ; sur
+SQLite ils répondaient faux avant d'échouer.
 
 ## Effacement des données personnelles
 
@@ -844,10 +930,12 @@ garderait ce qu'il ne doit pas. L'adaptateur implémente `PersonalDataRetention`
   validée avec les effets du gestionnaire, et disparaît avec eux s'il échoue.
 
 La vie d'un enregistrement dans la table `outbox`. Le relais de `@ddd-ts-kit/events` le conduit
-par `claimBatch`, `markPublished` et `markFailed` ; `retryDead`, `purgePublished` et `stats` sont
+par `claimBatch`, `markPublished`, `markFailed` et `postpone` (un enregistrement retenu pour
+l'ordre derrière un précédent de sa clé : il attend, sans avoir été tenté) ; `retryDead`,
+`purgePublished` et `stats` sont
 appelés par un opérateur ou par un job planifié, jamais par le relais :
 
-![Un enregistrement est ajouté en attente par la validation de la commande ; le relais le réclame quand il est dû et le publie, puis le marque publié, et purgePublished le supprime plus tard ; une publication en échec le laisse en attente, retenté après un délai exponentiel ; après la dernière tentative il est mort, jusqu'à ce que retryDead le remette en attente ; stats compte les enregistrements en attente, en échec et morts](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/transactional-outbox-record-lifecycle.fr.svg)
+![Un enregistrement est ajouté en attente par la validation de la commande ; le relais le réclame quand il est dû et le publie, puis le marque publié, et purgePublished le supprime plus tard ; une publication en échec le laisse en attente, retenté après un délai exponentiel ; après la dernière tentative il est mort, jusqu'à ce que retryDead le remette en attente ; stats compte les enregistrements en attente, en échec et morts](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/transactional-outbox-record-lifecycle.fr.svg)
 
 ## Event store
 

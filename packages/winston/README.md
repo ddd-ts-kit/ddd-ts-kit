@@ -25,7 +25,7 @@ binds `WinstonLogger` to it once. The code that logs is the same with `@ddd-ts-k
 <!-- checked sample -->
 ```ts
 // platform/observability/create-logger.ts
-import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope, LogLevel } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 import { createWinstonLogger, type WinstonLogger } from '@ddd-ts-kit/winston';
 
@@ -46,8 +46,9 @@ export function createLogger(scope: ExecutionScope, settings: LogSettings): Wins
 // main.ts
 import { tracing } from '@/platform/observability/tracing'; // first
 import { createLogger } from '@/platform/observability/create-logger';
-import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule } from '@ddd-ts-kit/di';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
+import { kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
 const scope = new AsyncLocalStorageExecutionScope();
 const logger = createLogger(scope, config.log);
@@ -59,7 +60,7 @@ const app = createApplication({
 process.once('SIGTERM', () => void shutdown());
 
 async function shutdown(): Promise<void> {
-  await app.stop(); // flushes the error reporter, then the logger, last: that ends the winston logger
+  await app.stop(); // flushes the error reporter, then the logger, last
   await tracing.shutdown();
 }
 ```
@@ -74,7 +75,7 @@ One line of the application, as it is written:
 {"actorId":"user-1","context":"shipping","correlationId":"9f2c","environment":"production","level":"info","message":"order shipped","origin":"http","service":"shop-api","span_id":"00f067aa0ba902b7","tenantId":"acme","time":"2026-03-01T10:00:00.000Z","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
 ```
 
-![The path of one call to logger.info through winston: below the threshold the adapter stops after one comparison; otherwise it describes the errors among the fields and keeps level and message out of them; winston merges the fields of the line, the fields of the children and its defaultMeta; then the formats run in order: correlationFields fills the keys nobody gave from fields(), redactCredentials hides the credential keys, isoTime writes time, json or the pretty line serializes; each transport writes the line: the console by default, or the files, syslog or stream you give](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/winston-path-of-a-line.svg)
+![The path of one call to logger.info through winston: below the threshold the adapter stops after one comparison; otherwise it describes the errors among the fields and keeps level and message out of them; winston merges the fields of the line, the fields of the children and its defaultMeta; then the formats run in order: correlationFields fills the keys nobody gave from fields(), redactCredentials hides the credential keys, isoTime writes time, json or the pretty line serializes; each transport writes the line: the console by default, or the files, syslog or stream you give](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/winston-path-of-a-line.svg)
 
 **Correlation.** `fields` is read at each line that is written, by a winston format: no call
 site passes an id. `traceLogFields(scope)` answers the trace and span ids inside a span, and
@@ -86,14 +87,14 @@ format only fills the keys nobody gave. `StdoutLogger` and `@ddd-ts-kit/pino` di
 second step (there `fields` win over a child), so do not bind in a child a key that `fields`
 answers if the logger may be swapped.
 
-![Which value a key gets when it is given twice, from the weakest to the strongest: with pino and StdoutLogger, service, environment and base, then the children, then fields(), then the line, which wins; with winston, fields(), then the children, then the line, then service, environment and base, which win](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/pino-which-value-wins.svg)
+![Which value a key gets when it is given twice, from the weakest to the strongest: with pino and StdoutLogger, service, environment and base, then the children, then fields(), then the line, which wins; with winston, fields(), then the children, then the line, then service, environment and base, which win](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/pino-which-value-wins.svg)
 
 **An instance of your own.** The project that already configures winston keeps doing so, and
 takes the formats it wants:
 
 <!-- checked sample -->
 ```ts
-import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 import winston from 'winston';
 import { WinstonLogger, correlationFields, redactCredentials } from '@ddd-ts-kit/winston';
@@ -163,11 +164,14 @@ for long. Three things are done in the adapter, so that no call site has to reme
 `fields` alike. The value of these keys is replaced by `[redacted]`, at the top of a line and
 one level below (`headers.authorization`, `body.password`):
 
-`password`, `authorization`, `cookie`, `set-cookie`, `token`, `secret`, `apiKey`, `api_key`,
-`access_token`, `refresh_token`, `accessToken`, `refreshToken`, `client_secret`
+`password`, `passwd`, `authorization`, `cookie`, `set-cookie`, `token`, `secret`, `apiKey`,
+`api_key`, `x-api-key`, `access_token`, `refresh_token`, `id_token`, `accessToken`,
+`refreshToken`, `idToken`, `client_secret`, `clientSecret`, `client-secret`, `private_key`,
+`privateKey`
 
-`redact: ['iban', 'ssn']` adds to the list. Names are matched exactly, case included, and
-nothing is looked for deeper than one level: log the part you mean, not a whole request. The
+`redact: ['iban', 'ssn']` adds to the list. Names are matched whatever their case
+(`Authorization`, `X-Api-Key`, `IBAN`), by `hiddenKeys` of the kernel, and nothing is looked
+for deeper than one level, nor inside a list: log the part you mean, not a whole request. The
 objects you pass are never written to: a nested one is copied when a key has to be hidden.
 
 **An error passed as a field** (`logger.error('payment failed', { error })`: the `LogValue` of
@@ -230,7 +234,7 @@ A line below the threshold costs one comparison: the adapter asks `isLevelEnable
 because winston alone would run every format before its transports drop the line. The
 threshold of an instance changed while running (`instance.level = 'debug'`) is followed by the
 adapter and by its children. `isLevelEnabled(level)` of the port answers the same question for
-the mapped level: ask it before building fields that cost. Once the logger was flushed it
+the mapped level: ask it before building fields that cost. Once the logger was ended it
 answers `false` for every level.
 
 `child(fields)` is a winston child: the fields are bound once, and winston merges them under
@@ -244,25 +248,36 @@ the child win.
 
 ## Flush
 
-`flush(): Promise<void>` ends the winston logger and resolves once each of its transports has
-written what it was handed (their `finish` event). It never rejects, and a second call answers
-the same promise. `app.stop()` calls it, last, after the modules stopped and the error reporter
-was flushed: stopping logs too. Without the application of the di package, call it yourself at
-that place.
+`flush(): Promise<void>` resolves once winston has handed each of its transports every line
+logged so far, through the logger or a child: none waits in the stream of the logger or of a
+transport. It never rejects, and waits ten seconds at most for a transport that does not answer. `app.stop()` calls it, last, after
+the modules stopped and the error reporter was flushed: stopping logs too. Without the
+application of the di package, call it yourself at that place.
 
-| After `flush()` resolved | `@ddd-ts-kit/winston` | `@ddd-ts-kit/pino` |
+A flush ends nothing, as the port says and as `@ddd-ts-kit/pino` does: a line logged after it
+is written like the others, and a later flush waits for it in turn. What a transport does with
+a line it took is not waited for: the `File` transport of winston has taken every line when
+`flush()` resolves and writes the last of them to its file while the process runs on, and
+a transport over a stream you opened yourself (a socket, a file stream given to the `Stream`
+transport) has handed its lines to that stream, whose end is yours.
+
+`end(): Promise<void>`, on the `WinstonLogger`, is the other verb: it ends the winston logger
+and resolves once each transport has finished (their `finish` event), a file closed over all
+its lines. It is final, since a winston logger does not reopen: what is logged afterwards,
+through this logger or one of its children, is dropped without an error, `isLevelEnabled`
+answers `false`, and a second call answers the same promise. Call it where the process is about
+to leave by itself, after `app.stop()`:
+
+```ts
+await app.stop();
+await logger.end(); // before a process.exit(): the File transport has closed its file
+```
+
+| After it resolved | `flush()` | `end()` |
 |---|---|---|
-| a line logged | dropped, without an error | written, like before |
-| `isLevelEnabled(level)` | `false` for every level | the threshold, as before |
-| a second `flush()` | the same promise | a new flush |
-
-The port calls a flush once, at shutdown, and leaves what is logged afterwards unspecified.
-Here the flush is final: a winston logger does not reopen, so what is logged afterwards,
-through this logger or one of its children, is dropped without an error, and `isLevelEnabled`
-answers `false`. Whatever must be logged about the shutdown is logged before `app.stop()`
-returns. A transport over a stream you opened yourself
-(a socket, a file stream given to the `Stream` transport) has handed its lines to that stream
-when `flush()` resolves: ending that stream is yours.
+| a line logged | written, like before | dropped, without an error |
+| `isLevelEnabled(level)` | the threshold, as before | `false` for every level |
+| a second call | a new flush | the same promise |
 
 ## Performance
 
@@ -319,7 +334,7 @@ Nothing of this package: the test application binds `InMemoryLogger` of the kern
 ```ts
 import { Writable } from 'node:stream';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LOG_LEVELS } from '@ddd-ts-kit/kernel';
+import { LOG_LEVELS } from '@ddd-ts-kit/kernel/application';
 import { loggerContract, type LoggedLine } from '@ddd-ts-kit/testing/contracts';
 import { createWinstonLogger } from '@ddd-ts-kit/winston';
 import winston from 'winston';

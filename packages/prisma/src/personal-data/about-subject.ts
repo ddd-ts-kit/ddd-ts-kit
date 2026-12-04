@@ -1,4 +1,4 @@
-import { tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import type { PrismaErasureTenant } from './prisma-personal-data-erasure-options';
 import type { PrismaPersonalFields } from './prisma-personal-fields';
 import { quoted } from './quoted';

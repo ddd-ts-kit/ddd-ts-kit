@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { InMemoryLogger } from '@ddd-ts-kit/kernel';
+import { InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
 import { AspectRuntimeError, installAspectRuntime, logged, systemScheduler } from '../src';
 import { ManualScheduler, createAspectFakes, withAspectRuntime } from '../src/testing';
 import { QuoteGateway } from './support/quote-gateway';

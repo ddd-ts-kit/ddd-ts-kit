@@ -1,5 +1,6 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { FixedClock, anonymousActor, type Actor } from '@ddd-ts-kit/kernel';
+import { anonymousActor, type Actor } from '@ddd-ts-kit/kernel/application';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import {
   PolicyBasedAuthorizer,
   allOf,
@@ -69,7 +70,7 @@ authorizerContract(
   { describe, it, expect, beforeEach },
   {
     name: 'PolicyBasedAuthorizer',
-    create: () => ({
+    createAuthorizer: () => ({
       authorizer: new PolicyBasedAuthorizer({ policies, clock: new FixedClock(MORNING), attributes: invoices() }),
       granted: { actor: salesClerk, permission: read, resource: first },
       refused: { actor: salesClerk, permission: read, resource: second },

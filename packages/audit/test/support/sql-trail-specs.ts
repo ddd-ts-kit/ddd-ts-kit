@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryCommandBus, atCommit, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel';
+import { InMemoryCommandBus, atCommit, unitOfWorkMiddleware } from '@ddd-ts-kit/kernel/infrastructure';
 import { auditMiddleware, verifyChain, type AuditCheckpoint } from '../../src';
 import { aSource, ada } from './fixtures';
 import { CancelAppointmentCommand } from './scheduling/application/commands/cancel-appointment.command';

@@ -1,5 +1,5 @@
 [English](static-analysis-and-pipeline.md) · **Français**
-<!-- translation-of: static-analysis-and-pipeline.md sha256:db565cb471c19c25 -->
+<!-- translation-of: static-analysis-and-pipeline.md sha256:5bf5a25f6496ee6b -->
 
 # L'analyse statique et le pipeline
 
@@ -121,11 +121,17 @@ Versions et licences lues sur npm le 2026-10-10.
 
 D'autres outils existent pour des parties de ce travail (*plugins* ESLint de frontières
 d'import, règles de frontières de monorepo, autres détecteurs de code mort). Aucun n'a été évalué
-pour cette page. La configuration de dependency-cruiser du kit, `.dependency-cruiser.cjs`, est
+pour cette page ; la règle de frontières de modules de Nx a été essayée à côté du kit dans
+[Composer le kit avec d'autres outils](../guides/with-other-tools.fr.md#quel-outil-signale-quoi). La configuration de dependency-cruiser du kit, `.dependency-cruiser.cjs`, est
 générée à partir de `ddd-ts-kit.config.json`, et c'est ce qui lui fait suivre la carte des
 contextes sans retouche à la main : `ddd-ts-kit depcruise-config --write` la réécrit
 (`generate context` aussi), et le `npm run depcruise` généré commence par
 `depcruise-config --check`, qui échoue sur un fichier périmé.
+Elle suit les listes d'autorisations comme les deux autres analyseurs : `domainAllowedPackages` et
+`applicationAllowedPackages` laissent passer un paquet, pas ses points d'entrée destinés à une
+couche extérieure (`@ddd-ts-kit/kernel/infrastructure`, `/testing`, `@ddd-ts-kit/auth/jwt`, et les
+autres de `layer/domain-purity` et `layer/application-inward`), sauf si la liste nomme le point
+d'entrée lui-même.
 
 `ddd-ts-kit rules` liste chaque identifiant de règle avec sa sévérité par défaut. La plupart des
 règles de code existent à la fois dans le *checker* (une approximation rapide sur le texte) et
@@ -262,8 +268,10 @@ Ce qui a été constaté le 2026-10-10 :
 La réponse du kit, telle que l'énoncent ses README : un projet généré installe les deux.
 `typescript` 6 sert les outils qui lisent les sources par l'API du compilateur (ESLint avec les
 types, dependency-cruiser), et `@typescript/native`, un alias npm de `typescript` 7, compile et
-vérifie les types ; il est appelé par son chemin, parce que les deux *packages* déclarent un
-binaire `tsc` et que `npx tsc` en choisirait un.
+vérifie les types ; il est lancé par `ddd-ts-kit tsc`, parce que les deux *packages* déclarent un
+binaire `tsc` et que `npx tsc` en choisirait un. `ddd-ts-kit tsc` trouve le natif où que le
+gestionnaire de paquets l'ait mis, dans le projet ou remonté à la racine d'un *workspace*, et lui
+passe ses arguments.
 
 ![typescript 6 est chargé par ESLint avec les types et par dependency-cruiser ; @typescript/native, typescript 7, fait la vérification de types et le build](../assets/diagrams/static-analysis-and-pipeline-two-compilers.fr.svg)
 
@@ -272,8 +280,8 @@ Dans le `package.json` d'un projet généré :
 ```json
 {
   "scripts": {
-    "typecheck": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json --noEmit",
-    "build": "node node_modules/@typescript/native/bin/tsc -p tsconfig.build.json && ddd-ts-kit build-aliases"
+    "typecheck": "ddd-ts-kit tsc -p tsconfig.json --noEmit",
+    "build": "ddd-ts-kit tsc -p tsconfig.build.json && ddd-ts-kit build-aliases"
   },
   "devDependencies": {
     "@typescript/native": "npm:typescript@~7.0.2",

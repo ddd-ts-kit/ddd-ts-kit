@@ -1,5 +1,5 @@
 import { headers as emptyHeaders } from '@nats-io/transport-node';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import {
   CORRELATION_HEADER,
   EVENT_TYPE_HEADER,

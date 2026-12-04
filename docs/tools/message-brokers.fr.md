@@ -1,5 +1,5 @@
 [English](message-brokers.md) · **Français**
-<!-- translation-of: message-brokers.md sha256:0c5336e1954ca270 -->
+<!-- translation-of: message-brokers.md sha256:74f3a636c7b5d883 -->
 
 # Brokers de messages : en processus, RabbitMQ, Kafka, NATS JetStream, Redis Streams
 
@@ -49,18 +49,19 @@ le *broker* derrière lui :
 <!-- checked sample -->
 ```ts
 import { defineIntegrationEvent } from '@ddd-ts-kit/events';
-import { IdGenerator, IntegrationEventPublisher, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { IdGenerator, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
 
 // contexts/appointments/domain/events/appointment-booked.event.ts
 export class AppointmentBooked extends NamedDomainEvent('appointments.appointment.booked') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly startsAt: Date,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -108,7 +109,7 @@ fichiers de licence). Les lignes « kit » reprennent ce qu'affirment les README
 | Survit à un plantage du serveur | non (l'outbox, oui) | oui, avec des files quorum durables | oui, avec un facteur de réplication de 3 et `min.insync.replicas=2` | oui, selon le stockage et les réplicas du stream | dépend des réglages de persistance ; peut perdre des entrées acquittées |
 | Ordre | par clé avec un seul relais, dans un processus | aucun | par partition, donc par clé | aucun | aucun entre instances |
 | Rétention | aucune | jusqu'à la consommation | par durée ou par taille, rejouable | selon les limites que vous fixez ; rejouable | bornée par la mémoire ; le rognage ignore les entrées non lues |
-| Un nouveau consommateur voit l'historique | non | non | oui (commence au plus ancien par défaut) | oui (politique de distribution `all`) | non par défaut (commence à la fin) |
+| Un nouveau consommateur voit l'historique | non | non | oui (`startFrom: 'beginning'` par défaut, `'end'` pour le sauter) | oui (politique de distribution `all`) | oui (`startFrom: 'beginning'` par défaut, `'end'` pour le sauter) |
 | Déduplication côté publication | pas nécessaire | aucune | nouvelles tentatives du client seulement, pas celles du relais | par identifiant de message, dans une fenêtre courte (deux minutes par défaut) | aucune (clé de garde facultative) |
 | Nouvelles tentatives dans le *provider* du kit | le délai croissant du relais | délai fixe, file de nouvelle tentative | délai fixe, sur place, bloque la partition | délai fixe | délai fixe |
 | Files de rejet (dead letters) | l'outbox (`dead`) | une file de rejet par file de consommateur | un topic de rejet | un stream de rejet | un stream de rejet |
@@ -145,7 +146,7 @@ relivraisons :
 <!-- checked sample -->
 ```ts
 import { consume, defineIntegrationEvent } from '@ddd-ts-kit/events';
-import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
 
@@ -240,7 +241,7 @@ gestionnaires, l'outbox et les consommateurs restent tels quels :
 <!-- checked sample -->
 ```ts
 import { KafkaEventBus } from '@ddd-ts-kit/kafka';
-import type { EventBus } from '@ddd-ts-kit/kernel';
+import type { EventBus } from '@ddd-ts-kit/kernel/application';
 import { NatsEventBus } from '@ddd-ts-kit/nats';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 import { RedisStreamsEventBus } from '@ddd-ts-kit/redis/event-bus';
@@ -264,6 +265,12 @@ export const bus = providers[broker]();
 Quand un gestionnaire échoue sans cesse, les quatre font la même chose :
 
 ![Après une tentative en échec, le provider livre à nouveau l'événement après un délai fixe, jusqu'à maxAttempts livraisons ; puis l'événement part dans la destination de rejet du provider (file de rejet, topic de rejet ou stream de rejet), il est signalé une fois si DeadLetterReports est câblé, et replayDead le livre à nouveau une fois la cause corrigée](../assets/diagrams/message-brokers-retry-and-dead-letter.fr.svg)
+
+Un message dont tous les gestionnaires se sont désabonnés est gardé pour le prochain gestionnaire
+par les quatre : il n'est jamais acquitté, jamais envoyé vers la destination de rejet et jamais
+livré de nouveau sur-le-champ (il attend le délai de nouvelle tentative ; sur Kafka sa partition
+attend le gestionnaire). Il ne compte pour aucune tentative, sauf sur NATS, où le serveur compte
+chaque livraison.
 
 **Ce que le kit ne fournit pas du tout** : SQS/SNS, Google Pub/Sub, Azure Service Bus, Pulsar,
 Redpanda (peut fonctionner comme *broker* au protocole Kafka ; jamais exécuté), la capture des

@@ -1,4 +1,4 @@
-import { type Clock } from '@ddd-ts-kit/kernel';
+import { type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 import { UnknownCalendar } from '@/contexts/scheduling/calendars/domain/errors/unknown-calendar.error';
 import type { CalendarRepository } from '@/contexts/scheduling/calendars/domain/repositories/calendar.repository';

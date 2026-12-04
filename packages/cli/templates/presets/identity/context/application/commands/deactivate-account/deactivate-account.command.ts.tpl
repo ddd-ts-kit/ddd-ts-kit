@@ -1,4 +1,4 @@
-import { AuthorizedCommand } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}

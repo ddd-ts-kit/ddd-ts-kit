@@ -1,12 +1,6 @@
 import { OutboxRelay, type OutboxStore, type RelaySignal } from '@ddd-ts-kit/events';
-import {
-  DeadLetterReports,
-  NoopErrorReporter,
-  SystemClock,
-  type ErrorReporter,
-  type IntegrationEventPublisher,
-  type Logger,
-} from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, IntegrationEventPublisher, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports, NoopErrorReporter, SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 
 export interface OutboxRelayOptions {
   readonly store: OutboxStore;
@@ -16,6 +10,8 @@ export interface OutboxRelayOptions {
   /** How many times a publication is tried before its record is declared dead; left out, the default of the relay. */
   readonly maxAttempts?: number;
   readonly logger: Logger;
+  /** Where the depth of the outbox goes after each tick (`outbox_pending`, `outbox_failed`, `outbox_dead`); left out (the tests), nowhere. */
+  readonly metrics?: Metrics;
   /** Where an event whose publication the relay declares dead is reported; left out (the tests), nowhere. */
   readonly errors?: ErrorReporter;
   /** Wakes the relay as soon as an event is stored; the interval stays as the safety net. */
@@ -34,6 +30,7 @@ export function startOutboxRelay(options: OutboxRelayOptions): RunningRelay {
     publisher: options.publisher,
     clock: new SystemClock(),
     ...(options.maxAttempts === undefined ? {} : { maxAttempts: options.maxAttempts }),
+    ...(options.metrics === undefined ? {} : { metrics: options.metrics }),
     ...(options.wakeOn === undefined ? {} : { wakeOn: options.wakeOn }),
     // Codes only reach this hook, never messages: it is safe to log as is.
     onFailure: (failure) => {

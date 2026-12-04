@@ -190,14 +190,8 @@ command; the handler compares it with the version it loaded:
 ```ts
 // scheduling/application/commands/set-opening-hours/set-opening-hours.handler.ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import {
-  AggregateRoot,
-  AuthorizedCommand,
-  Clock,
-  DomainRefusal,
-  expectVersion,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, expectVersion, type Actor } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // the aggregate, its repository port and its error, from the domain
@@ -280,17 +274,11 @@ show:
 <!-- checked sample -->
 ```ts
 // scheduling/application/event-handlers/calendar-opening-hours-set.event-handler.ts
-import { CacheInvalidation, CachePurger, cacheTag, NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { NamedDomainEvent } from '@ddd-ts-kit/kernel';
+import { CacheInvalidation, CachePurger, cacheTag } from '@ddd-ts-kit/kernel/application';
 import { DomainEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
-export class CalendarOpeningHoursSet extends NamedDomainEvent('scheduling.calendar.opening-hours-set') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+export class CalendarOpeningHoursSet extends NamedDomainEvent('scheduling.calendar.opening-hours-set') {}
 
 // instead of: a purge sent after the commit, from the process: lost if it stops in between
 @DomainEventHandler(CalendarOpeningHoursSet, { phase: 'after-commit' })
@@ -321,7 +309,8 @@ every other event to the broker:
 ```ts
 // platform: the publisher of the outbox relay
 import { VarnishCachePurger } from '@ddd-ts-kit/http/purgers';
-import { PurgingPublisher, RepeatedCachePurger, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
+import { PurgingPublisher, RepeatedCachePurger } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare const broker: IntegrationEventPublisher;
 declare const config: { readonly varnishUrl: string; readonly varnishPurgeKey: string };
@@ -414,7 +403,7 @@ under the tag of its calendar so that the command that changes the hours purges 
 // scheduling/presentation/http/calendars/get-opening-hours/get-opening-hours.controller.ts
 import { z } from 'zod';
 import { CacheScope, Controller, Public, type HttpRequest } from '@ddd-ts-kit/http';
-import { Query, type QueryBus } from '@ddd-ts-kit/kernel';
+import { Query, type QueryBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 

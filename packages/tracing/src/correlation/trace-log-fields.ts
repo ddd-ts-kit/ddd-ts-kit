@@ -1,5 +1,5 @@
 import { isSpanContextValid, trace } from '@opentelemetry/api';
-import { logFieldsOf, type ExecutionScope, type LogFields } from '@ddd-ts-kit/kernel';
+import { logFieldsOf, type ExecutionScope, type LogFields } from '@ddd-ts-kit/kernel/application';
 import { tracingConfiguration } from '../configuration/configure-tracing';
 
 export interface TraceLogFields extends LogFields {

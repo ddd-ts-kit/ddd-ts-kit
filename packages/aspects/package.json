@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/aspects",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "Cross-cutting behaviour applied from outside: logging, metrics, retry, timeout, circuit breaker and caching as composable wrappers at the composition root, as bus middlewares, or as standard decorators on adapters. The domain stays clean.",
   "keywords": [
     "ddd",
@@ -18,11 +18,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/aspects"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/aspects/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/aspects/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -50,9 +50,9 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.105.0"
+    "@ddd-ts-kit/kernel": "0.119.0"
   },
   "devDependencies": {
-    "@ddd-ts-kit/di": "0.105.0"
+    "@ddd-ts-kit/di": "0.119.0"
   }
 }

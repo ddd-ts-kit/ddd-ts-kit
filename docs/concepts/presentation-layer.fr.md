@@ -1,5 +1,5 @@
 [English](presentation-layer.md) · **Français**
-<!-- translation-of: presentation-layer.md sha256:6b22d5d4909e46ae -->
+<!-- translation-of: presentation-layer.md sha256:2fa4aa056d439ee1 -->
 
 # La couche présentation : contrôleurs, groupes de routes, gardes
 
@@ -16,15 +16,20 @@ dans [`@ddd-ts-kit/http`](../../packages/http/README.fr.md).
 ```ts
 // presentation/http/appointments.routes.ts
 import { Authenticated, RouteGroup } from '@ddd-ts-kit/http';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
 
-@RouteGroup({ prefix: '/appointments', tags: ['scheduling'], guards: [Authenticated], errors: ['FORBIDDEN'] })
+@RouteGroup({ prefix: '/appointments', tags: ['scheduling'], guards: [Authenticated], errors: [KitCodes.Forbidden] })
 export class AppointmentsRoutes {}
 ```
+
+`KitCodes` de `@ddd-ts-kit/kernel/application` nomme les codes du kit (`KitCodes.Forbidden` vaut `'FORBIDDEN'`), et
+`<Context>Codes` de `<context>.codes.ts` ceux du contexte : une liste `errors` écrite avec eux est
+complétée par l'éditeur, et un code mal orthographié ne compile pas. Une chaîne dit le même code.
 
 ```ts
 // presentation/http/appointments/book-appointment/book-appointment.controller.ts
 import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { BookAppointmentBody } from '@/contexts/scheduling/presentation/http/appointments/book-appointment/book-appointment.body';
 import type { BookAppointmentMapper } from '@/contexts/scheduling/presentation/http/appointments/book-appointment/book-appointment.mapper';
@@ -111,7 +116,8 @@ fichier par rôle) :
 ```ts
 import { z } from 'zod';
 import { acceptedSchema, Authenticated, Controller, RouteGroup, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -121,7 +127,7 @@ declare class CancelAppointmentCommand extends AuthorizedCommand<string> {
 }
 
 // presentation/http/appointments.routes.ts
-@RouteGroup({ prefix: '/appointments', tags: ['scheduling'], guards: [Authenticated], errors: ['FORBIDDEN'] })
+@RouteGroup({ prefix: '/appointments', tags: ['scheduling'], guards: [Authenticated], errors: [KitCodes.Forbidden] })
 export class AppointmentsRoutes {}
 
 // presentation/http/appointments/cancel-appointment/cancel-appointment.controller.ts
@@ -189,6 +195,9 @@ du groupe) et les deux codes du contrôleur.
 Un refus à n'importe quelle étape (un problème de validation, une garde, une permission, une
 erreur du domaine du cas d'usage) est transformé en document *problem* (RFC 9457) par le *mapper*
 d'erreurs, avec son code d'erreur ; le contrat de la route liste les codes qu'elle peut renvoyer.
+Un refus du domaine répond 422, sauf si `src/platform/composition/platform-error-mapper.ts` associe
+son code à un autre statut (`createErrorMapper({ [SchedulingCodes.UnknownCalendar]: 404 })`) : une
+entrée par code, lue par l'application comme par les *specs* des routes.
 
 ## Comment le compilateur tient `handle` à la déclaration
 
@@ -229,7 +238,7 @@ export class ConfirmAppointmentController {
 ```ts
 import { z } from 'zod';
 import { acceptedSchema, Authenticated, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -389,7 +398,7 @@ export class OwnAppointmentGuard implements Guard {
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // scheduling.permissions.ts
@@ -418,7 +427,7 @@ accordé : les authentificateurs JWT et Keycloak remplissent `Session.scopes` à
 qu'un *scope* mal orthographié ne compile pas :
 
 ```ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionScopes {
     readonly 'invoices:read': true;
     readonly 'invoices:write': true;
@@ -569,7 +578,7 @@ gestionnaire lit l'acteur dans le contexte d'exécution. Ici, un `PUT` qui répo
 ```ts
 import { z } from 'zod';
 import { defineRoute } from '@ddd-ts-kit/http';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
 // Déclarés ici pour l'exemple : la commande répond si elle a créé le calendrier.

@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { describe, expect, it } from 'vitest';
 import { decode } from '../src/codec/decode';
 import { encode } from '../src/codec/encode';

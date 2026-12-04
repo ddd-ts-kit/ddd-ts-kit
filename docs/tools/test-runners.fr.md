@@ -1,5 +1,5 @@
 [English](test-runners.md) · **Français**
-<!-- translation-of: test-runners.md sha256:341966c28b8dca66 -->
+<!-- translation-of: test-runners.md sha256:0dd13c0b5b718cf6 -->
 
 # Lanceurs de tests : Vitest et Jest
 
@@ -367,8 +367,8 @@ export abstract class Mailer {
 }
 
 // test/contracts/mailer.contract.ts : ce que tout Mailer doit faire, sans aucun lanceur importé
-export function mailerContract(runner: ContractRunner, options: { name: string; create(): Awaitable<Mailer> }): void {
-  new MailerSuite(runner, () => options.create()).describe(`${options.name} (mailer contract)`);
+export function mailerContract(runner: ContractRunner, options: { name: string; createMailer(): Awaitable<Mailer> }): void {
+  new MailerSuite(runner, () => options.createMailer()).describe(`${options.name} (mailer contract)`);
 }
 
 class MailerSuite extends ContractSuite<Mailer> {
@@ -396,12 +396,16 @@ class InMemoryMailer implements Mailer {
 }
 
 // test/unit/in-memory-mailer.contract.spec.ts : le lanceur remet ses fonctions
-mailerContract({ describe, it, expect, beforeEach, afterEach }, { name: 'InMemoryMailer', create: () => new InMemoryMailer() });
+mailerContract({ describe, it, expect, beforeEach, afterEach }, { name: 'InMemoryMailer', createMailer: () => new InMemoryMailer() });
 ```
 
 La *spec* de l'adaptateur, sous `test/integration/`, appelle le même `mailerContract` avec un
-`create` qui construit l'adaptateur réel. Sous Jest, la première ligne importe plutôt les cinq
+`createMailer` qui construit l'adaptateur réel. Sous Jest, la première ligne importe plutôt les cinq
 fonctions depuis `@jest/globals` ; `ContractRunner` ne leur demande rien de plus.
+
+Un sujet qui a un `close()`, comme celui qui tient une connexion ouverte par la fabrique, est
+fermé par `ContractSuite` après chaque test quand le *runner* donne `afterEach` : une suite à
+vous n'écrit aucun *hook* pour cela.
 
 **Avec Vitest (le défaut) :**
 
@@ -416,19 +420,22 @@ fonctions depuis `@jest/globals` ; `ContractRunner` ne leur demande rien de plus
 ```ts
 // vitest.config.ts
 import { governedCoverage } from '@ddd-ts-kit/testing/coverage';
-import { decorators } from '@ddd-ts-kit/testing/vitest';
+import { decoratorCoverage, decorators } from '@ddd-ts-kit/testing/vitest';
 import { defineConfig } from 'vitest/config';
 
-const INTEGRATION_SPECS = 'src/contexts/*/test/integration/**/*.spec.ts';
+const INTEGRATION_SPECS = [
+  'src/contexts/*/test/integration/**/*.spec.ts',
+  'src/contexts/*/*/test/integration/**/*.spec.ts',
+];
 
 export default defineConfig(({ mode }) => ({
   // décorateurs standard, compilés par le compilateur du projet ; les legacy n'ont besoin d'aucun plugin
-  plugins: [decorators({ compiler: '@typescript/native' })],
+  plugins: [decorators({ compiler: '@typescript/native' }), decoratorCoverage()],
   resolve: { tsconfigPaths: true },
   test: {
     projects: [
-      { extends: true, test: { name: 'unit', include: ['src/**/*.spec.ts'], exclude: [INTEGRATION_SPECS], isolate: false } },
-      { extends: true, test: { name: 'integration', include: [INTEGRATION_SPECS] } },
+      { extends: true, test: { name: 'unit', include: ['src/**/*.spec.ts'], exclude: INTEGRATION_SPECS, isolate: false } },
+      { extends: true, test: { name: 'integration', include: INTEGRATION_SPECS } },
     ],
     // ce qui est mesuré et le plancher de chaque couche : lus dans ddd-ts-kit.config.json
     coverage: { provider: 'v8', reporter: ['text', 'cobertura', 'lcov'], ...governedCoverage(mode) },
@@ -492,10 +499,25 @@ export default {
   par un neuf dès qu'il dépasse 800 Mo (`workerIdleMemoryLimit`). Jest garde dans le processus les
   modules de chaque fichier de *spec* joué, environ 15 Mo chacun avec les modules ES, et un
   *worker* unique tourne en bande, où cette limite ne s'applique pas : une suite d'environ 200
-  fichiers de bout en bout a alors manqué de tas. Avec `DATABASE_URL` (un serveur partagé, dont les
-  fichiers videraient les tables les uns des autres) la configuration garde un seul *worker*, en
-  bande, et le tas d'une longue suite demande `NODE_OPTIONS=--max-old-space-size=<Mo>`. Vitest
-  isole chaque fichier dans un processus à lui, sa suite de bout en bout n'a pas cette croissance ;
+  fichiers de bout en bout a alors manqué de tas. Avec `DATABASE_URL`, les deux *workers* restent :
+  chaque fichier s'exécute sur une base à lui, copiée du modèle que son exécution a fait de la base
+  migrée (`test/support/test-database-clone.ts`), et la configuration nomme la mise en place
+  globale qui ouvre cette exécution (`test/support/test-database-setup.ts`), puisqu'un *hook* n'y
+  a que les 20 secondes d'un test. Jest charge cette mise en place, et ce qu'elle importe, avant
+  qu'aucun alias n'existe (aucun `moduleNameMapper` ne s'y applique) : les fichiers placés
+  directement sous `test/support/` s'importent par un chemin relatif, qui se termine par le `.ts`
+  de la source sous `"importExtension": "js"`, si bien que la mise en place se charge quelle que
+  soit la façon dont Jest est démarré. Pas les fichiers de *spec* : ce sont des modules ES, et un
+  `npx jest -c jest.e2e.config.js` nu échoue avec `Must use import to load ES Module`.
+  Démarrez-le comme les scripts, avec
+  `NODE_OPTIONS=--experimental-vm-modules npx jest -c jest.e2e.config.js`, et donnez la même
+  variable au lanceur d'un éditeur. Un *broker* ou un serveur au protocole Redis est le même
+  pour tous les fichiers, qui consommeraient les événements et liraient les clés les uns des
+  autres : avec son adresse (`AMQP_URL`, `KAFKA_BROKERS`, `NATS_URL`, `REDIS_URL`) la configuration
+  garde un seul *worker*, en bande, et le tas d'une longue suite demande
+  `NODE_OPTIONS=--max-old-space-size=<Mo>`. Vitest isole chaque fichier dans un processus à lui, sa
+  suite de bout en bout n'a pas cette croissance, et il exécute ses fichiers l'un après l'autre sur
+  ces mêmes serveurs (`fileParallelism`) ;
 - sur un ORM, la mise en place globale qui démarre PostgreSQL dans le processus une fois par
   exécution et enregistre son cluster (`test/support/test-database-template.ts`), chaque *spec* en
   ouvrant une copie, et son démontage global (`test/support/test-database-teardown.ts`), tous deux

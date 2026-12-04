@@ -1,4 +1,4 @@
-import type { FileStorage } from '@ddd-ts-kit/kernel';
+import type { FileStorage } from '@ddd-ts-kit/kernel/application';
 
 /** A file as the storage gives it back, read as UTF-8; undefined when the storage has none under the key. */
 export async function storedText(files: FileStorage, key: string): Promise<string | undefined> {

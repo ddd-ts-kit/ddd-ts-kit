@@ -1,4 +1,4 @@
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 import type { Stock } from './stock.port';
 
 /** No decorator anywhere: the class only knows its ports. */

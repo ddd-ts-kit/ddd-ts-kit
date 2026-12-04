@@ -3,7 +3,17 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  truncateSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import {
@@ -17,6 +27,7 @@ import {
   project,
   put,
   reason,
+  rule,
   run,
   worker,
   write,
@@ -36,6 +47,7 @@ test('a context worker writes inside its bounded context and its end-to-end spec
   assert.equal(run('pre-write', write(join(root, '.ddd-ts-kit/report.md'), agent)).output, undefined);
   const neighbour = run('pre-write', write(join(root, 'src/contexts/billing/CONTEXT.md'), agent));
   assert.equal(decision(neighbour), 'deny');
+  assert.equal(rule(neighbour), 'worker-scope');
   assert.match(reason(neighbour), /another bounded context/);
   assert.match(reason(neighbour), /report the need to the conductor/);
 });
@@ -111,6 +123,7 @@ test('a context worker does not run a generator that writes shared files or anot
   ]) {
     const result = run('pre-bash', bash(root, command, agent));
     assert.equal(decision(result), 'deny', command);
+    assert.equal(rule(result), 'shared-generator', command);
     assert.match(reason(result), /conductor runs it on the trunk/, command);
   }
   const neighbour = run('pre-bash', bash(root, 'npx ddd-ts-kit generate value-object billing Money --json', agent));
@@ -195,6 +208,7 @@ test('a context worker changes the Prisma models of its context, and no other fi
   );
   const neighbour = run('pre-write', write(join(root, 'prisma/schema/billing.prisma'), agent));
   assert.equal(decision(neighbour), 'deny');
+  assert.equal(rule(neighbour), 'worker-scope');
   assert.match(reason(neighbour), /another bounded context/);
   for (const path of ['prisma/schema/schema.prisma', 'prisma/schema.prisma', 'prisma/schema/ordering/extra.prisma']) {
     const shared = run('pre-write', write(join(root, path), agent));
@@ -216,6 +230,7 @@ test('a context worker generates a working migration only', () => {
   }
   const real = run('pre-bash', bash(root, 'npm run db:generate add-orders', agent));
   assert.equal(decision(real), 'deny');
+  assert.equal(rule(real), 'working-migration');
   assert.match(reason(real), /db:generate working-add-orders/);
   assert.equal(run('pre-bash', bash(root, 'npm run db:generate add-orders')).output, undefined);
 });
@@ -261,6 +276,7 @@ test('a context worker does not change the dependencies, wherever the flags stan
   for (const command of DEPENDENCY_CHANGES) {
     const result = run('pre-bash', bash(root, command, agent));
     assert.equal(decision(result), 'deny', command);
+    assert.equal(rule(result), 'dependency-change', command);
     assert.match(reason(result), /lockfile/, command);
   }
 });
@@ -576,9 +592,12 @@ test('inline code of a worker runs, and what it changed outside the scope stops 
   put(root, 'src/platform/extra.ts', 'export const extra = 1;\n');
   const stopped = run('pre-bash', bash(root, 'npm test', agent));
   assert.equal(decision(stopped), 'deny');
+  assert.equal(rule(stopped), 'held-changes');
   assert.match(reason(stopped), /changed files outside your scope: package\.json, src\/platform\/extra\.ts/);
   assert.match(reason(stopped), /`git checkout HEAD -- package\.json`, then `rm src\/platform\/extra\.ts`/);
-  assert.equal(decision(run('pre-write', write(join(root, 'src/contexts/ordering/CONTEXT.md'), agent))), 'deny');
+  const writing = run('pre-write', write(join(root, 'src/contexts/ordering/CONTEXT.md'), agent));
+  assert.equal(decision(writing), 'deny');
+  assert.equal(rule(writing), 'held-changes');
 
   // Putting back exactly those files is allowed; anything else stays refused until it is done.
   assert.equal(run('pre-bash', bash(root, 'git restore -- package.json', agent)).output, undefined);
@@ -670,6 +689,57 @@ test('the content of a shared file already changed is kept once, not rewritten a
   utimesSync(held, old, old);
   assert.equal(run('pre-bash', bash(root, 'npm test', agent)).output, undefined);
   assert.equal(statSync(held).mtimeMs, old.getTime());
+});
+
+test('a shared file past the bound is compared by its size and time, unread, with no copy kept', () => {
+  const root = committed();
+  const agent = { ...worker(root, 'ordering'), session_id: 'large', agent_id: 'builder-6' };
+  const large = join(root, 'dump.sql');
+  const bound = 16 * 1024 * 1024;
+  writeFileSync(large, 'Changed by the conductor.\n');
+  truncateSync(large, bound + 1);
+  assert.equal(run('pre-bash', bash(root, 'npm test', agent)).output, undefined);
+  assert.equal(existsSync(join(root, '.ddd-ts-kit/guard/held')), false);
+  assert.equal(run('pre-bash', bash(root, 'npm test', agent)).output, undefined);
+  truncateSync(large, bound + 2);
+  const said = run('pre-bash', bash(root, 'npm test', agent)).output.hookSpecificOutput;
+  assert.equal(said.permissionDecision, undefined);
+  assert.match(
+    said.additionalContext,
+    /left files changed outside your scope, and already changed before it: dump\.sql\./,
+  );
+  assert.match(said.additionalContext, /the guard keeps no copy of a file past 16 MiB/);
+  assert.equal(run('pre-bash', bash(root, 'npm test', agent)).output, undefined);
+  const later = new Date(Date.now() + 3600 * 1000);
+  utimesSync(large, later, later);
+  assert.match(run('pre-bash', bash(root, 'npm test', agent)).output.hookSpecificOutput.additionalContext, /dump\.sql/);
+});
+
+test('a shared file the guard cannot read has no copy either: its change is said, not held', () => {
+  const root = committed();
+  const agent = { ...worker(root, 'ordering'), session_id: 'device', agent_id: 'builder-8' };
+  symlinkSync('/dev/null', join(root, 'device'));
+  assert.equal(run('pre-bash', bash(root, 'npm test', agent)).output, undefined);
+  rmSync(join(root, 'device'));
+  writeFileSync(join(root, 'device'), 'Rewritten by the worker.\n');
+  const said = run('pre-bash', bash(root, 'npm test', agent)).output.hookSpecificOutput;
+  assert.equal(said.permissionDecision, undefined);
+  assert.match(said.additionalContext, /already changed before it: device\..*nor of one it cannot read/);
+});
+
+test('a shared file at the bound is read and kept as any other, and held to its content', () => {
+  const root = committed();
+  const agent = { ...worker(root, 'ordering'), session_id: 'bound', agent_id: 'builder-7' };
+  const file = join(root, 'dump.sql');
+  writeFileSync(file, '');
+  truncateSync(file, 16 * 1024 * 1024);
+  assert.equal(run('pre-bash', bash(root, 'npm test', agent)).output, undefined);
+  assert.equal(readdirSync(join(root, '.ddd-ts-kit/guard/held')).length, 1);
+  writeFileSync(file, 'Rewritten by the worker.\n');
+  assert.match(
+    reason(run('pre-bash', bash(root, 'npm test', agent))),
+    /`cp \.ddd-ts-kit\/guard\/held\/[0-9a-f]{64} dump\.sql`/,
+  );
 });
 
 test('a shared file deleted before the code of a worker ran, and made again by it, is to be removed again', () => {
@@ -920,6 +990,7 @@ test('a commit puts back held files only when it records their restoration, and 
 test("a worker's own commit, a decision record of its slice included, and the trunk a merge brings in do not stop it", () => {
   const root = committed();
   const agent = { ...worker(root, 'ordering'), session_id: 'own', agent_id: 'builder-1' };
+  put(root, '.ddd-ts-kit/worker.json', JSON.stringify({ context: 'ordering', base: 'trunk' }));
   assert.equal(run('pre-bash', bash(root, 'npm test', agent)).output, undefined);
   put(root, 'src/contexts/ordering/domain/order.ts', 'export class Order {}\n');
   put(root, 'docs/adr/0042-orders-are-numbered.md', '# Orders are numbered\n');
@@ -1079,10 +1150,13 @@ test('a context-builder is held to run every command as cd <worktree> && ..., no
   for (const command of stray) {
     assert.equal(decision(run('pre-bash', bash(conductor, command, agent))), 'deny', command);
   }
-  assert.match(reason(run('pre-bash', bash(conductor, stray[0], agent))), /cd <worktree> && /);
+  const strayed = run('pre-bash', bash(conductor, stray[0], agent));
+  assert.equal(rule(strayed), 'stray-command');
+  assert.match(reason(strayed), /cd <worktree> && /);
   // The reference shape reaches the scope of the worktree, which refuses the write by its context.
   const reference = run('pre-bash', bash(conductor, `cd ${worktree} && echo x > src/main.ts`, agent));
   assert.equal(decision(reference), 'deny');
+  assert.equal(rule(reference), 'file-change');
   assert.match(reason(reference), /You build the context "billing"/);
   // A read from the conductor, moving into no worktree, is left alone.
   const read = bash(conductor, `cat ${worktree}/src/contexts/billing/CONTEXT.md`, agent);

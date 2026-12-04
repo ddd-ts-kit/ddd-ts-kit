@@ -17,7 +17,7 @@ A call leaves a use case through a port. What answers it is the adapter bound to
 wrapped by the aspects the composition root put around it. The use case itself is wrapped too,
 but by the buses: their middlewares log and measure every command and query.
 
-![A route calls the command bus, whose logging and metrics middlewares run around the handler; the handler calls the PaymentGateway port; the call goes through logged, timed, retry and timeout before it reaches the StripeGateway adapter, which calls the Stripe API; the composition root put the aspects and the middlewares in place, and neither domain nor application imports the package](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/aspects-place-in-an-application.svg)
+![A route calls the command bus, whose logging and metrics middlewares run around the handler; the handler calls the PaymentGateway port; the call goes through logged, timed, retry and timeout before it reaches the StripeGateway adapter, which calls the Stripe API; the composition root put the aspects and the middlewares in place, and neither domain nor application imports the package](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/aspects-place-in-an-application.svg)
 
 Instead of writing the policy into each adapter, write the adapter alone and put the policy
 around it:
@@ -62,7 +62,7 @@ export class HttpRates implements ExchangeRates {
   }
 }
 
-// ...and the composition root puts the policy around it: the same object, still an HttpRates.
+// ...and the composition root puts the policy around it: a wrapper, still an HttpRates, and `new HttpRates()` is left as it was.
 export const rates: ExchangeRates = compose(retry({ attempts: 3 }), timeout(2000))(new HttpRates(), { kind: 'external' });
 ```
 
@@ -135,8 +135,9 @@ of the adapter: `@Adapter(PaymentGateway, { kind: 'external', aspects: [retry({ 
 <!-- checked sample -->
 ```ts
 // main.ts
-import { Cache, Clock, Logger, Metrics } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { Cache, Clock, Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { StdoutLogger, aspects, forKinds, installAspectRuntime, logged, retry, timed, timeout, when, type Aspect } from '@ddd-ts-kit/aspects';
 
 declare const tracing: Aspect; // below
@@ -242,20 +243,27 @@ constructor: the decorators read them from the aspect runtime when a call is mad
 | `logged({ level?, fields?, logger?, clock? })` | entries `<Class>.<method> started` (debug), then `succeeded` (`level`, default info) or `failed` | a `DomainError` fails at `warn`, a fault at `error`; fields `class`, `method`, `kind`, `context`, `durationMs`, `errorType`, `errorCode` | arguments, results, error messages |
 | `timed({ name?, metrics?, clock? })` | histogram `<name>_duration_ms`, counter `<name>_total` | `name` is `dependency_call`; labels `class`, `method`, `kind`, `context`, `outcome`, `error_code` | arguments, results, error messages, identifiers |
 | `retry({ attempts, backoff?, retryOn?, sleep? })` | calls again after a failure | never after a `DomainError`, an open circuit or a full bulkhead (`isTransient`); 100 ms doubling up to 30 s with full jitter | nothing: it records nothing |
-| `timeout(ms, { signal?, scheduler? })` | rejects with `TimeoutError` (`TIMEOUT`) | the underlying call keeps running unless `signal: true` | the message names the class and method only |
-| `circuitBreaker({ failureThreshold, resetAfterMs, halfOpenMax?, scope?, isFailure?, onStateChange?, clock? })` | refuses calls with `CircuitOpenError` (`CIRCUIT_OPEN`) after consecutive failures, then lets trial calls through | one circuit per instance and method; a `DomainError` is not a failure; one trial call | `onStateChange` gets class, method, context and the two states |
-| `cached({ key, ttlMs, cache?, allowKinds? })` | answers a repeated read from the `Cache` port | refuses kinds `repository` and `use-case`; a call whose key is `undefined` is not cached; failures are not cached; concurrent identical calls share one call; a failing cache is a miss | the key is built by the project from the arguments and goes to the cache only |
+| `timeout(ms, { signal?, scheduler?, statedBy? })` | rejects with `TimeoutError` (`TIMEOUT`) | the underlying call keeps running unless `signal: true` | the message names the class and method only, then who stated the limit when `statedBy` says it |
+| `circuitBreaker({ failureThreshold, resetAfterMs, halfOpenMax?, scope?, isFailure?, onStateChange?, clock? })` | refuses calls with `CircuitOpenError` (`CIRCUIT_OPEN`) after consecutive failures, then lets trial calls through | one circuit per instance and method; a `DomainError` is not a failure; one trial call; a state only listens to the calls it let in: the late outcome of a call let in during an earlier state decides nothing | `onStateChange` gets class, method, context and the two states |
+| `cached({ key, ttlMs, cache?, metrics?, shared?, allowKinds? })` | answers a repeated read from the `Cache` port | refuses kinds `repository` and `use-case`; needs `scope` in the runtime or `shared: true`, and throws at the call without either; an entry belongs to the tenant of the work unless `shared: true`, work that names no tenant keeps the key as written, and work under an elevation (`acrossTenants`) neither reads nor writes the cache; a call whose key is `undefined` is not cached; failures are not cached; concurrent identical calls of one tenant share one call; an entry belongs to one port of one context: its key holds the context, the port the instance is bound to (its class name without one), the method and the key of the call, and an object that has neither a port nor a class name is refused; a failing cache is a miss, counted as `cache_errors_total` (labels `operation`, `context`, `class`, `method`) on `metrics` or on the metrics of the runtime | the key is built by the project from the arguments and goes to the cache only |
 | `bulkhead({ maxConcurrent, maxQueued?, scope? })` | bounds the calls running at once, refuses beyond with `BulkheadFullError` (`BULKHEAD_FULL`) | no queue; one compartment per instance and method | nothing |
 
 **Privacy.** The rule is the one of tracing: an entry, a label or an error raised by this
 package carries names from the code (class, method, context, kind), a duration, the class of
 an error and its short `code`. Never an argument, a result or the message of a caught error:
-they quote data. Errors are rethrown untouched.
+they quote data. Errors are rethrown untouched. What `cached` keeps is the answer itself: an
+erasure does not reach the cache, so what it holds of a person lasts its `ttlMs`.
 
 **`timeout` and cancellation.** With `signal: true` the method is handed an `AbortSignal` as its
 last declared parameter, aborted when the time is up. Declare `signal?: AbortSignal` last,
 without a default value, and pass it to the underlying call. A signal the caller passed there is
 kept: either one aborts. A method without parameter receives none.
+
+**`timeout` and who stated it.** `statedBy` is a few words the `TimeoutError` keeps and ends its
+message with: `Class.method did not answer within 2000 ms (<statedBy>)`. A policy put around
+adapters that did not ask for it, as the default one of a platform, names itself there and says
+how an adapter states its own, so that a call cut by a limit nobody wrote on that adapter does not
+read as its fault.
 
 **`retry` and jitter.** `backoff: { baseMs, factor, maxMs, jitter }`. `jitter` is a function
 `(delayMs, attempt) => delayMs`: `fullJitter()` by default, `fullJitter(seededRandom)` or
@@ -266,7 +274,7 @@ the failed attempt `n` is `baseMs x factor^(n - 1)`, capped at `maxMs`, then jit
 **`circuitBreaker` and metrics.** `onStateChange: circuitStateGauge()` publishes the state as
 the gauge `circuit_breaker_state`: 0 closed, 1 half-open, 2 open.
 
-![The three states of a circuit: closed lets every call through and counts consecutive failures; after failureThreshold of them it opens and refuses every call with CircuitOpenError; after resetAfterMs it is half-open and lets halfOpenMax trial calls through; a trial that answers closes it, a trial that fails opens it again](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/aspects-circuit-breaker-states.svg)
+![The three states of a circuit: closed lets every call through and counts consecutive failures; after failureThreshold of them it opens and refuses every call with CircuitOpenError; after resetAfterMs it is half-open and lets halfOpenMax trial calls through; a trial that answers closes it, a trial that fails opens it again](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/aspects-circuit-breaker-states.svg)
 
 A business refusal (a `DomainError`) proves that the dependency answers: it resets the count
 like a success. A policy for a provider that may go away for a while, in the order the next
@@ -298,7 +306,7 @@ leave that method alone; the inner one runs at each call, and `proceed()` calls 
 <!-- checked sample -->
 ```ts
 import { defineAspect, type Aspect } from '@ddd-ts-kit/aspects';
-import type { Clock, Logger } from '@ddd-ts-kit/kernel';
+import type { Clock, Logger } from '@ddd-ts-kit/kernel/application';
 
 /** Warns when a call lasts longer than the threshold: names from the code and a duration, never the arguments. */
 export function warnWhenSlow(thresholdMs: number, logger: Logger, clock: Clock): Aspect {
@@ -335,7 +343,9 @@ export function warnWhenSlow(thresholdMs: number, logger: Logger, clock: Clock):
 import { allOf, cached, forKinds, forMethods, when } from '@ddd-ts-kit/aspects';
 
 // The one place arguments are read: build the key from an identifier, never from personal data.
-// `undefined` leaves the call uncached. The cache key also holds the class and the method.
+// `undefined` leaves the call uncached. The cache key also holds the context, the port and the method, and the
+// tenant of the work, which needs `scope` in the aspect runtime: `shared: true` keeps one entry for a
+// read whose answer depends on no tenant, and needs no scope.
 const key = (_method: string, [id]: readonly unknown[]): string | undefined => (typeof id === 'string' ? id : undefined);
 
 export const cacheReads = when(allOf(forKinds('gateway', 'external'), forMethods('find*')), cached({ key, ttlMs: 60_000 }));
@@ -351,7 +361,7 @@ for a repository the hand-over of its domain events, then the ones of the platfo
 and last the aspects of the binding itself (`.with(...)`, or `aspects` of a declaration).
 Decorators on the methods of the class are inside all of them.
 
-![Six nested layers around the method of one instance (an adapter or a repository), outermost first: the decorate hook of createApplication; the span of kernelModule instrumentation; for a repository, the hand-over of its domain events; the aspects of the platform module put with builder.around; the aspects of the binding, .with or the aspects of a declaration; the method decorators of the class; then the method itself](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/aspects-order-of-wrappers.svg)
+![Six nested layers around the method of one instance (an adapter or a repository), outermost first: the decorate hook of createApplication; the span of kernelModule instrumentation; for a repository, the hand-over of its domain events; the aspects of the platform module put with builder.around; the aspects of the binding, .with or the aspects of a declaration; the method decorators of the class; then the method itself](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/aspects-order-of-wrappers.svg)
 
 Order changes meaning:
 
@@ -364,7 +374,7 @@ Order changes meaning:
 - `circuitBreaker` inside `retry`: each failed attempt counts, and an open circuit ends the
   retries at once, since `retry` does not retry a `CircuitOpenError`.
 
-![Two timelines. With retry outside timeout, each of the three attempts has its own 2 s limit, and the call can last three times 2 s plus the waits. With timeout outside retry, one 2 s limit covers the attempts and the waits together, and the call rejects with TimeoutError at 2 s whatever the attempt in progress](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/aspects-retry-and-timeout-order.svg)
+![Two timelines. With retry outside timeout, each of the three attempts has its own 2 s limit, and the call can last three times 2 s plus the waits. With timeout outside retry, one 2 s limit covers the attempts and the waits together, and the call rejects with TimeoutError at 2 s whatever the attempt in progress](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/aspects-retry-and-timeout-order.svg)
 
 <!-- checked sample -->
 ```ts
@@ -400,13 +410,16 @@ dispatch. Put the retry of a repository on its binding.
 
 `logged`, `timed` and `cached` need a logger, metrics and a cache. They take them from their
 options, or from the runtime that the composition root installs once with
-`installAspectRuntime({ logger, metrics, cache, clock, scheduler })`. The runtime is read when
-a call is made, never when a class is decorated or an instance wrapped, so the order of the
+`installAspectRuntime({ logger, metrics, cache, clock, scheduler, scope })`. The runtime is read
+when a call is made, never when a class is decorated or an instance wrapped, so the order of the
 statements in `main.ts` does not matter. A missing collaborator raises `AspectRuntimeError`,
-which names it. The clock and the scheduler default to the system ones. `Scheduler` is the port
-of this package for "run this later" (`schedule(work, delayMs)`), an abstract class like the
-ports of the kernel: `systemScheduler` is its default, `ManualScheduler` of `./testing` the one
-of a spec.
+which names it. `scope` is the `ExecutionScope` of the application, where `cached` reads the tenant
+of the work: a generated composition root gives it, and `cached` throws at the call without it,
+unless it says `shared: true` for an answer that depends on no tenant, so a root written by hand
+must give it too. The clock and the scheduler
+default to the system ones. `Scheduler` is the port of this package for "run this later"
+(`schedule(work, delayMs)`), an abstract class like the ports of the kernel: `systemScheduler` is
+its default, `ManualScheduler` of `./testing` the one of a spec.
 
 ## Use cases: bus middlewares
 
@@ -415,7 +428,8 @@ Handlers are not wrapped one by one; the buses are:
 <!-- checked sample -->
 ```ts
 import { loggingMiddleware, metricsMiddleware } from '@ddd-ts-kit/aspects';
-import { InMemoryCommandBus, InMemoryQueryBus, type Logger, type Metrics } from '@ddd-ts-kit/kernel';
+import type { Logger, Metrics } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, InMemoryQueryBus } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare const logger: Logger;
 declare const metrics: Metrics;
@@ -438,7 +452,7 @@ A small adapter of the kernel `Logger` port writing JSON lines:
 <!-- checked sample -->
 ```ts
 import { StdoutLogger } from '@ddd-ts-kit/aspects';
-import { logFieldsOf, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { logFieldsOf, type ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { traceLogFields } from '@ddd-ts-kit/tracing';
 
 declare const scope: ExecutionScope;
@@ -474,6 +488,9 @@ It implements the whole port, held by `loggerContract` like the pino and winston
   `[message removed]` for the message of every error that is not a `DomainError`: turn it on
   when the logs leave your hands. `logged` and `loggingMiddleware` are not concerned: they
   never pass an error, only `errorType` and `errorCode`.
+- **Credentials.** The value of every key of `CREDENTIAL_KEYS` is written `[redacted]`, at the
+  top of an entry and one level below, whatever its case. `redact: ['iban', 'ssn']` adds names
+  to the list, matched the same way.
 - **`isLevelEnabled(level)`** answers the threshold (`level`, default `info`). `logged` and
   `loggingMiddleware` ask it first: below the threshold no field is built and the `fields`
   function of `logged` is not called.
@@ -485,13 +502,22 @@ It implements the whole port, held by `loggerContract` like the pino and winston
   a circular object), on an entry or on a child, give the entry without them, marked
   `logError: "unserializable fields"`.
 
-It redacts no credential: `@ddd-ts-kit/pino` and `@ddd-ts-kit/winston` do.
+It hides credentials as `@ddd-ts-kit/pino` and `@ddd-ts-kit/winston` do: the value of every
+key of `CREDENTIAL_KEYS` of the kernel, whatever its case (`isCredentialKey`), is written
+`[redacted]` at the top of an entry and one level below (`headers.authorization`), in the fields
+of a line, of a child, of `base` and of `fields`. Nothing deeper, nor inside a list. The objects
+passed are never written to.
 
 ## What wrapping guarantees
 
-- The instance is wrapped in place: same object, `instanceof`, `this` and `private` members
-  intact. A frozen instance is fronted by a proxy of the same type, and its methods run with
-  that proxy as `this`.
+- An aspect answers a wrapper and leaves the instance it is given as it was: nothing is added
+  to it, and whoever calls the instance itself is not advised. The wrapper is a proxy of the
+  same class: `instanceof` and `private` members keep working, its methods run with the wrapper
+  as `this`, and a field read or assigned through it is the field of the instance. Two aspects
+  put around one instance are two wrappers, each with its own advice. An aspect that advises no
+  method answers the instance itself.
+- A class that keeps its state in hard-private (`#`) members cannot be wrapped: such a member
+  is only reached on the object that declares it, never through a proxy. Write `private`.
 - **An aspect applied to an instance advises the calls that reach it from outside.** `private`
   is erased by the compiler, and a name does not say whether a method is public (an underscore
   is a habit, not a rule), so the public API cannot be picked out reliably: every asynchronous
@@ -513,7 +539,7 @@ It redacts no credential: `@ddd-ts-kit/pino` and `@ddd-ts-kit/winston` do.
   a call an instance makes on itself. A span describes a step, where an advice acts on it.
 - A frozen instance stays frozen: its fields, `private` ones included, cannot be assigned. State
   it must change lives in an object it holds (a `Map`, an array).
-- Applying the same aspect twice to an instance is a no-op.
+- Applying an aspect to its own wrapper is a no-op.
 - Getters, symbols, generators, synchronous methods and lifecycle hooks (`LIFECYCLE_HOOKS`) are
   left alone.
 - A method declared `async` is advised from its first call. A method that merely returns a

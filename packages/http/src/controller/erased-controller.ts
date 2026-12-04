@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { RouteInput } from '../route/route-input';
 
 /** A controller once its schema types are erased, as the pipeline calls it. */

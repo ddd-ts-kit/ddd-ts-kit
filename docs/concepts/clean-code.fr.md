@@ -1,5 +1,5 @@
 [English](clean-code.md) · **Français**
-<!-- translation-of: clean-code.md sha256:fe7ffff153e95ca8 -->
+<!-- translation-of: clean-code.md sha256:2a301cd68b0ab607 -->
 
 # Le code propre, tel que le kit l'applique
 
@@ -291,11 +291,11 @@ export class CancellationWindowPassed extends DomainRefusal {
 
 export class AppointmentCancelled extends NamedDomainEvent('appointments.appointment.cancelled') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly reason: CancellationReason,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -547,15 +547,8 @@ Le gestionnaire complet de la seconde version, avec ce qu'il reçoit :
 
 <!-- checked sample -->
 ```ts
-import {
-  AggregateRoot,
-  AuthorizedCommand,
-  Clock,
-  IdGenerator,
-  Repository,
-  type Actor,
-  type CommandHandler,
-} from '@ddd-ts-kit/kernel';
+import { AggregateRoot, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, IdGenerator, type Actor, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
 // Déclarés ici pour que l'exemple compile seul ; dans un projet, ce sont des fichiers du domaine.
 declare class TimeSlot {
@@ -600,7 +593,9 @@ l'application de test qui câble ces mêmes *fakes* pour vous.
 
 <!-- checked sample -->
 ```ts
-import { AggregateRoot, Clock, FixedClock, IdGenerator, SequentialIdGenerator, type Actor } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { Clock, IdGenerator, type Actor } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { anActor } from '@ddd-ts-kit/auth/testing';
 import { InMemoryRepository } from '@ddd-ts-kit/testing';
 import { describe, expect, it } from 'vitest';

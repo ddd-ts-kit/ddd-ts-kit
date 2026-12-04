@@ -1,10 +1,9 @@
+import { BOUNDARY_NAMES, standardNamesIn } from '@ddd-ts-kit/architecture';
+import { parallelNames } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import type { LintedFile } from '../project/linted-file';
 import { defineRule } from '../support/rule/define-rule';
 import { inSourceRoot } from '../support/imports/in-source-root';
-import { BOUNDARY_NAMES } from '../support/standard-interfaces/boundary-names';
-import { parallelNames } from '../support/standard-interfaces/parallel-names';
-import { standardNamesIn } from '../support/standard-interfaces/standard-names-in';
 
 type Declaration = TSESTree.ClassDeclaration | TSESTree.TSInterfaceDeclaration | TSESTree.TSTypeAliasDeclaration;
 
@@ -12,11 +11,9 @@ export const standardNoParallelInterface = defineRule<'parallel'>({
   id: 'standard/no-parallel-interface',
   type: 'suggestion',
   recommended: 'warn',
-  description:
-    'No home-made copy of a standard interface of the kernel (ILogger, UserContext, PaginatedResult): use the kernel one and extend it by declaration merging.',
   messages: {
     parallel:
-      '{{name}} is a home-made copy of a standard interface: use {{instead}}. Standard interfaces come from @ddd-ts-kit/kernel: import the one named here, and add the fields of the project by declaration merging of the extension interface it leaves open (SessionExtensions, ExecutionContextExtensions, ActorExtensions, LogFields, MetricLabels); an implementation is a class named after its technology (`PinoLogger implements Logger`).',
+      '{{name}} is a home-made copy of a standard interface: use {{instead}}. Standard interfaces come from @ddd-ts-kit/kernel/application: import the one named here, and add the fields of the project by declaration merging of the extension interface it leaves open (SessionExtensions, ExecutionContextExtensions, ActorExtensions, LogFields, MetricLabels); an implementation is a class named after its technology (`PinoLogger implements Logger`).',
   },
   create({ file, report }) {
     if (file.isTest || !inSourceRoot(file)) {

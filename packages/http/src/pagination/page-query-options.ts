@@ -1,4 +1,4 @@
-import type { PageLimits, PageRequest } from '@ddd-ts-kit/kernel';
+import type { PageLimits, PageRequest } from '@ddd-ts-kit/kernel/application';
 
 export interface PageQueryOptions<Field extends string = never> extends Partial<PageLimits> {
   /** The closed list of fields a client may sort by. Without it, a `sort` parameter is refused. */

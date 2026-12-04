@@ -1,4 +1,4 @@
-import { {{access.queryBase}} } from '@ddd-ts-kit/kernel';
+import { {{access.queryBase}} } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { {{access.decorator}} } from '@ddd-ts-kit/kernel/declarations';
 {{access.useCasePermissionsImport}}

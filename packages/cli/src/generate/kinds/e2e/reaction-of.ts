@@ -8,42 +8,44 @@ import { toName, type Name } from '../../../naming';
 import type { RenderContext } from '../../../templating';
 import { foundPrerequisite } from '../../found-prerequisite';
 import { MissingPrerequisite } from '../../missing-prerequisite';
-import type { Scope } from '../../scope';
-import { jobsSending } from './jobs-sending';
+import type { Reading, Scope } from '../../scope';
+import type { SendingJobs } from './jobs-sending';
+import { startingJobs } from './starting-jobs';
 import { declaredModules, wiringTextOf } from '../../../model-modules';
 
 /** What an end-to-end spec publishes to start a use case no route reaches, and where a client reads what followed. */
 export interface Reaction {
   readonly upstream: RenderContext;
   readonly e2e: RenderContext;
+  /** The file of the handler that receives the event. */
+  readonly handler: string;
 }
 
-/** What an end-to-end spec runs to start a use case no route reaches and no handler does: the jobs that send its command. */
+/** What an end-to-end spec runs to start a use case no route reaches and no handler does, or the one `--job` names: the jobs that send its command. */
 export interface JobStart {
-  /** Each job as the scheduler names it, `<context>.<job>`. */
-  readonly jobs: readonly string[];
+  readonly jobs: SendingJobs;
   readonly e2e: RenderContext;
 }
 
 /**
  * The integration event whose handler sends the command of the use case: the one named with
- * `--event`, or the only one a handler of the context sends that command for. Failing that, the
- * jobs of the context that send it.
+ * `--event`, or the only one a handler of the context sends that command for. Failing that, or
+ * when `--job` names one, the jobs of the context that send it, scheduled or background.
  */
-export function reactionOf(scope: Scope, name: Name, routeFile: string): Reaction | JobStart {
+export function reactionOf(scope: Scope<Reading<'event' | 'job'>>, name: Name, routeFile: string): Reaction | JobStart {
   const sources = sourcesOf(scope);
   const consumed = readConsumedEvents(sources);
   const useCase = { scope, name, consumed };
-  const asked = scope.flags.event;
-  const event = asked === undefined ? sentFor(useCase) : handledOf(useCase, asked);
-  const jobs = event === undefined ? jobsSending(scope, name) : [];
+  const asked = scope.flags.text('event');
+  const event = eventOf(useCase, asked);
+  const jobs = event === undefined ? startingJobs(scope, name) : { scheduled: [], background: [] };
 
-  if (event === undefined && jobs.length === 0) {
+  if (event === undefined && jobs.scheduled.length + jobs.background.length === 0) {
     throw noTrigger(useCase, routeFile);
   }
 
   if (event !== undefined) {
-    scope.flags.builtOn?.(event.file);
+    scope.probe?.builtOn(event.file);
   }
 
   const reads = readRoutes(sources, [])
@@ -51,34 +53,40 @@ export function reactionOf(scope: Scope, name: Name, routeFile: string): Reactio
     .map((route) => `GET ${route.path}`);
 
   if (event === undefined) {
-    return { jobs, e2e: { reads: reads.join(', '), readable: reads.length > 0, jobs: jobs.join(', ') } };
+    return { jobs, e2e: { reads: reads.join(', '), readable: reads.length > 0 } };
   }
 
   return {
     upstream: upstreamVars(scope, event),
     e2e: { reads: reads.join(', '), readable: reads.length > 0, handlers: handlersOf(consumed, event.type) },
+    handler: event.file,
   };
 }
 
 /** A use case, in the context whose integration event handlers may send its command. */
 interface UseCaseOf {
-  readonly scope: Scope;
+  readonly scope: Scope<Reading<'job'>>;
   readonly name: Name;
   /** The integration events the context handles, one per handler. */
   readonly consumed: readonly ConsumedEventFact[];
 }
 
-function sourcesOf(scope: Scope): ContextSources {
-  const { ws, config, context, dir } = scope;
+/** No event when `--job` names what starts the use case: the spec is the one of that job. */
+function eventOf(useCase: UseCaseOf, asked: string | undefined): ConsumedEventFact | undefined {
+  if (useCase.scope.flags.text('job') !== undefined) {
+    return undefined;
+  }
 
-  return {
-    ws,
-    config,
-    name: context.kebab,
-    directory: dir,
-    modules: declaredModules(config, context.kebab),
-    module: wiringTextOf(ws, { directory: dir, modules: declaredModules(config, context.kebab) }, context.kebab),
-  };
+  return asked === undefined ? sentFor(useCase) : handledOf(useCase, asked);
+}
+
+/** The sources of a context of the project: the one of the command, unless another is named. */
+function sourcesOf(scope: Scope, context = scope.context.kebab): ContextSources {
+  const { ws, config } = scope;
+  const directory = context === scope.context.kebab ? scope.dir : `${config.contextsDir}/${context}`;
+  const modules = declaredModules(config, context);
+
+  return { ws, config, name: context, directory, modules, module: wiringTextOf(ws, { directory, modules }, context) };
 }
 
 /** The event of the handlers that send the command of the use case, when they all handle the same one. */
@@ -107,8 +115,8 @@ function noTrigger({ scope, name, consumed }: UseCaseOf, routeFile: string): Mis
   const handled = consumed.length === 0 ? '' : ` (handled here: ${typesOf(consumed).join(', ')})`;
 
   return new MissingPrerequisite(
-    `The use case ${name.pascal} has no route in "${scope.context.kebab}" (${routeFile}), no integration event handler of it sends ${name.pascal}Command, and no job of it does (application/scheduling/*.job.ts).`,
-    `An end-to-end spec drives the application through HTTP, through the integration event that starts the use case, or through the job that runs it: create the route first with \`ddd-ts-kit generate route ${scope.context.kebab} ${name.pascal} --method <M> --path <path>\`, create the job with \`ddd-ts-kit generate job ${scope.context.kebab} <JobName> --every <duration> --command ${name.pascal}\`, or name the event its handler receives with --event <context>.<aggregate>.<fact>${handled}.`,
+    `The use case ${name.pascal} has no route in "${scope.context.kebab}" (${routeFile}), no integration event handler of it sends ${name.pascal}Command, and no job of it does (application/scheduling/*.job.ts, application/background/*.background-job.ts).`,
+    `An end-to-end spec drives the application through HTTP, through the integration event that starts the use case, or through the job that runs it: create the route first with \`ddd-ts-kit generate route ${scope.context.kebab} ${name.pascal} --method <M> --path <path>\`, create the job with \`ddd-ts-kit generate job ${scope.context.kebab} <JobName> --every <duration> --command ${name.pascal}\` (or \`generate background-job ${scope.context.kebab} <Name> --command ${name.pascal}\` for one a use case enqueues), or name the event its handler receives with --event <context>.<aggregate>.<fact>${handled}.`,
   );
 }
 
@@ -129,15 +137,38 @@ function handledOf({ scope, name, consumed }: UseCaseOf, asked: string): Consume
     return handled;
   }
 
-  const [upstream = '<upstreamContext>'] = asked.split('.');
-  const create = `\`ddd-ts-kit generate integration-handler ${scope.context.kebab} ${upstream} ${asked}\``;
-
   throw new MissingPrerequisite(
     `No integration event handler of "${scope.context.kebab}" receives ${asked}.`,
-    consumed.length === 0
-      ? `Create the handler first with ${create}.`
-      : `Pass --event with one of the events it handles, ${typesOf(consumed).join(', ')}, or create the handler first with ${create}.`,
+    [
+      ...(consumed.length === 0 ? [] : [`It handles ${typesOf(consumed).join(', ')}: pass one of them with --event.`]),
+      ...whereItIsReceived(scope, asked),
+    ].join(' '),
   );
+}
+
+/**
+ * What to do about an event the context does not receive: the contexts that do, whose use case the
+ * spec may be about, then the handler to create here, unless the context publishes the event itself.
+ */
+function whereItIsReceived(scope: Scope, asked: string): string[] {
+  const here = scope.context.kebab;
+  const [publisher = '<upstreamContext>'] = asked.split('.');
+
+  const receivers = Object.keys(scope.config.contexts).filter(
+    (context) => context !== here && readConsumedEvents(sourcesOf(scope, context)).some(({ type }) => type === asked),
+  );
+
+  const elsewhere =
+    receivers.length === 0
+      ? `No context of the project receives ${asked} yet.`
+      : `${asked} is received by ${receivers.join(', ')}: the spec of a use case it starts there is \`ddd-ts-kit generate e2e ${receivers[0] ?? ''} <UseCaseName> --event ${asked}\`.`;
+
+  return publisher === here
+    ? [`${here} publishes ${asked}: the use case it starts belongs to the context that receives it.`, elsewhere]
+    : [
+        elsewhere,
+        `For ${here} to receive it, create the handler first with \`ddd-ts-kit generate integration-handler ${here} ${publisher} ${asked}\`.`,
+      ];
 }
 
 function typesOf(consumed: readonly ConsumedEventFact[]): string[] {

@@ -4,16 +4,16 @@ import {
   Command,
   CommandBus,
   EventBus,
-  FixedClock,
   IdGenerator,
-  InMemoryCommandBus,
-  InMemoryQueryBus,
   IntegrationEventPublisher,
   Query,
   QueryBus,
   UnitOfWork,
-} from '@ddd-ts-kit/kernel';
-import { createApplication, defineContextModule, kernelModule, overrideForTests, type BindingInfo } from '../src';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, InMemoryQueryBus, unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
+import { defineContextModule, kernelModule, overrideForTests, type BindingInfo } from '../src';
+import { createApplication } from './support/on-container';
 import { wiringFailure } from './support/failure';
 import { CancelOrder } from './support/ordering/application/commands/cancel-order/cancel-order.command';
 import { CancelOrderHandler } from './support/ordering/application/commands/cancel-order/cancel-order.handler';
@@ -60,9 +60,7 @@ describe('kernelModule', () => {
       abstract readonly transactions: string[];
     }
     class DatabaseUnitOfWork implements UnitOfWork {
-      constructor(private readonly database: Database) {}
-
-      async run<T>(work: () => Promise<T>): Promise<T> {
+      private readonly unitOfWork = unitOfWorkOver(async (work) => {
         this.database.transactions.push('begin');
 
         const result = await work();
@@ -70,6 +68,12 @@ describe('kernelModule', () => {
         this.database.transactions.push('commit');
 
         return result;
+      });
+
+      constructor(private readonly database: Database) {}
+
+      run<T>(work: () => Promise<T>): Promise<T> {
+        return this.unitOfWork.run(work);
       }
     }
 

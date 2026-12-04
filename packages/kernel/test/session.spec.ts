@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FixedClock,
   anonymousSession,
   isAnonymous,
   isExpired,
@@ -9,7 +8,8 @@ import {
   systemSession,
   type Actor,
   type Session,
-} from '../src';
+} from '../src/application';
+import { FixedClock } from '../src/testing';
 
 const ada: Actor = { id: 'ada', type: 'user', tenantId: 'acme', roles: ['author'], attributes: {} };
 const clock = new FixedClock(new Date('2026-03-01T10:00:00.000Z'));
@@ -57,6 +57,14 @@ describe('Session', () => {
     expect(Object.isFrozen(session)).toBe(true);
     expect(isExpired(session, clock.now())).toBe(false);
     expect(anonymousSession()).toBe(session);
+  });
+
+  it('never issued: a caller that changes the instant of one session changes no other', () => {
+    anonymousSession().issuedAt.setUTCFullYear(2030);
+    systemSession('reminders').issuedAt.setUTCFullYear(2030);
+
+    expect(anonymousSession().issuedAt.getTime()).toBe(0);
+    expect(systemSession('billing').issuedAt.getTime()).toBe(0);
   });
 
   it('gives the system a session named after what runs', () => {

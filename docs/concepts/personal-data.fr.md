@@ -1,5 +1,5 @@
 [English](personal-data.md) · **Français**
-<!-- translation-of: personal-data.md sha256:c68a98faae498239 -->
+<!-- translation-of: personal-data.md sha256:7c58d681bec97899 -->
 
 # Les données personnelles dans un projet généré
 
@@ -27,6 +27,7 @@ pour la preuve datée, [Multi-tenant](multitenancy.fr.md) pour ce qu'un *tenant*
 | `init --privacy on` (`on` avec un ORM, `off` sans ou sur demande) | les listes des copies et des exports que les contextes déclarent, la liste des événements qui portent des données personnelles (`personal-events.ts`, écrite par `docs`), `runErasure`, `runExport` et `runPurge`, le *job* de nuit `privacy.purge-expired`, les trois scripts | `src/platform/privacy/`, `scripts/privacy-erase.ts`, `scripts/privacy-export.ts`, `scripts/privacy-purge.ts` |
 | `init --event-sourcing on` (`off` sauf demande) | l'event store, les clés des personnes concernées et le chiffre qui scelle une valeur personnelle d'un événement stocké, audités quand le journal est actif | `src/platform/event-sourcing/`, le schéma `event_store` |
 | `generate repository <ctx> <Aggregate> --personal <colonne>,...` | les colonnes dans le stockage, leur déclaration, et une fois par contexte l'effacement et l'export qui la lisent | le contexte |
+| `generate personal-fields <ctx> <table> --personal <colonne>,... --subject <colonne>` | la déclaration d'une table qu'aucun agrégat ne possède, jointe à l'effacement et à l'export du contexte, ou écrite avec eux | le contexte |
 
 Un projet sans donnée personnelle prend `--privacy off` et ne paie rien ; un projet dont tous les
 agrégats sont des lignes garde `--event-sourcing off` et ne paie aucune table pour cela. Les deux
@@ -101,6 +102,52 @@ Les deux modes, fixés par table :
 | `pseudonymise` (le défaut) | la ligne reste, chaque colonne personnelle de texte se lit `[erased]`, toute autre colonne personnelle ne lit rien (elle doit accepter null) | une ligne vers laquelle d'autres pointent, un fait du métier qui nomme la personne par un id opaque |
 | `row` | les lignes de la personne sont supprimées | une pure copie de la personne, un contact, une entrée de carnet d'adresses |
 
+## Une table qu'aucun agrégat ne possède
+
+Un modèle de lecture, une table de messages reçus, une table écrite à la main dans le schéma du
+contexte : chacune peut garder une copie d'une personne, et aucune n'a d'agrégat que
+`generate repository` pourrait nommer.
+
+```bash
+npx ddd-ts-kit generate personal-fields billing payment_reminders --personal customer_email,customer_name --subject customer_id
+```
+
+La table est donnée par son nom SQL et doit exister dans le fichier de schéma du contexte :
+`<context>.schema.ts` avec Drizzle et TypeORM, `create-<context>-tables.schema.ts` avec Knex,
+`prisma/schema/<context>.prisma` avec Prisma. La commande :
+
+- écrit `infrastructure/persistence/<table>.personal-fields.ts` (`payment-reminders.personal-fields.ts`,
+  qui exporte `PaymentRemindersPersonalFields`), épelée comme l'effacement de l'ORM la lit : avec
+  Drizzle et TypeORM par les propriétés que la définition de la table donne à ses colonnes, lues
+  dans le fichier de schéma, avec Knex et Prisma par les noms SQL ;
+- la joint aux `declarations` de l'effacement et de l'export du contexte quand ils existent ;
+- sinon les écrit comme le fait la première table d'un contexte (ports, adaptateurs, *fakes*,
+  liaison, les lignes dans les copies et les exports de la plateforme). La *spec* diffère : aucun
+  *repository* ni *builder* n'écrit les lignes d'une telle table, donc
+  `test/integration/<context>-personal-data.spec.ts` prouve les *fakes* et nomme en `it.todo`
+  chaque cas à prouver sur la base de test (effacé pour la personne et laissé aux autres, exporté,
+  purgé avec `--retention`), que vous écrivez avec des lignes insérées comme le projet écrit cette
+  table.
+
+Elle ne modifie jamais la table. Une colonne que `--personal`, `--subject` ou `--retention` nomme et
+que la définition ne tient pas est refusée, avec les colonnes qu'elle a ; quand la définition prend
+des colonnes ailleurs (une décomposition, une fonction appelée sur la table), la commande ne peut
+pas le savoir, déclare la colonne et dit dans sa sortie de vérifier que la table la tient. Là où
+l'effacement est confiné à un *tenant* (`--tenant-scoped`, ou un projet dont `stack.tenancy` n'est
+pas `none`), la table doit tenir `tenant_id` aussi.
+
+`--subject` est obligatoire ici. Dans une table sans agrégat la ligne est rarement la personne, et
+un défaut à `id` ferait chercher la personne dans la mauvaise colonne par
+`npm run privacy:erase -- <personne>` alors que le registre dit la table couverte. Ne donnez
+`--subject id` que lorsque l'identifiant de la ligne est celui de la personne.
+
+Refusés : une table que le schéma du contexte ne déclare pas (la commande liste celles qu'il
+déclare), une table qui a déjà une déclaration (ajoutez la colonne à ses `fields` à la main), et
+tout ce que `--personal` d'un *repository* refuse. `generate repository <ctx> <Aggregate> --personal ...`
+lancée sur un agrégat dont la table existe est refusée aussi, le générateur déclarant une table une
+seule fois : ajoutez les colonnes à la table à la main, puis déclarez-les avec
+`generate personal-fields`.
+
 ## L'effacement, de bout en bout
 
 `npm run privacy:erase -- <subject-id> [--operator <qui-demande>] [--rerun]` tourne sur les sources avec les
@@ -125,8 +172,8 @@ d'exécution d'origine `cli` avec l'opérateur pour acteur, et lance `eraseDataS
    main pour l'instant, là où le lanceur dit `TODO(platform)`.
 
 Il imprime le rapport en JSON : si une clé a été détruite, les lignes que chaque contexte et la
-plateforme ont atteintes, les projections reconstruites. Une copie qui échoue n'arrête pas les autres,
-et le premier échec est levé une fois que tout a tourné : relancer l'effacement achève celui qui a
+plateforme ont atteintes, les projections reconstruites. Une copie ou une reconstruction qui échoue
+n'arrête pas les autres, et le premier échec est levé une fois que tout a tourné : relancer l'effacement achève celui qui a
 échoué à mi-chemin. Un effacement qui n'a rien atteint est refusé, code de sortie 1, et annoncé à
 personne : l'id est mal saisi, son *tenant* manque à l'annuaire, ou la personne a déjà été effacée, et
 les entrées du journal d'audit disent lequel. `--rerun` dit que c'est attendu : le code de sortie est 0
@@ -316,6 +363,7 @@ met sa sévérité à `error` dans `rules` de la config. Un projet qui a choisi 
 | `privacy/erasure-reaches-copies` | un contexte qui consomme un événement portant des données personnelles et n'efface rien quand la personne est effacée |
 | `privacy/subject-is-opaque` | un sujet qui est lui-même une donnée personnelle (un email comme clé d'une personne) |
 | `privacy/no-personal-data-in-logs` | un appel au *logger* ou aux métriques qui nomme un champ personnel déclaré |
+| `privacy/snapshot-sealed` | une valeur d'un *mapper* de *snapshots* nommée comme une donnée personnelle qu'aucun `personalData` ne scelle |
 
 Elles lisent des noms, pas des contenus, c'est pourquoi chacune dit ce qu'elle ne voit pas
 (`npx ddd-ts-kit explain privacy/declared-field`). Une colonne qui ne tient rien d'une personne dans
@@ -344,6 +392,10 @@ clair est signalée.
   personne est mis en file avec `{ subject: personId }`. Les *jobs* gardés dans la mémoire d'un
   processus (`--queue memory`) sont hors de portée d'un script qui tourne dans un autre, et finissent
   avec ce processus.
+- **Ce qu'un cache garde.** Un effacement n'atteint pas le port `Cache` : une valeur qu'une lecture
+  `cached` garde d'une personne y reste jusqu'à son temps de vie, une fois la ligne disparue. Une
+  lecture qui répond une personne prend un `ttlMs` que la rétention du projet accepte, ou n'est pas
+  mise en cache.
 - **Les journaux et les exports déjà remis.** Rien du kit ne les réécrit ; les adaptateurs de journal
   masquent les secrets, pas les noms ([Observabilité](observability.fr.md#ce-que-chaque-signal-peut-porter)).
 - **Une colonne qu'aucune déclaration ne nomme.** Une règle lit le nom d'une colonne, pas ce qu'un
@@ -352,7 +404,9 @@ clair est signalée.
   nom porte un mot du vocabulaire (voir [Les règles](#les-règles)).
 - **Un *read model*.** Une projection garde ses lignes dans un *read model store*, pas dans une table
   à elle : elle ne déclare rien encore. La reconstruction d'une projection alimentée par l'event store
-  retire la copie en clair qu'elle gardait, une fois donnée à `rebuilds`.
+  retire la copie en clair qu'elle gardait, une fois donnée à `rebuilds`. Un *read model* dans
+  OpenSearch s'atteint comme le dit
+  [Modèles de lecture de recherche](../tools/search-read-models.fr.md#données-personnelles).
 - **Les colonnes que l'agrégat n'écrit pas encore.** Le *mapper* écrit les colonnes déclarées vides
   tant que l'agrégat ne les porte pas ; l'effacement d'une colonne vide atteint la ligne malgré tout.
 
@@ -382,4 +436,5 @@ Par construction veut dire intégré par défaut, jamais une garantie juridique.
   les parties construites et celles à venir, les mots à employer
 - La référence du CLI : [`init`](../../packages/cli/README.fr.md) (`--privacy`, `--event-sourcing`)
   et [`generate repository`](../../packages/cli/README.fr.md) (`--personal`, `--subject`,
-  `--erasure`)
+  `--erasure`), [`generate personal-fields`](../../packages/cli/README.fr.md) pour une table
+  qu'aucun agrégat ne possède

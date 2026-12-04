@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  AuthorizedCommand,
-  FixedClock,
-  InMemoryCommandBus,
-  err,
-  ok,
-  unitOfWorkMiddleware,
-  type Result,
-} from '@ddd-ts-kit/kernel';
+import { err, ok, type Result } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand } from '@ddd-ts-kit/kernel/application';
+import { InMemoryCommandBus, unitOfWorkMiddleware, unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import {
   AuthorizationMap,
   ForbiddenError,
@@ -45,7 +40,7 @@ function ledger() {
   const committed: string[] = [];
   const rolledBack: string[] = [];
 
-  const run = async <T>(work: () => Promise<T>): Promise<T> => {
+  const unitOfWork = unitOfWorkOver(async (work) => {
     try {
       const result = await work();
 
@@ -56,9 +51,9 @@ function ledger() {
       rolledBack.push('work');
       throw error;
     }
-  };
+  });
 
-  return { committed, rolledBack, run };
+  return { committed, rolledBack, run: <T>(work: () => Promise<T>) => unitOfWork.run(work) };
 }
 
 type VoidHandler = (command: VoidInvoice, access: PolicyAccess) => Promise<void>;
@@ -69,7 +64,7 @@ function application(voids: VoidHandler, answering?: () => Promise<unknown>) {
 
   const commands = new InMemoryCommandBus()
     .use(authorizationMiddleware({ authorizer: new AllowAll(), map }))
-    .use(unitOfWorkMiddleware({ run: unitOfWork.run }))
+    .use(unitOfWorkMiddleware(unitOfWork))
     .aroundHandler(policiesAskedMiddleware({ map, refined: [onlyIssuerVoids.permission] }))
     .register(IssueInvoice, { execute: async (command) => `invoice for ${command.customerId}` })
     .register(VoidInvoice, { execute: (command) => voids(command, access) });

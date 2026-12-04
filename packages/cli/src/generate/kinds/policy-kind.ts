@@ -5,32 +5,33 @@ import { applyWiring } from '../apply-wiring';
 import { declarePermission } from '../declare-permission';
 import { emit } from '../emit';
 import { isDeclared } from '../is-declared';
-import type { Kind } from '../kind';
+import { TERM } from '../kind-options';
 import { label } from '../label';
-import { learnTerms } from '../learn-terms';
 import { markPolicyQuestions } from '../mark-policy-questions';
 import { named } from '../named';
-import { openScope } from '../open-scope';
 import { permissionNamed } from '../permission-named';
 import { vars } from '../vars';
 import { platformPath } from '../platform-path';
+import { defineKind } from '../define-kind';
+import { writingAs } from '../writing-as';
+import { commandKind } from './command-kind';
 
-export const policyKind: Kind = {
+export const policyKind = defineKind({
   name: 'policy',
-  aliases: [],
-  usage: 'policy <context> <Name> --permission <aggregate>.<action> [--term "<Term>=<meaning>"]...',
   summary:
     'A rule about one element (only the author, not after closing), its spec and its registration with the policies Access asks.',
-  positionals: ['context', 'Name'],
-  writesShared: true,
+  scope: 'context',
+  positionals: ['Name'],
+  options: { permission: { type: 'string', value: '<aggregate>.<action>' }, term: TERM },
+  shownOptions: '--permission <aggregate>.<action> [--term "<Term>=<meaning>"]...',
+  shared: {
+    files: ['the access policies registry (<platformDir>/auth/authorization/access-policies.ts)'],
+    when: 'stack.style is explicit',
+  },
   writesInModules: true,
-  run: (request) => {
-    const scope = openScope(request);
-
-    learnTerms(scope);
-
+  run: (scope, request) => {
     const name = label(scope, request.args[1] ?? '', { what: 'policy', strip: ['policy'] });
-    const { permission } = scope.flags;
+    const permission = scope.flags.text('permission');
 
     if (permission === undefined) {
       throw new CliError(
@@ -48,7 +49,8 @@ export const policyKind: Kind = {
       ['policy/policy.spec.ts.tpl', `test/unit/${name.kebab}.policy.spec.ts`],
     ]);
 
-    markPolicyQuestions(scope, permission);
+    // The use cases that require the permission are written again with it alone: no --grant, no --public.
+    markPolicyQuestions(writingAs(scope, commandKind.options, ['--permission', permission]), permission);
 
     // A declared policy is found through its decorator: only a policy written as a value is listed for `Access`.
     if (!isDeclared(scope.config)) {
@@ -59,7 +61,7 @@ export const policyKind: Kind = {
       );
     }
   },
-};
+});
 
 /**
  * The question a policy answers, the title of its spec: the last segment of the permission is its

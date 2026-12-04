@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CREDENTIAL_KEYS, REDACTED, SCRUBBED_MESSAGE } from '@ddd-ts-kit/kernel';
+import { CREDENTIAL_KEYS, REDACTED, SCRUBBED_MESSAGE } from '@ddd-ts-kit/kernel/application';
 import { pino } from 'pino';
-import { PinoLogger, createPinoLogger, credentialRedaction } from '../src';
+import { PinoLogger, correlationMixin, createPinoLogger, credentialRedaction } from '../src';
 import { MemorySink } from './support/memory-sink';
 import { OrderAlreadyPaid } from './support/order-already-paid';
 
@@ -21,6 +21,33 @@ describe('redaction', () => {
 
     expect(line).toMatchObject({ ...hidden, headers: hidden, userId: 'user-1' });
     expect(sink.text()).not.toContain('value-of-');
+  });
+
+  it('hides them whatever their case, in the fields of a line, of a child and read at each line', () => {
+    const sink = new MemorySink();
+
+    const logger = createPinoLogger({
+      destination: sink.stream,
+      fields: () => ({ ID_TOKEN: 'ambient-secret' }),
+    });
+
+    logger.child({ ClientSecret: 'bound-secret' }).info('signed in', {
+      AUTHORIZATION: 'Bearer line-secret',
+      Password: 'line-secret',
+      headers: { Authorization: 'Bearer nested-secret', 'X-Api-Key': 'nested-secret', accept: 'text/html' },
+    });
+
+    expect(sink.records()).toMatchObject([
+      {
+        ID_TOKEN: REDACTED,
+        ClientSecret: REDACTED,
+        AUTHORIZATION: REDACTED,
+        Password: REDACTED,
+        headers: { Authorization: REDACTED, 'X-Api-Key': REDACTED, accept: 'text/html' },
+      },
+    ]);
+
+    expect(sink.text()).not.toMatch(/-secret/);
   });
 
   it('hides them in the fields of a child and in the fields read at each line', () => {
@@ -72,6 +99,31 @@ describe('redaction', () => {
     new PinoLogger(instance).info('transfer', { iban: 'FR76', owner: { password: 'p' } });
 
     expect(sink.records()).toMatchObject([{ iban: REDACTED, owner: { password: REDACTED } }]);
+  });
+
+  it('hides a key added to an instance of the project whatever its case, once the adapter and the mixin know it', () => {
+    const sink = new MemorySink();
+    const redact = ['iban'];
+
+    const instance = pino(
+      { mixin: correlationMixin(() => ({ Iban: 'FR76' }), redact), redact: credentialRedaction(redact) },
+      sink.stream,
+    );
+
+    new PinoLogger(instance, { redact }).child({ iBan: 'FR76' }).info('transfer', { IBAN: 'FR76' });
+
+    expect(sink.records()).toMatchObject([{ Iban: REDACTED, iBan: REDACTED, IBAN: REDACTED }]);
+  });
+
+  it('hides a key the project adds whatever its case', () => {
+    const sink = new MemorySink();
+
+    createPinoLogger({ destination: sink.stream, redact: ['iban'] }).info('transfer', {
+      IBAN: 'FR76',
+      bank: { Iban: 'FR76' },
+    });
+
+    expect(sink.records()).toMatchObject([{ IBAN: REDACTED, bank: { Iban: REDACTED } }]);
   });
 });
 

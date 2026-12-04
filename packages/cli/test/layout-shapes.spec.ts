@@ -146,6 +146,28 @@ describe('a statement broken after its operator', () => {
     ]);
   });
 
+  it('keeps the function on the line of the call when it answers a chain of calls, as it does for one call', () => {
+    const assertion = `.thenState((account) => expect([account.email.value, account.displayName.value]).toEqual(['ada@lovelace.test', 'Countess']));`;
+
+    expect(fitStatement(assertion, '      ')).toEqual([
+      '      .thenState((account) =>',
+      "        expect([account.email.value, account.displayName.value]).toEqual(['ada@lovelace.test', 'Countess']),",
+      '      );',
+    ]);
+  });
+
+  it('opens every argument when the function a call receives last answers a condition, even one that starts with a call', () => {
+    const grant = `permit('system-billing.cancel-stale-invoices', [billingPermissions['invoice.cancel']], ({ actor }) => isSystem(actor) && actor.id === 'system:billing.cancel-stale-invoices'),`;
+
+    expect(fitStatement(grant, '  ')).toEqual([
+      '  permit(',
+      "    'system-billing.cancel-stale-invoices',",
+      "    [billingPermissions['invoice.cancel']],",
+      "    ({ actor }) => isSystem(actor) && actor.id === 'system:billing.cancel-stale-invoices',",
+      '  ),',
+    ]);
+  });
+
   it('leaves on its line a call with no argument or a statement with no bracket to open', () => {
     const empty = `await platform.${LONG}Service.someVeryLongMethodNameThatGoesOnAndOn${LONG}AndStillGoesOn${LONG}();`;
     const bare = `${LONG}.${LONG}.${LONG}.${LONG}.${LONG}.${LONG}.value;`;
@@ -210,6 +232,12 @@ describe('a block a template adds to a region', () => {
 
     expect(fitBlock(fits, '  ')).toEqual(fits);
     expect(fitBlock(unclosed, '  ')).toEqual(unclosed);
+  });
+
+  it('leaves a comment longer than the line as it is, its parentheses and commas being text', () => {
+    const comment = `  // TODO(domain): add to the migration: ALTER TABLE "billing"."${LONG}" ADD CONSTRAINT "${LONG}_whole" CHECK ("deleted" OR ("total" IS NOT NULL AND "lines" IS NOT NULL));`;
+
+    expect(fitBlock(['model Row {', comment, '}'], '')).toEqual(['model Row {', comment, '}']);
   });
 
   it('sets a statement it broke apart from the statements around it', () => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { authorizerContract, relationTupleStoreContract } from '@ddd-ts-kit/auth/testing';
 import { authorizationModelOf, modelDrift, OpenFgaAuthorizer, OpenFgaRelationTupleStore } from '../src';
 import { docsPermissions, schema } from './support/documents';
@@ -11,12 +11,12 @@ const edit = docsPermissions['document.edit'];
 
 relationTupleStoreContract(runner, {
   name: 'OpenFgaRelationTupleStore on an OpenFGA server',
-  create: async () => new OpenFgaRelationTupleStore(await freshStore(schema), schema),
+  createStore: async () => new OpenFgaRelationTupleStore(await freshStore(schema), schema),
 });
 
 authorizerContract(runner, {
   name: 'OpenFgaAuthorizer on an OpenFGA server',
-  create: async () => {
+  createAuthorizer: async () => {
     const client = await freshStore(schema);
 
     await new OpenFgaRelationTupleStore(client, schema).write([

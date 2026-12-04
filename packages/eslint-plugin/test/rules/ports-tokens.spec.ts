@@ -14,7 +14,7 @@ const handler = (imports: string, list: string): string =>
 
 ruleTester.run('ports-no-token-constant', portsNoTokenConstant, {
   valid: [
-    at(HANDLER, handler("import { Clock } from '@ddd-ts-kit/kernel';", 'InvoiceRepository, Clock')),
+    at(HANDLER, handler("import { Clock } from '@ddd-ts-kit/kernel/application';", 'InvoiceRepository, Clock')),
     at(
       MODULE,
       `${DI}builder.bind(InvoiceRepository).toClass(KnexInvoiceRepository, [Database, Clock]);\nbuilder.command(IssueInvoiceCommand).handledBy(IssueInvoiceHandler, [InvoiceRepository]);`,
@@ -178,7 +178,7 @@ ruleTester.run('ports-no-concrete-dependency', portsNoConcreteDependency, {
     at(
       HANDLER,
       handler(
-        "import { Clock } from '@ddd-ts-kit/kernel';\nimport { Money } from '@/shared-kernel/money.vo.js';",
+        "import { Clock } from '@ddd-ts-kit/kernel/application';\nimport { Money } from '@/shared-kernel/money.vo.js';",
         'Clock, Money, Unknown',
       ),
     ),
@@ -226,36 +226,39 @@ ruleTester.run('ports-value-import', portsValueImport, {
     at(
       HANDLER,
       handler(
-        "import { Clock } from '@ddd-ts-kit/kernel';\nimport type { Invoice } from '../../../domain/aggregates/invoice.aggregate.js';",
+        "import { Clock } from '@ddd-ts-kit/kernel/application';\nimport type { Invoice } from '../../../domain/aggregates/invoice.aggregate.js';",
         'Clock',
       ),
     ),
-    at(MODULE, `${DI}import { Clock } from '@ddd-ts-kit/kernel';\nbuilder.bind(Clock).toValue(clock);`),
-    at('src/platform/files.ts', "import type { Clock } from '@ddd-ts-kit/kernel';\nlocator.bind(Clock);"),
-    at(MODULE, `${DI}import type { Clock } from '@ddd-ts-kit/kernel';\napp.resolve(Clock);`),
+    at(MODULE, `${DI}import { Clock } from '@ddd-ts-kit/kernel/application';\nbuilder.bind(Clock).toValue(clock);`),
+    at('src/platform/files.ts', "import type { Clock } from '@ddd-ts-kit/kernel/application';\nlocator.bind(Clock);"),
+    at(MODULE, `${DI}import type { Clock } from '@ddd-ts-kit/kernel/application';\napp.resolve(Clock);`),
   ],
   invalid: [
     {
-      ...at(HANDLER, handler("import type { Clock } from '@ddd-ts-kit/kernel';", 'Clock')),
-      output: handler("import { Clock } from '@ddd-ts-kit/kernel';", 'Clock'),
+      ...at(HANDLER, handler("import type { Clock } from '@ddd-ts-kit/kernel/application';", 'Clock')),
+      output: handler("import { Clock } from '@ddd-ts-kit/kernel/application';", 'Clock'),
       errors: [{ messageId: 'typeImport', data: { name: 'Clock' } }],
     },
     {
-      ...at(HANDLER, handler("import { type Clock, IdGenerator } from '@ddd-ts-kit/kernel';", 'Clock, IdGenerator')),
-      output: handler("import { Clock, IdGenerator } from '@ddd-ts-kit/kernel';", 'Clock, IdGenerator'),
+      ...at(
+        HANDLER,
+        handler("import { type Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';", 'Clock, IdGenerator'),
+      ),
+      output: handler("import { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';", 'Clock, IdGenerator'),
       errors: [{ messageId: 'typeImport' }],
     },
     {
-      ...at(HANDLER, handler("import type { Clock, Logger } from '@ddd-ts-kit/kernel';", 'Clock')),
-      output: handler("import { Clock, type Logger } from '@ddd-ts-kit/kernel';", 'Clock'),
+      ...at(HANDLER, handler("import type { Clock, Logger } from '@ddd-ts-kit/kernel/application';", 'Clock')),
+      output: handler("import { Clock, type Logger } from '@ddd-ts-kit/kernel/application';", 'Clock'),
       errors: [{ messageId: 'typeImport' }],
     },
     {
       ...at(
         MODULE,
-        `${DI}import type { Clock } from '@ddd-ts-kit/kernel';\nbuilder.bind(Clock).toValue(clock);\nbuilder.command(C).handledBy(H, [Clock]);`,
+        `${DI}import type { Clock } from '@ddd-ts-kit/kernel/application';\nbuilder.bind(Clock).toValue(clock);\nbuilder.command(C).handledBy(H, [Clock]);`,
       ),
-      output: `${DI}import { Clock } from '@ddd-ts-kit/kernel';\nbuilder.bind(Clock).toValue(clock);\nbuilder.command(C).handledBy(H, [Clock]);`,
+      output: `${DI}import { Clock } from '@ddd-ts-kit/kernel/application';\nbuilder.bind(Clock).toValue(clock);\nbuilder.command(C).handledBy(H, [Clock]);`,
       errors: [{ messageId: 'typeImport' }, { messageId: 'typeImport' }],
     },
   ],

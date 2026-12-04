@@ -1,4 +1,4 @@
-import { CONTEXT_FILES } from './context-file';
+import { CONTEXT_FILES } from '@ddd-ts-kit/architecture';
 
 /**
  * Where the workspace reads and writes a file of a context named at its root or where 0.86 and 0.87 wrote

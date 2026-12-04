@@ -4,7 +4,7 @@ description: >-
   Use when adding a table, a repository, a lookup, a read model or a migration, replacing
   the in-memory adapter by a real one, choosing an ORM, or when persistence types leak out
   of infrastructure. Mapper, unit of work, optimistic concurrency, Drizzle, Knex, Prisma,
-  TypeORM.
+  TypeORM, OpenSearch.
 argument-hint: "<context> <Aggregate>"
 allowed-tools:
   - Read
@@ -29,31 +29,34 @@ writes the port (an abstract class extending the kernel `Repository<Aggregate>` 
 pass. `generate command --aggregate` creates it when missing. Fill the `todos` places: the
 lookups of the port, the columns, the mapper.
 
+Read model of a projection: `generate read-model <ctx> <Name> --field <name>:<type>...` writes
+port (over `ReadModelStore<Row>`), table, store adapter, fake and `readModelContract` spec,
+not `port` then `adapter`.
+
 ## Rules, whatever the technology
 
 - **One repository per aggregate root**, whole-aggregate load and save. Add only the lookups
   a use case needs, named in the ubiquitous language; a screen reads through a read port.
-- **Rows stay inside.** The mapper translates row to aggregate (`rehydrate`) and back; it is
-  the one place where a type assertion is acceptable. No ORM type crosses the port.
+- **Rows stay inside.** The mapper (`aggregateMapper`) translates row to aggregate (`rehydrate`)
+  and back; it is the one place for a type assertion. No ORM type crosses the port.
 - **Each context owns its tables**, in its own database schema and in a file of its own: the
-  tables file of `infrastructure/persistence/` (Drizzle, Knex, TypeORM) or, on Prisma,
-  `prisma/schema/<context>.prisma` beside the main `prisma/schema/schema.prisma` (a project still
-  on the one `prisma/schema.prisma` of versions before 0.95 moves it first: `generate repository`
-  refuses with the steps). A stored field changes its column and the mapper in one commit. No foreign key, join or
-  query across contexts: reference by identifier, read through a published contract or a
-  local projection fed by integration events (`context/extractable`).
+  tables file of `infrastructure/persistence/` (Drizzle, Knex, TypeORM; `shared/infrastructure/persistence/` with modules) or on Prisma
+  `prisma/schema/<context>.prisma` (an earlier single `prisma/schema.prisma` moves first: the
+  generator refuses with the steps). A stored field changes its column and the mapper in one commit. No foreign key, join or
+  query across contexts: reference by identifier, a published contract or a local projection (`context/extractable`).
 - **Transactions belong to the application.** The unit of work is a middleware of the command
   bus; a repository picks up the ambient transaction, never receives one, never commits.
   Domain events are dispatched at its end, before the commit. A unit of work of your own
-  builds `run` on `withinUnitOfWork` of the kernel and passes `unitOfWorkContract`.
-- **Optimistic concurrency** on the aggregate's `version`: a conflicting save raises
-  `ConcurrencyError`. A deadlock or a serialization failure anywhere in the transaction
-  rejects the unit of work with `TransactionConflictError`, a `ConcurrencyError`: retry the
-  command, never map the driver error by hand. A taken unique value (an email) raises
-  `UniqueViolationError` (`CONFLICT`), never retried; the handler turns it into its own refusal.
+  is built on `unitOfWorkOver` of the kernel and passes `unitOfWorkContract`.
+- **Optimistic concurrency** on the aggregate's `version`: a stale save: `ConcurrencyError`,
+  `reason` `stale-write` (transaction alive); a deadlock or serialization failure,
+  `transaction-given-up`: retry the command, never map the driver error. A taken unique
+  value (an email) raises `ConflictError` (`UniqueViolationError`), never retried; the handler names
+  its refusal. Count then insert has no version: `advisoryLock` of the ORM package first, never
+  a raw `pg_advisory_xact_lock`.
 - **Audit and tenant columns are standard**: `created_at`, `created_by`, `updated_at`,
-  `updated_by`, and `tenant_id` with `--tenant-scoped`, stamped by the adapter from the
-  `ExecutionScope` and the `Clock` through the kernel helpers. The domain does not know them.
+  `updated_by`, and `tenant_id` with `--tenant-scoped`, stamped by the adapter from
+  `ExecutionScope` and `Clock`. The domain ignores them.
 - **Files never in a table.** No binary or base64 column (`persistence/no-file-content`): the
   content lives in the `FileStorage` port (`stack.storage`), a row keeps the key, size, media
   type and checksum of its `StoredFile`, and `FileStaging` orders the write (staged before the
@@ -70,7 +73,8 @@ lookups of the port, the columns, the mapper.
   retention: under `stack.privacy: on` (the default with an ORM), read
   [personal-data.md](personal-data.md) first when a table keeps something of a person.
   `privacy/declared-field` (a warning) reports a personal column no declaration names.
-- **Searches** use the kernel `Page` and `PageRequest`; a cursor ends on a unique tie-breaker.
+- **Searches** use `Page` and `PageRequest` of the kernel, a cursor ending on a unique
+  tie-breaker; under `stack.search: opensearch`, read [search.md](search.md) first.
 - **Queries may skip aggregates**: `generate query` writes a read port and an in-memory
   reader; replace the reader by an adapter that queries the tables and returns the shape of
   the port.
@@ -105,9 +109,8 @@ dialects: `@ddd-ts-kit/drizzle` (the default, PostgreSQL, one schema per context
 `@ddd-ts-kit/knex`, `@ddd-ts-kit/prisma`, `@ddd-ts-kit/typeorm`. With `none` or `custom` the
 generated adapter is in-memory, held to the same contract suite, behind a `TODO(platform)`.
 
-An outside system is not storage: a provider an environment runs without (a sandbox, a demo,
-an environment for examiners, a provider not ready yet) is simulated by an adapter of
-production code, `npx ddd-ts-kit generate adapter <ctx> <Port> --kind simulated`, never by a
+An outside system is not storage: a provider an environment runs without (a sandbox, a demo)
+is simulated by an adapter of production code, `npx ddd-ts-kit generate adapter <ctx> <Port> --kind simulated`, never by a
 repository nor by the fake of `test/fakes/`, which production code never imports. Its records
 keep the shape the system sends and go through the translator of `infrastructure/anti-corruption/`.
 

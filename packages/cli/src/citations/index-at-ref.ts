@@ -1,31 +1,24 @@
+import { scan } from '../check/scan/scan';
 import { runGit } from '../commit/run-git';
-import { linesOf } from './lines-of';
 import type { Declaration } from './declaration';
+import { declaredNames } from './declared-names';
+import { linesOf } from './lines-of';
 import type { NameIndex } from './name-index';
 import { nameIndexOf } from './name-index-of';
-
-/** A declaration of a PascalCase name, in the extended expressions git grep reads on every platform. */
-const DECLARATION = '(class|interface|type|enum|function|const)[[:space:]]+[A-Z][A-Za-z0-9_$]*';
-/** A match as git grep prints it after the ref: the file, then the declared name. */
-const MATCH = /^(.+):(?:class|interface|type|enum|function|const)\s+(\S+)$/;
+import { sourcesAtRef } from './sources-at-ref';
 
 /**
  * What the code has at a ref, read from git without checking it out: the files under the source
- * root (`git ls-tree`) and the names they declare (`git grep`), paths relative to the project.
+ * root (`git ls-tree`) and the names its sources declare, paths relative to the project. A source
+ * is read as the checker reads one of the working tree, whole and with its comments and strings
+ * blanked, so that the same code declares the same names at a ref and on disk.
  */
 export function indexAtRef(root: string, ref: string, sourceRoot: string): NameIndex {
   const files = linesOf(runGit(root, ['ls-tree', '-r', '--name-only', ref, '--', sourceRoot]));
-  const found = linesOf(runGit(root, ['grep', '-o', '-E', DECLARATION, ref, '--', sourceRoot]));
 
-  return nameIndexOf(
-    found.flatMap((line) => declarationOf(line, ref)),
-    files,
+  const declarations = sourcesAtRef(root, ref, sourceRoot).flatMap(({ file, text }) =>
+    declaredNames(scan(text).code).map((name): Declaration => ({ file, name })),
   );
-}
 
-/** `<ref>:<file>:class Name`, as git grep prints a match in a tree. */
-function declarationOf(line: string, ref: string): Declaration[] {
-  const [, file, name] = MATCH.exec(line.slice(ref.length + 1)) ?? [];
-
-  return file === undefined || name === undefined ? [] : [{ file, name }];
+  return nameIndexOf(declarations, files);
 }

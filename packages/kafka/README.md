@@ -61,7 +61,7 @@ each consuming context listens through the bus under its own name. The bus is gi
 application as two ports of the kernel: `IntegrationEventPublisher` stays the outbox, and
 `EventSubscribers` hands each context the subscriber of its own consumer name.
 
-![In the producing context the command handler writes the order and its event to the outbox in one transaction; the OutboxRelay claims the record and gives it to KafkaEventBus.publish (idempotent producer, acks=all), which writes it to the topic of its type, keyed by the order id; each consuming context is a consumer group, notifications and billing both receive every event, the two instances of billing share the partitions; the billing handler commits its mark and its work in one unit of work before the offset is committed; a record that keeps failing goes to the dead-letter topic of billing](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/kafka-place-in-an-application.svg)
+![In the producing context the command handler writes the order and its event to the outbox in one transaction; the OutboxRelay claims the record and gives it to KafkaEventBus.publish (idempotent producer, acks=all), which writes it to the topic of its type, keyed by the order id; each consuming context is a consumer group, notifications and billing both receive every event, the two instances of billing share the partitions; the billing handler commits its mark and its work in one unit of work before the offset is committed; a record that keeps failing goes to the dead-letter topic of billing](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kafka-place-in-an-application.svg)
 
 `init --broker kafka` writes this wiring in the platform of the project: the bus is built by
 `platform/events/create-event-provider.ts`, keyed by `platform/events/aggregate-key-of.ts`,
@@ -73,7 +73,7 @@ to the outbox relay of `platform/events/start-outbox-relay.ts`, which runs
 ```ts
 // platform/messaging.module.ts
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { EventSubscribers, IntegrationEventPublisher, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { EventSubscribers, IntegrationEventPublisher, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore, type IntegrationEventDefinition } from '@ddd-ts-kit/events';
 import { KafkaEventBus } from '@ddd-ts-kit/kafka';
 
@@ -113,7 +113,13 @@ declare const deliveries: { add(value: number, attributes: Record<string, string
 ```ts
 // contexts/billing/application/integration/handlers/invoice-on-order-placed.integration-handler.ts
 import type { IntegrationEventDefinition } from '@ddd-ts-kit/events';
-import { CommandBus, systemActor, type Actor, type Command, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import {
+  CommandBus,
+  systemActor,
+  type Actor,
+  type Command,
+  type IntegrationEvent,
+} from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 
 @IntegrationEventHandler(orderPlaced, { consumer: 'billing.invoice-on-order-placed' })
@@ -138,8 +144,9 @@ declare const IssueInvoice: new (actor: Actor, orderId: string) => Command;
 
 ```ts
 // main.ts
-import { contextModule, createApplication, kernelModule } from '@ddd-ts-kit/di';
-import { Clock } from '@ddd-ts-kit/kernel';
+import { contextModule, kernelModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { OutboxRelay, OutboxStore } from '@ddd-ts-kit/events';
 import { aggregateOf, bus, messagingModule } from '@/platform/messaging.module';
 
@@ -279,14 +286,14 @@ Kafka orders the records of one partition, and the key chooses the partition. So
    consumer handles the records of a partition one at a time, and a failed record is retried
    **in place**, see below.
 
-![Two events of order 1, placed then paid: with the default key, the event id, they land on two partitions owned by two instances and paid may be handled before placed; with keyOf giving the order id, both land on one partition owned by one instance and are handled in the order of the log](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/kafka-keys-and-partitions.svg)
+![Two events of order 1, placed then paid: with the default key, the event id, they land on two partitions owned by two instances and paid may be handled before placed; with keyOf giving the order id, both land on one partition owned by one instance and are handled in the order of the log](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kafka-keys-and-partitions.svg)
 
 <!-- checked sample -->
 ```ts
 // platform/events/create-event-provider.ts
 import { OutboxRelay, type IntegrationEventDefinition, type OutboxStore } from '@ddd-ts-kit/events';
 import { KafkaEventBus } from '@ddd-ts-kit/kafka';
-import type { Clock, IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { Clock, IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 declare const orderPlaced: IntegrationEventDefinition<{ readonly orderId: string }>;
 declare const orderPaid: IntegrationEventDefinition<{ readonly orderId: string; readonly amount: number }>;
@@ -331,7 +338,12 @@ of one partition are never handled concurrently.
 4. A record whose value is not an envelope (unparseable, or without `id`, `type`, `version`,
    `occurredAt`) is poison: it goes straight to the dead-letter topic with
    `x-dead-reason: poison` and `x-error-code: POISON_MESSAGE`, and no handler sees it.
-5. Only codes travel: `x-error-code` is the `code` of the error or its class name. The message
+5. A record whose type has no handler left (they all unsubscribed) waits for the next handler:
+   its partition is paused until one subscribes or the bus closes, it counts as no attempt and
+   never goes to the dead-letter topic for it. The four brokers of the kit keep such a message
+   for the next handler. A record of a type the consumer never subscribed to, on a topic several
+   types share, is committed unhandled.
+6. Only codes travel: `x-error-code` is the `code` of the error or its class name. The message
    of an error is never logged, reported or attached, because it may quote payload data. The
    client logs messages and stacks of what it catches: the bus turns its logger off.
 
@@ -345,7 +357,7 @@ that follow a dead one are handled without it, and a replay brings it back late.
 that cannot tolerate that must stop on the dead letter itself (carry a version in the
 payload, refuse a gap).
 
-![Two records of order 1 on one partition, placed then paid: with a retry topic, the failed placed record is moved aside, paid is handled, and placed later, so paid is applied before placed; with the retry in place of this bus, the partition is paused for retry.delayMs while the other partitions keep flowing, placed is read again and handled, then paid; after retry.maxAttempts failed deliveries the record goes to the dead-letter topic and the partition moves on](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/kafka-retry-in-place.svg)
+![Two records of order 1 on one partition, placed then paid: with a retry topic, the failed placed record is moved aside, paid is handled, and placed later, so paid is applied before placed; with the retry in place of this bus, the partition is paused for retry.delayMs while the other partitions keep flowing, placed is read again and handled, then paid; after retry.maxAttempts failed deliveries the record goes to the dead-letter topic and the partition moves on](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/kafka-retry-in-place.svg)
 
 The bus decides from what the handler does, so a handler that hides its failure hides it from
 the bus too:
@@ -353,7 +365,7 @@ the bus too:
 <!-- checked sample -->
 ```ts
 import type { KafkaEventBus } from '@ddd-ts-kit/kafka';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 declare const bus: KafkaEventBus;
 declare const logger: { warn(message: string, fields: object): void };
@@ -432,7 +444,8 @@ cause is fixed:
 <!-- checked sample -->
 ```ts
 import { KafkaEventBus } from '@ddd-ts-kit/kafka';
-import { DeadLetterReports, type ErrorReporter, type EventSubscribers } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter, EventSubscribers } from '@ddd-ts-kit/kernel/application';
+import { DeadLetterReports } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare const deliveries: { add(value: number, attributes: Record<string, string>): void };
 declare const logger: { warn(message: string, fields: object): void };
@@ -486,10 +499,12 @@ holds its partition until a handler comes back or the bus closes.
 - **A handler must finish within `maxHandlingMs`** (`max.poll.interval.ms`, 5 minutes by
   default). Beyond it the member is taken for dead, its partitions move, and the record is
   handled twice, concurrently.
-- **A new group starts at the earliest record** of its topics (`startFrom: 'earliest'`): a
-  consumer deployed after the producers misses nothing, and a consumer added a year later
-  reads a year of retained events. Choose `latest` deliberately, knowing that what is
-  published between the creation of the group and its first assignment is then skipped.
+- **A new group starts at the earliest record** of its topics (`startFrom: 'beginning'`, the
+  default of every broker of the kit that has a history): a consumer deployed after the
+  producers misses nothing, and a consumer added a year later reads a year of retained events.
+  Choose `startFrom: 'end'` deliberately, knowing that what is published between the creation
+  of the group and its first assignment is then skipped. The former words `earliest` and
+  `latest` are refused at construction with `START_FROM_REFUSED`, which names the new one.
 - **A retry runs every handler of the type again**, those that succeeded included, when
   several handlers of one consumer subscribe to the same type. Each must be idempotent.
 - **A batch is not atomic.** When `publish` rejects, some records may have been written. The

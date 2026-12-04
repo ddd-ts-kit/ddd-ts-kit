@@ -2,7 +2,7 @@ import { AssertionError } from 'node:assert';
 import { runInNewContext } from 'node:vm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DomainError } from '@ddd-ts-kit/kernel';
-import { given, resetSequences, scenario } from '../src';
+import { given, recordedBy, resetSequences, scenario, withoutRecordedEvents } from '../src';
 import { aLine, anOrder } from './support/builders';
 import { EmptyOrder, Order, OrderAlreadyPaid, OrderPaid, at } from './support/order';
 
@@ -30,6 +30,28 @@ describe('given / when / then', () => {
     given(order)
       .when((o) => o.pay(at))
       .thenEventNames(['ordering.order.paid']);
+  });
+
+  it('reads what an aggregate recorded, and leaves it on the aggregate: the arrangement, then the act', () => {
+    const order = anOrder().build();
+
+    expect(recordedBy(order).map((event) => event.name)).toEqual(['ordering.order.placed']);
+
+    given(order)
+      .when((o) => o.pay(at))
+      .thenEventNames(['ordering.order.paid']);
+
+    expect(recordedBy(order).map((event) => event.name)).toEqual(['ordering.order.placed', 'ordering.order.paid']);
+  });
+
+  it('hands an aggregate with nothing left to announce, for a spec that reads the events of its own act', () => {
+    const order = withoutRecordedEvents(anOrder().build());
+
+    expect(recordedBy(order)).toEqual([]);
+
+    order.pay(at);
+
+    expect(recordedBy(order)).toEqual([new OrderPaid(order.id, at, 10)]);
   });
 
   it('accepts a builder as the given state', () => {
@@ -79,6 +101,59 @@ describe('given / when / then', () => {
 
     aPlacedOrder.when((order) => order.pay(at)).thenEventNames(['ordering.order.paid']);
     aPlacedOrder.when((order) => order.pay(at)).thenEventNames(['ordering.order.paid']);
+  });
+});
+
+describe('an aggregate already built, given once', () => {
+  it('refuses a second when, which would act on what the first one left', () => {
+    const placed = given(anOrder().build());
+
+    placed.when((order) => order.pay(at)).thenEventNames(['ordering.order.paid']);
+
+    expect(() => placed.when((order) => order.pay(at))).toThrow(
+      new TypeError(
+        'given(aggregate) runs one when: this one would act on the aggregate the first one changed. Give its builder, or scenario(() => aggregate), to start each when from a fresh one.',
+      ),
+    );
+  });
+
+  it('replays from a fresh aggregate when it is given the builder', () => {
+    const placed = given(anOrder());
+
+    placed.when((order) => order.pay(at)).thenEventNames(['ordering.order.paid']);
+    placed.when((order) => order.pay(at)).thenEventNames(['ordering.order.paid']);
+  });
+});
+
+describe('what a refused action left behind', () => {
+  const payingTwice = () =>
+    given(anOrder()).when((order) => {
+      order.pay(at);
+      order.pay(at);
+    });
+
+  it('asserts that a refusal recorded nothing, once the error was asserted', () => {
+    given(anOrder().paid())
+      .when((order) => order.pay(at))
+      .thenError('ORDER_ALREADY_PAID')
+      .thenNoEvent()
+      .thenEventNames([])
+      .thenEvents([]);
+  });
+
+  it('reads the events recorded before the throw, once the error was asserted', () => {
+    payingTwice().thenError(OrderAlreadyPaid).thenEventNames(['ordering.order.paid']).thenEvents([OrderPaid]);
+
+    expect(failureOf(() => payingTwice().thenError(OrderAlreadyPaid).thenNoEvent())).toContain(
+      'Expected no event.\nRecorded:\n  1. ordering.order.paid',
+    );
+  });
+
+  it('reads them after an asynchronous when too', async () => {
+    await given(anOrder().paid())
+      .when(async (order) => order.pay(at))
+      .thenError('ORDER_ALREADY_PAID')
+      .thenNoEvent();
   });
 });
 

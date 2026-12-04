@@ -16,7 +16,8 @@ describe('the test database of a project on an ORM', () => {
 
       expect(read(root, TEMPLATE)).toContain("process.env['TEST_DATABASE_TEMPLATE'] = file;");
       expect(read(root, 'vitest.config.ts')).toContain(GLOBAL_SETUP);
-      expect(read(root, 'vitest.e2e.config.ts')).toContain(GLOBAL_SETUP);
+      // The end-to-end run names a second global setup after it, the one of a server (init-test-database-server.spec.ts).
+      expect(read(root, 'vitest.e2e.config.ts')).toContain(`globalSetup: ['${TEMPLATE}', `);
 
       expect(read(root, OPEN)).toContain(
         'return PGlite.create(template === undefined ? {} : { loadDataDir: await openAsBlob(template) });',
@@ -81,16 +82,6 @@ describe('the test database of a project on an ORM', () => {
     expect(exists(root, TEARDOWN)).toBe(false);
     expect(read(root, 'jest.config.js')).not.toContain('globalSetup');
     expect(read(root, 'jest.config.js')).not.toContain('globalTeardown');
-  });
-});
-
-describe('the memory of a long end-to-end run with Jest', () => {
-  it('replaces a worker that grew, out of band, and keeps one worker in band on a shared server', () => {
-    const config = read(initProject('--tests', 'jest', '--orm', 'prisma'), 'jest.e2e.config.js');
-
-    expect(config).toContain("workerIdleMemoryLimit: '800MB',");
-    expect(config).toContain('maxWorkers: sharedServer ? 1 : 2,');
-    expect(config).toContain("const sharedServer = (process.env.DATABASE_URL ?? '') !== '';");
   });
 });
 

@@ -65,10 +65,11 @@ The three hooks, in the composition root:
 
 <!-- checked sample -->
 ```ts
-import { createApplication, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import type { Route } from '@ddd-ts-kit/http';
 import { mountExpress } from '@ddd-ts-kit/http/express';
-import { ExecutionScope, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { traceApplication, tracedPublisher, tracedRoutes } from '@ddd-ts-kit/tracing';
 import express from 'express';
 
@@ -129,7 +130,7 @@ counted and searched; fields can be filtered.
 
 <!-- checked sample -->
 ```ts
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 
 declare const logger: Logger;
 declare const appointmentId: string;
@@ -163,13 +164,19 @@ produce a duration histogram (`<name>_duration_ms`) and a total counter (`<name>
 Both add `outcome` (`success` or `failure`); the counter also carries `error_code` on a failure
 that has one.
 
+Gauges give a depth: the outbox relay sets `outbox_pending`, `outbox_failed` and
+`outbox_dead` from `store.stats()` after each tick, and the worker of the background jobs sets
+`jobs_waiting`, `jobs_running` and `jobs_dead` for each queue, labelled `queue`, at most once per
+poll. A generated project binds the port to `openTelemetryMetrics()` of the tracing package, and
+the series leave by OTLP with the spans when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
+
 The rule that matters most for metrics is cardinality: **a label value comes from a small
 closed set, never an identifier**. A label holding an appointment id creates one time series
 per appointment and takes the metrics backend down. Identifiers belong to logs and traces.
 
 <!-- checked sample -->
 ```ts
-import type { Metrics } from '@ddd-ts-kit/kernel';
+import type { Metrics } from '@ddd-ts-kit/kernel/application';
 
 declare const metrics: Metrics;
 declare const appointmentId: string;
@@ -199,7 +206,7 @@ repositories, which simply throw:
 
 <!-- checked sample -->
 ```ts
-import type { ErrorReporter } from '@ddd-ts-kit/kernel';
+import type { ErrorReporter } from '@ddd-ts-kit/kernel/application';
 
 declare const reporter: ErrorReporter;
 declare const sms: { send(phone: string, text: string): Promise<void> };
@@ -242,14 +249,19 @@ trace in the tracing backend.
 |---|---|---|
 | span | class, method, context, kind, error class, domain error code; on the root: correlation id, origin | arguments, results, error messages, URLs with query values, anything about the actor |
 | metric | names from the code, outcome, error code | identifiers of any kind |
-| log line | the above, plus actor id, tenant id, correlation and trace ids | credentials (redacted by the adapters), payloads; error messages are kept by default and can be scrubbed |
-| error report | the error with its stack, origin, operation, correlation and trace ids, actor id | email, name, address, request bodies, local variables; the tenant only on request |
+| log line | the above, plus actor id, tenant id, correlation and trace ids | credentials (redacted by the three loggers of the kit, `stdout`, pino and winston, whatever the case of the key), payloads; error messages are kept by default and can be scrubbed |
+| error report | the error with its type, code and stack, its message with the values a failed statement quotes redacted, origin, operation, correlation and trace ids, actor id | email, name, address, request bodies, local variables, the values a failed statement quotes; the tenant only on request |
 
 The asymmetry is deliberate. Nothing personal becomes a span attribute, because traces are
 exported widely and sampled by tools nobody audits; the actor and tenant ids stay in log
 fields, where retention is the project's own. Messages of unexpected errors are the first place
 where personal data leaks (a driver quotes the row it refused), which is why spans drop them
-always and the logger and error tracker adapters offer to drop them.
+always and the logger and error tracker adapters offer to drop them. The error tracker keeps the
+message by default, since it is what an issue is read for, and redacts in it the values a failed
+statement quotes (the parameters of Drizzle, the key of a violated constraint, the row a check
+refused, a value the server could not read, the arguments of a call Prisma refused) while the
+statement stays; `SENTRY_SCRUB_MESSAGES=true` (`scrubMessages: true` of `initSentry`) drops the
+message of every error that is not a `DomainError`, for a tracker hosted by a third party.
 
 ## Limits and when not to use it
 
@@ -267,8 +279,9 @@ always and the logger and error tracker adapters offer to drop them.
 - **Asynchronous logging can lose the last lines** of a process killed without a handler. The
   pino adapter documents the trade-off and keeps synchronous writes by default.
 - **The privacy rule is a convention of the kit's own aspects and adapters.** A message you
-  write yourself, or a field you add, is yours to keep clean. Redaction matches key names
-  exactly and one level deep.
+  write yourself, or a field you add, is yours to keep clean. Redaction matches the names of
+  `CREDENTIAL_KEYS` whatever their case, at the top of a line and one level below, never deeper
+  nor inside a list.
 - **Observability does not replace tests or the audit trail**, and it costs: spans, lines and
   series are stored and billed. Start with the middleware-level signals and add detail where an
   incident showed it was missing.

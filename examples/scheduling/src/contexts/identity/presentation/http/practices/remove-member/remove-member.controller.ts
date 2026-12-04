@@ -1,5 +1,5 @@
 import { acceptedSchema, Controller, type Accepted, type HttpRequest } from '@ddd-ts-kit/http';
-import type { CommandBus } from '@ddd-ts-kit/kernel';
+import type { CommandBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { RemoveMemberCommand } from '@/contexts/identity/application/commands/remove-member/remove-member.command';
 import { RemoveMemberParams } from '@/contexts/identity/presentation/http/practices/remove-member/remove-member.params';

@@ -1,13 +1,18 @@
 import { governedCoverage, unaffectedContexts } from '@ddd-ts-kit/testing/coverage';
 {{#if decorators.standard}}
-import { decorators } from '@ddd-ts-kit/testing/vitest';
+import { decoratorCoverage, decorators } from '@ddd-ts-kit/testing/vitest';
 {{/if}}
 {{#if decorators.legacy}}
 import { decoratorCoverage } from '@ddd-ts-kit/testing/vitest';
 {{/if}}
 import { configDefaults, defineConfig, type TestProjectInlineConfiguration } from 'vitest/config';
 
-const INTEGRATION_SPECS = '{{config.contextsDir}}/*/test/integration/**/*.spec.ts';
+// The integration specs of a context, and of a module of its model that holds its tests.
+const INTEGRATION_SPECS = [
+  '{{config.contextsDir}}/*/test/integration/**/*.spec.ts',
+  '{{config.contextsDir}}/*/*/test/integration/**/*.spec.ts',
+];
+
 const INTEGRATION_MODE = 'integration';
 // A pull request names the contexts its change reaches (DDD_TS_KIT_AFFECTED, from `ddd-ts-kit affected`): the specs of the others are left to the default branch.
 const NOT_AFFECTED = unaffectedContexts().map((directory) => `${directory}**`);
@@ -19,7 +24,7 @@ const UNIT_PROJECT: TestProjectInlineConfiguration = {
   test: {
     name: 'unit',
     include: ['{{config.sourceRoot}}/**/*.spec.ts', 'test/architecture/**/*.spec.ts'],
-    exclude: [INTEGRATION_SPECS, ...NOT_AFFECTED],
+    exclude: [...INTEGRATION_SPECS, ...NOT_AFFECTED],
     // The unit specs share no state: each worker runs them in one module graph, the declarations of a context evaluated once rather than once per spec file. `isolate: true` gives each file its own graph again.
     isolate: false,
   },
@@ -29,7 +34,7 @@ const INTEGRATION_PROJECT: TestProjectInlineConfiguration = {
   extends: true,
   test: {
     name: INTEGRATION_MODE,
-    include: [INTEGRATION_SPECS],
+    include: INTEGRATION_SPECS,
     exclude: NOT_AFFECTED,
 {{#if persistence.hasDatabase}}
     globalSetup: ['test/support/test-database-template.ts'],
@@ -44,8 +49,8 @@ const INTEGRATION_PROJECT: TestProjectInlineConfiguration = {
 
 export default defineConfig(({ mode }) => ({
   {{#if decorators.standard}}
-  // Vitest does not lower standard (TC39) decorators, which every class of a declared context carries: the compiler the project builds with does.
-  plugins: [decorators({ compiler: '@typescript/native' })],
+  // Vitest does not lower standard (TC39) decorators, which every class of a declared context carries: the compiler the project builds with does. What it writes to apply them holds closures no spec calls, kept out of the measure.
+  plugins: [decorators({ compiler: '@typescript/native' }), decoratorCoverage()],
   {{/if}}
   {{#if decorators.legacy}}
   // Under `emitDecoratorMetadata` the transform guards every type a decorated class names with a branch no test can take: the statements that apply decorators are kept out of the measure.
@@ -57,6 +62,8 @@ export default defineConfig(({ mode }) => ({
     // The integration project has no spec before the first repository or adapter of the project: its run passes until then.
     passWithNoTests: mode === INTEGRATION_MODE,
     ...WORKERS,
+    // Before each test the sequences of the builders start again at 1 and the data generator at its seed: no value depends on the order of the tests of a file.
+    setupFiles: ['@ddd-ts-kit/testing/setup/vitest'],
     // Each spec file is held to the time budget of its level ("budget" in ddd-ts-kit.config.json, the reference when it is absent): the slowest named at the end of the run, a file over its budget fails it.
     // The reporters Vitest picks itself (a terse one under a coding agent), and the budget one after them.
     reporters: [...configDefaults.reporters, '@ddd-ts-kit/testing/budget/vitest'],

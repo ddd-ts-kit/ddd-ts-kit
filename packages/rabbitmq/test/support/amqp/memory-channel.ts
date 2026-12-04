@@ -34,9 +34,9 @@ export class MemoryChannel extends DeclaringChannel implements ConfirmChannel, C
   constructor(
     broker: BrokerState,
     private readonly owner: ChannelOwner,
-    private readonly wire: Wire,
+    wire: Wire,
   ) {
-    super(broker);
+    super(broker, wire);
   }
 
   async close(): Promise<void> {
@@ -146,6 +146,7 @@ export class MemoryChannel extends DeclaringChannel implements ConfirmChannel, C
   }
 
   async get(queue: string, options: Options.Get = {}): Promise<GetMessage | false> {
+    await this.wire.answered('get');
     const found = this.existingQueue(queue);
     const message = found.take();
 

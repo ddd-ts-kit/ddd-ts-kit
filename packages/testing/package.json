@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/testing",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "Readable tests without mocks: test data builders, given/when/then scenarios and contract suites shared by fakes and real adapters.",
   "keywords": [
     "ddd",
@@ -17,11 +17,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/testing"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/testing/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/testing/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -71,25 +71,38 @@
     "./mutation": {
       "types": "./dist/mutation.d.ts",
       "default": "./dist/mutation.js"
+    },
+    "./setup/vitest": {
+      "types": "./dist/setup-vitest.d.ts",
+      "default": "./dist/setup-vitest.js"
+    },
+    "./setup/jest": {
+      "types": "./dist/setup-jest.d.ts",
+      "default": "./dist/setup-jest.js"
     }
   },
   "files": [
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.105.0"
+    "@ddd-ts-kit/kernel": "0.119.0"
   },
   "devDependencies": {
-    "@ddd-ts-kit/aspects": "0.105.0",
-    "@ddd-ts-kit/events": "0.105.0",
+    "@ddd-ts-kit/aspects": "0.119.0",
+    "@ddd-ts-kit/events": "0.119.0",
     "@faker-js/faker": "^10.6.0",
-    "@ddd-ts-kit/scheduling": "0.105.0"
+    "@ddd-ts-kit/scheduling": "0.119.0",
+    "vitest": "^5.1.1"
   },
   "peerDependencies": {
-    "@faker-js/faker": ">=9.0.0"
+    "@faker-js/faker": ">=9.0.0",
+    "vitest": ">=3.0.0"
   },
   "peerDependenciesMeta": {
     "@faker-js/faker": {
+      "optional": true
+    },
+    "vitest": {
       "optional": true
     }
   }

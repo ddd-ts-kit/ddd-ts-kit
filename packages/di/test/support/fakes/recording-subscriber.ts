@@ -3,7 +3,7 @@ import type {
   IntegrationEventCallback,
   IntegrationEventSubscriber,
   Subscription,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 
 /** A subscriber of its own, in memory: remembers what subscribed to it and delivers on demand. */
 export class RecordingSubscriber implements IntegrationEventSubscriber {

@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 
 /** An envelope using everything a provider has to carry: nesting, null, offset, trace. */
 export function fullEnvelope(event: IntegrationEvent): IntegrationEvent {

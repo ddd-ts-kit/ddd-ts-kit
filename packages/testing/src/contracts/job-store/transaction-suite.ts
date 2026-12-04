@@ -1,5 +1,5 @@
 import { ContractSuite } from '../contract-suite';
-import { failureOf } from '../failure-of';
+import { failureOf } from '../../scenarios/failure-of';
 import { aJob } from './a-job';
 import { LEASE_MS, NOW, QUEUE } from './job-fixtures';
 import type { JobStoreUnderContract } from './job-store-under-contract';
@@ -36,7 +36,11 @@ export class TransactionSuite extends ContractSuite<StoreInUnitOfWork> {
         }),
       );
 
-      this.expect(failure instanceof CommandRefused).toBe(true);
+      this.holds(
+        failure instanceof CommandRefused,
+        `the unit of work did not reject with the failure of its work: got ${String(failure)}`,
+      );
+
       this.expect(await this.subject.store.find('job-1')).toBe(undefined);
       this.expect(await this.claimed()).toEqual([]);
     });
@@ -54,7 +58,11 @@ export class TransactionSuite extends ContractSuite<StoreInUnitOfWork> {
 
       await failureOf(() =>
         this.subject.unitOfWork.run(async () => {
-          this.expect(await this.subject.store.cancel('job-1', NOW)).toBe(true);
+          this.holds(
+            await this.subject.store.cancel('job-1', NOW),
+            'the cancellation of a waiting job answered false inside the unit of work',
+          );
+
           throw new CommandRefused();
         }),
       );
@@ -77,7 +85,7 @@ export class TransactionSuite extends ContractSuite<StoreInUnitOfWork> {
     this.it('leaves the job dead when the unit of work that revived it rolled back', async () => {
       await this.subject.store.add(aJob('job-1'));
       await this.claimed();
-      await this.subject.store.fail({ id: 'job-1', attempt: 1 }, { errorCode: 'X', retryAt: null, at: NOW });
+      await this.subject.store.fail({ id: 'job-1', claim: 1 }, { errorCode: 'X', retryAt: null, at: NOW });
 
       await failureOf(() =>
         this.subject.unitOfWork.run(async () => {

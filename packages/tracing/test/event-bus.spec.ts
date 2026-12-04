@@ -1,5 +1,6 @@
 import { ROOT_CONTEXT, SpanKind, SpanStatusCode, context, trace } from '@opentelemetry/api';
-import { InMemoryEventBus, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   captureTraceparent,
@@ -244,7 +245,7 @@ describe('tracedSubscriber', () => {
       throw new Error('cannot bill jane@example.org');
     });
 
-    await expect(bus.publish([orderPlaced()])).rejects.toThrow(AggregateError);
+    await expect(bus.publish([orderPlaced()])).rejects.toThrow('cannot bill jane@example.org');
 
     const span = tracing.span('process ordering.order.placed');
 

@@ -1,6 +1,8 @@
-import { CONCURRENCY_CONFLICT, type EventSourcingStores } from '@ddd-ts-kit/kernel';
+import type { EventSourcingStores } from '@ddd-ts-kit/kernel/event-sourcing';
 import { ContractSuite } from '../contract-suite';
-import { failureOf } from '../failure-of';
+import { failureOf } from '../../scenarios/failure-of';
+import { conflictOf } from '../conflict-of';
+import { STALE_WRITE } from '../stale-write';
 
 type Companions = Pick<EventSourcingStores, 'snapshots' | 'checkpoints' | 'subjectKeys'>;
 
@@ -38,7 +40,7 @@ export class CompanionStoresSuite extends ContractSuite<Companions> {
       const stale = await failureOf(() => checkpoints.advance('shipping.weights', 4, 12));
       const fresh = await failureOf(() => checkpoints.advance('shipping.labels', 3, 5));
 
-      this.expect([codeOf(stale), codeOf(fresh)]).toEqual([CONCURRENCY_CONFLICT, CONCURRENCY_CONFLICT]);
+      this.expect([conflictOf(stale), conflictOf(fresh)]).toEqual([STALE_WRITE, STALE_WRITE]);
       this.expect(await checkpoints.position('shipping.weights')).toBe(9);
       this.expect(await checkpoints.position('shipping.labels')).toBe(0);
     });
@@ -63,14 +65,20 @@ export class CompanionStoresSuite extends ContractSuite<Companions> {
       this.expect(await subjectKeys.keyFor('patient-1')).toEqual(first);
       this.expect(await subjectKeys.find(first.id)).toEqual(first);
       this.expect(Buffer.from(first.material, 'base64').length).toBe(32);
-      this.expect(await subjectKeys.erase('patient-1')).toBe(true);
+
+      this.holds(await subjectKeys.erase('patient-1'), 'the erasure of a subject that holds a key answered false');
+
       this.expect(await subjectKeys.find(first.id)).toBe(undefined);
-      this.expect(await subjectKeys.erase('patient-1')).toBe(false);
-      this.expect((await subjectKeys.keyFor('patient-1')).id === first.id).toBe(false);
+
+      this.holds(
+        !(await subjectKeys.erase('patient-1')),
+        'the erasure of a subject whose key is already erased answered true',
+      );
+
+      this.holds(
+        (await subjectKeys.keyFor('patient-1')).id !== first.id,
+        'a subject that was erased was given its old key again',
+      );
     });
   }
-}
-
-function codeOf(failure: unknown): unknown {
-  return typeof failure === 'object' && failure !== null && 'code' in failure ? failure.code : undefined;
 }

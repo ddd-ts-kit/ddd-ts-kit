@@ -95,7 +95,7 @@ describe('generate background-job, in the declared style', () => {
 
 const REMIND_COMMAND = `${BILLING}/application/commands/remind-invoices/remind-invoices.command.ts`;
 
-const REMIND_WITH_INPUTS = `import { Command } from '@ddd-ts-kit/kernel';
+const REMIND_WITH_INPUTS = `import { Command } from '@ddd-ts-kit/kernel/application';
 
 export class RemindInvoicesCommand extends Command<void> {
   constructor(
@@ -211,11 +211,15 @@ describe('generate process', () => {
 
     expect(process).toContain("static readonly processName = 'billing.dunning';");
     expect(process).toContain("static readonly timeoutJob = 'billing.dunning-timeout';");
-    expect(process).toContain("import type { ProcessDecision, ProcessManager } from '@ddd-ts-kit/kernel';");
+    expect(process).toContain("import type { ProcessDecision, ProcessManager } from '@ddd-ts-kit/kernel/application';");
 
     expect(read(root, TIMEOUT_JOB)).toContain(
-      'await this.processes.timeout(DunningProcess, delivered, (current) => this.process.timedOut(due.timeout, current));',
+      'await this.processes.timeout(DunningProcess, delivered, (current) => this.dunning.timedOut(due.timeout, current));',
     );
+
+    // The global `process` of Node keeps its name: the process manager is named after its concept.
+    expect(read(root, TIMEOUT_JOB)).toContain('private readonly dunning = new DunningProcess();');
+    expect(read(root, PROCESS_SPEC)).toContain('const dunning = new DunningProcess();');
   });
 
   it('tests the decisions given a state, and the timeout through the queue of the test application', () => {

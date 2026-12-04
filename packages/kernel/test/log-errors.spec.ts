@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { DomainError } from '../src';
 import {
-  DomainError,
-  InMemoryLogger,
-  NoopLogger,
   SCRUBBED_MESSAGE,
   UNWRITABLE_FIELDS,
   describeError,
@@ -11,9 +9,10 @@ import {
   identifyError,
   type LogFields,
   type Logger,
-} from '../src';
+} from '../src/application';
+import { InMemoryLogger, NoopLogger } from '../src/infrastructure';
 
-declare module '../src/index.js' {
+declare module '../src/application' {
   interface LogFields {
     error?: Error;
   }

@@ -32,14 +32,19 @@ interface CancellationReason {
 
 export class AppointmentCancelled extends NamedDomainEvent('appointments.appointment.cancelled') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly reason: CancellationReason,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 ```
+
+The base carries what every event says: the id of its aggregate, kept as text whatever the type of
+that id, and the instant. An event that says nothing more needs no constructor, `class
+AppointmentBooked extends NamedDomainEvent('..') {}` is built `new AppointmentBooked(id, at)`; one
+that carries facts declares them after the two and hands those to `super`.
 
 The name is written once, in `extends NamedDomainEvent('..')`: the class carries it as `eventName` and every event as `name`, both typed with the literal, and every reaction is
 attached by it, `@DomainEventHandler(AppointmentCancelled)` reads it from the class it is given
@@ -61,11 +66,11 @@ import { AggregateRoot, DomainRefusal, NamedDomainEvent } from '@ddd-ts-kit/kern
 
 class AppointmentCancelled extends NamedDomainEvent('appointments.appointment.cancelled') {
   constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
+    aggregateId: string,
+    occurredAt: Date,
     readonly reason: string,
   ) {
-    super();
+    super(aggregateId, occurredAt);
   }
 }
 
@@ -113,7 +118,7 @@ The life of a domain event:
   handler has returned they are dispatched in recording order, inside the transaction, before
   the commit ([ARCHITECTURE.md](../ARCHITECTURE.md), section 4, "Domain events"). Every handler
   sees every save of the command. The handlers and the outbox commit or roll back with the
-  state change. A command handler only saves: it never calls `pullEvents()` and receives no
+  state change. A command handler only saves: it never calls `takeRecordedEvents()` and receives no
   dispatcher (`domain-events/dispatched-on-save`).
 - A handler runs **before the commit** by default, and may only have effects the transaction
   covers. One whose effect is outside the database is declared `phase: 'after-commit'`: it runs
@@ -315,7 +320,8 @@ A handler then reads as the use case:
 <!-- checked sample -->
 ```ts
 // contexts/appointments/application/commands/cancel-appointment/cancel-appointment.handler.ts
-import { AggregateRoot, AuthorizedCommand, DomainRefusal, Repository, type Actor, type Clock } from '@ddd-ts-kit/kernel';
+import { AggregateRoot, DomainRefusal, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler } from '@ddd-ts-kit/kernel/declarations';
 
 // from the domain and the command file of the use case, declared here so that the sample stands alone
@@ -366,7 +372,7 @@ appointment.cancel(command.reason, this.clock.now());
 appointment.cancel(command.reason, this.clock.now());
 ```
 
-The handler never calls `pullEvents()` and never publishes: the save hands the recorded events
+The handler never calls `takeRecordedEvents()` and never publishes: the save hands the recorded events
 over, and the unit of work dispatches them.
 
 ## Factories
@@ -389,14 +395,7 @@ The constructor is private so that these are the only ways in:
 // contexts/appointments/domain/aggregates/appointment.aggregate.ts (the ways in)
 import { AggregateRoot, DomainRefusal, NamedDomainEvent } from '@ddd-ts-kit/kernel';
 
-class AppointmentBooked extends NamedDomainEvent('appointments.appointment.booked') {
-  constructor(
-    readonly aggregateId: string,
-    readonly occurredAt: Date,
-  ) {
-    super();
-  }
-}
+class AppointmentBooked extends NamedDomainEvent('appointments.appointment.booked') {}
 
 // appointments.codes.ts
 const AppointmentsCodes = {

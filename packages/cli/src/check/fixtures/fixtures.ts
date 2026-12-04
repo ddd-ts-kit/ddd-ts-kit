@@ -26,6 +26,7 @@ import { EVENTS_FIXTURES } from './events-fixtures';
 import { EXTENSION_FIXTURES } from './extension-fixtures';
 import { EXTRACTABLE_FIXTURES } from './extractable-fixtures';
 import { FILES_FIXTURES } from './files-fixtures';
+import { UPLOAD_FIXTURES } from './upload-fixtures';
 import { GOVERNANCE_FIXTURES } from './governance-fixtures';
 import { IMPORTS_FIXTURES } from './imports-fixtures';
 import { LANGUAGE_FIXTURES } from './language-fixtures';
@@ -36,12 +37,14 @@ import { LAYER_FIXTURES } from './layer-fixtures';
 import { LAYOUT_FIXTURES } from './layout-fixtures';
 import { LIFECYCLE_FIXTURES } from './lifecycle-fixtures';
 import { MODULE_FIXTURES } from './module-fixtures';
+import { SHARED_FOLDER_FIXTURES } from './shared-folder-fixtures';
 import { NAMED_REFUSAL_FIXTURES } from './named-refusal-fixtures';
 import { NAMING_FIXTURES } from './naming-fixtures';
 import { NEST_CONTROLLERS_FIXTURES } from './nest-controllers-fixtures';
 import { NEST_FIXTURES } from './nest-fixtures';
 import { OUTBOX_FIXTURES } from './outbox-fixtures';
 import { PERSISTENCE_FIXTURES } from './persistence-fixtures';
+import { READ_MODEL_LISTED_FIXTURES } from './read-model-listed-fixtures';
 import { PORTS_FIXTURES } from './ports-fixtures';
 import { ROLE_FOLDER_FIXTURES } from './role-folder-fixtures';
 import { PURITY_FIXTURES } from './purity-fixtures';
@@ -50,6 +53,7 @@ import { SHARED_KERNEL_FIXTURES } from './shared-kernel-fixtures';
 import { SCHEMA_FIXTURES } from './schema-fixtures';
 import { STANDARD_FIXTURES } from './standard-fixtures';
 import { PRIVACY_FIXTURES } from './privacy-fixtures';
+import { PRIVACY_SNAPSHOT_FIXTURES } from './privacy-snapshot-fixtures';
 import { TENANCY_FIXTURES } from './tenancy-fixtures';
 import { TEST_FIXTURES } from './test-fixtures';
 import { TRACING_FIXTURES } from './tracing-fixtures';
@@ -94,6 +98,7 @@ export const FIXTURES: readonly Fixture[] = [
   ...EXTENSION_FIXTURES,
   ...EXTRACTABLE_FIXTURES,
   ...FILES_FIXTURES,
+  ...UPLOAD_FIXTURES,
   ...GOVERNANCE_FIXTURES,
   ...IMPORTS_FIXTURES,
   ...LANGUAGE_FIXTURES,
@@ -104,10 +109,12 @@ export const FIXTURES: readonly Fixture[] = [
   ...LAYOUT_FIXTURES,
   ...LIFECYCLE_FIXTURES,
   ...MODULE_FIXTURES,
+  ...SHARED_FOLDER_FIXTURES,
   ...NAMING_FIXTURES,
   ...BUSINESS_NAME_FIXTURES,
   ...OUTBOX_FIXTURES,
   ...PERSISTENCE_FIXTURES,
+  ...READ_MODEL_LISTED_FIXTURES,
   ...PORTS_FIXTURES,
   ...PURITY_FIXTURES,
   ...SCHEDULING_FIXTURES,
@@ -116,6 +123,7 @@ export const FIXTURES: readonly Fixture[] = [
   ...NEST_CONTROLLERS_FIXTURES,
   ...TENANCY_FIXTURES,
   ...PRIVACY_FIXTURES,
+  ...PRIVACY_SNAPSHOT_FIXTURES,
   ...TEST_FIXTURES,
   ...TRACING_FIXTURES,
   ...TREE_FIXTURES,

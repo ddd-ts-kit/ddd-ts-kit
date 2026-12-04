@@ -1,11 +1,13 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from '{{tests.module}}';
 {{#if queue.processTable}}
-import { FixedExecutionScope, executionContext, systemActor } from '@ddd-ts-kit/kernel';
+import { executionContext, systemActor } from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 {{/if}}
 {{#unless queue.processTable}}
 {{#if tenancy.any}}
 {{#if eventSourcing.on}}
-import { FixedExecutionScope, executionContext, systemActor } from '@ddd-ts-kit/kernel';
+import { executionContext, systemActor } from '@ddd-ts-kit/kernel/application';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 {{/if}}
 {{/if}}
 {{/unless}}
@@ -93,7 +95,7 @@ eventStoreContract(runner, {
 jobStoreContract(runner, {
   name: 'The job store of the platform',
   createStore: async () => (await emptied()).jobs,
-  unitOfWork: () => database.persistence.unitOfWork,
+  createUnitOfWork: () => database.persistence.unitOfWork,
 });
 {{/if}}
 {{#if queue.processTable}}
@@ -116,9 +118,9 @@ const work = new FixedExecutionScope(
 processStoreContract(runner, {
   name: 'The process store of the platform',
   createStore: async () => (await emptied()).processes(work),
-  unitOfWork: () => database.persistence.unitOfWork,
+  createUnitOfWork: () => database.persistence.unitOfWork,
 {{#if tenancy.any}}
-  storeInTenant: (scope) => database.persistence.processes(scope),
+  createStoreInTenant: (scope) => database.persistence.processes(scope),
 {{/if}}
 });
 {{/if}}

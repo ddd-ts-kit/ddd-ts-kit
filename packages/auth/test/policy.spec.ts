@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, FixedExecutionScope, anonymousActor, executionContext } from '@ddd-ts-kit/kernel';
+import { anonymousActor, executionContext } from '@ddd-ts-kit/kernel/application';
+import { FixedClock, FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import {
   PolicyAccess,
   AuthorizationSetupError,

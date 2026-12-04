@@ -1,14 +1,14 @@
 import { Readable } from 'node:stream';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
-  FixedExecutionScope,
-  InMemoryFileStorage,
   executionContext,
   personalFields,
   systemActor,
   type ErasureMode,
   type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { personalDataRetentionContract } from '@ddd-ts-kit/testing/contracts';
 import { KnexPersonalDataErasure, createKnexUnitOfWork, type TenantTableTarget } from '../src';
 import { rowsExpired } from '../src/personal-data/rows-expired';
@@ -98,7 +98,7 @@ const rowsOfTenant = (tenant: string): Promise<PersonRow[]> =>
 for (const erasure of ['row', 'pseudonymise'] as const) {
   personalDataRetentionContract<PersonRow>(runner, {
     name: `KnexPersonalDataErasure, the retention, ${erasure}`,
-    create: async () => {
+    createRetention: async () => {
       await database.truncate();
 
       return {

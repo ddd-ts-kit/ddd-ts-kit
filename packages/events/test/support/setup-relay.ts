@@ -1,4 +1,4 @@
-import { FixedClock } from '@ddd-ts-kit/kernel';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryOutboxStore, OutboxRelay, type OutboxRelayFailure } from '../../src';
 import { at } from './events';
 import { FlakyPublisher } from './flaky-publisher';

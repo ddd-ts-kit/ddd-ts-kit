@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FixedClock } from '@ddd-ts-kit/kernel';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { repositoryContract } from '@ddd-ts-kit/testing/contracts';
 import { createPrismaUnitOfWork } from '../../src';
 import { createDatabase, type TestDatabase } from '../support/database';
@@ -39,6 +39,7 @@ repositoryContract<Invoice>(
     },
     createAggregate: () => Invoice.draft(`inv-${(next += 1)}`, next * 100),
     createAggregateTaking: (holder) => Invoice.draft(`inv-${(next += 1)}`, holder.state.amount),
+    createAggregateAgain: (first) => Invoice.draft(first.id, first.state.amount),
     mutate: (invoice) => invoice.addCharge(50),
     idOf: (invoice) => invoice.id,
     stateOf: (invoice) => invoice.state,

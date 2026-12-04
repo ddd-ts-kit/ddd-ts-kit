@@ -1,6 +1,6 @@
+import type { Location } from '@ddd-ts-kit/architecture';
 import type { Scan } from '../scan/scan';
 import type { Structure } from '../structure/read-structure';
-import type { Location } from './location';
 import type { ResolvedImport } from './resolved-import';
 
 export interface SourceFile {

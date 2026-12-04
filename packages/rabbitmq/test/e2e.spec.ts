@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import {
-  SystemClock,
-  err,
-  ok,
-  type IntegrationEvent,
-  type IntegrationEventPublisher,
-  type ProcessedEventStore,
-  type UnitOfWork,
-} from '@ddd-ts-kit/kernel';
+import { err, ok } from '@ddd-ts-kit/kernel';
+import type {
+  IntegrationEvent,
+  IntegrationEventPublisher,
+  ProcessedEventStore,
+  UnitOfWork,
+} from '@ddd-ts-kit/kernel/application';
+import { SystemClock } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   InMemoryOutboxStore,
   InMemoryRelaySignal,

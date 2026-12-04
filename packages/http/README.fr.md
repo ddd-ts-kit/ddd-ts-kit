@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:8874b7d49d8a67de -->
+<!-- translation-of: README.md sha256:4bed0c5d71c8d9f7 -->
 
 # @ddd-ts-kit/http
 
@@ -11,7 +11,7 @@ Chaque adaptateur passe par un seul pipeline (`executeRoute`) : validation, gest
 (handler), correspondance des erreurs. Le comportement est donc le même sur les quatre
 frameworks, et une seule suite de tests le prouve.
 
-![La place du package dans une application : l'adaptateur de chaque framework remet chaque requête HTTP au même pipeline executeRoute, qui lance le gestionnaire de la route, et le gestionnaire appelle un cas d'usage ; la même liste de routes est montée sur le serveur et donnée à generateOpenApi, qui écrit le contrat](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/http-package-overview.fr.svg)
+![La place du package dans une application : l'adaptateur de chaque framework remet chaque requête HTTP au même pipeline executeRoute, qui lance le gestionnaire de la route, et le gestionnaire appelle un cas d'usage ; la même liste de routes est montée sur le serveur et donnée à generateOpenApi, qui écrit le contrat](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/http-package-overview.fr.svg)
 
 Le package vit dans la couche présentation : il transforme une requête HTTP en un appel de
 votre gestionnaire, et la réponse du gestionnaire (ou son refus) en une réponse HTTP. Il ne
@@ -23,7 +23,7 @@ le cas d'usage décide.
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { defineRoute, defineRoutes } from '@ddd-ts-kit/http';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -104,7 +104,8 @@ ne produisent pas, ou un autre corps que la réponse déclarée, est une erreur 
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { KitCodes } from '@ddd-ts-kit/kernel/application';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Authenticated, Controller, RouteGroup, controllerRoutes, type HttpRequest } from '@ddd-ts-kit/http';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -125,7 +126,7 @@ const placed = zodSchema(z.object({ id: z.string() }), { io: 'output' });
 type PlaceOrderBody = Infer<typeof body>; // { customerId: string }
 type Placed = Infer<typeof placed>; // { id: string }
 
-@RouteGroup({ prefix: '/orders', tags: ['orders'], guards: [Authenticated], errors: ['FORBIDDEN'] })
+@RouteGroup({ prefix: '/orders', tags: ['orders'], guards: [Authenticated], errors: [KitCodes.Forbidden] })
 export class OrdersRoutes {}
 
 @Controller({
@@ -166,6 +167,7 @@ anonyme atteindre `handle`.
 | `HttpRequest<{ params, query, headers, body }>` | la requête HTTP telle que `handle`, un *mapper* ou une garde la nomment, avec `actor` et `context` |
 | `controllerRoutes(controllers, { resolve, security, guards })` | la `Route` de chaque contrôleur, donné comme classe (construite par `resolve`) ou comme instance ; `security` nomme les schémas de sécurité de l'application (`['bearer']` par défaut) ; `guards: 'skip'` sert à la *spec* d'un contrôleur seul |
 | `controllerRoute(controller, options)` | l'unique route d'un contrôleur, pour une *spec* |
+| `writtenText(response)` | (`@ddd-ts-kit/http/testing`) le texte qu'un adaptateur écrit pour une réponse, lu jusqu'au bout : le XML ou le CSV d'une représentation, une liste en flux ; `response.body` est la valeur avant son écriture |
 | `routeOf(controller or route, options)` | (`@ddd-ts-kit/http/testing`) la route d'une *spec* et `send(request)`, par tout le pipeline au nom d'un `caller` authentifié, gardes comprises sauf si `guards: 'skip'` dit le contraire, réponses vérifiées : voir [La *spec* d'une route](#la-spec-dune-route--routeof) |
 
 Un contrôleur sans groupe et sans garde est refusé dès que sa classe est définie. Les gardes
@@ -187,9 +189,15 @@ brut reste une fonction `defineRoute`. Les raisons sont sur la page
 `executeRoute(route, request, options)` est tout le comportement du package : un adaptateur ne
 fait que copier la requête HTTP de son framework dans une `RawRequest` (`params`, `query`,
 `headers`, `body`, `raw`, et le flux du corps, `stream`), l'appeler, et réécrire la
-`RouteResponse` qu'elle renvoie.
+`RouteResponse` qu'elle renvoie : un `status`, des `headers` et un `payload` déjà décidé,
+`{ kind: 'none' }`, `{ kind: 'text', text }` (du JSON, une autre représentation, un *problem*),
+`{ kind: 'bytes', bytes }` ou `{ kind: 'stream', stream }` (un fichier, ou les morceaux d'une
+liste en flux). Un adaptateur ne sérialise rien : une valeur qui ne peut pas être écrite (un
+cycle) échoue dans le pipeline, est signalée à `onError` et reçoit un 500 sous forme de
+*problem*, avec les en-têtes d'un refus. `body` porte la valeur répondue, avant toute écriture,
+pour une *spec* et pour une procédure RPC.
 
-![Les étapes que suit executeRoute pour une requête HTTP : les identifiants, puis, dans le hook around, authentification, téléversement, validation, If-Match, contexte d'exécution et tenant, puis les gardes et handle dans la portée d'exécution, le contrôle de la réponse, les en-têtes et le 304 ; chaque étape qui peut refuser nomme son statut, et chaque refus devient un document problem](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/http-package-pipeline.fr.svg)
+![Les étapes que suit executeRoute pour une requête HTTP : les identifiants, puis, dans le hook around, authentification, téléversement, validation, If-Match, contexte d'exécution et tenant, puis les gardes et handle dans la portée d'exécution, le contrôle de la réponse, les en-têtes et le 304 ; chaque étape qui peut refuser nomme son statut, et chaque refus devient un document problem](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/http-package-pipeline.fr.svg)
 
 Les étapes inutiles sont sautées : pas de téléversement, pas d'`If-Match`, pas de garde, pas de
 validateur. Le premier refus termine la requête HTTP : une requête HTTP invalide n'atteint
@@ -263,7 +271,7 @@ route et de chaque contrôleur est écrite avec lui, et avec un bus enregistreur
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type CommandBus } from '@ddd-ts-kit/kernel/application';
 import { Authenticated, Controller, RouteGroup, controllerRoutes, type HttpRequest } from '@ddd-ts-kit/http';
 import type { Infer } from '@ddd-ts-kit/validation';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -510,7 +518,8 @@ tous les autres événements au *broker* :
 <!-- checked sample -->
 ```ts
 import { OutboxRelay, type OutboxStore } from '@ddd-ts-kit/events';
-import { PurgingPublisher, type Clock, type IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { Clock, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
+import { PurgingPublisher } from '@ddd-ts-kit/kernel/infrastructure';
 import { VarnishCachePurger } from '@ddd-ts-kit/http/purgers';
 
 declare const store: OutboxStore;
@@ -558,7 +567,7 @@ et la réponse est en `application/problem+json` (RFC 9457) :
   "detail": "Order 7 does not exist.", "requestId": "..." }
 ```
 
-![Comment la réponse à une erreur est choisie : une erreur qui n'est pas une DomainError répond 500 sans détail ; une DomainError reçoit le statut auquel son code correspond, d'après les défauts, les codes de l'application, sinon 422 ; un 5xx ne répond que son statut et son code, un 4xx un document problem avec son détail, ses faits exposés et ses erreurs de validation](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/http-package-error-answer.fr.svg)
+![Comment la réponse à une erreur est choisie : une erreur qui n'est pas une DomainError répond 500 sans détail ; une DomainError reçoit le statut auquel son code correspond, d'après les défauts, les codes de l'application, sinon 422 ; un 5xx ne répond que son statut et son code, un 4xx un document problem avec son détail, ses faits exposés et ses erreurs de validation](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/http-package-error-answer.fr.svg)
 
 Un refus construit par une fabrique porte des faits, et ils sont privés : le document ne
 contient, sous `facts`, que ceux que sa fabrique a exposés par leur nom, et aucun membre `facts`
@@ -667,7 +676,7 @@ démarre :
 ```ts
 import { auditGuardRefusals } from '@ddd-ts-kit/audit';
 import { CacheTagHeader, createErrorMapper, type ExecuteOptions } from '@ddd-ts-kit/http';
-import type { AuditTrail, Clock, IdGenerator } from '@ddd-ts-kit/kernel';
+import type { AuditTrail, Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';
 import { tracedRoutes } from '@ddd-ts-kit/tracing';
 
 declare function authenticate(raw: unknown): Promise<unknown>;
@@ -729,7 +738,7 @@ gestionnaire en `context.execution` :
 ```ts
 import { principalResolver, type Authenticator } from '@ddd-ts-kit/auth';
 import type { ExecuteOptions } from '@ddd-ts-kit/http';
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 declare const authenticator: Authenticator;
 declare const app: { resolve<T>(token: abstract new (...args: never) => T): T };
@@ -804,9 +813,10 @@ ce sont des ports, résolus par leur classe :
 
 <!-- checked sample -->
 ```ts
-import { createApplication, defineContextModule, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { defineContextModule, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { ErrorMapper, createErrorMapper, type ExecuteOptions } from '@ddd-ts-kit/http';
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 
 declare const orderingModule: ContextModule; // le module d'un contexte délimité
 
@@ -844,7 +854,7 @@ décroissant).
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import type { Page, PageRequest } from '@ddd-ts-kit/kernel';
+import type { Page, PageRequest } from '@ddd-ts-kit/kernel/application';
 import { defineRoute, pageQuerySchema, pageResponse, pageSchemaOf } from '@ddd-ts-kit/http';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 
@@ -926,13 +936,14 @@ GET /appointments?filter[status]=in:booked,confirmed&filter[startsAt]=gte:2026-1
 
 | Écrit | Signifie |
 |---|---|
-| `filter[<field>]=<operator>:<value>` | une condition. Les opérateurs sont ceux du kernel : `eq`, `ne`, `in`, `gt`, `gte`, `lt`, `lte`, `contains`, `startsWith`, `isNull`, `between` |
+| `filter[<field>]=<operator>:<value>` | une condition. Les opérateurs sont ceux du kernel : `eq`, `ne`, `in`, `gt`, `gte`, `lt`, `lte`, `contains`, `startsWith`, `containsIgnoringCase`, `startsWithIgnoringCase`, `isNull`, `between` |
 | `filter[<field>]=<value>` | `eq`. Le texte avant le premier deux-points n'est un opérateur que s'il en est le nom : `filter[title]=10:30 review` est un `eq`, et une valeur qui commence comme un opérateur s'écrit `eq:in:the morning` |
 | plusieurs `filter[...]` | reliés par ET ; le même champ peut être répété : `filter[seats]=gte:2&filter[seats]=lte:4` |
 | `in:<a>,<b>,<c>` | une liste, séparée par des virgules. Une virgule dans une valeur s'écrit `\,`, une barre oblique inverse `\\` ; un deux-points ne demande rien |
 | `between:<from>,<to>` | deux valeurs, bornes comprises |
 | `isNull:true`, `isNull:false`, `isNull` | sans valeur, ou avec une valeur ; `isNull` seul veut dire `true` |
 | `contains:<text>`, `startsWith:<text>` | le texte tel quel, virgules comprises ; sensible à la casse |
+| `containsIgnoringCase:<text>`, `startsWithIgnoringCase:<text>` | de même, quelle que soit la casse des lettres ; les accents sont gardés (la règle est dans le README du kernel, « Ce que signifient des critères ») |
 | `filter[or][<field>]=...` | les conditions écrites sous `or` sont des alternatives ; sous `not`, les lignes qui les satisfont toutes sont refusées ; `and` existe par symétrie |
 | `filter[or][0][<field>]=...&filter[or][0][<other>]=...&filter[or][1][<field>]=...` | un indice tient plusieurs conditions ensemble dans un groupe : `or(and(...), ...)`. Il compte pour un niveau de profondeur de plus, que la définition autorise ou non (`maxDepth`, 1 par défaut) |
 | `sort=-startsAt,id` | séparés par des virgules ou répétés, un `-` en tête pour l'ordre décroissant, parmi les champs déclarés triables et le champ de départage |
@@ -973,7 +984,7 @@ Une route continue de répondre une valeur typée que vérifie son schéma de r�
 l'en-tête `Accept` parmi ceux que la route déclare. L'application enregistre ses représentations
 une fois et donne le même ensemble aux adaptateurs et au générateur du contrat :
 
-![Un gestionnaire répond une valeur typée ; le schéma de réponse la vérifie ; l'accès aux champs écarte ce que l'appelant ne peut pas lire ; la négociation sur Accept choisit JSON, XML ou CSV parmi ce que produit la route, ou refuse par un 406 quand aucun n'est en commun](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/representations-and-forms-one-value.fr.svg)
+![Un gestionnaire répond une valeur typée ; le schéma de réponse la vérifie ; l'accès aux champs écarte ce que l'appelant ne peut pas lire ; la négociation sur Accept choisit JSON, XML ou CSV parmi ce que produit la route, ou refuse par un 406 quand aucun n'est en commun](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/representations-and-forms-one-value.fr.svg)
 
 ```ts
 import { Representations, type ExecuteOptions } from '@ddd-ts-kit/http';
@@ -1049,9 +1060,11 @@ plus de JSON (`consumes`), sur `@Controller` comme sur `defineRoute` :
   `produces` et `consumes` ou non. Sans `representations`, le contrat ne dit que JSON et aucun
   des deux statuts, comme répond le serveur.
 - **Sans `representations`**, rien ne change : chaque réponse est en JSON, quoi que la requête
-  HTTP accepte. Avec elles, une réponse dans le JSON du kit reste une valeur dans la
-  `RouteResponse` (une *spec* qui appelle `executeRoute` la lit comme avant) ; une autre
-  représentation donne des octets dans `body`, ou des morceaux dans `stream`.
+  HTTP accepte, une liste en flux comprise, écrite comme un seul tableau JSON. Avec ou sans
+  elles, `body` de la `RouteResponse` est la valeur répondue (une *spec* qui appelle
+  `executeRoute` la lit comme avant) et `payload` ce qui est écrit : `writtenText(response)` de
+  `@ddd-ts-kit/http/testing` le lit jusqu'au bout, le XML ou le CSV d'une réponse, les morceaux
+  d'une liste en flux.
 
 ### Les règles de sérialisation, les mêmes dans chaque représentation
 
@@ -1176,8 +1189,12 @@ const options: ExecuteOptions = { ...boundary, fieldAccess: fieldDeciderOf({ acc
   peuvent pas lire diffère selon l'appelant. Quand les routes sont montées, une politique
   `public` sur une telle route est refusée à moins que son `vary` ne nomme `Authorization` ou
   `Cookie`, quel que soit qui peut appeler la route (voir « Cache HTTP »). Les règles
-  s'appliquent aux propriétés du schéma donné à `withFieldAccess` ; un objet imbriqué se
-  restreint en enveloppant son propre schéma.
+  s'appliquent aux propriétés du schéma donné à `withFieldAccess`, pas à ce qui y est imbriqué :
+  un schéma imbriqué est écrit dans la bibliothèque de validation, où l'enveloppe du kit ne va pas,
+  et l'envelopper à part n'atteint aucune réponse. Restreignez la propriété qui porte l'objet
+  imbriqué, ce qui l'écarte en entier, ou répondez la valeur réservée dans une propriété à elle.
+- Une réponse d'un statut que la route ne déclare pas tombe sous les règles de toutes les réponses
+  que la route déclare.
 - Sans `fieldAccess` dans les options, un champ restreint est écarté de chaque réponse et refusé
   dans chaque corps : rien n'est montré par omission.
 - La règle `authz/fields-by-schema` du *checker* et du *plugin* ESLint refuse l'alternative
@@ -1191,7 +1208,7 @@ déjà : son schéma de corps de requête, les champs restreints de ce schéma, 
 indications de présentation. `formRoutes` sert un `GET /forms/<operationId>` par route de ce
 genre, monté et documenté comme toute route :
 
-![Le schéma du corps de la réservation réserve la note interne ; la route du formulaire demande la permission de réserver et interroge Access à propos de l'agenda ; le praticien titulaire du bureau peut poser chaque champ, un assistant sur un bureau délégué voit la note en lecture seule, un patient qui réserve pour lui-même ne la voit pas, et un assistant sans délégation est refusé par un 403](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/representations-and-forms-one-form-per-caller.fr.svg)
+![Le schéma du corps de la réservation réserve la note interne ; la route du formulaire demande la permission de réserver et interroge Access à propos de l'agenda ; le praticien titulaire du bureau peut poser chaque champ, un assistant sur un bureau délégué voit la note en lecture seule, un patient qui réserve pour lui-même ne la voit pas, et un assistant sans délégation est refusé par un 403](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/representations-and-forms-one-form-per-caller.fr.svg)
 
 ```ts
 // presentation/http/appointments/book-appointment/book-appointment.controller.ts, à côté de ses schémas
@@ -1274,7 +1291,7 @@ généré par la CLI les écrit dans `openapi/forms/<operationId>.json` à côt�
 ```ts
 import express from 'express';
 import type { ExecuteOptions, Route } from '@ddd-ts-kit/http';
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { mountExpress, problemErrorHandler, problemNotFoundHandler } from '@ddd-ts-kit/http/express';
 
 declare const routes: readonly Route[]; // defineRoutes(...), controllerRoutes(...)
@@ -1282,16 +1299,26 @@ declare const options: ExecuteOptions;
 declare const logger: Logger;
 
 const app = express();
-app.use(express.json()); // obligatoire : l'adaptateur n'analyse pas les corps
-mountExpress(app, routes, options); // un express.Router() convient aussi
+mountExpress(app, routes, options); // un express.Router() convient aussi ; lit lui-même les corps
 app.use(problemNotFoundHandler({ logger })); // après les routes : un chemin qu'aucune ne sert
 app.use(problemErrorHandler({ logger })); // en dernier : ce qu'Express refuse avant une route
 app.listen(3000);
 ```
 
+L'adaptateur lit lui-même le corps de chaque route, jusqu'à `bodyLimit` octets (1 Mio par
+défaut, comme Fastify et Hono) : du JSON quelle que soit sa valeur, un objet ou `null`, un
+nombre, un texte, pour que le schéma de la route décide (422), et un type de média que la route
+consomme, en texte. Une route qui lit son propre flux (un téléversement, un corps brut) ne
+reçoit aucun analyseur. Un analyseur de l'application passé avant l'emporte : `express.json()`
+refuse avec 400 une valeur JSON qui n'est ni un objet ni un tableau, sauf avec `strict: false`,
+et lit au plus 100 ko.
+
 `problemErrorHandler` répond sous forme de *problem* à ce qui atteint Express avant une route du
-kit : un corps que `express.json()` ne sait pas analyser reçoit un 400 `MALFORMED_BODY`, un corps
-au-delà de sa limite (100 ko par défaut) un 413 `BODY_TOO_LARGE`, une autre erreur porteuse d'un
+kit : un corps qui n'est pas du JSON reçoit un 400 `MALFORMED_BODY`, un corps
+au-delà de la limite un 413 `BODY_TOO_LARGE`, une erreur du kit qu'un middleware passe à `next`
+(`UnauthorizedError`, `ForbiddenError`, une `DomainError` du projet) le *problem* qu'une route
+répond pour elle, sous le statut que `errorMapper` donne à son code (la correspondance par
+défaut s'il est omis), une autre erreur porteuse d'un
 statut (`status` ou `statusCode`, 4xx ou 5xx) ce statut, avec le code que le kit lui donne
 (`UNAUTHORIZED`, `VALIDATION_FAILED` pour 422, `SERVICE_UNAVAILABLE` pour le 503 d'un stockage
 en panne) et les en-têtes qu'elle porte pour son client (`WWW-Authenticate`, `Allow`,
@@ -1311,7 +1338,7 @@ jamais le message ni le corps : un refus comme avertissement, une panne comme er
 ```ts
 import Fastify from 'fastify';
 import type { ExecuteOptions, Route } from '@ddd-ts-kit/http';
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { fastifyRoutes, mountFastify, problemErrorHandler, problemNotFoundHandler } from '@ddd-ts-kit/http/fastify';
 
 declare const routes: readonly Route[];
@@ -1345,7 +1372,7 @@ JSON de Fastify. `problemNotFoundHandler` répond à un chemin qu'aucune route n
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import type { ExecuteOptions, Route } from '@ddd-ts-kit/http';
-import type { Logger } from '@ddd-ts-kit/kernel';
+import type { Logger } from '@ddd-ts-kit/kernel/application';
 import { mountHono, problemErrorHandler, problemNotFoundHandler } from '@ddd-ts-kit/http/hono';
 
 declare const routes: readonly Route[];
@@ -1360,7 +1387,7 @@ serve({ fetch: app.fetch, port: 3000 });
 ```
 
 L'adaptateur lit lui-même le corps JSON, morceau par morceau et jusqu'à `bodyLimit` octets
-(1 Mio par défaut, comme Fastify ; Express s'arrête à 100 ko) : un corps plus grand reçoit un 413
+(1 Mio par défaut, comme Fastify et Express) : un corps plus grand reçoit un 413
 sous forme de *problem* (`BODY_TOO_LARGE`), un corps qui n'est pas du JSON un 400
 (`MALFORMED_BODY`), les deux avant le pipeline et sans garder le corps en entier. Un corps dans
 un type de média que la route consomme (`consumes`) est lu comme du texte sous la même limite,
@@ -1422,6 +1449,11 @@ trop grand reçoit un 413 `BODY_TOO_LARGE`, un chemin qu'aucune route ne sert un
 un corps qui n'est pas du JSON un 400 `MALFORMED_BODY` comme sur les autres frameworks : Nest
 enveloppe l'erreur de son analyseur dans une exception à lui avant tout filtre, que le filtre
 reconnaît à son statut, à son message et à une requête JSON dont le corps n'a jamais été lu.
+Sur Express, l'analyseur de Nest refuse avec 400 une valeur JSON qui n'est ni un objet ni un
+tableau (`null`, un nombre, un texte), là où le schéma de la route répond 422 sur les autres
+frameworks : `app.useBodyParser('json', { strict: false })`, avant que l'application n'écoute,
+laisse la route décider. Le filtre prend l'`errorMapper` de l'application comme
+`problemErrorHandler`, pour une erreur du kit levée par un middleware.
 
 ### Contrôleurs Nest servis par le kit
 
@@ -1440,7 +1472,7 @@ route.
 ```ts
 import { Body, Controller, Inject, Module, Param, Post } from '@nestjs/common';
 import { IsString, MinLength } from 'class-validator';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { Authenticated, type ExecuteOptions } from '@ddd-ts-kit/http';
 import { createControllersModule, CurrentActor, KitRoute, KitRoutes } from '@ddd-ts-kit/http/nest';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
@@ -1786,7 +1818,13 @@ poids maximal et les types de média autorisés, que le document OpenAPI énonce
 <!-- checked sample -->
 ```ts
 import { z } from 'zod';
-import { AuthorizedCommand, FileUpload, type Actor, type CommandBus, type ReceivedFile } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedCommand,
+  FileUpload,
+  type Actor,
+  type CommandBus,
+  type ReceivedFile,
+} from '@ddd-ts-kit/kernel/application';
 import {
   acceptedSchema,
   Authenticated,
@@ -1871,11 +1909,56 @@ lue ; un formulaire sans le fichier, 422. Les champs texte envoyés après le fi
 lus. `fileName` est montré aux personnes, jamais utilisé comme clé : la clé est générée sur le
 serveur.
 
+Chaque type de média de `mediaTypes` a une règle de contenu. Le kit en a une pour les formats
+qu'il reconnaît à leurs premiers octets (PDF, PNG, JPEG, GIF, WebP, zip et les documents
+bureautiques, gzip) et pour le texte (`text/plain`, `text/csv`, `text/tab-separated-values`,
+`text/markdown`, `application/json`, `application/csv`). Pour tout autre type, la route
+l'énonce dans `contentRules` : `text`, le contenu est du texte sous un autre nom, ou
+`unchecked`, la route prend les octets tels quels. Un type sans règle ne pourrait recevoir aucun
+fichier, alors la déclaration est refusée quand la route est déclarée (`@Controller`,
+`defineRoute`, les routes d'un contrôleur Nest), avec le type et les règles qu'elle peut
+énoncer, et `ddd-ts-kit check` le signale (`files/upload-content-rule`).
+
+Le texte est de l'UTF-8 valide par défaut. Une route qui reçoit des exports en Windows-1252 ou
+en ISO-8859-1 dit `text: 'single-byte'` : l'UTF-8 et tout encodage sur un octet passent, un
+fichier binaire sous le nom d'un CSV est toujours refusé, l'UTF-16 et l'UTF-32 aussi. Le
+gestionnaire reçoit les octets tels qu'ils sont arrivés et les décode lui-même ; `isUtf8` du
+kernel dit lequel des deux il tient. Le charset qu'un client peut écrire sur la partie n'est
+pas transmis : les navigateurs n'en envoient pas, et busboy ne l'expose pas.
+
+<!-- checked sample -->
+```ts
+import type { UploadSpec } from '@ddd-ts-kit/http';
+import { isUtf8 } from '@ddd-ts-kit/kernel/application';
+
+/** The statement of a bank: a CSV under the names browsers give it, in UTF-8 or in a single-byte encoding. */
+export const statement: UploadSpec = {
+  field: 'statement',
+  maxBytes: 5_000_000,
+  mediaTypes: ['text/csv', 'application/csv', 'application/vnd.ms-excel'],
+  text: 'single-byte',
+  contentRules: { 'application/vnd.ms-excel': 'text' },
+};
+
+/** Bytes of any kind, which the route takes as they are and says so. */
+export const attachment: UploadSpec = {
+  field: 'attachment',
+  maxBytes: 50_000_000,
+  mediaTypes: ['application/pdf', 'application/octet-stream'],
+  contentRules: { 'application/octet-stream': 'unchecked' },
+};
+
+export function decoded(bytes: Uint8Array): string {
+  return new TextDecoder(isUtf8(bytes) ? 'utf-8' : 'windows-1252').decode(bytes);
+}
+```
+
 Pour un gros fichier, le client téléverse plutôt directement vers le stockage : une commande
 signe un lien de téléversement (`FileStaging.uploadUrl`) et enregistre sur l'agrégat
 l'autorisation qu'il renvoie, le client envoie le fichier au lien, et une deuxième commande
 confirme à partir de cette autorisation (`FileStaging.confirm(pending)`, qui contrôle la taille
-et le type de média de ce qui est arrivé). Un client qui coupe la connexion en cours de route
+et le type de média de ce qui est arrivé, sous la règle `text` et les `contentRules` données à
+`uploadUrl`). Un client qui coupe la connexion en cours de route
 fait échouer le flux du fichier, si bien qu'un gestionnaire qui l'attend est rejeté au lieu
 d'attendre sans fin.
 
@@ -1884,7 +1967,7 @@ l'application sert elle-même, le répertoire local du développement ou la mém
 `GET /files?token=` télécharge (en pièce jointe, `nosniff`, `no-store`), `PUT /files?token=`
 téléverse, refusé avec 413 au-delà de la taille pour laquelle le lien a été signé. Ces routes
 sont publiques, le jeton étant l'autorisation, et ne font pas partie du contrat. Avec
-Express, montez-les avant `express.json()` : cet analyseur lit d'abord un corps JSON. Un
+Express, montez-les avant un `express.json()` de l'application, si elle en a un : cet analyseur lit d'abord un corps JSON. Un
 stockage objet répond à ses propres liens et n'a besoin d'aucune route.
 
 Un gestionnaire peut répondre un flux (`Readable`) comme corps : il est envoyé dans la réponse,

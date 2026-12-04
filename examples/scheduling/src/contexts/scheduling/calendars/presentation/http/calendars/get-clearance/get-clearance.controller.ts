@@ -1,8 +1,8 @@
 import { Controller, type HttpRequest } from '@ddd-ts-kit/http';
-import type { QueryBus } from '@ddd-ts-kit/kernel';
+import type { QueryBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 import { GetClearanceQuery } from '@/contexts/scheduling/calendars/application/queries/get-clearance/get-clearance.query';
-import { CalendarsRoutes } from '@/contexts/scheduling/presentation/http/calendars.routes';
+import { CalendarsRoutes } from '@/contexts/scheduling/shared/presentation/http/calendars.routes';
 import { GetClearanceParams } from '@/contexts/scheduling/calendars/presentation/http/calendars/get-clearance/get-clearance.params';
 import { GetClearanceAnswer } from '@/contexts/scheduling/calendars/presentation/http/calendars/get-clearance/get-clearance.answer';
 

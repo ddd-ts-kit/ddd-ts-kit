@@ -37,7 +37,7 @@ the transaction of the command, nothing else to run) until listing or checks out
 | Booking tool where "only the patient who booked may cancel" | RBAC plus one policy |
 | Expense approval by amount and department, with a four-eyes rule | ABAC over roles |
 | Documents, folders, sharing, teams, delegation | ReBAC |
-| SaaS for many companies, each with its admins and members | RBAC with the tenant check, shared tables; ReBAC inside a tenant if users share |
+| SaaS for many companies, each with its admins and members | RBAC bound to tenants (`TenantBoundAuthorizer`), shared tables; ReBAC inside a tenant if users share |
 | Public API for partners | any of the above, plus scopes |
 
 ## What every preset shares
@@ -60,7 +60,7 @@ name a permission that exists.
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // contexts/billing/billing.permissions.ts
@@ -104,12 +104,19 @@ await commandBus.execute(new VoidInvoice(actorOf(context.principal), params.invo
 A search never loads then filters: the handler asks the scope of the actor and the read port turns
 it into the query. `scoped` of the kernel joins the scope to the criteria by AND, on the fields
 the read port names (`ids: 'id'` for a list of identifiers, `filter: { tenantId: 'tenantId' }`
-for the tenant check), and a criteria a caller refines afterwards keeps the restriction.
+for the tenant of a model bound to tenants), and a criteria a caller refines afterwards keeps the restriction.
 
 <!-- checked sample -->
 ```ts
 import { Access, type PermissionSet } from '@ddd-ts-kit/auth';
-import { AuthorizedQuery, scoped, type Actor, type Criteria, type Page, type ScopedCriteria } from '@ddd-ts-kit/kernel';
+import {
+  AuthorizedQuery,
+  scoped,
+  type Actor,
+  type Criteria,
+  type Page,
+  type ScopedCriteria,
+} from '@ddd-ts-kit/kernel/application';
 import { QueryHandler, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.issue' | 'invoice.void'>;
@@ -158,8 +165,8 @@ const visible = (await this.invoices.all()).filter((invoice) => canRead(query.ac
 
 | `AccessScope` | Given by | What the read port adds |
 |---|---|---|
-| `{ kind: 'all' }` | a role that grants the permission, without tenant check | nothing |
-| `{ kind: 'filter', filter: { tenantId } }` | a role, with the tenant check | `tenant_id = :tenantId` |
+| `{ kind: 'all' }` | a role that grants the permission | nothing |
+| `{ kind: 'filter', filter: { tenantId } }` | the same, under `TenantBoundAuthorizer` | `tenant_id = :tenantId` |
 | `{ kind: 'ids', ids }` | the relationships | `id IN (...)` |
 | `{ kind: 'none' }` | any model, and always for the anonymous actor | an empty page, without querying |
 
@@ -171,7 +178,7 @@ and a cycle in the hierarchy.
 
 <!-- checked sample -->
 ```ts
-import { RoleBasedAuthorizer, tenantOfContext, type Grant, type PermissionSet } from '@ddd-ts-kit/auth';
+import { RoleBasedAuthorizer, TenantBoundAuthorizer, type Grant, type PermissionSet } from '@ddd-ts-kit/auth';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.issue' | 'invoice.void'>;
 
@@ -186,12 +193,16 @@ export const roles: Readonly<Record<Role, readonly Grant[]>> = {
   system: [billingPermissions['invoice.issue']], // the jobs and consumers that send the command
 };
 
-export const authorizer = new RoleBasedAuthorizer({
+const byRoles = new RoleBasedAuthorizer({
   roles,
   inherits: { accountant: ['clerk'] }, // an accountant has all a clerk has
-  tenantOf: tenantOfContext, // turns the tenant check on
-  crossTenantRoles: ['admin'], // may act in every tenant
   systemRole: 'system', // the role of systemActor(...) and of no other actor, none by default
+});
+
+// Whatever the model: what it allows is held to the tenants of the actor
+export const authorizer = new TenantBoundAuthorizer({
+  model: byRoles,
+  crossTenantRoles: ['admin'], // may act in every tenant
 });
 ```
 
@@ -209,7 +220,8 @@ One rule needs the loaded element: a policy, pure and unit-tested, asked by the 
 <!-- checked sample -->
 ```ts
 import { Access, type PermissionSet } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, NotFoundError, type Actor, type Clock } from '@ddd-ts-kit/kernel';
+import { NotFoundError } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, type Actor, type Clock } from '@ddd-ts-kit/kernel/application';
 import { CommandHandler, Policy } from '@ddd-ts-kit/kernel/declarations';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.issue' | 'invoice.void'>;
@@ -264,8 +276,10 @@ The spec of the policy needs nothing but the policy: `new OnlyIssuerVoidsPolicy(
 invoice)` answers `true` when the invoice was issued by that actor, without an authorizer, a
 container or a database.
 
-Lists: a role that grants the permission reads `all`, narrowed to the tenant by the tenant check
-(`{ kind: 'filter', filter: { tenantId } }`).
+Lists: a role that grants the permission reads `all`, which `TenantBoundAuthorizer` narrows to
+the tenant (`{ kind: 'filter', filter: { tenantId } }`). In a project of `init --tenancy
+shared-table` the repositories confine every statement to the tenant of the work: `init` binds
+the authorizer with `rowsConfinedBy: 'stores'`, and the scope stays `all`.
 
 ## Preset 2: attribute policies over roles
 
@@ -289,7 +303,7 @@ import {
   type ResourceAttributeValues,
   type ResourceRef,
 } from '@ddd-ts-kit/auth';
-import type { Clock } from '@ddd-ts-kit/kernel';
+import type { Clock } from '@ddd-ts-kit/kernel/application';
 
 declare const billingPermissions: PermissionSet<'billing', 'invoice.read' | 'invoice.issue' | 'invoice.void'>;
 declare const clock: Clock;
@@ -366,7 +380,7 @@ permission grants it on its type.
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
 import { InMemoryRelationTupleStore, RelationBasedAuthorizer, defineSchema, via } from '@ddd-ts-kit/auth/rebac';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 
 export const docsPermissions = definePermissions('docs', {
   'document.edit': { description: 'Change a document' },
@@ -468,8 +482,8 @@ gives one element of one tenant. The context, the resource of a use case on no e
 same object in every tenant: with tenants, the operator of the context in one tenant operates it
 in all of them, and so does a person who belongs to two tenants with a different standing in each.
 With tenants, keep the relationships for the elements, and decide what a use case on no element
-allows tenant by tenant: by roles with the tenant check (preset 1, layered first as in the
-combined model below), or on an object that names the tenant (a type `tenant` with its
+allows tenant by tenant: by a requirement that names its tenant, which `TenantBoundAuthorizer`
+refuses to who does not belong to it whatever the model (preset 1), or on an object that names the tenant (a type `tenant` with its
 `operator`, the elements reaching it by a `parent` relation), never on the context.
 
 Lists come by construction: `listAccessible` answers the ids the actor reaches, which the read
@@ -510,7 +524,7 @@ A scope limits the client that presents a credential, not the actor: a partner i
 and guard the routes:
 
 ```ts
-declare module '@ddd-ts-kit/kernel' {
+declare module '@ddd-ts-kit/kernel/application' {
   interface SessionScopes {
     readonly 'invoices:read': true;
     readonly 'invoices:write': true;

@@ -1,6 +1,7 @@
 import type { Fixture } from './fixture';
 import { PATHS } from './paths';
 import { project } from './project';
+import { readModelListFiles } from './read-model-list-files';
 import { tenancyBypass } from './tenancy-bypass';
 import { tenancyConfig } from './tenancy-config';
 
@@ -10,7 +11,7 @@ const TYPEORM_READ_MODEL = `${PATHS.BILLING}/infrastructure/persistence/type-orm
 
 /** Every statement on the manager confined: the where spreads a helper, the row handed to insertIgnoringConflict names its tenant. */
 const TYPEORM_SCOPED = `import { insertIgnoringConflict, ownTenantWhere, tenantWhere } from '@ddd-ts-kit/typeorm';
-import { tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 
 export class TypeOrmInvoiceRepository {
   findById(id: string) {
@@ -58,6 +59,11 @@ export const TENANCY_TYPEORM_FIXTURES: readonly Fixture[] = [
     expect: { file: TYPEORM_ADAPTER },
     files: project({ [TYPEORM_ADAPTER]: TYPEORM_UNSCOPED }, tenancyConfig('typeorm')),
   },
+  tenancyBypass(
+    'typeorm',
+    'an aggregate saved with no tenant',
+    'return saveAggregate(this.database, invoices, { aggregate: saved, row, scope: this.scope, clock: this.clock });',
+  ),
   tenancyBypass('typeorm', 'a row saved by its key', 'return this.database.manager().save(invoices, row);'),
   tenancyBypass(
     'typeorm',
@@ -113,6 +119,7 @@ export const TENANCY_TYPEORM_FIXTURES: readonly Fixture[] = [
       {
         [TYPEORM_READ_MODEL]:
           'export class TypeOrmInvoiceTotals extends TypeOrmReadModelStore<Total> {\n  constructor(database: TypeOrmContext, scope: ExecutionScope) {\n    super(database, { entity: totals, definition, tenant: { scope } });\n  }\n}\n',
+        ...readModelListFiles('TypeOrmInvoiceTotals'),
       },
       tenancyConfig('typeorm'),
     ),

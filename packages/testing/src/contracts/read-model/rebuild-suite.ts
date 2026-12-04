@@ -1,6 +1,8 @@
-import { ProjectionRebuild, type ProjectionRebuildReport } from '@ddd-ts-kit/kernel';
+import type { ProjectionRebuildReport } from '@ddd-ts-kit/kernel/application';
+import { ProjectionRebuild } from '@ddd-ts-kit/kernel/read-model';
 import type { CriteriaContractRow } from '../criteria/criteria-contract-row';
-import { failureOf } from '../failure-of';
+import { failureOf } from '../../scenarios/failure-of';
+import type { ReadModelTableInUnitOfWork } from './read-model-table-in-unit-of-work';
 import { ReadModelStoreSuite } from './read-model-store-suite';
 import { rowOf as row } from './row-of';
 import { SourceOfTruth } from './source-of-truth';
@@ -9,13 +11,15 @@ import { stampedAt as at } from './stamped-at';
 type Row = CriteriaContractRow;
 
 /** A rebuild from the source of truth that loses no event, whatever happens while it runs. */
-export class RebuildSuite extends ReadModelStoreSuite {
+export class RebuildSuite extends ReadModelStoreSuite<ReadModelTableInUnitOfWork> {
   protected tests(): void {
-    this.closesAfterEach();
     this.rebuilds();
+    this.leavesTheTableOnAFailedExport();
     this.rebuildsUnderEvents();
+    this.rebuildsAroundAMissingRow();
     this.appliesAfterTheSwap();
     this.rebuildsAroundDeletions();
+    this.rebuildsAroundTraces();
     this.survivesARebuild();
   }
 
@@ -34,20 +38,34 @@ export class RebuildSuite extends ReadModelStoreSuite {
         this.expect(source.exportedPages).toBe(2);
         this.expect(await this.ids()).toEqual(['a1', 'a3', 'a4', 'a5']);
         this.expect(await this.store.get('a1')).toEqual(row('a1'));
-        this.expect(await this.subject.table.rebuilding()).toBe(false);
+
+        this.holds(
+          !(await this.subject.table.rebuilding()),
+          'the table still says it is being rebuilt once the rebuild has ended',
+        );
       },
     );
+  }
 
+  private leavesTheTableOnAFailedExport(): void {
     this.it('leaves the table as it was when the export fails', async () => {
       const source = this.sourceOf(['a1', 'a3', 'a4'], 2);
 
       source.duringExport = () => Promise.reject(new Error('the source is down'));
       await this.put(row('a2'), at('evt-1', 1));
 
-      this.expect((await failureOf(() => this.rebuild(source))) !== undefined).toBe(true);
+      this.holds(
+        (await failureOf(() => this.rebuild(source))) !== undefined,
+        'the rebuild resolved although the export failed',
+      );
 
       this.expect(await this.ids()).toEqual(['a2']);
-      this.expect(await this.subject.table.rebuilding()).toBe(false);
+
+      this.holds(
+        !(await this.subject.table.rebuilding()),
+        'the table still says it is being rebuilt once the rebuild has failed',
+      );
+
       this.expect(await this.put(row('a5'), at('evt-2', 2))).toBe('applied');
     });
   }
@@ -93,6 +111,25 @@ export class RebuildSuite extends ReadModelStoreSuite {
     });
   }
 
+  private rebuildsAroundAMissingRow(): void {
+    this.it('reads again the key of a change that found no row while it exports, applied after the swap', async () => {
+      const source = this.sourceOf(['a1', 'a3', 'a4', 'a5'], 2);
+      const renamed = (current: Row): Row => ({ ...current, title: 'renamed' });
+      const answers: string[] = [];
+
+      source.duringExport = async () => {
+        answers.push(await this.store.updateIfNewer('a5', at('evt-9', 9), renamed));
+      };
+
+      const report = await this.rebuild(source);
+
+      this.expect(answers).toEqual(['missing']);
+      this.expect(report.reread).toBe(1);
+      this.expect(await this.store.get('a5')).toEqual(row('a5'));
+      this.expect(await this.store.updateIfNewer('a5', at('evt-9', 9), renamed)).toBe('applied');
+    });
+  }
+
   private appliesAfterTheSwap(): void {
     this.it('applies after the swap what the source did not hold yet, and only that', async () => {
       await this.rebuild(this.sourceOf(['a1', 'a3'], 5));
@@ -131,12 +168,52 @@ export class RebuildSuite extends ReadModelStoreSuite {
     });
   }
 
+  private rebuildsAroundTraces(): void {
+    this.it('keeps deleted a row deleted while it exports, before its page was copied', async () => {
+      const source = this.sourceOf(['a1', 'a3', 'a4', 'a5'], 2);
+
+      await this.put(row('a5'), at('evt-1', 1));
+
+      source.duringExport = async () => {
+        source.remove('a5');
+        await this.store.delete('a5', at('evt-9', 9));
+      };
+
+      await this.rebuild(source);
+
+      this.expect(await this.ids()).toEqual(['a1', 'a3', 'a4']);
+      this.expect(await this.put(row('a5'), at('evt-5', 5))).toBe('stale');
+      this.expect(await this.put(row('a5'), at('evt-10', 10))).toBe('applied');
+    });
+
+    this.it('keeps the trace of a key it never held, written before it started or while it exports', async () => {
+      const source = this.sourceOf(['a1', 'a3', 'a4'], 2);
+
+      await this.store.delete('a2', at('evt-4', 4));
+
+      source.duringExport = async () => {
+        await this.store.delete('a6', at('evt-9', 9));
+      };
+
+      await this.rebuild(source);
+
+      this.expect(await this.put(row('a2'), at('evt-3', 3))).toBe('stale');
+      this.expect(await this.put(row('a6'), at('evt-8', 8))).toBe('stale');
+      this.expect((await this.subject.table.find('a6'))?.stamp).toEqual(at('evt-9', 9));
+      this.expect(await this.ids()).toEqual(['a1', 'a3', 'a4']);
+    });
+  }
+
   private survivesARebuild(): void {
     this.it('is the same table after two rebuilds: keys stay unique, rows are written and listed', async () => {
       await this.rebuild(this.sourceOf(['a1', 'a3'], 2));
       await this.rebuild(this.sourceOf(['a1', 'a3', 'a4'], 3));
 
-      this.expect(await this.subject.table.insert({ key: 'a4', row: row('a4'), stamp: at('evt-9', 9) })).toBe(false);
+      this.holds(
+        !(await this.subject.table.insert({ key: 'a4', row: row('a4'), stamp: at('evt-9', 9) })),
+        'a key the rebuilt table holds was inserted a second time',
+      );
+
       this.expect(await this.put(row('a5'), at('evt-9', 9))).toBe('applied');
       this.expect(await this.ids()).toEqual(['a1', 'a3', 'a4', 'a5']);
     });

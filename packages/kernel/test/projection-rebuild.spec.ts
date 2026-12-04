@@ -1,21 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import type { EventStamp } from '../src';
 import {
   Criteria,
-  InMemoryReadModelStore,
-  InMemoryReadModelTable,
-  InMemoryUnitOfWork,
-  ProjectionRebuild,
-  ShadowReadModelStore,
   defineCriteria,
   pageOf,
   scoped,
-  type EventStamp,
   type Page,
-  type ProjectionRebuildParts,
   type ProjectionRebuildReport,
   type ReadModelSource,
   type StampedRow,
-} from '../src';
+} from '../src/application';
+import { InMemoryUnitOfWork } from '../src/infrastructure';
+import {
+  InMemoryReadModelStore,
+  InMemoryReadModelTable,
+  ProjectionRebuild,
+  ShadowReadModelStore,
+  type ProjectionRebuildParts,
+} from '../src/read-model';
 
 interface RoomRow {
   readonly id: string;

@@ -1,11 +1,8 @@
 import fs from 'node:fs';
-import path from 'node:path';
 import { CliError } from '../cli-error';
-import { CONFIG_FILE } from '../config';
-import { withGeneratorLock } from '../generator-lock';
 import { runInit, type InitOptions } from '../init/run-init';
-import { Arguments } from './arguments';
-import { type Command } from './command';
+import type { Arguments, OptionSpecs } from './arguments';
+import { defineCommand } from './command';
 import { printReport } from './print-report';
 import { VERSION } from '../version';
 
@@ -24,6 +21,7 @@ const STACK_FLAGS = [
   'cache',
   'rpc',
   'storage',
+  'search',
   'audit',
   'privacy',
   'errors',
@@ -53,40 +51,68 @@ const OTHER_TEXT_FLAGS = [
   'package-manager',
   'value-objects',
   'agent-profile',
-];
+] as const;
 
-export const initCommand: Command = (argv, io) => {
-  const args = Arguments.parse(argv, {
-    ...Object.fromEntries([...STACK_FLAGS, ...OTHER_TEXT_FLAGS].map((flag) => [flag, { type: 'string' as const }])),
-    context: { type: 'string', multiple: true },
-    preset: { type: 'string', multiple: true },
-    'dry-run': { type: 'boolean', default: false },
-    force: { type: 'boolean', default: false },
-    sdk: { type: 'boolean', default: false },
-  });
+/** What `init` reads of its command line: the stack and the texts above, its switches, the contexts and presets it starts with. */
+type InitArguments = Arguments<
+  (typeof STACK_FLAGS)[number] | (typeof OTHER_TEXT_FLAGS)[number],
+  'force' | 'sdk',
+  'context' | 'preset'
+>;
 
-  if (args.positionals.length > 0) {
-    throw new CliError(
-      `Unexpected argument "${args.positionals[0] ?? ''}".`,
-      'Pass the target directory with --cwd <dir>.',
-    );
-  }
-
-  const root = args.workingDirectory;
-  const dryRun = args.flag('dry-run');
-
-  if (!dryRun) {
-    fs.mkdirSync(root, { recursive: true });
-  }
-
-  const init = (): number =>
-    printReport(io, args, runInit(root, { ...initOptions(args, dryRun), rerun: rerunOf(argv) }));
-
-  // Run on a project, init reads and writes back the files the generators share: one at a time does.
-  return !dryRun && fs.existsSync(path.join(root, CONFIG_FILE))
-    ? withGeneratorLock({ root, command: `ddd-ts-kit init ${argv.join(' ')}` }, init)
-    : init();
+/** The options of `init`: a text per choice of the stack, read by the names of the lists above. */
+const INIT_OPTIONS: OptionSpecs = {
+  ...Object.fromEntries([...STACK_FLAGS, ...OTHER_TEXT_FLAGS].map((flag) => [flag, { type: 'string' as const }])),
+  context: { type: 'string', multiple: true },
+  preset: { type: 'string', multiple: true },
+  'dry-run': { type: 'boolean' },
+  force: { type: 'boolean' },
+  sdk: { type: 'boolean' },
 };
+
+export const initCommand = defineCommand({
+  name: 'init',
+  usage: [
+    'ddd-ts-kit init [--http express|fastify|hono|nest|none]',
+    '                [--validation zod|class-validator|typebox|standard-schema|none]',
+    '                [--di tsyringe|inversify|awilix|nest|manual] [--tests vitest|jest]',
+    '                [--orm drizzle|knex|prisma|typeorm|custom|none] [--database postgres|mysql|sqlite|none]',
+    '                [--events in-memory|outbox] [--docs-ui swagger|scalar|redoc|none]',
+    '                [--ci github|gitlab|both|none] [--ci-extras <extra>,...|none]',
+    '                [--authn jwt|keycloak|passport|none] [--authz rbac|abac|rebac|custom]',
+    '                [--broker none|rabbitmq|kafka|nats|redis|custom] [--cache none|redis] [--http-cache none|varnish]',
+    '                [--rpc none|orpc|trpc]',
+    '                [--storage local|s3|none] [--search none|opensearch]',
+    '                [--audit on|off] [--event-sourcing on|off] [--privacy on|off]',
+    '                [--errors none|sentry] [--logger stdout|pino|winston] [--style declared|explicit] [--assembly barrel|discovery]',
+    '                [--dependencies signature|listed] [--refusals named|factories|classes]',
+    '                [--routes controllers|functions|nest] [--representations negotiated|json] [--forms on|off]',
+    '                [--value-objects throwing|result] [--literals named|free] [--values classes|free] [--tenancy none|shared-table] [--queue database|redis|memory]',
+    '                [--schemas shared|per-route]',
+    '                [--package-manager npm|pnpm] [--allow-no-outbox "<reason>"] [--import-alias \'$<name>/\']',
+    '                [--import-extension none|js] [--sdk] [--agent-profile regulated|none]',
+    '                [--context <name>:<core|supporting|generic>]... [--preset identity]... [--dry-run] [--force]',
+  ],
+  options: INIT_OPTIONS,
+  takesTheLock: { at: 'working-directory' },
+  run(args, io) {
+    if (args.positionals.length > 0) {
+      throw new CliError(
+        `Unexpected argument "${args.positionals[0] ?? ''}".`,
+        'Pass the target directory with --cwd <dir>.',
+      );
+    }
+
+    const root = args.workingDirectory;
+    const dryRun = args.flag('dry-run');
+
+    if (!dryRun) {
+      fs.mkdirSync(root, { recursive: true });
+    }
+
+    return printReport(io, args, runInit(root, { ...initOptions(args, dryRun), rerun: rerunOf(args.asWritten) }));
+  },
+});
 
 /** The command the owner runs outside a sandbox to write what this one could not: the same flags, written for real. */
 function rerunOf(argv: readonly string[]): string {
@@ -99,7 +125,7 @@ function quoted(arg: string): string {
   return /^[\w./:=@,+-]+$/.test(arg) ? arg : `'${arg.replaceAll("'", "'\\''")}'`;
 }
 
-function initOptions(args: Arguments, dryRun: boolean): InitOptions {
+function initOptions(args: InitArguments, dryRun: boolean): InitOptions {
   return {
     ...stackOptions(args),
     contexts: args.many('context'),
@@ -109,7 +135,7 @@ function initOptions(args: Arguments, dryRun: boolean): InitOptions {
   };
 }
 
-function stackOptions(args: Arguments) {
+function stackOptions(args: InitArguments) {
   const docsUi = args.text('docs-ui');
   const httpCache = args.text('http-cache');
   const eventSourcing = args.text('event-sourcing');
@@ -136,7 +162,7 @@ function stackOptions(args: Arguments) {
 }
 
 /** What `init` records about the agents of the project: the typed clients they get, the profile that holds them. */
-function agentOptions(args: Arguments): Pick<InitOptions, 'sdk' | 'agentProfile'> {
+function agentOptions(args: InitArguments): Pick<InitOptions, 'sdk' | 'agentProfile'> {
   const agentProfile = args.text('agent-profile');
 
   return {

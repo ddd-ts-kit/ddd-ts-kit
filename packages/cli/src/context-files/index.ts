@@ -1,4 +1,3 @@
-export { CODES_FILE, CONTEXT_FILES, PERMISSIONS_FILE } from './context-file';
+export { CODES_FILE, CONTEXT_FILES, earlierPlaceOf, PERMISSIONS_FILE } from '@ddd-ts-kit/architecture';
 export { contextFileAt } from './context-file-at';
 export { contextFilePlacement } from './context-file-placement';
-export { earlierPlaceOf } from './earlier-place-of';

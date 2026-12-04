@@ -55,7 +55,7 @@ that it is public. The middleware reads these declarations; the handler does not
 <!-- checked sample -->
 ```ts
 import { definePermissions } from '@ddd-ts-kit/auth';
-import { AuthorizedCommand, Query, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Query, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Public, Requires } from '@ddd-ts-kit/kernel/declarations';
 
 // appointments.permissions.ts: data owned by the context, in its words.
@@ -110,15 +110,8 @@ the authorizer with it.
 <!-- checked sample -->
 ```ts
 import { Access, definePermissions, definePolicy } from '@ddd-ts-kit/auth';
-import {
-  AggregateRoot,
-  AuthorizedCommand,
-  Clock,
-  NotFoundError,
-  Repository,
-  type Actor,
-  type CommandHandler,
-} from '@ddd-ts-kit/kernel';
+import { AggregateRoot, NotFoundError, Repository } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, Clock, type Actor, type CommandHandler } from '@ddd-ts-kit/kernel/application';
 
 // Declared here so that the sample compiles alone; in a project they are files of the context.
 declare class Appointment extends AggregateRoot {
@@ -223,7 +216,7 @@ is still page 2.
 <!-- checked sample -->
 ```ts
 import { Access, definePermissions, type AccessScope } from '@ddd-ts-kit/auth';
-import { AuthorizedQuery, type Actor, type QueryHandler } from '@ddd-ts-kit/kernel';
+import { AuthorizedQuery, type Actor, type QueryHandler } from '@ddd-ts-kit/kernel/application';
 
 const appointmentsPermissions = definePermissions('appointments', {
   'appointment.read': { description: 'Read appointments' },
@@ -324,10 +317,10 @@ evaluation moves to a dedicated service with its own consistency model.
 
 | | RBAC | ABAC | ReBAC |
 |---|---|---|---|
-| Granularity | action (plus a tenant check) | element, through attributes you supply | element, by construction |
+| Granularity | action | element, through attributes you supply | element, by construction |
 | Data to maintain | a role table, roles in the token | attributes of resources | relation tuples |
 | Cost of a check | constant, no I/O | one attribute read | several tuple reads |
-| Listing accessible elements | all, none or a tenant filter | not available | ids, by reverse expansion |
+| Listing accessible elements | all or none | not available | ids, by reverse expansion |
 | Explaining a decision | which role | which rule matched | which path of tuples |
 | Typical failure | role explosion | scattered, untested rules | tuples out of sync |
 
@@ -335,7 +328,8 @@ These figures are those of the kit's three in-process authorizers, as stated in
 [`@ddd-ts-kit/auth`](../../packages/auth/README.md); a dedicated service changes the costs, not
 the shape. See [Authorization engines](../tools/authorization-engines.md). The last row is what
 `explain` answers on each of them: the same decision as a check, with one line per question
-asked, for debugging.
+asked, for debugging. The tenant is no part of a model: `TenantBoundAuthorizer` holds any of the
+three to the tenants of the actor, and a list of everything becomes a filter on the tenant.
 
 ## Decision table
 
@@ -345,7 +339,7 @@ asked, for debugging.
 | A handful of per-element rules ("only the one who booked") on top of roles | RBAC plus policies | no tuple store needed |
 | Rights depend on properties: clinic, amount, status, time of day, explicit refusals | ABAC | rules read attributes |
 | Users share elements with each other, delegation, nested groups or folders | ReBAC | the relationship is the data |
-| Multi-tenant product where a tenant is the only boundary | RBAC with the tenant check | a relationship per row would be waste |
+| Multi-tenant product where a tenant is the only boundary | RBAC bound to tenants (`TenantBoundAuthorizer`) | a relationship per row would be waste |
 | Lists must be narrowed per actor over many elements | ReBAC, or RBAC with a tenant filter | ABAC cannot answer a list |
 | Regulated context needing explicit deny rules | ABAC layered over roles | a forbid that wins |
 
@@ -362,7 +356,7 @@ Assembled by hand, that combination is two objects; `authorizationModule` of
 ```ts
 import { definePermissions, definePolicy, PolicyAccess, RoleBasedAuthorizer } from '@ddd-ts-kit/auth';
 import { anActor } from '@ddd-ts-kit/auth/testing';
-import { FixedClock } from '@ddd-ts-kit/kernel';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 
 const appointmentsPermissions = definePermissions('appointments', {
   'appointment.book': { description: 'Book an appointment for a client' },

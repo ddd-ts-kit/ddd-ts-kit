@@ -17,7 +17,7 @@ have French labels, and its code samples are compiled by the pipeline like the E
 
 **On the web.** These pages, the README of every package and the documents of the example are
 also published as a website, with search, in English and in French:
-<https://gbourgeat.github.io/ddd-ts-kit/>. The Markdown files here stay its only source.
+<https://ddd-ts-kit.github.io/ddd-ts-kit/>. The Markdown files here stay its only source.
 
 ![The normative reference at the top (ARCHITECTURE.md, CONFIG.md, the pipeline README, the package READMEs); under it the concepts that explain it, the tools pages that choose a stack value, the guides that apply it and the proposals that may change it](assets/diagrams/documentation-map.svg)
 
@@ -27,7 +27,16 @@ also published as a website, with search, in English and in French:
 |---|---|
 | [Architecture reference](ARCHITECTURE.md) | the canonical tree, every rule id, the tactical rules, tests, clean code |
 | [Configuration](CONFIG.md) | every key of `ddd-ts-kit.config.json` |
+| [Versions and stability](versioning.md) | what a patch and a minor version may hold before 1.0, the ranges a project holds, upgrading, what 1.0 will guarantee |
 | [Lines left out of the coverage measure](adr/0001-lines-left-out-of-the-coverage-measure.md) | the checks nothing can reach, why, and when each one goes |
+| [Cached entries per tenant](adr/0002-cached-keeps-its-entries-per-tenant-and-needs-the-scope.md) | why `cached` files an entry under the tenant, throws without the scope, and skips an elevation |
+| [The in-memory tuple store refuses production](adr/0003-the-in-memory-tuple-store-refuses-production.md) | what `createTupleStore` allows, what an unset `NODE_ENV` does, and what reverses it |
+| [The regulated guard runs no program of the project](adr/0004-the-regulated-guard-runs-no-program-of-the-project.md) | how the profile is read, why no `denyWrite`, and the checks the profile gives up |
+| [A refusal is an error at once before 1.0](adr/0005-a-refusal-is-an-error-at-once-before-1-0.md) | no transition, alias or shim before 1.0; a break ships with a `To move` line |
+| [The regulated guard runs git in its root only](adr/0006-the-regulated-guard-runs-git-in-its-root-only.md) | the one repository the guard runs git in under the regulated profile, and what it leaves unread |
+| [The guard names the readers of VS Code](adr/0007-the-guard-names-the-readers-of-vs-code.md) | the tools of VS Code that write nothing, and why a list of readers and not of writers |
+| [A read model store on OpenSearch](adr/0008-a-read-model-store-on-opensearch.md) | each choice of `@ddd-ts-kit/opensearch`, and what reverses it |
+| [init wires OpenSearch](adr/0009-init-wires-opensearch.md) | `init --search opensearch`: the tenancy, the provisioning of the declared stores, no generator yet, and what reverses each |
 | [Pipeline](../pipeline/README.md) | the quality gates, the git hooks, GitHub and GitLab side by side |
 | Package READMEs under [`packages/`](../packages) | what each package does, its limits and what was verified |
 
@@ -89,8 +98,9 @@ limits, and a recommendation by situation.
 | [Validation](tools/validation.md) | zod, class-validator, TypeBox or a Standard Schema library; shared schemas |
 | [Contract pairs](tools/contract-pairs.md) | which framework with which validation library, by team: the four pairs proven end to end, measured; oRPC and tRPC as a second door, not a pair |
 | [Representations and forms](tools/representations-and-forms.md) | XML and CSV without a library, and why; JSON Forms renderers for React, Angular and Vue, and the alternatives |
-| [Dependency injection](tools/dependency-injection.md) | tsyringe with the kit's declarations, NestJS, or manual wiring |
-| [Persistence](tools/persistence.md) | Drizzle, Knex, Prisma or TypeORM; PostgreSQL versus others |
+| [Dependency injection](tools/dependency-injection.md) | the kit's declarations on tsyringe, InversifyJS or Awilix, NestJS, or manual wiring, compared and measured |
+| [Persistence](tools/persistence.md) | Drizzle, Knex, Prisma or TypeORM; PostgreSQL versus others; a read model on OpenSearch |
+| [Search read models](tools/search-read-models.md) | a read model on OpenSearch: what fits and what does not, `init --search opensearch`, the store of a context, its tests, its tenants, in production |
 | [Message brokers](tools/message-brokers.md) | in-process, RabbitMQ, Kafka, NATS JetStream or Redis Streams |
 | [Cache and coordination](tools/cache-and-coordination.md) | Redis, Dragonfly or Valkey; what the lock does and does not guarantee |
 | [HTTP caches](tools/http-caches.md) | Varnish, Souin, nginx, Fastly, Cloudflare or Bunny in front of the API: how each purges by tag, what the kit verified |
@@ -112,6 +122,7 @@ limits, and a recommendation by situation.
 | [Which command, when](guides/commands.md) | the command or skill for each moment of a project, a first feature from zero, and the reference of every command and flag |
 | [One slice, end to end](guides/first-slice.md) | the request `POST /orders` through the four layers of a generated slice, and its domain and application code once filled |
 | [The plugin for coding agents](guides/coding-agents.md) | installing the plugin in Claude Code, Codex and Copilot, its twenty-six skills, six agents and hook, and what each host runs |
+| [Composing the kit with other tools](guides/with-other-tools.md) | the kit inside an Nx workspace and beside Superpowers, from real sessions: one Nx project for the kit project, what to work around, which tool reports which import, two sets of agent instructions; which plugin conducts a feature, a plan, a test and a bug, and the section of AGENTS.md that decides it; Spec Kit and BMAD from a whole flow each, and the documents each writes beside those of the kit |
 | [Team workflow](guides/team-workflow.md) | ownership per context, the glossary, contracts first, review, decisions, onboarding |
 | [Parallel work](guides/parallel-work.md) | several people or agents at once: what is safe, what is sequenced, a concrete plan |
 | [Story workflow](guides/story-workflow.md) | one session per user story, one story per terminal: questions first, design review and acceptance tests before the code, a report of every provisional decision |
@@ -153,7 +164,7 @@ limits, and a recommendation by situation.
 | How do I test a handler without a mock? | [Testing strategy](concepts/testing-strategy.md) |
 | Which value for a `stack` key? | the tools page of the decision, then [Configuration](CONFIG.md#stack) |
 | A rule does not fit this project | [Deviations](CONFIG.md#deviations): a recorded decision, never a silent `off` |
-| What changes after an upgrade of the kit? | [Migrate after a kit upgrade](guides/commands.md#migrate-after-a-kit-upgrade) and [a key left out of `stack`](CONFIG.md#a-key-left-out-of-stack) |
+| What changes after an upgrade of the kit? | [Versions and stability](versioning.md#upgrading), [Migrate after a kit upgrade](guides/commands.md#migrate-after-a-kit-upgrade) and [a key left out of `stack`](CONFIG.md#a-key-left-out-of-stack) |
 
 Part of the reference also answers in the terminal of a project, from the installed version of
 the kit, so it never disagrees with the code you run:
@@ -201,7 +212,8 @@ at least sections 1 and 2, then:
    [Layers and the dependency rule](concepts/layers-and-dependency-rule.md)
 3. the README of the package you change, and of the
    [CLI](../packages/cli/README.md) and the
-   [ESLint plugin](../packages/eslint-plugin/README.md), which hold the rules
+   [ESLint plugin](../packages/eslint-plugin/README.md), which hold the rules, and of
+   [`@ddd-ts-kit/architecture`](../packages/architecture/README.md), which both judge with
 4. [Static analysis and pipeline](tools/static-analysis-and-pipeline.md) and
    [Testing strategy](concepts/testing-strategy.md)
 5. the tools page of the area you touch: it states what was verified and what was not, which

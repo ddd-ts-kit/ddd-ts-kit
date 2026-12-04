@@ -1,5 +1,5 @@
+import { aliasRoots } from '@ddd-ts-kit/architecture';
 import type { Config } from '../config';
-import { aliasRoots } from './alias-roots';
 import { directoryAlias } from './directory-alias';
 
 /** The alias of the directory of a bounded context, without a final slash. */

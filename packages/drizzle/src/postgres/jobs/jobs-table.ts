@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { bigint, index, integer, jsonb, text, uniqueIndex } from 'drizzle-orm/pg-core';
-import type { EnqueuedBy, JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import type { EnqueuedBy, JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 import { instant } from '../columns/instant';
 import { tableIn } from '../schema/table-in';
 
@@ -28,6 +28,8 @@ export function jobsTable(schemaName?: string) {
       subject: text('subject'),
       status: text('status').$type<QueuedJobStatus>().notNull().default('waiting'),
       attempts: integer('attempts').notNull().default(0),
+      // The lease of the claim that holds the job: counted at each claim, never given back.
+      claims: integer('claims').notNull().default(0),
       runAt: instant('run_at').notNull(),
       leaseUntil: instant('lease_until'),
       progress: jsonb('progress').$type<JobProgress>(),

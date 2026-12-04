@@ -19,13 +19,13 @@ npm i @ddd-ts-kit/scheduling
 | `@ddd-ts-kit/scheduling` | `InProcessJobScheduler`, `nextOccurrence`, `latestOccurrence`, `systemJobTimers`, the `JobTimers` and `JobCheckpoints` ports, `JobTimeoutError`, `JobAbortedError`, `JobLockUnavailableError`, `reportFailedRuns`, `UNEXPECTED_ERROR`, the metric names; for background jobs `QueueWorker`, `StoredJobQueue`, the `JobStore` port, `InMemoryJobStore`, `tenantKeyOf`, `reportFailedBackgroundJobs`, `JobInterruptedError`, `InvalidEnqueueError`, `InvalidEnqueuedPayloadError`, `InvalidJobPayloadError`, `UnknownBackgroundJobError`, `AttemptsExhaustedError`; for process managers `StoredProcessRunner`, `NoTimeoutJobError` | the kernel |
 | `@ddd-ts-kit/scheduling/testing` | `ManualJobScheduler`, `ManualJobTimers` | the kernel |
 
-The declarations (`@Scheduled`, `@Background`), the ports (`JobScheduler`, `JobQueue`,
-`ProcessRunner`) and the schedule parser live in `@ddd-ts-kit/kernel`, so `application/` imports
-the kernel and nothing else. `@ddd-ts-kit/di` binds `JobScheduler` to an `InProcessJobScheduler`
+The declarations (`@Scheduled`, `@Background`) live in `@ddd-ts-kit/kernel/declarations`, the ports
+(`JobScheduler`, `JobQueue`, `ProcessRunner`) and the schedule parser in
+`@ddd-ts-kit/kernel/application`, so `application/` imports the kernel and nothing else. `@ddd-ts-kit/di` binds `JobScheduler` to an `InProcessJobScheduler`
 in its kernel module and registers the declared jobs: an application built with it needs no line
 of this README but the job itself.
 
-![The application layer of a bounded context declares its jobs against the kernel, which holds the declarations and the JobScheduler, JobQueue and ProcessRunner ports, and never imports this package; this package implements those ports, runs the jobs and calls the Lock, the JobStore and the JobCheckpoints the platform binds; the kernel module of @ddd-ts-kit/di binds every port to its implementation and registers the declared jobs](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-place.svg)
+![The application layer of a bounded context declares its jobs against the kernel, which holds the declarations and the JobScheduler, JobQueue and ProcessRunner ports, and never imports this package; this package implements those ports, runs the jobs and calls the Lock, the JobStore and the JobCheckpoints the platform binds; the kernel module of @ddd-ts-kit/di binds every port to its implementation and registers the declared jobs](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-place.svg)
 
 `JobScheduler` is not the `Scheduler` of `@ddd-ts-kit/aspects`. That one is a timer for retry
 and timeout (`schedule(work, delayMs)`); this one knows jobs, schedules and instances.
@@ -35,7 +35,7 @@ and timeout (`schedule(work, delayMs)`); this one knows jobs, schedules and inst
 <!-- checked sample -->
 ```ts
 // src/contexts/billing/application/scheduling/send-payment-reminders.job.ts
-import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 // the command of the use case, in application/commands/send-payment-reminders/
@@ -104,14 +104,8 @@ it throws `InvalidJobScheduleError`):
 
 <!-- checked sample -->
 ```ts
-import {
-  InMemoryTenantDirectory,
-  type Clock,
-  type ExecutionScope,
-  type IdGenerator,
-  type JobExecution,
-  type Lock,
-} from '@ddd-ts-kit/kernel';
+import type { Clock, ExecutionScope, IdGenerator, JobExecution, Lock } from '@ddd-ts-kit/kernel/application';
+import { InMemoryTenantDirectory } from '@ddd-ts-kit/kernel/infrastructure';
 import { InProcessJobScheduler } from '@ddd-ts-kit/scheduling';
 
 declare const clock: Clock, lock: Lock, scope: ExecutionScope, ids: IdGenerator;
@@ -151,7 +145,7 @@ instance name the same instants, and a restart keep them. An interval that does 
 day (`'7h'`) drifts against the wall clock, and none follows a time zone: for "every morning",
 write a cron.
 
-![Two instances started at 10:07 and 10:11: aligned on the epoch, both name the occurrences 10:15, 10:30, 10:45 and 11:00, so one lock key per occurrence and one instance runs it; counted from the start of each process, the first would name 10:22, 10:37, 10:52 and the second 10:26, 10:41, 10:56, different keys, and both would run](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-interval-alignment.svg)
+![Two instances started at 10:07 and 10:11: aligned on the epoch, both name the occurrences 10:15, 10:30, 10:45 and 11:00, so one lock key per occurrence and one instance runs it; counted from the start of each process, the first would name 10:22, 10:37, 10:52 and the second 10:26, 10:41, 10:56, different keys, and both would run](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-interval-alignment.svg)
 
 **Cron** has the five standard fields, no seconds:
 
@@ -191,7 +185,7 @@ that pins a schedule before it is deployed:
 
 <!-- checked sample -->
 ```ts
-import { describeJobSchedule, parseJobSchedule } from '@ddd-ts-kit/kernel';
+import { describeJobSchedule, parseJobSchedule } from '@ddd-ts-kit/kernel/application';
 import { latestOccurrence, nextOccurrence } from '@ddd-ts-kit/scheduling';
 
 const every15 = parseJobSchedule({ every: '15m' });
@@ -223,7 +217,7 @@ Written next to the schedule: `{ every: '15m', overlap: 'queue', timeoutMs: 60_0
 Each option acts at one step of an occurrence, and each step that stops it records an outcome
 (see "Observability"):
 
-![An occurrence becomes due; reached later than lateAfterMs with missed skip, it is recorded missed; with the previous run still in progress and overlap skip, skipped-overlap; for a singleInstance job the scheduler takes the lock of the occurrence, held by another instance it records skipped-locked, unreachable failed with JOB_LOCK_UNAVAILABLE; taken, the job runs in an execution scope and succeeds or fails with its code, JOB_TIMEOUT or JOB_ABORTED; every outcome is logged, counted and given to onRun](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-one-occurrence.svg)
+![An occurrence becomes due; reached later than lateAfterMs with missed skip, it is recorded missed; with the previous run still in progress and overlap skip, skipped-overlap; for a singleInstance job the scheduler takes the lock of the occurrence, held by another instance it records skipped-locked, unreachable failed with JOB_LOCK_UNAVAILABLE; taken, the job runs in an execution scope and succeeds or fails with its code, JOB_TIMEOUT or JOB_ABORTED; every outcome is logged, counted and given to onRun](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-one-occurrence.svg)
 
 **Missed** means reached later than `lateAfterMs` (60 s by default, an option of the
 scheduler) after the instant, jitter aside: the process was down, asleep, or its event loop
@@ -293,7 +287,7 @@ for (const batch of batches) {
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 declare class ArchiveBatch extends AuthorizedCommand {
@@ -328,7 +322,8 @@ A job is switched off, rescheduled or tuned by configuration, never by a code ch
 
 <!-- checked sample -->
 ```ts
-import { createApplication, type ContextModule } from '@ddd-ts-kit/di';
+import { type ContextModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
 declare const modules: readonly ContextModule[];
 declare const config: { readonly jobs: { readonly reminders: { readonly enabled: boolean }; readonly ledgerCron: string } };
@@ -421,7 +416,8 @@ default of `RUN_JOBS` off for the API.
 `application.stop()` stops it first. `stop()` starts no new run, waits for the runs in
 progress up to `graceMs` (30 s by default), then aborts their signals with a `JobAbortedError`
 and returns; a run that waited in a queue is dropped and recorded `missed`. Set the grace
-below the termination grace of the platform.
+below the termination grace of the platform. A `start()` asked before a `stop()` returned
+begins once the stop ended, so that each job keeps one timer.
 
 ### Replacing the scheduler
 
@@ -432,8 +428,17 @@ another observer), give the kernel module yours:
 
 <!-- checked sample -->
 ```ts
-import { Clock, ErrorReporter, ExecutionScope, IdGenerator, Lock, Logger, Metrics } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import {
+  Clock,
+  ErrorReporter,
+  ExecutionScope,
+  IdGenerator,
+  Lock,
+  Logger,
+  Metrics,
+} from '@ddd-ts-kit/kernel/application';
+import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { InProcessJobScheduler, JobCheckpoints, reportFailedRuns } from '@ddd-ts-kit/scheduling';
 
 declare const platformModule: ContextModule, billingModule: ContextModule;
@@ -467,7 +472,15 @@ Without `@ddd-ts-kit/di`:
 
 <!-- checked sample -->
 ```ts
-import type { Clock, ExecutionScope, IdGenerator, Lock, Logger, Metrics, ScheduledJob } from '@ddd-ts-kit/kernel';
+import type {
+  Clock,
+  ExecutionScope,
+  IdGenerator,
+  Lock,
+  Logger,
+  Metrics,
+  ScheduledJob,
+} from '@ddd-ts-kit/kernel/application';
 import { InProcessJobScheduler } from '@ddd-ts-kit/scheduling';
 
 declare const clock: Clock, lock: Lock, scope: ExecutionScope, ids: IdGenerator, logger: Logger, metrics: Metrics;
@@ -535,7 +548,8 @@ not involved, and the test application of `@ddd-ts-kit/di` never starts jobs by 
 
 <!-- checked sample -->
 ```ts
-import { contextModule, createTestApplication, fake, type DeclaredSource } from '@ddd-ts-kit/di';
+import { contextModule, fake, type DeclaredSource } from '@ddd-ts-kit/di';
+import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 import { expect } from 'vitest';
 
 // the barrel of the context, and the fake of its Mailer port
@@ -564,7 +578,8 @@ job never called and the run still `succeeded`. `runJob` of the e2e support thro
 
 <!-- checked sample -->
 ```ts
-import { FixedClock, FixedExecutionScope, InMemoryLock, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryLock } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { ManualJobScheduler } from '@ddd-ts-kit/scheduling/testing';
 import { expect } from 'vitest';
 
@@ -601,7 +616,7 @@ with the guarantees: [Background jobs](../../docs/concepts/background-jobs.md).
 | Piece | |
 |---|---|
 | `StoredJobQueue` | the `JobQueue` of the kernel on a `JobStore`: names the job, captures the correlation, the actor (its id, type, tenant, roles and `tenants`, never its profile; `actorAttributes` names an attribute a run needs), the tenant and the `traceparent` of the work that enqueues, adds it to the store; `find` and `cancel` reach the jobs of the tenant of the work in progress only (of the tenants of its elevation). Without `tenant`, a project without tenancy, work that names none reaches every job; with `tenant: true`, a multi-tenant project, it is refused (`NoCurrentTenantError`) before the store is read |
-| `JobStore` | the port of the stores: `add`, `claim` (a lease), `heartbeat`, `update` (progress, checkpoint), `complete`, `fail`, `release`, `cancel`, `find`, `retryDead`, `purgeFinished`, `eraseSubject`, `stats`; every report names its attempt (`JobLease`) |
+| `JobStore` | the port of the stores: `add`, `claim` (a lease), `heartbeat`, `update` (progress, checkpoint), `complete`, `fail`, `release`, `cancel`, `find`, `retryDead`, `purgeFinished`, `eraseSubject`, `stats`; every report names the lease of its claim (`JobLease`, handed with each `ClaimedJob` and never held by two claims of a job) |
 | `InMemoryJobStore` | the store of tests and of a process without a database: `add`, `cancel` and `retryDead` wait for the commit of the unit of work; `list()` for assertions |
 | `jobsOfSubject(store)` | the jobs enqueued with a person as `subject`, as one copy of that person, for `shared` of `eraseDataSubject`: `eraseSubject` drops them whatever their status |
 | `tenantKeyOf(enqueuedBy)` | the tenant part of the idempotency key, for a store that keeps it in a unique index: the tenant, or the empty text |
@@ -620,7 +635,7 @@ import type {
   IdGenerator,
   Logger,
   Metrics,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { InMemoryJobStore, QueueWorker, reportFailedBackgroundJobs, StoredJobQueue } from '@ddd-ts-kit/scheduling';
 import { captureTraceparent } from '@ddd-ts-kit/tracing';
 
@@ -682,6 +697,10 @@ which may quote the stored data) and the job is dead at once, no attempt left. `
 reads the payload with the same schema where it is enqueued: one that does not fit throws
 `InvalidEnqueuedPayloadError` (`INVALID_ENQUEUED_PAYLOAD`) and nothing is stored. A store of your own passes
 `jobStoreContract` of `@ddd-ts-kit/testing/contracts`, with its unit of work.
+
+A worker given `metrics` also sets the depth of each queue it consumes from `store.stats(queue)`,
+as the gauges `jobs_waiting`, `jobs_running` and `jobs_dead` labelled `queue`, after it fills
+the queue and at most once per `pollIntervalMs`; without `metrics` the store is not asked.
 
 ## Process managers
 

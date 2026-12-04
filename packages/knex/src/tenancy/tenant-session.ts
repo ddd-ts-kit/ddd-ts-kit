@@ -1,5 +1,6 @@
 import type { Knex } from 'knex';
-import { TENANT_SETTINGS, tenantSettingValues, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
+import { TENANT_SETTINGS, tenantSettingValues } from '@ddd-ts-kit/kernel/infrastructure';
 
 /**
  * The `begin` of a unit of work under row-level security: sets the tenant settings for the

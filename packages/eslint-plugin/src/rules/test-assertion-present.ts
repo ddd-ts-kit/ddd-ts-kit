@@ -15,8 +15,6 @@ export const testAssertionPresent = defineRule<'none' | 'pending'>({
   id: 'test/assertion-present',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Every test asserts something: an `expect`, an `expect...` or `assert...` helper, or the outcome of a scenario (`thenEvents`, `thenError`); a test without a body is written `it.todo`.',
   messages: {
     none: 'The test "{{title}}" asserts nothing: it runs code and passes whatever happens. Assert the outcome: the state of a fake (`expect(await invoices.findById(id))`), the facts recorded (`thenEvents`), the refusal by its code (`thenError`, `expectRefusal`, `rejects.toMatchObject({ code })`), the answer of a route (`expectStatus`, `expectProblem`). A helper that asserts for several tests is named `expect...`, so that the rule sees it.',
     pending:

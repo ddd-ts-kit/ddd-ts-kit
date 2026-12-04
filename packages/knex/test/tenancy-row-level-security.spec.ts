@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Knex } from 'knex';
-import { AsyncLocalStorageExecutionScope, InvalidTenantIdError, TENANT_ISOLATION_POLICIES } from '@ddd-ts-kit/kernel';
+import { InvalidTenantIdError } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope, TENANT_ISOLATION_POLICIES } from '@ddd-ts-kit/kernel/infrastructure';
 import { anExecutionContext, asTenant, scoped } from '@ddd-ts-kit/testing';
 import { tenantIsolationContract } from '@ddd-ts-kit/testing/contracts';
 import { createKnexUnitOfWork, enableTenantIsolation, tenantSession, type KnexUnitOfWork } from '../src';
@@ -46,7 +47,7 @@ const truncate = () => application.withSchema(BILLING).table('invoices').truncat
 
 const invoices = {
   createAggregate: () => Invoice.draft(`inv-${(next += 1)}`, 100),
-  recreate: (invoice: Invoice) => Invoice.draft(invoice.id, 100),
+  createAggregateAgain: (invoice: Invoice) => Invoice.draft(invoice.id, 100),
   mutate: (invoice: Invoice) => invoice.addCharge(50),
   idOf: (invoice: Invoice) => invoice.id,
   stateOf: (invoice: Invoice) => invoice.state,

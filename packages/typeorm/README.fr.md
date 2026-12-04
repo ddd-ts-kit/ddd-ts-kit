@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:1bf8f5bcefec1a4e -->
+<!-- translation-of: README.md sha256:8e33b05aca61fedf -->
 
 # @ddd-ts-kit/typeorm
 
@@ -26,7 +26,7 @@ port de *repository* de son domaine ; l'adaptateur de ce port, dans `infrastruct
 ses instructions sur le `TypeOrmContext` ; la plateforme construit l'unité de travail une fois et
 la lie.
 
-![Un contexte délimité contient un gestionnaire, le port de repository du domaine et le repository TypeORM qui l'implémente ; createTypeOrmUnitOfWork donne un seul objet qui est à la fois le UnitOfWork dans lequel le bus de commandes exécute chaque commande et le TypeOrmContext dont le manager() sert aux requêtes du repository et des stores ; il ouvre dataSource.transaction() sur la DataSource TypeORM, qui écrit dans PostgreSQL les tables du contexte, l'outbox et les événements traités](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/typeorm-place-in-an-application.fr.svg)
+![Un contexte délimité contient un gestionnaire, le port de repository du domaine et le repository TypeORM qui l'implémente ; createTypeOrmUnitOfWork donne un seul objet qui est à la fois le UnitOfWork dans lequel le bus de commandes exécute chaque commande et le TypeOrmContext dont le manager() sert aux requêtes du repository et des stores ; il ouvre dataSource.transaction() sur la DataSource TypeORM, qui écrit dans PostgreSQL les tables du contexte, l'outbox et les événements traités](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/typeorm-place-in-an-application.fr.svg)
 
 L'idée à retenir : **toute instruction passe par `manager()`**. Dans une unité de travail,
 c'est l'`EntityManager` transactionnel de cette unité de travail : la ligne de l'agrégat,
@@ -90,7 +90,7 @@ exécutent leurs requêtes. Liez-le aux deux :
 // platform/database/persistence.module.ts
 import { DataSource } from 'typeorm';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createTypeOrmUnitOfWork,
@@ -158,14 +158,18 @@ gestionnaire qui échoue ensuite est annulé avec l'écriture métier : c'est to
 d'être de l'outbox. `createTypeOrmUnitOfWork(dataSource, 'REPEATABLE READ')` fixe le niveau
 d'isolation.
 
-`run` repose sur `withinUnitOfWork` du noyau. Les événements du domaine des agrégats enregistrés
+`run` repose sur `unitOfWorkOver` du noyau. Les événements du domaine des agrégats enregistrés
 à l'intérieur attendent que `work` ait rendu la main, puis sont distribués dans la transaction,
 avant la validation (commit) : leurs gestionnaires voient chaque enregistrement, et ce qu'ils
 écrivent est validé ou annulé avec. Si `work`, un gestionnaire ou la validation échoue, il ne
 reste rien : aucune ligne, aucun enregistrement d'outbox, aucun gestionnaire exécuté après la
 validation. Les gestionnaires déclarés `after-commit` s'exécutent une fois la transaction
 validée. Un `run` imbriqué rejoint l'unité de travail en cours : une seule distribution, à la fin
-de la plus externe. Un `run` appelé directement (un consommateur, un script) suit le même
+de la plus externe. Appelé dans l'unité de travail d'une autre base de données, `run` ouvre la sienne : ses
+événements sont distribués avant sa propre validation. L'unité de travail est validée ou annulée
+en entier : dès qu'un `run` imbriqué a échoué elle n'est plus validée, et quand le travail a
+intercepté cet échec et continué, le `run` le plus externe est rejeté avec une
+`UnitOfWorkAbortedError` dont il est la `cause`. Un `run` appelé directement (un consommateur, un script) suit le même
 déroulé qu'une commande. `unitOfWorkContract` de `@ddd-ts-kit/testing/contracts` le prouve, avec
 une contrainte différée pour la validation qui échoue ; sur un vrai PostgreSQL
 (`DDD_TS_KIT_TEST_DATABASE_URL`), il prouve aussi que les lignes d'un gestionnaire
@@ -194,7 +198,7 @@ export abstract class InvoiceRepository extends Repository<Invoice> {}
 ```ts
 // contexts/billing-core/infrastructure/persistence/type-orm-invoice.repository.ts
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
-import { insertIgnoringConflict, optimisticUpdate, TypeOrmContext } from '@ddd-ts-kit/typeorm';
+import { insertIgnoringConflict, loadedAt, optimisticUpdate, TypeOrmContext } from '@ddd-ts-kit/typeorm';
 
 @Repository(InvoiceRepository)
 export class TypeOrmInvoiceRepository implements InvoiceRepository {
@@ -207,10 +211,7 @@ export class TypeOrmInvoiceRepository implements InvoiceRepository {
       return undefined;
     }
 
-    const invoice = Invoice.rehydrate(row);
-    invoice.version = row.version;
-
-    return invoice;
+    return loadedAt(Invoice.rehydrate(row), row.version);
   }
 
   async save(invoice: Invoice): Promise<void> {
@@ -235,15 +236,34 @@ Dans le style explicite, sans le décorateur, la même liaison tient en une lign
 `<context>.module.ts` :
 `builder.bind(InvoiceRepository).toClass(TypeOrmInvoiceRepository, [TypeOrmContext])`.
 
+La sauvegarde ci-dessus est écrite en entier pour montrer chaque instruction. `saveAggregate` fait
+la même chose en un appel : il prend une entité qui garde la clé sous `id` et la version sous
+`version`, et une sauvegarde, l'agrégat, les colonnes que son *mapper* a données, le *scope* et
+l'horloge qui tamponnent les colonnes d'audit. `saveTenantAggregate` fait de même pour
+une entité que tous les *tenants* partagent : il écrit la ligne dans le *tenant* du travail en
+cours et confine sa mise à jour à ce *tenant*. Un *repository* généré sauvegarde ainsi et ne porte
+rien d'autre de la plomberie.
+
+```ts
+async save(invoice: Invoice): Promise<void> {
+  await saveAggregate(this.context, invoices, {
+    aggregate: invoice,
+    row: InvoiceMapper.toRow(invoice),
+    scope: this.scope,
+    clock: this.clock,
+  });
+}
+```
+
 `optimisticUpdate` donne la version attendue et la version à écrire, lève une
-`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT`) quand l'instruction gardée
-n'a écrit aucune ligne, et fait avancer `invoice.version` sinon. `insertIgnoringConflict` insère
+`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT` et de raison `stale-write` :
+la transaction peut continuer) quand l'instruction gardée n'a écrit aucune ligne, et fait avancer `invoice.version` sinon. `insertIgnoringConflict` insère
 sauf si la clé existe et dit s'il l'a fait ; contrairement à une violation d'unicité
 interceptée, il laisse utilisable la transaction PostgreSQL qui l'entoure. Il n'ignore qu'un
-conflit sur la clé primaire (`ON CONFLICT (id) DO NOTHING` sur PostgreSQL et SQLite) : une ligne
+conflit sur la clé primaire (`ON CONFLICT (id) DO NOTHING` sur PostgreSQL et SQLite, une fois qu'une instruction sans cible n'a rien écrit) : une ligne
 qui prend une valeur qu'une autre ligne détient sous une contrainte d'unicité (un e-mail) est
 refusée par la base, et `optimisticUpdate` lève `UniqueViolationError` (code `CONFLICT`, 409),
-pas une mise à jour perdue ; sur MySQL, qui n'a pas de cible de conflit et dont `INSERT IGNORE` écarte aussi cette ligne, l'utilitaire demande si une ligne détient la clé quand rien n'a été écrit, et lève `UniqueViolationError` quand aucune ne la détient. N'utilisez pas
+pas une mise à jour perdue ; sur MySQL, qui n'a pas de cible de conflit et dont `INSERT IGNORE` écarte aussi cette ligne, l'utilitaire demande si une ligne détient la clé quand rien n'a été écrit, et lève `UniqueViolationError` quand aucune ne la détient. Deux premiers enregistrements d'un même agrégat faits en même temps (une requête livrée deux fois) ne sont pas refusés pour la valeur unique qu'ils écrivent tous les deux : sur PostgreSQL, une cible de conflit sur la clé seule les laisse se rencontrer d'abord sur l'autre index unique, si bien que l'utilitaire insère par une instruction qui passe sur toute valeur unique, et seulement quand elle n'a rien écrit par une seconde qui nomme la clé. Celui qui a perdu n'écrit aucune ligne, une `ConcurrencyError`. N'utilisez pas
 `manager.save` pour un agrégat : il lit avant d'écrire et choisit seul entre insertion et mise à
 jour, ce qui défait la garde de version. Le `@VersionColumn` de TypeORM n'est pas utilisé pour la
 même raison : la version appartient à l'agrégat.
@@ -261,7 +281,7 @@ await optimisticUpdate(invoice, async ({ expected, next }) => {
 });
 ```
 
-![optimisticUpdate lit la version à laquelle l'agrégat a été chargé et calcule la suivante ; un premier enregistrement insère avec insertIgnoringConflict, un enregistrement suivant exécute une mise à jour gardée par la version attendue ; une ligne écrite fait avancer la version de l'agrégat, aucune ligne écrite lève ConcurrencyError ; à côté, deux appels concurrents à manager.save réussissent tous les deux et le second efface le premier](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/typeorm-save-an-aggregate.fr.svg)
+![optimisticUpdate lit la version à laquelle l'agrégat a été chargé et calcule la suivante ; un premier enregistrement insère avec insertIgnoringConflict, un enregistrement suivant exécute une mise à jour gardée par la version attendue ; une ligne écrite fait avancer la version de l'agrégat, aucune ligne écrite lève ConcurrencyError ; à côté, deux appels concurrents à manager.save réussissent tous les deux et le second efface le premier](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/typeorm-save-an-aggregate.fr.svg)
 
 Ce que fait `optimisticUpdate`, seul, du nombre de lignes que renvoie l'écriture :
 
@@ -292,6 +312,49 @@ try {
 La commande qui enregistrait échoue avec cette erreur et son unité de travail est annulée : rien
 de ce qu'elle a écrit ne reste, et l'appelant relit l'agrégat avant de réessayer.
 
+### Un verrou sur une clé métier
+
+La concurrence optimiste protège une ligne qui existe. Une décision prise sur des lignes qui
+n'existent pas encore (compter les réservations d'un créneau puis en insérer une, donner le
+numéro suivant d'une séquence par *tenant*) n'a pas de version à comparer : deux unités de travail
+lisent le même compte et écrivent toutes les deux. `advisoryLock(context, key, { tenant })` les
+met en file : il attend qu'aucune autre transaction ne tienne le verrou sur `key`, puis le tient
+jusqu'à ce que l'unité de travail valide ou annule (`pg_advisory_xact_lock`). Rien ne le relâche
+à la main.
+
+```ts
+// infrastructure/persistence/type-orm-invoice-numbers.repository.ts
+import { advisoryLock } from '@ddd-ts-kit/typeorm';
+
+async next(): Promise<number> {
+  // First in the unit of work, before the read it protects.
+  await advisoryLock(this.context, 'invoice-number', { tenant: this.scope });
+
+  return (await this.lastNumber()) + 1;
+}
+```
+
+- **La clé est un texte**, que PostgreSQL hache vers le nombre de 64 bits qu'il verrouille
+  (`hashtextextended(text, 0)`). Avec `tenant`, un `ExecutionScope`, le texte est
+  `tenant:<id>:<key>` (`tenantKey` du kernel) : deux *tenants* ne s'attendent jamais, et un
+  travail qui ne nomme aucun *tenant* est refusé. Deux textes de même hachage, environ une paire
+  sur 2^64, s'attendent comme le ferait une seule clé : une attente, jamais une réponse fausse.
+- **Dans une unité de travail seulement.** Hors d'une unité de travail, le verrou serait relâché
+  à la fin de son instruction : `AdvisoryLockOutsideUnitOfWorkError`. Garder l'isolation par
+  défaut, `read committed` : la lecture qui suit le verrou voit alors ce que le détenteur
+  précédent a validé, là où `repeatable read` et `serializable` lisent à l'instant où le verrou
+  a été demandé.
+- **`tryAdvisoryLock(context, key, { tenant })`** n'attend pas : `true` quand il a pris le
+  verrou, `false` quand une autre transaction le tient (`pg_try_advisory_xact_lock`).
+- **Un cas d'usage n'importe aucun *package* d'ORM.** Le verrou se place dans la méthode du
+  *repository* qui en a besoin, ou derrière un port du contexte (`InvoiceNumbering.reserve()`)
+  dont l'adaptateur est ce seul appel et dont le *fake* ne fait rien.
+- PostgreSQL seulement. Dans un projet multitenant, `tenancy/scoped-statement` accepte le
+  *helper* et signale un `pg_advisory_xact_lock` écrit à la main, comme tout SQL brut.
+- Tenu au contrat `advisoryLockContract` de `@ddd-ts-kit/testing/contracts`. L'attente d'une
+  seconde unité de travail est prouvée sur un vrai serveur : PGlite est une seule session, où
+  la seconde attend la connexion elle-même.
+
 ## Colonnes d'audit, restriction au tenant et pages
 
 Les formes de persistance standard du noyau, sur TypeORM. `auditColumns(dialect?)` et
@@ -302,7 +365,7 @@ s'étale tel quel dans une insertion, et les colonnes portent les mêmes noms da
 d'écrire une seule fois un tableau de bord, un export ou le *package* d'audit.
 
 ```ts
-import type { AuditStamp, TenantScoped } from '@ddd-ts-kit/kernel';
+import type { AuditStamp, TenantScoped } from '@ddd-ts-kit/kernel/application';
 import { auditColumns, schemaNameOf, tenantColumn } from '@ddd-ts-kit/typeorm';
 
 interface InvoiceRow extends VersionedInvoice, TenantScoped, AuditStamp {}
@@ -337,7 +400,7 @@ sommet. La règle `tenancy/scoped-statement` de la CLI y tient les adaptateurs d
 et `generate repository` les écrit ainsi.
 
 ```ts
-import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { insertIgnoringConflict, optimisticUpdate, ownTenantWhere, tenantWhere } from '@ddd-ts-kit/typeorm';
 
@@ -394,7 +457,7 @@ export abstract class InvoiceQueries {
 ```ts
 // contexts/billing-core/infrastructure/persistence/type-orm-invoice-queries.reader.ts
 import { LessThan, MoreThan, type FindOptionsWhere } from 'typeorm';
-import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel';
+import { ExecutionScope, encodeCursor, pageOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { tenantWhere, type TenantWhere } from '@ddd-ts-kit/typeorm';
 
@@ -503,7 +566,7 @@ la fenêtre. `predicateToTypeOrm(builder, predicate, { alias })` ajoute les filt
 un comptage. Les champs du modèle de lecture sont les propriétés de l'entité (`properties`
 renomme celles qui diffèrent). Chaque valeur est un paramètre nommé ; le seul texte composé est
 `alias.property` avec un opérateur d'une liste fermée, tous deux venant de l'adaptateur. Une
-recherche textuelle est `LIKE :p ESCAPE :e`, avec `%`, `_` et `\` échappés.
+recherche textuelle est `LIKE :p ESCAPE :e`, avec `%`, `_` et `\` échappés. `containsIgnoringCase` et `startsWithIgnoringCase` sont la même recherche en `ILIKE`, que PostgreSQL replie avec la locale de la base (la règle et ses limites sont dans le README du kernel, « Ce que signifient des critères ») ; aucun index b-tree ne la sert, un index GIN de `pg_trgm` sur la colonne le fait.
 
 ```ts
 // infrastructure/persistence/type-orm-appointment-queries.reader.ts
@@ -544,8 +607,8 @@ export const appointmentList = new EntitySchema<AppointmentRow & ReadModelStamps
   schema: 'scheduling',
   columns: {
     id: { type: 'text', primary: true },
-    status: { type: 'text' },
-    startsAt: { name: 'starts_at', type: 'timestamp with time zone', precision: 3 },
+    status: { type: 'text', nullable: true }, // NULL dans une ligne supprimée, comme chaque colonne de la ligne
+    startsAt: { name: 'starts_at', type: 'timestamp with time zone', precision: 3, nullable: true },
     ...readModelColumns(), // last_event_id, last_event_at, last_event_version, deleted
   },
 });
@@ -562,8 +625,15 @@ export class TypeOrmAppointmentList extends TypeOrmReadModelStore<AppointmentRow
 Chaque écriture passe par `TableReadModelStore` du noyau : une ligne n'est écrite que si son
 événement est plus récent que celui qu'elle porte, sur l'exécuteur de l'unité de travail, si
 bien que la ligne et la marque d'événement traité sont validées ensemble. Une ligne supprimée
-reste dans la table avec `deleted` posé : une requête à vous sur la table écarte ces lignes, et
-un index unique aussi (`WHERE NOT deleted`). `store.table` est ce que prend
+reste dans la table comme une trace, avec `deleted` positionné : sa clé et son tampon, et NULL
+dans toutes les autres colonnes, ce pour quoi chaque colonne de la ligne accepte NULL. La
+suppression d'une clé que la table ne tient pas encore laisse la même trace. Une contrainte de
+vérification garde entières les lignes vivantes (`check (deleted or (status is not null and
+starts_at is not null))`), une requête à vous sur la table écarte les lignes supprimées
+(`deleted = false`), et une table dont des colonnes refusent NULL est refusée par
+`ReadModelTableNotReadyError`, à la construction du registre d'après sa définition et, avant
+l'écriture de la première trace, par une lecture des colonnes que tient la base
+([Ce que laisse une ligne supprimée](../../docs/concepts/cqrs.fr.md#la-table-dun-modèle-de-lecture-et-ce-que-laisse-une-ligne-supprimée)). Une application n'attend pas cette première trace : `tableState()` d'un `TypeOrmReadModelStore` lit sa table comme le registre le fait avant sa première trace, pour les colonnes qu'il associe et aucune autre, et `ReadModelTables` du noyau le demande à chaque registre que l'application liste, puis refuse avec `ReadModelTablesNotReadyError`, qui nomme chaque table qui n'est pas prête, ce qui l'en empêche et la migration à écrire en deux étapes, ainsi que chaque table qu'il n'a pas pu lire ; un projet généré garde la liste, vérifie à son démarrage les tables des contextes qu'il héberge, et `npm run db:read-models` la vérifie avant un déploiement ([Chaque table vérifiée au démarrage, et avant un déploiement](../../docs/concepts/cqrs.fr.md#chaque-table-vérifiée-au-démarrage-et-avant-un-déploiement)). `store.table` est ce que prend
 `ProjectionRebuild` ; la reconstruction est réservée à PostgreSQL (une copie `<table>__rebuild`
 faite `LIKE ... INCLUDING ALL`, les clés écrites entre-temps dans `<table>__touched`, l'échange
 par renommage en une transaction) et ses garanties et limites sont dans le README de
@@ -579,7 +649,12 @@ Un modèle de lecture de données de *tenant* prend `tenant: { scope }` (et `pro
 l'entité porte le *tenant* ailleurs que dans `tenantId`, que `tenantColumn()` déclare) : chaque
 ligne s'écrit avec le *tenant* du travail en cours, chaque lecture, recherche et écriture lui est
 confinée, une élévation du personnel de la plateforme n'élargissant que les lectures, et la copie
-d'une reconstruction suit les mêmes conditions. Les clés restent uniques entre les *tenants*,
+d'une reconstruction suit les mêmes conditions. Les lignes qu'une lecture répond portent chaque
+colonne de l'entité sauf les tampons, le *tenant* avec elles ; quand la ligne du port ne porte pas
+son *tenant*, déclarez la colonne `select: false`
+(`tenantId: { ...tenantColumn().tenantId, select: false }`, l'entité typée
+`Row & TenantScoped & ReadModelStamps`) : le registre l'écrit et filtre toujours dessus, et la
+laisse hors des lignes. Les clés restent uniques entre les *tenants*,
 puisque le conflit d'une insertion porte sur la seule clé : une clé que deux *tenants* pourraient
 partager (un jour, un *slug*) porte le *tenant* (`acme:2026-03-01`). Un registre construit sans
 `tenant` dans un projet `--tenancy shared-table` est signalé par `tenancy/scoped-statement`.
@@ -648,7 +723,7 @@ garderait ce qu'il ne doit pas. L'adaptateur implémente `PersonalDataRetention`
 
 ## Outbox et idempotence
 
-![Deux relais se partagent l'outbox : avec skip-locked, chacun sélectionne les lignes dues FOR UPDATE SKIP LOCKED dans une courte transaction et le relais B saute les lignes que le relais A a verrouillées ; avec compare-and-set, les deux lisent la ligne 7 et tentent une mise à jour gardée par le nombre de tentatives lu, le premier la prend et le second n'écrit aucune ligne et relit ; dans les deux cas, une ligne prise reste cachée jusqu'à la fin de son bail](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/typeorm-outbox-claim.fr.svg)
+![Deux relais se partagent l'outbox : avec skip-locked, chacun sélectionne les lignes dues FOR UPDATE SKIP LOCKED dans une courte transaction et le relais B saute les lignes que le relais A a verrouillées ; avec compare-and-set, les deux lisent la ligne 7 et tentent une mise à jour gardée par le nombre de tentatives lu, le premier la prend et le second n'écrit aucune ligne et relit ; dans les deux cas, une ligne prise reste cachée jusqu'à la fin de son bail](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/typeorm-outbox-claim.fr.svg)
 
 - `TypeOrmOutboxStore.claimBatch` sélectionne les lignes dues `FOR UPDATE SKIP LOCKED`
   (`setLock('pessimistic_write').setOnLocked('skip_locked')`) et les prend à bail dans la même
@@ -676,7 +751,7 @@ Les options du store de l'outbox, et le relais qui le lit :
 <!-- checked sample -->
 ```ts
 import { OutboxRelay } from '@ddd-ts-kit/events';
-import type { Clock, IntegrationEventPublisher } from '@ddd-ts-kit/kernel';
+import type { Clock, IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';
 import { outboxEntity, TypeOrmOutboxStore, type TypeOrmUnitOfWork } from '@ddd-ts-kit/typeorm';
 
 // Depuis la racine de composition : createTypeOrmUnitOfWork(dataSource), l'adaptateur du broker, l'horloge.

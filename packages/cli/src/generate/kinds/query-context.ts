@@ -1,8 +1,9 @@
 import type { Name } from '../../naming';
 import type { RenderContext } from '../../templating';
 import { accessVars } from '../access-vars';
+import { isDeclared } from '../is-declared';
 import { named } from '../named';
-import type { Scope } from '../scope';
+import type { Reading, Scope } from '../scope';
 import { searchedElements } from '../searched-elements';
 import { specVars } from '../spec-vars';
 import { vars } from '../vars';
@@ -12,17 +13,17 @@ import { worldArrangement } from './world/world-arrangement';
 
 /**
  * What the templates of a query read. `asksPolicy`: a policy refines its permission, so the
- * handler receives `Access` and asks it, about the query until the element is read. `search`:
+ * handler receives `Access` and asks it about what was read, never about the query. `search`:
  * one page of a search, whose reader answers lines.
  */
 export function queryContext(
-  scope: Scope,
+  scope: Scope<Reading<'grant' | 'permission', 'public'>>,
   name: Name,
   { asksPolicy, search = false }: { asksPolicy: boolean; search?: boolean },
 ): UseCaseContext {
-  const reference = `${scope.context.camel}Permissions['${scope.flags.permission ?? ''}']`;
+  const reference = `${scope.context.camel}Permissions['${scope.flags.text('permission') ?? ''}']`;
   const required = accessVars(scope, { name, kind: 'Query' });
-  const access = { ...required, policy: asksPolicy, reference };
+  const access = { ...required, policy: asksPolicy, policyApplies: asksPolicy && isDeclared(scope.config), reference };
   const spec = specVars(scope, access);
 
   // The reader answers what the spec gives it: the world cannot build its fake.

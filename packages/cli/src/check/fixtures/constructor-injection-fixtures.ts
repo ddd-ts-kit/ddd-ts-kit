@@ -101,7 +101,7 @@ export const CONSTRUCTOR_INJECTION_FIXTURES: readonly Fixture[] = [
       SIGNATURE.handlerOf(
         '@CommandHandler(IssueInvoiceCommand, [InvoiceRepository, IdGenerator])',
         [
-          "import { IdGenerator, type Clock } from '@ddd-ts-kit/kernel';",
+          "import { IdGenerator, type Clock } from '@ddd-ts-kit/kernel/application';",
           (SIGNATURE.ports[1] ?? '').replace('import type', 'import'),
         ],
         SIGNATURE.taken,

@@ -6,7 +6,7 @@ import {
   type AuditRecord,
   type AuditSortField,
   type Sort,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { ContractSuite, type ContractRunner } from '@ddd-ts-kit/testing/contracts';
 import { GENESIS_HASH } from '../chain/genesis-hash';
 import { hashOf } from '../chain/hash-of';

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import { executeRoute, type RawRequest, type Route, type RouteResponse } from '../src';
 import { generateOpenApi } from '../src/openapi';
 import { decoratorModes, removeCompiled } from './support/decorator-modes';

@@ -2,7 +2,7 @@ import type { ScopedCriteria } from '../../application/criteria/scoped-criteria'
 import type { Page } from '../../application/pagination/page';
 import type { ReadModelRows } from '../../application/ports/read-model-rows';
 import type { ReadModelStore } from '../../application/ports/read-model-store';
-import type { EventStamp } from '../../application/read-model/event-stamp';
+import type { EventStamp } from '../../domain/event-stamp';
 import type { ReadModelWrite } from '../../application/read-model/read-model-write';
 import { writeIfNewer } from './write-if-newer';
 
@@ -24,6 +24,10 @@ export class ShadowReadModelStore<Row> implements ReadModelStore<Row> {
     next: (current: Row | undefined) => Row | undefined,
   ): Promise<ReadModelWrite> {
     return writeIfNewer(this.rows, { key, stamp, next });
+  }
+
+  updateIfNewer(key: string, stamp: EventStamp, change: (current: Row) => Row): Promise<ReadModelWrite> {
+    return writeIfNewer(this.rows, { key, stamp, change });
   }
 
   delete(key: string, stamp: EventStamp): Promise<ReadModelWrite> {

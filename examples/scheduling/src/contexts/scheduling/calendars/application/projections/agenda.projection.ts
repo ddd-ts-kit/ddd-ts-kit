@@ -1,4 +1,5 @@
-import { stampOf, type DomainEvent, type EventStamp, type ReadModelWrite } from '@ddd-ts-kit/kernel';
+import type { DomainEvent, EventStamp } from '@ddd-ts-kit/kernel';
+import { stampOf, type ReadModelWrite } from '@ddd-ts-kit/kernel/application';
 import { On, Projection } from '@ddd-ts-kit/kernel/declarations';
 import { AppointmentAnnotated } from '@/contexts/scheduling/calendars/domain/events/appointment-annotated.event';
 import { AppointmentBooked } from '@/contexts/scheduling/calendars/domain/events/appointment-booked.event';
@@ -13,23 +14,15 @@ import { storableStamp } from '@/shared-kernel/storable-stamp';
 import type { Agenda, AgendaEntry } from '@/contexts/scheduling/calendars/application/ports/agenda.port';
 import { AppointmentStatus } from '@/contexts/scheduling/calendars/domain/vocabularies/appointment-status.vocabulary';
 
-/** Where a fact comes in the life of an appointment, for two facts of the same millisecond: an end is always the last word. */
-const RANK: Readonly<Record<string, number>> = {
-  'scheduling.appointment.booked': 0,
-  'scheduling.appointment.confirmed': 1,
-  'scheduling.appointment.rescheduled': 2,
-  'scheduling.appointment.annotated': 3,
-};
-
-const LAST_RANK = 9;
-
 type Standing = Pick<AgendaEntry, 'status'> &
   Partial<Pick<AgendaEntry, 'confirmBefore' | 'cancelledBy' | 'internalNote'>>;
 
 /**
  * Keeps the agenda from the facts of the appointments of this context. Every fact but a move
  * carries the whole entry it leaves, so a fact applied twice or late ends on the same entry;
- * a move changes the place and keeps where the appointment stands.
+ * a move changes the place and keeps where the appointment stands, so it needs the entry its
+ * booking wrote. The facts are applied in the save, in the order the appointment recorded them:
+ * a move that finds no entry answers `missing` and never fails the save.
  */
 @Projection('scheduling.agenda')
 export class AgendaProjection {
@@ -49,9 +42,11 @@ export class AgendaProjection {
 
   @On(AppointmentRescheduled)
   async rescheduled(event: AppointmentRescheduled): Promise<ReadModelWrite> {
-    return this.agenda.upsertIfNewer(event.aggregateId, stampOfFact(event), (current) =>
-      current === undefined ? undefined : { ...current, ...placeOf(event.moved.booking), changedAt: event.occurredAt },
-    );
+    return this.agenda.updateIfNewer(event.aggregateId, stampOfFact(event), (current) => ({
+      ...current,
+      ...placeOf(event.moved.booking),
+      changedAt: event.occurredAt,
+    }));
   }
 
   /** The note carries the whole entry: met before the booking of the same instant, it writes the entry the booking would, with the note. */
@@ -130,9 +125,9 @@ function placeOf(
 
 /**
  * The stamp of a fact of an appointment, as the store can keep it (`storableStamp`). Every fact
- * of an entry comes from the one appointment, so the versions of an entry are one stream: the
- * millisecond of the fact, then its rank.
+ * of an entry comes from the one appointment, which ranks them: the entry follows that order,
+ * whatever the clocks and the order of the deliveries.
  */
 function stampOfFact(event: DomainEvent): EventStamp {
-  return storableStamp(stampOf(event), RANK[event.name] ?? LAST_RANK);
+  return storableStamp(stampOf(event));
 }

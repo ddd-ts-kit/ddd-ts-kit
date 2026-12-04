@@ -1,4 +1,4 @@
-import type { EnqueuedBy, JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import type { EnqueuedBy, JobProgress, QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 import type { JsonDocument } from '../columns/json-document';
 
 /** The table of the background jobs as TypeORM returns it. */
@@ -17,6 +17,8 @@ export interface JobRow {
   subject: string | null;
   status: QueuedJobStatus;
   attempts: number;
+  /** How many times it was claimed: the lease of the claim that holds it. */
+  claims: number;
   runAt: Date;
   leaseUntil: Date | null;
   progress: JobProgress | null;

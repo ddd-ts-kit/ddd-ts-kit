@@ -261,8 +261,8 @@ const VALUE_IMPORT: readonly Fixture[] = [
       ...handler(
         DECLARED.handler
           .replace(
-            "import { Clock } from '@ddd-ts-kit/kernel';",
-            "import { Clock, type Logger } from '@ddd-ts-kit/kernel';",
+            "import { Clock } from '@ddd-ts-kit/kernel/application';",
+            "import { Clock, type Logger } from '@ddd-ts-kit/kernel/application';",
           )
           .replace('{}', '{\n  constructor(private readonly logger: Logger) {}\n}'),
       ),
@@ -290,7 +290,7 @@ const VALUE_IMPORT: readonly Fixture[] = [
       {
         [MODULE]: source(
           "import { defineModule } from '@ddd-ts-kit/di';",
-          "import { type Clock } from '@ddd-ts-kit/kernel';",
+          "import { type Clock } from '@ddd-ts-kit/kernel/application';",
           '',
           "export const billingModule = defineModule('billing', (builder) => {",
           '  builder.bind(Clock).toValue(clock);',
@@ -313,7 +313,7 @@ export const PORTS_FIXTURES: readonly Fixture[] = [
 function moduleBinding(...statements: string[]): string {
   return source(
     "import { defineModule } from '@ddd-ts-kit/di';",
-    "import { Clock } from '@ddd-ts-kit/kernel';",
+    "import { Clock } from '@ddd-ts-kit/kernel/application';",
     "import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository.js';",
     "import { InMemoryInvoiceRepository } from '@/contexts/billing/infrastructure/persistence/in-memory-invoice.repository.js';",
     '',

@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { ControllerClass } from '../controller/controller-class';
 import { controllerRoute } from '../controller/controller-route';
 import type { ControllerRoutesOptions } from '../controller/controller-routes-options';

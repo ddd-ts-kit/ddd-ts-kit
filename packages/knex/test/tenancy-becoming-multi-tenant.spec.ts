@@ -1,6 +1,7 @@
 import type { Knex } from 'knex';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { AsyncLocalStorageExecutionScope, InvalidTenantIdError } from '@ddd-ts-kit/kernel';
+import { InvalidTenantIdError } from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope } from '@ddd-ts-kit/kernel/infrastructure';
 import { asTenant } from '@ddd-ts-kit/testing';
 import {
   addOutboxTenantColumn,

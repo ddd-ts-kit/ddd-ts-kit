@@ -1,6 +1,6 @@
-import { and, eq } from 'drizzle-orm';
-import { optimisticUpdate, primaryKeyOf } from '@ddd-ts-kit/drizzle/postgres';
-import { stampCreation, stampUpdate, type Clock, type ExecutionScope } from '@ddd-ts-kit/kernel';
+import { eq } from 'drizzle-orm';
+import { saveAggregate } from '@ddd-ts-kit/drizzle/postgres';
+import type { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 {{#if style.declared}}
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 {{/if}}
@@ -13,9 +13,7 @@ import type { InvitationRepository } from '{{alias.context}}/domain/repositories
 {{/unless}}
 import type { Database } from '{{alias.platform}}/database/database{{alias.ext}}';
 import { invitations } from '{{alias.context}}/infrastructure/persistence/{{context.kebab}}.schema{{alias.ext}}';
-import { InvitationMapper, type InvitationColumns } from '{{alias.context}}/infrastructure/persistence/invitation.mapper{{alias.ext}}';
-
-type VersionedInvitation = InvitationColumns & { readonly version: number };
+import { InvitationMapper } from '{{alias.context}}/infrastructure/persistence/invitation.mapper{{alias.ext}}';
 
 {{#if style.declared}}
 @Repository(InvitationRepository)
@@ -40,32 +38,12 @@ export class DrizzleInvitationRepository implements InvitationRepository {
   }
 
   async save(saved: Invitation): Promise<void> {
-    await optimisticUpdate(saved, async ({ expected, next }) => {
-      const state = { ...InvitationMapper.toRow(saved), version: next };
-      const written = expected === 0 ? await this.insert(state) : await this.update(state, expected);
-
-      return written.length;
+    await saveAggregate(this.database, invitations, {
+      aggregate: saved,
+      row: InvitationMapper.toRow(saved),
+      scope: this.scope,
+      clock: this.clock,
     });
-  }
-
-  private insert(state: VersionedInvitation) {
-    const row = { ...state, ...stampCreation(this.scope, this.clock) };
-
-    return executorOf(this.database)
-      .insert(invitations)
-      .values(row)
-      .onConflictDoNothing({ target: primaryKeyOf(invitations) })
-      .returning({ id: invitations.id });
-  }
-
-  private update(state: VersionedInvitation, expected: number) {
-    const sameVersion = and(eq(invitations.id, state.id), eq(invitations.version, expected));
-
-    return executorOf(this.database)
-      .update(invitations)
-      .set({ ...state, ...stampUpdate(this.scope, this.clock) })
-      .where(sameVersion)
-      .returning({ id: invitations.id });
   }
 }
 

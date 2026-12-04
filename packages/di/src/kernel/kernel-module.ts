@@ -1,6 +1,5 @@
 import {
   ActorContext,
-  AsyncLocalStorageExecutionScope,
   Cache,
   CacheInvalidation,
   Clock,
@@ -11,6 +10,24 @@ import {
   EventSubscribers,
   ExecutionScope,
   IdGenerator,
+  IntegrationEventPublisher,
+  IntegrationEventSubscriber,
+  JobQueue,
+  JobScheduler,
+  Lock,
+  Logger,
+  Metrics,
+  ProcessRunner,
+  ProcessStore,
+  ProcessedEventStore,
+  QueryBus,
+  RateLimiter,
+  TenantDirectory,
+  UnitOfWork,
+  type DependencyKind,
+} from '@ddd-ts-kit/kernel/application';
+import {
+  AsyncLocalStorageExecutionScope,
   InMemoryCache,
   InMemoryDomainEventDispatcher,
   InMemoryEventBus,
@@ -18,32 +35,17 @@ import {
   InMemoryProcessedEventStore,
   InMemoryRateLimiter,
   InMemoryUnitOfWork,
-  IntegrationEventPublisher,
-  IntegrationEventSubscriber,
   InMemoryProcessStore,
-  JobQueue,
-  JobScheduler,
-  Lock,
-  Logger,
-  Metrics,
   NoopErrorReporter,
   NoopLogger,
   NoopMetrics,
-  ProcessRunner,
-  ProcessStore,
   PublishedCacheInvalidation,
-  ProcessedEventStore,
-  QueryBus,
-  RateLimiter,
   ScopedActorContext,
   SystemClock,
-  TenantDirectory,
-  UnitOfWork,
   UuidGenerator,
   dispatchingOnSave,
   reportAfterCommitFailures,
-  type DependencyKind,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
 import {
   InMemoryJobStore,
   InProcessJobScheduler,
@@ -120,7 +122,12 @@ function wrapBindings(builder: ModuleBuilder, { binding }: Instrumentation): voi
 
   builder.around(
     ['repository'],
-    (resolve) => (repository) => dispatchingOnSave(repository, () => resolve(DomainEventDispatcher)),
+    (resolve) => (repository) =>
+      dispatchingOnSave(
+        repository,
+        () => resolve(DomainEventDispatcher),
+        () => resolve(ExecutionScope),
+      ),
   );
 }
 
@@ -137,9 +144,7 @@ function isFactory<T>(provided: Provided<T>): provided is (resolve: Resolve) => 
 }
 
 function bindEventPorts(builder: ModuleBuilder, options: KernelModuleOptions): void {
-  builder
-    .bind(EventBus)
-    .toFactory(either(options.eventBus, () => new InMemoryEventBus({ failures: options.eventBusFailures })));
+  builder.bind(EventBus).toFactory(either(options.eventBus, () => new InMemoryEventBus()));
 
   builder.bind(IntegrationEventPublisher).toFactory(
     wrapped(

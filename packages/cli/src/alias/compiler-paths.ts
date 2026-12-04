@@ -1,4 +1,4 @@
-import type { AliasRoot } from './alias-root';
+import type { AliasRoot } from '@ddd-ts-kit/architecture';
 
 /**
  * The `paths` of tsconfig.json for these roots: the declaration the compiler, the dev runner, the

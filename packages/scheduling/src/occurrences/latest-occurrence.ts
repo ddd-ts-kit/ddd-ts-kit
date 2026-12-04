@@ -1,4 +1,4 @@
-import type { ParsedCron, ParsedJobSchedule } from '@ddd-ts-kit/kernel';
+import type { ParsedCron, ParsedJobSchedule } from '@ddd-ts-kit/kernel/application';
 import { localDayOf } from './local-day-of';
 import { occurrencesOfDay } from './occurrences-of-day';
 

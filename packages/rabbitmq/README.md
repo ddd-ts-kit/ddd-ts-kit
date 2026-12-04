@@ -22,7 +22,7 @@ each consuming context listens through the bus under its own name. The bus is gi
 application as two ports of the kernel: `IntegrationEventPublisher` stays the outbox, and
 `EventSubscribers` hands each context the subscriber of its own consumer name.
 
-![The handler of ordering writes the order and an outbox record in one transaction; the outbox relay gives the record to RabbitMqEventBus, which publishes it to the topic exchange integration-events with the event type as routing key and waits for the confirmation of the broker; the exchange routes a copy to the work queue of each consumer bound for that type, billing.ordering.order.placed and shipping.ordering.order.placed; each queue hands it to the handlers of its context, acknowledged after their unit of work committed](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/rabbitmq-outbox-to-queues.svg)
+![The handler of ordering writes the order and an outbox record in one transaction; the outbox relay gives the record to RabbitMqEventBus, which publishes it to the topic exchange integration-events with the event type as routing key and waits for the confirmation of the broker; the exchange routes a copy to the work queue of each consumer bound for that type, billing.ordering.order.placed and shipping.ordering.order.placed; each queue hands it to the handlers of its context, acknowledged after their unit of work committed](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/rabbitmq-outbox-to-queues.svg)
 
 `init --broker rabbitmq` writes this wiring in the platform of the project: the bus is built by
 `platform/events/create-event-provider.ts`, `platform/composition/platform.module.ts` rebinds
@@ -33,7 +33,7 @@ same thing reads:
 ```ts
 // platform/messaging.module.ts
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { EventSubscribers, IntegrationEventPublisher, type Logger, type Metrics } from '@ddd-ts-kit/kernel';
+import { EventSubscribers, IntegrationEventPublisher, type Logger, type Metrics } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 
@@ -64,7 +64,7 @@ export const messagingModule = defineContextModule({
 
 <!-- checked sample -->
 ```ts
-import { Command, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { Command, CommandBus, systemActor, type Actor, type IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { IntegrationEventHandler } from '@ddd-ts-kit/kernel/declarations';
 import { defineIntegrationEvent, type PayloadOf } from '@ddd-ts-kit/events';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
@@ -104,8 +104,9 @@ export class InvoiceOnOrderPlacedIntegrationHandler {
 <!-- checked sample -->
 ```ts
 // main.ts
-import { contextModule, createApplication, kernelModule, type ContextModule, type DeclaredSource } from '@ddd-ts-kit/di';
-import { Clock } from '@ddd-ts-kit/kernel';
+import { contextModule, kernelModule, type ContextModule, type DeclaredSource } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
+import { Clock } from '@ddd-ts-kit/kernel/application';
 import { OutboxRelay, OutboxStore } from '@ddd-ts-kit/events';
 import type { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 
@@ -157,7 +158,7 @@ process.on('SIGTERM', async () => {
 <!-- checked sample -->
 ```ts
 import { consume, defineIntegrationEvent, subscribeAll } from '@ddd-ts-kit/events';
-import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { RabbitMqEventBus } from '@ddd-ts-kit/rabbitmq';
 import { zodSchema } from '@ddd-ts-kit/validation/zod';
 import { z } from 'zod';
@@ -237,7 +238,7 @@ one consumer share its queue: each event goes to one of them.
 
 ## Retry and dead-letter behaviour
 
-![The three queues of the consumer billing for the type ordering.order.placed: the work queue hands a message to the handlers with its attempt n read from x-attempt; when a handler threw and n is below retry.maxAttempts, the bus sends a confirmed copy to the retry queue with x-attempt n plus 1, then acknowledges the original; the copy waits retry.delayMs, the time to live of the retry queue, and the broker dead-letters it back to the work queue; at n equal to retry.maxAttempts, and at once for a poison message, the copy goes to the dead queue instead; a consumer that keeps crashing is dead-lettered to the dead queue by the broker itself, by the delivery limit of a quorum queue](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/rabbitmq-retry-and-dead-letter.svg)
+![The three queues of the consumer billing for the type ordering.order.placed: the work queue hands a message to the handlers with its attempt n read from x-attempt; when a handler threw and n is below retry.maxAttempts, the bus sends a confirmed copy to the retry queue with x-attempt n plus 1, then acknowledges the original; the copy waits retry.delayMs, the time to live of the retry queue, and the broker dead-letters it back to the work queue; at n equal to retry.maxAttempts, and at once for a poison message, the copy goes to the dead queue instead; a consumer that keeps crashing is dead-lettered to the dead queue by the broker itself, by the delivery limit of a quorum queue](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/rabbitmq-retry-and-dead-letter.svg)
 
 1. A message is acknowledged after every handler subscribed to its queue resolved. A declared
    `@IntegrationEventHandler` (or `consume` of `@ddd-ts-kit/events` by hand) commits its work
@@ -253,7 +254,12 @@ one consumer share its queue: each event goes to one of them.
    `occurredAt`, or with a `tenantId` that `isTenantId` of the kernel refuses) is poison: it
    goes straight to the dead queue with `x-dead-reason: poison` and
    `x-error-code: POISON_MESSAGE`, and no handler sees it.
-5. Only codes travel: `x-error-code` is the `code` of the error or its class name. The message
+5. A message that reaches a consumer whose handlers all unsubscribed (it was on its way when
+   the last one left) waits for the next handler: the bus sends it to the retry queue with its
+   `x-attempt` unchanged, so it comes back after `retry.delayMs`, never on the spot, counts as no
+   attempt and never goes to the dead queue for it. The four brokers of the kit keep such a
+   message for the next handler.
+6. Only codes travel: `x-error-code` is the `code` of the error or its class name. The message
    of an error is never logged, reported or attached, because it may quote payload data.
 
 Delivery is at least once and unordered. The copy-then-acknowledge order means a crash in
@@ -332,9 +338,26 @@ the work queue keeps filling.
   taken by the broker. The relay publishes one by one and retries, consumers deduplicate.
 - **`onUnroutable: 'fail'`** rejects an event no queue is bound for; behind the outbox relay
   such a record is retried, then dead. Use it only when a missing consumer is an incident.
-- **`publishTimeoutMs`** (default 30000): a publication the broker has not confirmed by then is
-  rejected with `PUBLISH_NOT_CONFIRMED`, as on NATS and Kafka, so the relay retries it instead of
-  waiting for a confirmation that a stalled broker never sends.
+- **`publishTimeoutMs`** (default 30000) bounds `publish`, the opening of the connection and the
+  declaration of its own queues included: one deadline for the call, not one per step. A
+  publication the broker has not confirmed by then is rejected with `PUBLISH_NOT_CONFIRMED`, as on
+  NATS and Kafka, and one held up before it was sent with `BROKER_UNAVAILABLE` of reason
+  `REQUEST_TIMEOUT` (as on Kafka), so the relay retries it instead of waiting for a broker that
+  stalled.
+  The same bound holds for the copy of a failed message to its retry or dead queue, which is then
+  handed back to its work queue, and for each wait of `replayDead`, which then rejects and leaves
+  the message in the dead queue: with `PUBLISH_NOT_CONFIRMED` for a copy, and with
+  `BROKER_UNAVAILABLE` of reason `REQUEST_TIMEOUT` when the broker does not open its channel or
+  hand over the next dead message in time. `close()` never waits longer than that for an answer
+  of the broker, the close of the connection included.
+- **`connectTimeoutMs`** (default 10000), as on Kafka, bounds a connection and an administrative
+  request. An attempt to open the connection that the broker does not finish in time (it accepts
+  the connection and never answers AMQP, or never opens a channel or answers a declaration)
+  fails, is reported to `onFailure` as `REQUEST_TIMEOUT` and is retried with the delays of
+  `reconnect`; so is the start of a subscription whose declarations the broker never answers.
+  `assertTopology` settles within it, however many declarations it makes, and rejects with the
+  same reason. A connection or a channel the broker opens after its timeout is closed when it
+  arrives.
 - **A consumer that crashes mid-handler** gets its messages back without `x-attempt` being
   incremented. Quorum queues bound that with their delivery limit, after which the message is
   dead-lettered to the dead queue by the broker; classic queues do not bound it. This path is

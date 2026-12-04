@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryEventBus, InMemoryProcessedEventStore, type IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { InMemoryEventBus, InMemoryProcessedEventStore } from '@ddd-ts-kit/kernel/infrastructure';
 import {
   DuplicateEventDefinitionError,
   EventRegistry,

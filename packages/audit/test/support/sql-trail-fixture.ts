@@ -1,4 +1,4 @@
-import type { UnitOfWork } from '@ddd-ts-kit/kernel';
+import type { UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import type { ArchivableAuditTrail, AuditRecord, AuditTrailOptions } from '../../src';
 import type { AuditTrailUnderContract } from '../../src/testing';
 import { NOW } from './fixtures';

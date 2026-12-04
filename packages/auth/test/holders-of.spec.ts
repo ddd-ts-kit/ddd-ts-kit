@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { systemActor } from '@ddd-ts-kit/kernel';
+import { systemActor } from '@ddd-ts-kit/kernel/application';
 import { resetSequences } from '@ddd-ts-kit/testing';
 import { anActor, holdersOf } from '../src/testing';
 import { billingPermissions } from './support/billing';

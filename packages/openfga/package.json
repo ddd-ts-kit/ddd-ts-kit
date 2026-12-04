@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/openfga",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "The relation tuple store and the authorizer of @ddd-ts-kit/auth on OpenFGA, with the authorization model generated from the relationship schema.",
   "keywords": [
     "ddd",
@@ -17,11 +17,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/openfga"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/openfga/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/openfga/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -45,8 +45,8 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/auth": "0.105.0",
-    "@ddd-ts-kit/kernel": "0.105.0"
+    "@ddd-ts-kit/auth": "0.119.0",
+    "@ddd-ts-kit/kernel": "0.119.0"
   },
   "peerDependencies": {
     "@openfga/sdk": "^0.9.7"
@@ -57,7 +57,7 @@
     }
   },
   "devDependencies": {
-    "@ddd-ts-kit/testing": "0.105.0",
-    "@openfga/sdk": "0.9.7"
+    "@ddd-ts-kit/testing": "0.119.0",
+    "@openfga/sdk": "0.9.8"
   }
 }

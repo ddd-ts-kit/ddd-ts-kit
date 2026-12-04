@@ -69,18 +69,15 @@ hand, with the in-memory pieces of the kernel and the package, so that it runs a
 
 <!-- checked sample -->
 ```ts
+import { DomainRefusal } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, executionContext, type Actor } from '@ddd-ts-kit/kernel/application';
 import {
-  AuthorizedCommand,
-  DomainRefusal,
-  FixedExecutionScope,
   InMemoryCommandBus,
   InMemoryUnitOfWork,
-  SequentialIdGenerator,
   SystemClock,
-  executionContext,
   unitOfWorkMiddleware,
-  type Actor,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { InMemoryAuditTrail, auditMiddleware, auditedFields } from '@ddd-ts-kit/audit';
 
 // the use case: a command and its handler, with no audit call anywhere
@@ -312,7 +309,9 @@ holds the data:
    value under a key derived from the key of its data subject in the `SubjectKeyStore`, the same
    keys that seal the stored events; `masked(field, { subject })` says whose each value is.
    Erasing a person is destroying their key: the masks become tokens nobody can recompute, the
-   entries stay, the hashes stay valid.
+   entries stay, the hashes stay valid. Without event sourcing `init` writes no key store and
+   `privacy:erase` destroys no key: a project that masks this way brings the store and its table,
+   and gives the store as `keys` to `eraseDataSubject`, or its masks stay recomputable.
 4. **Record the erasure itself.** The erasure leaves an entry per copy it reaches, and one for the
    key when there is an event store, with its actor and its date,
    which, plus the retention of the backups of the keys, is the day it is complete

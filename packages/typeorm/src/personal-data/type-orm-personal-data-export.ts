@@ -4,7 +4,7 @@ import {
   personalDataValueOf,
   type PersonalDataExport,
   type PersonalDataRecord,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { TypeOrmContext } from '../unit-of-work/type-orm-context';
 import { aboutSubject } from './about-subject';
 import type { TypeOrmPersonalDataExportOptions } from './type-orm-personal-data-export-options';

@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:a710655453f3ce8a -->
+<!-- translation-of: README.md sha256:e2e261b98885c8c1 -->
 
 # @ddd-ts-kit/drizzle
 
@@ -24,7 +24,7 @@ port de *repository* de son domaine ; l'adaptateur de ce port, dans `infrastruct
 ses instructions sur la `Database` du projet ; la plateforme construit l'unité de travail une
 fois et la lie.
 
-![Un contexte délimité contient un gestionnaire, le port de repository du domaine et le repository drizzle qui l'implémente ; createDrizzleUnitOfWork donne un seul objet qui est à la fois le UnitOfWork dans lequel le bus de commandes exécute chaque commande et la Database dont l'executor() sert aux requêtes du repository et des stores ; il ouvre db.transaction() sur une base drizzle de n'importe quel pilote PostgreSQL, dont les migrations drizzle-kit créent les tables](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/drizzle-place-in-an-application.fr.svg)
+![Un contexte délimité contient un gestionnaire, le port de repository du domaine et le repository drizzle qui l'implémente ; createDrizzleUnitOfWork donne un seul objet qui est à la fois le UnitOfWork dans lequel le bus de commandes exécute chaque commande et la Database dont l'executor() sert aux requêtes du repository et des stores ; il ouvre db.transaction() sur une base drizzle de n'importe quel pilote PostgreSQL, dont les migrations drizzle-kit créent les tables](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/drizzle-place-in-an-application.fr.svg)
 
 L'idée à retenir : **toute instruction passe par `executor()`**. Dans une unité de travail,
 c'est la transaction de cette unité de travail : la ligne de l'agrégat, l'enregistrement
@@ -87,7 +87,7 @@ cette `Database`. Liez-le aux deux :
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { defineContextModule } from '@ddd-ts-kit/di';
-import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel';
+import { IntegrationEventPublisher, ProcessedEventStore, UnitOfWork } from '@ddd-ts-kit/kernel/application';
 import { OutboxPublisher, OutboxStore } from '@ddd-ts-kit/events';
 import {
   createDrizzleUnitOfWork,
@@ -148,14 +148,18 @@ relay.start({ intervalMs: 500 });
 utilise la transaction courante, un événement publié par un gestionnaire qui échoue ensuite est
 annulé avec l'écriture métier : c'est toute la raison d'être de l'outbox.
 
-`run` repose sur `withinUnitOfWork` du noyau. Les événements du domaine des agrégats enregistrés
+`run` repose sur `unitOfWorkOver` du noyau. Les événements du domaine des agrégats enregistrés
 à l'intérieur attendent que `work` ait rendu la main, puis sont distribués dans la transaction,
 avant la validation (commit) : leurs gestionnaires voient chaque enregistrement, et ce qu'ils
 écrivent est validé ou annulé avec. Si `work`, un gestionnaire ou la validation échoue, il ne
 reste rien : aucune ligne, aucun enregistrement d'outbox, aucun gestionnaire exécuté après la
 validation. Les gestionnaires déclarés `after-commit` s'exécutent une fois la transaction
 validée. Un `run` imbriqué rejoint l'unité de travail en cours : une seule distribution, à la fin
-de la plus externe. Un `run` appelé directement (un consommateur, un script) suit le même
+de la plus externe. Appelé dans l'unité de travail d'une autre base de données, `run` ouvre la sienne : ses
+événements sont distribués avant sa propre validation. L'unité de travail est validée ou annulée
+en entier : dès qu'un `run` imbriqué a échoué elle n'est plus validée, et quand le travail a
+intercepté cet échec et continué, le `run` le plus externe est rejeté avec une
+`UnitOfWorkAbortedError` dont il est la `cause`. Un `run` appelé directement (un consommateur, un script) suit le même
 déroulé qu'une commande. `unitOfWorkContract` de `@ddd-ts-kit/testing/contracts` le prouve sur
 PGlite, avec une contrainte différée pour la validation qui échoue. Le README de
 `@ddd-ts-kit/kernel` dessine ce déroulé
@@ -241,7 +245,7 @@ import { and, eq } from 'drizzle-orm';
 import { integer, text, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { AggregateRoot } from '@ddd-ts-kit/kernel';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
-import { contextSchema, DrizzleContext, optimisticUpdate, primaryKeyOf } from '@ddd-ts-kit/drizzle/postgres';
+import { aggregateMapper, contextSchema, DrizzleContext, insertIgnoringConflict, optimisticUpdate } from '@ddd-ts-kit/drizzle/postgres';
 
 // L'agrégat et son port de l'exemple précédent, réduits à leur forme.
 type OrderStatus = 'open' | 'placed';
@@ -267,19 +271,15 @@ const orders = contextSchema('order-management').table('orders', {
 type OrderRow = typeof orders.$inferSelect;
 
 // order.mapper.ts : la ligne ne quitte jamais l'infrastructure
-const OrderMapper = {
+const OrderMapper = aggregateMapper({
   toDomain(row: OrderRow): Order {
-    const order = Order.rehydrate(row.id, row.status);
-
-    order.version = row.version; // la version qu'optimisticUpdate attendra
-
-    return order;
+    return Order.rehydrate(row.id, row.status);
   },
 
-  toRow(order: Order, version: number): OrderRow {
-    return { id: order.id, status: order.currentStatus, version };
+  toRow(order: Order): Omit<OrderRow, 'version'> {
+    return { id: order.id, status: order.currentStatus };
   },
-};
+});
 
 @Repository(OrderRepository)
 export class DrizzleOrderRepository implements OrderRepository {
@@ -296,15 +296,17 @@ export class DrizzleOrderRepository implements OrderRepository {
     const db = this.database.executor();
 
     await optimisticUpdate(order, async ({ expected, next }) => {
-      const row = OrderMapper.toRow(order, next);
-      const written =
-        expected === 0
-          ? await db.insert(orders).values(row).onConflictDoNothing({ target: primaryKeyOf(orders) }).returning({ id: orders.id })
-          : await db
-              .update(orders)
-              .set(row)
-              .where(and(eq(orders.id, order.id), eq(orders.version, expected)))
-              .returning({ id: orders.id });
+      const row = { ...OrderMapper.toRow(order), version: next };
+
+      if (expected === 0) {
+        return (await insertIgnoringConflict(() => db.insert(orders).values(row), orders)) ? 1 : 0;
+      }
+
+      const written = await db
+        .update(orders)
+        .set(row)
+        .where(and(eq(orders.id, order.id), eq(orders.version, expected)))
+        .returning({ id: orders.id });
 
       return written.length; // 0 ligne : optimisticUpdate lève ConcurrencyError
     });
@@ -316,24 +318,93 @@ Dans le style explicite, sans le décorateur, la même liaison tient en une lign
 `<context>.module.ts` :
 `builder.bind(OrderRepository).toClass(DrizzleOrderRepository, [Database])`.
 
+La sauvegarde ci-dessus est écrite en entier pour montrer chaque instruction. `saveAggregate` fait
+la même chose en un appel : il prend une table qui garde la clé sous `id` et la version sous
+`version`, et une sauvegarde, l'agrégat, les colonnes que son *mapper* a données, le *scope* et
+l'horloge qui tamponnent les colonnes d'audit. `saveTenantAggregate` fait de même pour
+une table que tous les *tenants* partagent : il écrit la ligne dans le *tenant* du travail en
+cours et confine sa mise à jour à ce *tenant*. Un *repository* généré sauvegarde ainsi et ne porte
+rien d'autre de la plomberie.
+
+```ts
+async save(invoice: Invoice): Promise<void> {
+  await saveAggregate(this.database, invoices, {
+    aggregate: invoice,
+    row: InvoiceMapper.toRow(invoice),
+    scope: this.scope,
+    clock: this.clock,
+  });
+}
+```
+
 `optimisticUpdate` donne la version attendue et la version à écrire, lève une
-`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT`) quand l'instruction gardée
-n'a écrit aucune ligne, et fait avancer `order.version` sinon. Si votre base a été créée avec un
+`ConcurrencyError` (une `DomainError` de code `CONCURRENCY_CONFLICT` et de raison `stale-write` :
+la transaction peut continuer) quand l'instruction gardée n'a écrit aucune ligne, et fait avancer `order.version` sinon. Si votre base a été créée avec un
 schéma relationnel (`drizzle(url, { schema })`), déclarez `Database` comme
 `DrizzleContext<PgQueryResultHKT, typeof schema>` pour garder `executor().query`.
 
 | `expected` | Instruction | Aucune ligne écrite signifie |
 |---|---|---|
-| `0` : jamais enregistré | `INSERT ... ON CONFLICT (id) DO NOTHING` | l'id est déjà pris |
+| `0` : jamais enregistré | `insertIgnoringConflict` : `INSERT ... ON CONFLICT DO NOTHING`, puis `ON CONFLICT (id) DO NOTHING` quand elle n'a rien écrit | l'id est déjà pris |
 | `n` | `UPDATE ... SET version = n + 1 WHERE id = ... AND version = n` | une autre transaction l'a enregistré depuis sa lecture |
 
-La cible du conflit est la clé primaire seule, telle que la table la déclare
-(`onConflictDoNothing({ target: primaryKeyOf(orders) })`, l'id, ou chaque colonne d'une clé qui
-porte le tenant) : sans elle,
-PostgreSQL écarte aussi une ligne qui prend une valeur qu'une autre ligne détient sous une
-contrainte d'unicité (un e-mail), et l'enregistrement se lit comme une mise à jour perdue.
-Nommée, cette ligne est refusée par la base, et `optimisticUpdate` lève `UniqueViolationError`
-(code `CONFLICT`, 409), comme pour une mise à jour qui prend une telle valeur.
+`insertIgnoringConflict(() => db.insert(orders).values(row), orders)` insère sauf si la clé
+primaire existe, telle que la table la déclare (`primaryKeyOf(orders)`, l'id, ou chaque colonne
+d'une clé qui porte le tenant), et dit si elle l'a fait. Elle prend deux instructions au plus,
+c'est pourquoi l'insertion est donnée comme une fonction. Aucune des deux clauses de conflit ne
+suffit seule. Sans cible, PostgreSQL écarte aussi une ligne qui prend une valeur qu'une autre ligne
+détient sous une contrainte d'unicité (un e-mail), et l'enregistrement se lit comme une mise à
+jour perdue. Avec la clé pour cible, deux premiers enregistrements d'un même agrégat faits en même
+temps (une requête livrée deux fois) se rencontrent d'abord sur l'autre index unique, et celui qui
+a perdu est refusé pour une valeur qu'aucune autre ligne ne détient, là où il a perdu une mise à
+jour. La première instruction ne nomme donc aucune cible, et seulement quand elle n'a rien écrit
+la seconde nomme la clé : une clé tenue n'écrit aucune ligne, ce que `optimisticUpdate` lève comme
+une `ConcurrencyError`, et une valeur que détient une autre ligne est refusée par la base, ce
+qu'elle lève comme une `UniqueViolationError` (code `CONFLICT`, 409), comme pour une mise à jour
+qui prend une telle valeur.
+
+### Un verrou sur une clé métier
+
+La concurrence optimiste protège une ligne qui existe. Une décision prise sur des lignes qui
+n'existent pas encore (compter les réservations d'un créneau puis en insérer une, donner le
+numéro suivant d'une séquence par *tenant*) n'a pas de version à comparer : deux unités de travail
+lisent le même compte et écrivent toutes les deux. `advisoryLock(context, key, { tenant })` les
+met en file : il attend qu'aucune autre transaction ne tienne le verrou sur `key`, puis le tient
+jusqu'à ce que l'unité de travail valide ou annule (`pg_advisory_xact_lock`). Rien ne le relâche
+à la main.
+
+```ts
+// infrastructure/persistence/drizzle-invoice-numbers.repository.ts
+import { advisoryLock } from '@ddd-ts-kit/drizzle/postgres';
+
+async next(): Promise<number> {
+  // First in the unit of work, before the read it protects.
+  await advisoryLock(this.database, 'invoice-number', { tenant: this.scope });
+
+  return (await this.lastNumber()) + 1;
+}
+```
+
+- **La clé est un texte**, que PostgreSQL hache vers le nombre de 64 bits qu'il verrouille
+  (`hashtextextended(text, 0)`). Avec `tenant`, un `ExecutionScope`, le texte est
+  `tenant:<id>:<key>` (`tenantKey` du kernel) : deux *tenants* ne s'attendent jamais, et un
+  travail qui ne nomme aucun *tenant* est refusé. Deux textes de même hachage, environ une paire
+  sur 2^64, s'attendent comme le ferait une seule clé : une attente, jamais une réponse fausse.
+- **Dans une unité de travail seulement.** Hors d'une unité de travail, le verrou serait relâché
+  à la fin de son instruction : `AdvisoryLockOutsideUnitOfWorkError`. Garder l'isolation par
+  défaut, `read committed` : la lecture qui suit le verrou voit alors ce que le détenteur
+  précédent a validé, là où `repeatable read` et `serializable` lisent à l'instant où le verrou
+  a été demandé.
+- **`tryAdvisoryLock(context, key, { tenant })`** n'attend pas : `true` quand il a pris le
+  verrou, `false` quand une autre transaction le tient (`pg_try_advisory_xact_lock`).
+- **Un cas d'usage n'importe aucun *package* d'ORM.** Le verrou se place dans la méthode du
+  *repository* qui en a besoin, ou derrière un port du contexte (`InvoiceNumbering.reserve()`)
+  dont l'adaptateur est ce seul appel et dont le *fake* ne fait rien.
+- PostgreSQL seulement. Dans un projet multitenant, `tenancy/scoped-statement` accepte le
+  *helper* et signale un `pg_advisory_xact_lock` écrit à la main, comme tout SQL brut.
+- Tenu au contrat `advisoryLockContract` de `@ddd-ts-kit/testing/contracts`. L'attente d'une
+  seconde unité de travail est prouvée sur un vrai serveur : PGlite est une seule session, où
+  la seconde attend la connexion elle-même.
 
 ## Colonnes d'audit, restriction au tenant et pages
 
@@ -351,15 +422,17 @@ les deux conditions de l'[Isolation des tenants](#isolation-des-tenants) :
 ```ts
 import { and, eq } from 'drizzle-orm';
 import { index, integer, text, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { AggregateRoot, Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope, stampCreation, stampUpdate, tenantScopeOf } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import {
   auditColumns,
   contextSchema,
   DrizzleContext,
+  insertIgnoringConflict,
+  loadedAt,
   optimisticUpdate,
   ownTenantCondition,
-  primaryKeyOf,
   tenantColumn,
   tenantCondition,
 } from '@ddd-ts-kit/drizzle/postgres';
@@ -419,29 +492,23 @@ export class DrizzleInvoiceRepository implements InvoiceRepository {
       return undefined;
     }
 
-    const invoice = Invoice.rehydrate(row.id, row.amount, row.status);
-
-    invoice.version = row.version;
-
-    return invoice;
+    return loadedAt(Invoice.rehydrate(row.id, row.amount, row.status), row.version);
   }
 
   async save(invoice: Invoice): Promise<void> {
     await optimisticUpdate(invoice, async ({ expected, next }) => {
       const state = { id: invoice.id, amount: invoice.amount, status: invoice.status, version: next };
-      const written = expected === 0 ? await this.insert(state) : await this.update(state, expected);
 
-      return written.length;
+      return expected === 0 ? this.insert(state) : (await this.update(state, expected)).length;
     });
   }
 
-  private insert(state: VersionedInvoice) {
+  private async insert(state: VersionedInvoice): Promise<number> {
     // tenant_id vient du travail en cours, created_* et updated_* de son acteur et de la Clock
     const row = { ...state, ...tenantScopeOf(this.scope), ...stampCreation(this.scope, this.clock) };
+    const insertion = () => this.database.executor().insert(invoices).values(row);
 
-    const insertion = this.database.executor().insert(invoices).values(row);
-
-    return insertion.onConflictDoNothing({ target: primaryKeyOf(invoices) }).returning({ id: invoices.id });
+    return (await insertIgnoringConflict(insertion, invoices)) ? 1 : 0;
   }
 
   private update(state: VersionedInvoice, expected: number) {
@@ -487,7 +554,7 @@ import {
   type Page,
   type PageRequest,
   type SortDirection,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { contextSchema, DrizzleContext, tenantColumn, tenantCondition } from '@ddd-ts-kit/drizzle/postgres';
 
@@ -587,7 +654,7 @@ pas recevoir.
 
 Ce que font les deux sortes de page quand une ligne est insérée entre deux lectures :
 
-![Des factures triées par montant puis par id : une page 2 par offset lue après une insertion montre inv-f une seconde fois, tandis qu'une page par curseur qui commence après la position (120, inv-f) de la dernière ligne de la page 1 montre les mêmes lignes quoi qu'on ait inséré avant elle, et lit une ligne de plus que la limite pour savoir qu'une page suit](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/drizzle-keyset-pages.fr.svg)
+![Des factures triées par montant puis par id : une page 2 par offset lue après une insertion montre inv-f une seconde fois, tandis qu'une page par curseur qui commence après la position (120, inv-f) de la dernière ligne de la page 1 montre les mêmes lignes quoi qu'on ait inséré avant elle, et lit une ligne de plus que la limite pour savoir qu'une page suit](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/drizzle-keyset-pages.fr.svg)
 
 Les règles que tiennent ces exemples, et que les tests de ce *package* vérifient sur une vraie
 base de données :
@@ -621,7 +688,7 @@ Deux stratégies sur drizzle, toutes deux prouvées par `tenantIsolationContract
 `@ddd-ts-kit/testing/contracts` ; le schéma par *tenant* et la base par *tenant* ne sont livrés
 que pour knex ([Multitenance](../../docs/concepts/multitenancy.fr.md) en donne le tableau).
 
-![La portée d'exécution nomme le tenant du travail ; première ligne de défense, le repository le met dans chaque instruction avec tenantCondition, ownTenantCondition et tenantScopeOf ; seconde ligne, l'unité de travail commence chaque transaction par tenantSession, qui fixe le tenant pour cette transaction seulement, et les politiques déclarées avec la table ne la laissent voir et écrire que les lignes de ce seul tenant](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/drizzle-tenant-isolation.fr.svg)
+![La portée d'exécution nomme le tenant du travail ; première ligne de défense, le repository le met dans chaque instruction avec tenantCondition, ownTenantCondition et tenantScopeOf ; seconde ligne, l'unité de travail commence chaque transaction par tenantSession, qui fixe le tenant pour cette transaction seulement, et les politiques déclarées avec la table ne la laissent voir et écrire que les lignes de ce seul tenant](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/drizzle-tenant-isolation.fr.svg)
 
 **Tables partagées.** Une colonne `tenant_id` (`tenantColumn()`) et la condition du kit dans
 chaque instruction, au lieu d'une condition écrite à la main :
@@ -652,7 +719,7 @@ et l'unité de travail fixe le *tenant* de chaque transaction.
 // contexts/billing-core/infrastructure/persistence/invoices.ts
 import { integer, text } from 'drizzle-orm/pg-core';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import {
   contextSchema,
   createDrizzleUnitOfWork,
@@ -702,7 +769,7 @@ requête : `where` (les filtres, le périmètre de l'acteur et le *keyset* d'une
 par le champ qui départage), `limit` et `offset`. `predicateToDrizzle(predicate, columns)` donne
 une condition. `columns` associe chaque champ du modèle de lecture à sa colonne, et c'est la
 seule source d'identifiants : chaque valeur est un paramètre encodé par sa colonne, une
-recherche textuelle est `like $1 escape $2`, avec `%`, `_` et `\` échappés.
+recherche textuelle est `like $1 escape $2`, avec `%`, `_` et `\` échappés. `containsIgnoringCase` et `startsWithIgnoringCase` sont la même recherche en `ILIKE`, que PostgreSQL replie avec la locale de la base (la règle et ses limites sont dans le README du kernel, « Ce que signifient des critères ») ; aucun index b-tree ne la sert, un index GIN de `pg_trgm` sur la colonne le fait.
 
 Un port de lecture déclare ce qu'un appelant peut demander avec `defineCriteria` ; une requête
 à vous sur la table d'un modèle de lecture planifie les critères, puis remet le plan au
@@ -712,7 +779,13 @@ traducteur :
 ```ts
 import { and, eq } from 'drizzle-orm';
 import { text, timestamp, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { defineCriteria, pageOfPlan, planCriteria, type Page, type ScopedCriteria } from '@ddd-ts-kit/kernel';
+import {
+  defineCriteria,
+  pageOfPlan,
+  planCriteria,
+  type Page,
+  type ScopedCriteria,
+} from '@ddd-ts-kit/kernel/application';
 import { contextSchema, criteriaToDrizzle, DrizzleContext, readModelColumns } from '@ddd-ts-kit/drizzle/postgres';
 
 // application/ports/appointment-list.port.ts : la ligne, et ce par quoi un appelant peut filtrer et trier
@@ -737,8 +810,8 @@ abstract class Database extends DrizzleContext<PgQueryResultHKT> {}
 // infrastructure/persistence/appointment-list.schema.ts
 export const appointmentList = contextSchema('scheduling').table('appointment_list', {
   id: text('id').primaryKey(),
-  status: text('status').notNull(),
-  startsAt: timestamp('starts_at', { withTimezone: true, mode: 'date' }).notNull(),
+  status: text('status'), // NULL dans une ligne supprimée, comme chaque colonne de la ligne
+  startsAt: timestamp('starts_at', { withTimezone: true, mode: 'date' }),
   ...readModelColumns(), // last_event_id, last_event_at, last_event_version, deleted
 });
 
@@ -759,13 +832,18 @@ export async function searchAppointments(
   const { where, counted, orderBy, limit, offset } = criteriaToDrizzle(plan, COLUMNS);
   const live = eq(appointmentList.deleted, false); // une ligne supprimée reste dans la table, marquée
   const db = database.executor();
-  const rows = await db
+  const selected = await db
     .select(COLUMNS)
     .from(appointmentList)
     .where(and(where, live))
     .orderBy(...orderBy)
     .limit(limit)
     .offset(offset);
+
+  // la contrainte de vérification tient ces colonnes pour une ligne vivante, ce que leurs types ne peuvent pas dire
+  const rows = selected.flatMap(({ id, status, startsAt }) =>
+    status === null || startsAt === null ? [] : [{ id, status, startsAt }],
+  );
 
   // Une page par offset compte son total ; une page par curseur sait ce qui suit grâce à la ligne en trop.
   const total = plan.kind === 'offset' ? await db.$count(appointmentList, and(counted, live)) : undefined;
@@ -790,12 +868,12 @@ entier est `integer` : un `bigint` revient du pilote sous forme de chaîne.
 ## Modèles de lecture
 
 L'adaptateur d'un port de modèle de lecture étend `DrizzleReadModelStore` et n'ajoute rien : il
-en reçoit `get`, `upsertIfNewer`, `delete` et `search`.
+en reçoit `get`, `upsertIfNewer`, `updateIfNewer`, `delete` et `search`.
 
 <!-- checked sample -->
 ```ts
 import { text, timestamp, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { ReadModelStore, type CriteriaDefinition } from '@ddd-ts-kit/kernel';
+import { ReadModelStore, type CriteriaDefinition } from '@ddd-ts-kit/kernel/application';
 import { Repository } from '@ddd-ts-kit/kernel/declarations';
 import { contextSchema, DrizzleContext, DrizzleReadModelStore, readModelColumns } from '@ddd-ts-kit/drizzle/postgres';
 
@@ -812,8 +890,8 @@ abstract class Database extends DrizzleContext<PgQueryResultHKT> {}
 // infrastructure/persistence/appointment-list.schema.ts
 export const appointmentList = contextSchema('scheduling').table('appointment_list', {
   id: text('id').primaryKey(),
-  status: text('status').notNull(),
-  startsAt: timestamp('starts_at', { withTimezone: true, mode: 'date' }).notNull(),
+  status: text('status'), // NULL dans une ligne supprimée, comme chaque colonne de la ligne
+  startsAt: timestamp('starts_at', { withTimezone: true, mode: 'date' }),
   ...readModelColumns(), // last_event_id, last_event_at, last_event_version, deleted
 });
 
@@ -834,8 +912,15 @@ export class DrizzleAppointmentList extends DrizzleReadModelStore<AppointmentRow
 Chaque écriture passe par `TableReadModelStore` du noyau : une ligne n'est écrite que si son
 événement est plus récent que celui qu'elle porte, sur l'exécuteur de l'unité de travail, si
 bien que la ligne et la marque d'événement traité sont validées ensemble. Une ligne supprimée
-reste dans la table avec `deleted` posé : une requête à vous sur la table écarte ces lignes, et
-un index unique aussi (`WHERE NOT deleted`). `store.table` est ce que prend
+reste dans la table comme une trace, avec `deleted` positionné : sa clé et son tampon, et NULL
+dans toutes les autres colonnes, ce pour quoi chaque colonne de la ligne accepte NULL. La
+suppression d'une clé que la table ne tient pas encore laisse la même trace. Une contrainte de
+vérification garde entières les lignes vivantes (`check (deleted or (status is not null and
+starts_at is not null))`), une requête à vous sur la table écarte les lignes supprimées
+(`deleted = false`), et une table dont des colonnes refusent NULL est refusée par
+`ReadModelTableNotReadyError`, à la construction du registre d'après sa définition et, avant
+l'écriture de la première trace, par une lecture des colonnes que tient la base
+([Ce que laisse une ligne supprimée](../../docs/concepts/cqrs.fr.md#la-table-dun-modèle-de-lecture-et-ce-que-laisse-une-ligne-supprimée)). Une application n'attend pas cette première trace : `tableState()` d'un `DrizzleReadModelStore` lit sa table comme le registre le fait avant sa première trace, pour les colonnes qu'il associe et aucune autre, et `ReadModelTables` du noyau le demande à chaque registre que l'application liste, puis refuse avec `ReadModelTablesNotReadyError`, qui nomme chaque table qui n'est pas prête, ce qui l'en empêche et la migration à écrire en deux étapes, ainsi que chaque table qu'il n'a pas pu lire ; un projet généré garde la liste, vérifie à son démarrage les tables des contextes qu'il héberge, et `npm run db:read-models` la vérifie avant un déploiement ([Chaque table vérifiée au démarrage, et avant un déploiement](../../docs/concepts/cqrs.fr.md#chaque-table-vérifiée-au-démarrage-et-avant-un-déploiement)). `store.table` est ce que prend
 `ProjectionRebuild` ; la reconstruction est réservée à PostgreSQL (une copie `<table>__rebuild`
 faite `LIKE ... INCLUDING ALL`, les clés écrites entre-temps dans `<table>__touched`, l'échange
 par renommage en une transaction) et ses garanties et limites sont dans le README de
@@ -932,7 +1017,7 @@ garderait ce qu'il ne doit pas. L'adaptateur implémente `PersonalDataRetention`
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { createDrizzleEventSourcing, DrizzleContext, eventStoreTables } from '@ddd-ts-kit/drizzle/postgres';
 
-// src/contexts/scheduling/infrastructure/persistence/scheduling.schema.ts, lu par drizzle-kit
+// src/contexts/scheduling/shared/infrastructure/persistence/scheduling.schema.ts, lu par drizzle-kit
 export const { events, head, snapshots, checkpoints, subjectKeys } = eventStoreTables('scheduling');
 
 // la racine de composition : la base du projet, puis un store par port

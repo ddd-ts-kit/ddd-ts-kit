@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/pino",
-  "version": "0.105.0",
+  "version": "0.119.0",
   "description": "Adapter of the kernel Logger port on pino, with trace and execution correlation on every line.",
   "keywords": [
     "ddd",
@@ -16,11 +16,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gbourgeat/ddd-ts-kit.git",
+    "url": "git+https://github.com/ddd-ts-kit/ddd-ts-kit.git",
     "directory": "packages/pino"
   },
-  "homepage": "https://gbourgeat.github.io/ddd-ts-kit/packages/pino/",
-  "bugs": "https://github.com/gbourgeat/ddd-ts-kit/issues",
+  "homepage": "https://ddd-ts-kit.github.io/ddd-ts-kit/packages/pino/",
+  "bugs": "https://github.com/ddd-ts-kit/ddd-ts-kit/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -40,10 +40,10 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.105.0"
+    "@ddd-ts-kit/kernel": "0.119.0"
   },
   "devDependencies": {
-    "@ddd-ts-kit/testing": "0.105.0",
+    "@ddd-ts-kit/testing": "0.119.0",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0"
   },

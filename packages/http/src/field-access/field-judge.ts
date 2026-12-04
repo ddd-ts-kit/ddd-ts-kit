@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { FieldDecider } from './field-decider';
 import type { FieldRequirement } from './field-requirement';
 import type { FieldRule } from './field-rule';

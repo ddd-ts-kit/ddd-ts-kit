@@ -13,9 +13,25 @@ declaration, with `await application.publish([event])`, then awaits `settled()`;
 `--event <eventType>` when handlers of several events send it. A use case only a job
 (`generate job`) starts gets `await application.runJob('<context>.<job>')` instead, then
 `settled()`. `runJob` throws on a per-tenant job that reached no tenant (`JobRun.tenants` is `0`):
-open a tenant first (an organisation), after `reset()`. On an ORM, each spec opens a copy of the PostgreSQL
+open a tenant first (an organisation), after `reset()`. A use case a background job
+(`generate background-job`) starts gets three steps: the request whose use case enqueues the
+job, `const ran = await application.runDueJobs()` (what is due on the queues, run as the worker
+would; it answers the name of each job run and rejects when a run did not succeed, by the code
+of its error), then `settled()`. The generated spec asserts the job is among `ran`: it fails
+until you send the request that enqueues. Never wait for the worker with a delay or `eventually`.
+`--job <JobName>` names one job, also for a use case a route reaches
+(`test/e2e/<use-case>-<job>.e2e.spec.ts`). On an ORM, each spec opens a copy of the PostgreSQL
 cluster a global setup initialised once per run (`test/support/test-database-template.ts`), and
-creates its tables there.
+creates its tables there. With `DATABASE_URL` set, a global setup copies the migrated database it
+names once and empties the copy (`test/support/test-database-setup.ts`), and each spec file runs
+on a copy of that template, dropped when the application closes: a file starts from empty tables
+there too, and never connects to the migrated database itself. A row a migration inserts and the
+application reads: list its table in `KEPT_TABLES` of `test/support/test-database-kept.ts`, as
+the server stores its name (`public.countries`); any other row, the spec stores. The files of
+`test/support/` import one another by `./<name>` (`./<name>.ts` under `"importExtension": "js"`),
+since a runner loads them before any alias. A
+run refused with `spec files at once need ... connections` does what its message says (fewer
+files at once, or the bound it names).
 
 A spec past 350 lines (`clean/file-size`) is split by behaviour into parts named after it:
 `test/e2e/place-order-refusals.e2e.spec.ts` beside `test/e2e/place-order.e2e.spec.ts`. With a

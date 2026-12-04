@@ -24,10 +24,13 @@ const CANCEL_HANDLER = `${SCHEDULING}/calendars/application/commands/cancel-appo
 const SAVED = '    await this.reminderRepository.save(reminder);\n';
 const TAKEN = '  constructor(private readonly commands: CommandBus) {}';
 
+const PULLED_FROM_INFRASTRUCTURE =
+  'takeRecordedEvents is exported by the infrastructure entry of the kernel alone: a handler cannot pull the events without importing an entry its layer is refused.';
+
 const STALE =
   'The generated list of a class is read from its constructor: a changed signature leaves the barrel stale until it is regenerated.';
 
-const KERNEL = "import { type CommandBus, systemActor } from '@ddd-ts-kit/kernel';";
+const KERNEL = "import { type CommandBus, systemActor } from '@ddd-ts-kit/kernel/application';";
 
 /** What the use cases decide and publish: authorization, events, tests. */
 export const AUTHZ_AND_EVENT_INJECTIONS: readonly Injection[] = [
@@ -118,7 +121,7 @@ export const AUTHZ_AND_EVENT_INJECTIONS: readonly Injection[] = [
       {
         file: DUE_HANDLER,
         where: 'start',
-        to: "import { ActorContext } from '@ddd-ts-kit/kernel';\n",
+        to: "import { ActorContext } from '@ddd-ts-kit/kernel/application';\n",
       },
       {
         file: DUE_HANDLER,
@@ -170,7 +173,7 @@ export const AUTHZ_AND_EVENT_INJECTIONS: readonly Injection[] = [
       {
         file: SEND_HANDLER,
         where: 'start',
-        to: "import { EventBus } from '@ddd-ts-kit/kernel';\n",
+        to: "import { EventBus } from '@ddd-ts-kit/kernel/application';\n",
       },
       {
         file: SEND_HANDLER,
@@ -217,11 +220,20 @@ export const AUTHZ_AND_EVENT_INJECTIONS: readonly Injection[] = [
       {
         file: PLAN_HANDLER,
         from: SAVED,
-        to: `${SAVED}    reminder.pullEvents();\n`,
+        to: `${SAVED}    takeRecordedEvents(reminder);\n`,
+      },
+      {
+        file: PLAN_HANDLER,
+        from: "import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';",
+        to: "import type { Clock, IdGenerator } from '@ddd-ts-kit/kernel/application';\nimport { takeRecordedEvents } from '@ddd-ts-kit/kernel/infrastructure';",
       },
     ],
     checker: true,
     eslint: 'ddd-ts-kit/domain-events-dispatched-on-save',
+    alsoReports: [
+      { tool: 'checker', rule: 'layer/application-inward', reason: PULLED_FROM_INFRASTRUCTURE },
+      { tool: 'eslint', rule: 'ddd-ts-kit/layer-application-inward', reason: PULLED_FROM_INFRASTRUCTURE },
+    ],
   },
   {
     rule: 'domain-events/transactional-before-commit',

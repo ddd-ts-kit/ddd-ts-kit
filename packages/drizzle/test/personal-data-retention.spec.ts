@@ -3,14 +3,14 @@ import type { PgQueryResultHKT, PgTable } from 'drizzle-orm/pg-core';
 import { Readable } from 'node:stream';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
-  FixedExecutionScope,
-  InMemoryFileStorage,
   executionContext,
   personalFields,
   systemActor,
   type ErasureMode,
   type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { FixedExecutionScope } from '@ddd-ts-kit/kernel/testing';
 import { personalDataRetentionContract } from '@ddd-ts-kit/testing/contracts';
 import { DrizzlePersonalDataErasure, createDrizzleUnitOfWork } from '../src/postgres';
 import { expiredRows } from '../src/postgres/personal-data/expired-rows';
@@ -89,7 +89,7 @@ const rowsOfTenant = (tenant: string): Promise<PersonRow[]> =>
 for (const erasure of ['row', 'pseudonymise'] as const) {
   personalDataRetentionContract<PersonRow>(runner, {
     name: `DrizzlePersonalDataErasure, the retention, ${erasure}`,
-    create: async () => {
+    createRetention: async () => {
       await database.truncate();
 
       return {

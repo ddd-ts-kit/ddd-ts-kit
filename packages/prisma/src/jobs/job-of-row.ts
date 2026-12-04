@@ -1,4 +1,4 @@
-import type { QueuedJob } from '@ddd-ts-kit/kernel';
+import type { QueuedJob } from '@ddd-ts-kit/kernel/application';
 import { jobStatusOf } from './job-status-of';
 import type { PrismaJobRow } from './prisma-job-delegate';
 import { progressOf } from './progress-of';

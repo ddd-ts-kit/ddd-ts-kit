@@ -3,7 +3,7 @@ import { storedDataOf } from '../../application/event-sourcing/stored-data-of';
 import { StoredEventData } from '../../application/event-sourcing/stored-event-data';
 import type { EventToAppend } from '../../application/event-sourcing/event-to-append';
 import type { StoredEvent } from '../../application/event-sourcing/stored-event';
-import { appendChanges } from '../../application/persistence/append-changes';
+import { appendChanges } from '../persistence/append-changes';
 import type { EventStore } from '../../application/ports/event-store';
 import type { DomainEvent } from '../../domain/domain-event';
 import type { AggregateHistory } from '../../domain/event-sourcing/aggregate-history';

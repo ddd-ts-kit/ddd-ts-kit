@@ -1,4 +1,4 @@
-import { cacheTag, tenantCacheTags } from '@ddd-ts-kit/kernel';
+import { cacheTag, tenantCacheTags } from '@ddd-ts-kit/kernel/application';
 import type { CacheTagSource } from '../cache/cache-tag-source';
 import { valuesAt } from '../support/values-at';
 

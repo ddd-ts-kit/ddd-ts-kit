@@ -45,6 +45,14 @@ outermost first: logging and metrics, then retry, then circuit breaker, then tim
 attempt then counts for the breaker and has its own time limit, and an open circuit ends
 the retries at once.
 
+An `external` or `gateway` adapter that states no policy gets the default one of
+`src/platform/resilience/` (2 seconds per attempt). Left to it and given the port of an adapter
+that states a longer limit, it is cut first, under its own name: `aspects/timeout-covers-delegate`
+reports that case, and the `TimeoutError` of the default policy says so in its message. State the
+policy of the outer adapter, `ownPolicy(timeout(<ms>))`, or `ownPolicy()` alone when it only hands
+the call over. The rule reads declarations and container bindings only: on a platform wired by
+hand, a limit read at run time, a port bound twice or under a condition, check it yourself.
+
 ## What may be recorded
 
 By a log, a span, a metric, an error report: class, method, context, duration, error code,
@@ -74,14 +82,15 @@ Before declaring a type for one of these, use the kernel's (`standard/no-paralle
 | audit columns, tenant column | `AuditStamp`, `TenantScoped` | |
 
 Extension is declaration merging in one file of `src/platform/`
-(`declare module '@ddd-ts-kit/kernel' { interface SessionExtensions { ... } }`). A second
+(`declare module '@ddd-ts-kit/kernel/application' { interface SessionExtensions { ... } }`). A second
 `UserContext`, `ILogger` or `PaginatedResult` is a defect.
 
 ## Who may read the execution scope
 
 Infrastructure and the platform: audit columns, tenant scoping, log fields, the correlation
 id and the tenant on published events. A key of a shared store (cache, rate limit, lock) in a
-multi-tenant project is confined with `tenantCacheKey` or `tenantKey`; a job states
+multi-tenant project is confined with `tenantCacheKey` or `tenantKey`; `cached` confines
+its own, `shared: true` for a read meant for every tenant; a job states
 `tenancy: 'global'` or `'per-tenant'`; platform staff read across tenants through
 `acrossTenants`, audited, never through a role. Use cases receive what they need as data of the command or query
 (skill `ddd-ts-kit:access-control`). The domain sees none of it.

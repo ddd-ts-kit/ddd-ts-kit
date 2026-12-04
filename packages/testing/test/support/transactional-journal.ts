@@ -1,15 +1,16 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import {
-  ConcurrencyError,
-  withinUnitOfWork,
-  type Appended,
-  type EventStore,
-  type EventToAppend,
-  type IntegrationEvent,
-  type StoredEvent,
-  type UnitOfWork,
-} from '@ddd-ts-kit/kernel';
-import type { EventStoreUnderContract } from '../../src/contracts';
+import { ConcurrencyError } from '@ddd-ts-kit/kernel';
+import type {
+  Appended,
+  EventStore,
+  EventToAppend,
+  IntegrationEvent,
+  StoredEvent,
+  UnitOfWork,
+} from '@ddd-ts-kit/kernel/application';
+import { unitOfWorkOver } from '@ddd-ts-kit/kernel/infrastructure';
+import type { EventStoreInUnitOfWork } from '../../src/contracts';
+import { claimed } from './claimed';
 
 interface Written {
   readonly events: StoredEvent[];
@@ -17,8 +18,8 @@ interface Written {
 }
 
 /** An event store and an outbox in memory with real transactions: what a unit of work writes is forgotten when it fails. */
-export class TransactionalJournal implements EventStoreUnderContract {
-  readonly unitOfWork: UnitOfWork = { run: (work) => withinUnitOfWork(work, (scoped) => this.atomically(scoped)) };
+export class TransactionalJournal implements EventStoreInUnitOfWork {
+  readonly unitOfWork: UnitOfWork = unitOfWorkOver((work) => this.atomically(work));
 
   private readonly committed: Written = { events: [], published: [] };
 
@@ -32,9 +33,9 @@ export class TransactionalJournal implements EventStoreUnderContract {
     head: async () => this.visible().length,
   };
 
-  readonly outbox: EventStoreUnderContract['outbox'] = {
+  readonly outbox: EventStoreInUnitOfWork['outbox'] = {
     append: async (events) => void this.target().published.push(...events),
-    claimBatch: async () => this.committed.published.map((event) => ({ event, status: 'pending', attempts: 1 })),
+    claimBatch: async () => this.committed.published.map((event) => claimed(event)),
     stats: async () => ({ pending: this.committed.published.length, failed: 0, dead: 0 }),
   };
 
@@ -42,7 +43,7 @@ export class TransactionalJournal implements EventStoreUnderContract {
     const version = this.visible().filter((event) => event.stream === stream).length;
 
     if (version !== expected) {
-      throw new ConcurrencyError(stream);
+      throw new ConcurrencyError(stream, 'stale-write');
     }
 
     const position = this.visible().length;
@@ -69,10 +70,6 @@ export class TransactionalJournal implements EventStoreUnderContract {
   }
 
   private async atomically<T>(work: () => Promise<T>): Promise<T> {
-    if (this.current.getStore() !== undefined) {
-      return work();
-    }
-
     const written: Written = { events: [], published: [] };
     const result = await this.current.run(written, work);
 

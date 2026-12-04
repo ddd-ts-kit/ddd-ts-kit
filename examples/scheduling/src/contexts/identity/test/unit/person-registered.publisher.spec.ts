@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryEventBus, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryEventBus } from '@ddd-ts-kit/kernel/infrastructure';
+import { SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { PersonRegisteredPublisher } from '@/contexts/identity/application/integration/publishers/person-registered.publisher';
 import { PersonRegistered } from '@/contexts/identity/domain/events/person-registered.event';
 

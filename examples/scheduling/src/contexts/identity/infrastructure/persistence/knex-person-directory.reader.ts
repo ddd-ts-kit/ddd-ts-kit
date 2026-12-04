@@ -1,4 +1,4 @@
-import type { ExecutionScope } from '@ddd-ts-kit/kernel';
+import type { ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { tenantTable, type KnexContext } from '@ddd-ts-kit/knex';
 import type {
   PersonCard,

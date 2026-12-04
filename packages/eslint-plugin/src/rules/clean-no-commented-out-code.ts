@@ -10,7 +10,6 @@ export const cleanNoCommentedOutCode = defineRule<'code'>({
   id: 'clean/no-commented-out-code',
   type: 'suggestion',
   recommended: 'error',
-  description: 'No code in comments. Version control remembers.',
   messages: {
     code: 'The comment holds code: "{{excerpt}}". Delete it: version control keeps the old version, and code that does not run misleads the reader.',
   },

@@ -1,23 +1,24 @@
 import { describe, expect, it } from 'vitest';
+import { isTenantId } from '../src';
 import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  InMemoryTenantDirectory,
   InvalidTenantElevationError,
   InvalidTenantIdError,
-  SequentialIdGenerator,
   acrossTenants,
   assertTenantId,
   executionContext,
   executionContextOfEvent,
-  isTenantId,
-  tenantPolicyExpressions,
   tenantReachOf,
   tenantScopeOf,
-  tenantSettingValues,
   type Actor,
   type ExecutionContext,
-} from '../src';
+} from '../src/application';
+import {
+  AsyncLocalStorageExecutionScope,
+  InMemoryTenantDirectory,
+  tenantPolicyExpressions,
+  tenantSettingValues,
+} from '../src/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '../src/testing';
 
 const WIDENING = ['*', 'acme,globex', 'acme:products', '', ' acme', 'acme;drop', "acme'", 'a'.repeat(64)];
 const visitor: Actor = { id: 'anonymous', type: 'anonymous', roles: [], attributes: {} };

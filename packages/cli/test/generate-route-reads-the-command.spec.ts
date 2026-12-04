@@ -46,7 +46,7 @@ function refundIn(flags: readonly string[], fields: readonly string[] = FIELDS):
 
 function commandSource(className: string, fields: readonly string[]): string {
   return [
-    "import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel';",
+    "import { AuthorizedCommand, type Actor } from '@ddd-ts-kit/kernel/application';",
     '',
     `export class ${className} extends AuthorizedCommand {`,
     '  constructor(',
@@ -285,8 +285,8 @@ describe('generate route after a command or a query whose constructor declares i
         .replaceAll('AuthorizedCommand', 'AuthorizedQuery')
         .replace('extends AuthorizedQuery {', 'extends AuthorizedQuery<InvoiceTotalResult> {')
         .replace(
-          "import { AuthorizedQuery, type Actor } from '@ddd-ts-kit/kernel';",
-          "import { AuthorizedQuery, type Actor } from '@ddd-ts-kit/kernel';\nimport type { InvoiceTotalResult } from './invoice-total.result';",
+          "import { AuthorizedQuery, type Actor } from '@ddd-ts-kit/kernel/application';",
+          "import { AuthorizedQuery, type Actor } from '@ddd-ts-kit/kernel/application';\nimport type { InvoiceTotalResult } from './invoice-total.result';",
         ),
     );
 

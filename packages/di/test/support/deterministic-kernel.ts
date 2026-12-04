@@ -1,4 +1,4 @@
-import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { FixedClock, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { kernelModule } from '../../src';
 
 /** The kernel module on a fixed clock, with ids numbered from `order-1`. */

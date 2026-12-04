@@ -1,4 +1,4 @@
-import { QueuedJobStatus } from '@ddd-ts-kit/kernel';
+import { QueuedJobStatus } from '@ddd-ts-kit/kernel/application';
 
 const STATUSES: readonly string[] = Object.values(QueuedJobStatus);
 

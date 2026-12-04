@@ -23,7 +23,7 @@ import {
   QueryBus,
   RateLimiter,
   UnitOfWork,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import type { Token } from '@ddd-ts-kit/kernel/declarations';
 import { JobStore, QueueWorker } from '@ddd-ts-kit/scheduling';
 

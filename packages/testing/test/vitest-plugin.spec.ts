@@ -49,6 +49,30 @@ function projectWith(compilerOptions: object, options: DecoratorsOptions = {}) {
   return { root, plugin, cached: () => readdirSync(path.join(cacheDir, 'ddd-ts-kit-decorators')) };
 }
 
+/**
+ * A compiler that another run outruns: once it emitted in its workshop, `<entry>.<pid>`, the entry
+ * is in the cache already, as a second process compiling the same content would have left it.
+ */
+function compilerOutrunByAnotherRun(): string {
+  const script = path.join(mkdtempSync(path.join(workspace, 'outrun-')), 'tsc.mjs');
+  const tsc = path.join(ROOT, 'node_modules/@typescript/native/bin/tsc');
+
+  writeFileSync(
+    script,
+    [
+      "import { execFileSync } from 'node:child_process';",
+      "import { cpSync } from 'node:fs';",
+      'const args = process.argv.slice(2);',
+      `process.stdout.write(execFileSync(process.execPath, [${JSON.stringify(tsc)}, ...args], { encoding: 'utf8' }));`,
+      "const workshop = args[args.indexOf('-p') + 1] ?? '';",
+      "if (!args.includes('--showConfig')) cpSync(workshop, workshop.replace(/\\.\\d+$/, ''), { recursive: true });",
+      '',
+    ].join('\n'),
+  );
+
+  return script;
+}
+
 describe('decorators(), the Vitest plugin', () => {
   it('compiles a source that holds a decorator, keeping its imports for the runner', () => {
     const { root, plugin } = projectWith({ target: 'es2023', verbatimModuleSyntax: true });
@@ -144,6 +168,17 @@ describe('decorators(), the Vitest plugin', () => {
     expect(plugin.transform(DECORATED, file)).toEqual(first);
     expect(readdirSync(entry)).toEqual(expect.arrayContaining(['source.js', 'source.js.map']));
     expect(cached()).toHaveLength(1);
+  });
+
+  it('keeps the entry another run moved into the cache while this one compiled the same content', () => {
+    const { root, plugin, cached } = projectWith({ target: 'es2023' }, { compiler: compilerOutrunByAnotherRun() });
+    const file = path.join(root, 'calendar.ts');
+
+    const result = plugin.transform(DECORATED, file);
+
+    expect(result?.code).toContain('__esDecorate');
+    expect(cached()).toHaveLength(1);
+    expect(plugin.transform(DECORATED, file)).toEqual(result);
   });
 
   it('compiles .mts as well, and takes a tsconfig named in its options', () => {

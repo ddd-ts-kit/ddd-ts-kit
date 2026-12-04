@@ -6,7 +6,7 @@ import { KnexPersonRepository } from '@/contexts/identity/infrastructure/persist
 import { KnexPracticeRepository } from '@/contexts/identity/infrastructure/persistence/knex-practice.repository';
 import { TupleIdentityRelationships } from '@/contexts/identity/infrastructure/persistence/tuple-identity-relationships.repository';
 import { RelationTupleStore } from '@ddd-ts-kit/auth/rebac';
-import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';
+import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { KnexContext } from '@ddd-ts-kit/knex';
 
 export * from '@/contexts/identity/infrastructure/persistence/knex-delegation.repository';

@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:21da91496561b469 -->
+<!-- translation-of: README.md sha256:d492aeda498bc29c -->
 
 # @ddd-ts-kit/scheduling
 
@@ -21,13 +21,13 @@ npm i @ddd-ts-kit/scheduling
 | `@ddd-ts-kit/scheduling` | `InProcessJobScheduler`, `nextOccurrence`, `latestOccurrence`, `systemJobTimers`, les ports `JobTimers` et `JobCheckpoints`, `JobTimeoutError`, `JobAbortedError`, `JobLockUnavailableError`, `reportFailedRuns`, `UNEXPECTED_ERROR`, les noms des métriques ; pour les *jobs* en arrière-plan `QueueWorker`, `StoredJobQueue`, le port `JobStore`, `InMemoryJobStore`, `tenantKeyOf`, `reportFailedBackgroundJobs`, `JobInterruptedError`, `InvalidEnqueueError`, `InvalidEnqueuedPayloadError`, `InvalidJobPayloadError`, `UnknownBackgroundJobError`, `AttemptsExhaustedError` ; pour les gestionnaires de processus `StoredProcessRunner`, `NoTimeoutJobError` | le kernel |
 | `@ddd-ts-kit/scheduling/testing` | `ManualJobScheduler`, `ManualJobTimers` | le kernel |
 
-Les déclarations (`@Scheduled`, `@Background`), les ports (`JobScheduler`, `JobQueue`,
-`ProcessRunner`) et l'analyseur des planifications vivent dans `@ddd-ts-kit/kernel`, si bien que
-`application/` importe le kernel et rien d'autre. `@ddd-ts-kit/di` lie `JobScheduler` à un
+Les déclarations (`@Scheduled`, `@Background`) vivent dans `@ddd-ts-kit/kernel/declarations`, les
+ports (`JobScheduler`, `JobQueue`, `ProcessRunner`) et l'analyseur des planifications dans
+`@ddd-ts-kit/kernel/application`, si bien que `application/` importe le kernel et rien d'autre. `@ddd-ts-kit/di` lie `JobScheduler` à un
 `InProcessJobScheduler` dans son module kernel et enregistre les *jobs* déclarés : une application
 construite avec lui n'a besoin d'aucune ligne de ce README, hormis le *job* lui-même.
 
-![La couche application d'un contexte délimité déclare ses jobs à l'aide du kernel, qui porte les déclarations et les ports JobScheduler, JobQueue et ProcessRunner, et n'importe jamais ce package ; ce package implémente ces ports, exécute les jobs et appelle le Lock, le JobStore et les JobCheckpoints que lie la plateforme ; le module kernel de @ddd-ts-kit/di lie chaque port à son implémentation et enregistre les jobs déclarés](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-place.fr.svg)
+![La couche application d'un contexte délimité déclare ses jobs à l'aide du kernel, qui porte les déclarations et les ports JobScheduler, JobQueue et ProcessRunner, et n'importe jamais ce package ; ce package implémente ces ports, exécute les jobs et appelle le Lock, le JobStore et les JobCheckpoints que lie la plateforme ; le module kernel de @ddd-ts-kit/di lie chaque port à son implémentation et enregistre les jobs déclarés](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-place.fr.svg)
 
 `JobScheduler` n'est pas le `Scheduler` de `@ddd-ts-kit/aspects`. Celui-là est un minuteur pour
 les nouvelles tentatives et les délais d'expiration (`schedule(work, delayMs)`) ; celui-ci connaît
@@ -38,7 +38,7 @@ les *jobs*, les planifications et les instances.
 <!-- checked sample -->
 ```ts
 // src/contexts/billing/application/scheduling/send-payment-reminders.job.ts
-import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 // la commande du cas d'usage, dans application/commands/send-payment-reminders/
@@ -111,14 +111,8 @@ donné au planificateur (option `tenants` ; enregistrer un tel *job* sans elle l
 
 <!-- checked sample -->
 ```ts
-import {
-  InMemoryTenantDirectory,
-  type Clock,
-  type ExecutionScope,
-  type IdGenerator,
-  type JobExecution,
-  type Lock,
-} from '@ddd-ts-kit/kernel';
+import type { Clock, ExecutionScope, IdGenerator, JobExecution, Lock } from '@ddd-ts-kit/kernel/application';
+import { InMemoryTenantDirectory } from '@ddd-ts-kit/kernel/infrastructure';
 import { InProcessJobScheduler } from '@ddd-ts-kit/scheduling';
 
 declare const clock: Clock, lock: Lock, scope: ExecutionScope, ids: IdGenerator;
@@ -159,7 +153,7 @@ chaque instance nomme les mêmes instants, et qu'un redémarrage les conserve. U
 divise pas une journée (`'7h'`) dérive par rapport à l'heure murale, et aucun ne suit un fuseau
 horaire : pour « chaque matin », écrivez un cron.
 
-![Deux instances démarrées à 10:07 et à 10:11 : alignées sur l'époque, les deux nomment les occurrences 10:15, 10:30, 10:45 et 11:00, donc une clé de verrou par occurrence et une seule instance l'exécute ; en comptant depuis le démarrage de chaque processus, la première nommerait 10:22, 10:37, 10:52 et la seconde 10:26, 10:41, 10:56, des clés différentes, et les deux exécuteraient](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-interval-alignment.fr.svg)
+![Deux instances démarrées à 10:07 et à 10:11 : alignées sur l'époque, les deux nomment les occurrences 10:15, 10:30, 10:45 et 11:00, donc une clé de verrou par occurrence et une seule instance l'exécute ; en comptant depuis le démarrage de chaque processus, la première nommerait 10:22, 10:37, 10:52 et la seconde 10:26, 10:41, 10:56, des clés différentes, et les deux exécuteraient](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-interval-alignment.fr.svg)
 
 **Le cron** a les cinq champs standard, sans les secondes :
 
@@ -201,7 +195,7 @@ fois, ou pour une *spec* qui fige une planification avant son déploiement :
 
 <!-- checked sample -->
 ```ts
-import { describeJobSchedule, parseJobSchedule } from '@ddd-ts-kit/kernel';
+import { describeJobSchedule, parseJobSchedule } from '@ddd-ts-kit/kernel/application';
 import { latestOccurrence, nextOccurrence } from '@ddd-ts-kit/scheduling';
 
 const every15 = parseJobSchedule({ every: '15m' });
@@ -233,7 +227,7 @@ nextOccurrence(parseJobSchedule({ cron: '30 2 * * *', timeZone: 'Europe/Paris' }
 Chaque option agit à une étape d'une occurrence, et chaque étape qui l'arrête enregistre une issue
 (voir « Observabilité ») :
 
-![Une occurrence devient due ; atteinte plus tard que lateAfterMs avec missed skip, elle est enregistrée missed ; avec l'exécution précédente encore en cours et overlap skip, skipped-overlap ; pour un job singleInstance, le planificateur prend le verrou de l'occurrence, détenu par une autre instance il enregistre skipped-locked, injoignable failed avec JOB_LOCK_UNAVAILABLE ; une fois le verrou pris, le job s'exécute dans une portée d'exécution et réussit, ou échoue avec son code, JOB_TIMEOUT ou JOB_ABORTED ; chaque issue est journalisée, comptée et donnée à onRun](https://raw.githubusercontent.com/gbourgeat/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-one-occurrence.fr.svg)
+![Une occurrence devient due ; atteinte plus tard que lateAfterMs avec missed skip, elle est enregistrée missed ; avec l'exécution précédente encore en cours et overlap skip, skipped-overlap ; pour un job singleInstance, le planificateur prend le verrou de l'occurrence, détenu par une autre instance il enregistre skipped-locked, injoignable failed avec JOB_LOCK_UNAVAILABLE ; une fois le verrou pris, le job s'exécute dans une portée d'exécution et réussit, ou échoue avec son code, JOB_TIMEOUT ou JOB_ABORTED ; chaque issue est journalisée, comptée et donnée à onRun](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/scheduling-package-one-occurrence.fr.svg)
 
 **Manquée** veut dire atteinte plus tard que `lateAfterMs` (60 s par défaut, une option du
 planificateur) après l'instant, gigue mise à part : le processus était arrêté, en veille, ou sa
@@ -305,7 +299,7 @@ for (const batch of batches) {
 
 <!-- checked sample -->
 ```ts
-import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel';
+import { AuthorizedCommand, CommandBus, systemActor, type Actor } from '@ddd-ts-kit/kernel/application';
 import { Scheduled, type JobExecution, type ScheduledJob } from '@ddd-ts-kit/kernel/declarations';
 
 declare class ArchiveBatch extends AuthorizedCommand {
@@ -340,7 +334,8 @@ code. Avec `@ddd-ts-kit/di` :
 
 <!-- checked sample -->
 ```ts
-import { createApplication, type ContextModule } from '@ddd-ts-kit/di';
+import { type ContextModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 
 declare const modules: readonly ContextModule[];
 declare const config: { readonly jobs: { readonly reminders: { readonly enabled: boolean }; readonly ledgerCron: string } };
@@ -438,7 +433,9 @@ pour l'API.
 `application.stop()` l'arrête en premier. `stop()` ne démarre aucune nouvelle exécution, attend
 les exécutions en cours jusqu'à `graceMs` (30 s par défaut), puis annule leurs signaux avec une
 `JobAbortedError` et rend la main ; une exécution qui attendait dans une file est abandonnée et
-enregistrée `missed`. Réglez ce délai de grâce en dessous de celui d'arrêt de la plateforme.
+enregistrée `missed`. Réglez ce délai de grâce en dessous de celui d'arrêt de la plateforme. Un
+`start()` demandé avant qu'un `stop()` ait rendu la main commence une fois l'arrêt terminé, pour
+que chaque *job* garde un seul minuteur.
 
 ### Remplacer le planificateur
 
@@ -449,8 +446,17 @@ grâce, un autre observateur), donnez le vôtre au module kernel :
 
 <!-- checked sample -->
 ```ts
-import { Clock, ErrorReporter, ExecutionScope, IdGenerator, Lock, Logger, Metrics } from '@ddd-ts-kit/kernel';
-import { createApplication, kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import {
+  Clock,
+  ErrorReporter,
+  ExecutionScope,
+  IdGenerator,
+  Lock,
+  Logger,
+  Metrics,
+} from '@ddd-ts-kit/kernel/application';
+import { kernelModule, type ContextModule } from '@ddd-ts-kit/di';
+import { createApplication } from '@ddd-ts-kit/di/tsyringe';
 import { InProcessJobScheduler, JobCheckpoints, reportFailedRuns } from '@ddd-ts-kit/scheduling';
 
 declare const platformModule: ContextModule, billingModule: ContextModule;
@@ -485,7 +491,15 @@ Sans `@ddd-ts-kit/di` :
 
 <!-- checked sample -->
 ```ts
-import type { Clock, ExecutionScope, IdGenerator, Lock, Logger, Metrics, ScheduledJob } from '@ddd-ts-kit/kernel';
+import type {
+  Clock,
+  ExecutionScope,
+  IdGenerator,
+  Lock,
+  Logger,
+  Metrics,
+  ScheduledJob,
+} from '@ddd-ts-kit/kernel/application';
 import { InProcessJobScheduler } from '@ddd-ts-kit/scheduling';
 
 declare const clock: Clock, lock: Lock, scope: ExecutionScope, ids: IdGenerator, logger: Logger, metrics: Metrics;
@@ -556,7 +570,8 @@ jamais les *jobs* selon l'heure.
 
 <!-- checked sample -->
 ```ts
-import { contextModule, createTestApplication, fake, type DeclaredSource } from '@ddd-ts-kit/di';
+import { contextModule, fake, type DeclaredSource } from '@ddd-ts-kit/di';
+import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 import { expect } from 'vitest';
 
 // le barrel du contexte, et le fake de son port Mailer
@@ -587,7 +602,8 @@ l'application :
 
 <!-- checked sample -->
 ```ts
-import { FixedClock, FixedExecutionScope, InMemoryLock, SequentialIdGenerator } from '@ddd-ts-kit/kernel';
+import { InMemoryLock } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { ManualJobScheduler } from '@ddd-ts-kit/scheduling/testing';
 import { expect } from 'vitest';
 
@@ -626,7 +642,7 @@ le kernel ; ce *package* les exécute. Pourquoi et quand, avec les garanties :
 | Pièce | |
 |---|---|
 | `StoredJobQueue` | la `JobQueue` du kernel sur un `JobStore` : nomme le *job*, capture la corrélation, l'acteur (son id, son type, son *tenant*, ses rôles et `tenants`, jamais son profil ; `actorAttributes` nomme un attribut dont une exécution a besoin), le *tenant* et le `traceparent` du travail qui met en file, l'ajoute au store ; `find` et `cancel` n'atteignent que les *jobs* du *tenant* du travail en cours (des *tenants* de son élévation). Sans `tenant`, un projet sans multitenance, le travail qui n'en nomme aucun atteint tous les *jobs* ; avec `tenant: true`, un projet multitenant, il est refusé (`NoCurrentTenantError`) avant toute lecture du store |
-| `JobStore` | le port des stores : `add`, `claim` (un bail), `heartbeat`, `update` (progression, point de reprise), `complete`, `fail`, `release`, `cancel`, `find`, `retryDead`, `purgeFinished`, `eraseSubject`, `stats` ; chaque compte rendu nomme sa tentative (`JobLease`) |
+| `JobStore` | le port des stores : `add`, `claim` (un bail), `heartbeat`, `update` (progression, point de reprise), `complete`, `fail`, `release`, `cancel`, `find`, `retryDead`, `purgeFinished`, `eraseSubject`, `stats` ; chaque compte rendu nomme le bail de sa prise (`JobLease`, remis avec chaque `ClaimedJob` et jamais détenu par deux prises d'un *job*) |
 | `InMemoryJobStore` | le store des tests et d'un processus sans base de données : `add`, `cancel` et `retryDead` attendent la validation (commit) de l'unité de travail ; `list()` pour les assertions |
 | `jobsOfSubject(store)` | les *jobs* mis en file avec une personne pour `subject`, comme une copie de cette personne, pour `shared` de `eraseDataSubject` : `eraseSubject` les retire quel que soit leur statut |
 | `tenantKeyOf(enqueuedBy)` | la partie *tenant* de la clé d'idempotence, pour un store qui la garde dans un index unique : le *tenant*, ou le texte vide |
@@ -645,7 +661,7 @@ import type {
   IdGenerator,
   Logger,
   Metrics,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 import { InMemoryJobStore, QueueWorker, reportFailedBackgroundJobs, StoredJobQueue } from '@ddd-ts-kit/scheduling';
 import { captureTraceparent } from '@ddd-ts-kit/tracing';
 
@@ -708,6 +724,11 @@ tentative restante. `StoredJobQueue` lit la charge utile avec le même schéma l
 file : celle qui ne lui convient pas lève `InvalidEnqueuedPayloadError` (`INVALID_ENQUEUED_PAYLOAD`)
 et rien n'est stocké. Un store à
 vous passe `jobStoreContract` de `@ddd-ts-kit/testing/contracts`, avec son unité de travail.
+
+Un *worker* qui reçoit `metrics` pose aussi la profondeur de chaque file qu'il consomme depuis
+`store.stats(queue)`, comme les jauges `jobs_waiting`, `jobs_running` et `jobs_dead` étiquetées
+`queue`, après avoir rempli la file et au plus une fois par `pollIntervalMs` ; sans `metrics` le
+store n'est pas interrogé.
 
 ## Gestionnaires de processus
 

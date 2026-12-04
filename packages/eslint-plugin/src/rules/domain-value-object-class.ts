@@ -1,3 +1,4 @@
+import { isModelFile, isValueObjectFile } from '@ddd-ts-kit/architecture';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import type { LintedFile } from '../project/linted-file';
 import { className } from '../support/classes/class-name';
@@ -8,8 +9,6 @@ import { defineRule, type Report } from '../support/rule/define-rule';
 import { answeredObjects } from '../support/values/answered-objects';
 import { exportedBindings } from '../support/values/exported-bindings';
 import { extendsValueObject } from '../support/values/extends-value-object';
-import { isModelPath } from '../support/values/is-model-path';
-import { isValueObjectPath } from '../support/values/is-value-object-path';
 import { returnsPackageType } from '../support/values/returns-package-type';
 import { standsForAValue } from '../support/values/stands-for-a-value';
 
@@ -29,8 +28,6 @@ export const domainValueObjectClass = defineRule<MessageId>({
   id: 'domain/value-object-class',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Under "stack.values": "classes", a value object is a class: a file of domain/value-objects/ (or a *.vo.ts of the shared kernel) exports one class extending ValueObject, with a private or protected constructor and static factories, and no function or object literal; no exported function of domain/ or of the shared kernel answers a record of data (no spread, nothing a call of the model built).',
   messages: {
     noClass: `The value object file exports no class. Write the value as a class, \`export class <Name> extends ValueObject<<Name>Props>\`, with a private constructor and a static factory that checks its rules (${GENERATE} writes one): a function or an object literal gives no equality by value, no single place for the invariants and nothing \`instanceof\` can recognise.`,
     secondClass:
@@ -54,11 +51,11 @@ export const domainValueObjectClass = defineRule<MessageId>({
       return {};
     }
 
-    if (isValueObjectPath(path, location, config.sharedKernelDir)) {
+    if (isValueObjectFile(path, location, config.sharedKernelDir)) {
       return { Program: (program) => judgeValueObjectFile(file, program, report) };
     }
 
-    return isModelPath(path, location, config.sharedKernelDir)
+    return isModelFile(path, location, config.sharedKernelDir)
       ? { Program: (program) => judgeModelFunctions(file, program, report) }
       : {};
   },

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFailed } from 'vitest';
-import { cacheTag, tenantCacheTags } from '@ddd-ts-kit/kernel';
+import { cacheTag, tenantCacheTags } from '@ddd-ts-kit/kernel/application';
 import { createHttpClient, expectProblem, expectStatus, type HttpClient } from '@ddd-ts-kit/testing/e2e';
 import { reportSeedOnFailure } from '@ddd-ts-kit/testing/faker';
 import { NETWORK } from '$test/e2e/support/create-credentials';

@@ -1,7 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { inspect } from 'node:util';
 import type { Redis } from 'ioredis';
-import { acquiring, type AcquireOptions, type Lock, type LockHandle, type WaitingOptions } from '@ddd-ts-kit/kernel';
+import {
+  acquiring,
+  type AcquireOptions,
+  type Lock,
+  type LockHandle,
+  type WaitingOptions,
+} from '@ddd-ts-kit/kernel/application';
 import { namespaced } from '../keys/namespaced';
 import { conceal } from '../secrecy/conceal';
 

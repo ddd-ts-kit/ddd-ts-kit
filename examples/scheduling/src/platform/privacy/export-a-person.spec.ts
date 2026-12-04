@@ -1,19 +1,16 @@
 import { PERSONAL_DATA_EXPORT_ACTION } from '@ddd-ts-kit/audit';
+import type { EventStamp } from '@ddd-ts-kit/kernel';
 import {
-  AsyncLocalStorageExecutionScope,
-  FixedClock,
-  FixedExecutionScope,
-  InMemoryLogger,
   NotADataSubjectIdError,
   PERSONAL_DATA_EXPORT_FORMAT,
-  SequentialIdGenerator,
   UnknownDataSubjectError,
   executionContext,
   offsetPage,
   type Actor,
-  type EventStamp,
   type ExecutionContext,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
+import { AsyncLocalStorageExecutionScope, InMemoryLogger } from '@ddd-ts-kit/kernel/infrastructure';
+import { FixedClock, FixedExecutionScope, SequentialIdGenerator } from '@ddd-ts-kit/kernel/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createAudit, type Audit } from '@/platform/audit/create-audit';
 import { openTestDatabase, type TestDatabase } from '@/platform/database/open-test-database';
@@ -26,7 +23,7 @@ import { aPerson } from '@/contexts/identity/test/builders/person.builder';
 import { KnexContacts } from '@/contexts/notification/infrastructure/persistence/knex-contacts.repository';
 import { KnexAppointmentRepository } from '@/contexts/scheduling/calendars/infrastructure/persistence/knex-appointment.repository';
 import { KnexPractitionerDirectory } from '@/contexts/scheduling/calendars/infrastructure/persistence/knex-practitioner-directory.repository';
-import { anAppointment } from '@/contexts/scheduling/test/builders/appointment.builder';
+import { anAppointment } from '@/contexts/scheduling/calendars/test/builders/appointment.builder';
 
 const NOW = new Date('2026-02-01T09:00:00.000Z');
 

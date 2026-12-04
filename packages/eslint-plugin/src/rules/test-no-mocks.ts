@@ -27,8 +27,6 @@ export const testNoMocks = defineRule<'mock' | 'library'>({
   id: 'test/no-mocks',
   type: 'suggestion',
   recommended: 'warn',
-  description:
-    "No vi.mock, jest.mock, vi.fn, jest.fn, vi.spyOn, jest.spyOn or mocking library in a context's tests: use the fake of the port.",
   messages: {
     mock: `The test uses {{what}}. ${INSTEAD}`,
     library: `The test imports the mocking library "{{name}}". ${INSTEAD}`,

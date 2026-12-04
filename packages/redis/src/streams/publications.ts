@@ -1,5 +1,5 @@
 import type { ChainableCommander, Redis } from 'ioredis';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { encode } from './codec/encode';
 import { failureCode } from './errors/failure-code';
 import { PublishNotConfirmedError } from './errors/publish-not-confirmed-error';

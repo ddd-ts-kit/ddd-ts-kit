@@ -1,4 +1,4 @@
-import type { PersonalFields } from '@ddd-ts-kit/kernel';
+import type { PersonalFields } from '@ddd-ts-kit/kernel/application';
 import type { Awaitable } from '../awaitable';
 
 /**

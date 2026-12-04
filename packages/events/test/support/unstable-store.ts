@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import type { OutboxRecord, OutboxStats, OutboxStore, PersonalEvent } from '../../src';
 
 class StoreUnavailable extends Error {
@@ -34,6 +34,10 @@ export class UnstableStore implements OutboxStore {
 
   markFailed(id: string, error: { readonly code: string }, nextAttemptAt: Date | null): Promise<void> {
     return this.inner.markFailed(id, error, nextAttemptAt);
+  }
+
+  postpone(id: string, until: Date): Promise<void> {
+    return this.inner.postpone(id, until);
   }
 
   retryDead(ids: readonly string[], now: Date): Promise<number> {

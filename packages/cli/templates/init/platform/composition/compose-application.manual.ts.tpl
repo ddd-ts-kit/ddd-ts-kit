@@ -14,7 +14,7 @@ import { defineRoutes, type Route } from '@ddd-ts-kit/http';
 {{#if routes.nest}}
 import type { Type } from '@nestjs/common';
 import { type NestControllers, nestControllers } from '@ddd-ts-kit/http/nest';
-import { CommandBus, QueryBus } from '@ddd-ts-kit/kernel';
+import { CommandBus, QueryBus } from '@ddd-ts-kit/kernel/application';
 import { classSchema } from '@ddd-ts-kit/validation/class-validator';
 {{/if}}
 {{#if audit.archive}}
@@ -26,7 +26,7 @@ import { VerifyAuditTrail } from '@ddd-ts-kit/audit';
 {{/if}}
 {{/unless}}
 {{#if files.any}}
-import { PurgeStagedFiles } from '@ddd-ts-kit/kernel';
+import { PurgeStagedFiles } from '@ddd-ts-kit/kernel/files';
 {{/if}}
 {{#if cache.rateLimit}}
 import type {
@@ -35,10 +35,15 @@ import type {
   JobScheduler,
   Logger,
   RateLimiter,
-} from '@ddd-ts-kit/kernel';
+} from '@ddd-ts-kit/kernel/application';
 {{/if}}
 {{#unless cache.rateLimit}}
-import type { IntegrationEventPublisher, IntegrationEventSubscriber, JobScheduler, Logger } from '@ddd-ts-kit/kernel';
+import type {
+  IntegrationEventPublisher,
+  IntegrationEventSubscriber,
+  JobScheduler,
+  Logger,
+} from '@ddd-ts-kit/kernel/application';
 {{/unless}}
 {{#if audit.route}}
 import { auditModule } from '{{alias.platform}}/audit/audit.module{{alias.ext}}';
@@ -107,9 +112,8 @@ export const everyContext: readonly ContextModule[] = [
 ];
 
 /**
- * The contexts run as services of their own (`ddd-ts-kit generate service`): the application
- * `main.ts` and the worker run leaves them out, since their consumers, their processes and their
- * jobs belong to the service, not to both.
+ * The contexts run as services of their own (`ddd-ts-kit generate service`): the application `main.ts` and the worker
+ * run leaves them out, since their consumers, their processes and their jobs belong to the service, not to both.
  */
 const extracted: readonly ContextModule[] = [
   // ddd-ts-kit:extracted
@@ -146,6 +150,7 @@ export interface Application {
   /** Where another context, or a test, listens to what this application publishes. */
   readonly eventSubscriber: IntegrationEventSubscriber;
   readonly logger: Logger;
+  readonly metrics: Platform['metrics'];
   /** Runs a job at once, for a test: `jobs.runNow('<context>.<job>')`. */
   readonly jobs: JobScheduler;
 {{#if cache.rateLimit}}
@@ -172,9 +177,9 @@ export function composeApplication(
   selection: readonly ContextModule[] = everyContext,
 ): Application {
   const platform = createPlatform(persistence, options);
-  const { logger, metrics, cache, clock } = platform;
+  const { logger, metrics, cache, clock, scope } = platform;
 
-  installAspectRuntime({ logger, metrics, cache, clock });
+  installAspectRuntime({ logger, metrics, cache, clock, scope });
 {{#if platformJobs.any}}
   registerPlatformJobs(platform, options);
 {{/if}}
@@ -234,6 +239,7 @@ export function composeApplication(
     eventSubscriber: platform.subscriber,
 {{/unless}}
     logger,
+    metrics,
     jobs: platform.jobs,
 {{#if cache.rateLimit}}
     rateLimiter: platform.rateLimiter,
@@ -242,7 +248,12 @@ export function composeApplication(
     ready: () => options.redis?.ready() ?? Promise.resolve(true),
 {{/if}}
     platform,
+{{#if persistence.hasDatabase}}
+    start: () => start(platform, options, contexts),
+{{/if}}
+{{#unless persistence.hasDatabase}}
     start: () => start(platform, options),
+{{/unless}}
     stop: () => stop(platform, options),
   };
 }
@@ -270,11 +281,21 @@ function boundaryOf(platform: Platform, options: ApplicationOptions{{#if present
 {{/if}}
 
 /**
+{{#if persistence.hasDatabase}}
+ * The listed read model tables of the hosted contexts first, then the consumers, then the jobs: a job sends commands whose events must find their handlers.
+{{/if}}
+{{#unless persistence.hasDatabase}}
  * The consumers first, then the jobs: a job sends commands whose events must find their handlers.
+{{/unless}}
  * The worker of the background jobs runs in the process that runs the jobs{{#if queue.memory}}, and in every
  * process while the queue is kept in its memory: no other process would see what this one enqueues{{/if}}.
  */
+{{#if persistence.hasDatabase}}
+async function start(platform: Platform, options: ApplicationOptions, hosted: readonly ContextWiring[]): Promise<void> {
+{{/if}}
+{{#unless persistence.hasDatabase}}
 async function start(platform: Platform, options: ApplicationOptions): Promise<void> {
+{{/unless}}
 {{#if authz.rebac}}
   await relateSystemActors();
 
@@ -287,6 +308,13 @@ async function start(platform: Platform, options: ApplicationOptions): Promise<v
 {{#unless broker.external}}
   subscribeAll(platform.subscriber, platform.audit.subscriptions);
 {{/unless}}
+{{/if}}
+{{#if persistence.hasDatabase}}
+  await platform.readModelTables(hosted.map(({ name }) => name)).atStart(platform.logger, options.readModelTables);
+{{/if}}
+{{#if search.opensearch}}
+  // The index of every read model of OpenSearch the contexts built, before an event reaches its projection.
+  await platform.search.provision();
 {{/if}}
   await options.events.start();
 

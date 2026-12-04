@@ -26,7 +26,7 @@ const TRANSPORT = /^(?:[\w$]*EventBus|OutboxRelay|OutboxPublisher|OutboxStore)$/
 const TRANSPORT_TYPE = /(?:EventBus|Relay)$/;
 
 const THROUGH_THE_PORT =
-  'Depend on the IntegrationEventPublisher port of @ddd-ts-kit/kernel and publish through it: the composition root binds it to the outbox, so the event is stored in the transaction of the command and relayed afterwards.';
+  'Depend on the IntegrationEventPublisher port of @ddd-ts-kit/kernel/application and publish through it: the composition root binds it to the outbox, so the event is stored in the transaction of the command and relayed afterwards.';
 
 type MessageId = 'broker' | 'concreteBus' | 'publisherDependency';
 
@@ -34,8 +34,6 @@ export const eventsOutboxRequired = defineRule<MessageId, [Options]>({
   id: 'events/outbox-required',
   type: 'problem',
   recommended: 'error',
-  description:
-    'Integration events leave through the transactional outbox: domain/ and application/ never reach a broker client, a bus (the EventBus port included) or a part of the outbox.',
   messages: {
     broker: `The {{layer}} layer imports the broker client "{{name}}": an event sent straight to a broker is lost or duplicated when the transaction of the command fails. ${THROUGH_THE_PORT}`,
     concreteBus: `The {{layer}} layer imports {{name}}, which carries events past the outbox: the use case would decide how events leave. ${THROUGH_THE_PORT}`,

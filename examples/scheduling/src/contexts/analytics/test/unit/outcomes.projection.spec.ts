@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { contextModule, createTestApplication, fake } from '@ddd-ts-kit/di';
-import type { IntegrationEvent } from '@ddd-ts-kit/kernel';
+import { contextModule, fake } from '@ddd-ts-kit/di';
+import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
+import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
 import { platformTestModule } from '@/platform/composition/platform-test.module';
 import {
   appointmentBookedV1,

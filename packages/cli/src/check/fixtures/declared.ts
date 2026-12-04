@@ -18,7 +18,7 @@ export const DECLARED = {
     'export class IssueInvoiceCommand {}',
   ),
   handler: source(
-    "import { Clock } from '@ddd-ts-kit/kernel';",
+    "import { Clock } from '@ddd-ts-kit/kernel/application';",
     `import { CommandHandler } from ${DECLARATIONS};`,
     "import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository.js';",
     "import { IssueInvoiceCommand } from '@/contexts/billing/application/commands/issue-invoice/issue-invoice.command.js';",
@@ -34,7 +34,7 @@ export const DECLARED = {
     'export class InvoicesIssuedHandler implements QueryHandler<InvoicesIssuedQuery> {}',
   ),
   integrationHandler: source(
-    "import { CommandBus } from '@ddd-ts-kit/kernel';",
+    "import { CommandBus } from '@ddd-ts-kit/kernel/application';",
     `import { IntegrationEventHandler } from ${DECLARATIONS};`,
     "import { productListedV1 } from '@/contexts/catalog/published-language/index.js';",
     '',
@@ -60,7 +60,7 @@ export const DECLARED = {
     'export class InvoiceIssuedEventHandler {}',
   ),
   publisher: source(
-    "import { IntegrationEventPublisher } from '@ddd-ts-kit/kernel';",
+    "import { IntegrationEventPublisher } from '@ddd-ts-kit/kernel/application';",
     `import { DomainEventHandler } from ${DECLARATIONS};`,
     "import { InvoiceIssued } from '@/contexts/billing/domain/events/invoice-issued.event.js';",
     '',
@@ -74,7 +74,7 @@ export const DECLARED = {
     'export class OnlyIssuerVoidsPolicy {}',
   ),
   job: source(
-    "import { CommandBus, systemActor } from '@ddd-ts-kit/kernel';",
+    "import { CommandBus, systemActor } from '@ddd-ts-kit/kernel/application';",
     `import { Scheduled, type JobExecution, type ScheduledJob } from ${DECLARATIONS};`,
     '',
     "@Scheduled('billing.send-reminders', { every: '15m' }, [CommandBus])",
@@ -87,7 +87,7 @@ export const DECLARED = {
     '}',
   ),
   repository: source(
-    "import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel';",
+    "import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';",
     `import { Repository } from ${DECLARATIONS};`,
     "import { Database } from '@/platform/database.js';",
     "import { InvoiceRepository } from '@/contexts/billing/domain/repositories/invoice.repository.js';",

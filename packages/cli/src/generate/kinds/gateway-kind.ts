@@ -1,30 +1,35 @@
 import { CliError } from '../../cli-error';
 import type { Name } from '../../naming';
-import { renderTemplate } from '../../templating';
+import { type RenderContext, renderTemplate } from '../../templating';
 import { emit } from '../emit';
-import type { Kind } from '../kind';
 import { label } from '../label';
 import { named } from '../named';
-import { openScope } from '../open-scope';
 import type { Scope } from '../scope';
 import { vars } from '../vars';
 import { wire } from '../wire';
+import { applyWiring } from '../apply-wiring';
+import { wirings } from '../wirings';
 import { wiringFamily } from '../wiring-family';
 import { publishInIndex } from './publish-in-index';
 import { platformPath } from '../platform-path';
 import { ownEntry } from '../../config/values/own-entry';
+import { defineKind } from '../define-kind';
 
-export const gatewayKind: Kind = {
+export const gatewayKind = defineKind({
   name: 'gateway',
-  aliases: [],
-  usage: 'gateway <context> <upstreamContext> <Name>',
   summary:
     "A port of the caller for a synchronous need from an upstream, its in-process adapter over the upstream's published read contract, a fake and one contract suite.",
-  positionals: ['context', 'upstreamContext', 'Name'],
-  writesShared: true,
+  scope: 'context',
+  positionals: ['upstreamContext', 'Name'],
+  options: {},
+  shared: {
+    files: [
+      'the read contract and the index of the published language of the upstream',
+      '<platformDir>/composition/platform.module.ts and platform-test.module.ts (declared style)',
+    ],
+  },
   writesInModules: true,
-  run: (request) => {
-    const scope = openScope(request);
+  run: (scope, request) => {
     const upstream = declaredUpstream(scope, request.args[1] ?? '');
     const name = label(scope, request.args[2] ?? '', { what: 'gateway', strip: ['gateway'] });
     const context = vars(scope, { name: named(name), upstream: { kebab: upstream } });
@@ -40,10 +45,23 @@ export const gatewayKind: Kind = {
       ['gateway/contract.spec.ts.tpl', `test/integration/${name.kebab}-gateway.contract.spec.ts`],
     ]);
 
+    bindContractOnce(scope, name, context);
     wire(scope, 'gateway', context);
     explain(scope, upstream, name);
   },
-};
+});
+
+/**
+ * The contract is bound once, to a refusal: a second context that needs it finds it bound already, maybe to the
+ * implementation a person wrote in place of the refusal, which binding it again would replace at run time.
+ */
+function bindContractOnce(scope: Scope, name: Name, context: RenderContext): void {
+  for (const { file, wiring } of wirings(scope, { kind: 'gateway/contract' }, context)) {
+    if (scope.ws.read(file)?.includes(`bind(${name.pascal}Contract)`) !== true) {
+      applyWiring(scope.ws, file, wiring);
+    }
+  }
+}
 
 function declaredUpstream(scope: Scope, upstream: string): string {
   if (
@@ -51,7 +69,7 @@ function declaredUpstream(scope: Scope, upstream: string): string {
       (candidate) => candidate.context === upstream,
     ) === true
   ) {
-    scope.flags.builtOn?.(`${scope.config.contextsDir}/${upstream}/CONTEXT.md`);
+    scope.probe?.builtOn(`${scope.config.contextsDir}/${upstream}/CONTEXT.md`);
 
     return upstream;
   }
@@ -83,8 +101,8 @@ function explain(scope: Scope, upstream: string, name: Name): void {
   const { ws, config, context } = scope;
 
   const where: Readonly<Record<string, string>> = {
-    declared: `${name.pascal}Contract is bound to an empty value in ${platformPath(scope, 'composition/platform.module.ts')} and in ${platformPath(scope, 'composition/platform-test.module.ts')}: bind the implementation ${upstream} gives of it there.`,
-    tsyringe: `${name.pascal}Contract is bound to an empty value in ${context.kebab}.module.ts: bind the implementation ${upstream} gives of it there.`,
+    declared: `${name.pascal}Contract refuses every call until it is bound, in ${platformPath(scope, 'composition/platform.module.ts')} and in ${platformPath(scope, 'composition/platform-test.module.ts')}: bind the implementation ${upstream} gives of it there, where the TODO(platform) stands.`,
+    container: `${name.pascal}Contract refuses every call until it is bound, in ${context.kebab}.module.ts: bind the implementation ${upstream} gives of it there, where the TODO(platform) stands.`,
     manual: `Instantiate InProcess${name.pascal}Gateway in ${context.kebab}.module.ts, with the implementation of ${name.pascal}Contract the platform hands over, and give it to the handlers that need it.`,
   };
 

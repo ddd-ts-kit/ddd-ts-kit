@@ -1,15 +1,14 @@
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { ConcurrencyError } from '../src';
+import { UnreadableEventError, type EventToAppend } from '../src/application';
 import {
-  ConcurrencyError,
   PostgresSubjectKeyStore,
-  UnreadableEventError,
   eventStoreTablesSql,
   postgresEventSourcing,
   type EventSourcingStores,
-  type EventToAppend,
-  type SqlRun,
-} from '../src';
+} from '../src/event-sourcing';
+import type { SqlRun } from '../src/read-model';
 import { isAppendConflict } from '../src/infrastructure/event-sourcing/postgres/is-append-conflict';
 import { storedDataFrom } from '../src/infrastructure/event-sourcing/postgres/stored-data-from';
 
@@ -143,6 +142,29 @@ describe('PostgresEventStore on an in-process PostgreSQL', () => {
     expect(await events.head()).toBe(1);
   });
 
+  it('says a stale write of an append its own check refused: no statement failed, the transaction can go on', async () => {
+    const { events } = stores;
+
+    await events.append('parcel-1', 0, [weighed('e1', 300)]);
+
+    await expect(events.append('parcel-1', 0, [weighed('e2', 310)])).rejects.toMatchObject({ reason: 'stale-write' });
+    await expect(events.append('parcel-1', 0, [])).rejects.toMatchObject({ reason: 'stale-write' });
+  });
+
+  it('says the transaction given up of an append the database refused, the error of the driver as its cause', async () => {
+    const { events } = stores;
+
+    await events.append('parcel-1', 0, [weighed('e1', 300)]);
+
+    const failure = await events.append('parcel-2', 0, [weighed('e1', 300)]).catch((error: unknown) => error);
+
+    expect(failure).toMatchObject({
+      code: 'CONCURRENCY_CONFLICT',
+      reason: 'transaction-given-up',
+      cause: expect.objectContaining({ code: '23505' }),
+    });
+  });
+
   it('takes an event appended twice for a conflict, and lets any other failure of the database through', async () => {
     const { events } = stores;
 
@@ -211,7 +233,7 @@ describe('PostgresCheckpointStore on an in-process PostgreSQL', () => {
     expect(await checkpoints.position('parcel-list')).toBe(9);
     await expect(checkpoints.advance('parcel-list', 4, 12)).rejects.toThrow(ConcurrencyError);
     await expect(checkpoints.advance('parcel-list', 0, 12)).rejects.toThrow(ConcurrencyError);
-    await expect(checkpoints.advance('parcel-report', 3, 12)).rejects.toThrow(ConcurrencyError);
+    await expect(checkpoints.advance('parcel-report', 3, 12)).rejects.toMatchObject({ reason: 'stale-write' });
     expect(await checkpoints.position('parcel-list')).toBe(9);
     expect(await checkpoints.position('parcel-report')).toBe(0);
   });

@@ -14,8 +14,6 @@ export const testNoSnapshot = defineRule<'snapshot'>({
   id: 'test/no-snapshot',
   type: 'problem',
   recommended: 'error',
-  description:
-    'No snapshot matcher in a test: a snapshot records whatever the code produced and is renewed with one flag; a test asserts the fields the rule depends on.',
   messages: {
     snapshot:
       '`{{matcher}}` records whatever the code produced and is renewed with one flag: it asserts nothing a reader can check against the rule. Assert the fields the rule depends on: `toEqual` on a small value built in the test, `toMatchObject` on the facts that matter, `thenEvents` on the facts recorded.',

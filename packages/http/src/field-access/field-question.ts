@@ -1,4 +1,4 @@
-import type { Actor } from '@ddd-ts-kit/kernel';
+import type { Actor } from '@ddd-ts-kit/kernel/application';
 import type { FieldRequirement } from './field-requirement';
 
 /** What a decider is asked: whether the actor meets a requirement of a field, or of the form of a route. */

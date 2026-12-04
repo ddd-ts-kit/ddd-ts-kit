@@ -1,5 +1,5 @@
 [English](aggregates.md) · **Français**
-<!-- translation-of: aggregates.md sha256:3fe2cd3e8eabedbf -->
+<!-- translation-of: aggregates.md sha256:b341824ee203a414 -->
 
 # Agrégats
 
@@ -352,20 +352,27 @@ lève sinon un conflit de concurrence (la `ConcurrencyError` du noyau, code
 signale le conflit. Aucun verrou n'est tenu pendant que l'utilisateur réfléchit. Un
 interblocage ou un échec de sérialisation que la base de données lève n'importe où dans la
 transaction mène au même résultat : l'unité de travail est rejetée par une
-`TransactionConflictError`, une `ConcurrencyError` dont la `cause` est l'erreur du pilote. Un
+`TransactionConflictError`, une `ConcurrencyError` dont la `cause` est l'erreur du pilote. La
+`reason` d'une `ConcurrencyError` distingue les deux : après un `stale-write` l'unité de travail
+est vivante et le travail peut y charger et enregistrer de nouveau, après un
+`transaction-given-up` seule une nouvelle unité de travail le peut
+([Persistance](../tools/persistence.fr.md)). Un
 enregistrement que la base refuse pour une valeur qu'une autre ligne détient sous une contrainte
 d'unicité (un e-mail) n'en est pas un : il lève `UniqueViolationError`, une `ConflictError` (code
 `CONFLICT`), puisque le relancer est refusé de nouveau.
 
 ![Les requêtes HTTP A et B chargent toutes deux le rendez-vous a-1 en version 3 ; la mise à jour de A, gardée par la version 3, écrit une ligne et le fait passer en version 4 ; celle de B, avec la même garde, n'écrit aucune ligne et lève une ConcurrencyError](../assets/diagrams/aggregates-optimistic-concurrency.fr.svg)
 
-`optimisticUpdate` du noyau est cette garde, autour des deux instructions de l'adaptateur (les
-*packages* d'ORM et les *repositories* générés l'appellent de la même façon) :
+`optimisticUpdate` du noyau est cette garde, autour des deux instructions de l'adaptateur. Un
+*repository* généré ne l'écrit pas : il sauvegarde avec `saveAggregate` de son *package* d'ORM
+(`saveTenantAggregate` sur une table que tous les *tenants* partagent), qui est cette garde avec
+l'insertion, la mise à jour et les tampons d'audit. Écrite en entier, la garde se lit ainsi :
 
 <!-- checked sample -->
 ```ts
 // contexts/appointments/infrastructure/persistence/appointment-versioning.ts
-import { AggregateRoot, optimisticUpdate } from '@ddd-ts-kit/kernel';
+import { AggregateRoot } from '@ddd-ts-kit/kernel';
+import { optimisticUpdate } from '@ddd-ts-kit/kernel/infrastructure';
 
 declare class Appointment extends AggregateRoot<string> {
   private constructor();
@@ -383,7 +390,8 @@ declare function insertUnlessExists(row: AppointmentRow): Promise<boolean>;
 declare function updateWhereVersion(row: AppointmentRow, expected: number): Promise<number>;
 
 export async function save(appointment: Appointment): Promise<void> {
-  // expected : la version chargée (0 : jamais enregistré) ; next : la version à écrire.
+  // expected : la version chargée (0 : jamais enregistré) ; next : la version à écrire, le rang du
+  // dernier événement que l'agrégat a enregistré (expected + 1 s'il n'en a enregistré aucun).
   await optimisticUpdate(appointment, async ({ expected, next }) => {
     const row = { ...rowOf(appointment), version: next };
 

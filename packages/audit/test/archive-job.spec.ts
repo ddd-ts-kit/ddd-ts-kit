@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FixedClock, InMemoryFileStorage } from '@ddd-ts-kit/kernel';
+import { InMemoryFileStorage } from '@ddd-ts-kit/kernel/files';
+import { FixedClock } from '@ddd-ts-kit/kernel/testing';
 import { ArchiveAuditEntries, InMemoryAuditTrail } from '../src';
 import { aRecord } from './support/sql-trail-fixture';
 

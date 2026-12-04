@@ -6,7 +6,7 @@ import type { ListedFile } from '../files/listed-file';
 import type { PutOptions } from '../files/put-options';
 import type { SignedUpload } from '../files/signed-upload';
 import type { SignedUrl } from '../files/signed-url';
-import type { StoredFile } from '../files/stored-file';
+import type { StoredFile } from '../../domain/stored-file';
 import type { UploadUrlOptions } from '../files/upload-url-options';
 
 /**

@@ -1,20 +1,10 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import {
-  Command,
-  FileStaging,
-  FileUpload,
-  FixedClock,
-  InMemoryCommandBus,
-  InMemoryErrorReporter,
-  InMemoryFileStorage,
-  SequentialIdGenerator,
-  TenantFileKeys,
-  fileUploadsMiddleware,
-  unitOfWorkMiddleware,
-  withinUnitOfWork,
-  type StoredFile,
-} from '../src';
+import type { StoredFile } from '../src';
+import { Command, FileUpload } from '../src/application';
+import { InMemoryFileStorage, StorageFileStaging, TenantFileKeys, fileUploadsMiddleware } from '../src/files';
+import { InMemoryCommandBus, InMemoryErrorReporter, unitOfWorkMiddleware, unitOfWorkOver } from '../src/infrastructure';
+import { FixedClock, SequentialIdGenerator } from '../src/testing';
 
 const PDF = Buffer.from('%PDF-1.7\n%%EOF\n');
 
@@ -38,19 +28,16 @@ function aBus() {
 
   const desk = {
     keys: new TenantFileKeys(new SequentialIdGenerator('file'), new FixedClock(new Date('2026-03-01T10:00:00.000Z'))),
-    staging: new FileStaging(storage, { scan: async () => ({ accepted: true }) }, new InMemoryErrorReporter()),
+    staging: new StorageFileStaging(storage, { scan: async () => ({ accepted: true }) }, new InMemoryErrorReporter()),
   };
 
   const seenWhenTheTransactionBegan: string[][] = [];
 
-  const unitOfWork = {
-    run: <T>(work: () => Promise<T>) =>
-      withinUnitOfWork(work, (scoped) => {
-        seenWhenTheTransactionBegan.push([...storage.keys()]);
+  const unitOfWork = unitOfWorkOver((work) => {
+    seenWhenTheTransactionBegan.push([...storage.keys()]);
 
-        return scoped();
-      }),
-  };
+    return work();
+  });
 
   const bus = new InMemoryCommandBus()
     .use(fileUploadsMiddleware(() => desk))

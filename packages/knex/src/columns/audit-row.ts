@@ -1,4 +1,4 @@
-import type { AuditStamp, UpdateStamp } from '@ddd-ts-kit/kernel';
+import type { AuditStamp, UpdateStamp } from '@ddd-ts-kit/kernel/application';
 
 /** The audit columns as knex reads and writes them: the keys are the column names. */
 export interface AuditRow {
