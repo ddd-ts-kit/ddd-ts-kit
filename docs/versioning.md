@@ -59,8 +59,10 @@ repository: it fixes the exact version every install takes between two upgrades.
 4. Run `npx ddd-ts-kit apply-moves --since <the version you leave>` (`--dry-run` first shows what
    it would write): it makes the moves of that list whose new form is certain, and names under
    `Left to you:` each place it would have had to guess, with what its move asks.
-5. Make the places left by hand, run the commands the `To move:` lines name, then
-   `npx ddd-ts-kit doctor` and `npm run verify`.
+5. Make the places left by hand and run the commands the `To move:` lines name.
+6. Run `npx ddd-ts-kit init --diff`: it shows, as a diff and without writing, what the new
+   version writes in the files `init` owns; `init --force`, on a clean working tree, takes them.
+7. Run `npx ddd-ts-kit doctor` and `npm run verify`.
 
 Several minor versions can be crossed at once: the steps add up, in the order of the changelog. The
 guide [Migrate after a kit upgrade](guides/commands.md#migrate-after-a-kit-upgrade) details each

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CliError } from '../cli-error';
 import { filesGitDoesNotHold } from './files-git-does-not-hold';
+import { textOnDisk } from './text-on-disk';
 
 /**
  * `--force` never destroys work git does not hold. Of the files it replaces with another content,
@@ -21,7 +22,7 @@ export function refuseUnheld(
   });
 
   const changed = replaced
-    .filter(({ file, content }) => onDisk(path.join(root, file)) !== content)
+    .filter(({ file, content }) => textOnDisk(path.join(root, file)) !== content)
     .map(({ file }) => file);
 
   if (changed.length === 0) {
@@ -61,14 +62,5 @@ function writtenAt(root: string, file: string): string {
       .join('/');
   } catch {
     return file;
-  }
-}
-
-/** The text of a file on disk; undefined when none is there, or when what stands there is no file. */
-function onDisk(absolute: string): string | undefined {
-  try {
-    return fs.readFileSync(absolute, 'utf8');
-  } catch {
-    return undefined;
   }
 }

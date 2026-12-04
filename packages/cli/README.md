@@ -84,7 +84,7 @@ ddd-ts-kit init [--http express|fastify|hono|nest|none]
                 [--import-extension none|js] [--sdk] [--agent-profile regulated|none]
                 [--context <name>:<core|supporting|generic>]...
                 [--preset identity]...
-                [--dry-run] [--force]
+                [--dry-run] [--force] [--diff]
 ```
 
 Works in an empty directory or an existing project. An existing file is never replaced without
@@ -120,7 +120,7 @@ Every command that reads the shared files of the project and writes them back ho
 the project while it runs, `.ddd-ts-kit/lock`, which git ignores: `init` on a project already
 initialised, `generate`, `docs`, `sdk`, `drizzle-generate`, `move-to-module`, `context-layout`,
 `kernel-entries`, `apply-moves`, `platform-folders`, `controllers`, `value-objects`, `error-factories`, `acceptance --lock` and
-`depcruise-config --write`. None takes it to say what it would write (`--dry-run`, `--check`). A
+`depcruise-config --write`. None takes it to say what it would write (`--dry-run`, `--check`, `--diff`). A
 second one waits up to five seconds, then exits 2 naming the command that holds it and the fix,
 run them one after the other:
 ``Another command holds the lock of this project: `ddd-ts-kit generate context billing` (pid 1234, started 12 seconds ago).``
@@ -142,9 +142,70 @@ read is replaced. The files a team owns once written stay as they are, listed as
 `README.md`, `AGENTS.md`, `CLAUDE.md`, `src/main.ts` and the pipeline definitions
 (`.github/workflows/`, `.gitlab-ci.yml`), whose jobs and includes are the team's to edit, those of
 `--ci-extras` too; to take what a new version writes in one of them, run
-`init` in an empty folder and compare. `.gitignore` and `.dockerignore` gain the lines of the kit
+`init` in an empty folder and compare (`init --diff` shows the files `--force` rewrites, not these). `.gitignore` and `.dockerignore` gain the lines of the kit
 they lack, first, under a comment, and keep the lines of the team after them, which have the last
 word; a line of the kit on a path the team already writes rules for is left out. A last note says what `--force` rewrote and what it kept.
+
+`init --diff` shows what `init --force` would write today, file by file and line by line, and
+writes nothing: after an upgrade of the kit, it is how a team reads what the new version changes
+in its files before it takes them.
+
+```
+$ npx ddd-ts-kit init --diff
+diff --git a/biome.json b/biome.json
+--- a/biome.json
++++ b/biome.json
+@@ -35,7 +35,7 @@
+     "enabled": true,
+     "indentStyle": "space",
+     "indentWidth": 2,
+-    "lineWidth": 100,
++    "lineWidth": 120,
+     "lineEnding": "lf"
+   },
+   "javascript": {
+diff --git a/lefthook.yml b/lefthook.yml
+new file mode 100644
+--- /dev/null
++++ b/lefthook.yml
+@@ -0,0 +1,54 @@
++min_version: 2.0.0
+...
+
+init --force would change 1 file(s), create 1 and leave 138 as they are. Nothing was written.
+
+note: 9 file(s) are yours since the first init and --force leaves them as they are, ...
+```
+
+It is computed from the very plan `--force` carries out, with the stack `--force` would resolve
+(the recorded one, changed where a flag names a choice: `init --diff --logger pino`), then read
+against the disk instead of written. So a file `--force` merges is shown as merged, never against
+its template: `package.json` with the scripts and the dependencies of the team in place, the
+config with its contexts and its other keys, `.gitignore` and `.dockerignore` with only the lines
+they would gain, a file of the platform with the regions and the wiring `--force` keeps. A file
+that would hold what it holds is not shown, and neither is a file of the team (`README.md`,
+`src/main.ts`, the pipeline), which `--force` leaves: a note lists them. Each file is a unified
+diff with three lines of context, as `git diff` writes it (`diff --git`, `--- a/<path>`,
+`+++ b/<path>`), a file that would be created or removed set against `/dev/null`, a last line
+without a line end said as git says it; the bytes on disk are compared, so a file whose line ends
+alone would change is shown. `git apply` and `patch -p1` read the output as it is, the lines
+after the last diff ignored: `npx ddd-ts-kit init --diff > init.diff && git apply init.diff`
+writes what `init --force` writes, and `git apply --include=<path>` takes one file of it. Then
+come one line that counts the files it would change, create, remove and leave, and the notes of
+the run.
+
+`--diff` alone is enough: it implies `--force` and `--dry-run`, and gives the same reading with
+either. It takes no lock, creates no directory, and does not refuse a file that differs from the
+last commit, since it replaces none; it refuses what `--force` refuses of the flags, and a path
+that leads out of the project. Where no project is initialised yet, every file is shown as
+created, and an existing file as `--force` would merge or replace it, with a note: `init`
+without `--force` keeps each file that exists. With `--json`, the same facts as data:
+`dryRun: true`, `files` (each with its `file`, its `status`, `changed`, `created` or `deleted`,
+and its `hunks`: `oldStart`, `oldCount`, `newStart`, `newCount` and the `lines` as the diff
+prints them), `unchanged`, the number of files that would stay as they are, then `kept`,
+`unwritable`, `left` and `notes` when they hold something. The exit code does not depend on the
+diff: 0, or 3 as for `--dry-run` while a file could not be written where the command runs, which
+is then in no diff and named in a note with the command to run outside the sandbox.
 
 The pipeline uses free tools only. `--ci-extras` adds jobs that need a paid plan on a private
 repository, report into a merge request only in a paid tier, or spend API tokens on every run:

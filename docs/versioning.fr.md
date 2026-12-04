@@ -1,5 +1,5 @@
 [English](versioning.md) · **Français**
-<!-- translation-of: versioning.md sha256:9bff29d51aca9317 -->
+<!-- translation-of: versioning.md sha256:8c842d1e6ce182f1 -->
 
 # Versions et stabilité
 
@@ -67,8 +67,11 @@ que prend chaque installation entre deux mises à jour.
    d'abord ce qu'elle écrirait) : elle fait les déplacements de cette liste dont la nouvelle forme
    est certaine, et nomme sous `Left to you:` chaque endroit qu'elle aurait dû deviner, avec ce
    que demande son déplacement.
-5. Faites à la main les endroits laissés, lancez les commandes que nomment les lignes `To move:`,
-   puis `npx ddd-ts-kit doctor` et `npm run verify`.
+5. Faites à la main les endroits laissés et lancez les commandes que nomment les lignes `To move:`.
+6. Lancez `npx ddd-ts-kit init --diff` : elle montre, sous forme de diff et sans rien écrire, ce
+   que la nouvelle version écrit dans les fichiers que possède `init` ; `init --force`, sur un
+   arbre de travail propre, les prend.
+7. Lancez `npx ddd-ts-kit doctor` et `npm run verify`.
 
 Plusieurs versions mineures peuvent être franchies d'un coup : les étapes s'additionnent, dans
 l'ordre du changelog. Le guide

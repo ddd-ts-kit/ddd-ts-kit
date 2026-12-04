@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import { CliError } from '../cli-error';
+import { diffInit } from '../init/diff-init';
 import { runInit, type InitOptions } from '../init/run-init';
 import type { Arguments, OptionSpecs } from './arguments';
 import { defineCommand } from './command';
+import { printInitDiff } from './print-init-diff';
 import { printReport } from './print-report';
 import { VERSION } from '../version';
 
@@ -67,6 +69,7 @@ const INIT_OPTIONS: OptionSpecs = {
   preset: { type: 'string', multiple: true },
   'dry-run': { type: 'boolean' },
   force: { type: 'boolean' },
+  diff: { type: 'boolean' },
   sdk: { type: 'boolean' },
 };
 
@@ -91,7 +94,7 @@ export const initCommand = defineCommand({
     '                [--schemas shared|per-route]',
     '                [--package-manager npm|pnpm] [--allow-no-outbox "<reason>"] [--import-alias \'$<name>/\']',
     '                [--import-extension none|js] [--sdk] [--agent-profile regulated|none]',
-    '                [--context <name>:<core|supporting|generic>]... [--preset identity]... [--dry-run] [--force]',
+    '                [--context <name>:<core|supporting|generic>]... [--preset identity]... [--dry-run] [--force] [--diff]',
   ],
   options: INIT_OPTIONS,
   takesTheLock: { at: 'working-directory' },
@@ -104,21 +107,35 @@ export const initCommand = defineCommand({
     }
 
     const root = args.workingDirectory;
+    const rerun = rerunOf(args.asWritten);
+
+    // What `--force` would write, set against what is there: a reading, whatever else is asked.
+    if (args.flag('diff')) {
+      return printInitDiff(io, args, diffInit(root, { ...initOptions(args, true), rerun }));
+    }
+
     const dryRun = args.flag('dry-run');
 
     if (!dryRun) {
       fs.mkdirSync(root, { recursive: true });
     }
 
-    return printReport(io, args, runInit(root, { ...initOptions(args, dryRun), rerun: rerunOf(args.asWritten) }));
+    return printReport(io, args, runInit(root, { ...initOptions(args, dryRun), rerun }));
   },
 });
 
-/** The command the owner runs outside a sandbox to write what this one could not: the same flags, written for real. */
-function rerunOf(argv: readonly string[]): string {
-  const flags = argv.filter((arg) => arg !== '--json' && arg !== '--dry-run').map(quoted);
+/** What only asks for a reading: the command that writes is the same one without them. */
+const READINGS = ['--json', '--dry-run', '--diff'];
 
-  return ['npx', `ddd-ts-kit@${VERSION}`, 'init', ...flags].join(' ');
+/**
+ * The command the owner runs outside a sandbox to write what this one could not: the same flags,
+ * written for real, with the `--force` a diff reads the project under.
+ */
+function rerunOf(argv: readonly string[]): string {
+  const flags = argv.filter((arg) => !READINGS.includes(arg));
+  const forced = argv.includes('--diff') && !argv.includes('--force') ? ['--force', ...flags] : flags;
+
+  return ['npx', `ddd-ts-kit@${VERSION}`, 'init', ...forced.map(quoted)].join(' ');
 }
 
 function quoted(arg: string): string {
