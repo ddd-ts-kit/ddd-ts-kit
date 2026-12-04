@@ -179,11 +179,13 @@ function deleted({ text }: ProjectSource, classBody: Span, { start, body }: Cons
   }
 
   const blankAfter = /^[ \t]*\r?\n/.exec(after);
-  const blankBefore = /\n[ \t]*\r?\n$/.exec(before);
 
   if (blankAfter !== null) {
     return { start: from, end: to + blankAfter[0].length, text: '' };
   }
+
+  // The last member takes the blank line before it along; before another member, that line still sets the two apart.
+  const blankBefore = after.trim() === '' ? /\n[ \t]*\r?\n$/.exec(before) : null;
 
   return { start: blankBefore === null ? from : from - (blankBefore[0].length - 1), end: to, text: '' };
 }
