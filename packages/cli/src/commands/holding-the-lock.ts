@@ -5,7 +5,7 @@ import { withGeneratorLock } from '../generator-lock';
 import type { Arguments } from './arguments';
 
 /** What makes a command say what it would write and write nothing: it reads the shared files as they stand. */
-const ONLY_SAYS = ['dry-run', 'check'];
+const ONLY_SAYS = ['dry-run', 'check', 'diff'];
 
 /** How a command writes, when it is not as most do: in the project upward from its working directory, whatever its flags. */
 export interface Writing<Flag extends string = string> {

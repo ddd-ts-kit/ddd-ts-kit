@@ -5,16 +5,15 @@ import { inDialect } from '../package-manager/in-dialect';
 import { packageManagerOf } from '../package-manager/package-manager-of';
 import type { DiskWrites } from './disk-writes';
 import type { NextStep } from './next-step';
-import { gistOf } from './gist-of';
-import { isLanguageStep } from './is-language-step';
-import type { TodoPlace } from './todo-place';
-import { todosIn } from './todos-in';
 import { isFileOrAbsent } from './is-file-or-absent';
 import { namesOnDisk } from './names-on-disk';
 import { locatedStep } from './located-step';
 import { removeFile } from './remove-file';
 import { refuseLeaving } from './refuse-leaving';
 import { refuseUnheld } from './refuse-unheld';
+import { comparedWithDisk } from './compared-with-disk';
+import type { PlanComparison } from './plan-comparison';
+import { todosLeft } from './todos-left';
 import { updatedAndSkipped } from './updated-and-skipped';
 import { writtenOf } from './written-of';
 import type { WorkspaceReport } from './workspace-report';
@@ -317,20 +316,12 @@ export class Workspace {
     const written = writtenOf(planned, writing, unwritten);
     const unwritable = [...new Set([...this.masked, ...unwritten])].sort();
     const deleted = unwritable.length === 0 ? [...this.removed].sort() : [];
-
-    const left = written
-      .filter(({ existed }) => !existed || this.force)
-      .flatMap(({ file, content }) => todosIn(file, content));
-
-    const markers = left.map(({ file, line, text }): TodoPlace => ({ file, line, gist: gistOf(text) }));
-    const todos = [...markers, ...this.steps.map((step) => locatedStep(this.read(step.file) ?? '', step))];
+    const marked = written.filter(({ existed }) => !existed || this.force);
+    const steps = this.steps.map((step) => locatedStep(this.read(step.file) ?? '', step));
 
     if (!dryRun) {
       deleted.forEach((file) => removeFile(this.root, file, this.pruning));
     }
-
-    // The language comes before the code: its definition is the first thing to do.
-    todos.sort((left, right) => Number(isLanguageStep(right)) - Number(isLanguageStep(left)));
 
     return {
       created: written.filter(({ existed }) => !existed).map(({ file }) => file),
@@ -339,9 +330,16 @@ export class Workspace {
       kept: [...this.kept].sort(),
       unwritable,
       left: [...this.left].sort(),
-      todos,
+      todos: todosLeft(marked, steps),
       notes: this.notes.map((note) => this.spoken(note)),
     };
+  }
+
+  /** The plan read against the disk, nothing written: a reading replaces nothing, so git has no file to hold. */
+  compared(): PlanComparison {
+    this.replaced.clear();
+
+    return comparedWithDisk(this.commit(true), this.pending, (file) => this.absolute(file));
   }
 
   private absolute(file: string): string {

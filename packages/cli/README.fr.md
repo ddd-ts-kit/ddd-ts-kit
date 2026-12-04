@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:2b1c841107fbb059 -->
+<!-- translation-of: README.md sha256:41279bcf3f63060f -->
 
 # ddd-ts-kit
 
@@ -90,7 +90,7 @@ ddd-ts-kit init [--http express|fastify|hono|nest|none]
                 [--import-extension none|js] [--sdk] [--agent-profile regulated|none]
                 [--context <name>:<core|supporting|generic>]...
                 [--preset identity]...
-                [--dry-run] [--force]
+                [--dry-run] [--force] [--diff [--kept]]
 ```
 
 Fonctionne dans un répertoire vide comme dans un projet existant. Un fichier existant n'est
@@ -129,7 +129,7 @@ tant qu'elle tourne, `.ddd-ts-kit/lock`, que git ignore : `init` sur un projet d
 `generate`, `docs`, `sdk`, `drizzle-generate`, `move-to-module`, `context-layout`,
 `kernel-entries`, `apply-moves`, `platform-folders`, `controllers`, `value-objects`, `error-factories`, `acceptance --lock` et
 `depcruise-config --write`. Aucune ne le prend pour dire ce qu'elle écrirait (`--dry-run`,
-`--check`). Une deuxième commande attend jusqu'à cinq secondes, puis sort avec le code 2 en nommant
+`--check`, `--diff`). Une deuxième commande attend jusqu'à cinq secondes, puis sort avec le code 2 en nommant
 la commande qui le tient et le correctif, les lancer l'une après l'autre :
 ``Another command holds the lock of this project: `ddd-ts-kit generate context billing` (pid 1234, started 12 seconds ago).``
 Un verrou pris sur cette machine est gardé tant que sa commande tourne, et repris une fois qu'elle
@@ -152,11 +152,112 @@ Les fichiers qu'une équipe possède une fois écrits restent tels quels, listé
 `README.md`, `AGENTS.md`, `CLAUDE.md`, `src/main.ts` et les définitions du *pipeline*
 (`.github/workflows/`, `.gitlab-ci.yml`), dont les *jobs* et les *includes* sont à l'équipe, ceux
 de `--ci-extras` compris ; pour reprendre ce qu'une nouvelle version y écrit,
-lancez `init` dans un dossier vide et comparez. `.gitignore` et `.dockerignore` gagnent les lignes du kit
+lisez-le sous forme de diff avec `init --diff --kept`, plus bas. `.gitignore` et `.dockerignore` gagnent les lignes du kit
 qui leur manquent, en tête, sous un commentaire, et gardent après elles les lignes de l'équipe, qui
 ont le dernier mot ; une ligne du kit sur un chemin pour lequel l'équipe écrit déjà des règles est
 laissée de côté. Une dernière note dit ce que `--force` a
 réécrit et ce qu'il a gardé.
+
+`init --diff` montre ce que `init --force` écrirait aujourd'hui, fichier par fichier et ligne par
+ligne, et n'écrit rien : après une mise à jour du kit, c'est ainsi qu'une équipe lit ce que la
+nouvelle version change dans ses fichiers avant de les prendre.
+
+```
+$ npx ddd-ts-kit init --diff
+diff --git a/biome.json b/biome.json
+--- a/biome.json
++++ b/biome.json
+@@ -35,7 +35,7 @@
+     "enabled": true,
+     "indentStyle": "space",
+     "indentWidth": 2,
+-    "lineWidth": 100,
++    "lineWidth": 120,
+     "lineEnding": "lf"
+   },
+   "javascript": {
+diff --git a/lefthook.yml b/lefthook.yml
+new file mode 100644
+--- /dev/null
++++ b/lefthook.yml
+@@ -0,0 +1,54 @@
++min_version: 2.0.0
+...
+
+init --force would change 1 file(s), create 1 and leave 138 as they are. Nothing was written.
+
+note: 9 file(s) are yours since the first init and --force leaves them as they are, ...
+```
+
+Le diff est calculé depuis le plan même que `--force` exécute, avec la *stack* que `--force`
+résoudrait (celle qui est enregistrée, changée là où une option nomme un choix :
+`init --diff --logger pino`), puis lu contre le disque au lieu d'être écrit. Un fichier que
+`--force` fusionne est donc montré fusionné, jamais contre son *template* : `package.json` avec
+les scripts et les dépendances de l'équipe en place, la configuration avec ses contextes et ses
+autres clés, `.gitignore` et `.dockerignore` avec les seules lignes qu'ils gagneraient, un fichier
+de la plateforme avec les régions et le câblage que `--force` garde. Un fichier qui contiendrait
+ce qu'il contient n'est pas montré, pas plus qu'un fichier de l'équipe (`README.md`,
+`src/main.ts`, le *pipeline*), que `--force` laisse : une note les liste et nomme `--kept`. Chaque fichier est un
+diff unifié avec trois lignes de contexte, tel que `git diff` l'écrit (`diff --git`,
+`--- a/<path>`, `+++ b/<path>`), un fichier qui serait créé ou supprimé étant comparé à
+`/dev/null`, une dernière ligne sans fin de ligne étant dite comme git la dit ; ce sont les octets
+du disque qui sont comparés, donc un fichier dont seules les fins de ligne changeraient est
+montré. `git apply` et `patch -p1` lisent la sortie telle quelle, les lignes qui suivent le
+dernier diff étant ignorées : `npx ddd-ts-kit init --diff > init.diff && git apply init.diff`
+écrit ce que `init --force` écrit, et `git apply --include=<path>` en prend un seul fichier.
+Viennent ensuite une ligne qui compte les fichiers qu'il changerait, créerait, supprimerait et
+laisserait, puis les notes de l'exécution.
+
+`--diff` seul suffit : il implique `--force` et `--dry-run`, et donne la même lecture avec l'un ou
+l'autre. Il ne prend aucun verrou, ne crée aucun répertoire, et ne refuse pas un fichier qui
+diffère du dernier *commit*, puisqu'il n'en remplace aucun ; il refuse ce que `--force` refuse des
+options, et un chemin qui sort du projet. Là où aucun projet n'est encore initialisé, chaque
+fichier est montré comme créé, et un fichier existant tel que `--force` le fusionnerait ou le
+remplacerait, avec une note : `init` sans `--force` garde chaque fichier qui existe. Avec
+`--json`, les mêmes faits sous forme de données : `dryRun: true`, `files` (chacun avec son `file`,
+son `status`, `changed`, `created` ou `deleted`, et ses `hunks` : `oldStart`, `oldCount`,
+`newStart`, `newCount` et les `lines` telles que le diff les imprime), `unchanged`, le nombre de
+fichiers qui resteraient tels quels, puis `kept`, `unwritable`, `left` et `notes` quand ils
+contiennent quelque chose. Le code de sortie ne dépend pas du diff : 0, ou 3 comme pour
+`--dry-run` tant qu'un fichier ne peut pas être écrit là où la commande tourne ; il n'est alors
+dans aucun diff, et une note le nomme avec la commande à lancer hors du bac à sable.
+
+`init --diff --kept` ajoute une seconde section, après la ligne qui compte les fichiers de la
+première : les fichiers de l'équipe, que `--force` laisse et que rien n'écrit, chacun comparé à ce
+qu'un projet généré aujourd'hui y contient, pour la *stack* enregistrée et les options données.
+C'est là qu'une nouvelle version demande à un projet d'agir à la main, par exemple pour une image
+ou une action du *pipeline* qui a changé :
+
+```
+$ npx ddd-ts-kit init --diff --kept
+init --force would change no file: the 140 it writes hold its text already. Nothing was written.
+
+# Yours since the first init: --force leaves the files below and nothing writes them. Each diff is what a project generated today holds in the file, to take by hand.
+diff --git a/.github/workflows/copilot-setup-steps.yml b/.github/workflows/copilot-setup-steps.yml
+--- a/.github/workflows/copilot-setup-steps.yml
++++ b/.github/workflows/copilot-setup-steps.yml
+@@ -17,7 +17,7 @@
+ jobs:
+   copilot-setup-steps:
+-    runs-on: ubuntu-24.04
++    runs-on: ubuntu-26.04
+...
+
+1 of your 7 file(s) differ from what a project generated today holds. Nothing was written.
+
+note: Not compared: migrations/meta/_journal.json, test/support/test-database-kept.ts. ...
+```
+
+Le texte de chaque fichier est celui que le même plan a rendu pour lui sans l'écrire : aucun
+second projet n'est généré. Ce que l'équipe a écrit dans un tel fichier se lit comme des lignes à
+retirer : le diff est à lire et à prendre *hunk* par *hunk*, à la main ou avec
+`git apply --include=<path>`, qui passe sur le titre. Les deux listes qu'un projet remplit, le
+journal des migrations Drizzle et les tables dont les tests gardent les lignes, ne sont comparées
+à rien, et une note le dit : un nouveau projet les contient vides. Le `Dockerfile`,
+`docker-compose.yml` et les autres fichiers que `--force` réécrit sont dans la première section,
+jamais dans celle-ci. Avec `--json`, la section est `keptFiles`, chaque fichier comme sous
+`files`, et `keptUnchanged`, le nombre de fichiers de l'équipe qui contiennent le texte
+d'aujourd'hui. `--kept` sans `--diff` est refusé avec le code de sortie 2.
 
 Le *pipeline* n'utilise que des outils gratuits. `--ci-extras` ajoute des *jobs* qui demandent
 une offre payante sur un dépôt privé, qui ne remontent dans une *merge request* qu'avec une

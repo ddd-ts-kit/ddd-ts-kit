@@ -112,6 +112,7 @@ describe('the commands that write the shared files of a project', () => {
       ['generate', 'entity', 'billing', 'Line', '--term', 'Line=one row', '--dry-run'],
       ['init', '--dry-run'],
       ['apply-moves', '--since', '0.114.1', '--dry-run'],
+      ['init', '--diff'],
       ['describe'],
       ['depcruise-config', '--check'],
       ['acceptance'],
