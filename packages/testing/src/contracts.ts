@@ -96,6 +96,7 @@ export {
   type JsonColumnValue,
   type RepositoryContractOptions,
 } from './contracts/repository-contract';
+export type { RepositoryInUnitOfWork } from './contracts/repository/repository-in-unit-of-work';
 export {
   tenantIsolationContract,
   type TenantIsolationContractOptions,

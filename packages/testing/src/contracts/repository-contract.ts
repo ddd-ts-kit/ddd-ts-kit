@@ -7,6 +7,8 @@ import { ContractSuite } from './contract-suite';
 import { failureOf } from '../scenarios/failure-of';
 import { codeOf } from '../scenarios/code-of';
 import { conflictOf } from './conflict-of';
+import { ReplaySuite } from './repository/replay-suite';
+import type { RepositoryInUnitOfWork } from './repository/repository-in-unit-of-work';
 import { STALE_WRITE } from './stale-write';
 
 /** What a JSON column holds, as a row type states it: an object, a list, a string, a number or a boolean; SQL NULL is no value. */
@@ -41,6 +43,12 @@ export interface RepositoryContractOptions<A extends AggregateRoot<Id>, Id exten
    * it, the case of the JSON column is not run. The contract hands it an object, a list and a string.
    */
   readonly createAggregateKeepingJson?: (value: JsonColumnValue) => A;
+  /**
+   * A repository bound to a unit of work, and the same storage as somebody else reaches it, on a connection of
+   * their own; called before each test of the replay. Optional: without it, the cases of a stale write replayed
+   * in its unit of work are not run. Give it where the storage serves several connections.
+   */
+  readonly createRepositoryInUnitOfWork?: () => Awaitable<RepositoryInUnitOfWork<A, Id>>;
   idOf(aggregate: A): Id;
   /** A plain-data view of the business state (not of `version`), compared with `toEqual`. */
   stateOf(aggregate: A): unknown;
@@ -61,6 +69,14 @@ export function repositoryContract<A extends AggregateRoot<Id>, Id extends strin
   options: RepositoryContractOptions<A, Id>,
 ): void {
   new RepositorySuite(runner, options).describe(`${options.name} (repository contract)`);
+
+  const { createRepositoryInUnitOfWork } = options;
+
+  if (createRepositoryInUnitOfWork !== undefined) {
+    new ReplaySuite(runner, { ...options, createRepositoryInUnitOfWork }).describe(
+      `${options.name} (repository contract: a stale write replayed in its unit of work)`,
+    );
+  }
 }
 
 class RepositorySuite<A extends AggregateRoot<Id>, Id extends string | number> extends ContractSuite<

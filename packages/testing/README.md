@@ -900,7 +900,7 @@ repositoryContract(runner, { ...options, name: 'DrizzleOrderRepository', createR
 
 | Suite | Holds |
 |---|---|
-| `repositoryContract` | save then find, unknown id, update, isolation of the stored copy, optimistic concurrency (any error with code `CONCURRENCY_CONFLICT` and reason `stale-write`), and with `createAggregateTaking` a new aggregate that takes a unique value of another refused with code `CONFLICT`, nothing stored, and with `createAggregateAgain` a new aggregate saved several times at once: one save writes it and the others are refused with code `CONCURRENCY_CONFLICT`, never for its unique value |
+| `repositoryContract` | save then find, unknown id, update, isolation of the stored copy, optimistic concurrency (any error with code `CONCURRENCY_CONFLICT` and reason `stale-write`), and with `createAggregateTaking` a new aggregate that takes a unique value of another refused with code `CONFLICT`, nothing stored, and with `createAggregateAgain` a new aggregate saved several times at once: one save writes it and the others are refused with code `CONCURRENCY_CONFLICT`, never for its unique value, and with `createRepositoryInUnitOfWork` a stale write replayed in its unit of work: inside one `run`, the save of a copy somebody else wrote since is refused with code `CONCURRENCY_CONFLICT` and reason `stale-write`, then a fresh load sees the other write, its save is accepted, and the run commits both changes |
 | `tenantIsolationContract` | one repository under a strategy of tenant isolation: what a tenant saved is hidden from another; another tenant saving under the same id leaves it untouched, by an update or (given `createAggregateAgain(aggregate)`, a new aggregate under the same id) by an insert; platform staff elevated over every tenant write nothing, and read the other tenant's aggregate when `elevatedReads` is true (shared tables, row-level security); a write of work that names no tenant is refused (`NoCurrentTenantError`) and a read is refused or finds nothing. Without `mutate`, the case of the update under a held id stays pending. `createRepository(scope)` reads the tenant from the scope it is given, on storage where the tenants `acme` and `globex` exist. To prove row-level security itself, run it against a repository that writes no tenant condition |
 | `eventBusContract` | any `EventBus` provider: routing by type, several subscribers, unsubscribe, exact envelope round trip (`traceparent`, `correlationId`, `tenantId`), an event received as JSON carries it and never the object that was published (a `Date` of the payload as its text), handler failure surfaces. Redeliveries are accepted; return `settle()` from `createBus` for providers that deliver asynchronously |
 | `unitOfWorkContract` | any `UnitOfWork`, called through `run` without a command bus: domain events wait for the end and are dispatched before the commit, so handlers see every save and what they write, the outbox included, commits with it; a failure in a save, in the work, in a handler or in the commit (a deferred constraint) leaves nothing behind, and so does a nested `run` that failed although the work caught its failure; run inside the unit of work of another database it opens its own, both phases around its own commit; `after-commit` handlers run once the rows are committed, never otherwise. An adapter not built on `unitOfWorkOver` fails here |
@@ -938,6 +938,24 @@ a row the commit refuses. Give `committedIds`, what another connection sees, whe
 database serves several connections: the suite then also proves that the rows of a
 `before-commit` handler are invisible from outside the transaction and visible to the
 `after-commit` handlers.
+
+The repository suite takes `createRepositoryInUnitOfWork`, called before each test of the
+replay, which answers a `RepositoryInUnitOfWork`:
+`{ unitOfWork, repository, elsewhere, whereItRuns?(), close?() }`. `repository` reads and
+writes through the unit of work, in its transaction inside `run`; `elsewhere` is the same
+storage as somebody else reaches it, outside the unit of work and on a connection of its own:
+each of its saves is committed when it resolves. The suite opens a `run`, loads an aggregate,
+lets `elsewhere` change it and commit, and holds the reason `stale-write` to its promise: the
+save of the stale copy is refused, and the same run loads again, sees the other write, saves,
+and ends with both changes stored. Give `whereItRuns`, where a statement of the unit of work
+runs (`txid_current()` and `pg_backend_pid()` on PostgreSQL): the suite then also proves that
+the accepted save ran where the run began, never in a transaction opened behind its back.
+Give the option where the storage serves several connections, a real server and not PGlite,
+which is one session; without it these cases are not run, and without `mutate` they stay
+pending. In memory, one `InMemoryRepository` is both `repository` and `elsewhere`, with an
+`InMemoryUnitOfWork`. The cases run at the isolation the unit of work opens its transactions
+at: above READ COMMITTED, PostgreSQL gives the transaction up and there is nothing to replay
+([Persistence](../../docs/tools/persistence.md#optimistic-concurrency-and-one-contract-for-the-fake-and-the-adapter)).
 
 The suites use only `describe`, `it`, `beforeEach`, `expect(...).toBe` and `toEqual`
 (`afterEach` is optional), which the globals of vitest and jest both provide: that part of a

@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:66f75d54929c0c3f -->
+<!-- translation-of: README.md sha256:2e8e04ef67d0c29c -->
 
 # @ddd-ts-kit/testing
 
@@ -909,7 +909,7 @@ repositoryContract(runner, { ...options, name: 'DrizzleOrderRepository', createR
 
 | Suite | Tient |
 |---|---|
-| `repositoryContract` | enregistrer puis retrouver, id inconnu, mise à jour, isolement de la copie stockée, concurrence optimiste (toute erreur de code `CONCURRENCY_CONFLICT` et de raison `stale-write`), et avec `createAggregateTaking` un nouvel agrégat qui prend une valeur unique d'un autre refusé avec le code `CONFLICT`, rien de stocké, et avec `createAggregateAgain` un nouvel agrégat enregistré plusieurs fois en même temps : un enregistrement l'écrit et les autres sont refusés avec le code `CONCURRENCY_CONFLICT`, jamais pour sa valeur unique |
+| `repositoryContract` | enregistrer puis retrouver, id inconnu, mise à jour, isolement de la copie stockée, concurrence optimiste (toute erreur de code `CONCURRENCY_CONFLICT` et de raison `stale-write`), et avec `createAggregateTaking` un nouvel agrégat qui prend une valeur unique d'un autre refusé avec le code `CONFLICT`, rien de stocké, et avec `createAggregateAgain` un nouvel agrégat enregistré plusieurs fois en même temps : un enregistrement l'écrit et les autres sont refusés avec le code `CONCURRENCY_CONFLICT`, jamais pour sa valeur unique, et avec `createRepositoryInUnitOfWork` une écriture périmée reprise dans son unité de travail : dans un même `run`, l'enregistrement d'une copie que quelqu'un d'autre a écrite depuis est refusé avec le code `CONCURRENCY_CONFLICT` et la raison `stale-write`, puis un nouveau chargement voit l'autre écriture, son enregistrement est accepté, et le `run` valide les deux changements |
 | `tenantIsolationContract` | un *repository* sous une stratégie d'isolement des *tenants* : ce qu'un *tenant* a enregistré est caché à un autre ; un autre *tenant* qui enregistre sous le même id le laisse intact, par une mise à jour ou (si `createAggregateAgain(aggregate)` est donné, un nouvel agrégat sous le même id) par une insertion ; le personnel de la plateforme, avec une élévation sur tous les *tenants*, n'écrit rien, et lit l'agrégat de l'autre *tenant* quand `elevatedReads` est vrai (tables partagées, sécurité au niveau des lignes) ; une écriture d'un travail qui ne nomme aucun *tenant* est refusée (`NoCurrentTenantError`) et une lecture est refusée ou ne trouve rien. Sans `mutate`, le cas de la mise à jour sous un id déjà détenu reste en attente. `createRepository(scope)` lit le *tenant* dans la portée qu'on lui donne, sur un stockage où existent les *tenants* `acme` et `globex`. Pour prouver la sécurité au niveau des lignes elle-même, exécutez-la sur un *repository* qui n'écrit aucune condition de *tenant* |
 | `eventBusContract` | tout fournisseur d'`EventBus` : routage par type, plusieurs abonnés, désabonnement, aller-retour exact de l'enveloppe (`traceparent`, `correlationId`, `tenantId`), un événement reçu tel que JSON le porte et jamais l'objet publié (une `Date` de la charge utile sous forme de texte), remontée de l'échec d'un gestionnaire. Les relivraisons sont acceptées ; rendez `settle()` depuis `createBus` pour les fournisseurs qui livrent de façon asynchrone |
 | `unitOfWorkContract` | toute `UnitOfWork`, appelée par `run` sans bus de commandes : les événements du domaine attendent la fin et sont distribués avant la validation (commit), si bien que les gestionnaires voient chaque sauvegarde et que ce qu'ils écrivent, l'outbox comprise, est validé avec ; un échec dans une sauvegarde, dans le travail, dans un gestionnaire ou dans la validation (une contrainte différée) ne laisse rien derrière lui, pas plus qu'un `run` imbriqué qui a échoué bien que le travail ait intercepté son échec ; exécutée dans l'unité de travail d'une autre base de données, elle ouvre la sienne, les deux phases autour de sa propre validation ; les gestionnaires `after-commit` s'exécutent une fois les lignes validées, jamais autrement. Un adaptateur qui n'est pas construit sur `unitOfWorkOver` échoue ici |
@@ -947,6 +947,26 @@ une ligne que la validation refuse. Donnez `committedIds`, ce que voit une autre
 de données sert plusieurs connexions : la suite prouve alors aussi que les lignes d'un gestionnaire
 `before-commit` sont invisibles de l'extérieur de la transaction et visibles des gestionnaires
 `after-commit`.
+
+La suite du *repository* prend `createRepositoryInUnitOfWork`, appelée avant chaque test de la
+reprise, qui rend un `RepositoryInUnitOfWork` :
+`{ unitOfWork, repository, elsewhere, whereItRuns?(), close?() }`. `repository` lit et écrit par
+l'unité de travail, dans sa transaction à l'intérieur de `run` ; `elsewhere` est le même stockage
+tel que quelqu'un d'autre l'atteint, hors de l'unité de travail et sur une connexion à lui :
+chacun de ses enregistrements est validé quand il se résout. La suite ouvre un `run`, charge un
+agrégat, laisse `elsewhere` le modifier et valider, et tient la raison `stale-write` à sa
+promesse : l'enregistrement de la copie périmée est refusé, et le même `run` charge de nouveau,
+voit l'autre écriture, enregistre, et finit avec les deux changements stockés. Donnez
+`whereItRuns`, là où s'exécute une instruction de l'unité de travail (`txid_current()` et
+`pg_backend_pid()` sur PostgreSQL) : la suite prouve alors aussi que l'enregistrement accepté
+s'est exécuté là où le `run` a commencé, jamais dans une transaction ouverte dans son dos.
+Donnez l'option là où le stockage sert plusieurs connexions, un vrai serveur et non PGlite, qui
+est une seule session ; sans elle ces cas ne sont pas exécutés, et sans `mutate` ils restent en
+attente. En mémoire, un seul `InMemoryRepository` est à la fois `repository` et `elsewhere`,
+avec une `InMemoryUnitOfWork`. Les cas tournent au niveau d'isolation auquel l'unité de travail
+ouvre ses transactions : au-dessus de READ COMMITTED, PostgreSQL abandonne la transaction et il
+n'y a rien à reprendre
+([Persistance](../../docs/tools/persistence.fr.md#la-concurrence-optimiste-et-un-seul-contrat-pour-le-fake-et-ladaptateur)).
 
 Les suites n'utilisent que `describe`, `it`, `beforeEach`, `expect(...).toBe` et `toEqual`
 (`afterEach` est optionnel), que fournissent les globales de vitest comme de jest : cette partie d'un

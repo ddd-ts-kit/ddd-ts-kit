@@ -301,6 +301,16 @@ raises the error of the driver, no `stale-write`, and the unit of work ends as a
 `transaction-given-up`. A `ConcurrencyError` that left the unit of work rolled it back, like any
 failure, whatever its reason: what retries then runs a new one.
 
+The repositories of the four ORM packages are held to that promise on a real PostgreSQL by
+`repositoryContract`, and a repository adapter of your own is held to it the same way. Give
+the contract `createRepositoryInUnitOfWork`, which answers `{ unitOfWork, repository,
+elsewhere }`: the repository bound to a unit of work, and the same storage reached outside it,
+on a connection of its own. Inside one `run`, the suite saves a copy that `elsewhere` changed
+and committed since, expects the reason `stale-write`, loads again, saves again, and reads both
+changes once the run has ended; with `whereItRuns` it also checks that the whole ran in one
+transaction ([Contract suites](../../packages/testing/README.md#contract-suites)). It takes two
+connections, so a real server: PGlite is one session.
+
 A save that takes a value another row holds under a unique constraint (an email, a number) is
 not a lost update: running it again is refused again. The four ORM answer it alike, on an
 insert and on an update: `UniqueViolationError`, a `ConflictError` (code `CONFLICT`, 409) whose
