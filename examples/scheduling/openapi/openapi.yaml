@@ -1,7 +1,7 @@
 openapi: '3.1.0'
 info:
   title: scheduling
-  version: '0.120.0'
+  version: '0.120.1'
 tags:
   - name: analytics
   - name: audit
