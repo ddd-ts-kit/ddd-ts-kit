@@ -4,6 +4,10 @@ What each version changes for someone who uses the kit. The packages of `package
 together, under one version; the notes of each [GitHub release](https://github.com/ddd-ts-kit/ddd-ts-kit/releases)
 list the pull requests behind it.
 
+## 0.120.1
+
+**The guard of the plugin counts what an upgrade reads before it writes among the commands that write nothing.** `ddd-ts-kit doctor` (with `--since` or `--strict`), `init --diff`, `init --dry-run`, `apply-moves --dry-run` and `kernel-entries --dry-run` run from the checkout of the conductor like `check`, `lint` or `affected`: a builder that works in its worktree was told to move there first, for commands that create nothing. Without the option that keeps them from writing, `init`, `apply-moves` and `kernel-entries` are held to the worktree as before.
+
 ## 0.120.0
 
 **The `architecture-reviewer` and the `story-verifier` agents write their report as they go, and the reviewer has 50 turns.** A targeted review of nine points reached the 30 turns of the reviewer and returned no report: its definition kept the last five turns for the output, and an agent cannot count its turns. Both definitions now tell the agent to open each message, after a point or a file reviewed (a step or a route for the verifier), with the output as it stands: the verdict so far, every finding confirmed, what is left to review. A run that ends early ends on what it established, and the output names each point and file not reviewed. The reviewer takes the points of a request in the order given, sends independent reads in one message, and its limit goes from 30 to 50 turns.
