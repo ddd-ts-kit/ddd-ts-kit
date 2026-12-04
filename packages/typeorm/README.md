@@ -873,7 +873,7 @@ refuses `--database mysql` and `--database sqlite`.
 
 The unit of work of this package passes `unitOfWorkContract`, and its stores
 `outboxStoreContract`, `processedEventStoreContract`, `jobStoreContract` and `processStoreContract`, of `@ddd-ts-kit/testing/contracts`. Hold your repositories to `repositoryContract` the same way,
-next to their in-memory fake. The tests of this package need no container:
+next to their in-memory fake. On a real server (`DDD_TS_KIT_TEST_DATABASE_URL`), the repository of this package also passes the replay of a stale write of that contract (`createRepositoryInUnitOfWork`): refused inside a `run` for a write another connection committed, it loads again in the same transaction, saves, and commits. The tests of this package need no container:
 
 ```
 npx vitest run packages/typeorm

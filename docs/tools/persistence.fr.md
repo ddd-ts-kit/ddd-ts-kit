@@ -1,5 +1,5 @@
 [English](persistence.md) · **Français**
-<!-- translation-of: persistence.md sha256:4fcd760c5727e2ca -->
+<!-- translation-of: persistence.md sha256:2262bdadc40aabeb -->
 
 # Persistance : Drizzle, Knex, Prisma, TypeORM, et quelle base de données
 
@@ -312,6 +312,17 @@ modifiée depuis (`40001`). Cet enregistrement lève l'erreur du pilote, pas un 
 l'unité de travail finit en `transaction-given-up`. Une `ConcurrencyError` sortie de l'unité de
 travail l'a annulée, comme tout échec, quelle que soit sa raison : ce qui relance alors en ouvre
 une nouvelle.
+
+Les *repositories* des quatre *packages* d'ORM sont tenus à cette promesse sur un vrai PostgreSQL
+par `repositoryContract`, et un adaptateur de *repository* à vous y est tenu de la même façon.
+Donnez au contrat `createRepositoryInUnitOfWork`, qui rend `{ unitOfWork, repository,
+elsewhere }` : le *repository* lié à une unité de travail, et le même stockage atteint hors
+d'elle, sur une connexion à lui. Dans un même `run`, la suite enregistre une copie que
+`elsewhere` a modifiée et validée depuis, attend la raison `stale-write`, charge de nouveau,
+enregistre de nouveau, et lit les deux changements une fois le `run` terminé ; avec
+`whereItRuns` elle vérifie aussi que le tout s'est exécuté dans une seule transaction
+([Suites de contrat](../../packages/testing/README.fr.md#suites-de-contrat)). Il y faut deux
+connexions, donc un vrai serveur : PGlite est une seule session.
 
 Un enregistrement qui prend une valeur qu'une autre ligne détient sous une contrainte d'unicité
 (un e-mail, un numéro) n'est pas une mise à jour perdue : le relancer est refusé de nouveau. Les

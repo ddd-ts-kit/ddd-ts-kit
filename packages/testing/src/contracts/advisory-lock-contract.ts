@@ -5,6 +5,7 @@ import type { AdvisoryLockUnderContract } from './advisory-lock/advisory-lock-un
 import type { Awaitable } from './awaitable';
 import type { ContractRunner } from './contract-runner';
 import { ContractSuite } from './contract-suite';
+import { gate } from './gate';
 import { failureOf } from '../scenarios/failure-of';
 
 export interface AdvisoryLockContractOptions {
@@ -226,15 +227,4 @@ function pause(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
-}
-
-/** A promise that resolves when `open` is called: what orders the steps of two units of work. */
-function gate(): { readonly opened: Promise<void>; open(): void } {
-  let open: () => void = () => undefined;
-
-  const opened = new Promise<void>((resolve) => {
-    open = resolve;
-  });
-
-  return { opened, open: () => open() };
 }

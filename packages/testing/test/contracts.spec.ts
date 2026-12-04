@@ -52,12 +52,24 @@ beforeEach(() => {
   resetSequences();
 });
 
+/** In memory, one store is the work's and somebody else's: a save is there for both as soon as it resolves. */
+const inUnitOfWork = (orders: InMemoryRepository<Order>) => ({
+  unitOfWork: new InMemoryUnitOfWork(),
+  repository: orders,
+  elsewhere: orders,
+});
+
+const withSnapshots = () =>
+  new InMemoryRepository<Order>(
+    snapshots({ toSnapshot: (order) => order.toSnapshot(), fromSnapshot: Order.rehydrate }),
+  );
+
+const withAClone = () => new InMemoryRepository<Order>({ clone: (order) => Order.rehydrate(order.toSnapshot()) });
+
 repositoryContract<Order>(runner, {
   name: 'InMemoryRepository with snapshots',
-  createRepository: () =>
-    new InMemoryRepository<Order>(
-      snapshots({ toSnapshot: (order) => order.toSnapshot(), fromSnapshot: Order.rehydrate }),
-    ),
+  createRepository: withSnapshots,
+  createRepositoryInUnitOfWork: () => inUnitOfWork(withSnapshots()),
   createAggregate: () => anOrder().build(),
   mutate: (order) => order.addLine({ sku: 'pen', quantity: 1 }, at),
   idOf: (order) => order.id,
@@ -66,7 +78,8 @@ repositoryContract<Order>(runner, {
 
 repositoryContract<Order>(runner, {
   name: 'InMemoryRepository with a clone function',
-  createRepository: () => new InMemoryRepository<Order>({ clone: (order) => Order.rehydrate(order.toSnapshot()) }),
+  createRepository: withAClone,
+  createRepositoryInUnitOfWork: () => inUnitOfWork(withAClone()),
   createAggregate: () => anOrder().build(),
   mutate: (order) => order.addLine({ sku: 'pen', quantity: 1 }, at),
   idOf: (order) => order.id,

@@ -14,11 +14,13 @@ import { createStoreDatabase, type StoreDatabase } from './support/store-databas
 
 type UnitOfWork = DrizzleUnitOfWork<PgQueryResultHKT>;
 
-/** Two transactions at once need two connections: PGlite is one session behind every socket. */
+/**
+ * Two transactions at once need two connections: PGlite is one session behind every socket. At
+ * READ COMMITTED the refused save is a stale write its unit of work survives, which the repository
+ * contract holds (`createRepositoryInUnitOfWork` in `./repository.spec.ts`); here, the levels where PostgreSQL
+ * gives the transaction up instead.
+ */
 const REAL_SERVER = (process.env['DDD_TS_KIT_TEST_DATABASE_URL'] ?? '') !== '';
-
-/** The transaction a statement runs in, and the connection that holds it. */
-const WHERE_IT_RUNS = 'select txid_current()::text as "transaction", pg_backend_pid() as "connection"';
 
 let database: StoreDatabase;
 
@@ -60,13 +62,6 @@ async function found(invoices: DrizzleInvoiceRepository, id: string): Promise<In
   return invoice;
 }
 
-async function whereItRuns(unitOfWork: UnitOfWork): Promise<unknown> {
-  const answered: unknown = await unitOfWork.executor().execute(sql.raw(WHERE_IT_RUNS));
-  const { rows } = answered as { rows: unknown[] };
-
-  return rows[0];
-}
-
 async function stored(id: string): Promise<unknown> {
   const [row] = await database.db
     .select({ amount: invoiceRows.amount, version: invoiceRows.version })
@@ -76,7 +71,7 @@ async function stored(id: string): Promise<unknown> {
   return row;
 }
 
-describe.skipIf(!REAL_SERVER)('a save refused for a write another transaction committed, on PostgreSQL', () => {
+describe.skipIf(!REAL_SERVER)('a save of a copy another transaction wrote since, above READ COMMITTED', () => {
   beforeAll(async () => {
     database = await createStoreDatabase([invoiceRows]);
   });
@@ -88,43 +83,6 @@ describe.skipIf(!REAL_SERVER)('a save refused for a write another transaction co
   beforeEach(async () => {
     await database.truncate();
     await invoicesOf(createDrizzleUnitOfWork(database.db)).save(Invoice.draft('inv-1', 100));
-  });
-
-  it('is a stale write at READ COMMITTED: the same transaction loads again, sees the other write and saves', async () => {
-    const unitOfWork = createDrizzleUnitOfWork(database.db);
-    const invoices = invoicesOf(unitOfWork);
-    const loaded = gate();
-    const written = gate();
-
-    const replayed = unitOfWork.run(async () => {
-      const before = await whereItRuns(unitOfWork);
-      const stale = await found(invoices, 'inv-1');
-
-      loaded.open();
-      await written.opened;
-      stale.addCharge(50);
-
-      const refusal: unknown = await invoices.save(stale).catch((error: unknown) => error);
-      const fresh = await found(invoices, 'inv-1');
-      const seen = fresh.state.amount;
-
-      fresh.addCharge(50);
-      await invoices.save(fresh);
-
-      return { refusal, seen, before, after: await whereItRuns(unitOfWork) };
-    });
-
-    await loaded.opened;
-    await chargedElsewhere('inv-1', 30);
-    written.open();
-
-    const { refusal, seen, before, after } = await replayed;
-
-    expect(refusal).toBeInstanceOf(ConcurrencyError);
-    expect(refusal).toMatchObject({ reason: 'stale-write' });
-    expect(seen).toBe(130);
-    expect(after).toEqual(before);
-    expect(await stored('inv-1')).toEqual({ amount: 180, version: 3 });
   });
 
   it.each(['repeatable read', 'serializable'])(

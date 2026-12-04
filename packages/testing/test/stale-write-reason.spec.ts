@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { CONCURRENCY_CONFLICT, ConcurrencyError, type Repository } from '@ddd-ts-kit/kernel';
 import type { EventStore, ProcessStore } from '@ddd-ts-kit/kernel/application';
 import { InMemoryEventStore } from '@ddd-ts-kit/kernel/event-sourcing';
-import { InMemoryProcessStore, InMemoryUnitOfWork } from '@ddd-ts-kit/kernel/infrastructure';
+import { InMemoryProcessStore } from '@ddd-ts-kit/kernel/infrastructure';
 import { InMemoryRepository, resetSequences } from '../src';
 import { eventStoreContract, processStoreContract, repositoryContract } from '../src/contracts';
 import { anOrder } from './support/builders';
@@ -111,38 +111,5 @@ describe('the contracts and the reason of a lost update', () => {
 
   it('fail a store that says the transaction given up of a write that refused no statement', async () => {
     expect(await failedCases(givenUp)).toEqual(HELD);
-  });
-});
-
-describe('a stale write caught inside its unit of work', () => {
-  it('leaves the unit of work alive: the work loads again, saves again and commits', async () => {
-    const orders = new InMemoryRepository<Order>({ clone: (order) => Order.rehydrate(order.toSnapshot()) });
-    const { id } = anOrder().build();
-    const loaded = async (): Promise<Order> => (await orders.findById(id)) ?? anOrder().build();
-    const reasons = new Array<unknown>();
-
-    await orders.save(anOrder().identifiedBy(id).build());
-
-    const stale = await loaded();
-    const theirs = await loaded();
-
-    theirs.addLine({ sku: 'ink', quantity: 1 }, at);
-    await orders.save(theirs);
-
-    await new InMemoryUnitOfWork().run(async () => {
-      stale.addLine({ sku: 'pen', quantity: 1 }, at);
-
-      await orders.save(stale).catch(async (failure: unknown) => {
-        reasons.push(failure instanceof ConcurrencyError ? failure.reason : failure);
-
-        const fresh = await loaded();
-
-        fresh.addLine({ sku: 'pen', quantity: 1 }, at);
-        await orders.save(fresh);
-      });
-    });
-
-    expect(reasons).toEqual(['stale-write']);
-    expect((await loaded()).toSnapshot().lines.map(({ sku }) => sku)).toEqual(expect.arrayContaining(['ink', 'pen']));
   });
 });

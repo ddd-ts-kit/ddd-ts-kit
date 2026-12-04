@@ -91,11 +91,9 @@ export type { ReadModelTableShape } from './contracts/read-model/read-model-tabl
 export { READ_MODEL_TABLE_SHAPES } from './contracts/read-model/read-model-table-shapes';
 export type { ReadModelTablesUnderContract } from './contracts/read-model/read-model-tables-under-contract';
 export { SourceOfTruth } from './contracts/read-model/source-of-truth';
-export {
-  repositoryContract,
-  type JsonColumnValue,
-  type RepositoryContractOptions,
-} from './contracts/repository-contract';
+export { repositoryContract } from './contracts/repository-contract';
+export type { JsonColumnValue, RepositoryContractOptions } from './contracts/repository/repository-contract-options';
+export type { RepositoryInUnitOfWork } from './contracts/repository/repository-in-unit-of-work';
 export {
   tenantIsolationContract,
   type TenantIsolationContractOptions,

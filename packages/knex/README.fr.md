@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:3c91e07d919b9f7f -->
+<!-- translation-of: README.md sha256:8b161b5212d0ca1f -->
 
 # @ddd-ts-kit/knex
 
@@ -1032,7 +1032,7 @@ Tenez vos *repositories* à `repositoryContract` de la même manière, à côté
 mémoire : la même suite prouve alors que le *fake* avec lequel les gestionnaires sont testés se
 comporte comme l'adaptateur qui tourne en production (retrouvé après une sauvegarde, tenu à part,
 sauvegardes suivantes stockées, changements non sauvegardés ignorés, changement non vu refusé avec
-`CONCURRENCY_CONFLICT`).
+`CONCURRENCY_CONFLICT`). Sur un vrai serveur (`DDD_TS_KIT_TEST_DATABASE_URL`), le *repository* de ce *package* passe aussi la reprise d'une écriture périmée de ce contrat (`createRepositoryInUnitOfWork`) : refusé dans un `run` pour une écriture qu'une autre connexion a validée, il charge de nouveau dans la même transaction, enregistre, et valide.
 
 <!-- checked sample -->
 ```ts
