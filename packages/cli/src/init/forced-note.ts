@@ -16,5 +16,5 @@ export function forcedNote({ updated, kept }: WorkspaceReport, dryRun: boolean):
 
   return kept.length === 0
     ? `${rewrote}.`
-    : `${rewrote}, and kept ${kept.length} file(s) yours since the first init (listed as kept): to take what this version writes in one of them, run init in an empty folder and compare.${yours}`;
+    : `${rewrote}, and kept ${kept.length} file(s) yours since the first init (listed as kept): to take what this version writes in one of them, \`init --diff --kept\` shows it as a diff.${yours}`;
 }

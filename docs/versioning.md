@@ -62,6 +62,8 @@ repository: it fixes the exact version every install takes between two upgrades.
 5. Make the places left by hand and run the commands the `To move:` lines name.
 6. Run `npx ddd-ts-kit init --diff`: it shows, as a diff and without writing, what the new
    version writes in the files `init` owns; `init --force`, on a clean working tree, takes them.
+   `init --diff --kept` adds the files `--force` leaves to the team (the pipeline, `src/main.ts`),
+   each set against what a project generated today holds in it, to take by hand.
 7. Run `npx ddd-ts-kit doctor` and `npm run verify`.
 
 Several minor versions can be crossed at once: the steps add up, in the order of the changelog. The

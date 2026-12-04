@@ -70,6 +70,7 @@ const INIT_OPTIONS: OptionSpecs = {
   'dry-run': { type: 'boolean' },
   force: { type: 'boolean' },
   diff: { type: 'boolean' },
+  kept: { type: 'boolean' },
   sdk: { type: 'boolean' },
 };
 
@@ -94,7 +95,7 @@ export const initCommand = defineCommand({
     '                [--schemas shared|per-route]',
     '                [--package-manager npm|pnpm] [--allow-no-outbox "<reason>"] [--import-alias \'$<name>/\']',
     '                [--import-extension none|js] [--sdk] [--agent-profile regulated|none]',
-    '                [--context <name>:<core|supporting|generic>]... [--preset identity]... [--dry-run] [--force] [--diff]',
+    '                [--context <name>:<core|supporting|generic>]... [--preset identity]... [--dry-run] [--force] [--diff [--kept]]',
   ],
   options: INIT_OPTIONS,
   takesTheLock: { at: 'working-directory' },
@@ -111,7 +112,14 @@ export const initCommand = defineCommand({
 
     // What `--force` would write, set against what is there: a reading, whatever else is asked.
     if (args.flag('diff')) {
-      return printInitDiff(io, args, diffInit(root, { ...initOptions(args, true), rerun }));
+      return printInitDiff(io, args, diffInit(root, { ...initOptions(args, true), rerun }, args.flag('kept')));
+    }
+
+    if (args.flag('kept')) {
+      throw new CliError(
+        '--kept reads the files of the team beside what this version writes in them: it goes with --diff.',
+        'Run `ddd-ts-kit init --diff --kept`.',
+      );
     }
 
     const dryRun = args.flag('dry-run');
@@ -125,7 +133,7 @@ export const initCommand = defineCommand({
 });
 
 /** What only asks for a reading: the command that writes is the same one without them. */
-const READINGS = ['--json', '--dry-run', '--diff'];
+const READINGS = ['--json', '--dry-run', '--diff', '--kept'];
 
 /**
  * The command the owner runs outside a sandbox to write what this one could not: the same flags,

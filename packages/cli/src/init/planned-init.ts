@@ -67,6 +67,8 @@ export interface PlannedInit {
   readonly config: Config;
   readonly keptFlags: readonly string[];
   readonly flat: Relocation;
+  /** What this version writes in each file of the team the plan leaves as it is, by path: read by a diff, written by nothing. */
+  readonly offered: ReadonlyMap<string, string>;
 }
 
 /**
@@ -89,7 +91,8 @@ export function plannedInit(root: string, options: InitOptions, disk: DiskWrites
   recordAgentProfile(ws, config);
   writeManifest(ws, { config, projectName, force: options.force });
   writeTypeScriptConfigs(ws, config);
-  const orphaned = writeFiles(ws, { config, projectName, flat, force: options.force, earlier });
+  const offered = new Map<string, string>();
+  const orphaned = writeFiles(ws, { config, projectName, flat, force: options.force, earlier, offered });
 
   writeLocalEnvironment(ws);
   ignoreWorktrees(ws);
@@ -111,7 +114,7 @@ export function plannedInit(root: string, options: InitOptions, disk: DiskWrites
 
   endOfTheIndex(ws, withContexts, wiringNotes(ws, rewired, orphaned));
 
-  return { root, options, ws, config, keptFlags, flat };
+  return { root, options, ws, config, keptFlags, flat, offered };
 }
 
 /**
@@ -172,7 +175,8 @@ function presetContexts(config: Config, options: InitOptions): string[] {
  * A template ending in `.tpl` is rendered; any other is copied as it is. A file of the platform a
  * version before the folders wrote flat is written flat again, its imports with it.
  */
-function writeFiles(ws: Workspace, { config, projectName, flat, force, earlier }: Written): OrphanedWiring[] {
+function writeFiles(ws: Workspace, written: Written): OrphanedWiring[] {
+  const { config, projectName, flat, force, earlier } = written;
   const context = templateVars(config, projectName);
   const rewriting: Rewriting = { config, force, earlier: stackBefore(ws.root), orphaned: [] };
 
@@ -184,7 +188,7 @@ function writeFiles(ws: Workspace, { config, projectName, flat, force, earlier }
     const kept = flat.moved.get(target.replace(/\.ts$/, ''));
     const file = kept === undefined ? target : `${kept}.ts`;
 
-    if (!(force && keptOrMerged(ws, config, { target, content }))) {
+    if (!settledWhereItStands(ws, written, { target, content })) {
       // Without --force, a file of the team that exists is skipped as any other, and said to be the team's.
       if (isTeamFile(config, target) && ws.exists(target)) {
         ws.keep(target);
@@ -210,6 +214,24 @@ function writeFiles(ws: Workspace, { config, projectName, flat, force, earlier }
   writeReviewPolicy(ws, config, context);
 
   return rewriting.orphaned;
+}
+
+/**
+ * Under --force, a file of the team is kept and an ignore file merged where they stand: true when
+ * the file is settled so. What the templates hold for a file of the team is remembered, for a diff.
+ */
+function settledWhereItStands(
+  ws: Workspace,
+  { config, force, offered }: Written,
+  { target, content }: { readonly target: string; readonly content: string },
+): boolean {
+  const isSettled = force && keptOrMerged(ws, config, { target, content });
+
+  if (isSettled && isTeamFile(config, target)) {
+    offered.set(target, ws.withImports(target, content));
+  }
+
+  return isSettled;
 }
 
 /** What a run of `init` needs to take over what a file holds. */
@@ -263,6 +285,8 @@ interface Written {
   readonly force: boolean;
   /** Files of the stack the project keeps in an earlier layout, or that its pnpm workspace holds: not written, not even with --force. */
   readonly earlier: readonly string[];
+  /** Filled with what the templates hold for each file of the team --force keeps. */
+  readonly offered: Map<string, string>;
 }
 
 /**

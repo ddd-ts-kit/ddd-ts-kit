@@ -1,5 +1,5 @@
 [English](versioning.md) · **Français**
-<!-- translation-of: versioning.md sha256:8c842d1e6ce182f1 -->
+<!-- translation-of: versioning.md sha256:cbe1bda1418500ce -->
 
 # Versions et stabilité
 
@@ -70,7 +70,9 @@ que prend chaque installation entre deux mises à jour.
 5. Faites à la main les endroits laissés et lancez les commandes que nomment les lignes `To move:`.
 6. Lancez `npx ddd-ts-kit init --diff` : elle montre, sous forme de diff et sans rien écrire, ce
    que la nouvelle version écrit dans les fichiers que possède `init` ; `init --force`, sur un
-   arbre de travail propre, les prend.
+   arbre de travail propre, les prend. `init --diff --kept` ajoute les fichiers que `--force`
+   laisse à l'équipe (le *pipeline*, `src/main.ts`), chacun comparé à ce qu'un projet généré
+   aujourd'hui y contient, à reprendre à la main.
 7. Lancez `npx ddd-ts-kit doctor` et `npm run verify`.
 
 Plusieurs versions mineures peuvent être franchies d'un coup : les étapes s'additionnent, dans

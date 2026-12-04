@@ -84,7 +84,7 @@ ddd-ts-kit init [--http express|fastify|hono|nest|none]
                 [--import-extension none|js] [--sdk] [--agent-profile regulated|none]
                 [--context <name>:<core|supporting|generic>]...
                 [--preset identity]...
-                [--dry-run] [--force] [--diff]
+                [--dry-run] [--force] [--diff [--kept]]
 ```
 
 Works in an empty directory or an existing project. An existing file is never replaced without
@@ -141,8 +141,8 @@ gateway, the settings of a job) is not, and a note says so. A config that cannot
 read is replaced. The files a team owns once written stay as they are, listed as `kept`:
 `README.md`, `AGENTS.md`, `CLAUDE.md`, `src/main.ts` and the pipeline definitions
 (`.github/workflows/`, `.gitlab-ci.yml`), whose jobs and includes are the team's to edit, those of
-`--ci-extras` too; to take what a new version writes in one of them, run
-`init` in an empty folder and compare (`init --diff` shows the files `--force` rewrites, not these). `.gitignore` and `.dockerignore` gain the lines of the kit
+`--ci-extras` too; to take what a new version writes in one of them, read it as a diff with
+`init --diff --kept`, below. `.gitignore` and `.dockerignore` gain the lines of the kit
 they lack, first, under a comment, and keep the lines of the team after them, which have the last
 word; a line of the kit on a path the team already writes rules for is left out. A last note says what `--force` rewrote and what it kept.
 
@@ -184,7 +184,7 @@ its template: `package.json` with the scripts and the dependencies of the team i
 config with its contexts and its other keys, `.gitignore` and `.dockerignore` with only the lines
 they would gain, a file of the platform with the regions and the wiring `--force` keeps. A file
 that would hold what it holds is not shown, and neither is a file of the team (`README.md`,
-`src/main.ts`, the pipeline), which `--force` leaves: a note lists them. Each file is a unified
+`src/main.ts`, the pipeline), which `--force` leaves: a note lists them and names `--kept`. Each file is a unified
 diff with three lines of context, as `git diff` writes it (`diff --git`, `--- a/<path>`,
 `+++ b/<path>`), a file that would be created or removed set against `/dev/null`, a last line
 without a line end said as git says it; the bytes on disk are compared, so a file whose line ends
@@ -206,6 +206,41 @@ prints them), `unchanged`, the number of files that would stay as they are, then
 `unwritable`, `left` and `notes` when they hold something. The exit code does not depend on the
 diff: 0, or 3 as for `--dry-run` while a file could not be written where the command runs, which
 is then in no diff and named in a note with the command to run outside the sandbox.
+
+`init --diff --kept` adds a second section, after the line that counts the files of the first:
+the files of the team, which `--force` leaves and nothing writes, each set against what a project
+generated today holds in it, for the recorded stack and the flags given. It is where a new version
+asks a project to act by hand, an image or an action of the pipeline that moved for instance:
+
+```
+$ npx ddd-ts-kit init --diff --kept
+init --force would change no file: the 140 it writes hold its text already. Nothing was written.
+
+# Yours since the first init: --force leaves the files below and nothing writes them. Each diff is what a project generated today holds in the file, to take by hand.
+diff --git a/.github/workflows/copilot-setup-steps.yml b/.github/workflows/copilot-setup-steps.yml
+--- a/.github/workflows/copilot-setup-steps.yml
++++ b/.github/workflows/copilot-setup-steps.yml
+@@ -17,7 +17,7 @@
+ jobs:
+   copilot-setup-steps:
+-    runs-on: ubuntu-24.04
++    runs-on: ubuntu-26.04
+...
+
+1 of your 7 file(s) differ from what a project generated today holds. Nothing was written.
+
+note: Not compared: migrations/meta/_journal.json, test/support/test-database-kept.ts. ...
+```
+
+The text of each file is the one the same plan rendered for it and did not write, so no second
+project is generated. What the team wrote in such a file reads as lines to take out: the diff is
+to read and to take hunk by hunk, by hand or with `git apply --include=<path>`, which passes
+over the heading. The two lists a project fills, the journal of the Drizzle migrations and the
+tables the tests keep their rows of, are compared with nothing, and a note says so: a new project
+holds them empty. The `Dockerfile`, `docker-compose.yml` and the other files `--force` rewrites
+are in the first section, never in this one. With `--json`, the section is `keptFiles`, each file
+as under `files`, and `keptUnchanged`, the number of files of the team that hold today's text.
+`--kept` without `--diff` is refused with exit code 2.
 
 The pipeline uses free tools only. `--ci-extras` adds jobs that need a paid plan on a private
 repository, report into a merge request only in a paid tier, or spend API tokens on every run:
