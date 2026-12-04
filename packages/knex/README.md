@@ -985,7 +985,7 @@ The unit of work of this package passes `unitOfWorkContract`, and its stores
 Hold your repositories to `repositoryContract` the same way, next to their in-memory fake: the
 same suite then proves that the fake the handlers are tested with behaves as the adapter that
 runs in production (found after a save, kept apart, later saves stored, unsaved changes ignored,
-an unseen change refused with `CONCURRENCY_CONFLICT`).
+an unseen change refused with `CONCURRENCY_CONFLICT`). On a real server (`DDD_TS_KIT_TEST_DATABASE_URL`), the repository of this package also passes the replay of a stale write of that contract (`createRepositoryInUnitOfWork`): refused inside a `run` for a write another connection committed, it loads again in the same transaction, saves, and commits.
 
 <!-- checked sample -->
 ```ts

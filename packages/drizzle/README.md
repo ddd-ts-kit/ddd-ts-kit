@@ -1059,7 +1059,7 @@ work that names no tenant is refused with `NoCurrentTenantError`.
 The unit of work of this package passes `unitOfWorkContract`, and its stores
 `outboxStoreContract`, `processedEventStoreContract` and `jobStoreContract`, of `@ddd-ts-kit/testing/contracts` on
 PGlite (PostgreSQL in process, no container). Hold your repositories to `repositoryContract`
-the same way, next to their in-memory fake.
+the same way, next to their in-memory fake. On a real server (`DDD_TS_KIT_TEST_DATABASE_URL`), the repository of this package also passes the replay of a stale write of that contract (`createRepositoryInUnitOfWork`): refused inside a `run` for a write another connection committed, it loads again in the same transaction, saves, and commits.
 
 The criteria translator and the read model store also run on a real server when
 `DDD_TS_KIT_TEST_DATABASE_URL` is set, through `drizzle-orm/node-postgres`, each spec file in a

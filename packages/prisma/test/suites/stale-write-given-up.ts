@@ -11,11 +11,13 @@ import { ada, scopeOf } from '../support/scopes';
 
 type UnitOfWork = PrismaUnitOfWork<Prisma.TransactionClient>;
 
-/** Two transactions at once need two connections: PGlite is one session behind every socket. */
+/**
+ * Two transactions at once need two connections: PGlite is one session behind every socket. At
+ * READ COMMITTED the refused save is a stale write its unit of work survives, which the repository
+ * contract holds (`createRepositoryInUnitOfWork` in `./repository.ts`); here, the levels where PostgreSQL
+ * gives the transaction up instead.
+ */
 const REAL_SERVER = (process.env['DDD_TS_KIT_TEST_DATABASE_URL'] ?? '') !== '';
-
-/** The transaction a statement runs in, and the connection that holds it. */
-const WHERE_IT_RUNS = 'select txid_current()::text as "transaction", pg_backend_pid() as "connection"';
 
 let database: TestDatabase;
 
@@ -52,16 +54,10 @@ async function found(invoices: PrismaInvoiceRepository, id: string): Promise<Inv
   return invoice;
 }
 
-async function whereItRuns(unitOfWork: UnitOfWork): Promise<unknown> {
-  const rows = await unitOfWork.client().$queryRawUnsafe<unknown[]>(WHERE_IT_RUNS);
-
-  return rows[0];
-}
-
 const stored = (id: string): Promise<unknown> =>
   database.prisma.invoice.findUnique({ where: { id }, select: { amount: true, version: true } });
 
-describe.skipIf(!REAL_SERVER)('a save refused for a write another transaction committed, on PostgreSQL', () => {
+describe.skipIf(!REAL_SERVER)('a save of a copy another transaction wrote since, above READ COMMITTED', () => {
   beforeAll(async () => {
     database = await createDatabase();
   });
@@ -73,43 +69,6 @@ describe.skipIf(!REAL_SERVER)('a save refused for a write another transaction co
   beforeEach(async () => {
     await database.truncate();
     await invoicesOf(createPrismaUnitOfWork(database.prisma)).save(Invoice.draft('inv-1', 100));
-  });
-
-  it('is a stale write at READ COMMITTED: the same transaction loads again, sees the other write and saves', async () => {
-    const unitOfWork = createPrismaUnitOfWork(database.prisma);
-    const invoices = invoicesOf(unitOfWork);
-    const loaded = gate();
-    const written = gate();
-
-    const replayed = unitOfWork.run(async () => {
-      const before = await whereItRuns(unitOfWork);
-      const stale = await found(invoices, 'inv-1');
-
-      loaded.open();
-      await written.opened;
-      stale.addCharge(50);
-
-      const refusal: unknown = await invoices.save(stale).catch((error: unknown) => error);
-      const fresh = await found(invoices, 'inv-1');
-      const seen = fresh.state.amount;
-
-      fresh.addCharge(50);
-      await invoices.save(fresh);
-
-      return { refusal, seen, before, after: await whereItRuns(unitOfWork) };
-    });
-
-    await loaded.opened;
-    await chargedElsewhere('inv-1', 30);
-    written.open();
-
-    const { refusal, seen, before, after } = await replayed;
-
-    expect(refusal).toBeInstanceOf(ConcurrencyError);
-    expect(refusal).toMatchObject({ reason: 'stale-write' });
-    expect(seen).toBe(130);
-    expect(after).toEqual(before);
-    expect(await stored('inv-1')).toEqual({ amount: 180, version: 3 });
   });
 
   it.each(['repeatable read', 'serializable'])(

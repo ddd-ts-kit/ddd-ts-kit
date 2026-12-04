@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:8e33b05aca61fedf -->
+<!-- translation-of: README.md sha256:72075556c352c041 -->
 
 # @ddd-ts-kit/typeorm
 
@@ -909,7 +909,7 @@ refuse `--database mysql` et `--database sqlite`.
 L'unité de travail de ce *package* passe `unitOfWorkContract`, et ses stores
 `outboxStoreContract`, `processedEventStoreContract`, `jobStoreContract` et `processStoreContract`, de `@ddd-ts-kit/testing/contracts`.
 Tenez vos *repositories* à `repositoryContract` de la même façon, à côté de leur *fake* en
-mémoire. Les tests de ce *package* n'ont besoin d'aucun conteneur :
+mémoire. Sur un vrai serveur (`DDD_TS_KIT_TEST_DATABASE_URL`), le *repository* de ce *package* passe aussi la reprise d'une écriture périmée de ce contrat (`createRepositoryInUnitOfWork`) : refusé dans un `run` pour une écriture qu'une autre connexion a validée, il charge de nouveau dans la même transaction, enregistre, et valide. Les tests de ce *package* n'ont besoin d'aucun conteneur :
 
 ```
 npx vitest run packages/typeorm

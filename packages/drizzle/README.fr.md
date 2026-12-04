@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:e2e261b98885c8c1 -->
+<!-- translation-of: README.md sha256:78d182eab0c4396c -->
 
 # @ddd-ts-kit/drizzle
 
@@ -1094,7 +1094,7 @@ L'unité de travail de ce *package* passe `unitOfWorkContract`, et ses stores
 `outboxStoreContract`, `processedEventStoreContract` et `jobStoreContract`, de
 `@ddd-ts-kit/testing/contracts` sur PGlite (PostgreSQL dans le processus, sans conteneur).
 Tenez vos *repositories* à `repositoryContract` de la même façon, à côté de leur *fake* en
-mémoire.
+mémoire. Sur un vrai serveur (`DDD_TS_KIT_TEST_DATABASE_URL`), le *repository* de ce *package* passe aussi la reprise d'une écriture périmée de ce contrat (`createRepositoryInUnitOfWork`) : refusé dans un `run` pour une écriture qu'une autre connexion a validée, il charge de nouveau dans la même transaction, enregistre, et valide.
 
 Le traducteur de critères et le store de modèle de lecture tournent aussi sur un vrai serveur
 quand `DDD_TS_KIT_TEST_DATABASE_URL` est définie, par `drizzle-orm/node-postgres`, chaque fichier

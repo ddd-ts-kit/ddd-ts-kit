@@ -10,6 +10,7 @@ import {
   ConcurrencyError,
   KnexContext,
   createKnexUnitOfWork,
+  type KnexUnitOfWork,
   optimisticUpdate,
   saveAggregate,
   schemaNameOf,
@@ -32,12 +33,34 @@ afterAll(async () => {
   await database.close();
 });
 
-const repository = () =>
-  new KnexInvoiceRepository(
-    createKnexUnitOfWork(database.knex),
-    scopeOf(ada),
-    new FixedClock(new Date('2026-03-01T10:00:00.000Z')),
-  );
+/** Two transactions at once need two connections: PGlite is one session behind every socket. */
+const REAL_SERVER = (process.env['DDD_TS_KIT_TEST_DATABASE_URL'] ?? '') !== '';
+
+/** The transaction a statement runs in, and the connection that holds it. */
+const WHERE_IT_RUNS = 'select txid_current()::text as "transaction", pg_backend_pid() as "connection"';
+
+const invoicesIn = (unitOfWork: KnexUnitOfWork) =>
+  new KnexInvoiceRepository(unitOfWork, scopeOf(ada), new FixedClock(new Date('2026-03-01T10:00:00.000Z')));
+
+const repository = () => invoicesIn(createKnexUnitOfWork(database.knex));
+
+/** The repository of a unit of work, and one that no unit of work holds: the pool hands it a connection of its own. */
+async function inUnitOfWork() {
+  await database.truncate();
+
+  const unitOfWork = createKnexUnitOfWork(database.knex);
+
+  return {
+    unitOfWork,
+    repository: invoicesIn(unitOfWork),
+    elsewhere: repository(),
+    whereItRuns: async (): Promise<unknown> => {
+      const { rows } = await unitOfWork.executor().raw<{ rows: unknown[] }>(WHERE_IT_RUNS);
+
+      return rows[0];
+    },
+  };
+}
 
 let next = 0;
 
@@ -52,6 +75,8 @@ repositoryContract<Invoice>(
     },
     createAggregate: () => Invoice.draft(`inv-${(next += 1)}`, 100),
     createAggregateKeepingJson: (value) => Invoice.draftWithDetails(`inv-${(next += 1)}`, 100, value),
+    // On a real server only: the replay of a stale write needs somebody else on a second connection.
+    ...(REAL_SERVER ? { createRepositoryInUnitOfWork: inUnitOfWork } : {}),
     mutate: (invoice) => invoice.addCharge(50),
     idOf: (invoice) => invoice.id,
     stateOf: (invoice) => invoice.state,

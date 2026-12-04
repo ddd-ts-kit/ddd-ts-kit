@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { getTableConfig } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { getTableConfig, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { AggregateRoot, DomainError } from '@ddd-ts-kit/kernel';
 import { Clock, ExecutionScope } from '@ddd-ts-kit/kernel/application';
 import { loadedAt } from '@ddd-ts-kit/kernel/infrastructure';
@@ -11,33 +12,63 @@ import {
   ConcurrencyError,
   contextSchema,
   createDrizzleUnitOfWork,
+  type DrizzleUnitOfWork,
   optimisticUpdate,
   schemaNameOf,
 } from '../src/postgres';
-import { createDatabase } from './support/database';
 import { Database } from './support/platform/database/database';
 import { ada, scopeOf } from './support/scopes';
 import { Invoice } from './support/billing-core/domain/invoice';
 import { InvoiceRepository } from './support/billing-core/domain/repositories/invoice.repository';
 import { DrizzleInvoiceRepository } from './support/billing-core/infrastructure/persistence/drizzle-invoice.repository';
 import { invoices } from './support/billing-core/infrastructure/persistence/invoices';
+import { createStoreDatabase, type StoreDatabase } from './support/store-database';
 
-let database: Awaited<ReturnType<typeof createDatabase>>;
+// On the server of `DDD_TS_KIT_TEST_DATABASE_URL` when it is set: a second connection writes there while a unit of work is open.
+let database: StoreDatabase;
 
 beforeAll(async () => {
-  database = await createDatabase([invoices]);
+  database = await createStoreDatabase([invoices]);
 });
 
 afterAll(async () => {
-  await database.client.close();
+  await database.close();
 });
 
-const repository = () =>
+/** Two transactions at once need two connections: PGlite is one session behind every socket. */
+const REAL_SERVER = (process.env['DDD_TS_KIT_TEST_DATABASE_URL'] ?? '') !== '';
+
+/** The transaction a statement runs in, and the connection that holds it. */
+const WHERE_IT_RUNS = 'select txid_current()::text as "transaction", pg_backend_pid() as "connection"';
+
+const invoicesIn = (unitOfWork: DrizzleUnitOfWork<PgQueryResultHKT>) =>
   new DrizzleInvoiceRepository(
-    createDrizzleUnitOfWork(database.db),
+    // The repository names the PGlite database of the project; on a server the same statements go through node-postgres.
+    unitOfWork as unknown as Database,
     scopeOf(ada),
     new FixedClock(new Date('2026-03-01T10:00:00.000Z')),
   );
+
+const repository = () => invoicesIn(createDrizzleUnitOfWork(database.db));
+
+/** The repository of a unit of work, and one that no unit of work holds: the pool hands it a connection of its own. */
+async function inUnitOfWork() {
+  await database.truncate();
+
+  const unitOfWork = createDrizzleUnitOfWork(database.db);
+
+  return {
+    unitOfWork,
+    repository: invoicesIn(unitOfWork),
+    elsewhere: repository(),
+    whereItRuns: async (): Promise<unknown> => {
+      const answered: unknown = await unitOfWork.executor().execute(sql.raw(WHERE_IT_RUNS));
+      const { rows } = answered as { rows: unknown[] };
+
+      return rows[0];
+    },
+  };
+}
 
 let next = 0;
 
@@ -52,6 +83,8 @@ repositoryContract<Invoice>(
     },
     createAggregate: () => Invoice.draft(`inv-${(next += 1)}`, 100),
     createAggregateKeepingJson: (value) => Invoice.draftWithDetails(`inv-${(next += 1)}`, 100, value),
+    // On a real server only: the replay of a stale write needs somebody else on a second connection.
+    ...(REAL_SERVER ? { createRepositoryInUnitOfWork: inUnitOfWork } : {}),
     mutate: (invoice) => invoice.addCharge(50),
     idOf: (invoice) => invoice.id,
     stateOf: (invoice) => invoice.state,
