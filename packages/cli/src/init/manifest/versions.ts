@@ -32,7 +32,7 @@ export const VERSIONS: Readonly<Record<string, string>> = {
   'pino-pretty': '^13.2.0',
   '@ddd-ts-kit/winston': '^0.119.0',
   winston: '^3.19.0',
-  '@confluentinc/kafka-javascript': '^1.11.0',
+  '@confluentinc/kafka-javascript': '^1.11.1',
   '@nats-io/jetstream': '^3.4.0',
   '@nats-io/transport-node': '^3.4.0',
   ioredis: '^6.0.0',

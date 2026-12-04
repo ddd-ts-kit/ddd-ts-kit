@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:1c9cee8095f8bdc9 -->
+<!-- translation-of: README.md sha256:c9899b39dffe7d79 -->
 
 # @ddd-ts-kit/kafka
 
@@ -29,14 +29,15 @@ librdkafka avec une API à promesses à la manière de KafkaJS, et c'est celle q
 |---|---|---|
 | `kafkajs` 2.2.4 | dernière version publiée en février 2023 | non maintenu : écarté |
 | `@platformatic/kafka` 2.14.0 | JavaScript pur, 2,2 Mo, publié presque chaque semaine, environ 500 000 téléchargements par semaine, demande Node 22.22 ou 24.6 | une option sérieuse sans code natif ; son protocole de groupe de consommateurs est une réimplémentation jeune et sa plage de moteurs est au-dessus de celle de ce kit (22.12) |
-| `@confluentinc/kafka-javascript` 1.11.0 | publié le 2026-10-07, environ 830 000 téléchargements par semaine, librdkafka dessous | choisi : le producteur idempotent, le protocole de rééquilibrage et la reconnexion sont ceux du client C de référence, et c'est là qu'un fournisseur ne doit pas être à peu près juste |
+| `@confluentinc/kafka-javascript` 1.11.1 | publié le 2026-12-03, environ 830 000 téléchargements par semaine, librdkafka dessous | choisi : le producteur idempotent, le protocole de rééquilibrage et la reconnexion sont ceux du client C de référence, et c'est là qu'un fournisseur ne doit pas être à peu près juste |
 
 Le prix est un module natif. Rien n'est compilé quand un binaire précompilé existe : le script
 d'installation du *package* en télécharge un (13 Mo, 30 Mo une fois installé) depuis les
 versions publiées du client sur GitHub. Des binaires précompilés existent pour Linux x64 et
-arm64 sur glibc et musl, macOS arm64 et Windows x64, pour Node 18 à 26. Vérifié ici : Ubuntu
-avec Node 24.21, et les images `node:24-alpine` et `node:24-bookworm-slim`, chacune sans
-compilateur, en cinq secondes environ.
+arm64 sur glibc et musl, macOS arm64 et Windows x64, pour Node 18 à 26 (Node 26 depuis le
+client 1.11.1). Vérifié ici avec 1.11.1 : Ubuntu avec Node 26.13, et les images
+`node:26-alpine` et `node:26-slim` (Node 26.14), chacune sans compilateur, en dix secondes
+environ.
 
 Ce que cela demande à la CI et aux images :
 
