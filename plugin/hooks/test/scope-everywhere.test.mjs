@@ -647,10 +647,22 @@ test('from the checkout of the conductor a builder runs the checks of the kit th
     'npx ddd-ts-kit verify-merge --since main',
     'npx ddd-ts-kit cited --base main',
     'npx ddd-ts-kit affected --base main',
+    'npx ddd-ts-kit doctor --since 0.119.0',
+    'npx ddd-ts-kit doctor --strict --json',
+    'npx ddd-ts-kit init --diff',
+    'npx ddd-ts-kit init --diff --kept --logger pino',
+    'npx ddd-ts-kit init --force --dry-run',
+    'npx ddd-ts-kit apply-moves --since 0.114.1 --dry-run',
+    'npx ddd-ts-kit kernel-entries --dry-run --json',
   ]) {
     assert.equal(run('pre-bash', bash(conductor, command, agent)).output, undefined, command);
   }
   for (const command of [
+    'npx ddd-ts-kit init',
+    'npx ddd-ts-kit init --force',
+    'npx ddd-ts-kit init --kept',
+    'npx ddd-ts-kit apply-moves --since 0.114.1',
+    'npx ddd-ts-kit kernel-entries',
     'npx ddd-ts-kit docs',
     'npx ddd-ts-kit docs --check --stored-events',
     'npx ddd-ts-kit lint --fix',

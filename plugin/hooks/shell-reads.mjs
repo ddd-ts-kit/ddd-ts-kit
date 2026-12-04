@@ -185,7 +185,8 @@ export const SCRIPT_MANAGERS = ['npm', 'pnpm', 'yarn', 'bun'];
 // The commands of the kit that write no file: what it lists, describes, explains and reports, its
 // checks (`check` without `--baseline`, `lint` without `--fix`, `docs --check` without
 // `--stored-events`, `affected` without `--run`), the acceptance read without `--lock`, a briefing,
-// the place of a worker or a generator read without running it.
+// the place of a worker or a generator read without running it, and what an upgrade reads before
+// it writes: `doctor`, `init --diff` or `--dry-run`, `apply-moves` and `kernel-entries` under `--dry-run`.
 const KIT_READS = new Set([
   'list',
   'describe',
@@ -202,7 +203,10 @@ const KIT_READS = new Set([
   'verify-merge',
   'cited',
   'affected',
+  'doctor',
 ]);
+// The commands of an upgrade that write unless one of these options is given, each as the kit reads it.
+const KIT_SAYS_ONLY = { init: ['--diff', '--dry-run'], 'apply-moves': ['--dry-run'], 'kernel-entries': ['--dry-run'] };
 // The options by which a check of the kit writes: the baseline, a fix, the record of the stored events, a script run.
 const KIT_WRITING_OPTIONS = /^--(?:baseline|fix|stored-events|run)(?:=|$)/;
 
@@ -243,6 +247,9 @@ export function kitReads({ subcommand, args }) {
   }
   if (['worker-scope', 'story-scope', 'generate', 'g'].includes(subcommand)) {
     return args.some((arg) => /^--(?:dry-run|resume|help)\b/.test(arg));
+  }
+  if (Object.hasOwn(KIT_SAYS_ONLY, subcommand)) {
+    return args.some((arg) => KIT_SAYS_ONLY[subcommand].includes(arg));
   }
   return (
     KIT_READS.has(subcommand) &&
