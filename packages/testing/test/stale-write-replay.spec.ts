@@ -72,6 +72,13 @@ function remembering(orders: Repository<Order>): Repository<Order> {
   };
 }
 
+/** A store that takes every save and finds nothing back, inside the unit of work and elsewhere. */
+function losing(): RepositoryInUnitOfWork<Order> {
+  const lost: Repository<Order> = { findById: async () => undefined, save: async () => undefined };
+
+  return { unitOfWork: new InMemoryUnitOfWork(), repository: lost, elsewhere: lost };
+}
+
 /**
  * Orders that tell whether a transaction holds them. `leaving` is the store that ends its
  * transaction at a stale write and says nothing: what the work saves next is committed at once,
@@ -147,6 +154,13 @@ describe('the repository contract and a stale write replayed in its unit of work
 
   it('fails a store whose load after the refusal still sees the stale state', async () => {
     expect(await failedIn(reached(remembering))).toEqual([GONE_ON]);
+  });
+
+  it('fails a store that loses what was saved, and says the aggregate was not found', async () => {
+    const { failed, messages } = await outcomeOf({ createRepositoryInUnitOfWork: losing });
+
+    expect(failed).toEqual([REFUSED, GONE_ON]);
+    expect(messages).toEqual(['The saved aggregate was not found', 'The saved aggregate was not found']);
   });
 
   it('passes a store that tells where it runs and stays there', async () => {

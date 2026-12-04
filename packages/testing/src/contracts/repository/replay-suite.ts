@@ -6,8 +6,8 @@ import { conflictOf } from '../conflict-of';
 import type { ContractRunner } from '../contract-runner';
 import { ContractSuite } from '../contract-suite';
 import { gate } from '../gate';
-import type { RepositoryContractOptions } from '../repository-contract';
 import { STALE_WRITE } from '../stale-write';
+import type { RepositoryContractOptions } from './repository-contract-options';
 import type { RepositoryInUnitOfWork } from './repository-in-unit-of-work';
 
 type ReplayOptions<A extends AggregateRoot<Id>, Id extends string | number> = Pick<
@@ -16,6 +16,9 @@ type ReplayOptions<A extends AggregateRoot<Id>, Id extends string | number> = Pi
 > & {
   createRepositoryInUnitOfWork(): Awaitable<RepositoryInUnitOfWork<A, Id>>;
 };
+
+/** A business operation that changes the state of an aggregate and records the change. */
+type Mutate<A> = (aggregate: A) => void;
 
 /** A unit of work still open, whose save of a stale copy was just answered. */
 interface Refused<Id> {
@@ -41,7 +44,9 @@ export class ReplaySuite<A extends AggregateRoot<Id>, Id extends string | number
   }
 
   protected tests(): void {
-    if (this.options.mutate === undefined) {
+    const { mutate } = this.options;
+
+    if (mutate === undefined) {
       this.todo(
         'replays a stale write in its unit of work (give the contract a mutate that records a change of state)',
       );
@@ -49,33 +54,33 @@ export class ReplaySuite<A extends AggregateRoot<Id>, Id extends string | number
       return;
     }
 
-    this.refusesTheStaleCopy();
-    this.goesOnInTheSameRun();
+    this.refusesTheStaleCopy(mutate);
+    this.goesOnInTheSameRun(mutate);
   }
 
-  private refusesTheStaleCopy(): void {
+  private refusesTheStaleCopy(mutate: Mutate<A>): void {
     this.it(
       'refuses as a stale write, inside a unit of work, the save of a copy somebody else wrote since',
       async () => {
-        const { answered } = await this.afterARefusal(async ({ refusal }) => refusal);
+        const { answered } = await this.afterARefusal(mutate, async ({ refusal }) => refusal);
 
         this.expect(conflictOf(answered)).toEqual(STALE_WRITE);
       },
     );
   }
 
-  private goesOnInTheSameRun(): void {
+  private goesOnInTheSameRun(mutate: Mutate<A>): void {
     const { options } = this;
 
     this.it(
       'goes on in the same unit of work after a stale write: a fresh load sees the other write, its save is kept',
       async () => {
-        const { answered, theirs } = await this.afterARefusal(async ({ id, began }) => {
+        const { answered, theirs } = await this.afterARefusal(mutate, async ({ id, began }) => {
           const fresh = await found(this.subject.repository, id);
           // Copied: `stateOf` may hand out a live view of the aggregate about to be mutated.
           const seen = structuredClone(options.stateOf(fresh));
 
-          options.mutate?.(fresh);
+          mutate(fresh);
           await this.subject.repository.save(fresh);
 
           return { id, seen, saved: options.stateOf(fresh), began, ended: await this.subject.whereItRuns?.() };
@@ -101,6 +106,7 @@ export class ReplaySuite<A extends AggregateRoot<Id>, Id extends string | number
    * what `goOn` answered, and the state they left.
    */
   private async afterARefusal<T>(
+    mutate: Mutate<A>,
     goOn: (refused: Refused<Id>) => Promise<T>,
   ): Promise<{ readonly answered: T; readonly theirs: unknown }> {
     const { options } = this;
@@ -119,13 +125,13 @@ export class ReplaySuite<A extends AggregateRoot<Id>, Id extends string | number
       loaded.open();
       await written.opened;
       // A save with no pending change refuses nothing, so the stale copy has a change of its own to save.
-      options.mutate?.(stale);
+      mutate(stale);
 
       return goOn({ id, refusal: await failureOf(() => repository.save(stale)), began });
     });
 
     const outside = Promise.race([loaded.opened, inside])
-      .then(() => this.changedElsewhere(id))
+      .then(() => this.changedElsewhere(id, mutate))
       .finally(() => written.open());
 
     const [answered, theirs] = await both(inside, outside);
@@ -134,11 +140,11 @@ export class ReplaySuite<A extends AggregateRoot<Id>, Id extends string | number
   }
 
   /** Somebody else loads the aggregate, changes it and saves it, committed: the state they left. */
-  private async changedElsewhere(id: Id): Promise<unknown> {
+  private async changedElsewhere(id: Id, mutate: Mutate<A>): Promise<unknown> {
     const { elsewhere } = this.subject;
     const theirs = await found(elsewhere, id);
 
-    this.options.mutate?.(theirs);
+    mutate(theirs);
     await elsewhere.save(theirs);
 
     return this.options.stateOf(theirs);
