@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:05876be858d06b48 -->
+<!-- translation-of: README.md sha256:2b1c841107fbb059 -->
 
 # ddd-ts-kit
 
@@ -127,7 +127,7 @@ peut supprimer, et, s'il a été tué pendant les renommages, les fichiers déj�
 commande complète. Toute commande qui lit les fichiers partagés du projet et les réécrit tient le verrou du projet
 tant qu'elle tourne, `.ddd-ts-kit/lock`, que git ignore : `init` sur un projet déjà initialisé,
 `generate`, `docs`, `sdk`, `drizzle-generate`, `move-to-module`, `context-layout`,
-`kernel-entries`, `platform-folders`, `controllers`, `value-objects`, `error-factories`, `acceptance --lock` et
+`kernel-entries`, `apply-moves`, `platform-folders`, `controllers`, `value-objects`, `error-factories`, `acceptance --lock` et
 `depcruise-config --write`. Aucune ne le prend pour dire ce qu'elle écrirait (`--dry-run`,
 `--check`). Une deuxième commande attend jusqu'à cinq secondes, puis sort avec le code 2 en nommant
 la commande qui le tient et le correctif, les lancer l'une après l'autre :
@@ -1228,6 +1228,82 @@ nommé seulement comme type prend `import type`), puis les vérifications : `lay
 et `layer/application-inward` tiennent `domain/` à la racine et `application/` à la racine, à
 `/application` et à `/declarations`.
 
+## apply-moves
+
+```sh
+ddd-ts-kit apply-moves --since <version> [--dry-run]
+```
+
+Fait les déplacements des versions postérieures à `<version>`, celle que le projet quitte, dont
+la nouvelle forme est certaine : ce que [`doctor --since`](#doctor) liste, écrit là où le code
+décide de ce qu'il faut écrire. La commande lit la même table que `doctor`, sous la racine des
+sources, `test/` et `scripts/`, dans le code une fois commentaires, chaînes et gabarits effacés :
+une ancienne forme que l'un d'eux montre n'est jamais réécrite. Règle de la commande : elle
+n'écrit une forme que là où une seule cible est certaine, et laisse toute autre telle quelle,
+nommée. Trois déplacements de la 0.115.0 portent une réécriture.
+
+- **Le constructeur d'un événement** (`domain-event-constructor`). Dans une classe qui étend
+  `NamedDomainEvent(...)`, `readonly` est retiré devant `aggregateId: string` et
+  `occurredAt: Date`, où que le constructeur les déclare, et `super()` devient
+  `super(aggregateId, occurredAt)` ; un constructeur de ces deux seuls paramètres, dans cet
+  ordre, sans rien d'autre dans son corps, est supprimé. Laissé : un identifiant qui n'est pas
+  un `string` (la classe de base garde l'identifiant sous forme de texte), `private` ou
+  `protected` devant l'un des deux, une valeur par défaut, un seul des deux, un `super` qui
+  reçoit autre chose, une instruction avant `super`, des surcharges.
+- **`pullEvents()`** (`recorded-events`). La méthode lisait les événements et les vidait ; la
+  fonction qui la remplace dépend de ce que le code en fait.
+  `built.pullEvents();` suivi de `return built;` dans un fichier de test devient
+  `return withoutRecordedEvents(built);`. `expect(order.pullEvents())` dans un fichier de test
+  devient `expect(recordedBy(order))`, qui laisse les événements sur l'agrégat, seulement là
+  où cela ne change rien : `order` est déclaré dans le bloc de l'assertion, le bloc n'appelle
+  `pullEvents()` sur lui nulle part ailleurs, et rien d'autre que des assertions qui
+  n'attendent rien ne suit jusqu'à la fin du bloc. Dans un fichier de `infrastructure/` ou de
+  la plateforme qui n'est pas un test, `aggregate.pullEvents()` devient
+  `takeRecordedEvents(aggregate)`. Laissé : `aggregate?.pullEvents()` et
+  `aggregate!.pullEvents()`, un appel sur ce que répond un autre appel, une instruction qui
+  jette les événements sans retourner l'agrégat, une spec qui lit deux fois les événements
+  d'un même agrégat ou qui continue d'agir après l'assertion, un cas d'usage.
+- **La version d'un agrégat** (`aggregate-version`). Trois instructions qui se suivent,
+  `const loaded = Invoice.rehydrate(...);`, `loaded.version = row.version;` et
+  `return loaded;`, deviennent `return loadedAt(Invoice.rehydrate(...), row.version);`. Dans le
+  *mapper* qu'écrivaient les générateurs, un objet de `toDomain(row)` et `toRow` seuls donné à
+  un `const`, l'objet est enveloppé dans `aggregateMapper({ .. })` et `toDomain` retourne
+  `Invoice.rehydrate(...)`. Laissé : une version écrite après une sauvegarde ou calculée
+  (`saved.version = stored + 1`), une instruction ou un commentaire entre les trois, `let`.
+
+```ts
+// avant
+export class InvoicePaid extends NamedDomainEvent('billing.invoice.paid') {
+  constructor(readonly aggregateId: string, readonly occurredAt: Date, readonly amount: number) {
+    super();
+  }
+}
+
+// après
+export class InvoicePaid extends NamedDomainEvent('billing.invoice.paid') {
+  constructor(aggregateId: string, occurredAt: Date, readonly amount: number) {
+    super(aggregateId, occurredAt);
+  }
+}
+```
+
+La fonction qu'appelle une réécriture est importée de son point d'entrée (`recordedBy` et
+`withoutRecordedEvents` de `@ddd-ts-kit/testing`, `takeRecordedEvents`, `loadedAt` et
+`aggregateMapper` de `@ddd-ts-kit/kernel/infrastructure`) : le nom rejoint l'import de ce point
+d'entrée que le fichier contient déjà, ou une nouvelle instruction suit le dernier import. Un
+fichier qui donne l'un de ces noms à quelque chose qui lui est propre est laissé.
+
+Ce que la commande laisse est listé sous `Left to you:`, une ligne par déplacement : chaque
+endroit sous la forme `fichier:ligne`, ce que demande sa ligne `To move:`, le nom du déplacement
+et sa version. Les déplacements pour lesquels la table ne connaît aucune réécriture sont listés
+de la même façon. La liste est ce que les motifs de chaque déplacement trouvent encore une fois
+les réécritures faites : `doctor --since <version>` signale ensuite ces endroits et aucun autre.
+`--dry-run` n'écrit rien et affiche le même rapport ; `--json` le donne sous la forme
+`{ dryRun, since, rewritten: [{ file, moves }], left: [{ name, version, toMove, places, rewritable }], manual }`.
+Relancée, la commande ne réécrit rien. `--since` est obligatoire, et une valeur qui n'est pas
+une version est refusée avec le code de sortie 2, comme `doctor` la refuse. Lancez ensuite le
+formateur et le linter avec ses corrections, la vérification des types et les tests.
+
 ## controllers
 
 ```sh
@@ -1916,7 +1992,10 @@ code une fois commentaires et chaînes effacés, parfois restreinte par la pile 
 Chaque ligne est `move <name>`, `no longer compiles` quand le compilateur nomme lui aussi l'endroit
 ou `left to do` quand rien d'autre ne le dit au projet, puis la version qui le demande, ce qu'il
 faut écrire et chaque endroit sous la forme `fichier:ligne` (les huit premiers ; `--json` les donne
-tous sous `places`, avec `version`, et `since` à côté de `findings`). Une mise à jour qui franchit
+tous sous `places`, avec `version`, et `since` à côté de `findings`). Un déplacement que
+[`apply-moves`](#apply-moves) fait à certains de ses endroits dit à combien
+(`apply-moves makes 2 of them`, `rewritable` sous `--json`), et une ligne `fix:` donne la
+commande. Une mise à jour qui franchit
 plusieurs versions lit ainsi une liste de ses propres endroits là où le journal des changements
 fait des centaines de lignes. La table cherche la classe d'événement qui ne passe rien à
 `NamedDomainEvent`, `pullEvents()`, une version écrite dans un agrégat, un `UnitOfWork` sur

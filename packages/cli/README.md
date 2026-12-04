@@ -119,7 +119,7 @@ killed while renaming, the files already in place, which the same command comple
 Every command that reads the shared files of the project and writes them back holds the lock of
 the project while it runs, `.ddd-ts-kit/lock`, which git ignores: `init` on a project already
 initialised, `generate`, `docs`, `sdk`, `drizzle-generate`, `move-to-module`, `context-layout`,
-`kernel-entries`, `platform-folders`, `controllers`, `value-objects`, `error-factories`, `acceptance --lock` and
+`kernel-entries`, `apply-moves`, `platform-folders`, `controllers`, `value-objects`, `error-factories`, `acceptance --lock` and
 `depcruise-config --write`. None takes it to say what it would write (`--dry-run`, `--check`). A
 second one waits up to five seconds, then exits 2 naming the command that holds it and the fix,
 run them one after the other:
@@ -1160,6 +1160,78 @@ do. Then run the formatter and `ddd-ts-kit lint --fix` (a port now named as a ty
 `import type`), and the checks: `layer/domain-purity` and `layer/application-inward` hold
 `domain/` to the root and `application/` to the root, `/application` and `/declarations`.
 
+## apply-moves
+
+```sh
+ddd-ts-kit apply-moves --since <version> [--dry-run]
+```
+
+Makes the moves of the versions after `<version>`, the one the project leaves, whose new form is
+certain: what [`doctor --since`](#doctor) lists, written where the code decides what to write.
+It reads the same table as `doctor`, under the source root, `test/` and `scripts/`, in the code
+with comments, strings and templates blanked: a former form one of them shows is never
+rewritten. Rule of the command: it writes a form only where one target is certain, and leaves
+any other as it is, named. Three moves of 0.115.0 carry a rewrite.
+
+- **The constructor of an event** (`domain-event-constructor`). In a class that extends
+  `NamedDomainEvent(...)`, `readonly` is dropped before `aggregateId: string` and
+  `occurredAt: Date`, wherever the constructor declares them, and `super()` becomes
+  `super(aggregateId, occurredAt)`; a constructor of those two alone, in that order, with
+  nothing else in its body, is deleted. Left: an id that is no `string` (the base class keeps
+  the id as text), `private` or `protected` before one of the two, a default, one of the two
+  alone, a `super` handed something else, a statement before `super`, overloads.
+- **`pullEvents()`** (`recorded-events`). The method read the events and emptied them; the
+  function that replaces it depends on what the code does with them.
+  `built.pullEvents();` followed by `return built;` in a test file becomes
+  `return withoutRecordedEvents(built);`. `expect(order.pullEvents())` in a test file becomes
+  `expect(recordedBy(order))`, which leaves the events on the aggregate, only where that
+  changes nothing: `order` is declared in the block of the assertion, the block calls
+  `pullEvents()` on it nowhere else, and nothing but assertions that await nothing follows to
+  the end of the block. In a file of `infrastructure/` or of the platform that is no test,
+  `aggregate.pullEvents()` becomes `takeRecordedEvents(aggregate)`. Left:
+  `aggregate?.pullEvents()` and `aggregate!.pullEvents()`, a call on what another call
+  answers, a statement that discards the events without returning the aggregate, a spec that
+  reads the events of one aggregate twice or goes on acting after the assertion, a use case.
+- **The version of an aggregate** (`aggregate-version`). Three statements that follow each
+  other, `const loaded = Invoice.rehydrate(...);`, `loaded.version = row.version;` and
+  `return loaded;`, become `return loadedAt(Invoice.rehydrate(...), row.version);`. In the
+  mapper the generators wrote, an object of `toDomain(row)` and `toRow` alone given to a
+  `const`, the object is wrapped in `aggregateMapper({ .. })` and `toDomain` returns
+  `Invoice.rehydrate(...)`. Left: a version written after a save or computed
+  (`saved.version = stored + 1`), a statement or a comment between the three, `let`.
+
+```ts
+// before
+export class InvoicePaid extends NamedDomainEvent('billing.invoice.paid') {
+  constructor(readonly aggregateId: string, readonly occurredAt: Date, readonly amount: number) {
+    super();
+  }
+}
+
+// after
+export class InvoicePaid extends NamedDomainEvent('billing.invoice.paid') {
+  constructor(aggregateId: string, occurredAt: Date, readonly amount: number) {
+    super(aggregateId, occurredAt);
+  }
+}
+```
+
+The function a rewrite calls is imported from its entry (`recordedBy` and
+`withoutRecordedEvents` from `@ddd-ts-kit/testing`, `takeRecordedEvents`, `loadedAt` and
+`aggregateMapper` from `@ddd-ts-kit/kernel/infrastructure`): the name joins the import of that
+entry the file already holds, or a new statement follows the last import. A file that gives
+one of those names to something of its own is left.
+
+What the command leaves is listed under `Left to you:`, one line per move: each place as
+`file:line`, what its `To move:` line asks, the name of the move and its version. The moves the
+table knows no rewrite for are listed the same way. The list is what the places of each move
+still find once the rewrites are made, so `doctor --since <version>` then reports those places
+and no other. `--dry-run` writes nothing and prints the same report; `--json` gives it as
+`{ dryRun, since, rewritten: [{ file, moves }], left: [{ name, version, toMove, places, rewritable }], manual }`.
+Run again, it rewrites nothing. `--since` is required, and one that is not a version is refused
+with exit code 2, as `doctor` refuses it. Then run the formatter and the linter with its fixes,
+the type-check and the tests.
+
 ## controllers
 
 ```sh
@@ -1799,7 +1871,9 @@ with comments and strings blanked, sometimes narrowed by the stack of the config
 `move <name>`, `no longer compiles` when the compiler names the place too or `left to do` when
 nothing else tells the project, then the version that asks it, what to write and each place as
 `file:line` (the first eight; `--json` gives them all under `places`, with `version`, and `since`
-beside `findings`). So an upgrade across several versions reads a list of its own places where
+beside `findings`). A move that [`apply-moves`](#apply-moves) makes in some of its places says
+in how many (`apply-moves makes 2 of them`, `rewritable` under `--json`), and a `fix:` line gives
+the command. So an upgrade across several versions reads a list of its own places where
 the changelog is hundreds of lines. The table looks for the event class that hands nothing to
 `NamedDomainEvent`, `pullEvents()`, a version written into an aggregate, a `UnitOfWork` on
 `withinUnitOfWork`, `stampUpdate` with a stamp, `storedStampOf`, `HELD_FOR_ORDER`,
