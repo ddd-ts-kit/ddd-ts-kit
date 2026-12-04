@@ -11,7 +11,7 @@ on:
     # A pull request in draft runs the fast checks only; marking it ready runs the whole of them (ready_for_review).
     types: [opened, synchronize, reopened, ready_for_review]
   schedule:
-    # Every night, everything, on both Node lines: a pull request runs the unit specs of the packages its change reaches.
+    # Every night, everything, on every Node line: a pull request runs the unit specs of the packages its change reaches.
     - cron: '0 3 * * *'
   # The run of the night on demand (`gh workflow run ci.yml --ref <branch>`): before a tag, or to try a change of the night jobs.
   workflow_dispatch:
@@ -70,7 +70,7 @@ jobs:
           case "$HEAD_REF" in release/*) release=true ;; esac
           case "$TITLE" in 'chore(release)'*) release=true ;; esac
           if [ "$release" = true ]; then STACKS=all; fi
-          # The slow proofs (pnpm, Node 22 for the alias runs, the intermediate states of the first minute, the coverage gate on
+          # The slow proofs (pnpm, Node 22 and 24 for the alias runs, the intermediate states of the first minute, the coverage gate on
           # its ten stacks, the pairs, the migrations) are the night's and the release's: the trunk and the other pull requests keep the rest.
           deep=false
           case "$EVENT" in schedule|workflow_dispatch) deep=true ;; esac
@@ -179,7 +179,7 @@ jobs:
   # files it runs and held to no floor; the next job merges their measures and holds each package to its floor (vitest.config.ts).
   # Measured on 2026-11-18 with the durations of that run: the heaviest shard holds 36 percent of the work, about 9 minutes.
   unit-shard:
-    name: Unit tests (Node 24, shard ${{ matrix.shard }}/3)
+    name: Unit tests (Node 26, shard ${{ matrix.shard }}/3)
     needs: install
     runs-on: ubuntu-26.04
     timeout-minutes: 20
@@ -214,7 +214,7 @@ jobs:
           retention-days: 1
 
   unit:
-    name: Unit tests (Node 24, coverage floors)
+    name: Unit tests (Node 26, coverage floors)
     needs: [install, unit-shard]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -302,7 +302,7 @@ jobs:
         with:
           node-version: 22
       # A pull request that reaches one small package has fewer spec files than shards: a shard left without one passes.
-      - name: A third of the specs on the oldest supported Node (coverage is measured once, on Node 24)
+      - name: A third of the specs on the oldest supported Node (coverage is measured once, on Node 26)
         if: ${{ needs.install.outputs.scope != 'none' }}
         env:
           FILTERS: ${{ needs.install.outputs.filters }}
@@ -318,8 +318,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Both Node lines at night and on the pull request of a release; every other run, the trunk included, runs the newest one.
-        node: ${{ fromJSON(needs.install.outputs.deep == 'true' && '[22, 24]' || '[24]') }}
+        # Every Node line at night and on the pull request of a release; every other run, the trunk included, runs the newest one.
+        node: ${{ fromJSON(needs.install.outputs.deep == 'true' && '[22, 24, 26]' || '[26]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

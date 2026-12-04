@@ -26,13 +26,14 @@ librdkafka with a promise API in the manner of KafkaJS, which is what this packa
 |---|---|---|
 | `kafkajs` 2.2.4 | last release in February 2023 | not maintained: ruled out |
 | `@platformatic/kafka` 2.14.0 | pure JavaScript, 2.2 MB, released almost weekly, about 500 000 downloads a week, requires Node 22.22 or 24.6 | a serious option without native code; its consumer group protocol is a young reimplementation and its engine range is above the one of this kit (22.12) |
-| `@confluentinc/kafka-javascript` 1.11.0 | released 2026-10-07, about 830 000 downloads a week, librdkafka underneath | chosen: the idempotent producer, the rebalance protocol and the reconnection are those of the reference C client, which is where a provider must not be approximately right |
+| `@confluentinc/kafka-javascript` 1.11.1 | released 2026-12-03, about 830 000 downloads a week, librdkafka underneath | chosen: the idempotent producer, the rebalance protocol and the reconnection are those of the reference C client, which is where a provider must not be approximately right |
 
 The price is a native addon. Nothing is compiled when a prebuilt binary exists: the install
 script of the package downloads one (13 MB, 30 MB installed) from the GitHub releases of the
 client. Prebuilt binaries exist for Linux x64 and arm64 on glibc and musl, macOS arm64 and
-Windows x64, for Node 18 to 24. Verified here: Ubuntu with Node 24.21, and the images
-`node:24-alpine` and `node:24-bookworm-slim`, each without a compiler, in about five seconds.
+Windows x64, for Node 18 to 26 (Node 26 since the client 1.11.1). Verified here with 1.11.1:
+Ubuntu with Node 26.13, and the images `node:26-alpine` and `node:26-slim` (Node 26.14), each
+without a compiler, in about ten seconds.
 
 What it asks of CI and of images:
 

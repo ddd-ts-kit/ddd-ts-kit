@@ -48,7 +48,7 @@ variables:
 {{#if extras.gitlabSecurity}}
   AST_ENABLE_MR_PIPELINES: 'true'
 {{/if}}
-  NODE_IMAGE: node:24-bookworm-slim
+  NODE_IMAGE: node:26-bookworm-slim
   # Behind the dependency proxy of a group, a registry that rate-limits is never asked twice:
   # POSTGRES_IMAGE: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/postgres:18
   POSTGRES_IMAGE: postgres:18
@@ -105,7 +105,7 @@ install:
   extends: .node
   stage: install
   # The image with git: what a merge request covers is read from the difference with its target.
-  image: node:24-bookworm
+  image: node:26-bookworm
   cache:
     key:
       files:
@@ -254,7 +254,7 @@ mutation_changed:
   stage: test
   needs: [install]
   # The image with git, as install: the files of the change are read from the difference with the target branch.
-  image: node:24-bookworm
+  image: node:26-bookworm
   # A reading, not a gate: a night without a report or a runner that fails leaves the merge request open.
   allow_failure: true
   # A merge request: the report of the last night is reused for what the change leaves alone, and the survivors of the files it touched are listed. A reading, not a gate: the floor is held by the night.

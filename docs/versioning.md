@@ -66,7 +66,7 @@ command.
 - **Versions.** The latest version receives the fixes, security fixes included; an older version is
   not patched ([SECURITY.md](../SECURITY.md)). Before 1.0 the cost of staying current is the
   `To move:` lines, which is why each one says what to run.
-- **Node.** 22.12 or later. Every pull request runs the specs on Node 22 and Node 24.
+- **Node.** 22.12 or later. Every pull request runs the specs on Node 22 and Node 26.
 - **Package managers.** npm and pnpm: the pipeline installs generated projects with both.
 - **TypeScript.** The generated projects type-check with the native TypeScript 7 compiler.
 

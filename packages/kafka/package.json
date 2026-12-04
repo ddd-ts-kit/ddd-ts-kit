@@ -45,7 +45,7 @@
     "@ddd-ts-kit/kernel": "0.119.0"
   },
   "devDependencies": {
-    "@confluentinc/kafka-javascript": "^1.11.0",
+    "@confluentinc/kafka-javascript": "^1.11.1",
     "@ddd-ts-kit/testing": "0.119.0"
   },
   "peerDependencies": {

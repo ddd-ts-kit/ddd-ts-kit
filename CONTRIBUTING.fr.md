@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:aaa65c4ff9d0b1ae -->
+<!-- translation-of: CONTRIBUTING.md sha256:3e5daf14ef01acce -->
 
 # Contribuer
 
@@ -338,8 +338,8 @@ Ouvrez-la en brouillon tant que la branche n'est pas définitive : un brouillon 
 vérifications rapides, et la marquer prête exécute toute la CI. Une pull request qui ne change que des
 documents, le site, le texte du plugin ou l'exemple ne génère aucun projet ; une qui touche quoi que
 ce soit sous `packages/` ou `pipeline/`, ou la configuration racine, génère un ensemble couvrant de 16 stacks où chaque valeur de chaque drapeau apparaît.
-Le tronc génère toutes les stacks, installe sur npm et exécute l'alias sur Node 24 ; la nuit et la
-pull request d'une release (titre `chore(release)` ou branche `release/*`) ajoutent pnpm, Node 22,
+Le tronc génère toutes les stacks, installe sur npm et exécute l'alias sur Node 26 ; la nuit et la
+pull request d'une release (titre `chore(release)` ou branche `release/*`) ajoutent pnpm, Node 22 et 24,
 les états intermédiaires de la première minute, la porte de couverture sur dix stacks, les paires et
 les migrations.
 

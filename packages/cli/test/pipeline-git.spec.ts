@@ -17,7 +17,7 @@ describe('pipeline jobs that call git', () => {
     expect(callers.map(([name]) => name)).toContain('mutation_changed');
 
     for (const [name, job] of callers) {
-      expect(job, name).toMatch(/^ {2}image: node:24-bookworm$/m);
+      expect(job, name).toMatch(/^ {2}image: node:26-bookworm$/m);
     }
   });
 

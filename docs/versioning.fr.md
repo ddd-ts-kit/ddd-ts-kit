@@ -1,5 +1,5 @@
 [English](versioning.md) · **Français**
-<!-- translation-of: versioning.md sha256:eb7744e7fbc6affb -->
+<!-- translation-of: versioning.md sha256:6f0450778eda741b -->
 
 # Versions et stabilité
 
@@ -74,7 +74,7 @@ détaille chaque commande.
 - **Versions.** La dernière version reçoit les corrections, de sécurité comprises ; une version plus
   ancienne n'est pas corrigée ([SECURITY.fr.md](../SECURITY.fr.md)). Avant 1.0, le prix pour rester
   à jour, ce sont les lignes `To move:`, et c'est pourquoi chacune dit quoi lancer.
-- **Node.** 22.12 ou plus récent. Chaque pull request lance les specs sur Node 22 et Node 24.
+- **Node.** 22.12 ou plus récent. Chaque pull request lance les specs sur Node 22 et Node 26.
 - **Gestionnaires de paquets.** npm et pnpm : le pipeline installe les projets générés avec les
   deux.
 - **TypeScript.** Les projets générés vérifient leurs types avec le compilateur natif de
