@@ -174,6 +174,24 @@ export const TOOL_NOTES: readonly Note[] = [
     ],
   },
   {
+    name: 'apply-moves',
+    command: 'apply-moves',
+    lines: [
+      'makes the moves of the versions after --since <version>, the one the project leaves, whose',
+      'new form is certain: what doctor --since lists, written where the code decides what to',
+      'write. An event class of NamedDomainEvent hands aggregateId and occurredAt to super, and',
+      'loses a constructor of those two alone; pullEvents() becomes return',
+      'withoutRecordedEvents(built) in a builder that returned the aggregate, recordedBy(..) in',
+      'the last assertion of a spec, takeRecordedEvents(..) in infrastructure; an aggregate',
+      'rebuilt and given its version is returned by loadedAt(..), and the mapper the generators',
+      'wrote is wrapped in aggregateMapper. The import of each function joins the one the file',
+      'holds. A form it would have to guess (?.pullEvents(), a spec that reads the events twice,',
+      'a version computed) is left, and listed with its file, its line and what its move asks,',
+      'as is each move it knows no rewrite for: doctor --since then reports those places and no',
+      'other; run again, nothing moves',
+    ],
+  },
+  {
     name: 'controllers',
     command: 'controllers',
     lines: [
@@ -194,7 +212,7 @@ export const TOOL_NOTES: readonly Note[] = [
       'rewrites; with --since <version>, the version the project leaves, the moves of the',
       'versions after it found in its files: each To move: line of CHANGELOG.md a pattern finds',
       'exactly, with its version, what to write and each place (the others stay in the',
-      'changelog); then what',
+      'changelog), and how many of them apply-moves makes; then what',
       'this checkout lacks to run the project, read without network: the running Node against',
       'engines.node and .nvmrc, node_modules installed since the lockfile last changed, each',
       'package of the kit installed at the version of this CLI, the submodules initialised;',

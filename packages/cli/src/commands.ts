@@ -38,6 +38,7 @@ import { platformFoldersCommand } from './commands/platform-folders';
 import { moveToModuleCommand } from './commands/move-to-module';
 import { contextLayoutCommand } from './commands/context-layout';
 import { kernelEntriesCommand } from './commands/kernel-entries';
+import { applyMovesCommand } from './commands/apply-moves';
 import { affectedCommand } from './commands/affected';
 import { checksCommand } from './commands/checks';
 import { checkFileCommand, explainCommand, rulesCommand } from './commands/check';
@@ -88,6 +89,7 @@ export const COMMANDS: readonly Command[] = [
   moveToModuleCommand,
   contextLayoutCommand,
   kernelEntriesCommand,
+  applyMovesCommand,
   affectedCommand,
   checksCommand,
   checkFileCommand,

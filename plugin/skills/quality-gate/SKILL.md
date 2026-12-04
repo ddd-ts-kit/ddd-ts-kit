@@ -33,6 +33,7 @@ allowed-tools:
   - Bash(npx ddd-ts-kit explain *)
   - Bash(npx ddd-ts-kit kernel-entries)
   - Bash(npx ddd-ts-kit kernel-entries *)
+  - Bash(npx ddd-ts-kit apply-moves *)
   - Bash(npx ddd-ts-kit acceptance *)
 ---
 
@@ -72,8 +73,8 @@ the whole tree, after merging the trunk. `npm run verify` chains types, lint, fo
 (`npm run test:coverage`), end-to-end tests, the architecture rules, the import graph
 (dependency-cruiser), dead code (knip) and documentation drift. Use
 `npm run typecheck`, never `npx tsc`: the project compiles with the native compiler.
-After an upgrade of the kit, `npx ddd-ts-kit doctor --since <version left>` lists the moves
-left, with their places. A name the type-check no longer finds at the root of
+After an upgrade, `npx ddd-ts-kit doctor --since <version>` lists the moves left;
+`apply-moves`, same flag, makes the certain ones. A name the type-check no longer finds at the root of
 `@ddd-ts-kit/kernel` moved to an entry: `npx ddd-ts-kit kernel-entries` rewrites every import,
 never by hand.
 `npx ddd-ts-kit status` counts the `TODO(domain)`, `TODO(platform)`, `it.todo` and

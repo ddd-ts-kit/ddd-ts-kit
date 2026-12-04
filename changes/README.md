@@ -10,7 +10,8 @@ pull request that was green stays mergeable as it is.
 
 A file holds the entry as `CHANGELOG.md` shows it: it opens with the change in bold, then the
 detail, then `To move:` when a project has to act. A `To move:` line whose former form the files
-of a project tell exactly also gets an entry in the table `ddd-ts-kit doctor --since` reads
+of a project tell exactly also gets an entry in the table `ddd-ts-kit doctor --since` reads,
+with the rewrite `ddd-ts-kit apply-moves` makes when its new form is certain
 (`CONTRIBUTING.md`, ground rules).
 
 ```md

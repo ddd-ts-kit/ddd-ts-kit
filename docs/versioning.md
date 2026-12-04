@@ -33,7 +33,8 @@ Before 1.0 a break carries no transition: no alias, no shim, no warning first (t
 reasons are in [ADR 0005](adr/0005-a-refusal-is-an-error-at-once-before-1-0.md)). What replaces
 them is the `To move:` line, which says what changed and what to run, and the commands that do the
 move: `ddd-ts-kit doctor` lists what an upgrade left to do, and with `--since <version>` the
-`To move:` lines it finds in the files of the project, `ddd-ts-kit init --force` writes the
+`To move:` lines it finds in the files of the project, `ddd-ts-kit apply-moves --since <version>`
+makes those whose new form is certain, `ddd-ts-kit init --force` writes the
 files `init` owns again and keeps the team's, `ddd-ts-kit check --rule <id>` lists the files a rule
 now refuses.
 
@@ -55,7 +56,11 @@ repository: it fixes the exact version every install takes between two upgrades.
    finds in your files, each with its places, so that several versions crossed at once are one
    list of your own. It looks for the moves a pattern finds exactly; the others are in the
    changelog alone.
-4. Run the commands the `To move:` lines name, then `npx ddd-ts-kit doctor` and `npm run verify`.
+4. Run `npx ddd-ts-kit apply-moves --since <the version you leave>` (`--dry-run` first shows what
+   it would write): it makes the moves of that list whose new form is certain, and names under
+   `Left to you:` each place it would have had to guess, with what its move asks.
+5. Make the places left by hand, run the commands the `To move:` lines name, then
+   `npx ddd-ts-kit doctor` and `npm run verify`.
 
 Several minor versions can be crossed at once: the steps add up, in the order of the changelog. The
 guide [Migrate after a kit upgrade](guides/commands.md#migrate-after-a-kit-upgrade) details each

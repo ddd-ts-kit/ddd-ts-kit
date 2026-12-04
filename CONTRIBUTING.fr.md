@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:3e5daf14ef01acce -->
+<!-- translation-of: CONTRIBUTING.md sha256:e7f156dae892b8d4 -->
 
 # Contribuer
 
@@ -243,7 +243,12 @@ bout prend 2,5 à 7 Go, et plusieurs à la fois (plusieurs sessions de code, un 
   qu'il faut écrire, le motif qui le trouve, et un projet dans chaque sens dans
   `packages/cli/test/upgrade-moves.spec.ts`. Un déplacement pour lequel un motif prendrait une
   autre forme reste dans le seul journal des changements, et rien n'échoue pour un `To move:` sans
-  entrée. La spec trouve la ligne dans `changes/` jusqu'à la release, puis dans la section de la
+  entrée. Quand certaines de ses anciennes formes ont une seule cible certaine, l'entrée porte
+  aussi une `rewrite`, que lance `ddd-ts-kit apply-moves` : elle écrit ces formes et rend toute
+  autre telle quelle, sans jamais deviner, avec des cas dans chaque sens dans
+  `packages/cli/test/apply-moves.spec.ts` (formes réécrites, formes laissées, un commentaire, une
+  chaîne et un gabarit intacts) et, dans son projet de test, un fichier réécrit qui compile avec
+  les packages construits. La spec trouve la ligne dans `changes/` jusqu'à la release, puis dans la section de la
   version de l'entrée : une release sous un autre numéro que celui deviné corrige l'entrée.
 
 ## La suite d'évaluation du plugin

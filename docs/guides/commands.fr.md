@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:a5419e4a2588c245 -->
+<!-- translation-of: commands.md sha256:d99a7934b6993cba -->
 
 # Quelle commande, quand
 
@@ -172,6 +172,7 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 |---|---|---|---|---|
 | lire [CHANGELOG.md](../../CHANGELOG.md), livré aussi en `node_modules/ddd-ts-kit/CHANGELOG.md` | ce qui a changé et ce qu'il faut faire | avant la mise à jour, ou quand le début de session dit que le *plugin* décrit une autre version | les étapes de la version | mettre à jour ensemble les versions de `@ddd-ts-kit/*` et de `ddd-ts-kit` |
 | `npx ddd-ts-kit doctor --since <version>` | liste les déplacements des versions postérieures à `<version>`, celle que le projet quitte, que ses fichiers attendent encore : chaque ligne `To move:` qu'un motif trouve exactement (un constructeur d'événement, `pullEvents()`, une version écrite dans un *mapper*, une configuration de test sans son fichier de préparation, un *authorizer* non lié à ses locataires...), avec sa version, ce qu'il faut écrire et chaque endroit sous la forme `fichier:ligne`. Les noms pris à la racine du noyau sont comptés avec ou sans l'option | une fois les versions mises à jour, quand la mise à jour franchit une version mineure ou plusieurs | une liste des endroits du projet lui-même, courte là où le journal des changements est long ; `--strict` sort en 1 tant qu'un déplacement reste, `--json` liste chaque endroit | faire chaque déplacement ; lire dans le journal les lignes `To move:` qu'elle ne cherche pas, celles qu'aucun motif ne trouve exactement |
+| `npx ddd-ts-kit apply-moves --since <version> [--dry-run]` | fait les déplacements que liste `doctor --since` dont la nouvelle forme est certaine : le constructeur d'une classe d'événement de `NamedDomainEvent`, `pullEvents()` dans un *builder* qui retournait l'agrégat, dans une spec qui vérifie les événements en dernier et dans l'infrastructure, une version écrite dans un agrégat tout juste reconstruit. Commentaires, chaînes et gabarits ne sont jamais réécrits, et l'import dont chaque réécriture a besoin rejoint celui que le fichier contient | après que `doctor --since <version>` a dit `apply-moves makes N of them` | les fichiers réécrits, et sous `Left to you:` chaque endroit qu'elle aurait dû deviner, avec ce que demande son déplacement : ce que `doctor --since` signale encore | `npm run format`, `npx ddd-ts-kit lint --fix`, les endroits laissés à la main, puis `npm run verify` |
 | *commit*, puis `npx ddd-ts-kit init --force` | réécrit les fichiers que possède `init`, garde la configuration, y inscrit sa version en `initVersion` et recâble les contextes. Ce que les générateurs et l'équipe ont écrit dans ces fichiers reste : le contenu de chaque région `ddd-ts-kit:*` (la valeur d'une passerelle, les réglages d'un *job*, une *policy*, un *fake* écrit à la main), les droits de `roles.ts` et le vocabulaire des rôles, les schémas de base et les *preview features* de la *datasource* Prisma, les services de `docker-compose.yml` ; les tables, les événements audités et les registres de modèle de lecture qu'une région ne porte pas sont relistés depuis l'arbre (un registre de modèle de lecture rejoint la liste de `read-model-tables.ts`, avec ou sans `--force` ; celui dont le constructeur n'est pas celui que le générateur écrit est nommé dans une note et parmi ceux dont le démarrage avertit). À version égale, `git diff` est vide. Ce qu'il ne peut pas garder est nommé dans une note, fichier par fichier, avec la commande qui le réécrit : une région que cette version ne porte plus, un marqueur resté sans son partenaire, un objet `roles` qu'il ne lit pas jusqu'au bout et qu'il laisse de côté en entier, les *repositories* restés sur l'ORM qu'un *flag* a changé. Garde `README.md`, `AGENTS.md`, `CLAUDE.md`, `src/main.ts`, le *pipeline*, le journal Drizzle `migrations/meta/_journal.json` et les tables dont les tests sur un serveur gardent les lignes (`test/support/test-database-kept.ts`) comme ceux de l'équipe, fusionne `.gitignore` et `.dockerignore` ; refuse, code 2, tant qu'un fichier à remplacer diffère du dernier *commit* | après la mise à jour, sur un arbre de travail propre | les fichiers de plateforme de la nouvelle version, les fichiers gardés, et des notes | `git diff`, puis `npm run verify` |
 | `npx ddd-ts-kit controllers`, `error-factories --plan` puis `--apply`, `value-objects` | déplace les routes en fonctions vers des contrôleurs, les classes d'erreur vers des fabriques, les objets-valeurs d'un `Result` vers des fabriques qui lèvent une erreur | quand le projet adopte ces formes | les fichiers réécrits et la clé de configuration | `npx ddd-ts-kit docs`, `npm run verify` |
 | `npx ddd-ts-kit platform-folders [--place <file>=<folder>]... [--dry-run]` | déplace les fichiers de `src/platform/` qu'un projet a générés à plat vers leurs dossiers (`composition/`, `observability/`, `jobs/`, `auth/authentication/`, `auth/authorization/`, le dossier du modèle, `audit/search-audit-entries/`), avec chaque import qui les nomme et les scripts de package.json | quand `doctor` signale `folder src/platform: flat` ; les générateurs et `init --force` gardent le rangement à plat jusque-là | les fichiers déplacés, les imports réécrits, les fichiers de l'équipe laissés à plat | `npm run format`, `npm run verify` |
@@ -356,6 +357,7 @@ Usage
   ddd-ts-kit move-to-module <context> <module> <path>... [--dry-run] [--allow-cycle]
   ddd-ts-kit context-layout [<context>...] [--dry-run]
   ddd-ts-kit kernel-entries [--dry-run]
+  ddd-ts-kit apply-moves --since <version> [--dry-run]
   ddd-ts-kit affected [--base <git-ref>] [--head <git-ref>] [--format text|json|github|env]
   ddd-ts-kit affected --base <git-ref> --run <script>
   ddd-ts-kit check [paths...] [--rule <id>]... [--format text|json|github|gitlab] [--changed-since <git-ref>] [--explain]
@@ -471,6 +473,18 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    the entry of the interfaces it extends, and new FileStaging(..) constructs
                    StorageFileStaging. A namespace, export *, a dynamic import or a mock of the root is
                    listed, with its file and its line, and left; run again, nothing moves
+  apply-moves      makes the moves of the versions after --since <version>, the one the project leaves, whose
+                   new form is certain: what doctor --since lists, written where the code decides what to
+                   write. An event class of NamedDomainEvent hands aggregateId and occurredAt to super, and
+                   loses a constructor of those two alone; pullEvents() becomes return
+                   withoutRecordedEvents(built) in a builder that returned the aggregate, recordedBy(..) in
+                   the last assertion of a spec, takeRecordedEvents(..) in infrastructure; an aggregate
+                   rebuilt and given its version is returned by loadedAt(..), and the mapper the generators
+                   wrote is wrapped in aggregateMapper. The import of each function joins the one the file
+                   holds. A form it would have to guess (?.pullEvents(), a spec that reads the events twice,
+                   a version computed) is left, and listed with its file, its line and what its move asks,
+                   as is each move it knows no rewrite for: doctor --since then reports those places and no
+                   other; run again, nothing moves
   controllers      moves the function routes of a project, or of one context, to controller classes: each
                    <name>.route.ts becomes <resource>/<name>/<name>.controller.ts behind the route group of
                    its resource, its schema files and its spec follow; a context is turned whole or not at all
@@ -482,7 +496,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    rewrites; with --since <version>, the version the project leaves, the moves of the
                    versions after it found in its files: each To move: line of CHANGELOG.md a pattern finds
                    exactly, with its version, what to write and each place (the others stay in the
-                   changelog); then what
+                   changelog), and how many of them apply-moves makes; then what
                    this checkout lacks to run the project, read without network: the running Node against
                    engines.node and .nvmrc, node_modules installed since the lockfile last changed, each
                    package of the kit installed at the version of this CLI, the submodules initialised;

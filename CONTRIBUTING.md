@@ -225,7 +225,11 @@ restarted a desktop. Two things bound them:
   the version that will carry it, how the line opens, what to write, the pattern that finds it,
   and a project each way in `packages/cli/test/upgrade-moves.spec.ts`. A move a pattern would
   take another form for stays in the changelog alone, and nothing fails for a `To move:` without
-  an entry. The spec finds the line in `changes/` until the release, then in the section of the
+  an entry. When some of its former forms have one certain target, the entry also carries a
+  `rewrite`, which `ddd-ts-kit apply-moves` runs: it writes those forms and gives back any other
+  as it is, never a guess, with cases each way in `packages/cli/test/apply-moves.spec.ts` (forms
+  rewritten, forms left, a comment, a string and a template untouched) and, in its fixture
+  project, a rewritten file that compiles against the built packages. The spec finds the line in `changes/` until the release, then in the section of the
   entry's version: a release under another number than the entry guessed corrects the entry.
 
 ## The eval suite of the plugin

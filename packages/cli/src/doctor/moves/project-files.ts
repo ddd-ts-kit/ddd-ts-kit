@@ -25,6 +25,19 @@ export class ProjectFiles {
     return this.read;
   }
 
+  /** The same project with some of its sources written again, by their path: what a move finds once a rewrite is made, before anything is on disk. */
+  rewritten(texts: ReadonlyMap<string, string>): ProjectFiles {
+    const project = new ProjectFiles(this.root, this.config);
+
+    project.read = this.sources.map((source) => {
+      const text = texts.get(source.file);
+
+      return text === undefined ? source : new ProjectSource(source.file, text);
+    });
+
+    return project;
+  }
+
   /** The text of one file, by its path from the root; undefined when the project has none. */
   textOf(file: string): string | undefined {
     return this.ws.read(file);
