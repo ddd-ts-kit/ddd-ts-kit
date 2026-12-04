@@ -346,6 +346,7 @@ Usage
   ddd-ts-kit move-to-module <context> <module> <path>... [--dry-run] [--allow-cycle]
   ddd-ts-kit context-layout [<context>...] [--dry-run]
   ddd-ts-kit kernel-entries [--dry-run]
+  ddd-ts-kit apply-moves --since <version> [--dry-run]
   ddd-ts-kit affected [--base <git-ref>] [--head <git-ref>] [--format text|json|github|env]
   ddd-ts-kit affected --base <git-ref> --run <script>
   ddd-ts-kit check [paths...] [--rule <id>]... [--format text|json|github|gitlab] [--changed-since <git-ref>] [--explain]
@@ -461,6 +462,18 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    the entry of the interfaces it extends, and new FileStaging(..) constructs
                    StorageFileStaging. A namespace, export *, a dynamic import or a mock of the root is
                    listed, with its file and its line, and left; run again, nothing moves
+  apply-moves      makes the moves of the versions after --since <version>, the one the project leaves, whose
+                   new form is certain: what doctor --since lists, written where the code decides what to
+                   write. An event class of NamedDomainEvent hands aggregateId and occurredAt to super, and
+                   loses a constructor of those two alone; pullEvents() becomes return
+                   withoutRecordedEvents(built) in a builder that returned the aggregate, recordedBy(..) in
+                   the last assertion of a spec, takeRecordedEvents(..) in infrastructure; an aggregate
+                   rebuilt and given its version is returned by loadedAt(..), and the mapper the generators
+                   wrote is wrapped in aggregateMapper. The import of each function joins the one the file
+                   holds. A form it would have to guess (?.pullEvents(), a spec that reads the events twice,
+                   a version computed) is left, and listed with its file, its line and what its move asks,
+                   as is each move it knows no rewrite for: doctor --since then reports those places and no
+                   other; run again, nothing moves
   controllers      moves the function routes of a project, or of one context, to controller classes: each
                    <name>.route.ts becomes <resource>/<name>/<name>.controller.ts behind the route group of
                    its resource, its schema files and its spec follow; a context is turned whole or not at all
@@ -472,7 +485,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    rewrites; with --since <version>, the version the project leaves, the moves of the
                    versions after it found in its files: each To move: line of CHANGELOG.md a pattern finds
                    exactly, with its version, what to write and each place (the others stay in the
-                   changelog); then what
+                   changelog), and how many of them apply-moves makes; then what
                    this checkout lacks to run the project, read without network: the running Node against
                    engines.node and .nvmrc, node_modules installed since the lockfile last changed, each
                    package of the kit installed at the version of this CLI, the submodules initialised;

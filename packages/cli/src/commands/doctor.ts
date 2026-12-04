@@ -1,10 +1,10 @@
-import { CliError } from '../cli-error';
 import { readConfig } from '../config';
 import { mergeInProgress } from '../merge/merge-in-progress';
 import { inDialect } from '../package-manager/in-dialect';
 import { diagnose } from '../doctor/diagnose';
 import type { DoctorFinding } from '../doctor/doctor-finding';
 import { formatDiagnosis } from '../doctor/format-diagnosis';
+import { versionLeft } from '../doctor/moves/version-left';
 import { VERSION } from '../version';
 import { defineCommand } from './command';
 import { stdoutJson } from '../json/stdout-json';
@@ -48,7 +48,7 @@ export const doctorCommand = defineCommand({
   run(args, io) {
     const root = args.projectRoot;
     const { config } = readConfig(root);
-    const since = sinceOf(args.text('since'));
+    const since = versionLeft(args.text('since'), 'doctor');
     const findings = diagnose(root, config, since);
     const merge = mergeInProgress(root);
     const line = merge === undefined ? undefined : inDialect(merge, config.stack.packageManager);
@@ -69,15 +69,3 @@ export const doctorCommand = defineCommand({
       : 0;
   },
 });
-
-/** The version the project leaves, as `--since` writes it (`0.114.1`, `v0.114.1`); refused when it is not one. */
-function sinceOf(given: string | undefined): string | undefined {
-  if (given !== undefined && !/^v?\d+\.\d+\.\d+$/.test(given)) {
-    throw new CliError(
-      `--since takes the version of the kit the project leaves, and "${given}" is not one.`,
-      'Write it whole, as package.json held it before the upgrade: `ddd-ts-kit doctor --since 0.114.1`.',
-    );
-  }
-
-  return given?.replace(/^v/, '');
-}

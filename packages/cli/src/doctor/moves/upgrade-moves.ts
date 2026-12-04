@@ -1,10 +1,13 @@
 import { concurrencyErrorReason } from './concurrency-error-reason';
 import { contractOptions } from './contract-options';
+import { formerEventConstructor } from './former-event-constructor';
 import { jobClaimsColumn } from './job-claims-column';
 import { inCalls } from './in-calls';
 import { inCode } from './in-code';
 import { inStrings } from './in-strings';
-import { oncePerFile } from './once-per-file';
+import { eventConstructor } from './rewrites/event-constructor';
+import { loadedVersion } from './rewrites/loaded-version';
+import { recordedEvents } from './rewrites/recorded-events';
 import { testSetupFiles } from './test-setup-files';
 import { unboundAuthorizer } from './unbound-authorizer';
 import type { UpgradeMove } from './upgrade-move';
@@ -17,7 +20,9 @@ import { verifyMergeBase } from './verify-merge-base';
  * `To move:` line; this table holds the ones a pattern finds without taking another form for
  * them, so that a project crossing several versions reads a list of its own places. A change
  * with a `To move:` line adds its entry here when such a pattern exists, with a fixture each way
- * in `upgrade-moves.spec.ts`. The names a project takes from the root of the kernel are not here:
+ * in `upgrade-moves.spec.ts`. An entry carries a `rewrite` when some of its former forms have one
+ * certain target: `apply-moves --since <version>` writes those and names the places it leaves,
+ * with a fixture each way in `apply-moves.spec.ts`. The names a project takes from the root of the kernel are not here:
  * `kernel-entries` reads them, and `doctor` reports them whatever the version left (`import`).
  */
 export const UPGRADE_MOVES: readonly UpgradeMove[] = [
@@ -130,6 +135,7 @@ export const UPGRADE_MOVES: readonly UpgradeMove[] = [
     places: inCode('.version', /(?<![\w$])(?!this\.)[\w$]+\.version\s*(?:=(?![=>])|\+=|\+\+)/g, ({ code }) =>
       /\.rehydrate\s*\(/.test(code),
     ),
+    rewrite: loadedVersion,
   },
   {
     name: 'recorded-events',
@@ -139,6 +145,7 @@ export const UPGRADE_MOVES: readonly UpgradeMove[] = [
     toMove:
       '`aggregate.pullEvents()` no longer compiles (`TS2339`): in a spec, `expect(recordedBy(aggregate)).toEqual([...])`; in a builder that discards the events of its arrangement, `return withoutRecordedEvents(built)`; in infrastructure of your own that dispatches, `takeRecordedEvents(aggregate)`',
     places: inCode('pullEvents', /\.pullEvents\s*\(/g),
+    rewrite: recordedEvents,
   },
   {
     name: 'domain-event-constructor',
@@ -147,13 +154,8 @@ export const UPGRADE_MOVES: readonly UpgradeMove[] = [
     compiles: false,
     toMove:
       'an event class that extends `NamedDomainEvent(...)` no longer compiles (`TS4115`, `TS2554`): in its constructor, drop `readonly` before `aggregateId` and `occurredAt` and write `super(aggregateId, occurredAt)` where it wrote `super()`; a constructor left with those two parameters alone is deleted',
-    places: oncePerFile(
-      inCode(
-        'NamedDomainEvent',
-        /(?<![\w$.])readonly\s+(?:aggregateId|occurredAt)(?![\w$])|(?<![\w$.])super\s*\(\s*\)/g,
-        ({ code }) => /(?<![\w$.])extends\s+NamedDomainEvent\s*\(/.test(code),
-      ),
-    ),
+    places: formerEventConstructor,
+    rewrite: eventConstructor,
   },
   {
     name: 'stored-stamp-of',

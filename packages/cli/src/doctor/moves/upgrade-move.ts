@@ -1,4 +1,5 @@
 import type { ProjectFiles } from './project-files';
+import type { Rewrite } from './rewrite';
 
 /**
  * One step a version asks of a project that leaves an earlier one, found in its files: what its
@@ -20,4 +21,9 @@ export interface UpgradeMove {
   readonly toMove: string;
   /** Where the project still writes the form of before, each as `file:line` or as a file; none when the move is done or does not concern it. */
   places(project: ProjectFiles): string[];
+  /**
+   * What `apply-moves` writes for the project, when some of the former forms have one certain
+   * target: the places it leaves are still found by `places`, which is how they are named.
+   */
+  readonly rewrite?: Rewrite;
 }

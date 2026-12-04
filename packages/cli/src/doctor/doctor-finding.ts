@@ -51,4 +51,6 @@ export interface DoctorFinding {
   readonly version?: string;
   /** Of a move: every place found, as `file:line` or as a file. */
   readonly places?: readonly string[];
+  /** Of a move `apply-moves` knows a rewrite for: how many of its places the command makes, the others being left to a person. */
+  readonly rewritable?: number;
 }
