@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:b5fafb5b4d8e94f5 -->
+<!-- translation-of: README.md sha256:dbfeb0faa59f36ad -->
 
 # ddd-ts-kit
 
@@ -2291,6 +2291,16 @@ dont la branche deviendrait la base), son installation propre sauf `--no-install
 existant de la story est gardé et la story y reprend ; une story ouverte dans un autre *worktree*
 est refusée : deux sessions ne prennent jamais la même. Les autres stories ouvertes sont nommées
 avec les contextes que changent leurs lignes. `--dry-run` ne crée, n'écrit et n'installe rien.
+
+Un code qu'une branche d'origin utilise déjà est refusé aussi, code de sortie 2, `--dry-run`
+compris : deux personnes qui commencent `US5` sur deux machines numéroteraient chacune des lignes
+`US5.01` et se rencontreraient à la fusion. La branche est `story/<story>` en toute casse, parmi
+les branches distantes telles que le dernier *fetch* les a laissées (la commande ne *fetch* rien :
+*fetch* d'abord) ; une story dont le *worktree* ou la branche locale existe ici est la même
+personne qui reprend, jamais refusée. Prenez le code libre suivant dans `slices.md`, ou, quand
+cette branche est la vôtre, nommez-la : `--branch story/us5`. Une branche demandée que seul origin
+possède est coupée de sa copie distante, avec une note : la story reprend le travail qui y a été
+poussé. `--json` imprime le refus sous la forme `{ error: { message, fix, remoteBranch } }`.
 
 `--kind` dit ce qu'est la story : `story` (par défaut), ou `fix`, une story construite derrière
 les *specs* de régression listées sous `## Regression` de son fichier et verrouillées, telles que

@@ -37,7 +37,9 @@ until phase 5 is met. Reading costs: [../start/token-economy.md](../start/token-
 From the checkout of the trunk, after `git fetch`: `npx ddd-ts-kit story-scope $0`, with
 `--from <file>` when `$ARGUMENTS` names an intent (`docs/architecture/intents/<slug>.md`,
 written by the `intent` skill and accepted by the owner: `story-scope` refuses one whose header
-is not `Status: accepted`) or an incident record (`docs/architecture/incidents/<id>.md`). It opens
+is not `Status: accepted`) or an incident record (`docs/architecture/incidents/<id>.md`). It
+refuses a code a branch of origin already uses, read from that fetch: take the next free code,
+or `--branch <name>` when that branch is yours. It opens
 `.worktrees/<story>` on `story/<story>`, cut from the branch the trunk follows (`origin/main`)
 when it has one (or finds it again: the story resumes where it was left), installs it, records
 the origin in `.ddd-ts-kit/story.json`, and names the other stories open in the repository with
