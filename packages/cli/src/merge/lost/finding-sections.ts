@@ -7,6 +7,7 @@ const ERROR_SECTIONS: ReadonlyArray<readonly [MergeFinding['kind'], string]> = [
   ['lost-line', 'lost lines'],
   ['row-not-done', 'rows no longer done'],
   ['row-lost', 'rows gone'],
+  ['row-id-twice', 'row numbers given twice (give each row its own number, in the rows that depend on it too)'],
   ['test-lost', 'tests lost'],
   ['spec-deleted', 'spec files deleted'],
   ['file-deleted', 'files deleted by the merge'],

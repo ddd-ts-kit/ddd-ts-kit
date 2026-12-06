@@ -1,4 +1,5 @@
 import { runGit } from '../../commit/run-git';
+import { rowIdsTwice } from './row-ids-twice';
 import { SLICES_FILE } from '../../progress/read-slices';
 import { changedPaths } from './changed-paths';
 import { commitOf } from '../../commit/commit-of';
@@ -25,9 +26,11 @@ const WARNINGS: ReadonlySet<MergeFinding['kind']> = new Set(['revived', 'rewritt
 
 /**
  * Checks one merge against its base and its two sides: the lines, rows, tests, spec files and
- * migrations it lost, the conflict markers it left, the lines it brought back. For a merge
+ * migrations it lost, the row ids it gave twice, the conflict markers it left, the lines it
+ * brought back. For a merge
  * older than HEAD, an error HEAD no longer shows was repaired by a later commit; an error its
- * `Lost-Accepted:` trailer names was decided. Neither fails.
+ * `Lost-Accepted:` trailer names was decided. Neither fails. A row id given twice is no removal:
+ * no trailer accepts it.
  */
 export function verifyMerge(repo: MergeRepository, merge: MergeToVerify): MergeCheck {
   const findings = findingsAt(repo, merge, { result: merge.commit ?? WORKTREE, since: [] });
@@ -70,6 +73,7 @@ function findingsAt(
   const findings = [
     ...lineFindings(linesOf(sides, repo), changesOf(repo.top, merge, at.result), new Set(merge.kitWritten ?? [])),
     ...keptRows(sides, slices, forked.get(slices)),
+    ...rowIdsTwice(sides, slices),
     ...lostTests(sides),
     ...deletedSpecs(sides),
     ...lostMigrations(sides),
@@ -124,10 +128,17 @@ function laterKeys(repo: MergeRepository, merge: MergeToVerify): Set<string> | u
   return new Set(findingsAt(repo, merge, { result: head, since: [[commit, head]] }).map(keyOf));
 }
 
-/** A finding at HEAD is the same one when it points at the same place of a side; a marker, in the same file. */
+/**
+ * A finding at HEAD is the same one when it points at the same place of a side; a marker, in the
+ * same file; a row whose id is given twice, on whatever line of the result it stands now.
+ */
 function keyOf({ kind, file, line, text }: MergeFinding): string {
   if (kind === 'conflict-marker') {
     return `${kind}|${file}`;
+  }
+
+  if (kind === 'row-id-twice') {
+    return `${kind}|${file}|${text}`;
   }
 
   return `${kind === 'rewritten' || kind === 'superseded' ? 'lost-line' : kind}|${file}|${line}|${text}`;
@@ -137,8 +148,12 @@ function keyOf({ kind, file, line, text }: MergeFinding): string {
  * Whether a trailer names the finding: by its file, or `file:line`, as a person or an earlier
  * version writes it; or by the file, the side and the text of the line, `file@side#hash`, as the
  * kit writes the lines it takes out, so that a loss of the other side at the same line is never
- * accepted for it.
+ * accepted for it. A row id given twice is nothing a side lost: it is never accepted.
  */
-function isAccepted({ file, line, side, text }: MergeFinding, entries: readonly string[]): boolean {
+function isAccepted({ kind, file, line, side, text }: MergeFinding, entries: readonly string[]): boolean {
+  if (kind === 'row-id-twice') {
+    return false;
+  }
+
   return entries.some((entry) => entry === file || entry === `${file}:${line}` || entry === lineKey(file, text, side));
 }

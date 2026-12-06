@@ -12,6 +12,8 @@ export const NEXT_STEPS = {
   client: 'fix what makes `npm run db:client` fail (its output above), then `npx ddd-ts-kit merge-trunk --continue`',
   lostLines:
     'restore them (`git show ORIG_HEAD:<file>`), then `npx ddd-ts-kit merge-trunk --continue`; a deliberate removal: `--continue --accept-lost` (recorded in the merge commit)',
+  rowNumbers:
+    'give each of these rows its own number in the slices file, in the rows that depend on it too, `git add` it, then `npx ddd-ts-kit merge-trunk --continue`',
   leftOut:
     'stage each path that belongs to the merge (`git add`), move the others aside, then `npx ddd-ts-kit merge-trunk --continue`',
   commit: 'fix what git refused (above), then `npx ddd-ts-kit merge-trunk --continue`',

@@ -202,6 +202,10 @@ added that the result lacks, a row of `slices.md` no longer done, a test, a spec
 migration gone stops it (exit 1), with `file:line` and the side to restore it from
 (`git show ORIG_HEAD:<file>` for this branch). What the trunk itself removed or replaced since the
 base, in a file the branch did not touch since it left the trunk, is the trunk's change, not a loss.
+A row id the merged `slices.md` gives to two rows, when neither side did (two branches each gave
+it to a row of their own, and each passed `plan-waves` alone), stops it too, with the line of each
+row and the side it came from: give each row its own number, in the rows that depend on it too.
+`--accept-lost` does not accept it.
 A removal decided on purpose:
 `merge-trunk --continue --accept-lost`, which records it in the merge commit as a trailer
 `Lost-Accepted: <file:line>,...`, listed by every later run without failing. The commit holds the

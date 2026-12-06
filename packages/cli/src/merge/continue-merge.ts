@@ -7,7 +7,7 @@ import { commitMerge } from './commit-merge';
 import { gitProcess } from './git-process';
 import { lostLinesGate } from './lost-lines-gate';
 import type { MergeContext } from './merge-context';
-import type { MergeReport, Settled, StepRun } from './merge-report';
+import type { LostLines, MergeReport, Settled, StepRun } from './merge-report';
 import { type MergeState, mergeState } from './merge-state';
 import { MERGE_STEPS } from './merge-steps';
 import { NEXT_STEPS } from './next-steps';
@@ -87,14 +87,27 @@ function checkedAndCommitted(context: MergeContext, state: MergeState, options: 
     report: { ...withRegenerate.report, ...(client === undefined ? {} : { client }), lostLines },
   };
 
-  if (lostLines.errors.length > 0) {
-    return stopped(context, checked, {
-      why: `the merge lost ${lostLines.errors.length} line(s), row(s) or test(s)`,
-      next: NEXT_STEPS.lostLines,
-    });
+  const stop = findingsStop(lostLines);
+
+  if (stop !== undefined) {
+    return stopped(context, checked, stop);
   }
 
   return committed(context, checked);
+}
+
+/** Why the findings of the gate stop the merge: what it lost first, then the row ids it gives twice. */
+function findingsStop({ errors }: LostLines): { why: string; next: string } | undefined {
+  const twice = errors.filter(({ kind }) => kind === 'row-id-twice').length;
+  const lost = errors.length - twice;
+
+  if (lost > 0) {
+    return { why: `the merge lost ${lost} line(s), row(s) or test(s)`, next: NEXT_STEPS.lostLines };
+  }
+
+  return twice === 0
+    ? undefined
+    : { why: `${twice} row(s) of the merged slices share their number`, next: NEXT_STEPS.rowNumbers };
 }
 
 /**
