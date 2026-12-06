@@ -38,7 +38,7 @@ aucune exécution avec lui. `prepare-row` lui-même a pris une quinzaine de seco
 *commit* de douze fichiers, et répondu « nothing left to generate » relancé.
 
 Élargir ce qu'un agent peut écrire supprimerait aussi l'arrêt, mais les fichiers partagés dans
-lesquels un générateur inscrit son contexte sont lus par tous les contextes : deux agents qui les
+lesquels un générateur inscrit son contexte sont lus par tous les contextes : plusieurs agents qui les
 écrivent en même temps se rencontrent à la fusion, ce que le périmètre d'un agent existe pour
 empêcher. Préparer une ligne garde toutes les écritures partagées en un seul endroit, le chef
 d'orchestre, et dans un seul *commit* que la fusion voit comme tel.
