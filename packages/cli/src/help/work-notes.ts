@@ -36,8 +36,10 @@ export const WORK_NOTES: readonly Note[] = [
       '(roles, registries, composition), and commits what they wrote on its branch, one commit',
       'chore(<context>): prepare row #<id>, <slice>, without a Slice: trailer; run again, it says',
       'nothing is left to generate; a refused command or commit leaves the worktree as it was;',
-      'refuses an unknown id, a row of another kind or done, uncommitted changes, and a cell that',
-      'is not a list of generate commands between backquotes',
+      'refuses an unknown id, a row of another kind or done, a worktree whose',
+      '.ddd-ts-kit/worker.json is missing or names another context or other rows, uncommitted',
+      'changes, and a cell that is not a list of generate commands between backquotes in the',
+      'context of the row (or with --cwd or --force)',
     ],
   },
   {

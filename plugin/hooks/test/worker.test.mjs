@@ -217,10 +217,21 @@ test('a context worker changes the Prisma models of its context, and no other fi
   }
 });
 
+// Commands that name a migration command without running it, or run another.
+const NOT_GENERATING = [
+  'npm run db:migrate',
+  'grep -rn db:generate docs',
+  'git commit -m "feat(ordering): add orders, npm run db:generate working-add-orders by the conductor"',
+  'echo drizzle-kit generate',
+  'npx drizzle-kit check',
+  'npx other drizzle-kit generate',
+  'npx ddd-ts-kit verify-slice ordering --since main',
+];
+
 test('a context worker leaves its working migration to the conductor', () => {
   const root = project();
   const agent = worker(root);
-  for (const command of ['npm run db:migrate', 'grep -rn db:generate docs']) {
+  for (const command of NOT_GENERATING) {
     assert.equal(run('pre-bash', bash(root, command, agent)).output, undefined, command);
   }
   for (const command of [
@@ -228,6 +239,12 @@ test('a context worker leaves its working migration to the conductor', () => {
     'npm run db:generate -- working_add_orders',
     'pnpm db:generate migrations/working-add-orders',
     'npm run db:generate add-orders',
+    'npx ddd-ts-kit drizzle-generate --name working-add-orders',
+    'npx ddd-ts-kit prisma-generate --name working-add-orders',
+    'node node_modules/ddd-ts-kit/dist/bin.js knex-generate --name working-add-orders',
+    'npx drizzle-kit generate --name working-add-orders',
+    'pnpm exec drizzle-kit generate',
+    'node_modules/.bin/drizzle-kit generate',
   ]) {
     const generating = run('pre-bash', bash(root, command, agent));
     assert.equal(decision(generating), 'deny', command);

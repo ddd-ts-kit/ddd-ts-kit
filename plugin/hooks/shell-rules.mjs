@@ -38,6 +38,7 @@ import {
   kitInvocations,
   readsAnywhere,
   readsFromAnywhere,
+  SCRIPT_MANAGERS,
   VALUED_MANAGER_OPTIONS,
 } from './shell-reads.mjs';
 import {
@@ -124,7 +125,7 @@ const WORKER_COMMAND_RULES = [
     reason: ({ project, context, commands }) => sharedGeneratorReason(project, context, commands),
   },
   { id: 'dependency-change', reason: ({ commands }) => dependencyChangeReason(commands) },
-  { id: 'working-migration', reason: ({ command }) => workingMigrationReason(command) },
+  { id: 'working-migration', reason: ({ commands }) => workingMigrationReason(commands) },
   { id: 'formatter', reason: ({ project, commands }) => formatterReason(project, commands) },
   { id: 'unknown-program', reason: ({ commands }) => unknownProgramReason(commands) },
   placeVariableRule,
@@ -432,13 +433,38 @@ function hasRepository(project, context, aggregate) {
   );
 }
 
-// `db:generate` writes, beside the migration, files every branch shares (the journal and the snapshots
-// of drizzle-kit, the lock of Prisma): the conductor generates the working migration of a worker in its
-// worktree, as `prepare-row` runs the generators of its row that write shared files.
-function workingMigrationReason(command) {
-  return /(?:^|[\s;&|(])(?:npm|pnpm|yarn|bun)\s[^;&|]*\bdb:generate\b/.test(command)
-    ? 'A worker does not generate its migration: `db:generate` also writes the journal and the snapshots of the migration tool, which every branch shares. Leave the tables and the mapper changed, and report the migration as a blocking need (what the stored state gains): the conductor generates the working migration in your worktree (`npm run db:generate working-<what>`), commits it, and resumes you.'
+// The migrations of a project are shared files, and drizzle-kit writes its journal and snapshots beside
+// them: the conductor generates the working migration of a worker in its worktree, as `prepare-row`
+// runs the generators of its row. Read on the words: the script `db:generate` run by a package
+// manager, a migration command of the kit however it is launched, or `drizzle-kit generate`.
+const KIT_MIGRATION_COMMANDS = new Set(['drizzle-generate', 'knex-generate', 'prisma-generate', 'typeorm-generate']);
+const PACKAGE_RUNNERS = ['npx', 'pnpx', 'bunx', ...SCRIPT_MANAGERS];
+
+function workingMigrationReason(commands) {
+  const generating =
+    commands.some(runsMigrationScript) ||
+    commands.some(runsDrizzleKitGenerate) ||
+    kitInvocations(commands).some(({ subcommand }) => KIT_MIGRATION_COMMANDS.has(subcommand));
+  return generating
+    ? "A worker does not generate its migration: the migrations are files every branch shares (with drizzle-kit, its journal and snapshots too), and their order is the conductor's. Leave the tables and the mapper changed, and report the migration as a blocking need (what the stored state gains): the conductor generates the working migration in your worktree with the `db:generate` of the project and a name `working-<what>`, commits it, and resumes you."
     : undefined;
+}
+
+// `npm run db:generate ...`, `pnpm db:generate ...`: the first operand of the package manager, `run` aside.
+function runsMigrationScript({ words }) {
+  if (!SCRIPT_MANAGERS.includes(call.shell.commandName(words))) {
+    return false;
+  }
+  const [first, second] = call.shell.operands(words.slice(1), VALUED_MANAGER_OPTIONS);
+  return (['run', 'run-script'].includes(first) ? second : first) === 'db:generate';
+}
+
+// `drizzle-kit generate`, run as a program or by a package runner.
+function runsDrizzleKitGenerate({ words }) {
+  const runner = PACKAGE_RUNNERS.includes(call.shell.commandName(words));
+  const rest = runner ? call.shell.operands(words.slice(1), VALUED_MANAGER_OPTIONS) : words;
+  const at = rest.findIndex((word) => basename(word) === 'drizzle-kit');
+  return rest[at + 1] === 'generate' && (at === 0 || (at === 1 && runner && ['exec', 'dlx', 'x'].includes(rest[0])));
 }
 
 // The flags may stand anywhere: `npm i -D zod`, `npm i zod@1 --save-exact`. A clean install stays free.

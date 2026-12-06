@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:ea096314a8986aad -->
+<!-- translation-of: parallel-work.md sha256:e01011648a03270c -->
 
 # Travailler en parallèle sans collisions
 
@@ -273,11 +273,13 @@ branche par défaut à jour ; si deux branches ont chacune ajouté « la prochai
 seconde régénère la sienne. Ne modifiez jamais une migration qui a été exécutée quelque part.
 
 Un *worker* dont la *slice* change l'état stocké a quand même besoin de la table pour ses
-*specs* : une migration de travail, `working-<what-it-does>`. Le *worker* ne la génère pas, car
-`db:generate` écrit aussi le journal et les *snapshots* de l'outil de migration, que toutes les
-branches partagent et que la garde lui refuse : il laisse ses tables et son *mapper* modifiés et
-signale la migration comme un besoin bloquant. Le chef d'orchestre lance `npm run db:generate
-working-<what-it-does>` dans le *worktree*, y commite la migration, puis relance le *worker*.
+*specs* : une migration de travail, `working-<what-it-does>`. Le *worker* ne la génère pas : les
+migrations et leur ordre sont partagés (sous drizzle-kit, son journal et ses *snapshots* aussi),
+et la garde lui refuse `db:generate` et les commandes de migration du kit. Il laisse ses tables et
+son *mapper* modifiés et signale la migration comme un besoin bloquant. Le chef d'orchestre lance
+`npm run db:generate working-<what-it-does>` dans le *worktree* (sous TypeORM, `npm run build &&
+npm run db:generate migrations/working-<what-it-does>`), y commite la migration, puis relance le
+*worker*.
 `persistence/migration-history` l'admet dans le *worktree* et la signale sur le tronc : le chef
 d'orchestre la remplace donc à la fusion par la vraie, générée sur le tronc
 ([persistance](../tools/persistence.fr.md#migrations--noms-fusions-et-ordre)).
@@ -437,10 +439,12 @@ ensuite les mêmes commandes avec `--local-only` : elles trouvent leurs fichiers
 de neuf et affichent les endroits à remplir. Relancée, `prepare-row` ne commite rien et dit
 qu'il ne reste rien à générer. Une commande que le générateur refuse, ou un commit qu'un *hook*
 du projet refuse, laisse le *worktree* tel qu'il était, avec le refus et sa correction. Elle
-refuse un identifiant inconnu, une ligne d'un autre type que `slice`, une ligne `done`, des
-changements non commités dans le *worktree*, et une cellule qui n'est pas une liste de commandes
-`generate` entre accents graves (de la prose, un `fill ...`, un `--cwd`) : lancez-les à la main
-sur la branche. `--json` affiche `{ row, context, slice, worktree, branch, commands, files,
+refuse un identifiant inconnu, une ligne d'un autre type que `slice`, une ligne `done`, un
+*worktree* qui n'est pas celui du *worker* de la ligne (pas de `.ddd-ts-kit/worker.json`, un autre
+contexte, une ligne sur laquelle il n'a pas reçu de consigne), des changements non commités dans
+le *worktree*, et une cellule qui n'est pas une liste de commandes `generate` entre accents graves
+dans le contexte de la ligne (de la prose, un `fill ...`, un `--cwd`, un `--force`) : lancez-les
+à la main sur la branche. `--json` affiche `{ row, context, slice, worktree, branch, commands, files,
 commit, message, next }`. La garde la refuse à un sous-agent.
 
 La consigne est remplie à partir du projet. Dans l'application d'exemple, un extrait de ce

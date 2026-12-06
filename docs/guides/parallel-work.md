@@ -255,11 +255,12 @@ next" migration, the second one regenerates its own. Never edit a migration that
 somewhere.
 
 A worker whose slice changes the stored state still needs the table for its specs: a working
-migration, `working-<what-it-does>`. The worker does not generate it, since `db:generate` also
-writes the journal and the snapshots of the migration tool, which every branch shares and the
-guard refuses it: it leaves its tables and its mapper changed and reports the migration as a
-blocking need. The conductor runs `npm run db:generate working-<what-it-does>` in the worktree,
-commits the migration there, and resumes the worker. `persistence/migration-history` accepts it
+migration, `working-<what-it-does>`. The worker does not generate it: the migrations and their
+order are shared (under drizzle-kit, its journal and snapshots too), and the guard refuses it
+`db:generate` and the migration commands of the kit. It leaves its tables and its mapper changed
+and reports the migration as a blocking need. The conductor runs `npm run db:generate
+working-<what-it-does>` in the worktree (under TypeORM, `npm run build && npm run db:generate
+migrations/working-<what-it-does>`), commits the migration there, and resumes the worker. `persistence/migration-history` accepts it
 in the worktree and reports it on the trunk, so the conductor replaces it at the merge by the
 real one, generated on the trunk ([persistence](../tools/persistence.md#migrations-names-merges-and-order)).
 
@@ -407,8 +408,10 @@ of the worker in one commit, `chore(appointments): prepare row #M1.12, <slice>`,
 again, `prepare-row` commits nothing and says nothing is left to generate. A command the
 generator refuses, or a commit a hook of the project refuses, leaves the worktree as it was,
 with the refusal and its fix. It refuses an unknown id, a row of another kind than `slice`, a
-row `done`, uncommitted changes in the worktree, and a cell that is not a list of `generate`
-commands between backquotes (prose, a `fill ...`, a `--cwd`): run those by hand on the branch.
+row `done`, a worktree that is not the worker's of the row (no `.ddd-ts-kit/worker.json`,
+another context, a row it was not briefed on), uncommitted changes in the worktree, and a cell
+that is not a list of `generate` commands between backquotes in the context of the row (prose, a
+`fill ...`, a `--cwd`, a `--force`): run those by hand on the branch.
 `--json` prints `{ row, context, slice, worktree, branch, commands, files, commit, message,
 next }`. The guard refuses it to a sub-agent.
 

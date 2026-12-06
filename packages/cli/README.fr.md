@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:fded168ad4baf021 -->
+<!-- translation-of: README.md sha256:1e8a41efef41b8fa -->
 
 # ddd-ts-kit
 
@@ -2244,9 +2244,12 @@ Les lignes sont lues dans ce *worktree*. Les lancements des mêmes commandes par
 reste rien à générer. Une commande que le générateur refuse, ou un commit qu'un *hook* du projet
 refuse, laisse le *worktree* tel que son dernier commit le tient, avec le refus et sa correction.
 Elle refuse un identifiant inconnu (ou porté par deux lignes), une ligne d'un autre type que
-`slice`, une ligne `done`, des changements non commités dans le *worktree*, et une cellule qui
-n'est pas une liste de commandes `generate` entre accents graves, séparées par des virgules, des
-points-virgules, `then` ou `and` (de la prose, un `fill ...`, une commande avec `--cwd`).
+`slice`, une ligne `done`, un *worktree* qui n'est pas celui du *worker* de la ligne (pas de
+`.ddd-ts-kit/worker.json`, un autre contexte, une ligne sur laquelle il n'a pas reçu de consigne),
+des changements non commités dans le *worktree* (lus une fois le verrou du projet pris), et une
+cellule qui n'est pas une liste de commandes `generate` entre accents graves, séparées par des
+virgules, des points-virgules, `then` ou `and`, dans le contexte de la ligne ou le noyau partagé
+(de la prose, un `fill ...`, une commande avec `--cwd` ou `--force`).
 `--json` affiche `{ row, context, slice, worktree, branch, commands, files, commit, message,
 next }`, `commit` à null quand il ne restait rien. La garde du plugin la refuse à un sous-agent.
 

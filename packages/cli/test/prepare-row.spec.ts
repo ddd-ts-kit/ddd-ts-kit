@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { cellCommands } from '../src/prepare/cell-commands';
 import { prepareRow } from '../src/prepare/prepare-row';
 import { cli, exists, write } from './helpers';
 import { committedProject } from './support/committed-project';
@@ -25,7 +26,23 @@ const SLICES = `# Slices
 | 4 | billing | slice | Pay invoice | fill \`PayInvoice\` by hand | 1 | billing | todo |
 | 5 | billing | slice | Refund invoice | \`generate command billing RefundInvoice --aggregate Ghost --permission invoice.refund --term "Refund=Pay back"\` | 1 | billing | todo |
 | 6 | billing | slice | Void invoice | \`generate command billing VoidInvoice --cwd /tmp --aggregate Invoice --permission invoice.void\` | 1 | billing | todo |
+| 7 | billing | slice | Ship invoice | \`generate command shipping ShipInvoice --public\` | 1 | billing | todo |
+| 8 | billing | slice | Reissue invoice | \`generate command billing ReissueInvoice --force --aggregate Invoice --permission invoice.reissue\` | 1 | billing | todo |
+| 10 | billing | slice | Archive invoice | \`generate command billing ArchiveInvoice --aggregate Invoice --permission invoice.archive\` | 1 | billing | todo |
+| 11 | ordering | slice | Place order | \`generate command ordering PlaceOrder --public\` | | ordering | todo |
 `;
+
+/** A slice row of billing, whose cell a case writes. */
+const ROW = {
+  id: '12',
+  context: 'billing',
+  kind: 'slice',
+  slice: 'Twelve',
+  startWith: '',
+  dependsOn: [],
+  owner: 'billing',
+  status: 'todo',
+};
 
 const COMMAND_FILE = 'src/contexts/billing/application/commands/issue-invoice/issue-invoice.command.ts';
 
@@ -39,7 +56,7 @@ beforeAll(() => {
   write(root, 'docs/architecture/slices.md', SLICES);
   git(root, 'add', '--all');
   git(root, 'commit', '--quiet', '--message', 'feat(billing): the invoice and its plan');
-  expectOk(cli(root, 'worker-scope', 'billing', '--rows', '2', '--no-install'));
+  expectOk(cli(root, 'worker-scope', 'billing', '--rows', '2,4,5,6,7,8', '--no-install'));
   worktree = path.join(fs.realpathSync(root), '.worktrees', 'billing');
 });
 
@@ -75,7 +92,9 @@ describe('prepare-row', () => {
 
     expect(cli(worktree, 'prepare-row', '2').stdout).toContain('row #2: nothing left to generate in');
   });
+});
 
+describe('prepare-row, what it refuses in the project of the worker', () => {
   it('refuses a row the file does not have, with the rows it could prepare', () => {
     const unknown = cli(worktree, 'prepare-row', '9');
 
@@ -105,7 +124,39 @@ describe('prepare-row', () => {
     const elsewhere = cli(worktree, 'prepare-row', '6');
 
     expect(elsewhere.code).toBe(2);
-    expect(elsewhere.stderr).toContain('--cwd');
+    expect(elsewhere.stderr).toContain('names its own place (--cwd)');
+
+    expect(cli(worktree, 'prepare-row', '7').stderr).toContain('writes in the context shipping, not billing.');
+
+    expect(cli(worktree, 'prepare-row', '8').stderr).toContain(
+      'writes over the files a worker filled, run again (--force)',
+    );
+  });
+
+  it('takes a command of a kind that names no context, and one in the shared kernel', () => {
+    const cell = '`generate adr "Round late fees"`, `generate value-object shared-kernel Money`';
+    const commands = cellCommands({ ...ROW, startWith: cell });
+
+    expect(commands.map(({ text }) => text)).toEqual([
+      'generate adr "Round late fees"',
+      'generate value-object shared-kernel Money',
+    ]);
+  });
+
+  it('refuses a checkout that is not the worktree of the worker of the row', () => {
+    const trunk = cli(root, 'prepare-row', '2');
+
+    expect(trunk.code).toBe(2);
+    expect(trunk.stderr).toContain('holds no scope of a worker (.ddd-ts-kit/worker.json)');
+    expect(trunk.stderr).toContain('ddd-ts-kit worker-scope billing --rows 2` creates it');
+
+    expect(cli(worktree, 'prepare-row', '11').stderr).toContain(
+      'Row #11 is of the context ordering, and ' + worktree + ' is the worktree of the worker of billing.',
+    );
+
+    expect(cli(worktree, 'prepare-row', '10').stderr).toContain(
+      'Row #10 is not among the rows of the worker in ' + worktree + ' (2, 4, 5, 6, 7, 8).',
+    );
   });
 
   it('refuses a dirty worktree, naming what is uncommitted', () => {
@@ -150,8 +201,6 @@ describe('prepare-row', () => {
       'Invoice',
       '--permission',
       'invoice.issue',
-      '--grant',
-      'accountant',
       '--local-only',
     );
 
@@ -165,6 +214,7 @@ describe('prepare-row, on a project of its own', () => {
 
   beforeAll(() => {
     bare = committedProject('bare', '--context', 'billing:core');
+    write(bare, SCOPE_FILE, BILLING_SCOPE);
   });
 
   it('refuses a project without a slices table', () => {
@@ -222,10 +272,15 @@ describe('prepare-row, on a project of its own', () => {
     const outside = initProject('--context', 'billing:core');
 
     write(outside, 'docs/architecture/slices.md', `${HEADER}${row('8', 'todo')}`);
+    write(outside, SCOPE_FILE, BILLING_SCOPE);
 
     expect(cli(outside, 'prepare-row', '8').stderr).toContain('is not a git checkout with a commit');
   });
 });
+
+/** The scope of a worker of billing that lists no rows, as a file written by an older kit. */
+const SCOPE_FILE = '.ddd-ts-kit/worker.json';
+const BILLING_SCOPE = JSON.stringify({ context: 'billing' });
 
 const HEADER =
   '| # | Context | Kind | Slice | Start with | Depends on | Owner | Status |\n|---|---|---|---|---|---|---|---|\n';

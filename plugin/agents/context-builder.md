@@ -55,8 +55,9 @@ install of its package manager), never an install that names a package.
   with a working migration that the conductor generates for you (below).
 - Shared files are not yours: the config, `src/main.ts`, `src/platform/**`, `package.json`,
   the lockfile, `prisma/schema/schema.prisma`, migrations, what you would write by hand under
-  `docs/` (but a decision record you generated). Never run `db:generate`: it writes the journal
-  and the snapshots of the migration tool, which every branch shares. A slice that changes the
+  `docs/` (but a decision record you generated). Never run `db:generate` nor a migration command
+  of the kit: the migrations and their order are shared (on drizzle-kit, its journal and snapshots
+  too). A slice that changes the
   stored state leaves its tables and mapper changed and reports its working migration as a
   blocking need: the conductor generates it in your worktree, commits it, and resumes you. Another
   context is not yours either; its `published-language/` is read-only.
@@ -70,10 +71,11 @@ install of its package manager), never an install that names a package.
   has its first adapter: the first one brings a helper to the platform), and `adr` without
   `--deviation` for a decision taken in one of your slices, committed with it. The conductor
   runs `context`, `repository`, `integration-event`, `job`, `gateway`, `policy`, the first
-  `adapter` of the project, and adds dependencies. Before you start a row, it runs the commands
-  of the row that write shared files on your branch (`prepare-row`, one commit `chore(<context>):
-  prepare row #<id>, <slice>`): run the commands of your row with `--local-only` all the same,
-  they write nothing new and print the places to fill. A deviation from a rule (`adr --deviation`)
+  `adapter` of the project, and adds dependencies. Before you start a row, it runs every
+  `generate` command of the row on your branch, those that write shared files included
+  (`prepare-row`, one commit `chore(<context>): prepare row #<id>, <slice>`): run the commands of
+  your row with `--local-only` (and without `--grant`) all the same, they write nothing new and
+  print the places to fill. A deviation from a rule (`adr --deviation`)
   is the project owner's: report it. Never pass `--grant`: the roles are a
   file of the platform. Who holds each new permission is a need of your report, and the
   `authz/granted` warning it leaves in your worktree is that need, not a cause to fix.

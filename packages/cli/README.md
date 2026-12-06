@@ -2107,9 +2107,11 @@ of the same commands with `--local-only` then write nothing new. Run again, it c
 and says nothing is left to generate. A command the generator refuses, or a commit a hook of the
 project refuses, leaves the worktree as its last commit holds it, with the refusal and its fix.
 It refuses an unknown id (or one two rows carry), a row of another kind than `slice`, a row
-`done`, uncommitted changes in the worktree, and a cell that is not a list of `generate`
-commands between backquotes, separated by commas, semicolons, `then` or `and` (prose, a `fill
-...`, a command with `--cwd`). `--json` prints `{ row, context, slice, worktree, branch,
+`done`, a worktree that is not the one of the worker of the row (no `.ddd-ts-kit/worker.json`,
+another context, a row it was not briefed on), uncommitted changes in the worktree (read once it
+holds the lock of the project), and a cell that is not a list of `generate` commands between
+backquotes, separated by commas, semicolons, `then` or `and`, in the context of the row or the
+shared kernel (prose, a `fill ...`, a command with `--cwd` or `--force`). `--json` prints `{ row, context, slice, worktree, branch,
 commands, files, commit, message, next }`, `commit` null when nothing was left. The guard of the
 plugin refuses it to a sub-agent.
 

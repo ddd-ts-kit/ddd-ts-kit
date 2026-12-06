@@ -1,5 +1,5 @@
 [English](persistence.md) · **Français**
-<!-- translation-of: persistence.md sha256:d73be291980ba40d -->
+<!-- translation-of: persistence.md sha256:3afa29de416ed13c -->
 
 # Persistance : Drizzle, Knex, Prisma, TypeORM, et quelle base de données
 
@@ -915,8 +915,10 @@ correction est une nouvelle migration.
 **Dans un travail en parallèle**, un *worker* dont la *slice* change l'état stocké reçoit une
 migration de travail dans son *worktree*, `npm run db:generate working-<what-it-does>`, pour que
 les *specs* de sa branche tournent sur les tables dont elles ont besoin. Le chef d'orchestre l'y
-génère quand le *worker* en signale le besoin : la garde refuse `db:generate` à un *worker*, car
-la commande écrit aussi le journal et les *snapshots* que toutes les branches partagent. Le nom sert de marque parce que chaque outil ci-dessus le garde après son
+génère quand le *worker* en signale le besoin (sous TypeORM, `npm run build && npm run db:generate
+migrations/working-<what-it-does>`) : la garde refuse `db:generate` et les commandes de migration
+du kit à un *worker*, car les migrations et leur ordre sont partagés (sous drizzle-kit, son
+journal et ses *snapshots* aussi). Le nom sert de marque parce que chaque outil ci-dessus le garde après son
 numéro (`20261015101500_working-add-claims.sql`, `20261015101500_working_add_claims/` sous
 Prisma, `1791829645467-working-add-claims.ts` sous TypeORM) : le *migrator* l'applique comme les
 autres, et rien ne change dans la configuration de l'outil. `persistence/migration-history`

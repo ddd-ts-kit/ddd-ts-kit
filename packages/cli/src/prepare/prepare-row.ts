@@ -12,6 +12,7 @@ import { Workspace } from '../workspace';
 import { cellCommands } from './cell-commands';
 import type { PreparedRow } from './prepared-row';
 import { rowToPrepare } from './row-to-prepare';
+import { refuseOtherWorker } from './refuse-other-worker';
 import { worktreeChanges } from './worktree-changes';
 
 /** Runs `generate` with the arguments that follow it; answers its exit code, throws what it refuses. */
@@ -42,11 +43,13 @@ export function prepareRow(root: string, request: PrepareRequest): PreparedRow {
   const row = rowToPrepare(readSlices(new Workspace(worktree, false)), request.id);
   const commands = cellCommands(row);
 
-  refuseChanges(worktree);
+  refuseOtherWorker(worktree, row);
 
-  return withGeneratorLock({ root: worktree, command: `ddd-ts-kit prepare-row ${request.id}` }, () =>
-    generated({ worktree, row, commands }, request.generate),
-  );
+  return withGeneratorLock({ root: worktree, command: `ddd-ts-kit prepare-row ${request.id}` }, () => {
+    refuseChanges(worktree);
+
+    return generated({ worktree, row, commands }, request.generate);
+  });
 }
 
 /** The row to prepare, the commands of its cell, and the worktree they run in. */
