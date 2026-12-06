@@ -3,7 +3,8 @@ import { runGit } from '../commit/run-git';
 import { commitOf } from '../commit/commit-of';
 import { knownCommit } from '../commit/known-commit';
 
-const TRUNKS = ['origin/HEAD', 'origin/main'];
+/** The refs that name the trunk when no `--trunk` is given, in the order they are read. */
+export const TRUNKS = ['origin/HEAD', 'origin/main'];
 const FIX = 'Fetch it first (`git fetch origin`), or name the trunk: `--trunk <ref>`.';
 
 /**

@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:881051d3758ba09a -->
+<!-- translation-of: parallel-work.md sha256:ecd65f2b0dcff995 -->
 
 # Travailler en parallèle sans collisions
 
@@ -767,6 +767,15 @@ tronc ne la marque pas terminée est nommée, pour que le chef d'orchestre la ma
 
 ```text
   #US1.02 landed on the trunk (d8d281b) but is not marked done: mark it done in docs/architecture/slices.md
+```
+
+Une ligne encore `in progress` ou `todo` dont le *trailer* `Slice:` d'un *commit* du tronc cite
+l'identifiant, quel que soit son auteur, est nommée aussi, avec ce *commit* : marquez-la terminée,
+ou dites pourquoi elle ne l'est pas (un *commit* qui n'a livré qu'une partie de la ligne). Un
+*commit* de la seule branche courante ne compte pas.
+
+```text
+  #US1.03 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice": set it done in docs/architecture/slices.md, or say why it is not
 ```
 
 ## L'ordre de fusion

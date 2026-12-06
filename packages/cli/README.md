@@ -1541,13 +1541,21 @@ reads them), and waiting otherwise, with the ids it waits for. A story or a mile
 are all done while markers of its own keep it open gets a line of its own (only the markers that
 may keep such a story open are blamed, one git call per file), with the command that lists them:
 `story M1: every row done, 3 markers left: npx ddd-ts-kit story-check M1` (see
-[story-check](#story-check)). `--json` prints
+[story-check](#story-check)). A row `in progress` or `todo` whose id the `Slice:` trailer of a
+commit of the trunk cites is named with the newest such commit, for its status to be set:
+`#M1.02 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice":
+set it done in docs/architecture/slices.md, or say why it is not`. The trunk is origin/HEAD, else
+origin/main, as `merge-trunk` reads it, else the local main or master; its history is read with one
+`git log`, and a commit only on the current branch is not counted. A project outside git, or
+without a commit, gets no such line. `--json` prints
 `{ next, planNext, slices, remaining }`: `next` and `slices` are `null` when their file is missing,
 `slices` holds `{ file, rows, byStatus, byOwner, duplicates, unscoped, unclosed }`, `unclosed`
 being `[{ story, markers, command }]`, a row not done carrying
-`ready: 'trunk' | 'branch' | 'waiting'` and `waitingFor` (its dependencies not done), and
+`ready: 'trunk' | 'branch' | 'waiting'` and `waitingFor` (its dependencies not done),
 `landedNotDone` the rows not marked done that landed on the trunk with a worker's branch, each
-`{ id, commit }` (said as `#<id> landed on the trunk (<commit>) but is not marked done`),
+`{ id, commit }` (said as `#<id> landed on the trunk (<commit>) but is not marked done`), and
+`citedOnTrunk` the other rows not done that a commit of the trunk cites, each
+`{ id, status, commit, subject }`, `commit` being its short hash,
 `remaining` one `{ context, domain, platform, test }` per context, and one with an empty
 `context` for what is left outside them.
 

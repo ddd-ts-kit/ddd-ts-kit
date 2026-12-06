@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:41279bcf3f63060f -->
+<!-- translation-of: README.md sha256:95a05a8cbf3cda92 -->
 
 # ddd-ts-kit
 
@@ -1631,14 +1631,23 @@ sinon, avec les identifiants qu'elle attend. Une story ou un jalon dont toutes l
 faites mais que des marqueurs qui lui appartiennent gardent ouvert a sa propre ligne (seuls les
 marqueurs qui peuvent garder une telle story ouverte passent par git blame, un appel par fichier), avec la commande qui les liste :
 `story M1: every row done, 3 markers left: npx ddd-ts-kit story-check M1` (voir
-[story-check](#story-check)). `--json` affiche `{ next, planNext, slices, remaining }` :
+[story-check](#story-check)). Une ligne `in progress` ou `todo` dont le *trailer* `Slice:` d'un
+*commit* du tronc cite l'identifiant est nommée avec le plus récent de ces *commits*, pour que son
+statut soit mis à jour :
+`#M1.02 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice":
+set it done in docs/architecture/slices.md, or say why it is not`. Le tronc est origin/HEAD, sinon
+origin/main, comme `merge-trunk` le lit, sinon la branche locale main ou master ; son historique
+est lu par un seul `git log`, et un *commit* de la seule branche courante ne compte pas. Un projet
+hors de git, ou sans *commit*, n'a pas cette ligne. `--json` affiche
+`{ next, planNext, slices, remaining }` :
 `next` et `slices` valent `null` quand leur fichier manque, `slices` contient
 `{ file, rows, byStatus, byOwner, duplicates, unscoped, unclosed }`, `unclosed` valant
 `[{ story, markers, command }]`, une ligne non faite portant
-`ready: 'trunk' | 'branch' | 'waiting'` et `waitingFor` (ses dépendances non faites), et
+`ready: 'trunk' | 'branch' | 'waiting'` et `waitingFor` (ses dépendances non faites),
 `landedNotDone` les lignes non marquées terminées arrivées sur le tronc avec la branche d'un
 *worker*, chacune `{ id, commit }` (dite `#<id> landed on the trunk (<commit>) but is not marked
-done`),
+done`), et `citedOnTrunk` les autres lignes non faites qu'un *commit* du tronc cite, chacune
+`{ id, status, commit, subject }`, `commit` étant son *hash* court,
 `remaining` un `{ context, domain, platform, test }` par contexte, et un avec un `context` vide
 pour ce qui reste hors d'eux.
 

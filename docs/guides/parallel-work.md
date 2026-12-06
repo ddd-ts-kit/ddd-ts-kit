@@ -709,6 +709,14 @@ done is named, so that the conductor marks it:
   #US1.02 landed on the trunk (d8d281b) but is not marked done: mark it done in docs/architecture/slices.md
 ```
 
+A row still `in progress` or `todo` whose id the `Slice:` trailer of a commit of the trunk cites,
+whoever committed it, is named too, with that commit: set it done, or say why it is not (a commit
+that delivered only part of the row). A commit only on the current branch is not counted.
+
+```text
+  #US1.03 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice": set it done in docs/architecture/slices.md, or say why it is not
+```
+
 ## Merge order
 
 1. **The bootstrap**, alone, first.
