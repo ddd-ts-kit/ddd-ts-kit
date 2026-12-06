@@ -1,12 +1,12 @@
 [English](analytics.md) · **Français**
-<!-- translation-of: analytics.md sha256:9056b620f108a119 -->
+<!-- translation-of: analytics.md sha256:15d839309da060ee -->
 
 # Consigne : analytics
 
 > Gardée telle qu'elle a été donnée. Après la livraison (2026-10-10), le propriétaire a remplacé une
 > partie de ce qu'elle demande : le modèle de lecture de l'occupation et `VerifyOccupancy` ont
 > disparu, l'occupation est mesurée à partir des issues au moment où on la lit. Voir
-> `../slices.md`, notes de M1.35 et M1.37.
+> `../slices/M1.md`, notes de M1.35 et M1.37.
 
 Vous construisez le contexte délimité `analytics` de l'exemple scheduling. Nom du *worker* : `analytics`.
 

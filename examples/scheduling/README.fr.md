@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:c8dab2a10dcfd9eb -->
+<!-- translation-of: README.md sha256:8bdd7bd60149f5f8 -->
 
 # Scheduling : l'application d'exemple de ddd-ts-kit
 
@@ -99,7 +99,7 @@ et le mot de passe de chacun est son nom d'utilisateur.
 
 | Concept ou patron | Où |
 |---|---|
-| La méthode, étape par étape | `docs/architecture/` : `needs.md`, `discovery.md`, `contexts.md`, `before-bootstrap/`, `plan.md`, `slices.md`, `briefings/` |
+| La méthode, étape par étape | `docs/architecture/` : `needs.md`, `discovery.md`, `contexts.md`, `before-bootstrap/`, `plan.md`, `slices.md` et `slices/`, `briefings/` |
 | Le langage omniprésent (ubiquitous language) de chaque contexte, référence générée | `src/contexts/*/CONTEXT.md` |
 | La carte des contextes avec ses patrons | [docs/context-map.fr.md](docs/context-map.fr.md) |
 | Des agrégats avec des objets-valeurs, sans obsession des primitives | `src/contexts/scheduling/domain/` (`Calendar`, `Appointment`, `Waitlist`) |
@@ -524,7 +524,8 @@ ensuite.
    contextes amont, l'amont d'abord : `npx ddd-ts-kit generate context <name> --classification <core|supporting|generic> --term "<Term>=<meaning>" --upstream <context>:<pattern>`.
    Ici : les commandes consignées dans [plan.fr.md](docs/architecture/plan.fr.md).
 6. **Planifier les tranches** (`/ddd-ts-kit:plan-slices`) : un cas d'usage par tranche. Ici :
-   [slices.fr.md](docs/architecture/slices.fr.md).
+   [slices/M1.fr.md](docs/architecture/slices/M1.fr.md), les lignes du jalon M1 (chaque *story* ou
+   jalon a son fichier ; [slices.fr.md](docs/architecture/slices.fr.md) garde ce qu'ils partagent).
 7. **Construire tranche par tranche** (`/ddd-ts-kit:use-case`) : `npx ddd-ts-kit generate ...`,
    puis les endroits `TODO(domain)` qu'il liste (`npx ddd-ts-kit todo <context>`) ; des *builders*
    et des *fakes*, pas de *mocks*. Ici : cinq *workers* parallèles, munis des
@@ -549,7 +550,7 @@ la commande de chaque moment du projet : [commands.fr.md](../../docs/guides/comm
    question au propriétaire ; `plan.md` contient les décisions.
 3. L'amorçage est la commande `init` enregistrée mot pour mot dans `plan.md`, puis un
    `generate context` par contexte avec ses termes.
-4. `slices.md` est le *backlog* : les contrats et les squelettes d'abord, puis une ligne par cas
+4. `slices/M1.md` est le *backlog* : les contrats et les squelettes d'abord, puis une ligne par cas
    d'usage, avec les commandes du générateur et les règles. `briefings/` contient ce qui a été donné
    à chaque *worker* parallèle.
 5. `docs/tooling/generator-log.jsonl` liste chaque exécution du générateur pendant la

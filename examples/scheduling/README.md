@@ -93,7 +93,7 @@ of each is its user name.
 
 | Concept or pattern | Where |
 |---|---|
-| The method, step by step | `docs/architecture/`: `needs.md`, `discovery.md`, `contexts.md`, `before-bootstrap/`, `plan.md`, `slices.md`, `briefings/` |
+| The method, step by step | `docs/architecture/`: `needs.md`, `discovery.md`, `contexts.md`, `before-bootstrap/`, `plan.md`, `slices.md` and `slices/`, `briefings/` |
 | Ubiquitous language per context, generated reference | `src/contexts/*/CONTEXT.md` |
 | Context map with its patterns | [docs/context-map.md](docs/context-map.md) |
 | Aggregates with value objects, no primitive obsession | `src/contexts/scheduling/domain/` (`Calendar`, `Appointment`, `Waitlist`) |
@@ -509,7 +509,8 @@ status` in this repository) says which step is next.
    upstreams first: `npx ddd-ts-kit generate context <name> --classification <core|supporting|generic> --term "<Term>=<meaning>" --upstream <context>:<pattern>`.
    Here: the commands recorded in [plan.md](docs/architecture/plan.md).
 6. **Plan the slices** (`/ddd-ts-kit:plan-slices`): one use case per slice. Here:
-   [slices.md](docs/architecture/slices.md).
+   [slices/M1.md](docs/architecture/slices/M1.md), the rows of the milestone M1 (each story or
+   milestone has its file; [slices.md](docs/architecture/slices.md) keeps what they share).
 7. **Build slice by slice** (`/ddd-ts-kit:use-case`): `npx ddd-ts-kit generate ...`, then the
    `TODO(domain)` places it lists (`npx ddd-ts-kit todo <context>`); builders and fakes, no mocks.
    Here: five parallel workers, given the [briefings](docs/architecture/briefings/README.md).
@@ -531,7 +532,7 @@ project: [commands.md](../../docs/guides/commands.md).
    to the owner; `plan.md` holds the decisions.
 3. The bootstrap is the `init` command recorded verbatim in `plan.md`, then one
    `generate context` per context with its terms.
-4. `slices.md` is the backlog: contracts and skeletons first, then one row per use case, with
+4. `slices/M1.md` is the backlog: contracts and skeletons first, then one row per use case, with
    the generator commands and the rules. `briefings/` holds what each parallel worker was given.
 5. `docs/tooling/generator-log.jsonl` lists every generator run of the build, in order, with
    its arguments; `docs/commit-plan.md` cuts the result into commits.
