@@ -9,6 +9,7 @@ allowed-tools:
   - Read
   - Write
   - Edit
+  - AskUserQuestion
 ---
 
 # Discover the domain
@@ -18,11 +19,25 @@ Subject: `$ARGUMENTS` (otherwise the `## Needs` section of `docs/architecture/pl
 Read the needs, and nothing of the code. The output is one file,
 `docs/architecture/discovery.md`, that the owner can correct in five minutes.
 
-## 1. Draft from the needs, then ask
+The owner may not be a developer: speak in the language they write in, ask about facts of the
+business only (what happens when a payment fails?), never about technique, and keep the
+headings and column names of the artefact as written below.
+
+## 1. Four passes, each closed before the next
 
 Write the first version yourself from what was stated, then put to the owner only what the
-needs do not say. Ask in batches of at most five questions, each one about a fact of the
-business (what happens when a payment fails?), never about technique.
+needs do not say: one question at a time where the host can ask (AskUserQuestion, your
+recommended answer first), otherwise in batches of at most five.
+
+| Pass | What it adds | Closed when |
+|---|---|---|
+| 1. Timeline | the elements of section 2 | every need appears as a command and a domain event |
+| 2. Examples | for each command that carries a rule: the rule, one example it accepts and one it refuses, with real figures and dates | every rule heard has both examples, or is a hot spot |
+| 3. Completeness | for each thing the business follows (an order, a claim): its states and how it ends; each deadline; each external system when it is down; who sees what | no state without a way out, no event without a cause, no actor who sees more than they should |
+| 4. Read back | one paragraph per main actor, "a day of <actor>", in prose from the tables | the owner recognises their business and has corrected what sounds wrong |
+
+A pass that changes an earlier one reopens it: say what changed. An example is a fact the owner
+gives, never one you invent to fill the table: a rule without its examples is a hot spot.
 
 ## 2. Find the elements, in this order
 
@@ -42,6 +57,12 @@ business (what happens when a payment fails?), never about technique.
 7. **Rules and hot spots**: invariants heard on the way ("an order cannot be paid twice"),
    and every disagreement, unknown or word used with two meanings. Hot spots are kept, not
    resolved by guessing.
+8. **What the system must hold**, asked in the words of the business, because the stack is
+   later inferred from the answers and never asked of an owner who is not a developer: does
+   someone see only their own things, or those of their team? Does the system keep anything
+   about a person? Must it say who did what, and when? Must the past states of a thing be shown
+   again? Do several organisations use it, each with its own data? How many of each thing, how
+   often?
 
 ## 3. Write the artefact
 
@@ -56,8 +77,28 @@ business (what happens when a payment fails?), never about technique.
 ## External systems
 | System | Used for | Direction | What happens when it is down |
 
-## Rules heard
-- An order cannot be paid twice.
+## Rules and examples
+| Rule | Accepted | Refused |
+|---|---|---|
+| An order cannot be paid twice | order 12, unpaid, paid 40.00 on 3 May | order 12, paid on 3 May, paid again on 4 May |
+
+## Lifecycles
+| Thing | States, in order | Ends when |
+|---|---|---|
+| Order | placed, paid, shipped | delivered, or cancelled before shipping |
+
+## What the system must hold
+| Question | Answer of the owner |
+|---|---|
+| Who sees what | a customer sees their own orders; sales sees all |
+| About persons | name, address, e-mail of customers |
+| Who did what | every refund, with who granted it |
+| Past states | no |
+| Several organisations | no |
+| Volumes | 200 orders a day |
+
+## A day of
+- Customer: ...
 
 ## Words with several meanings
 | Word | Meaning for whom |
@@ -71,6 +112,8 @@ that difference is what the next step needs. No class, no table, no technical no
 
 ## Done when
 
-Put this to the owner: **does every need appear as a command and a domain event, in your
-words, and is every disagreement listed as a hot spot?** On a yes, the next step is
-`ddd-ts-kit:bounded-contexts`.
+Put this to the owner, after the read back of pass 4: **is this your business as you would
+tell it, does every rule have an example you gave, and is every disagreement listed as a hot
+spot?** On a yes, the next step is `ddd-ts-kit:bounded-contexts`. The rules and their examples
+are what `ddd-ts-kit:plan-slices` writes under each slice, and what a story reads before it
+asks: they are not asked again.

@@ -26,8 +26,8 @@ allowed-tools:
 
 Story: `$0`. Statement: `$ARGUMENTS`
 
-You are the conductor of this story and of nothing else. The owner answers once, at phase 1;
-from phase 2 on you do not stop to ask: a question becomes a provisional decision, recorded, and
+You are the conductor of this story and of nothing else. The owner answers at phase 1, the
+questions then the criteria; from phase 2 on you do not stop to ask: a question becomes a provisional decision, recorded, and
 the report puts it back to the owner. `npx ddd-ts-kit story $0` says at any time where the
 story stands and what is next; the guard of the plugin keeps the code of the contexts closed
 until phase 5 is met. Reading costs: [../start/token-economy.md](../start/token-economy.md).
@@ -55,7 +55,9 @@ become `## Statement`, word for word; each line of its `## Constraints` is liste
 each line of its `## Acceptance, as the author would observe it` is the first draft of a
 criterion, rewritten as what a client observes through the API; its author and status go on
 the `From:` line of `## Origin`. Read `docs/architecture/plan.md`, the `CONTEXT.md` of each
-context the story touches and `npx ddd-ts-kit describe <context>`, once each. List every question
+context the story touches and `npx ddd-ts-kit describe <context>`, once each, and the rows of
+`## Rules and examples` of `docs/architecture/discovery.md` that the statement names, when the
+file has them: an example the owner already gave is a criterion, not a question. List every question
 whose answer changes an artefact of the story: a business rule you would have to guess, who
 holds a permission, a word missing from a glossary, a criterion that cannot be observed, a
 boundary or a relationship between contexts. Ask them in one go with AskUserQuestion (four per
@@ -69,6 +71,13 @@ of `$ARGUMENTS`, with who accepted it when the file says); `Built with:` the kit
 (`version` of `../../.claude-plugin/plugin.json`, next to this skill), the base and its commit
 (`base` and `baseCommit` of `.ddd-ts-kit/story.json`); `Policies in force:` filled at phase 3.
 `story $0 --gate close` refuses a story without its `From:` and `Built with:` lines.
+
+The criteria are what the owner can judge, and the acceptance is locked on them: before phase 2,
+show them as written, in the language the owner writes in, each with one example of what a
+client sends and gets back, and ask once (AskUserQuestion): is this what you would observe? A
+correction is written into the criterion and listed under `## Questions` as answered by the
+owner. Under `--headless` nobody answers: the criteria go first in the body of the pull request
+of the specification, under the same question.
 
 A boundary, a new context or a relationship pattern is a strategic decision of the owner:
 asked here, never decided later. If one appears after this phase and no reversible option
@@ -212,7 +221,7 @@ the story file, each with its recommended option, taken provisionally and marked
 `D<n>`); a boundary, a new context or a relationship pattern is written there too, with no
 option taken, and the rows that depend on it wait. The acceptance is written and locked as at
 phase 4; the build gate stays closed: no phase 5, no code. Commit, push, and `gh pr create`
-with the list of `## Open questions` as the body, `## Origin` at its top. The owner answers in
+with the criteria, then the list of `## Open questions`, as the body, `## Origin` at its top. The owner answers in
 the review, the pull request merges with the answers written into the story file, and the
 build phase starts from them in a session that runs `/ddd-ts-kit:story $0` again, which finds
 the worktree and the answers. Then stop.

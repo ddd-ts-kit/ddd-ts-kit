@@ -143,7 +143,7 @@ missing. Rows with no path between them can be built in parallel.
   same row. An id is written once and never renumbered; a row added later takes the next free
   number of its story, a row removed leaves its number unused. `status` names an id used twice
   and an id that is a bare number.
-- Keep rule details out of the table: under it, one line per slice that needs it,
+- Keep rule details out of the table (from `## Rules and examples` of the discovery when it has them, otherwise asked of the owner, never invented here): under it, one line per slice that needs it,
   `- #<id>: <invariants and failures by name>` (`- #US1.03: refuses an order without lines`), and
   for a row that changes a delivered behaviour, the tests it adapts
   (`adapts test/e2e/place-order.e2e.spec.ts`). `worker-scope` puts that line in the briefing

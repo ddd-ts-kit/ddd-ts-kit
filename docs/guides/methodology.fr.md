@@ -1,5 +1,5 @@
 [English](methodology.md) · **Français**
-<!-- translation-of: methodology.md sha256:3cbca5419f3e69a9 -->
+<!-- translation-of: methodology.md sha256:673462800e5bbaa6 -->
 
 # Méthodologie : d'une expression des besoins au code qui tourne
 
@@ -18,7 +18,7 @@ vraies.
 
 | Étape | Entrée | Artefact produit | Produit par | Finie quand |
 |---|---|---|---|---|
-| 1. Découvrir | expression des besoins, experts du domaine | `docs/architecture/discovery.md` | *skill* `discover-domain` (un *event storming* écrit) | chaque besoin apparaît comme une commande et un événement du domaine, et chaque désaccord est un point chaud listé |
+| 1. Découvrir | expression des besoins, experts du domaine | `docs/architecture/discovery.md` | *skill* `discover-domain` (un *event storming* écrit) | chaque besoin apparaît comme une commande et un événement du domaine, chaque règle a un exemple donné par le responsable, et chaque désaccord est un point chaud listé |
 | 2. Contextes | la chronologie de la découverte | `docs/architecture/contexts.md` | *skill* `bounded-contexts` | chaque contexte est un langage et un responsable, le cœur est nommé, chaque frontière est argumentée |
 | 3. Glossaires | les noms, les verbes et les faits de chaque contexte | `docs/architecture/glossary.md` avant l'amorçage, puis le `## Ubiquitous language` de chaque `CONTEXT.md` | *skill* `glossary` ; `generate ... --term` | un expert du domaine signerait chaque définition |
 | 4. Carte des contextes | les politiques et les modèles de lecture qui franchissent une frontière | `docs/architecture/context-map.md` (brouillon), puis `contexts.<name>.upstreams` dans la configuration et `docs/context-map.md` | *skill* `context-map` ; `ddd-ts-kit docs` | chaque flèche a un patron, un contrat et une raison, et il n'y a aucun cycle |
@@ -94,15 +94,35 @@ une projection, un acteur une permission.
 
 Le *skill* liste aussi les systèmes externes (ici : le fournisseur d'identité, les fournisseurs
 d'e-mail et de SMS) avec ce qui se passe quand chacun est en panne, et les règles entendues en
-chemin (« un praticien n'est jamais réservé deux fois »).
+chemin (« un praticien n'est jamais réservé deux fois »), chacune avec ses exemples.
 
 Marquez ensuite les points chauds (hot spots) : chaque endroit où deux personnes emploient un même
 mot différemment, ou où personne ne connaît la règle (« jusqu'à quand un client peut-il annuler
 sans frais ? »). Un point chaud est une question pour un expert du domaine, jamais une
 supposition.
 
+Le *skill* procède en quatre passes, chacune close avant la suivante, pour qu'un responsable qui
+n'est pas développeur ne reçoive que des questions sur des faits du métier, une à la fois quand
+l'agent peut en poser :
+
+| Passe | Ce qu'elle ajoute | Close quand |
+|---|---|---|
+| 1. Chronologie | les éléments ci-dessus | chaque besoin apparaît comme une commande et un événement de domaine |
+| 2. Exemples | pour chaque règle, un exemple qu'elle accepte et un qu'elle refuse, avec de vrais chiffres et de vraies dates | chaque règle a les deux, ou devient un point chaud |
+| 3. Complétude | les états de chaque chose que le métier suit et comment elle finit, les échéances, chaque système externe quand il est en panne, qui voit quoi | aucun état sans sortie, aucun événement sans cause |
+| 4. Relecture | « une journée de » chaque acteur principal, en prose | le responsable reconnaît son métier |
+
+Les exemples sont donnés par le responsable, jamais inventés : ils deviennent les lignes de règle
+des tranches (étape 6), et une *story* les lit avant de poser ses questions. La découverte consigne aussi,
+dans les mots du métier, ce que le système doit tenir : qui voit quoi, ce qu'il garde sur des
+personnes, s'il doit dire qui a fait quoi, si les états passés se revoient, si plusieurs
+organisations l'utilisent, les volumes. L'étape 5 déduit de ces réponses le modèle
+d'autorisation, la piste d'audit, les réponses à une personne concernée, l'*event sourcing* et le
+cloisonnement par organisation, au lieu de les demander par leur nom.
+
 **Finie quand** chaque événement a une commande et un acteur, chaque conséquence transverse est
-une politique, et les questions ouvertes sont listées.
+une politique, chaque règle a un exemple donné par le responsable, celui-ci reconnaît son métier
+dans la relecture, et les questions ouvertes sont listées.
 
 ## 2. Trouver et classer les contextes
 
@@ -223,6 +243,15 @@ un choix qui a été débattu :
 | Traçage, journaux, erreurs | [Observabilité](../tools/observability.fr.md) |
 | Plateforme de CI | [Analyse statique et pipeline](../tools/static-analysis-and-pipeline.fr.md) |
 | Lanceur de tests | [Lanceurs de tests](../tools/test-runners.fr.md) |
+
+La valeur par défaut de chaque famille est son membre éprouvé : le plus utilisé, maintenu sur une
+version courante, couvert par les suites de contrat du kit (Express, zod, PostgreSQL avec Drizzle,
+Vitest, et RabbitMQ ou Redis seulement quand un *broker* ou un cache partagé est nécessaire). Un
+responsable sans préférence l'obtient sans avoir à choisir entre des noms qu'il ne connaît pas ;
+une équipe qui exploite déjà ou préfère un autre membre pris en charge (Fastify, Prisma, Kafka,
+Keycloak, ...) le dit une fois et l'obtient. Les quatre ORM sont écrits pour PostgreSQL ; une autre base est un
+adaptateur à écrire (`--orm custom`). Le tableau du *skill*
+(`plugin/skills/bootstrap/stack-criteria.md`) donne les deux colonnes.
 
 Commencez par le minimum qui fonctionne : aucun *broker* (le bus en mémoire derrière l'outbox),
 des rôles pour l'autorisation, un seul déployable. Chacun de ces choix peut changer plus tard en
