@@ -1,5 +1,5 @@
 [English](methodology.md) · **Français**
-<!-- translation-of: methodology.md sha256:3cbca5419f3e69a9 -->
+<!-- translation-of: methodology.md sha256:113b2cf5468549f2 -->
 
 # Méthodologie : d'une expression des besoins au code qui tourne
 
@@ -101,8 +101,28 @@ mot différemment, ou où personne ne connaît la règle (« jusqu'à quand un c
 sans frais ? »). Un point chaud est une question pour un expert du domaine, jamais une
 supposition.
 
+Le *skill* procède en quatre passes, chacune close avant la suivante, pour qu'un responsable qui
+n'est pas développeur ne reçoive que des questions sur des faits du métier, une à la fois quand
+l'agent peut en poser :
+
+| Passe | Ce qu'elle ajoute | Close quand |
+|---|---|---|
+| 1. Chronologie | les éléments ci-dessus | chaque besoin apparaît comme une commande et un événement de domaine |
+| 2. Exemples | pour chaque règle, un exemple qu'elle accepte et un qu'elle refuse, avec de vrais chiffres et de vraies dates | chaque règle a les deux, ou devient un point chaud |
+| 3. Complétude | les états de chaque chose que le métier suit et comment elle finit, les échéances, chaque système externe quand il est en panne, qui voit quoi | aucun état sans sortie, aucun événement sans cause |
+| 4. Relecture | « une journée de » chaque acteur principal, en prose | le responsable reconnaît son métier |
+
+Les exemples sont donnés par le responsable, jamais inventés : ils deviennent les lignes de règle
+des tranches (étape 6) et les critères d'acceptation des *stories*. La découverte consigne aussi,
+dans les mots du métier, ce que le système doit tenir : qui voit quoi, ce qu'il garde sur des
+personnes, s'il doit dire qui a fait quoi, si les états passés se revoient, si plusieurs
+organisations l'utilisent, les volumes. L'étape 5 déduit de ces réponses le modèle
+d'autorisation, la piste d'audit, les réponses à une personne concernée, l'*event sourcing* et le
+cloisonnement par organisation, au lieu de les demander par leur nom.
+
 **Finie quand** chaque événement a une commande et un acteur, chaque conséquence transverse est
-une politique, et les questions ouvertes sont listées.
+une politique, chaque règle a un exemple donné par le responsable, celui-ci reconnaît son métier
+dans la relecture, et les questions ouvertes sont listées.
 
 ## 2. Trouver et classer les contextes
 
@@ -223,6 +243,14 @@ un choix qui a été débattu :
 | Traçage, journaux, erreurs | [Observabilité](../tools/observability.fr.md) |
 | Plateforme de CI | [Analyse statique et pipeline](../tools/static-analysis-and-pipeline.fr.md) |
 | Lanceur de tests | [Lanceurs de tests](../tools/test-runners.fr.md) |
+
+La valeur par défaut de chaque famille est son membre éprouvé : le plus utilisé, maintenu sur une
+version courante, couvert par les suites de contrat du kit (Express, zod, PostgreSQL avec Drizzle,
+Vitest, et RabbitMQ ou Redis seulement quand un *broker* ou un cache partagé est nécessaire). Un
+responsable sans préférence l'obtient sans avoir à choisir entre des noms qu'il ne connaît pas ;
+une équipe qui exploite déjà ou préfère un autre membre pris en charge (Fastify, Prisma, Kafka,
+Keycloak, ...) le dit une fois et l'obtient, à parité. Le tableau du *skill*
+(`plugin/skills/bootstrap/stack-criteria.md`) donne les deux colonnes.
 
 Commencez par le minimum qui fonctionne : aucun *broker* (le bus en mémoire derrière l'outbox),
 des rôles pour l'autorisation, un seul déployable. Chacun de ces choix peut changer plus tard en

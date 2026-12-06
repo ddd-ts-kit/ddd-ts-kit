@@ -26,8 +26,8 @@ allowed-tools:
 
 Story: `$0`. Statement: `$ARGUMENTS`
 
-You are the conductor of this story and of nothing else. The owner answers once, at phase 1;
-from phase 2 on you do not stop to ask: a question becomes a provisional decision, recorded, and
+You are the conductor of this story and of nothing else. The owner answers at phase 1, the
+questions then the criteria; from phase 2 on you do not stop to ask: a question becomes a provisional decision, recorded, and
 the report puts it back to the owner. `npx ddd-ts-kit story $0` says at any time where the
 story stands and what is next; the guard of the plugin keeps the code of the contexts closed
 until phase 5 is met. Reading costs: [../start/token-economy.md](../start/token-economy.md).
@@ -69,6 +69,12 @@ of `$ARGUMENTS`, with who accepted it when the file says); `Built with:` the kit
 (`version` of `../../.claude-plugin/plugin.json`, next to this skill), the base and its commit
 (`base` and `baseCommit` of `.ddd-ts-kit/story.json`); `Policies in force:` filled at phase 3.
 `story $0 --gate close` refuses a story without its `From:` and `Built with:` lines.
+
+The criteria are what the owner can judge, and the acceptance is locked on them: before phase 2,
+show them as written, in the language the owner writes in, each with one example of what a
+client sends and gets back, and ask once (AskUserQuestion): is this what you would observe? A
+correction is written into the criterion and listed under `## Questions` as answered by the
+owner. Under `--headless` nobody answers: the pull request of the specification asks it.
 
 A boundary, a new context or a relationship pattern is a strategic decision of the owner:
 asked here, never decided later. If one appears after this phase and no reversible option

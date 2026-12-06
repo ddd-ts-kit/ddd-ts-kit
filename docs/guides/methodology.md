@@ -92,8 +92,26 @@ Then mark the hot spots: every place where two people use one word differently, 
 nobody knows the rule ("until when may a client cancel for free?"). A hot spot is a question
 for a domain expert, never a guess.
 
+The skill works in four passes, each closed before the next, so that an owner who is not a
+developer is asked facts of the business only, one question at a time where the agent can ask:
+
+| Pass | What it adds | Closed when |
+|---|---|---|
+| 1. Timeline | the elements above | every need appears as a command and a domain event |
+| 2. Examples | for each rule, one example it accepts and one it refuses, with real figures and dates | every rule has both, or is a hot spot |
+| 3. Completeness | the states of each thing the business follows and how it ends, the deadlines, each external system when it is down, who sees what | no state without a way out, no event without a cause |
+| 4. Read back | "a day of" each main actor, in prose | the owner recognises their business |
+
+The examples are given by the owner, never invented: they become the rule lines of the slices
+(step 6) and the acceptance criteria of the stories. The discovery also records, in the words of
+the business, what the system must hold: who sees what, what it keeps about persons, whether it
+must say who did what, whether past states are shown again, whether several organisations use
+it, the volumes. Step 5 infers the authorization model, the audit trail, the answers to a data
+subject, event sourcing and tenancy from these answers instead of asking for them by name.
+
 **Done when** every event has a command and an actor, every cross-cutting consequence is a
-policy, and the open questions are listed.
+policy, every rule has an example the owner gave, the owner recognises their business in the
+read back, and the open questions are listed.
 
 ## 2. Find and classify the contexts
 
@@ -211,6 +229,14 @@ each line with a criterion you can state, and write an ADR for a choice that was
 | Tracing, logs, errors | [Observability](../tools/observability.md) |
 | CI platform | [Static analysis and pipeline](../tools/static-analysis-and-pipeline.md) |
 | Test runner | [Test runners](../tools/test-runners.md) |
+
+The default of each family is its proven member: the most used, maintained on a current
+release, covered by the contract suites of the kit (Express, zod, PostgreSQL through Drizzle,
+Vitest, and RabbitMQ or Redis only when a broker or a shared cache is needed). An owner with no
+preference gets it without being asked to choose between names they do not know; a team that
+already runs or prefers another supported member (Fastify, Prisma, Kafka, Keycloak, ...) says
+so once and gets that one, at parity. The table of the skill
+(`plugin/skills/bootstrap/stack-criteria.md`) lists both columns.
 
 Start with the least that works: no broker (the in-memory bus behind the outbox), roles for
 authorization, one deployable. Each of these can be changed later by replacing an adapter;

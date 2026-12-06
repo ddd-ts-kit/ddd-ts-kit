@@ -12,6 +12,7 @@ allowed-tools:
   - Edit
   - Skill
   - Agent
+  - AskUserQuestion
   - Bash(npx ddd-ts-kit status)
   - Bash(npx ddd-ts-kit list *)
   - Bash(npx ddd-ts-kit check *)
@@ -76,6 +77,14 @@ go on. Commit sizes: skill `ddd-ts-kit:commit-discipline`.
 - Strategic choices are the owner's: boundaries, classification, relationship patterns, stack,
   order of slices. Lay out the options with what each costs, recommend one, wait.
 - A question that changes nothing in the next artefact is not asked now.
+- Speak to the owner in the language they write in. The headings and column names of the
+  artefacts stay as the step skills give them: tools read them.
+- An owner who is not a developer (they say so, or answer "I do not know" to a technical
+  choice) is asked facts of the business only. Record `owner profile: business` under
+  `## Decisions`; from then on you take the recommended option of each technical choice (the
+  stack, a relationship pattern), record it there as provisional with what it costs to change
+  in one plain sentence, and put each closing question as what a yes commits them to
+  ("billing never changes an order: is that so?"), never in the terms of the method.
 - Going back is normal: when a later step shows a boundary is wrong, reopen step 2, say what
   changes downstream, and record why.
 - Skipping is the owner's decision, never yours, and never silent. When the owner asks to jump

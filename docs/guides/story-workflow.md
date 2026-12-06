@@ -51,7 +51,7 @@ writes the key in the intent and the path in the ticket, and `## Origin` carries
 | # | Phase | Artefact | Who decides |
 |---|---|---|---|
 | 0 | its worktree: `npx ddd-ts-kit story-scope US5 [--from <intent or incident>]` | `.worktrees/us5` on `story/us5`, `.ddd-ts-kit/story.json` (`kind`, `from`) | |
-| 1 | every question, at once | `## Origin` and `## Questions` of `docs/architecture/stories/US5.md` | the owner, once |
+| 1 | every question, at once, then the criteria read back | `## Origin`, `## Questions` and `## Acceptance criteria` of `docs/architecture/stories/US5.md` | the owner: the questions, then one yes on the criteria |
 | 2 | specification and rows | `## Acceptance criteria` (`- AC1: ...`), the rows `US5.01`, ... of `slices.md` | the session |
 | 3 | a design review of each row | `docs/architecture/reviews/US5.md`, one `## #US5.02 ...` section per row, read by `architecture-reviewer` | the session |
 | 4 | the acceptance, before any code | `test/acceptance/us5.acceptance.spec.ts` and its lock | the session |
@@ -67,7 +67,10 @@ session that starts in the worktree of a story is told the same by the guard.
 
 Phase 1 lists every question whose answer changes an artefact: a business rule the session would
 have to guess, who holds a permission, a missing term, a criterion that cannot be observed, a
-boundary. They are asked in one batch, each with a recommended option. From then on the session
+boundary. They are asked in one batch, each with a recommended option. The session then writes the
+acceptance criteria and shows them to the owner, each with one example of what a client sends
+and gets back, and asks once whether this is what they would observe: the criteria are what an
+owner who is not a developer can judge, and the acceptance is locked on them. From then on the session
 does not stop to ask: it takes the option easiest to undo, records it as `D1 (provisional)`
 with its reason, its alternatives and where it lives in the code, and goes on. The report puts
 each one back to the owner. A boundary, a new context or a relationship pattern is never

@@ -54,6 +54,9 @@ a large diff, the verdict matters more than reading every file:
    | a blurred boundary | the change belongs to another context; a payload exposing internals; a published language copied around without an anti-corruption layer |
    | an anemic aggregate, a fat handler | methods that only assign; a handler branching on business state, looping over entities, computing amounts |
    | a cross-aggregate transaction | a handler saving two aggregates |
+   | a rule kept on one path only | for each rule the change adds, list every command, job and event handler that reaches the state it guards (`describe <context>`): the rule checked in the handler of one of them, or at the birth of the aggregate and not in the intention method that changes it later |
+   | a projection or a reaction that depends on the order of arrival | a handler that assumes the other event came first, or that fails or doubles its effect on a replay; no spec for the event arriving before the one it follows |
+   | a handler that erases what another one wrote | a projection or an event handler assigning a field it does not own (a flag reset to its default, a whole row rewritten from one event) |
    | primitive obsession | `string` or `number` for money, periods, statuses, emails |
    | invalid states representable | optional fields mandatory together; a status next to nullable dates |
    | a name outside the language | a class, method or permission whose words are not in the glossary, or technical |

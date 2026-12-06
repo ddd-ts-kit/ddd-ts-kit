@@ -1,5 +1,5 @@
 [English](story-workflow.md) · **Français**
-<!-- translation-of: story-workflow.md sha256:6179d3a76175e09e -->
+<!-- translation-of: story-workflow.md sha256:4bdd23d6ebd3dddc -->
 
 # Parcours d'une story : une session par user story
 
@@ -55,7 +55,7 @@ l'intention et le chemin dans le ticket, et `## Origin` porte les deux.
 | # | Phase | Artefact | Qui décide |
 |---|---|---|---|
 | 0 | son *worktree* : `npx ddd-ts-kit story-scope US5 [--from <intention ou incident>]` | `.worktrees/us5` sur `story/us5`, `.ddd-ts-kit/story.json` (`kind`, `from`) | |
-| 1 | toutes les questions, d'un coup | `## Origin` et `## Questions` de `docs/architecture/stories/US5.md` | le responsable du projet, une fois |
+| 1 | toutes les questions, d'un coup, puis les critères relus | `## Origin`, `## Questions` et `## Acceptance criteria` de `docs/architecture/stories/US5.md` | le responsable du projet : les questions, puis un oui sur les critères |
 | 2 | spécification et lignes | `## Acceptance criteria` (`- AC1: ...`), les lignes `US5.01`, ... de `slices.md` | la session |
 | 3 | une revue de conception de chaque ligne | `docs/architecture/reviews/US5.md`, une section `## #US5.02 ...` par ligne, lue par `architecture-reviewer` | la session |
 | 4 | l'acceptation, avant tout code | `test/acceptance/us5.acceptance.spec.ts` et son verrou | la session |
@@ -72,7 +72,10 @@ session qui démarre dans le *worktree* d'une *story* reçoit la même chose de 
 La phase 1 liste chaque question dont la réponse change un artefact : une règle métier que la
 session devrait deviner, qui détient une permission, un terme manquant, un critère qui ne
 s'observe pas, une frontière. Elles sont posées en un seul lot, chacune avec une option
-recommandée. Ensuite la session ne s'arrête plus pour demander : elle prend l'option la plus
+recommandée. La session écrit alors les critères d'acceptation et les montre au responsable,
+chacun avec un exemple de ce qu'un client envoie et reçoit, et demande une fois si c'est bien ce
+qu'il observerait : les critères sont ce qu'un responsable qui n'est pas développeur peut juger,
+et l'acceptation est verrouillée sur eux. Ensuite la session ne s'arrête plus pour demander : elle prend l'option la plus
 facile à défaire, la consigne comme `D1 (provisional)` avec sa raison, ses alternatives et
 l'endroit du code où elle vit, et continue. Le rapport soumet chacune au responsable du projet.
 Une frontière, un nouveau contexte ou un patron de relation ne se décide jamais ainsi : demandé en

@@ -10,6 +10,7 @@ allowed-tools:
   - Read
   - Write
   - Edit
+  - AskUserQuestion
   - Bash(ls *)
   - Bash(git remote *)
   - Bash(npx ddd-ts-kit init *)
@@ -50,9 +51,12 @@ owner's explicit yes, and then record steps 1 to 4 as `skipped` with the reason 
 
 ## 2. Choose the stack by criteria
 
-Follow [stack-criteria.md](stack-criteria.md): infer each choice from the artefacts, the
-hints and `package.json`, and ask only what it marks as not inferable, in one batch. Show the
-resulting table (choice, value, why) and the full `init` command; the owner confirms. Record
+Follow [stack-criteria.md](stack-criteria.md): the default of each family is its proven member,
+a preference of the team among the supported ones is honoured, each other choice is inferred
+from the artefacts (the answers of the owner in `discovery.md` first), the hints and
+`package.json`, and only what it marks as not inferable is asked, in one batch. Show the
+resulting table (choice, value, why, in one plain sentence each) and the full `init` command;
+the owner confirms. Record
 the command under `## Decisions` of the plan.
 
 ## 3. Create the project
