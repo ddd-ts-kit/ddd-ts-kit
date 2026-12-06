@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:e7f156dae892b8d4 -->
+<!-- translation-of: CONTRIBUTING.md sha256:a5085fc5d4219099 -->
 
 # Contribuer
 
@@ -267,7 +267,9 @@ Un cas est un répertoire de `plugin/evals/` :
   `plugin/evals/lib/scheduling-example.sh` (l'exemple scheduling copié dans l'espace de travail
   vide de l'exécution, le `node_modules` de ce dépôt lié pour que `npx ddd-ts-kit` soit la CLI
   construite, un *commit* git) et plante ce dont le cas a besoin : une violation, une *story*,
-  un verrou ;
+  un verrou ; les cas des étapes stratégiques chargent à la place
+  `plugin/evals/lib/tool-library-drafts.sh` (les ébauches des étapes 1 à 4 d'un petit projet,
+  jusqu'où le dit `TOOL_LIBRARY_UP_TO`, sans code ni CLI) ;
 - `prompt.md` tient le *prompt*, avec `max_turns`, `timeout_seconds` et `allowed_tools` dans
   son en-tête (`Bash`, `Edit` et `Write` sont accordés à l'exécution par `--allow-tools`) ;
 - `graders/*.md`, un évaluateur par fichier : les déterministes d'abord (`tool_used` avec un
@@ -283,7 +285,7 @@ projet de référence plutôt qu'un projet à générer.
 
 **La suite est désactivée par défaut.** Elle dépense des crédits d'API : chaque cas est une
 session complète de Claude Code, lancée dans les deux bras et `--runs` fois (3 par défaut), si
-bien que les douze cas font 24 sessions avec `--runs 1` et 72 avec le défaut, et qu'une
+bien que les seize cas font 32 sessions avec `--runs 1` et 96 avec le défaut, et qu'une
 exécution nocturne de vingt cas ferait soixante sessions par nuit. Rien ne tourne sur une *pull
 request*, à heure fixe, ni dans `npm test`. Un mainteneur la lance à la main depuis l'onglet
 Actions (le *workflow* `agent-evals.yml`, `workflow_dispatch` seulement) une fois le secret
@@ -304,7 +306,8 @@ lue), `--max-cost-usd` est un plafond ferme, et `--output-dir` garde les résult
 l'arbre (`plugin/evals/results/`, le défaut, est ignoré par git mais lu par
 `npm run check:dashes`). Accorder le *shell* demande le bac à sable de Claude Code, `bubblewrap`
 et `socat` sous Linux : sans eux l'exécution est refusée plutôt que lancée sans confinement, et
-un cas qui n'accorde aucun outil (`deviation-refused`) tourne quand même. Un cas, une fois,
+un cas qui n'accorde aucun outil (`deviation-refused`), ou pas le *shell* (les cas des étapes
+stratégiques, `--allow-tools Write Edit Agent`), tourne quand même. Un cas, une fois,
 pendant que vous l'écrivez : la suite entière est l'exécution du mainteneur. La forme d'un cas se
 vérifie sans rien lancer : `claude plugin eval` n'a pas d'exécution à blanc, donc analysez chaque
 `case.yaml`, l'en-tête de chaque `prompt.md` et de chaque évaluateur avec un analyseur YAML, et
