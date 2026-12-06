@@ -1,4 +1,5 @@
 import { findingSections } from './finding-sections';
+import { isPlanFinding } from './is-plan-finding';
 import type { MergeCheck } from './merge-check';
 import type { MergeVerification } from './merge-verification';
 
@@ -54,7 +55,7 @@ function baseLine({ base, baseFrom, ours, theirs }: MergeCheck): string {
 }
 
 function nextLines({ commit, errors, ours, theirs }: MergeCheck): string[] {
-  if (errors.every(({ kind }) => kind === 'row-id-twice')) {
+  if (errors.every(({ kind }) => isPlanFinding(kind))) {
     return [];
   }
 

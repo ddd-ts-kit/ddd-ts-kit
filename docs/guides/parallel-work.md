@@ -174,12 +174,12 @@ any other.
 A file the kit does not read with certainty makes it write nothing and say, once, which names
 may be shared and who keeps them, with no line to copy; an index it cannot write makes it give
 the lines to write by hand; it gives none when it would hand a name of the trunk to another table. For the rest,
-`slices.md` merges row by row (each status the furthest of both sides), the stored-events lock
+`slices/<code>.md` merges row by row (each status the furthest of both sides), the stored-events lock
 merges by key, the drizzle-kit journal and snapshots take the trunk's side before the replay, the
 lockfile takes the trunk's side and is installed again when the branch changed `package.json`.
 
 What is left (a conflict in a source file, in a test, outside a generated region, a cell of
-`slices.md` both sides changed) stays in a merge in progress that git understands (`git status`
+`slices/<code>.md` both sides changed) stays in a merge in progress that git understands (`git status`
 shows `UU`), and the command exits 1 with, for each file, the lines of each hunk, what this branch
 and its rows did there, the commits of the trunk that touched it since the base and what they did:
 
@@ -198,11 +198,11 @@ other side, and git reports a clean merge while a whole slice of the branch (its
 route, its spec, its row marked done) is gone; the guard of the plugin refuses them to a
 sub-agent. `--continue` refuses while a path is unmerged or keeps a conflict marker, then lands
 the migrations, regenerates, and runs `verify-merge` on the uncommitted result: a line one side
-added that the result lacks, a row of `slices.md` no longer done, a test, a spec file or a
+added that the result lacks, a row of `slices/<code>.md` no longer done, a test, a spec file or a
 migration gone stops it (exit 1), with `file:line` and the side to restore it from
 (`git show ORIG_HEAD:<file>` for this branch). What the trunk itself removed or replaced since the
 base, in a file the branch did not touch since it left the trunk, is the trunk's change, not a loss.
-A row id the merged `slices.md` gives to two rows, when no side alone did (two branches each gave
+A row id the merged `slices/<code>.md` gives to two rows, when no side alone did (two branches each gave
 it to a row of their own, and each passed `plan-waves` alone), stops it too, with the line of each
 row and the side it came from: give each row its own number, in the rows that depend on it too.
 `--accept-lost` does not accept it.
@@ -339,7 +339,7 @@ It adds a worktree on the branch `build/appointments` (by default in
 from any worktree, and any other relative path starts at the project you run from), cut from
 `--base` (by default the current branch), writes `.ddd-ts-kit/worker.json` naming the context in
 it, with the rows briefed, the base and the branch, and prints the briefing of that worker: the directory it may write, the generators it may
-run, its rows of `docs/architecture/slices.md` with the rules written under the tables
+run, its rows of `docs/architecture/slices/<code>.md` with the rules written under the tables
 (`- #M1.12: refuses a booking outside working hours`), the contracts it consumes, and the base as
 the trunk of its checks. `--rows` narrows the briefing to those rows, in that order, with a note
 past two, and on a worktree that exists a row its branch wrote and the checkout you run from
@@ -442,7 +442,7 @@ Scope
   recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated
   documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.
 
-Slices, in this order (rows of docs/architecture/slices.md)
+Slices, in this order (rows of docs/architecture/slices/<code>.md)
 - #M1.31 Contacts known from identity (projection): `@Projection` over `identity.person.registered` ; ...
 - #M1.32 Send a notification for a fact of an appointment: `port notification Mailer`; ...
 - #M1.33 Plan, withdraw and send reminders: `command notification PlanReminder --aggregate Reminder --permission reminder.plan`; ...
@@ -658,7 +658,7 @@ and after two stops on one row without a new commit, split the row or ask the ow
 
 When several stories build in one context at once, which rows can start, how to group them for
 the agents, which groups can run side by side and in which order to merge is computed from
-`docs/architecture/slices.md`, not worked out by hand:
+`docs/architecture/slices/<code>.md`, not worked out by hand:
 
 ```bash
 npx ddd-ts-kit plan-waves            # the whole plan; plan-waves <context> for one context; --json for data
@@ -683,7 +683,7 @@ by wave, and in a wave the batch the most rows wait for first. For two stories i
 excerpt:
 
 ```text
-Waves (docs/architecture/slices.md): 7 rows not done, 2 waves, 6 batches
+Waves (docs/architecture/slices/US1.md): 7 rows not done, 2 waves, 6 batches
 Wave 1
   W1.1 billing (aggregate Invoice)
     #US1.02 slice "Issue invoice"
@@ -719,7 +719,10 @@ waiting, with the ids it waits for:
 ```
 
 A story or a milestone closes when `npx ddd-ts-kit story-check <code>` exits 0: its rows are done
-and no marker of its own is left. With several stories building one context at once, a marker is
+and no marker of its own is left. With `--archive` it then moves `docs/architecture/slices/<code>.md`
+to `docs/architecture/slices/archive/` with `git mv`, for the commit that closes the story: the open
+plan stays the size of the stories under way, and an archived id still resolves for a dependency,
+`cited` and `status --archived`. With several stories building one context at once, a marker is
 attributed before it blocks: to the row its text names (`TODO(review): #US1.04 <remark>`, the form
 the review writes), else to the row the commit that wrote its line names (its `Slice: <id>`
 trailer, else its message), else, not committed in a worker's worktree, to that worker's rows. A
@@ -736,7 +739,7 @@ A row that landed with a worker's branch while the slices file of the trunk does
 done is named, so that the conductor marks it:
 
 ```text
-  #US1.02 landed on the trunk (d8d281b) but is not marked done: mark it done in docs/architecture/slices.md
+  #US1.02 landed on the trunk (d8d281b) but is not marked done: mark it done in docs/architecture/slices/US1.md
 ```
 
 A row still `in progress` or `todo` whose id the `Slice:` trailer of a commit of the trunk cites,
@@ -744,10 +747,10 @@ whoever committed it, is named too, with that commit: the trailer goes on the co
 the row, as `verify-slice` prints it, so set the row done, or say why it is not (a trailer put on a
 commit that delivered only part of the row). The trunk is the base `.ddd-ts-kit/worker.json` or
 `.ddd-ts-kit/story.json` records, else origin/HEAD, origin/main, main or master, read from the
-commit that added the slices file; a commit only on the current branch is not counted.
+commit that added the first file of the plan; a commit only on the current branch is not counted.
 
 ```text
-  #US1.03 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice": set it done in docs/architecture/slices.md, or say why it is not
+  #US1.03 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice": set it done in docs/architecture/slices/US1.md, or say why it is not
 ```
 
 ## Merge order
@@ -802,7 +805,7 @@ A scheduling application with four contexts: `calendars`, `appointments`, `avail
 example application of this repository ran the same kind of plan on its own four contexts
 (`identity`, `scheduling`, `notification`, `analytics`), with `scheduling` shared by two
 workers on two aggregates: its table is
-[examples/scheduling/docs/architecture/slices.md](../../examples/scheduling/docs/architecture/slices.md).
+[examples/scheduling/docs/architecture/slices/M1.md](../../examples/scheduling/docs/architecture/slices/M1.md).
 
 ![The plan in four phases: in phase 0 one worker bootstraps the project and merges it; in phase 1 the contracts are merged in sequence, calendars before appointments; in phase 2 four workers build calendars, appointments, availability and notifications in parallel, each in its worktree; in phase 3 one worker merges in the order of the map, regenerates and adds the end-to-end specs](../assets/diagrams/parallel-work-plan.svg)
 
@@ -848,7 +851,7 @@ merge, write the migrations in sequence, then add the end-to-end specs that cros
 `npm run verify`.
 
 The plugin writes the same plan down as a table: the skill `plan-slices` produces
-`docs/architecture/slices.md`, where each row is a `contract`, a `skeleton` (an aggregate and
+`docs/architecture/slices/<code>.md`, where each row is a `contract`, a `skeleton` (an aggregate and
 its repository, whose generators also write shared files) or a `slice`, with an owner and the
 rows it depends on. Contracts and skeletons belong to the conductor, slices to the worker of
 their context, and only the conductor edits the file. `npx ddd-ts-kit status` reads it back:

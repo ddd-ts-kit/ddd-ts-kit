@@ -1,16 +1,18 @@
 import { DERIVED_FILES } from '../derived/derived-files';
+import { SLICES_FILE, STORY_PLANS } from '../progress/plan-files/plan-places';
 import { KIT_FOLDER } from '../workspace/kit-folder';
 
 /** The lockfiles of the package managers a project of the kit can use. */
 const LOCKFILES = ['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb'];
 
 /**
- * What the merge leaves out on top of the files `npm run regenerate` writes again: the slices and
- * plan files the conductor edits at the merge, the state of the kit in a worktree, the migrations,
+ * What the merge leaves out on top of the files `npm run regenerate` writes again: the files of the slices
+ * and the plan the conductor edits at the merge, the state of the kit in a worktree, the migrations,
  * renamed from working ones, and the lockfiles.
  */
 const MERGE_ONLY = [
-  'docs/architecture/slices.md',
+  SLICES_FILE,
+  `${STORY_PLANS}/**`,
   'docs/architecture/plan.md',
   `${KIT_FOLDER}/**`,
   '**/migrations/**',

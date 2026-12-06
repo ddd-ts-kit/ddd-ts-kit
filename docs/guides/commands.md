@@ -27,7 +27,7 @@ The realistic sequence for an order-taking service, each line in the order it is
 | 1 | `/ddd-ts-kit:start We take orders from shops and bill them monthly` | `docs/architecture/plan.md`, then `discovery.md`, `contexts.md`, the glossary and the context map, one step per turn, each closed on your yes |
 | 2 | `/ddd-ts-kit:bootstrap` (or `npx ddd-ts-kit init`, `npm install`, `npm run verify`) | the project, green before any business code |
 | 3 | `npx ddd-ts-kit generate context ordering --classification core --term "Order=A shop's request to buy products" --term "Place=To submit an order"` | `src/contexts/ordering/` and its `CONTEXT.md` with the glossary |
-| 4 | `/ddd-ts-kit:plan-slices` | `docs/architecture/slices.md`: `PlaceOrder` first |
+| 4 | `/ddd-ts-kit:plan-slices` | `docs/architecture/slices/<code>.md`: `PlaceOrder` first |
 | 5 | `/ddd-ts-kit:use-case PlaceOrder`, which runs `generate aggregate ordering Order`, `generate repository ordering Order`, `generate command ordering PlaceOrder --permission order.place --aggregate Order --creates`, `generate route ordering PlaceOrder --method POST --path /orders`, `generate e2e ordering PlaceOrder` | the files, their specs and fakes, and the `TODO(domain)` places to fill |
 | 6 | `npx ddd-ts-kit todo ordering` | what is left to write in the slice, as `file:line` |
 | 7 | `npm run db:generate place-order`, `npm run docs:generate` | the migration of the new table, the OpenAPI contract with `POST /orders` |
@@ -103,14 +103,14 @@ path). A field of another type, the `readonly string[]` of the products for one,
 | `npx ddd-ts-kit worktree <name>` | the worktree of any piece of work that is neither a story nor a worker: `.worktrees/<name>` on `work/<name>` cut from `origin/main`, installed | before writing the code of a context from the main checkout of the trunk, which the guard refuses in a project `init` created | the worktree, its branch and its install | work there, commit, open its pull request |
 | `npx ddd-ts-kit story [<code>] [--gate build\|close]` | the phases of a story and the next step; `build` opens its code, `close` its pull request | at any time in the worktree of a story | a short text, `--json` for data; exits 1 while the gate is not met | do the next step |
 | `npx ddd-ts-kit digest --base <ref>` | what the branch changes, for its reviewer: per context the use cases, permissions and the roles that hold them, routes and their error codes, events and ports added, changed or removed since the merge base; the new spec titles; the files to review in reading order, the generated ones apart | at the close of a story, into `## Report`; at the top of its pull request | about thirty lines of Markdown, `--json` for data; exits 2 outside git or on an unknown ref | the reviewer reads it before the diff |
-| `/ddd-ts-kit:plan-slices` | the work as vertical slices, ordered, with their generator commands | step 6, after the bootstrap | `docs/architecture/slices.md` | `/ddd-ts-kit:use-case` |
+| `/ddd-ts-kit:plan-slices` | the work as vertical slices, ordered, with their generator commands | step 6, after the bootstrap | `docs/architecture/slices/<code>.md` | `/ddd-ts-kit:use-case` |
 | `npx ddd-ts-kit cited --rows <id> --base origin/main` | the names the design of a row cites as code that the trunk does not have: removed by its history (with the commit and what replaced them), refused by the canonical tree, or close to a name it gained since the line was written; planned names stay silent | before building a row alone, before committing a design review | one line per name, `--json` for data; exits 0 | build on what the trunk has, and correct the document on the trunk |
 | `npx ddd-ts-kit generate acceptance <story>`, then `npx ddd-ts-kit acceptance <story> --lock` | the acceptance spec of a story, one `it.todo` per criterion of `docs/architecture/stories/<story>.md`, to write as scenarios wrapped in `pending(...)`; the lock records them, after which a scenario changes only with its criterion, and a criterion or a scenario whose criteria stayed only with a verdict of the `acceptance-judge` agent | before the first row of code of a story | `test/acceptance/<story>.acceptance.spec.ts` and its `.lock.json` | `npx ddd-ts-kit acceptance <story> --gate written`, then the rows |
 | `npx ddd-ts-kit acceptance [<story>] [--gate written\|passing]` | the scenarios of each story against its rows and criteria: left to write, pending, drifted from the lock, inconsistent, and the amendments to validate | before the code of a story (`written`), before closing it (`passing`) | a short text, `--json` for data; exits 1 while the gate is not met | write, lock, build, or report the amendments |
 | `/ddd-ts-kit:use-case <UseCase>` | one slice end to end, test first | for each row of the slices | domain, handler, route and specs, filled | `npm run verify` |
 | `npx ddd-ts-kit generate <kind> ...` | one file of a role with its spec, fake and registration (list below); `--module <module>` writes into a module of the model, and is required in a context that declares modules | whenever a file of a role is needed, never by hand | the file and the `TODO(domain)` places, `--json` for the list | fill the places, then `todo` |
 | `npx ddd-ts-kit todo [<context>]` | each `TODO(domain)`, `TODO(platform)`, `it.todo` and `TODO(review)` left, in the code, the pages, the files of `prisma/schema/` (under the context of the file or of the model), the migrations and the configuration at the root | before closing a slice, a story or a milestone | `file:line` entries, with their first words only under `--brief` | write them, then `npm test`; settle each `TODO(review)` or dismiss it with `generate adr` before the story or milestone is closed |
-| `npx ddd-ts-kit story-check <code> [--strict]` | whether a story or a milestone (`M1` for the rows `M1.*`) can close: every row `done`, no marker of its own left, a marker being its own when its text, the commit that wrote it or the worker holding it names one of its rows, or when it belongs to no row in a context no other open story works in | before a story or a milestone is declared closed; `status` names one whose rows are done while markers keep it open | one line when it can close; else each blocker with why it is the story's, its `file:line` and its fix, then the unattributed markers it lists without blocking; exits 0, 1, or 2 on an unknown code | handle each blocker or dismiss it with `generate adr`, then delete the marker; name the row in an unattributed one (`TODO(review): #M1.03 ...`) |
+| `npx ddd-ts-kit story-check <code> [--strict] [--archive]` | whether a story or a milestone (`M1` for the rows `M1.*`) can close: every row `done`, no marker of its own left, a marker being its own when its text, the commit that wrote it or the worker holding it names one of its rows, or when it belongs to no row in a context no other open story works in | before a story or a milestone is declared closed; `status` names one whose rows are done while markers keep it open | one line when it can close, then, with `--archive`, the move of its plan to `docs/architecture/slices/archive/` (`git mv`, for your commit); else each blocker with why it is the story's, its `file:line` and its fix, then the unattributed markers it lists without blocking; exits 0, 1, or 2 on an unknown code | handle each blocker or dismiss it with `generate adr`, then delete the marker; name the row in an unattributed one (`TODO(review): #M1.03 ...`) |
 | `npx ddd-ts-kit measures [--since <date>] [--story <code>]` | what the loop of each story cost and left, from git and `docs/architecture/`: design, build and lead time, the requirements changed after the build started, the provisional decisions, the compromises, the review markers settled and the findings repeated across stories, the verification, the stories built at the same time, the origin, the incidents repeated; then the medians of the period; `--by-author` only when the team agreed on it | once a month, by whoever tunes the setup; before a retrospective | one line per story and the medians, `--json` for a dashboard; exits 0 | a repeated remark becomes a line of `AGENTS.md` or a rule of the config; a long design time, a question asked earlier |
 | `/ddd-ts-kit:parallel-work` | splits the slices between workers, one context each | when several agents or people build at once | a briefing per worker, `npx ddd-ts-kit worker-scope <context>` worktrees, with the documents of each row's design and the names they cite the trunk does not have | each worker's `use-case` |
 | `npx ddd-ts-kit prepare-row <id> --worktree <path>` | every `generate` command of the `Start with` cell of a slice row, the generators a worker may not run (shared files) included, run in the worker's worktree and committed on its branch in one commit, `chore(<context>): prepare row #<id>, <slice>` | by the conductor, after `worker-scope` and before launching the worker on that row | the commit and its files; run again, "nothing left to generate"; `--json` for data | launch the worker; when it reports a change of the stored state, generate its working migration in its worktree (`db:generate working-<what>`, `migrations/working-<what>` on TypeORM) and commit it |
@@ -149,8 +149,8 @@ path). A field of another type, the `readonly string[]` of the products for one,
 | Command or skill | Does | When | Produces | Then |
 |---|---|---|---|---|
 | `/ddd-ts-kit:quality-gate`, `npm run verify` | every gate of the pipeline, fixed at the root cause | before opening the pull or merge request | a green gate | the request |
-| `npx ddd-ts-kit merge-trunk` | brings the trunk into the branch as one merge commit computed from the branch's own diff (from where it landed after a squash): derived files, the package.json of each client (at the higher of both versions), generated regions and registries, `slices.md` rows, drizzle meta, the lockfile and the stored-events lock settled, migrations replayed (renamed with `--to-land`), decision records renumbered, regenerate (and `db:client` on Prisma when the merge changed a schema), then `verify-merge` on the result | a worker: to bring the trunk in, never `git merge` alone; the conductor: `--to-land --cwd <worktree>` just before the squash merge | one merge commit with `Merge-Base:`, `Trunk:` and `Landed:` trailers; or a merge in progress with each hunk left, what each side did there, exit 1 | resolve each hunk, `git add`, `merge-trunk --continue` (`--accept-lost` for a removal decided on purpose, `--abort` to undo, which restores the derived files it regenerated; `--continue` says when the trunk moved since the merge started), then `npm run verify` |
-| `npx ddd-ts-kit verify-merge` | what the merges of the branch lost, read from git alone: a line one side added, a row done, a test, a spec file, a migration, a conflict marker, and a row id the merged `slices.md` gives to two rows | merge-trunk runs it before its commit; after a merge made otherwise, or of a squash with `--theirs <head>`; the pre-push hook (`--warn`) and `verify-slice` run it too, as a warning in this version: a later minor version blocks | the findings of each merge, with `file:line` and the side that held them; nothing without a merge; exit 1 on an error, 0 with `--warn` | restore each one from its side, give its own number to each row that shares one (no trailer accepts that), or record a removal decided on purpose with a `Lost-Accepted: <file:line>` trailer (merge-trunk writes `<file>@<side>#<hash>` for a line its settle of a Drizzle index takes out, and names the lines it writes there in `Kit-Written:`; on TypeORM it writes no name) |
+| `npx ddd-ts-kit merge-trunk` | brings the trunk into the branch as one merge commit computed from the branch's own diff (from where it landed after a squash): derived files, the package.json of each client (at the higher of both versions), generated regions and registries, `slices/<code>.md` rows, drizzle meta, the lockfile and the stored-events lock settled, migrations replayed (renamed with `--to-land`), decision records renumbered, regenerate (and `db:client` on Prisma when the merge changed a schema), then `verify-merge` on the result | a worker: to bring the trunk in, never `git merge` alone; the conductor: `--to-land --cwd <worktree>` just before the squash merge | one merge commit with `Merge-Base:`, `Trunk:` and `Landed:` trailers; or a merge in progress with each hunk left, what each side did there, exit 1 | resolve each hunk, `git add`, `merge-trunk --continue` (`--accept-lost` for a removal decided on purpose, `--abort` to undo, which restores the derived files it regenerated; `--continue` says when the trunk moved since the merge started), then `npm run verify` |
+| `npx ddd-ts-kit verify-merge` | what the merges of the branch lost, read from git alone: a line one side added, a row done, a test, a spec file, a migration, a conflict marker, and a row id the merged `slices/<code>.md` gives to two rows | merge-trunk runs it before its commit; after a merge made otherwise, or of a squash with `--theirs <head>`; the pre-push hook (`--warn`) and `verify-slice` run it too, as a warning in this version: a later minor version blocks | the findings of each merge, with `file:line` and the side that held them; nothing without a merge; exit 1 on an error, 0 with `--warn` | restore each one from its side, give its own number to each row that shares one (no trailer accepts that), or record a removal decided on purpose with a `Lost-Accepted: <file:line>` trailer (merge-trunk writes `<file>@<side>#<hash>` for a line its settle of a Drizzle index takes out, and names the lines it writes there in `Kit-Written:`; on TypeORM it writes no name) |
 | `npx ddd-ts-kit affected --base origin/main` | the contexts a change reaches through the context map | in the pipeline; locally to see what it will run | filters for the tests and the linter | the pipeline |
 | agent `architecture-reviewer` | a read-only review of the diff against the rules | before merging a slice | findings with file and line | fixes, then merge |
 
@@ -311,12 +311,12 @@ Usage
   ddd-ts-kit generate [<kind>] --help [--json]
   ddd-ts-kit list [--context <name>]
   ddd-ts-kit describe <context>
-  ddd-ts-kit status [--workers | --ready]
+  ddd-ts-kit status [--workers | --ready] [--archived]
   ddd-ts-kit doctor [--strict] [--since <version>]
   ddd-ts-kit todo [<context>] [--brief]
   ddd-ts-kit drafts-check [--dir <path>]
   ddd-ts-kit plan-waves [<context>] [--ready]
-  ddd-ts-kit story-check <code> [--strict]
+  ddd-ts-kit story-check <code> [--strict] [--archive]
   ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
   ddd-ts-kit worker-scope <context> [--base <ref>] [--rows <id,...>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
   ddd-ts-kit worker-scope <context> --resume [--worktree <path> | --branch <name>] [--fresh]
@@ -508,13 +508,15 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
   lint             the ESLint of the project (lint and ci:lint run it): fails on an error, and on a warning
                    as on an error; --format and --fix as ESLint
   describe         one context as facts: use cases, routes, events, ports, policies, gateways, dependencies
-  status           the next step of docs/architecture/plan.md, the slices of docs/architecture/slices.md by
-                   status and by owner, each row not done ready on the trunk (its dependencies done), ready
+  status           the next step of docs/architecture/plan.md, the rows of the plan (docs/architecture/slices/
+                   <code>.md and slices.md, the archive left out unless --archived) by status and by owner,
+                   a row not done that a merge carried into the archive, each row not done ready on the trunk
+                   (its dependencies done, an archived one counted), ready
                    on a branch (the others briefed to a worker with commits ahead of its base) or waiting
                    (with the ids it waits for), a row that landed with a worker's branch but is not marked done,
                    a row not done whose id the Slice: trailer of a commit of the trunk cites, the trailer
                    closing its row (the base of .ddd-ts-kit/worker.json or story.json, else origin/HEAD,
-                   origin/main, main or master, read from the commit that added slices.md), with that commit,
+                   origin/main, main or master, read from the commit that added the plan), with that commit,
                    and the TODO(domain), TODO(platform), it.todo and TODO(review) left in each context, and
                    each story or milestone whose rows are all done while markers of its own keep it open (see
                    story-check, whose git blame it runs on those markers only); --workers shows instead each
@@ -566,7 +568,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    check cannot find. Whether each word of the timeline is defined in the glossary is not
                    checked. Reads only: each finding as file:line with its fix; exits 1 on an error, 2 when
                    the folder holds none
-  plan-waves       the rows of slices.md not done, of the project or of one context, in waves (wave 1: every
+  plan-waves       the rows of the plan not done, of the project or of one context, in waves (wave 1: every
                    dependency done; wave n: the others in earlier waves), each wave cut into batches of one
                    owner, one or two rows on one aggregate, with the worker-scope command that briefs each,
                    the batches of a wave likely to touch the same files (same aggregate in Start with, or
@@ -587,7 +589,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    counts the later waves in one line
   story-check      whether a story or a milestone can close, <code> being the start of the ids of its rows
                    (M1 for M1.01, M1.02: the id without its last .<number>): every row of it done in
-                   slices.md (the others listed with their status), and no marker of its own left
+                   the plan (the others listed with their status), and no marker of its own left
                    (TODO(domain), TODO(platform), it.todo, TODO(review)). A marker is attributed to
                    rows: those its text names (#M1.03 or M1.03, word-bounded), else those of the commit
                    that wrote its line (git blame, once per file; its Slice: trailer, else the row ids
@@ -606,10 +608,12 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    (its Slice: trailer, else its message naming a row or the story) that changes a
                    migration or a container file (the paths the change-reference hook of the regulated
                    profile watches) without a Change: <id> trailer is listed, with its files, and blocks
-                   under agents.profile regulated or with --strict. Reads only: exits 0 when it can
-                   close, 1 listing what keeps it open, 2 on a code no row carries or without slices.md
+                   under agents.profile regulated or with --strict. Reads only; with --archive, once it can
+                   close, moves the plan of the story to docs/architecture/slices/archive/<code>.md (git mv,
+                   its translations with it, for your commit). Exits 0 when it can close, 1 listing what keeps
+                   it open, 2 on a code no row carries, the archive counted, or without a plan
   acceptance       the acceptance scenarios of each story (test/acceptance/<story>.acceptance.spec.ts) against
-                   its rows in slices.md and the criteria of docs/architecture/stories/<story>.md: the rows and
+                   its rows in the plan and the criteria of docs/architecture/stories/<story>.md: the rows and
                    criteria each scenario names (#US5.02 AC1 in its title), the scenarios left to write
                    (it.todo), those wrapped in pending(...) of @ddd-ts-kit/testing/e2e until their code is
                    built, and what is inconsistent (no row, an unknown row or criterion, a scenario skipped,
@@ -631,7 +635,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
   worker-scope     a git worktree on the branch build/<context> (by default .worktrees/<context>, see worktree),
                    cut from --base <ref> (by default the current branch, refused from a worker's worktree), its
                    .ddd-ts-kit/worker.json, and the briefing of the worker of that context; --rows <id,...>
-                   briefs those rows of slices.md only, with their rules, the documents of their design and
+                   briefs those rows of the plan only, with their rules, the documents of their design and
                    the names that design cites the base does not have (see cited), and by default the first
                    batch plan-waves cuts for the context (one or two rows on one aggregate), a note naming the
                    next; a worktree it creates gets the clean install of the package manager (npm ci), its
@@ -640,7 +644,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
   --here           worker-scope in the worktree of a story (.ddd-ts-kit/story.json): writes the scope of the
                    next agent in place, its base the base of the story, and prints its briefing; no
                    worktree, branch or install of its own; the agents of a story run one after the other
-  prepare-row      the conductor's step before a worker starts a slice row of slices.md: runs every generate
+  prepare-row      the conductor's step before a worker starts a slice row of the plan: runs every generate
                    command of its Start with cell, without --local-only, in the worktree of the worker
                    (--worktree <path>, by default the current checkout), the shared files they write included
                    (roles, registries, composition), and commits what they wrote on its branch, one commit
@@ -674,7 +678,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    a context in the main checkout of the trunk, and in a worktree of .worktrees/ without
                    its own node_modules
   story            where a story stands, phase by phase: its specification and criteria
-                   (docs/architecture/stories/<story>.md), its rows in slices.md, a design review section
+                   (docs/architecture/stories/<story>.md), its rows in the plan, a design review section
                    per row not done (docs/architecture/reviews/<story>.md, ## #<id>), its acceptance written
                    and locked, its rows done, its acceptance passing, its trunk merged in, its ## Origin
                    (From: and Built with:), its ## Report with ### Digest (what digest prints) then
@@ -722,7 +726,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    the code does not have: those the history of --base removed (with the commit and the
                    successor), the places the canonical tree refuses, and a name never there whose close
                    name of the same part arrived after the line was written; planned names stay silent.
-                   The design of a row: its cells and rule lines in slices.md, a section of a document of
+                   The design of a row: its cells and rule lines in the plan, a section of a document of
                    docs/architecture whose heading names it, a document that names it or that its rule
                    line links to. Default: every row not done, of the context when given, at the current
                    branch. --removed-since <ref>: the names a change removes, from the merge base to the
@@ -733,14 +737,14 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    squash commit takes --theirs <head of the branch it took in>. Errors: a line one side
                    added or both kept missing from the result (whitespace, a line laid out again, a move
                    to another file and imports merged into one statement aside), a file neither side
-                   deleted gone from the result, a row of slices.md done on one side and no longer done or
+                   deleted gone from the result, a row of the plan done on one side and no longer done or
                    gone, a test title or a spec file of one side gone, a migration of one side whose
                    description (name without number and working-) the result lacks, a conflict marker, a
-                   row id of slices.md the merge gives to two rows, one side alone not (no trailer accepts it);
+                   row id of the plan the merge gives to two rows, one side alone not (no trailer accepts it);
                    warnings: a line one side removed brought back, a line one side wrote where the other
                    changed the same lines or deleted the file (the merge chose), a line the merge replaced
                    by lines of its own. Derived files, files a tool says it wrote, migrations, lockfiles
-                   and slices.md are left out of the lines. The base is --merge-base, else the Merge-Base:
+                   and the plan are left out of the lines. The base is --merge-base, else the Merge-Base:
                    trailer of the merge, else git merge-base; entries of a Lost-Accepted: <file:line>,...
                    trailer, or <file>@<side>#<hash> as merge-trunk writes what its Drizzle settle takes out,
                    are listed and never fail, nor what a later commit restored; the lines a Kit-Written:
@@ -755,7 +759,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    a worker, then origin/HEAD, then origin/main; nothing is fetched) into the
                    branch as one merge commit computed from the branch's own diff: from the newest commit of
                    the branch the trunk holds (--since; else the commit whose patch, derived files,
-                   migrations, slices.md, plan.md and lockfiles left out, is one commit of the trunk, on this
+                   migrations, the files of the slices, plan.md and lockfiles left out, is one commit of the trunk, on this
                    branch or a branch it shares commits with; else the base recorded for the worker when its
                    lines are on the trunk; else git merge-base). Settles derived files and drizzle-kit meta
                    (trunk side), the package.json of a client (trunk side, at the higher of both versions;
@@ -765,7 +769,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    the two sides merged one by one, the region merged declaration by declaration, one the
                    two sides do not agree on left to you as one hunk; a region not read with certainty is
                    merged by lines as before, one the kit merges neither way is left as git wrote it),
-                   slices.md row by row (the furthest
+                   the files of the plan row by row (the furthest
                    status), the stored-events lock by key, the lockfile
                    (trunk side, installed again when the branch changed package.json); the rest is left in a
                    merge in progress git understands, with what each side did (exit 1). Then, or on

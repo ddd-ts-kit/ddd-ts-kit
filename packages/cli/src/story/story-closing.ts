@@ -1,3 +1,4 @@
+import type { StoryArchive } from './archive-story';
 import type { AttributedMarker } from './attributed-marker';
 import type { DesignDeparture } from './design-departure';
 import type { UnreferencedCommit } from './unreferenced-commit';
@@ -6,7 +7,7 @@ import type { UnreferencedCommit } from './unreferenced-commit';
 export interface StoryClosing {
   /** Its code, the start of the ids of its rows: `M1` for `M1.01`, `M1.02`. */
   readonly story: string;
-  /** The ids of its rows, in the order of the slices file. */
+  /** The ids of its rows, in the order of the plan. */
   readonly rows: readonly string[];
   /** The contexts of the project its rows belong to. */
   readonly contexts: readonly string[];
@@ -30,6 +31,8 @@ export interface StoryClosing {
   readonly regulated: boolean;
   /** True when every row is done, no marker of its own is left, no done row departed from its design unsaid, and, held to it, no commit lacks its change reference. */
   readonly canClose: boolean;
+  /** With `--archive`, once it can close, the move of its plan to the archive; absent otherwise, or when it is archived already. */
+  readonly archive?: StoryArchive;
 }
 
 /** A row of the story not done yet. */

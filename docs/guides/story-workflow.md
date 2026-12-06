@@ -52,7 +52,7 @@ writes the key in the intent and the path in the ticket, and `## Origin` carries
 |---|---|---|---|
 | 0 | its worktree: `npx ddd-ts-kit story-scope US5 [--from <intent or incident>]` | `.worktrees/us5` on `story/us5`, `.ddd-ts-kit/story.json` (`kind`, `from`) | |
 | 1 | every question, at once, then the criteria read back | `## Origin`, `## Questions` and `## Acceptance criteria` of `docs/architecture/stories/US5.md` | the owner: the questions, then one yes on the criteria |
-| 2 | specification and rows | `## Acceptance criteria` (`- AC1: ...`), the rows `US5.01`, ... of `slices.md` | the session |
+| 2 | specification and rows | `## Acceptance criteria` (`- AC1: ...`), the rows `US5.01`, ... of `slices/<code>.md` | the session |
 | 3 | a design review of each row | `docs/architecture/reviews/US5.md`, one `## #US5.02 ...` section per row, read by `architecture-reviewer` | the session |
 | 4 | the acceptance, before any code | `test/acceptance/us5.acceptance.spec.ts` and its lock | the session |
 | 5 | the build gate: `npx ddd-ts-kit story US5 --gate build` | the guard opens the code of the contexts | |
@@ -236,7 +236,7 @@ each row; the guard says it at session start, and once per file when the session
 another story changes. The session keeps its rows off what another story changes when it can,
 otherwise records which one lands first. Each branch brings the trunk in before its pull
 request with `npx ddd-ts-kit merge-trunk --trunk <base>`: the files shared by construction
-(generated documents, registries, migrations, `slices.md`) merge as [parallel work](parallel-work.md)
+(generated documents, registries, migrations, `slices/<code>.md`) merge as [parallel work](parallel-work.md)
 says, the rest is left to the session; the second story to land settles the conflict the two
 share. The pull requests merge one after the other, each on a green trunk.
 

@@ -1,8 +1,8 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { markdownUnder } from '../check/project/markdown-under';
-import { SLICES_FILE } from '../progress/read-slices';
+import { isPlanFile } from '../progress/plan-files/is-plan-file';
+import { planFiles } from '../progress/plan-files/plan-files';
 import type { Slice } from '../progress/slice';
+import { Workspace } from '../workspace';
 import type { DocumentPart } from './document-part';
 import { partsOfDocument } from './parts-of-document';
 import { partsOfSlices } from './parts-of-slices';
@@ -13,19 +13,27 @@ const ARCHITECTURE_DOCS = 'docs/architecture';
 const TRANSLATION = /^(.*)\.[a-z]{2}(?:-[A-Za-z]{2})?\.md$/;
 
 /**
- * Every part of the design of the project, each with the rows of the slices table it belongs
- * to: the cells and rule lines of each row in the slices file, then the parts of the other
- * Markdown files of docs/architecture. Left out: the slices file read as a document, the
- * documents written before the bootstrap, and a translation whose original is there.
+ * Every part of the design of the project, each with the rows of the slices tables it belongs
+ * to: the cells and rule lines of each row in the files of the plan, the archive with them, then
+ * the parts of the other Markdown files of docs/architecture. Left out: the files of the plan read
+ * as documents, the documents written before the bootstrap, and a translation whose original is there.
  */
 export function rowDocuments(root: string, slices: readonly Slice[]): DocumentPart[] {
+  const ws = new Workspace(root, false);
+  const textOf = (file: string): string => ws.read(file) ?? '';
   const ids = [...new Set(slices.map((row) => row.id))];
-  const { parts, links } = partsOfSlices(textOf(root, SLICES_FILE), ids);
+  const plans = planFiles(ws, { archived: true }).map((file) => partsOfSlices(file, textOf(file), ids));
+
+  const links = new Map<string, string[]>();
+
+  for (const [document, rows] of plans.flatMap((plan) => [...plan.links])) {
+    links.set(document, [...(links.get(document) ?? []), ...rows]);
+  }
 
   return [
-    ...parts,
+    ...plans.flatMap(({ parts }) => parts),
     ...designDocuments(root).flatMap((document) =>
-      partsOfDocument({ path: document, text: textOf(root, document) }, ids, links.get(document) ?? []),
+      partsOfDocument({ path: document, text: textOf(document) }, ids, links.get(document) ?? []),
     ),
   ];
 }
@@ -38,14 +46,6 @@ function designDocuments(root: string): string[] {
     const original = TRANSLATION.exec(document)?.[1];
     const translation = original !== undefined && known.has(`${original}.md`);
 
-    return document !== SLICES_FILE && !document.startsWith(`${ARCHITECTURE_DOCS}/before-bootstrap/`) && !translation;
+    return !isPlanFile(document) && !document.startsWith(`${ARCHITECTURE_DOCS}/before-bootstrap/`) && !translation;
   });
-}
-
-function textOf(root: string, file: string): string {
-  try {
-    return fs.readFileSync(path.join(root, file), 'utf8');
-  } catch {
-    return '';
-  }
 }

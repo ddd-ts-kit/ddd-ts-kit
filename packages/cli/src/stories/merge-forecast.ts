@@ -6,7 +6,7 @@ export interface MergeForecast {
   readonly ref: string;
   /** The commits of `ref` the branch it is merged into does not hold. */
   readonly behind: number;
-  /** The conflicted paths `merge-trunk` settles: derived files, rows of slices.md, registries, the lockfile. */
+  /** The conflicted paths `merge-trunk` settles: derived files, rows of the plan, registries, the lockfile. */
   readonly settled: readonly ForecastPath[];
   /** The conflicted paths left to a person. */
   readonly byHand: readonly ForecastPath[];

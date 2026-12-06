@@ -3,7 +3,7 @@ name: plan-slices
 description: >-
   Use after the bootstrap, when asked what to build first, to order or size the work, or
   before splitting it between agents or people. Vertical slices per bounded context ordered,
-  with owners, in docs/architecture/slices.md.
+  with owners, one file per story or milestone in docs/architecture/slices/.
 argument-hint: "[context, or nothing for all]"
 allowed-tools:
   - Read
@@ -22,7 +22,8 @@ allowed-tools:
 Scope: `$ARGUMENTS`
 
 Inputs: `docs/architecture/discovery.md` (the timeline) and `npx ddd-ts-kit list`
-(what exists). Output: `docs/architecture/slices.md`. The order is the owner's decision.
+(what exists). Output: `docs/architecture/slices/<code>.md`, one file per story or milestone
+(`US5.md` for the rows `US5.*`). The order is the owner's decision.
 
 ## 1. Cut
 
@@ -58,8 +59,11 @@ missing. Rows with no path between them can be built in parallel.
 
 ## 3. Write the artefact
 
+In `docs/architecture/slices/US1.md` (a project that still keeps one `docs/architecture/slices.md`
+is read as before; `npx ddd-ts-kit apply-moves` splits it):
+
 ```markdown
-# Slices
+# US1
 
 | # | Context | Kind | Slice | Start with | Depends on | Owner | Status |
 |---|---|---|---|---|---|---|---|
@@ -127,22 +131,23 @@ missing. Rows with no path between them can be built in parallel.
 - `Status` is `todo`, `in progress`, `done`. A row is `done` when the started application does
   what it says, not when the specs on fakes pass: `check` must report no `authz/granted`,
   `authz/system-actor-granted` nor `scheduling/job-registered` for the permission, job or system
-  actor the row adds. Only the conductor edits this file: a worker
+  actor the row adds. Only the conductor edits the plan: a worker
   reports, the conductor marks the row at the merge. A story or a milestone is closed when
-  `npx ddd-ts-kit story-check <code>` exits 0: its rows are `done` and no marker of its own is
+  `npx ddd-ts-kit story-check <code>` exits 0 (with `--archive` it moves the file to
+  `docs/architecture/slices/archive/`: commit the move): its rows are `done` and no marker of its own is
   left, a marker being its own when its text or the commit that wrote it names one of its rows
   (skill `ddd-ts-kit:quality-gate`). `status` names a story whose rows are all done while
   markers of its own keep it open.
 - Keep the eight column names as they are: `npx ddd-ts-kit status` reads every table with this
-  header, in the order of the file (slices by status and by owner), and `worker-scope` puts the
-  `todo` rows of an owner in its briefing. One table per story or milestone is fine.
+  header, in every file of the plan (slices by status and by owner; the archive with `--archived`),
+  and `worker-scope` puts the `todo` rows of an owner in its briefing.
 - `#` is the code of the story or milestone, then a number within it: `US5.03`, `M2.07` (the
   code is the id without its last `.<number>`: `story-check US5` reads the rows `US5.*`). Never
   one sequence across stories: when a story is cut or a row inserted, the numbers after it
   slide, and the ids that briefings, commits, reports and `Depends on` carry stop meaning the
-  same row. An id is written once and never renumbered; a row added later takes the next free
-  number of its story, a row removed leaves its number unused. `status` names an id used twice
-  and an id that is a bare number.
+  same row. An id is written once and never renumbered, nor taken again once archived; a row added
+  later takes the next free number of its story, a row removed leaves its number unused. `status`
+  names an id used twice across the files and the archive, and an id that is a bare number.
 - Keep rule details out of the table (from `## Rules and examples` of the discovery when it has them, otherwise asked of the owner, never invented here): under it, one line per slice that needs it,
   `- #<id>: <invariants and failures by name>` (`- #US1.03: refuses an order without lines`), and
   for a row that changes a delivered behaviour, the tests it adapts

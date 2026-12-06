@@ -9,7 +9,7 @@ import { CliError } from '../cli-error';
 import { knownCommit } from '../commit/known-commit';
 import { runGit } from '../commit/run-git';
 import { readConfig } from '../config';
-import { readSlices, SLICES_FILE } from '../progress/read-slices';
+import { readSlices } from '../progress/read-slices';
 import type { Slice } from '../progress/slice';
 import { Workspace } from '../workspace';
 import { defineCommand } from './command';
@@ -34,7 +34,7 @@ export const citedCommand = defineCommand({
     const root = args.projectRoot;
     const { config } = readConfig(root);
     const [asked] = args.positionals;
-    const slices = readSlices(new Workspace(root, false)) ?? [];
+    const slices = readSlices(new Workspace(root, false), { archived: true }) ?? [];
     const ids = rowsOption(args.text('rows')).rows;
     const rows = chosenRows(slices, asked === undefined ? undefined : knownContext(config, asked), ids);
     const since = args.text('removed-since');
@@ -81,7 +81,7 @@ function chosenRows(
 
   if (unknown !== undefined) {
     throw new CliError(
-      `Row #${unknown} is not in ${SLICES_FILE}.`,
+      `Row #${unknown} is not in the plan, its archive counted.`,
       'Pass the ids of the # column as written (`--rows 4.15,4.16`); `npx ddd-ts-kit status` lists them.',
     );
   }

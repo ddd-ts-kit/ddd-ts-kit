@@ -42,7 +42,7 @@ losing correctness; the generators and the checker do the rest.
 9. **One bounded context per conversation or per agent.** Its language, its files, its tests.
    Crossing a boundary means switching context: finish, commit, start again there.
 10. **State lives in files.** `docs/architecture/plan.md` says what is next,
-    `docs/architecture/slices.md` what is done; `npx ddd-ts-kit status` reads both. Resume
+    `docs/architecture/slices/<code>.md` what is done; `npx ddd-ts-kit status` reads both. Resume
     from them, not from history.
 11. **Explore through a read-only sub-agent** when the answer needs more than three files or
     another context: the agent `domain-explorer` answers "where is X", "what does context Y

@@ -40,7 +40,7 @@ allowed-tools:
 Contexts asked for: `$ARGUMENTS`
 
 You are the conductor: you own the trunk, the shared files and the merges. Workers own one
-bounded context each. Input: `docs/architecture/slices.md` (skill `ddd-ts-kit:plan-slices` orders
+bounded context each. Input: the plan, `docs/architecture/slices/<code>.md` (skill `ddd-ts-kit:plan-slices` orders
 it). Launch nothing before the owner approved the split.
 
 ## 1. Decide whether it pays
@@ -75,7 +75,7 @@ cuts each wave into batches of one owner and one or two rows on one aggregate, p
 `worker-scope` command of each batch, marks two batches of a wave likely to touch the same files
 (same aggregate: run them one after the other) or unknown (no aggregate named: read their rows
 before running them side by side), and gives the merge order. `plan-waves --ready` prints wave 1 alone and the later waves as one line, `status --ready` the rows to start now. It refuses a cycle, an unknown id or a row without owner,
-a name the glossary does not define and a command the generator refuses: fix `slices.md` first. Launch a wave's batches side by side, the next wave once they merged.
+a name the glossary does not define and a command the generator refuses: fix the plan first. Launch a wave's batches side by side, the next wave once they merged.
 Before a wave, read `Rows another story waits for, not done`: a row of another story that no
 batch you launch and no open story (`npx ddd-ts-kit stories`) carries leaves its waiting rows
 blocked; plan it, or hold those rows back.
@@ -148,7 +148,7 @@ stale `node_modules`, packages of the kit at another version and submodules not 
 | `<context>.declarations.ts` and the `<layer>.declarations.ts` of each layer, `docs/context-map.md`, `openapi/*`, `docs/integration/*`, `.dependency-cruiser.cjs`, `clients/*` | `npm run regenerate`, a worker's included | a worker regenerates and commits them with its slice; never merged by hand: `merge-trunk` takes the trunk's side and regenerates |
 | `package.json`, the lockfile | conductor | a worker asks for a dependency; `merge-trunk` takes the trunk's lockfile and installs again when the branch changed `package.json` |
 | migrations and their order | conductor | a worker reports the need of a working one, which you generate in its worktree (`db:generate working-<what>`, `migrations/working-<what>` on TypeORM) and commit there; `merge-trunk` replays the drizzle ones of both sides, and `merge-trunk --to-land` gives them their real names before the squash merge |
-| `docs/architecture/plan.md`, `slices.md` | conductor | workers report, the conductor marks; `merge-trunk` merges `slices.md` row by row |
+| `docs/architecture/plan.md`, `slices/<code>.md` | conductor | workers report, the conductor marks; `merge-trunk` merges the plan row by row |
 | `docs/architecture/stories/*.md`, `test/acceptance/*` (the acceptance of a story and its lock) | conductor, before the first row of the story | a worker removes `pending(...)` from the scenarios its row satisfies, nothing else; a scenario it finds wrong is a need of its report |
 | `docs/adr/` | conductor; a worker for a decision of its slices (`generate adr`, without `--deviation`) | a new file per decision; `merge-trunk` renumbers a number the trunk took meanwhile |
 
@@ -166,7 +166,7 @@ shared: never write a column of a context on the trunk, where its mapper has not
 
 `worker-scope` prints the briefing of the rows of `--rows` (by default the first batch
 `plan-waves` cuts for the context, one or two rows on one aggregate, with a note naming the
-next `--rows`; a note past two rows asked for), each with its rules from `slices.md` and the documents of
+next `--rows`; a note past two rows asked for), each with its rules from the plan and the documents of
 its design (`design:`), read from the worktree when it exists and its branch wrote a row your checkout does not have yet (a worktree `ddd-ts-kit worktree` opened gets its scope with `worker-scope <context> --worktree <its path> --rows <ids>`): send it as it is ([briefing-template.md](briefing-template.md) is the
 same text, to write one by hand). When the design cites names the base removed, refuses or
 replaced, the briefing lists them (eight lines at most) and a note tells you the lines: correct
@@ -213,7 +213,7 @@ hand on the branch. The guard refuses it to a sub-agent.
    the row under way only and the files the earlier agent left.
 4. A rate or session limit: wait for the reset, then step 1.
 5. Bounded autonomy: after two stops on one row without a new commit, stop resuming it: split
-   the row in `slices.md` (plan-slices), or ask the owner (unattended: finish it yourself, section 7).
+   the row in the plan (plan-slices), or ask the owner (unattended: finish it yourself, section 7).
 
 A report sorts its needs. A **blocking** one stops that row: do it in your worktree and land it, have the
 worker bring the trunk in (`npx ddd-ts-kit merge-trunk`), then launch the next agent. A working
@@ -264,11 +264,11 @@ second merge can conflict. For each branch:
    `verify-merge` on each migration that sorts before the trunk's last; on a branch that already
    holds the trunk, `--to-land` still lands the migrations and leaves them to commit;
 2. `npm run verify` on the trunk; a red trunk is fixed before the next merge;
-3. mark its rows `done` in `slices.md`, commit (`npx ddd-ts-kit status` shows what is left,
+3. mark its rows `done` in `slices/<code>.md`, commit (`npx ddd-ts-kit status` shows what is left,
    and names a row not done that a commit of the trunk cites: set it done, or say why not);
    a slice merges with `TODO(review)` markers, a story or a milestone closes once
-   `npx ddd-ts-kit story-check <code>` exits 0 (skill `ddd-ts-kit:quality-gate`, "Review
-   remarks");
+   `npx ddd-ts-kit story-check <code> --archive` exits 0, which moves its plan to
+   `slices/archive/` for this commit (skill `ddd-ts-kit:quality-gate`, "Review remarks");
 4. the other workers bring the trunk into their branch with `merge-trunk` before their next
    slice; a branch reused for its next row does the same, from where its first row landed.
 

@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { Config } from '../../config';
 import { projectSources } from '../../refusals/project-sources';
 import { Workspace } from '../../workspace';
@@ -8,6 +9,9 @@ export class ProjectFiles {
   private readonly ws: Workspace;
 
   private read: readonly ProjectSource[] | undefined;
+
+  /** The files a move wrote, by their path, before anything is on disk: undefined for one it removed. */
+  private moved: ReadonlyMap<string, string | undefined> = new Map();
 
   constructor(
     readonly root: string,
@@ -25,9 +29,14 @@ export class ProjectFiles {
     return this.read;
   }
 
-  /** The same project with some of its sources written again, by their path: what a move finds once a rewrite is made, before anything is on disk. */
-  rewritten(texts: ReadonlyMap<string, string>): ProjectFiles {
+  /**
+   * The same project with some of its files written again, by their path, undefined for a file
+   * removed: what a move finds once a rewrite is made, before anything is on disk.
+   */
+  rewritten(texts: ReadonlyMap<string, string | undefined>): ProjectFiles {
     const project = new ProjectFiles(this.root, this.config);
+
+    project.moved = new Map([...this.moved, ...texts]);
 
     project.read = this.sources.map((source) => {
       const text = texts.get(source.file);
@@ -40,11 +49,14 @@ export class ProjectFiles {
 
   /** The text of one file, by its path from the root; undefined when the project has none. */
   textOf(file: string): string | undefined {
-    return this.ws.read(file);
+    return this.moved.has(file) ? this.moved.get(file) : this.ws.read(file);
   }
 
   /** The files directly inside a directory, each by its path from the root. */
   filesIn(directory: string): string[] {
-    return this.ws.list(directory).map((name) => `${directory}/${name}`);
+    const written = [...this.moved.keys()].filter((file) => path.posix.dirname(file) === directory);
+    const listed = this.ws.list(directory).map((name) => `${directory}/${name}`);
+
+    return [...new Set([...listed, ...written])].filter((file) => this.textOf(file) !== undefined).sort();
   }
 }

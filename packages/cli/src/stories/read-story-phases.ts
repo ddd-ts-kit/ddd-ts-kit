@@ -4,6 +4,7 @@ import { readAcceptance } from '../acceptance/read-acceptance';
 import { storyFileOf } from '../acceptance/story-file-of';
 import { storyOfRow } from '../acceptance/story-of-row';
 import type { StoryAcceptance } from '../acceptance/story-acceptance';
+import { storyPlanOf } from '../progress/plan-files/story-plan-of';
 import type { Slice } from '../progress/slice';
 import type { Workspace } from '../workspace';
 import { readStoryClosing } from '../story/read-story-closing';
@@ -91,8 +92,8 @@ function rowsPhase({ story, rows, fix }: StoryFacts): StoryPhase {
     detail:
       fix && rows.length === 0
         ? 'no row, optional for a fix'
-        : `${rows.length} row${rows.length === 1 ? '' : 's'} in docs/architecture/slices.md`,
-    next: `Plan the rows of ${story} in docs/architecture/slices.md (skill ddd-ts-kit:plan-slices), numbered ${story}.01, ${story}.02.`,
+        : `${rows.length} row${rows.length === 1 ? '' : 's'} in the plan`,
+    next: `Plan the rows of ${story} in ${storyPlanOf(story)} (skill ddd-ts-kit:plan-slices), numbered ${story}.01, ${story}.02.`,
     gate: 'build',
   };
 }

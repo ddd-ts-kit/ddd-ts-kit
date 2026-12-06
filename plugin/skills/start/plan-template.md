@@ -18,7 +18,7 @@ The `Next:` line above is read by tools at the start of every session: keep it o
 | 3 | Write the glossaries | `docs/architecture/glossary.md`, then each `CONTEXT.md` | todo |
 | 4 | Draw the context map | `docs/architecture/context-map.md`, then `docs/context-map.md` | todo |
 | 5 | Choose the stack and bootstrap | `ddd-ts-kit.config.json`, the project | todo |
-| 6 | Plan the slices | `docs/architecture/slices.md` | todo |
+| 6 | Plan the slices | `docs/architecture/slices/<code>.md` | todo |
 | 7 | Build | code, one commit per slice | todo |
 
 Status is `todo`, `in progress`, `done` or `skipped` (with the reason under Decisions).

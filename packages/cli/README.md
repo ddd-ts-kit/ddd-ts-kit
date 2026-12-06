@@ -935,7 +935,7 @@ Next, in this order: the language of the context first, then the business decisi
 | `process` (`process-manager`) | `<context> <Name> [--module <module>]` | `application/processes/<name>.process.ts` (its state, `processName`, `timeoutJob`, `isState`, a first step that arms a deadline, a step that ends it in time, the step of the deadline), `application/background/<name>-timeout.background-job.ts`, which delivers its timeouts through `ProcessRunner`, and the specs of both (`givenProcess`, the queue of the test application on tsyringe, a queue and a runner in memory on the test buses otherwise) |
 | `acl` | `<context> <upstreamOrSystemName> [--module <module>]` | translator in `infrastructure/anti-corruption/`, which refuses every record (`undecided`) until its mapping is written, spec |
 | `e2e` | `<context> <UseCaseName> [--event <eventType> \| --job <JobName>]` | `test/e2e/<use-case>.e2e.spec.ts` driving the route of the use case: 401 without a credential, 403 without the permission, the documented status with it (while the use case still refuses, as generated, the scenarios that reach it are held by `pending(...)` of `@ddd-ts-kit/testing/e2e`, which fails them once it is written: remove it then); for a command, one more test asserts the trace of the request, exact on names and structure, with `installTestTracing()` and `expectSpanTree(storyOf(trace), [...])` of `@ddd-ts-kit/tracing/testing` (`POST /invoices`, then `command IssueInvoiceCommand`, then `repository InvoiceRepository.save`, and after it, for a command that gives birth to an aggregate born with `--birth`, `unit-of-work before-commit` and `domain-event <name>` of its birth event, a note naming what already reacts to it). A use case no route reaches, started by an integration event handler of the context, gets a spec that publishes the upstream event, built from its declaration, with `application.publish([event])`, awaits `application.settled()` and leaves `it.todo` for what a client observes (the `GET` routes of the context, or the events it publishes with `collectEvents`); the handler that sends `<UseCase>Command` is found in `application/integration/handlers/`, and `--event billing.invoice.issued` names the event when handlers of several send it, or when the handler does not send it yet. A use case only a job sends the command of gets one test per job: `await application.runJob('<context>.<job>')` for a scheduled job (`application/scheduling/`), and, for a background job (`application/background/`), the request that enqueues it left to write, `const ran = await application.runDueJobs()`, which runs what is due on the queues as the worker would, and the assertion that the job is among `ran`; each then awaits `application.settled()`. `--job VoidInvoice` names one job, by its class or by the name it runs under (`billing.void-invoice`), also for a use case a route reaches, and writes `test/e2e/<use-case>-<job>.e2e.spec.ts`. Needs the route, that handler, or a job that sends the command |
-| `acceptance` | `<story> ["<title>"]` | `test/acceptance/<story>.acceptance.spec.ts`, written before the code: an `it.todo` per acceptance criterion of `docs/architecture/stories/<story>.md`, or per slice row of the story in `docs/architecture/slices.md` when it states none |
+| `acceptance` | `<story> ["<title>"]` | `test/acceptance/<story>.acceptance.spec.ts`, written before the code: an `it.todo` per acceptance criterion of `docs/architecture/stories/<story>.md`, or per slice row of the story in `docs/architecture/slices/<story>.md` when it states none |
 | `policy` | `<context> <Name> --permission <aggregate>.<action> [--module <module>]` | `application/authorization/<name>.policy.ts`, which refuses everybody until its rule is written, spec; the generated use cases of its permission are written again to ask it, the birth of an aggregate about the aggregate it builds, a query about what it read, a handler that still refuses by a `TODO(domain)` where it will ask; declared: the class carries `@Policy(permission, { name })` and nothing else is written; explicit: registration in `platform/auth/authorization/access-policies.ts` |
 | `gateway` | `<context> <upstreamContext> <Name> [--module <module>]` | the read contract in the upstream's published language (`<name>.contract.ts`, an abstract class and the token of the upstream value), the port `application/ports/<name>-gateway.port.ts`, an in-process adapter in `infrastructure/external/` bound `.as('gateway')`, a fake, one contract suite; the contract is bound to a refusal (`undecided`, under a `TODO(platform)` that `todo` lists) until the implementation of the upstream is bound; refused unless the upstream is declared |
 | `adapter` | `<context> <Port> [--kind external\|gateway\|simulated] [--decorators] [--module <module>]` | `infrastructure/external/remote-<port>.adapter.ts` for an existing port, its spec, and on tsyringe its binding `builder.bind(<Port>).toClass(Remote<Port>).as(<kind>).with(ownPolicy(retry(...), timeout(...)))`; with `--decorators`, on every stack, the class carries `@Retry` and `@Timeout` of `@ddd-ts-kit/aspects/decorators` on its one outbound method and is bound `.with(ownPolicy())`. Explicit: a port that is already bound, or hand wiring, gets a note instead of a binding. Declared: the class carries `@Adapter(<Port>, { kind, aspects })`, or `@Gateway(<Port>, { aspects })` in `remote-<port>.gateway.ts` with `--kind gateway`, and a port that already has a declared adapter is refused. With `--kind simulated`: `infrastructure/external/simulated-<port>.adapter.ts` and its spec, a class of production code that answers in the memory of the process the way the outside system would, for an environment whose provider is simulated; it carries no policy (`--decorators` is refused), is declared `@Adapter(<Port>, { kind: 'external' })` or bound `.toClass(Simulated<Port>).as('external')`, and takes turns with the remote adapter, one per port |
@@ -1157,7 +1157,7 @@ Regenerates what is derived from the config and the code, and nothing else:
   platform owners. A file the team wrote keeps its lines, the block appended after them; without
   any owner nothing is written.
 
-`--behaviour` writes the pages of `docs/behaviour/` alone, every other generated document left as it is: what the pre-commit hook runs when a spec, a source under `src/` or `ddd-ts-kit.config.json` is staged, since a source can move a spec to another heading (the use case its route sends, the permission its policy decides) while no spec changes; with `--check`, those pages alone are compared. A page reads as a specification. It opens with one heading per use case of the context, the command or query in the words its handler spec is described with (`Cancel invoice (command)`), which holds the rules of its handler, of its policy (named after it, or deciding the permission it requires; a policy several use cases share states its rules under the first of them, `shared with ...`, and is named under the others), of its controller or route, of its reader, of its end-to-end spec (`test/e2e/<use-case>.e2e.spec.ts`, `<use-case>-<behaviour>`, or named after its route) and of the acceptance scenarios that cite a row its titles alone cite (a row two use cases cite leaves the scenario on the application page). One heading per part of the model follows (aggregate, entity, value object, state machine, domain service, domain event, error), then one per reaction (event and integration handlers, publishers, projections, process managers, jobs), then each spec that fits none, under its directory. Under each heading come the rules written for the project, then, in a sub-list `Generated by the kit`, each under the `describe` of its spec, the titles that match word for word a title a spec template of the kit writes for a spec of that role, its names substituted (`saves the invoice and answers its identifier`, `is refused to an actor who does not hold the permission invoice.cancel`), so that the eye goes to what the project added; a planned rule (`it.todo`) comes last in each list, the generic ones a generator planted included. `docs/behaviour/application.md` keeps the specs of `test/` that serve no use case: the journeys, the architecture, the scenarios that cite no row of a use case. The rows of the plan and the criterion a title opens with, as `test/title-states-a-rule` asks them written (`#US5.02 AC1 ...`), are shown before the rule (`` `#US5.02 AC1` a customer places an order ``), and each page ends with `Rows of the plan`: each row its titles cite and how many titles cite it, so that a reviewer checks that each rule line of a row of `docs/architecture/slices.md` has its title.
+`--behaviour` writes the pages of `docs/behaviour/` alone, every other generated document left as it is: what the pre-commit hook runs when a spec, a source under `src/` or `ddd-ts-kit.config.json` is staged, since a source can move a spec to another heading (the use case its route sends, the permission its policy decides) while no spec changes; with `--check`, those pages alone are compared. A page reads as a specification. It opens with one heading per use case of the context, the command or query in the words its handler spec is described with (`Cancel invoice (command)`), which holds the rules of its handler, of its policy (named after it, or deciding the permission it requires; a policy several use cases share states its rules under the first of them, `shared with ...`, and is named under the others), of its controller or route, of its reader, of its end-to-end spec (`test/e2e/<use-case>.e2e.spec.ts`, `<use-case>-<behaviour>`, or named after its route) and of the acceptance scenarios that cite a row its titles alone cite (a row two use cases cite leaves the scenario on the application page). One heading per part of the model follows (aggregate, entity, value object, state machine, domain service, domain event, error), then one per reaction (event and integration handlers, publishers, projections, process managers, jobs), then each spec that fits none, under its directory. Under each heading come the rules written for the project, then, in a sub-list `Generated by the kit`, each under the `describe` of its spec, the titles that match word for word a title a spec template of the kit writes for a spec of that role, its names substituted (`saves the invoice and answers its identifier`, `is refused to an actor who does not hold the permission invoice.cancel`), so that the eye goes to what the project added; a planned rule (`it.todo`) comes last in each list, the generic ones a generator planted included. `docs/behaviour/application.md` keeps the specs of `test/` that serve no use case: the journeys, the architecture, the scenarios that cite no row of a use case. The rows of the plan and the criterion a title opens with, as `test/title-states-a-rule` asks them written (`#US5.02 AC1 ...`), are shown before the rule (`` `#US5.02 AC1` a customer places an order ``), and each page ends with `Rows of the plan`: each row its titles cite and how many titles cite it, so that a reviewer checks that each rule line of a row of `docs/architecture/slices/<code>.md` has its title.
 
 `--stored-events` also records in `stored-events.lock.json` the shape of each version of a stored
 event declared in the codecs of `infrastructure/persistence/`, never rewriting a recorded version:
@@ -1526,12 +1526,12 @@ each `CONTEXT.md`.
 ## status, todo
 
 ```
-ddd-ts-kit status [--workers | --ready]
+ddd-ts-kit status [--workers | --ready] [--archived]
 ddd-ts-kit todo [<context>] [--brief]
 ```
 
-`status` prints the `Next:` line of `docs/architecture/plan.md`, the rows of
-`docs/architecture/slices.md` by status and by owner, and per context the `TODO(domain)`,
+`status` prints the `Next:` line of `docs/architecture/plan.md`, the rows of the plan by status
+and by owner, and per context the `TODO(domain)`,
 `TODO(platform)` and `it.todo` left, then those outside the contexts. A missing file is not an
 error; a missing `ddd-ts-kit.config.json` is one: before `init`, `status` refuses with exit 2 and
 names `init`, and prints no half answer. When the plan sits at step 7 (the build) the `Next:` line is derived from the rows (the next row ready on the trunk, or `7 build done` once every row is done) and the line of the plan is printed beside it, `planNext` in `--json`. Each row not done says whether it can start: ready on the trunk when every dependency is
@@ -1544,22 +1544,35 @@ may keep such a story open are blamed, one git call per file), with the command 
 [story-check](#story-check)). A row `in progress` or `todo` whose id the `Slice:` trailer of a
 commit of the trunk cites is named with the newest such commit, for its status to be set:
 `#M1.02 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice":
-set it done in docs/architecture/slices.md, or say why it is not`. The trailer is read as the kit
+set it done in docs/architecture/slices/M1.md, or say why it is not`. The trailer is read as the kit
 writes it, on the commit that closes its row (the commit command `verify-slice` prints). The trunk
 is the base the checkout records (`.ddd-ts-kit/worker.json`, else `.ddd-ts-kit/story.json`), else
 origin/HEAD, else origin/main, else the local main or master. Its history is read from the commit
-that added `docs/architecture/slices.md` to it, which no older commit can cite a row of: one
+that added the first file of the plan to it, which no older commit can cite a row of: one
 `git log` finds that commit, one reads the trailers. A commit only on the current branch is not
-counted. A project outside git, without a commit, or whose trunk does not hold the slices file,
-gets no such line. `--json` prints
+counted. A project outside git, without a commit, or whose trunk does not hold a file of the plan,
+gets no such line.
+
+The plan is one file per story or milestone, `docs/architecture/slices/<code>.md` (`US5.md` for the
+rows `US5.*`), each with the eight columns and the rule lines under its table, and
+`docs/architecture/slices.md` when the project still has it, read as before: every command that
+reads the plan reads these files as one, a translation (`US5.fr.md`) left out, and an id two rows
+carry across them is said used twice. The plan of a story `story-check --archive` closed is in
+`docs/architecture/slices/archive/`: `status` lists its rows with `--archived` only, and reads them
+anyway as done rows a dependency names and as ids a new row may not take again; `plan-waves`,
+`worker-scope`, `cited --rows`, `story` and `acceptance` resolve an archived id too. A row of the
+archive that is not done (a merge carried a row the other side added into the file one side
+archived) is named, `#US5.03 is todo in the archive (<file>): move it back to an open file of the
+plan, or reopen its story there`, and `verify-merge` stops on it. A project whose
+plan is one file moves to a file per story with `npx ddd-ts-kit apply-moves --since <version>`. `--json` prints
 `{ next, planNext, slices, remaining }`: `next` and `slices` are `null` when their file is missing,
-`slices` holds `{ file, rows, byStatus, byOwner, duplicates, unscoped, unclosed }`, `unclosed`
+`slices` holds `{ files, rows, byStatus, byOwner, duplicates, openInArchive, unscoped, unclosed }`, `files` the files of the plan read, `openInArchive` each `{ id, status, file }`, `unclosed`
 being `[{ story, markers, command }]`, a row not done carrying
 `ready: 'trunk' | 'branch' | 'waiting'` and `waitingFor` (its dependencies not done),
 `landedNotDone` the rows not marked done that landed on the trunk with a worker's branch, each
-`{ id, commit }` (said as `#<id> landed on the trunk (<commit>) but is not marked done`), and
+`{ id, commit, file }` (said as `#<id> landed on the trunk (<commit>) but is not marked done`), and
 `citedOnTrunk` the other rows not done that a commit of the trunk cites, each
-`{ id, status, commit, subject }`, `commit` being its short hash,
+`{ id, status, file, commit, subject }`, `file` the file of the plan that holds the row, `commit` being its short hash,
 `remaining` one `{ context, domain, platform, test }` per context, and one with an empty
 `context` for what is left outside them.
 
@@ -1635,7 +1648,7 @@ The conductor of `/ddd-ts-kit:start` runs it before the closing question of step
 ddd-ts-kit plan-waves [<context>] [--ready]
 ```
 
-Orders the rows of `docs/architecture/slices.md` that are not `done`, for a build split between
+Orders the rows of the plan (`docs/architecture/slices/<code>.md`) that are not `done`, for a build split between
 workers. Wave 1 holds the rows whose dependencies are all done; wave n the rows whose dependencies
 are done or in earlier waves, so that a row never waits for a row of its own wave. Each wave is cut
 into batches: one owner and one context per batch, two rows at most (what an agent holds), and two
@@ -1727,7 +1740,7 @@ ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
 ```
 
 The acceptance scenarios of each story (`test/acceptance/<story>.acceptance.spec.ts`, written by
-`generate acceptance <story>`) against its rows in `docs/architecture/slices.md` and the criteria
+`generate acceptance <story>`) against its rows in `docs/architecture/slices/<code>.md` and the criteria
 of `docs/architecture/stories/<story>.md`: the rows and criteria each scenario names in its title
 (`#US5.02 AC1 ...`), the scenarios left to write (`it.todo`), those wrapped in `pending(...)` until
 their code is built, and what is inconsistent. `--gate written` holds a story before the code of
@@ -1766,7 +1779,7 @@ A customer cancels an order after it was shipped, and the order is still marked 
 - test/unit/cancel-order.handler.spec.ts
 ```
 
-Such a story needs no row of `slices.md` and no acceptance spec: `acceptance FIX-412` reads each
+Such a story needs no row of `slices/<code>.md` and no acceptance spec: `acceptance FIX-412` reads each
 listed file and fingerprints each of its `it` or `test` as it fingerprints a scenario. `--gate
 written` holds that each listed file exists and holds at least one test (an `it.todo` is still to
 write; a test the runner puts aside is reported whatever the gate), and that the lock is written;
@@ -1797,10 +1810,10 @@ FIX-412  fix, 2 regression specs, locked
 ## story-check
 
 ```
-ddd-ts-kit story-check <code> [--strict]
+ddd-ts-kit story-check <code> [--strict] [--archive]
 ```
 
-Says whether a story or a milestone can close: every row of it in `docs/architecture/slices.md`
+Says whether a story or a milestone can close: every row of it in the plan
 is `done` (the others are listed with their status), and no marker of its own is left. `<code>` is
 the start of the ids of its rows, the id without its last `.<number>`: `M1` for `M1.01`, `M1.02`,
 `US5` for `US5.03` (a `#` before it is left out).
@@ -1850,14 +1863,22 @@ reference"; it blocks the story when the config says `agents.profile: regulated`
 request, `git commit --amend` for the last commit, an interactive rebase of the branch for an
 earlier one. Three git calls at most, on the commits that touch such a file.
 
-It reads the files and git only. It exits 0 when the story can close (one line, then the markers
+With `--archive`, once the story can close, it moves its plan to the archive, in the working tree
+for the commit that closes the story: `docs/architecture/slices/<code>.md` to
+`docs/architecture/slices/archive/<code>.md` with `git mv` (a rename on disk when git does not
+hold the file), its translations (`<code>.fr.md`) with it, or, for a story whose rows are still in `slices.md` or share a file with another
+story, its rows and their rule lines taken out to that file of the archive; each relative link is
+written again from its new place, a file left with its title alone is removed, and the output
+says the move (`Archived: moved ...`). A story archived already is read there, and moves nothing.
+Without `--archive` it reads the files and git only. It exits 0 when the story can close (one line, then the markers
 listed without blocking, if any), 1 when something keeps it open, each blocker with why it is its
 own (`names #M1.01`, `written by a782a19 Slice: M1.02`, `no other open story in payments`), its
 `file:line` and its fix (handle it, or dismiss it by a decision record,
 `npx ddd-ts-kit generate adr "<title>"`, then delete the marker), each name of its design the
 code lacks with its `file:line` in the review, each commit without its change reference, and 2
-on a code no row carries or without a slices table. `--json` prints
-`{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose }`,
+on a code no row carries, the archive counted, or without a slices table. `--json` prints
+`{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose, archive? }`,
+`archive` being `{ from, to, how: 'file' | 'rows' }` with `--archive` once it can close,
 each marker being `{ kind, context, file, line, text, attribution: { by, rows, commit? } }`, with
 `why`, `sharedWith` and `fix` in `markers` and `unattributed`; `by` is `text`, `commit`, `worker`
 or `none`; each name of `design` being `{ row, document, line, cited, kind, why, fix }`; each
@@ -1929,7 +1950,7 @@ ddd-ts-kit measures [--since <date>] [--story <code>] [--by-author] [--format te
 
 What the loop of a story costs and leaves, read from the git history of the current branch
 (`git log`, nothing else) and the files of `docs/architecture/` (the stories, the reviews, the
-intents under `intents/`, the incidents under `incidents/`, `slices.md`) and of
+intents under `intents/`, the incidents under `incidents/`, `slices/<code>.md`) and of
 `test/acceptance/` (the locks and the verdicts): the indicators the
 [AI-native SDLC playbook of Anthropic](https://cdn.prod.website-files.com/6889473510b50328dbb70ae6/6aba736348bdf4f08183f463_AI%20Native%20SDLC%20Playbook_designv2%20(1).pdf)
 names for each of its plays, in the terms of the kit. One line per story of
@@ -2090,7 +2111,7 @@ project (`.worktrees/<context>` of the main checkout by default, next to the pro
 `.ddd-ts-kit/worker.json` in it (`{ context, rows, base, baseCommit, branch }`, `baseCommit` being
 the commit the base names at that moment; `init` ignores `.ddd-ts-kit/`), and
 prints the briefing of the worker: its scope, the generators it may run, its slices from
-`docs/architecture/slices.md` (by default the first batch `plan-waves` cuts for the context, one
+`docs/architecture/slices/<code>.md` (by default the first batch `plan-waves` cuts for the context, one
 or two rows still to do on one aggregate, with a note naming the `--rows` of the next batch), its
 turn budget, the published languages it consumes, and the base as the
 trunk of its checks (`check --changed-since <base>`). `--rows 4.15,4.16` briefs those rows only,
@@ -2142,8 +2163,8 @@ notes }`.
 ddd-ts-kit prepare-row <id> [--worktree <path>]
 ```
 
-The conductor's step before it launches a worker on a `slice` row of
-`docs/architecture/slices.md`: runs every `generate` command of the `Start with` cell of the row,
+The conductor's step before it launches a worker on a `slice` row of the plan
+(`docs/architecture/slices/<code>.md`): runs every `generate` command of the `Start with` cell of the row,
 in order and without `--local-only`, in the worktree of the worker (`--worktree`, read as for
 `worker-scope`; by default the current checkout), the shared files they write included (the
 roles of a `--grant`, a registry of the platform, the composition root), and commits what they
@@ -2203,7 +2224,7 @@ ddd-ts-kit story [<story>] [--gate build|close]
 ```
 
 Where a story stands, phase by phase, and the next step: its specification and criteria
-(`docs/architecture/stories/<story>.md`), its rows in `slices.md`, a design review section per
+(`docs/architecture/stories/<story>.md`), its rows in `slices/<code>.md`, a design review section per
 row not done (`docs/architecture/reviews/<story>.md`, `## #<id>`), its acceptance written and
 locked, its rows done with no marker of its own left, its acceptance passing, its trunk merged
 in, its `## Origin` (`From:` and `Built with:`), its `## Report` with `### Digest` (what `digest` prints)
@@ -2258,7 +2279,7 @@ ddd-ts-kit cited [<context>] [--rows <id,...>] [--base <ref>] [--removed-since <
 ```
 
 The names the design of rows not done cites as code that the code does not have. The design of
-a row is its `Slice` and `Start with` cells and its rule lines in `docs/architecture/slices.md`,
+a row is its `Slice` and `Start with` cells and its rule lines in `docs/architecture/slices/<code>.md`,
 the section of a Markdown file of `docs/architecture/` whose heading names the row (to the next
 heading of the same level), a file that names it in its text (the whole file), and a file its
 rule line links to; a file written before the bootstrap and a translation next to its original
@@ -2297,7 +2318,7 @@ $ npx ddd-ts-kit cited analytics --rows M1.37 --base HEAD
 Names of the design of #M1.37 that HEAD does not have (checked at d2bb88de):
 - docs/architecture/briefings/analytics.md:18 `VerifyOccupancy`: removed by eefe4d21 (2026-10-10, "refactor(example): compute analytics occupancy at read time from one row per appointment (#5)") (#M1.37)
 - docs/architecture/briefings/analytics.md:33 `VerifyOccupancy`: removed by eefe4d21 (2026-10-10, "refactor(example): compute analytics occupancy at read time from one row per appointment (#5)") (#M1.37)
-- docs/architecture/slices.md:49 `VerifyOccupancy`: removed by eefe4d21 (2026-10-10, "refactor(example): compute analytics occupancy at read time from one row per appointment (#5)") (#M1.37)
+- docs/architecture/slices/M1.md:43 `VerifyOccupancy`: removed by eefe4d21 (2026-10-10, "refactor(example): compute analytics occupancy at read time from one row per appointment (#5)") (#M1.37)
 Also cited: 4 present, 3 planned (silent).
 ```
 
@@ -2325,7 +2346,7 @@ lines is not either. A line is expected no more often than its files expect one 
 line each side removed from a different file (a generated marker filled in one file by the
 branch, in another by the trunk) is not a loss. The titles of the tests are counted the same way. The derived files, the files whose first lines say a tool wrote them
 (`@generated`, `autogenerated`, `DO NOT EDIT`), the migrations, the lockfiles (npm, pnpm, yarn,
-bun, uv, poetry, Pipfile, Cargo, Bundler, Composer, Go, NuGet) and `docs/architecture/slices.md`
+bun, uv, poetry, Pipfile, Cargo, Bundler, Composer, Go, NuGet) and `docs/architecture/slices/<code>.md`
 are left out of the lines.
 
 | Finding | Severity |
@@ -2333,7 +2354,8 @@ are left out of the lines.
 | a line one side added, or both kept, missing from the result | error |
 | a file neither side deleted, gone from the result with lines no other file has (one finding per file) | error |
 | a file one side added since the two sides parted (`git merge-base`), gone from the result while no commit of the other side touched its path; not reported when the result holds it under another path | error |
-| a row of `slices.md` done on one side and not done in the result, or a row of one side gone | error |
+| a row of `slices/<code>.md` done on one side and not done in the result, or a row of one side gone | error |
+| a row not done in a file of the archive of the plan that neither side held there not done: one side archived a story while the other added or reopened a row of it (no `Lost-Accepted:` trailer accepts it) | error |
 | the title of an `it(` or a `test(` of one side gone, a spec file of one side deleted | error |
 | a migration of one side whose description (its name without number and `working-`) no migration of the result has | error |
 | a conflict marker left in a changed file (`=======` only inside an opened conflict; a file whose sides hold as many markers is passed over) | error |
@@ -2345,7 +2367,7 @@ A line inserted between base lines the other side left alone stays an error even
 side inserted at the same place: dropping one of two new methods is the loss the check exists
 for. So does a rewrite that lost more lines than the base lines or the other side's rewrite it
 competed with (an edit with a new method under it). What one side deleted, or reopened, is never
-reported. For the side brought in, a row of `slices.md` is read where the sides parted too: a base
+reported. For the side brought in, a row of `slices/<code>.md` is read where the sides parted too: a base
 found on the branch after a squash may hold a row, or a `done`, the trunk never took, and a row
 the trunk never held is not a row the trunk deleted or reopened. The added file above is read
 from there as well, so a base named too new (`--since`, `--merge-base`, a `Merge-Base:` trailer) does
@@ -2402,7 +2424,7 @@ ends with a commit), an unknown trunk.
 1. **The base**: the newest commit of the branch the trunk already holds. `--since <commit>` (a
    commit of the branch, refused when it is its head: the result would be the trunk alone); else the landed point: the newest commit whose whole change since the
    trunk is one commit of the trunk, compared by stable patch id without context lines, the
-   derived files, migrations, `slices.md`, `plan.md` and lockfiles left out, looked for on this
+   derived files, migrations, `slices/<code>.md`, `plan.md` and lockfiles left out, looked for on this
    branch, on the branch `.ddd-ts-kit/worker.json` records as its base, and on the local branches
    sharing commits with it (a stacked branch whose parent was squash-merged, a branch reused after
    its first row landed); of commits sharing one patch the oldest is taken, a newer one only when
@@ -2428,7 +2450,7 @@ ends with a commit), an unknown trunk.
    | derived | `openapi/`, `clients/`, `docs/integration/`, `docs/behaviour/`, `.dependency-cruiser.cjs`, the barrels and lists of each context | trunk side, rewritten by `regenerate` |
    | mixed document | `CONTEXT.md`, `docs/context-map.md` | a conflict inside a `<!-- ddd-ts-kit:<region> -->` region: trunk side; outside: for you |
    | registry | a conflict inside `// ddd-ts-kit:<region>` markers of any file | the base without what either side removed, plus what each added, ours first, once each; names imported from one module joined in one statement in `imports` |
-   | slices | `docs/architecture/slices.md` | row by row by `#`: the furthest status (done, in progress, todo), each other cell from the side that changed it; a cell both changed differently: for you. When the base is not where the branch left the trunk and holds another `slices.md`, the rows are merged from that fork, conflicted or not: the base may hold a row the trunk never took |
+   | slices | `docs/architecture/slices/<code>.md` | row by row by `#`: the furthest status (done, in progress, todo), each other cell from the side that changed it; a cell both changed differently: for you. When the base is not where the branch left the trunk and holds another `slices/<code>.md`, the rows are merged from that fork, conflicted or not: the base may hold a row the trunk never took |
    | drizzle meta | `<out>/meta/_journal.json`, snapshots | trunk side, then the replay |
    | lockfile | `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` | trunk side; `<manager> install` when the branch changed `package.json` since the base |
    | stored events | `stored-events.lock.json` | every version of both sides; one recorded with two shapes: for you |
@@ -2456,7 +2478,7 @@ ends with a commit), an unknown trunk.
    (exit 1), with `file:line (ours|theirs)  <text>`, the rows no longer done, the tests lost;
    `--continue --accept-lost` records them in a `Lost-Accepted:` trailer and goes on.
 8. **The commit** of the paths of the merge only: what is staged plus what the steps rewrote (the
-   derived files, the migrations, the decision records, the lockfile, `slices.md`, the
+   derived files, the migrations, the decision records, the lockfile, `slices/<code>.md`, the
    stored-events lock). Any other changed path is listed as left out and blocks it until it is
    staged or set aside. The hooks of the project run.
 

@@ -50,7 +50,7 @@ export function briefingOf(place: WorkerPlace): string {
     '',
     ...scopeLines(place, directory),
     '',
-    'Slices, in this order (rows of docs/architecture/slices.md)',
+    'Slices, in this order (rows of docs/architecture/slices/<code>.md)',
     ...sliceLines(place.slices),
     ...staleNamesBlock(place.citations),
     '',

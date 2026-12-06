@@ -144,7 +144,7 @@ function storyNamed(story: string): string {
   if (!STORY.test(story)) {
     throw new CliError(
       `"${story}" is not the code of a story.`,
-      'Pass the code its rows start with in docs/architecture/slices.md: `US5` for the rows `US5.01`, `US5.02`.',
+      'Pass the code its rows start with in the plan: `US5` for the rows `US5.01`, `US5.02`.',
     );
   }
 

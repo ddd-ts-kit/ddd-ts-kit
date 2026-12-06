@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { runGit } from '../commit/run-git';
-import { SLICES_FILE } from '../progress/read-slices';
+import { planFilesAt } from '../progress/plan-files/plan-files-at';
 import { slicesIn } from '../progress/slices-in';
 import { WORKER_SCOPE_FILE } from '../commit/worker-scope-file';
 import { type BranchStanding, branchStanding } from './branch-standing';
@@ -79,7 +79,7 @@ function standingOf(
   return { ahead, behind, ...where, ...(mergePreview === undefined ? {} : { mergePreview }) };
 }
 
-/** The briefed rows the branch had done where it landed: on the trunk, whatever the trunk's slices file says. */
+/** The briefed rows the branch had done where it landed: on the trunk, whatever the trunk's plan says. */
 function landedRows(
   project: string,
   { standing, scope }: { standing: BranchStanding | undefined; scope: WorkerFile },
@@ -88,9 +88,9 @@ function landedRows(
     return [];
   }
 
-  const done = (slicesIn(runGit(project, ['show', `${standing.since}:./${SLICES_FILE}`]) ?? '') ?? []).filter(
-    (row) => row.status === 'done',
-  );
+  const done = planFilesAt(project, standing.since)
+    .flatMap((file) => slicesIn(runGit(project, ['show', `${standing.since}:./${file}`]) ?? '') ?? [])
+    .filter((row) => row.status === 'done');
 
   return (scope.rows ?? []).filter((id) => done.some((row) => row.id === id));
 }

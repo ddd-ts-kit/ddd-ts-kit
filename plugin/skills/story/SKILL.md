@@ -89,7 +89,7 @@ exists, it is the one reason to stop: write the report (phase 8) with the questi
 ## 2. Its rows
 
 Skill `ddd-ts-kit:plan-slices` for this story alone: rows `$0.01`, `$0.02`, ... in
-`docs/architecture/slices.md`, contracts and skeletons first, each `slice` row a use case one
+`docs/architecture/slices/$0.md`, contracts and skeletons first, each `slice` row a use case one
 agent builds in one context. Glossary terms the rows need go in the `CONTEXT.md` of their
 context now (the guard leaves it open). Before cutting them, `npx ddd-ts-kit stories`: the
 other open stories, the contexts and files they change, what merging their branch into yours
@@ -163,7 +163,7 @@ tell the owner when no open story carries it.
   An agent that stopped is resumed with `npx ddd-ts-kit worker-scope <context> --resume --worktree .`.
 
 After each row: `npm run test:e2e -- test/acceptance/$0`, the row marked `done` in
-`slices.md` in its own commit, `npx ddd-ts-kit story $0`. A host without the agents of the
+`slices/$0.md` in its own commit, `npx ddd-ts-kit story $0`. A host without the agents of the
 plugin builds each row itself with skill `ddd-ts-kit:use-case`.
 
 ## 7. Close
@@ -187,7 +187,8 @@ plugin builds each row itself with skill `ddd-ts-kit:use-case`.
    a finding above: fixed, or a decision. A host without the agents of the plugin skips it, and
    the report says "not verified: the story-verifier agent, not available on this host".
 3. `npm run verify`, `npx ddd-ts-kit acceptance $0 --gate passing`, `npx ddd-ts-kit todo --brief`, and
-   `npx ddd-ts-kit story-check $0`: every row done, no marker of its own left.
+   `npx ddd-ts-kit story-check $0 --archive`: every row done, no marker of its own left; it then
+   moves `slices/$0.md` to `slices/archive/`, committed with the report.
 
 ## 8. The report, then the pull request
 

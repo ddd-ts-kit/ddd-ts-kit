@@ -1,5 +1,5 @@
 [English](token-economy.md) · **Français**
-<!-- translation-of: token-economy.md sha256:acfc65ed234e08ff -->
+<!-- translation-of: token-economy.md sha256:02035f48dc010523 -->
 
 # Économie de tokens : dépenser moins avec les agents de code
 
@@ -253,14 +253,14 @@ suivant.
 
 **Garder l'état dans des fichiers, pas dans la conversation.** Le *skill* `start` du *plugin*
 enregistre où en est le projet dans `docs/architecture/plan.md`, et son étape `plan-slices` écrit
-les tranches dans `docs/architecture/slices.md`, si bien qu'une nouvelle session reprend à partir
+les tranches dans `docs/architecture/slices/<code>.md`, si bien qu'une nouvelle session reprend à partir
 de deux fichiers courts au lieu d'un long historique, et `npx ddd-ts-kit status` relit les deux en
 quelques lignes :
 
 ```text
 Next: 7 use-case - fill the TODO(domain) places of PlaceOrder
 
-Slices (docs/architecture/slices.md): 3, 1 in progress, 1 todo, 1 done
+Slices (docs/architecture/slices/US1.md): 3, 1 in progress, 1 todo, 1 done
   in progress
     #2 ordering slice "Place order" (owner ordering, depends on 1)
   todo

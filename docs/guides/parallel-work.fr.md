@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:e9506dfbf3e8737e -->
+<!-- translation-of: parallel-work.md sha256:0142b632d11f594e -->
 
 # Travailler en parallèle sans collisions
 
@@ -186,13 +186,13 @@ encore chaque table cachée et chaque nom déplacé. Deux tels fichiers sans nom
 comme les autres. Un fichier que le kit ne lit pas avec certitude
 lui fait ne rien écrire et dire, une fois, quels noms peuvent être partagés et qui les garde,
 sans ligne à copier ; un index qu'il ne peut pas écrire lui fait donner les lignes à écrire à la
-main ; il n'en donne aucune quand il donnerait un nom du tronc à une autre table. Pour le reste, `slices.md` se fusionne ligne par ligne (chaque statut le plus avancé des deux côtés),
+main ; il n'en donne aucune quand il donnerait un nom du tronc à une autre table. Pour le reste, `slices/<code>.md` se fusionne ligne par ligne (chaque statut le plus avancé des deux côtés),
 le verrou des événements stockés se fusionne par clé, le journal et les *snapshots* de
 drizzle-kit prennent le côté du tronc avant le rejeu, le fichier de verrouillage prend le côté du
 tronc et est réinstallé quand la branche a changé `package.json`.
 
 Ce qui reste (un conflit dans un fichier source, dans un test, hors d'une région générée, une
-cellule de `slices.md` changée par les deux côtés) demeure dans une fusion en cours que git
+cellule de `slices/<code>.md` changée par les deux côtés) demeure dans une fusion en cours que git
 comprend (`git status` affiche `UU`), et la commande sort avec 1 en donnant, pour chaque fichier,
 les lignes de chaque bloc, ce que cette branche et ses lignes du plan y ont fait, les *commits*
 du tronc qui l'ont touché depuis la base et ce qu'ils y ont fait :
@@ -213,11 +213,11 @@ branche (sa méthode, sa route, sa *spec*, sa ligne marquée terminée) a dispar
 *plugin* les refuse à un sous-agent. `--continue` refuse tant qu'un chemin n'est pas fusionné ou
 garde un marqueur de conflit, puis pose les migrations, régénère, et lance `verify-merge` sur le
 résultat non commité : une ligne ajoutée par un côté qui manque au résultat, une ligne de
-`slices.md` qui n'est plus terminée, un test, un fichier de *spec* ou une migration disparu
+`slices/<code>.md` qui n'est plus terminée, un test, un fichier de *spec* ou une migration disparu
 l'arrête (sortie 1), avec `file:line` et le côté d'où la rétablir (`git show ORIG_HEAD:<file>`
 pour cette branche). Ce que la branche principale a elle-même supprimé ou remplacé depuis la base,
 dans un fichier que la branche n'a pas touché depuis qu'elle l'a quittée, est son changement, pas une
-perte. Un numéro que le `slices.md` fusionné donne à deux lignes, quand aucun côté ne le
+perte. Un numéro que le `slices/<code>.md` fusionné donne à deux lignes, quand aucun côté ne le
 faisait à lui seul (deux branches l'ont chacune donné à une ligne à elles, et chacune passait `plan-waves`
 seule), l'arrête aussi, avec l'endroit de chacune dans le fichier et le côté d'où elle vient : donnez à
 chacune son propre numéro, y compris dans les lignes qui en dépendent. `--accept-lost` ne
@@ -367,7 +367,7 @@ un `--worktree` relatif sous `.worktrees/` est celui du checkout principal, donc
 d'où l'on lance),
 à partir de `--base` (par défaut la branche courante), y écrit `.ddd-ts-kit/worker.json` qui
 nomme le contexte, avec les lignes de la consigne, la base et la branche, et affiche la consigne de ce *worker* : le répertoire qu'il peut écrire, les
-générateurs qu'il peut lancer, ses lignes de `docs/architecture/slices.md` avec les règles écrites
+générateurs qu'il peut lancer, ses lignes de `docs/architecture/slices/<code>.md` avec les règles écrites
 sous les tableaux (`- #M1.12: refuses a booking outside working hours`), les contrats qu'il consomme,
 et la base comme tronc de ses vérifications. `--rows` réduit la consigne à ces lignes, dans cet
 ordre, avec une note au-delà de deux, et sur un *worktree* qui existe une ligne que sa branche a
@@ -474,7 +474,7 @@ Scope
   recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated
   documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.
 
-Slices, in this order (rows of docs/architecture/slices.md)
+Slices, in this order (rows of docs/architecture/slices/<code>.md)
 - #M1.31 Contacts known from identity (projection): `@Projection` over `identity.person.registered` ; ...
 - #M1.32 Send a notification for a fact of an appointment: `port notification Mailer`; ...
 - #M1.33 Plan, withdraw and send reminders: `command notification PlanReminder --aggregate Reminder --permission reminder.plan`; ...
@@ -715,7 +715,7 @@ attendre la fin d'une limite de débit, et après deux arrêts sur une même lig
 
 Quand plusieurs histoires se construisent en même temps dans un contexte, quelles lignes peuvent
 commencer, comment les grouper pour les agents, quels groupes peuvent tourner côte à côte et dans
-quel ordre fusionner se calcule à partir de `docs/architecture/slices.md`, sans le déduire à la
+quel ordre fusionner se calcule à partir de `docs/architecture/slices/<code>.md`, sans le déduire à la
 main :
 
 ```bash
@@ -743,7 +743,7 @@ l'ordre des fusions : par vague, et dans une vague d'abord le lot que le plus de
 attendent. Pour deux histoires dans `billing`, un extrait :
 
 ```text
-Waves (docs/architecture/slices.md): 7 rows not done, 2 waves, 6 batches
+Waves (docs/architecture/slices/US1.md): 7 rows not done, 2 waves, 6 batches
 Wave 1
   W1.1 billing (aggregate Invoice)
     #US1.02 slice "Issue invoice"
@@ -780,7 +780,10 @@ son `.ddd-ts-kit/worker.json`), ou en attente, avec les identifiants qu'elle att
 ```
 
 Une story ou un jalon est clos quand `npx ddd-ts-kit story-check <code>` sort avec 0 : ses lignes
-sont faites et il ne reste aucun marqueur qui lui appartient. Quand plusieurs stories construisent
+sont faites et il ne reste aucun marqueur qui lui appartient. Avec `--archive`, elle déplace alors
+`docs/architecture/slices/<code>.md` dans `docs/architecture/slices/archive/` avec `git mv`, pour le
+commit qui clôt la story : le plan ouvert garde la taille des stories en cours, et un identifiant
+archivé se résout encore pour une dépendance, `cited` et `status --archived`. Quand plusieurs stories construisent
 un même contexte à la fois, un marqueur est attribué avant de bloquer : à la ligne que son texte
 nomme (`TODO(review): #US1.04 <remarque>`, la forme qu'écrit la relecture), sinon à la ligne que
 nomme le *commit* qui a écrit sa ligne (son *trailer* `Slice: <id>`, sinon son message), sinon,
@@ -799,7 +802,7 @@ Une ligne arrivée sur le tronc avec la branche d'un *worker* alors que le fichi
 tronc ne la marque pas terminée est nommée, pour que le chef d'orchestre la marque :
 
 ```text
-  #US1.02 landed on the trunk (d8d281b) but is not marked done: mark it done in docs/architecture/slices.md
+  #US1.02 landed on the trunk (d8d281b) but is not marked done: mark it done in docs/architecture/slices/US1.md
 ```
 
 Une ligne encore `in progress` ou `todo` dont le *trailer* `Slice:` d'un *commit* du tronc cite
@@ -807,11 +810,11 @@ l'identifiant, quel que soit son auteur, est nommée aussi, avec ce *commit* : l
 le *commit* qui clôt la ligne, tel que `verify-slice` l'affiche, donc marquez-la terminée, ou dites
 pourquoi elle ne l'est pas (un *trailer* mis sur un *commit* qui n'a livré qu'une partie de la
 ligne). Le tronc est la base qu'enregistre `.ddd-ts-kit/worker.json` ou `.ddd-ts-kit/story.json`,
-sinon origin/HEAD, origin/main, main ou master, lu depuis le *commit* qui a ajouté le fichier des
-tranches ; un *commit* de la seule branche courante ne compte pas.
+sinon origin/HEAD, origin/main, main ou master, lu depuis le *commit* qui a ajouté le premier
+fichier du plan ; un *commit* de la seule branche courante ne compte pas.
 
 ```text
-  #US1.03 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice": set it done in docs/architecture/slices.md, or say why it is not
+  #US1.03 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice": set it done in docs/architecture/slices/US1.md, or say why it is not
 ```
 
 ## L'ordre de fusion
@@ -874,7 +877,7 @@ Une application de prise de rendez-vous avec quatre contextes : `calendars`, `ap
 est achetée, pas construite). L'application d'exemple de ce dépôt a suivi le même genre de plan
 sur ses propres quatre contextes (`identity`, `scheduling`, `notification`, `analytics`), avec
 `scheduling` partagé entre deux *workers* sur deux agrégats : son tableau est
-[examples/scheduling/docs/architecture/slices.fr.md](../../examples/scheduling/docs/architecture/slices.fr.md).
+[examples/scheduling/docs/architecture/slices/M1.fr.md](../../examples/scheduling/docs/architecture/slices/M1.fr.md).
 
 ![Le plan en quatre phases : en phase 0, un worker amorce le projet et le fusionne ; en phase 1, les contrats sont fusionnés en séquence, calendars avant appointments ; en phase 2, quatre workers construisent calendars, appointments, availability et notifications en parallèle, chacun dans son worktree ; en phase 3, un worker fusionne dans l'ordre de la carte, régénère et ajoute les specs de bout en bout](../assets/diagrams/parallel-work-plan.fr.svg)
 
@@ -921,7 +924,7 @@ traversent plusieurs contextes (réserver un rendez-vous, observer la confirmati
 disparition du créneau) et lancez `npm run verify`.
 
 Le *plugin* consigne le même plan sous forme de tableau : la *skill* `plan-slices` produit
-`docs/architecture/slices.md`, où chaque ligne est un `contract`, un `skeleton` (un agrégat et
+`docs/architecture/slices/<code>.md`, où chaque ligne est un `contract`, un `skeleton` (un agrégat et
 son *repository*, dont les générateurs écrivent aussi des fichiers partagés) ou une `slice`, avec
 un propriétaire et les lignes dont elle dépend. Les contrats et les squelettes appartiennent au
 chef d'orchestre, les tranches au *worker* de leur contexte, et seul le chef d'orchestre modifie

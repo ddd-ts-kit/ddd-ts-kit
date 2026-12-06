@@ -56,7 +56,7 @@ the slices by status and by owner (at step 7 the next step is derived from the r
 | 3 | Write the glossaries | `ddd-ts-kit:glossary` | `docs/architecture/glossary.md` | Would a domain expert sign each definition? |
 | 4 | Draw the context map | `ddd-ts-kit:context-map` | `docs/architecture/context-map.md` | Does every arrow have a pattern, a contract and no cycle? |
 | 5 | Choose the stack and bootstrap | `ddd-ts-kit:bootstrap` (the user runs it) | the project, `npm run verify` green | Is the empty project green and committed? |
-| 6 | Plan the slices | `ddd-ts-kit:plan-slices` | `docs/architecture/slices.md` | Can each slice be built and merged on its own, in this order? |
+| 6 | Plan the slices | `ddd-ts-kit:plan-slices` | `docs/architecture/slices/<code>.md` | Can each slice be built and merged on its own, in this order? |
 | 7 | Build | `ddd-ts-kit:use-case`, `ddd-ts-kit:parallel-work` for several workers, or one user story per session with `/ddd-ts-kit:story` (the owner runs it, one terminal per story) | code, one commit per slice | Is every slice merged, verified and marked done? |
 
 For each step: invoke the skill, let it write its artefact, put its closing question to the
@@ -71,7 +71,7 @@ After each step, in `docs/architecture/plan.md` and in the same commit as the ar
 1. mark the step `done`;
 2. add each decision taken as one line under `## Decisions`: what, why, who decided;
 3. move anything unanswered to `## Open questions`;
-4. rewrite the `Next:` line: step number, skill, and the one thing to do first. At step 7 the line is not kept row by row: `status` derives the next step from `docs/architecture/slices.md`, and the build closes with `Next: done` once every row is done.
+4. rewrite the `Next:` line: step number, skill, and the one thing to do first. At step 7 the line is not kept row by row: `status` derives the next step from the plan, `docs/architecture/slices/`, and the build closes with `Next: done` once every row is done.
 
 Then say what was decided, what is next, and stop. One step per turn unless the owner asks to
 go on. Commit sizes: skill `ddd-ts-kit:commit-discipline`.

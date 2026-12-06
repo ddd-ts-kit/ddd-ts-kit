@@ -2,6 +2,7 @@ import { concurrencyErrorReason } from './concurrency-error-reason';
 import { contractOptions } from './contract-options';
 import { formerEventConstructor } from './former-event-constructor';
 import { jobClaimsColumn } from './job-claims-column';
+import { planPerStory, rowsOfOneFile } from './plan-per-story';
 import { inCalls } from './in-calls';
 import { inCode } from './in-code';
 import { inStrings } from './in-strings';
@@ -213,5 +214,15 @@ export const UPGRADE_MOVES: readonly UpgradeMove[] = [
     toMove:
       "`new ConcurrencyError(id)` becomes `new ConcurrencyError(id, 'stale-write')`, and `new ConcurrencyError(id, { cause })` becomes `new ConcurrencyError(id, 'stale-write', { cause })`, or `'transaction-given-up'` when the adapter raises it for a statement its database refused inside a transaction; a class that extends `ConcurrencyError` passes the reason to `super` the same way",
     places: concurrencyErrorReason,
+  },
+  {
+    name: 'plan-per-story',
+    version: '0.122.0',
+    line: 'the rows of each story or milestone move from `docs/architecture/slices.md` to `docs/architecture/slices/<code>.md`',
+    compiles: true,
+    toMove:
+      'the rows of each story or milestone move from `docs/architecture/slices.md` to `docs/architecture/slices/<code>.md`, their rule lines with them (`apply-moves` makes the move); a project that keeps one file is read as before',
+    places: rowsOfOneFile,
+    files: planPerStory,
   },
 ];

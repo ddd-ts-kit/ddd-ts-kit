@@ -96,7 +96,7 @@ what to do instead, and, when `REVIEW.md` names passes, the pass it belongs to (
   slice.
 - **Non-blocking**: may wait for a later slice of the same story or milestone. For each, the
   `file:line` it belongs to and the marker line to write there, in the comment syntax of the
-  file, naming the row the remark belongs to (from the briefing, the commit or `slices.md`):
+  file, naming the row the remark belongs to (from the briefing, the commit or the plan, `slices/<code>.md`):
   `// TODO(review): #<row id> <the remark, what to do instead>`. The id ties it to its story:
   `story-check` blocks that story on it, and no other. You never write it. Asked whether a story
   or a milestone can close, run `npx ddd-ts-kit story-check <code>` and report what it lists.

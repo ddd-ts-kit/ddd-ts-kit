@@ -4,11 +4,13 @@ import { attributeMarkers } from '../story/attribute-markers';
 import { projectContexts } from '../story/project-contexts';
 import { unclosedStories } from '../story/unclosed-stories';
 import type { Workspace } from '../workspace';
-import type { CitedOnTrunk, Progress, RemainingCount, SlicesProgress } from './progress';
+import type { CitedOnTrunk, OpenInArchive, Progress, RemainingCount, SlicesProgress } from './progress';
 import { buildNextOf } from './build-next-of';
 import { idsGivenTwice } from './ids-given-twice';
 import { readRemaining } from './read-remaining';
-import { readSlices, SLICES_FILE } from './read-slices';
+import { planFiles } from './plan-files/plan-files';
+import { readArchivedSlices } from './read-archived-slices';
+import { readFiledSlices } from './read-filed-slices';
 import type { Remaining } from './remaining';
 import { type Slice, SLICE_STATUS } from './slice';
 import { statusRowOf } from './status-row-of';
@@ -17,21 +19,27 @@ import { type TrunkCitation, trunkCitations } from './trunk-citations';
 const PLAN_FILE = 'docs/architecture/plan.md';
 
 /** What the workers say of the rows: those on their way on a branch, those that landed with one. */
-export interface RowsOfWorkers {
+interface RowsOfWorkers {
   /** The ids of the rows on a worker's branch with commits ahead of its base, which a row not done may wait for. */
   readonly onBranches: ReadonlySet<string>;
   /** The ids of the rows that landed on the trunk with a worker's branch, with the commit that took them in. */
   readonly landed: ReadonlyMap<string, string>;
 }
 
+/** What `status` is asked: the rows of the workers, and with `archived` the rows of the archive listed too. */
+export interface ProgressRequest extends RowsOfWorkers {
+  readonly archived?: boolean;
+}
+
 /**
- * What `status` says, read from the plan, the slices table and the markers of the tree; a missing
- * file is not an error.
+ * What `status` says, read from the plan, the slices tables and the markers of the tree; a missing
+ * file is not an error. The rows of the archive are listed with `archived` only, and read anyway
+ * as done rows a dependency may name and as ids a new row may not take again.
  */
-export function readProgress(ws: Workspace, config: Config, workers: RowsOfWorkers): Progress {
-  const slices = readSlices(ws);
+export function readProgress(ws: Workspace, config: Config, { archived, ...workers }: ProgressRequest): Progress {
+  const { slices, ...plan } = plannedRows(ws, archived);
   const remaining = readRemaining(ws, config);
-  const around = { root: ws.root, ...workers, remaining, contexts: projectContexts(ws, config) };
+  const around = { root: ws.root, ...workers, ...plan, remaining, contexts: projectContexts(ws, config) };
 
   const planned = /^Next:[ \t]*(\S.*?)\s*$/m.exec(ws.read(PLAN_FILE) ?? '')?.[1] ?? null;
   const progress = slices === undefined ? null : slicesProgress(slices, around);
@@ -45,9 +53,40 @@ export function readProgress(ws: Workspace, config: Config, workers: RowsOfWorke
   };
 }
 
+/** The rows the plan lists, with the files read, the file of each row, and the archived rows when they are not listed. */
+interface PlannedRows {
+  readonly slices: readonly Slice[] | undefined;
+  readonly closed: readonly Slice[];
+  readonly files: readonly string[];
+  readonly fileOf: ReadonlyMap<string, string>;
+  readonly openInArchive: readonly OpenInArchive[];
+}
+
+function plannedRows(ws: Workspace, archived = false): PlannedRows {
+  const filed = readFiledSlices(ws, { archived });
+  const archive = readArchivedSlices(ws);
+
+  return {
+    slices: filed?.map(({ row }) => row),
+    closed: archived ? [] : archive.map(({ row }) => row),
+    openInArchive: archive
+      .filter(({ row }) => row.status !== SLICE_STATUS.done)
+      .map(({ row, file }) => ({ id: row.id, status: row.status, file })),
+    files: planFiles(ws, { archived }),
+    fileOf: new Map((filed ?? []).map(({ row, file }) => [row.id, file])),
+  };
+}
+
 /** What the rows are read against: the project, the branches of the workers and what landed, its markers and its contexts. */
 interface Around {
   readonly root: string;
+  /** The rows of the archive not listed: done, and their ids taken. */
+  readonly closed: readonly Slice[];
+  /** The files of the plan the rows were read in. */
+  readonly files: readonly string[];
+  /** The file of the plan that holds each row, by id. */
+  readonly fileOf: ReadonlyMap<string, string>;
+  readonly openInArchive: readonly OpenInArchive[];
   readonly onBranches: ReadonlySet<string>;
   readonly landed: ReadonlyMap<string, string>;
   readonly remaining: readonly Remaining[];
@@ -56,7 +95,7 @@ interface Around {
 
 function slicesProgress(
   rows: readonly Slice[],
-  { root, onBranches, landed, remaining, contexts }: Around,
+  { root, onBranches, landed, remaining, contexts, closed, files, fileOf, openInArchive }: Around,
 ): SlicesProgress {
   const ids = [...new Set(rows.map((row) => row.id))];
   const attribute = (markers: readonly Remaining[]) => attributeMarkers(root, markers, { ids, git: runGit });
@@ -67,33 +106,39 @@ function slicesProgress(
   const landedNotDone = notDone.flatMap((row) => {
     const commit = landed.get(row.id);
 
-    return commit === undefined ? [] : [{ id: row.id, commit }];
+    return commit === undefined ? [] : [{ id: row.id, commit, file: fileOf.get(row.id) ?? '' }];
   });
 
   return {
-    file: SLICES_FILE,
-    rows: rows.map((row) => statusRowOf(row, { rows, onBranches })),
+    files,
+    rows: rows.map((row) => statusRowOf(row, { rows: [...rows, ...closed], onBranches })),
     landedNotDone,
-    citedOnTrunk: citedOnTrunk(
-      root,
-      notDone.filter((row) => !landedNotDone.some(({ id }) => id === row.id)),
-    ),
+    citedOnTrunk: citedOnTrunk(root, {
+      open: notDone.filter((row) => !landedNotDone.some(({ id }) => id === row.id)),
+      fileOf,
+    }),
     byStatus: idsByStatus(rows),
     byOwner: Object.fromEntries(owners.map((owner) => [owner, idsByStatus(rows.filter((row) => row.owner === owner))])),
-    duplicates: idsGivenTwice(rows),
+    duplicates: idsGivenTwice([...rows, ...closed]),
+    openInArchive,
     unscoped: [...new Set(rows.map((row) => row.id).filter((id) => /^\d+$/.test(id)))],
     unclosed: unclosedStories({ rows, remaining, contexts, attribute }),
   };
 }
 
 /** The rows among `open` that a commit of the trunk cites; git is read only when a row is open. */
-function citedOnTrunk(root: string, open: readonly Slice[]): CitedOnTrunk[] {
+function citedOnTrunk(
+  root: string,
+  { open, fileOf }: { open: readonly Slice[]; fileOf: ReadonlyMap<string, string> },
+): CitedOnTrunk[] {
   const cited = open.length === 0 ? new Map<string, TrunkCitation>() : trunkCitations(root);
 
   return open.flatMap((row) => {
     const citation = cited.get(row.id);
 
-    return citation === undefined ? [] : [{ id: row.id, status: row.status, ...citation }];
+    return citation === undefined
+      ? []
+      : [{ id: row.id, status: row.status, file: fileOf.get(row.id) ?? '', ...citation }];
   });
 }
 

@@ -5,7 +5,7 @@ import type { StoryKind } from './story-kind';
  * its questions to its pull request, and where its branch started. Local, never committed.
  */
 export interface StoryPlace {
-  /** The code of the story, as its rows start in slices.md: `US5`. */
+  /** The code of the story, as its rows start in the plan: `US5`. */
   readonly story: string;
   /** The ref the branch was cut from and merges back into. */
   readonly base: string;

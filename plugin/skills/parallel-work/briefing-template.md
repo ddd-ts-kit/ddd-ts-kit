@@ -32,7 +32,7 @@ Scope
   port, route, integration-handler, event-handler, acl, e2e, adapter, adr (without --deviation).
   The others the conductor ran on your branch (`prepare-row`).
 
-Slices, in this order (rows of docs/architecture/slices.md, one or two per agent)
+Slices, in this order (rows of the plan, docs/architecture/slices/<code>.md, one or two per agent)
 - #<n> <slice>: <generator commands of the row> ; rules: <invariants and failures by name>
   design: <docs/architecture/reviews/<topic>.md (section "#<n> <slice>"), when a document holds part of it>
 Names of the design that <main> does not have (checked at <commit>): build on what <main> has,

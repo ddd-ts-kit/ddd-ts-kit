@@ -155,7 +155,7 @@ so, do not edit `docs/architecture/`.
 
 When the briefing or the conductor asks you to bring the trunk in: `npx ddd-ts-kit merge-trunk
 --trunk <trunk>` only, never `git merge` alone. It settles the derived files, generated regions
-and registries, `slices.md` and the lockfile itself, and stops (exit 1) on each source or test
+and registries, the plan (`slices/<code>.md`) and the lockfile itself, and stops (exit 1) on each source or test
 hunk with what each side did there. Resolve each one keeping what both sides added; never
 `-X theirs`, `-X ours`, `-s ours`, or `git checkout`/`git restore --theirs/--ours` on a source
 file or a test (the guard refuses them), which erase the other side without a conflict. `git

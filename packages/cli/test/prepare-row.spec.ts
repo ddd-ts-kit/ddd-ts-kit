@@ -101,7 +101,7 @@ describe('prepare-row, what it refuses in the project of the worker', () => {
     const unknown = cli(worktree, 'prepare-row', '9');
 
     expect(unknown.code).toBe(2);
-    expect(unknown.stderr).toContain('No row of docs/architecture/slices.md has the id "9".');
+    expect(unknown.stderr).toContain('No row of the plan has the id "9".');
     expect(unknown.stderr).toContain('2, 4, 5, 6');
   });
 
@@ -220,14 +220,24 @@ describe('prepare-row, on a project of its own', () => {
   });
 
   it('refuses a project without a slices table', () => {
-    expect(cli(bare, 'prepare-row', '2').stderr).toContain('docs/architecture/slices.md has no slices table.');
+    expect(cli(bare, 'prepare-row', '2').stderr).toContain(
+      'No file of the plan, docs/architecture/slices/<code>.md (or docs/architecture/slices.md), has a slices table.',
+    );
   });
 
   it('refuses an id two rows carry, and names no row when none is left to prepare', () => {
     commitSlices(bare, [row('7', 'done'), row('7', 'done')]);
 
-    expect(cli(bare, 'prepare-row', '7').stderr).toContain('Two rows of docs/architecture/slices.md have the id "7".');
-    expect(cli(bare, 'prepare-row', '#9').stderr).toContain('as the # column writes it: the file has none.');
+    expect(cli(bare, 'prepare-row', '7').stderr).toContain('Two rows of the plan have the id "7".');
+    expect(cli(bare, 'prepare-row', '#9').stderr).toContain('as the # column writes it: the plan has none.');
+  });
+
+  it('finds a row in the file of its story', () => {
+    write(bare, 'docs/architecture/slices/US1.md', `# US1\n\n${HEADER}${row('US1.08', 'todo', 'fill it by hand')}`);
+    git(bare, 'add', '--all');
+    git(bare, 'commit', '--quiet', '--message', 'docs: the plan of US1');
+
+    expect(cli(bare, 'prepare-row', 'US1.08').stderr).toContain('is not a list of generate commands');
   });
 
   it('refuses a cell that holds no command at all', () => {

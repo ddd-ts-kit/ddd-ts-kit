@@ -26,4 +26,10 @@ export interface UpgradeMove {
    * target: the places it leaves are still found by `places`, which is how they are named.
    */
   readonly rewrite?: Rewrite;
+  /**
+   * What `apply-moves` writes for a move of whole files rather than of code, read in the project
+   * as the moves before it left it: the text of each file it writes, by its path, and undefined
+   * for each file it removes. Rule of `rewrite` too: only what is certain.
+   */
+  readonly files?: (project: ProjectFiles) => ReadonlyMap<string, string | undefined>;
 }

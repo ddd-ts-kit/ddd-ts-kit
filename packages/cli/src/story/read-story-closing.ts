@@ -2,7 +2,8 @@ import { CliError } from '../cli-error';
 import { runGit } from '../commit/run-git';
 import { readConfig } from '../config';
 import { readRemaining } from '../progress/read-remaining';
-import { readSlices, SLICES_FILE } from '../progress/read-slices';
+import { readSlices } from '../progress/read-slices';
+import { THE_PLAN } from '../progress/plan-files/plan-places';
 import type { Slice } from '../progress/slice';
 import { Workspace } from '../workspace';
 import { attributeMarkers } from './attribute-markers';
@@ -16,7 +17,7 @@ import { storyScope } from './story-scope';
 import { unreferencedCommits } from './unreferenced-commits';
 
 /**
- * Whether the story or milestone `asked` (`M1`, `#M1`) can close, read from the slices file, the
+ * Whether the story or milestone `asked` (`M1`, `#M1`) can close, read from the plan and its archive, the
  * markers of the tree and, for the markers that may be its own, the commits that wrote them; from
  * the design review of its done rows against the tree, each name cited there that the code lacks
  * being a blocker unless the report lists it as a compromise; and from the commits of the story on
@@ -26,11 +27,11 @@ import { unreferencedCommits } from './unreferenced-commits';
 export function readStoryClosing(root: string, asked: string, strict: boolean): StoryClosing {
   const ws = new Workspace(root, false);
   const { config } = readConfig(root);
-  const rows = readSlices(ws);
+  const rows = readSlices(ws, { archived: true });
 
   if (rows === undefined) {
     throw new CliError(
-      `${SLICES_FILE} is missing or has no slices table.`,
+      `No file of the plan, ${THE_PLAN}, has a slices table.`,
       'Plan the slices first (the skill ddd-ts-kit:plan-slices writes the table), then run story-check again.',
     );
   }
@@ -64,7 +65,7 @@ function unknownStory(story: string, rows: readonly Slice[]): CliError {
       : 'Number the rows with the code of their story or milestone (`US5.03`, `M2.07`), as the skill ddd-ts-kit:plan-slices says.';
 
   return new CliError(
-    `No row of ${SLICES_FILE} belongs to the story or milestone "${story}".`,
+    `No row of the plan, its archive counted, belongs to the story or milestone "${story}".`,
     `${ofRow}Pass the code the ids of its rows start with (\`M1\` for \`M1.03\`). ${use}`,
   );
 }

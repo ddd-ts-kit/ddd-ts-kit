@@ -77,7 +77,7 @@ describe('story-check, refused', () => {
     expect(cli(empty, 'story-check', 'M1').code).toBe(2);
 
     expect(cli(empty, 'story-check', 'M1').stderr).toContain(
-      'docs/architecture/slices.md is missing or has no slices table',
+      'No file of the plan, docs/architecture/slices/<code>.md (or docs/architecture/slices.md), has a slices table',
     );
 
     const root = tempDir('story-check');
@@ -88,7 +88,7 @@ describe('story-check, refused', () => {
     const unknown = cli(root, 'story-check', 'M9');
 
     expect(unknown.code).toBe(2);
-    expect(unknown.stderr).toContain('No row of docs/architecture/slices.md belongs to the story or milestone "M9"');
+    expect(unknown.stderr).toContain('No row of the plan, its archive counted, belongs to the story or milestone "M9"');
     expect(unknown.stderr).toContain('Use one of: M1, US2.');
     expect(cli(root, 'story-check', 'M1.03').stderr).toContain('#M1.03 is a row: its story is M1.');
     expect(jsonAt(cli(root, 'story-check', 'M9', '--json').json(), 'error', 'message')).toContain('"M9"');

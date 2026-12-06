@@ -212,9 +212,11 @@ function resolved(context: MergeContext, conflicts: Conflicts, from: MergedFrom)
   return conflictedPaths(context.repo.top, conflicts, from).map((path) => resolveConflict(path, context.repo));
 }
 
-/** The resolutions with that of the rows: in place of the one the slices file had as a conflicted path, else added. */
-function withRows(resolutions: readonly Resolution[], rows: Resolution | undefined): Resolution[] {
-  return rows === undefined ? [...resolutions] : [...resolutions.filter(({ file }) => file !== rows.file), rows];
+/** The resolutions with those of the rows: each in place of the one its file of the plan had as a conflicted path, else added. */
+function withRows(resolutions: readonly Resolution[], rows: readonly Resolution[]): Resolution[] {
+  const files = new Set(rows.map(({ file }) => file));
+
+  return [...resolutions.filter(({ file }) => !files.has(file)), ...rows];
 }
 
 function counts(

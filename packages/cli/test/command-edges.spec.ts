@@ -86,7 +86,9 @@ describe('a command given less than it needs', () => {
 
     write(root, 'docs/architecture/slices.md', '# Slices\n');
 
-    expect(failure(cli(root, 'plan-waves', '--json')).message).toBe('docs/architecture/slices.md has no slices table.');
+    expect(failure(cli(root, 'plan-waves', '--json')).message).toBe(
+      'No file of the plan, docs/architecture/slices/<code>.md (or docs/architecture/slices.md), has a slices table.',
+    );
 
     const prisma = bareProject('names-prisma', { contexts: {}, stack: { orm: 'prisma' } });
     const typeorm = bareProject('names-typeorm', { contexts: {}, stack: { orm: 'typeorm' } });

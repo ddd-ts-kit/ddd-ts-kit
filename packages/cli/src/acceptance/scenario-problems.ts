@@ -1,7 +1,7 @@
 import type { AcceptanceProblem } from './acceptance-problem';
 import type { Scenario } from './scenario';
 
-/** What a scenario needs to be judged: the rows of slices.md, those done, the criteria of its story. */
+/** What a scenario needs to be judged: the rows of the plan, those done, the criteria of its story. */
 export interface ScenarioContext {
   readonly file: string;
   readonly knownRows: ReadonlySet<string>;
@@ -56,7 +56,7 @@ function rowProblems({ at, quoted, scenario }: Judged, { knownRows }: ScenarioCo
     .map((id) => ({
       kind: 'unknown-row' as const,
       at,
-      message: `${quoted} names #${id}, which no row of docs/architecture/slices.md carries.`,
+      message: `${quoted} names #${id}, which no row of the plan carries, its archive counted.`,
     }));
 }
 

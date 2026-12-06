@@ -1,5 +1,5 @@
 [English](plan.md) · **Français**
-<!-- translation-of: plan.md sha256:c1df1a7412bc81b6 -->
+<!-- translation-of: plan.md sha256:c5acbe500b412dae -->
 
 # Plan d'architecture
 
@@ -25,7 +25,7 @@ au nom des utilisateurs, responsabilité).
 | 3 | Écrire les glossaires | `docs/architecture/glossary.md`, puis chaque `CONTEXT.md` | done |
 | 4 | Dessiner la carte des contextes | `docs/architecture/context-map.md`, puis `docs/context-map.md` | done |
 | 5 | Choisir la *stack* et amorcer | `ddd-ts-kit.config.json`, le projet | done |
-| 6 | Planifier les tranches | `docs/architecture/slices.md` | done |
+| 6 | Planifier les tranches | `docs/architecture/slices/M1.md` | done |
 | 7 | Construire | le code, un *commit* par tranche | done, avec ce que `docs/tooling-report.md` liste comme non construit |
 
 Le statut vaut `todo`, `in progress`, `done` ou `skipped` (avec la raison sous Décisions).
@@ -52,7 +52,7 @@ le code devient ensuite un enregistrement dans `docs/adr/` une fois le projet ex
 - 2026-10-10 une offre de la liste d'attente est un rendez-vous demandé avec une échéance courte : la réservation temporaire, son expiration et la garantie contre le chevauchement sont celles des rendez-vous (chef d'orchestre).
 - 2026-10-10 construction en parallèle : le *worker* de la plateforme et trois *workers* de contexte à la fois, partageant un seul arbre (pas de git ici), chacun dans son dossier ; `scheduling` partagé entre deux *workers* sur des agrégats différents (chef d'orchestre ; résultat dans `docs/tooling-report.md`).
 - 2026-10-10 le travail planifié tourne dans un processus *worker* (`src/apps/worker/main.ts`), pas dans l'API (*product owner*).
-- 2026-10-10, après la livraison : `analytics` garde une ligne par fait (l'issue de chaque rendez-vous) et calcule l'occupation à la lecture, dans la base de données ; l'occupation stockée, sa vérification nocturne et son *job* sont retirés : un compteur tenu par des événements doit être défendu contre l'ordre et réparé, un chiffre calculé à partir des faits ne peut pas dériver (*product owner* ; `slices.md`, notes de M1.35 et M1.37).
+- 2026-10-10, après la livraison : `analytics` garde une ligne par fait (l'issue de chaque rendez-vous) et calcule l'occupation à la lecture, dans la base de données ; l'occupation stockée, sa vérification nocturne et son *job* sont retirés : un compteur tenu par des événements doit être défendu contre l'ordre et réparé, un chiffre calculé à partir des faits ne peut pas dériver (*product owner* ; `slices/M1.md`, notes de M1.35 et M1.37).
 
 - 2026-10-24 un effacement atteint chaque copie d'une personne, pas seulement les paroles scellées : `identity` oublie la personne, `notification` son contact, `scheduling` les notes, les motifs d'annulation et les documents de ses rendez-vous et le nom que son annuaire avait copié ; les rendez-vous restent comme des faits avec un identifiant opaque ; ce qui a été publié avant est hors d'atteinte et le README le dit (product owner, sur la proposition `privacy-by-design` du kit).
 

@@ -81,7 +81,7 @@ function progressedIn(agent: AgentRecord, now: SliceNow): boolean {
 /** Each row of the scope file: committed, the first other one in progress when files of the slice changed, the rest to do. */
 function rowsOf(project: string, scope: WorkerFile, read: { ws: Workspace; uncommitted: boolean }): ProgressRow[] {
   const ids = scope.rows ?? [];
-  const names = new Map((readSlices(read.ws) ?? []).map((slice) => [slice.id, slice.slice]));
+  const names = new Map((readSlices(read.ws, { archived: true }) ?? []).map((slice) => [slice.id, slice.slice]));
 
   const base = baseOfRows(project, scope);
   const commits = base === undefined ? [] : rowCommits(project, { base, context: scope.context, rows: ids });

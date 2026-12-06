@@ -3,7 +3,7 @@ import { rowDocuments } from '../citations/row-documents';
 import { CliError } from '../cli-error';
 import { planWaves } from '../plan/plan-waves';
 import { readSliceRules } from '../progress/read-slice-rules';
-import { readSlices, SLICES_FILE } from '../progress/read-slices';
+import { readSlices } from '../progress/read-slices';
 import type { Slice } from '../progress/slice';
 import type { BriefedSlice } from './briefed-slice';
 import type { RowsSource } from './rows-source';
@@ -20,15 +20,15 @@ export interface BriefedRows {
 const ROWS_PER_AGENT = 2;
 
 /**
- * The rows of the slices file for one worker: the ids asked for, in the order given, or by
+ * The rows of the plan for one worker, the archive read for the rows they wait for: the ids asked for, in the order given, or by
  * default the first batch `plan-waves` cuts for the context (one or two rows still to do on one
  * aggregate: one agent's work), with a note naming the next. A row asked for must exist once and
  * belong to the context. Ids are compared as text.
  */
 export function briefedRows(source: RowsSource, context: string, ids: readonly string[] | undefined): BriefedRows {
   const { workspace: ws, file } = source;
-  const rows = readSlices(ws) ?? [];
-  const rules = readSliceRules(ws);
+  const rows = readSlices(ws, { archived: true }) ?? [];
+  const rules = readSliceRules(ws, { archived: true });
 
   const batch =
     ids === undefined ? firstBatch(rows, context) : { rows: asked(rows, { context, file }, ids), notes: [] };
@@ -92,7 +92,7 @@ function asked(
     if (matching.length > 1) {
       throw new CliError(
         `Row #${id} appears ${matching.length} times in ${file}.`,
-        'Number every row once across the file (`npx ddd-ts-kit status` names the numbers used twice), then brief again.',
+        'Number every row once across the files of the plan (`npx ddd-ts-kit status` names the numbers used twice), then brief again.',
       );
     }
 
@@ -114,7 +114,7 @@ function doneNotes(slices: readonly BriefedSlice[], ids: readonly string[] | und
 
   return slices
     .filter((row) => row.status === 'done')
-    .map((row) => `Row #${row.id} is marked done in ${SLICES_FILE}: brief it again only to rework it.`);
+    .map((row) => `Row #${row.id} is marked done in the plan: brief it again only to rework it.`);
 }
 
 function sizeNotes(slices: readonly BriefedSlice[], context: string): string[] {

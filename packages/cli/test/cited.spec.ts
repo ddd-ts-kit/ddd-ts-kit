@@ -177,7 +177,7 @@ describe('cited, before a row is built', () => {
     const base = cli(root, 'cited', '--base', 'nowhere');
 
     expect(row.code).toBe(2);
-    expect(row.stderr).toContain('Row #M9.99 is not in docs/architecture/slices.md.');
+    expect(row.stderr).toContain('Row #M9.99 is not in the plan, its archive counted.');
     expect(base.code).toBe(2);
     expect(base.stderr).toContain('nowhere is not a commit of this repository.');
   });

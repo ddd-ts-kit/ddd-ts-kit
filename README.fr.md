@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:325154531061d9a4 -->
+<!-- translation-of: README.md sha256:d5182981c2f166d7 -->
 
 <div align="center">
 
@@ -123,7 +123,7 @@ et, une fois le projet écrit par `init` (étape 5), `npx ddd-ts-kit status` dit
 | 3 | Écrire les glossaires | `glossary` | le langage omniprésent de chaque contexte |
 | 4 | Dessiner la carte des contextes | `context-map` | qui est en amont de qui, et selon quel patron |
 | 5 | Choisir la stack et démarrer | `bootstrap`, `ddd-ts-kit init`, `generate context` | le projet, vert sur `verify`, un `CONTEXT.md` par contexte |
-| 6 | Planifier les tranches | `plan-slices` | `docs/architecture/slices.md` : un cas d'usage par tranche, dans l'ordre |
+| 6 | Planifier les tranches | `plan-slices` | `docs/architecture/slices/<code>.md` : un cas d'usage par tranche, dans l'ordre |
 | 7 | Construire tranche par tranche | `use-case` (`parallel-work` pour plusieurs workers) | le code et ses tests, un commit par tranche |
 | 8 | Passer la porte de qualité | `quality-gate`, `npm run verify` | une porte verte avant chaque fusion |
 | 9 | Documenter | `document`, `npm run docs:generate` | des contrats, une carte des contextes et des enregistrements de décision à jour |

@@ -20,7 +20,7 @@ export const prepareRowCommand = defineCommand({
 
     if (id === undefined) {
       throw new CliError(
-        'prepare-row needs the id of a row of docs/architecture/slices.md.',
+        'prepare-row needs the id of a row of the plan.',
         'Usage: ddd-ts-kit prepare-row <id> [--worktree <path>]',
       );
     }

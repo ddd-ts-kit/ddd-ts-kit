@@ -29,7 +29,11 @@ export const applyMovesCommand = defineCommand({
     const left = waiting.filter((move) => move.left.length > 0).map(leftOf);
 
     for (const [file, { text }] of rewritten) {
-      draft.write(file, text);
+      if (text === undefined) {
+        draft.remove(file);
+      } else {
+        draft.write(file, text);
+      }
     }
 
     if (!args.flag('dry-run')) {
@@ -39,7 +43,11 @@ export const applyMovesCommand = defineCommand({
     print(io, args.json, {
       dryRun: args.flag('dry-run'),
       since,
-      rewritten: [...rewritten].map(([file, { moves }]) => ({ file, moves })),
+      rewritten: [...rewritten].map(([file, { text, moves }]) => ({
+        file,
+        moves,
+        ...(text === undefined ? { removed: true as const } : {}),
+      })),
       left,
       manual: [...left.map(lineOf), ...(rewritten.size > 0 ? [MANUAL] : [])],
     });
@@ -73,15 +81,19 @@ interface LeftMove {
 interface Outcome {
   readonly dryRun: boolean;
   readonly since: string;
-  readonly rewritten: ReadonlyArray<{ readonly file: string; readonly moves: readonly string[] }>;
+  readonly rewritten: ReadonlyArray<{
+    readonly file: string;
+    readonly moves: readonly string[];
+    readonly removed?: true;
+  }>;
   readonly left: readonly LeftMove[];
   readonly manual: readonly string[];
 }
 
 function leftOf({ move, left }: WaitingMove): LeftMove {
-  const { name, version, toMove, rewrite } = move;
+  const { name, version, toMove, rewrite, files } = move;
 
-  return { name, version, toMove, places: left, rewritable: rewrite !== undefined };
+  return { name, version, toMove, places: left, rewritable: rewrite !== undefined || files !== undefined };
 }
 
 function lineOf({ name, version, toMove, places }: LeftMove): string {
@@ -95,11 +107,12 @@ function print(io: Io, json: boolean, outcome: Outcome): void {
     return;
   }
 
-  const verb = (outcome.dryRun ? 'would rewrite' : 'rewrite').padEnd(14);
+  const verb = (removed: boolean | undefined): string =>
+    `${outcome.dryRun ? 'would ' : ''}${removed === true ? 'remove' : 'rewrite'}`.padEnd(14);
 
-  const rewritten = outcome.rewritten.flatMap(({ file, moves }) => [
-    `${verb}${file}`,
-    `${' '.repeat(verb.length)}${moves.join(', ')}`,
+  const rewritten = outcome.rewritten.flatMap(({ file, moves, removed }) => [
+    `${verb(removed)}${file}`,
+    `${' '.repeat(14)}${moves.join(', ')}`,
   ]);
 
   const left = outcome.manual.length > 0 ? ['Left to you:', ...outcome.manual.map((line) => `  - ${line}`)] : [];

@@ -208,8 +208,9 @@ const KIT_READS = new Set([
 ]);
 // The commands of an upgrade that write unless one of these options is given, each as the kit reads it.
 const KIT_SAYS_ONLY = { init: ['--diff', '--dry-run'], 'apply-moves': ['--dry-run'], 'kernel-entries': ['--dry-run'] };
-// The options by which a check of the kit writes: the baseline, a fix, the record of the stored events, a script run.
-const KIT_WRITING_OPTIONS = /^--(?:baseline|fix|stored-events|run)(?:=|$)/;
+// The options by which a check of the kit writes: the baseline, a fix, the record of the stored events, a script run,
+// the archive of the plan of a story `story-check` closes.
+const KIT_WRITING_OPTIONS = /^--(?:baseline|fix|stored-events|run|archive)(?:=|$)/;
 
 // The options of a package runner or of node that take a value: that value launches nothing.
 const LAUNCHER_VALUED = [

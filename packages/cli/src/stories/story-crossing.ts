@@ -8,7 +8,7 @@ export interface StoryCrossing {
   readonly contexts: readonly string[];
   /**
    * The files both worktrees changed, committed or not, but those `merge-trunk` settles by their
-   * kind alone (slices.md, the derived files, the lockfile, the stored-events lock).
+   * kind alone (the files of the plan, the derived files, the lockfile, the stored-events lock).
    */
   readonly files: readonly string[];
   /** The branch of the second merged into the branch of the first now; absent when either has no branch. */

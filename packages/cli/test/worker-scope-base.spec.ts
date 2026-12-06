@@ -79,11 +79,11 @@ describe('worker-scope --rows', () => {
     const twice = cli(root, 'worker-scope', 'shipping', '--rows', '5.02', '--dry-run');
 
     expect(unknown.code).toBe(2);
-    expect(unknown.stderr).toContain('Row #4.1 is not in docs/architecture/slices.md.');
+    expect(unknown.stderr).toContain('Row #4.1 is not in the plan.');
     expect(other.code).toBe(2);
     expect(other.stderr).toContain('Row #5.01 is owned by shipping, not by billing.');
     expect(twice.code).toBe(2);
-    expect(twice.stderr).toContain('Row #5.02 appears 2 times in docs/architecture/slices.md.');
+    expect(twice.stderr).toContain('Row #5.02 appears 2 times in the plan.');
   });
 
   it('notes a row already done, and a briefing of more rows than an agent holds', () => {

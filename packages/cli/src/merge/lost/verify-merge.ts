@@ -1,6 +1,6 @@
 import { runGit } from '../../commit/run-git';
 import { rowIdsTwice } from './row-ids-twice';
-import { SLICES_FILE } from '../../progress/read-slices';
+import { isPlanFile } from '../../progress/plan-files/is-plan-file';
 import { changedPaths } from './changed-paths';
 import { commitOf } from '../../commit/commit-of';
 import { conflictMarkers } from './conflict-markers';
@@ -18,7 +18,9 @@ import type { MergeFinding } from './merge-finding';
 import type { MergeRepository } from './merge-repository';
 import type { MergeSides } from './merge-sides';
 import type { MergeToVerify } from './merge-to-verify';
+import { isPlanFinding } from './is-plan-finding';
 import { revisionFiles, WORKTREE } from './revision-files';
+import { rowsOpenInArchive } from './rows-open-in-archive';
 import { sideHunks } from './side-hunks';
 import { untouchedByBranch } from './untouched-by-branch';
 
@@ -68,12 +70,13 @@ function findingsAt(
   const sides: MergeSides = { base: read(base), ours: read(ours), theirs: read(theirs), result: read(at.result) };
   const fork = runGit(repo.top, ['merge-base', ours, theirs])?.trim() ?? '';
   const forked = fork === '' ? sides.base : read(fork);
-  const slices = `${repo.prefix}${SLICES_FILE}`;
+  const plans = paths.filter((file) => file.startsWith(repo.prefix) && isPlanFile(file.slice(repo.prefix.length)));
 
   const findings = [
     ...lineFindings(linesOf(sides, repo), changesOf(repo.top, merge, at.result), new Set(merge.kitWritten ?? [])),
-    ...keptRows(sides, slices, forked.get(slices)),
-    ...rowIdsTwice(sides, slices),
+    ...keptRows(sides, plans, forked),
+    ...rowIdsTwice(sides, plans),
+    ...rowsOpenInArchive(sides, plans, repo.prefix),
     ...lostTests(sides),
     ...deletedSpecs(sides),
     ...lostMigrations(sides),
@@ -138,7 +141,7 @@ function keyOf({ kind, file, line, text, id }: MergeFinding): string {
     return `${kind}|${file}`;
   }
 
-  if (kind === 'row-id-twice') {
+  if (isPlanFinding(kind)) {
     return `${kind}|${file}|${id}`;
   }
 
@@ -149,10 +152,11 @@ function keyOf({ kind, file, line, text, id }: MergeFinding): string {
  * Whether a trailer names the finding: by its file, or `file:line`, as a person or an earlier
  * version writes it; or by the file, the side and the text of the line, `file@side#hash`, as the
  * kit writes the lines it takes out, so that a loss of the other side at the same line is never
- * accepted for it. A row id given twice is nothing a side lost: it is never accepted.
+ * accepted for it. A row id given twice, or a row left open in the archive, is nothing a side lost:
+ * it is never accepted.
  */
 function isAccepted({ kind, file, line, side, text }: MergeFinding, entries: readonly string[]): boolean {
-  if (kind === 'row-id-twice') {
+  if (isPlanFinding(kind)) {
     return false;
   }
 

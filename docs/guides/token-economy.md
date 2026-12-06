@@ -242,13 +242,13 @@ npx vitest run src/contexts/ordering --reporter=minimal
 
 **Keep state in files, not in the conversation.** The plugin's `start` skill records where the
 project stands in `docs/architecture/plan.md`, and its `plan-slices` step writes the slices in
-`docs/architecture/slices.md`, so a new session resumes from two short files instead of a long
+`docs/architecture/slices/<code>.md`, so a new session resumes from two short files instead of a long
 history, and `npx ddd-ts-kit status` reads both back in a few lines:
 
 ```text
 Next: 7 use-case - fill the TODO(domain) places of PlaceOrder
 
-Slices (docs/architecture/slices.md): 3, 1 in progress, 1 todo, 1 done
+Slices (docs/architecture/slices/US1.md): 3, 1 in progress, 1 todo, 1 done
   in progress
     #2 ordering slice "Place order" (owner ordering, depends on 1)
   todo
