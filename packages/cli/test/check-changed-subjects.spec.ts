@@ -89,14 +89,20 @@ describe('--changed-since', () => {
 
 describe('check --changed-since', () => {
   it('reports a handler no module file registers when only the module file changed', () => {
-    const root = projectWith({ [HANDLER]: CLASS, [MODULE]: EMPTY_MODULE });
+    const registered = lines(
+      'export function billingModule(builder: Builder): void {',
+      "  builder.on(productListedV1, { consumer: 'billing.product-listed' }).handledBy(ProductListedIntegrationHandler, []);",
+      '}',
+    );
+
+    const root = projectWith({ [HANDLER]: CLASS, [MODULE]: registered });
 
     git(root, 'init', '--quiet', '--initial-branch', 'main');
     git(root, 'add', '--all');
     git(root, 'commit', '--quiet', '--message', 'chore: start');
     git(root, 'switch', '--quiet', '--create', 'work');
-    write(root, MODULE, `${EMPTY_MODULE}// touched\n`);
-    git(root, 'commit', '--quiet', '--all', '--message', 'chore: touch the module');
+    write(root, MODULE, EMPTY_MODULE);
+    git(root, 'commit', '--quiet', '--all', '--message', 'chore: unregister the handler');
 
     const rule = ['--rule', 'events/consumer-idempotent', '--json'];
 

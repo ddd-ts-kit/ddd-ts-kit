@@ -1,7 +1,8 @@
-import { createHash } from 'node:crypto';
 import type { RuleExplanation } from '../model/rule-explanation';
 import type { Violation } from '../model/violation';
 import type { CheckResult } from './check-result';
+import { fingerprinted } from './fingerprinted';
+import { byPlace } from './by-place';
 import { stdoutJson } from '../../json/stdout-json';
 
 export type CheckFormat = 'text' | 'json' | 'github' | 'gitlab';
@@ -11,9 +12,15 @@ type Reasons = ReadonlyMap<string, string>;
 
 const CODE_QUALITY_SEVERITIES = { error: 'major', warn: 'minor' } as const;
 
+/** What opens the findings a base already reported, after those of the change, and a notice of one on GitHub. */
+const BEFORE = 'Already reported before this change, by the base (not counted):';
+const BEFORE_NOTE = 'Already reported before this change, by the base: not counted.';
+
 /**
  * With explanations, text and json add them once per rule after the violations; an annotation of
  * github or gitlab is read alone, on its line of the diff, so it carries the reason of its rule.
+ * Compared with a base, what the base already reported follows apart (a notice on GitHub); GitLab,
+ * which compares a report with the one of the base itself, gets every finding.
  */
 export function formatCheck(
   result: CheckResult,
@@ -22,8 +29,10 @@ export function formatCheck(
 ): string {
   const reasons: Reasons = new Map(explanations?.map((explanation) => [explanation.id, explanation.why]));
 
+  const before = result.before ?? [];
+
   if (format === 'gitlab') {
-    return stdoutJson(codeQualityReport(result.violations, reasons));
+    return stdoutJson(codeQualityReport([...result.violations, ...before].sort(byPlace), reasons));
   }
 
   if (format === 'json') {
@@ -31,10 +40,20 @@ export function formatCheck(
   }
 
   if (format === 'github') {
-    return [...result.violations.map((violation) => githubLine(violation, reasons)), summaryLine(result)].join('\n');
+    return [
+      ...result.violations.map((violation) => githubLine(violation, reasons)),
+      ...before.map((violation) =>
+        annotation(violation, 'notice', `${BEFORE_NOTE} ${annotationOf(violation, reasons)}`),
+      ),
+      summaryLine(result),
+    ].join('\n');
   }
 
-  const blocks = [...result.violations.map(textLine), ...(explanations ?? []).map(explanationBlock)];
+  const blocks = [
+    ...result.violations.map(textLine),
+    ...(before.length === 0 ? [] : [BEFORE, ...before.map(textLine)]),
+    ...(explanations ?? []).map(explanationBlock),
+  ];
 
   return [...blocks, summaryLine(result)].join('\n\n');
 }
@@ -48,6 +67,7 @@ function jsonOf(result: CheckResult, explanations: readonly RuleExplanation[] | 
     suppressed: result.suppressedCount,
     files: result.fileCount,
     violations: result.violations,
+    ...(result.before === undefined ? {} : { before: result.before }),
     ...(explanations === undefined ? {} : { explanations }),
   };
 }
@@ -71,9 +91,10 @@ function explanationBlock({ id, description, why }: RuleExplanation): string {
 }
 
 function githubLine(violation: Violation, reasons: Reasons): string {
-  const level = violation.severity === 'error' ? 'error' : 'warning';
-  const message = annotationOf(violation, reasons);
+  return annotation(violation, violation.severity === 'error' ? 'error' : 'warning', annotationOf(violation, reasons));
+}
 
+function annotation(violation: Violation, level: string, message: string): string {
   return `::${level} file=${escapeProperty(violation.file)},line=${violation.line},title=${escapeProperty(violation.ruleId)}::${escapeData(message)}`;
 }
 
@@ -92,31 +113,23 @@ function escapeProperty(value: string): string {
   return escapeData(value).replaceAll(':', '%3A').replaceAll(',', '%2C');
 }
 
-/** The rank of a violation tells apart the identical ones of a file, whose fingerprints would otherwise collide. */
+/** One issue of a GitLab Code Quality report per violation, under the fingerprint `check --changed-since` compares with too. */
 function codeQualityReport(violations: readonly Violation[], reasons: Reasons): Record<string, unknown>[] {
-  return violations.map((violation, index) => {
-    const rank = violations.slice(0, index).filter((earlier) => identity(earlier) === identity(violation)).length;
-
-    return toCodeQualityIssue(violation, rank, reasons);
-  });
+  return fingerprinted(violations).map(({ violation, fingerprint }) =>
+    toCodeQualityIssue(violation, fingerprint, reasons),
+  );
 }
 
 /**
  * One issue of a GitLab Code Quality report. The fingerprint is stable across runs and does not
  * depend on the line, so a violation that merely moves is not reported as fixed and new.
  */
-function toCodeQualityIssue(violation: Violation, rank: number, reasons: Reasons): Record<string, unknown> {
+function toCodeQualityIssue(violation: Violation, fingerprint: string, reasons: Reasons): Record<string, unknown> {
   return {
     description: annotationOf(violation, reasons),
     check_name: violation.ruleId,
-    fingerprint: createHash('sha256')
-      .update(`${identity(violation)}\n${rank}`)
-      .digest('hex'),
+    fingerprint,
     severity: CODE_QUALITY_SEVERITIES[violation.severity],
     location: { path: violation.file, lines: { begin: violation.line } },
   };
-}
-
-function identity(violation: Violation): string {
-  return [violation.ruleId, violation.file, violation.message].join('\n');
 }

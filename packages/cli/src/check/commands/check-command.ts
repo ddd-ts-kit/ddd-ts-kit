@@ -13,6 +13,7 @@ import { summarize } from '../engine/summarize';
 import type { Project } from '../model/project';
 import type { Violation } from '../model/violation';
 import { loadProject } from '../project/load-project';
+import { apartFromBase } from './apart-from-base';
 import { changedSince } from './changed-since';
 import { CHECK_FORMATS } from './check-formats';
 import { isReportedSince } from './is-reported-since';
@@ -57,13 +58,14 @@ function checkProject(args: Arguments<'changed-since'>, rules: readonly string[]
   refuseScopeWithoutSources(project, args.positionals, scopes);
 
   const ref = args.text('changed-since');
-  const changed = ref === undefined ? undefined : changedSince(root, knownCommit(root, ref, CHANGED_SINCE_FIX));
+  const commit = ref === undefined ? undefined : knownCommit(root, ref, CHANGED_SINCE_FIX);
+  const changed = commit === undefined ? undefined : changedSince(root, commit);
 
   const reported = result.violations.filter(
     (violation) => isInScope(violation, scopes) && isReportedSince(violation, changed),
   );
 
-  return summarize(reported, result);
+  return commit === undefined ? summarize(reported, result) : apartFromBase(reported, result, { root, commit, rules });
 }
 
 /**
