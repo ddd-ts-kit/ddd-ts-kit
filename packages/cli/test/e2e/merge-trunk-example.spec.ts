@@ -8,14 +8,14 @@ import { SLOW } from './stacks';
 
 const EXAMPLE = path.join(REPO_ROOT, 'examples/scheduling');
 const NOT_COPIED = ['node_modules', 'dist', 'coverage', '.ddd-ts-kit'];
-const SLICES = 'docs/architecture/slices.md';
+const SLICES = 'docs/architecture/slices/M1.md';
 const GLOSSARY = 'src/contexts/identity/CONTEXT.md';
 
 let root: string;
 let registering: string;
 let opening: string;
 
-/** The slices file of `directory` with the status of row `id` set. */
+/** The plan of milestone M1 of `directory` with the status of row `id` set. */
 function marked(directory: string, id: string, status: string): string {
   return read(directory, SLICES).replace(
     new RegExp(`^(\\| ${id.replace('.', '\\.')} \\|.*\\| )[a-z ]+( \\|)$`, 'm'),
