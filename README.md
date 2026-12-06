@@ -234,8 +234,8 @@ The rules cover, among others:
 ## The plugin for coding agents
 
 This repository is the marketplace of the plugin for Claude Code, Codex and GitHub Copilot; the
-[quick start](#quick-start) says how each agent installs it. Twenty-six skills conduct a project from a statement of needs to working contexts, six agents
-explore, build one context in its own worktree, write the specs, review, judge a change to a
+[quick start](#quick-start) says how each agent installs it. Twenty-six skills conduct a project from a statement of needs to working contexts, seven agents
+challenge the cut into contexts, explore, build one context in its own worktree, write the specs, review, judge a change to a
 locked acceptance test and verify a story at its close in a fresh context, and the hook refuses
 a hand-written file where a generator exists and checks every file written. Without any plugin,
 the `AGENTS.md` and the rules by layer that `init` writes still guide every agent.

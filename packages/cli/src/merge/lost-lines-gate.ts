@@ -9,16 +9,19 @@ import type { LostLines } from './merge-report';
  * verify-merge on the merge in progress, its result the index plus the working tree, judged on the
  * base its `Merge-Base:` trailer records. With `acceptLost`, what it reports is a removal someone
  * decided: recorded in a `Lost-Accepted:` trailer of the merge's message, then listed, not failing.
+ * A row id the result gives twice is no removal, and stays an error.
  */
 export function lostLinesGate(repo: MergeRepository, acceptLost: boolean): LostLines {
   const first = checked(repo);
 
-  if (!acceptLost || first.errors.length === 0) {
+  const lost = first.errors.filter(({ kind }) => kind !== 'row-id-twice');
+
+  if (!acceptLost || lost.length === 0) {
     return first;
   }
 
   acceptInMergeMessage(repo.top, [
-    ...new Set(first.errors.map((finding) => (finding.line > 0 ? `${finding.file}:${finding.line}` : finding.file))),
+    ...new Set(lost.map((finding) => (finding.line > 0 ? `${finding.file}:${finding.line}` : finding.file))),
   ]);
 
   return checked(repo);

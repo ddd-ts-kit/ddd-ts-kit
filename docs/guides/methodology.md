@@ -121,7 +121,8 @@ Group events and commands that speak one language and change together. The skill
 change meaning?), autonomy (who decides the rules?), consistency (what must be true in the
 same transaction?), size, and whether one person or one agent can hold it in mind. It writes
 `docs/architecture/contexts.md` with the reason for every boundary and the cuts that were
-rejected. See [Bounded context](../concepts/bounded-context.md) and the
+rejected. The agent `boundary-challenger` then reads the draft in a fresh context, writes the
+strongest competing cut and the questions to put to you that decide between the two. See [Bounded context](../concepts/bounded-context.md) and the
 [worked example](../concepts/context-map-worked-example.md).
 
 Classify each one (`core`, `supporting`, `generic`): the classification decides where the

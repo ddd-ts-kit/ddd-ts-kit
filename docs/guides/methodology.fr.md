@@ -1,5 +1,5 @@
 [English](methodology.md) · **Français**
-<!-- translation-of: methodology.md sha256:15fe8da398ddf755 -->
+<!-- translation-of: methodology.md sha256:9605ea5cfb05ed4c -->
 
 # Méthodologie : d'une expression des besoins au code qui tourne
 
@@ -133,7 +133,8 @@ Regroupez les événements et les commandes qui parlent un même langage et chan
 change-t-il de sens ?), l'autonomie (qui décide des règles ?), la cohérence (qu'est-ce qui doit être
 vrai dans la même transaction ?), la taille, et si une personne ou un agent peut le tenir en tête.
 Il écrit `docs/architecture/contexts.md` avec la raison de chaque frontière et les découpages
-écartés. Voir [Contexte délimité](../concepts/bounded-context.fr.md) et
+écartés. L'agent `boundary-challenger` lit ensuite cette ébauche dans un contexte neuf, écrit le
+découpage concurrent le plus solide et les questions à vous poser qui départagent les deux. Voir [Contexte délimité](../concepts/bounded-context.fr.md) et
 l'[exemple détaillé](../concepts/context-map-worked-example.fr.md).
 
 Classez chacun (`core`, `supporting`, `generic`) : la classification décide où va l'effort de

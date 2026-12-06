@@ -54,7 +54,7 @@ function baseLine({ base, baseFrom, ours, theirs }: MergeCheck): string {
 }
 
 function nextLines({ commit, errors, ours, theirs }: MergeCheck): string[] {
-  if (errors.length === 0) {
+  if (errors.every(({ kind }) => kind === 'row-id-twice')) {
     return [];
   }
 

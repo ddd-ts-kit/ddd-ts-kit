@@ -1,3 +1,4 @@
+import { idsGivenTwice } from '../progress/ids-given-twice';
 import type { Slice } from '../progress/slice';
 import { cyclesOf } from './cycles-of';
 import { plannedCommands } from './planned-commands';
@@ -63,21 +64,16 @@ function badRows(planned: readonly Slice[], contexts: readonly string[] | undefi
 }
 
 function duplicated(rows: readonly Slice[], planned: readonly Slice[]): PlanProblem[] {
+  const twice = new Set(idsGivenTwice(rows));
   const ids = [...new Set(planned.flatMap((row) => [row.id, ...row.dependsOn]))];
 
-  return ids.flatMap((id) => {
-    const count = rows.filter((row) => row.id === id).length;
-
-    return count < 2
-      ? []
-      : [
-          {
-            kind: 'duplicate-id' as const,
-            rows: [id],
-            message: `#${id} is the number of ${count} rows: give each row its own number`,
-          },
-        ];
-  });
+  return ids
+    .filter((id) => twice.has(id))
+    .map((id) => ({
+      kind: 'duplicate-id' as const,
+      rows: [id],
+      message: `#${id} is the number of ${rows.filter((row) => row.id === id).length} rows: give each row its own number`,
+    }));
 }
 
 function unknownDependencies(rows: readonly Slice[], planned: readonly Slice[]): PlanProblem[] {
