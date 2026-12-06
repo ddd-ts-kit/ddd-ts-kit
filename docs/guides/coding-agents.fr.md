@@ -1,5 +1,5 @@
 [English](coding-agents.md) · **Français**
-<!-- translation-of: coding-agents.md sha256:12599869bf722fb0 -->
+<!-- translation-of: coding-agents.md sha256:ee66e0d24db4e36c -->
 
 # Le plugin pour agents de code : Claude Code, Codex, GitHub Copilot
 
@@ -44,17 +44,19 @@ Vingt-six skills, dans l'ordre où un projet les rencontre :
 | `quality-gate` | lancer les contrôles à la bonne portée et corriger à la cause racine |
 | `commit-discipline` | une tranche par commit, les fichiers générés avec ce qui les a générés |
 
-Six agents : `domain-explorer` (réponses en lecture seule sur ce qui existe et où),
+Sept agents : `domain-explorer` (réponses en lecture seule sur ce qui existe et où),
 `context-builder` (construit les tranches d'un contexte dans son propre worktree),
 `domain-test-writer` (transforme les entrées `it.todo` en specs), `architecture-reviewer`
 (revue en lecture seule d'un diff, d'une branche ou d'un contexte, sous le `REVIEW.md` du projet
 quand il en a un : les passes de l'équipe par-dessus la méthode de l'agent, chaque constat
 étiqueté de sa passe), `acceptance-judge` (juge un
 changement d'un test d'acceptation verrouillé, indépendamment de la session qui l'a fait, et écrit
-son verdict) et `story-verifier` (vérification en lecture seule d'une *story* à sa clôture, dans
+son verdict), `story-verifier` (vérification en lecture seule d'une *story* à sa clôture, dans
 un contexte neuf : il démarre l'application comme le font les tests de bout en bout, exerce les
 routes de la *story* et les deux flux les plus proches, et rend compte de ce qui ne correspond pas
-à la conception ou à une décision).
+à la conception ou à une décision) et `boundary-challenger` (en lecture seule, lancé par
+`bounded-contexts` une fois le découpage rédigé : il écrit le découpage concurrent le plus solide,
+compte ce qui traverse une frontière dans les deux, et rend les questions qui les départagent).
 
 La description de chaque skill dit quand s'en servir en 320 caractères au plus, et les
 vingt-six en prennent 6 500 au plus ensemble ; celle d'un agent, 400 au plus. Claude Code charge
@@ -281,7 +283,7 @@ configuration pour être consulté au lieu d'essuyer un refus, `"off"` pour le f
 ou une question de la garde s'ouvre sur l'identifiant de la règle qui l'a pris (`ddd-ts-kit [worker-scope]: ...`,
 `ddd-ts-kit [held-changes]: ...`) : un rapport, un ticket ou une dérogation cite la règle par lui.
 
-Chaque agent reçoit ce que son hôte exécute. Les skills fonctionnent dans les trois. Les six
+Chaque agent reçoit ce que son hôte exécute. Les skills fonctionnent dans les trois. Les sept
 agents sont des sous-agents de Claude Code ; Codex ne charge aucun agent depuis un plugin, et une
 session par worktree tient le rôle de `context-builder`. Le hook tourne partout où l'hôte exécute
 les hooks d'un plugin : il lit les patchs de Codex, les appels d'outils de Copilot et les outils
