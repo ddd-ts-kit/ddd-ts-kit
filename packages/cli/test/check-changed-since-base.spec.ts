@@ -15,9 +15,12 @@ const FLAGGED = lines(
   '}',
 );
 
+const RENAMED = 'src/contexts/billing/domain/services/tariff.service.ts';
+const IMPURE = "import { z } from 'zod';\n\nexport const schema = z;\n";
+
 /** A project whose trunk already holds a warning on the service, and a branch that touches the service. */
-function branchOnAWarnedTrunk(): string {
-  const root = projectWith({ [SERVICE]: FLAGGED });
+function branchOnAWarnedTrunk(service = FLAGGED): string {
+  const root = projectWith({ [SERVICE]: service });
 
   git(root, 'init', '--quiet', '--initial-branch', 'main');
   git(root, 'add', '--all');
@@ -35,7 +38,7 @@ describe('check --changed-since, on what the base already reported', () => {
   it('lists apart the finding the base had on a changed file, and fails on the one the change brings', () => {
     const root = branchOnAWarnedTrunk();
 
-    write(root, SERVICE, `import { z } from 'zod';\n\nexport const schema = z;\n${FLAGGED}`);
+    write(root, SERVICE, `${IMPURE}${FLAGGED}`);
 
     const json = cli(root, 'check', '--changed-since', 'main', ...RULES, '--json');
     const report = checkJsonOf(json);
@@ -72,6 +75,46 @@ describe('check --changed-since, on what the base already reported', () => {
     );
 
     expect(gitlab).toEqual([expect.objectContaining({ check_name: 'clean/no-flag-argument' })]);
+  });
+
+  it('lists apart an error of the base whose message counts the lines, once a line is added above, and exits 0', () => {
+    const long = Array.from({ length: 360 }, (_, line) => `export const price${line} = ${line};`).join('\n');
+    const root = branchOnAWarnedTrunk(`${long}\n`);
+
+    write(root, SERVICE, `// priced in cents\n${long}\n`);
+
+    const json = cli(root, 'check', '--changed-since', 'main', '--rule', 'clean/file-size', '--json');
+
+    expect(json.code).toBe(0);
+    expect(checkJsonOf(json)).toMatchObject({ errors: 0, violations: [] });
+
+    expect(checkJsonOf(json).before?.map(({ message }) => message)).toEqual([
+      'The file is 361 lines long (limit 350).',
+    ]);
+  });
+
+  it('lists apart an error of the base the change lowers to a warning', () => {
+    const root = branchOnAWarnedTrunk(IMPURE);
+
+    changeConfig(root, { rules: { 'layer/domain-purity': 'warn' } });
+    write(root, SERVICE, `// priced in cents\n${IMPURE}`);
+
+    const json = cli(root, 'check', '--changed-since', 'main', ...RULES, '--json');
+
+    expect(json.code).toBe(0);
+    expect(checkJsonOf(json).violations).toEqual([]);
+    expect(placesOf(checkJsonOf(json).before)).toEqual([`${SERVICE}:2 layer/domain-purity`]);
+  });
+
+  it('follows a file the change renamed to what the base reported under its former name', () => {
+    const root = branchOnAWarnedTrunk();
+
+    git(root, 'mv', SERVICE, RENAMED);
+
+    const report = checkJsonOf(cli(root, 'check', '--changed-since', 'main', ...RULES, '--json'));
+
+    expect(report.violations).toEqual([]);
+    expect(placesOf(report.before)).toEqual([`${RENAMED}:2 clean/no-flag-argument`]);
   });
 
   it('counts as the change a warning of the base its config raises to an error', () => {

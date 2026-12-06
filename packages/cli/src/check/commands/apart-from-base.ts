@@ -22,22 +22,34 @@ export interface Base {
 
 type Severities = ReadonlyMap<string, Violation['severity']>;
 
+/** Where the change moved each file it renamed since the fork, paths relative to the project. */
+type Moves = ReadonlyMap<string, string>;
+
+/** The commit the branch left the trunk at, in the project, and the files the change renamed since. */
+interface Fork {
+  readonly root: string;
+  readonly commit: string;
+  readonly moves: Moves;
+}
+
+/** A rename `git diff -M --name-status -z` prints: its status, then the two paths, each closed by a null character. */
+const RENAME = /R\d*\0([^\0]*)\0([^\0]*)\0/g;
+
 /**
  * The findings reported since a commit, told apart by their fingerprint: one the base already
  * reported, at a severity as high, is listed apart in `before` and counts for nothing; the others
- * are the change's. A warning the change raises to an error is the change's. The base is read only
- * when a finding sits on a file it held: one on a new file cannot be the base's.
+ * are the change's. A warning the change raises to an error is the change's. A finding of the base
+ * is read at the path the change moved its file to, and a number of a message (a line, a count of
+ * lines) is not compared: it shifts when a line is added above. The base is read only when a
+ * finding sits on a file it held: one on a new file cannot be the base's.
  */
 export function apartFromBase(reported: Violation[], run: CheckResult, { root, commit, rules }: Base): CheckResult {
-  const fork = reported.length === 0 ? undefined : forkOf(root, commit);
-
-  const atBase: Severities =
-    fork !== undefined && heldAt(root, fork, reported) ? severitiesAt(root, fork, rules) : new Map();
-
+  const fork = reported.length === 0 ? undefined : forkFrom(root, commit);
+  const atBase: Severities = fork !== undefined && heldAt(fork, reported) ? severitiesAt(fork, rules) : new Map();
   const before: Violation[] = [];
   const kept: Violation[] = [];
 
-  for (const { violation, fingerprint } of fingerprinted(reported)) {
+  for (const { violation, fingerprint } of fingerprinted(reported, withoutNumbers)) {
     const had = atBase.get(fingerprint);
 
     (had === 'error' || had === violation.severity ? before : kept).push(violation);
@@ -46,26 +58,49 @@ export function apartFromBase(reported: Violation[], run: CheckResult, { root, c
   return { ...summarize(kept, run), before };
 }
 
-/** Whether the fork held one of the files the findings sit on, paths relative to the project. */
-function heldAt(root: string, fork: string, reported: readonly Violation[]): boolean {
-  const files = [...new Set(reported.map(({ file }) => file))];
+/** A finding as it is compared with the base: the numbers of its message left out. */
+function withoutNumbers(violation: Violation): Violation {
+  return { ...violation, message: violation.message.replace(/\b\d+\b/g, '#') };
+}
 
-  return (runGit(root, ['ls-tree', '--name-only', fork, '--', ...files]) ?? '') !== '';
+/** The fork of the branch, and the files renamed since, staged or committed, as `git diff -M` recognises them. */
+function forkFrom(root: string, commit: string): Fork {
+  const fork = forkOf(root, commit);
+  const renames = runGit(root, ['diff', '-M', '--name-status', '--relative', '--diff-filter=R', '-z', fork]) ?? '';
+
+  return {
+    root,
+    commit: fork,
+    moves: new Map([...renames.matchAll(RENAME)].map(([, from = '', to = '']) => [from, to])),
+  };
+}
+
+/** Whether the fork held one of the files the findings sit on, under its name there. */
+function heldAt({ root, commit, moves }: Fork, reported: readonly Violation[]): boolean {
+  const formerly = new Map([...moves].map(([from, to]) => [to, from]));
+  const files = [...new Set(reported.map(({ file }) => formerly.get(file) ?? file))];
+
+  return (runGit(root, ['ls-tree', '--name-only', commit, '--', ...files]) ?? '') !== '';
 }
 
 /**
- * The fingerprints of what the rules report on the project at the fork, with their severity. The
- * tree of that commit is written under the temporary directory of the system, as `digest` reads a
- * base, judged there with the config it held, and removed.
+ * The fingerprints of what the rules report on the project at the fork, with their severity, each
+ * at the path the change moved its file to. The tree of that commit is written under the temporary
+ * directory of the system, as `digest` reads a base, judged there with the config it held, and removed.
  */
-function severitiesAt(root: string, fork: string, rules: readonly string[]): Severities {
+function severitiesAt({ root, commit, moves }: Fork, rules: readonly string[]): Severities {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ddd-ts-kit-base-'));
   const tree = path.join(scratch, 'tree');
 
-  try {
-    const found = writeTreeAt(root, fork, tree) ? findingsIn(tree, rules) : [];
+  const moved = (violation: Violation): Violation => ({
+    ...withoutNumbers(violation),
+    file: moves.get(violation.file) ?? violation.file,
+  });
 
-    return new Map(fingerprinted(found).map(({ violation, fingerprint }) => [fingerprint, violation.severity]));
+  try {
+    const found = writeTreeAt(root, commit, tree) ? findingsIn(tree, rules) : [];
+
+    return new Map(fingerprinted(found, moved).map(({ violation, fingerprint }) => [fingerprint, violation.severity]));
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }

@@ -45,9 +45,9 @@ Read first, and only: src/contexts/<context>/CONTEXT.md above its `## Reference`
 `npx ddd-ts-kit describe <context>`. Then the `todos` places each generator prints.
 
 For each slice: generate with --local-only --json, fill the TODO(domain) markers, replace every it.todo
-by a test, then `npx ddd-ts-kit verify-slice <context> --since <main>` (regenerate, the rules on your changed
-files, the tests of the context, the files near the size limit; what it lists as already reported before this change is
-the trunk's, not yours to fix) until it passes, then stage the paths it lists,
+by a test, then `npx ddd-ts-kit verify-slice <context> --since <main>` (regenerate, rules on your changed
+files, tests of the context, files near the size limit; findings listed apart are the trunk's) until it passes,
+then stage the paths it lists,
 one by one, never one it leaves out, and commit with the command it prints:
 `feat(<context>): <slice in business words>` with the trailer `Slice: <row>`.
 Format with `npm run format`, then `npm run lint:fix` (a blank line asked after a wrapped line is expected);
