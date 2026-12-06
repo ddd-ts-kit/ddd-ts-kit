@@ -260,6 +260,9 @@ becomes a case before it is fixed, named after the promise it holds. Each run ha
 the plugin and without it (the no-plugin baseline): a case the baseline arm also passes measures
 nothing, and is retired or sharpened until it tells the two apart. A case stays cheap: a precise
 prompt, a bounded number of turns, the example as the fixture rather than a project to generate.
+A change that steers an agent is trialled in real sessions before it is kept, the plugin before
+the change against the plugin after it: [ADR-0010](docs/adr/0010-a-change-of-the-plugin-is-trialled-before-it-is-kept.md)
+says how, and what the first trials kept, reworded or dropped.
 
 **The suite is off by default.** It spends API credits: each case is a full Claude Code session,
 run in both arms and `--runs` times (3 by default), so the sixteen cases are 32 sessions with
