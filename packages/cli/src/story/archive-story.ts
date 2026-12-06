@@ -119,7 +119,7 @@ function moveRows(root: string, { story, from, to }: Move): void {
     { from, to },
   );
 
-  const present = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : undefined;
+  const present = textOf(target);
 
   for (const { file, taken } of parts) {
     left(root, file, taken.left);
@@ -127,6 +127,18 @@ function moveRows(root: string, { story, from, to }: Move): void {
 
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, appendedPlan(present, archived));
+}
+
+/**
+ * The text of the file of the archive the story already has, read at once: undefined when there is none.
+ * Anything else that stops the read stops the write that follows too.
+ */
+function textOf(file: string): string | undefined {
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch {
+    return undefined;
+  }
 }
 
 /** What a file keeps once the rows of the story left it; a file left with its title alone is removed, as git sees it. */

@@ -5,8 +5,11 @@ import { isLineChecked } from '../src/merge/lost/is-line-checked';
 import type { MergeRepository } from '../src/merge/lost/merge-repository';
 import { cli, read, write } from './helpers';
 import { git } from './support/git';
+import { withGitIdentity } from './support/git-identity';
 import { jsonAt } from './support/json-at';
 import { mergeRepository, mergeWith } from './support/merge-repository';
+
+withGitIdentity();
 
 const US1 = 'docs/architecture/slices/US1.md';
 const US1_ARCHIVED = 'docs/architecture/slices/archive/US1.md';
