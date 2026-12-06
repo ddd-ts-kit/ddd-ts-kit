@@ -19,7 +19,7 @@ import { type TrunkCitation, trunkCitations } from './trunk-citations';
 const PLAN_FILE = 'docs/architecture/plan.md';
 
 /** What the workers say of the rows: those on their way on a branch, those that landed with one. */
-export interface RowsOfWorkers {
+interface RowsOfWorkers {
   /** The ids of the rows on a worker's branch with commits ahead of its base, which a row not done may wait for. */
   readonly onBranches: ReadonlySet<string>;
   /** The ids of the rows that landed on the trunk with a worker's branch, with the commit that took them in. */
