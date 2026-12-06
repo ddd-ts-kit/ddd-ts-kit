@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:9c75caa2d38667c8 -->
+<!-- translation-of: README.md sha256:325154531061d9a4 -->
 
 <div align="center">
 
@@ -245,7 +245,7 @@ autres :
 
 Ce dépôt est la marketplace du plugin pour Claude Code, Codex et GitHub Copilot ; le
 [démarrage rapide](#démarrage-rapide) dit comment chaque agent l'installe. Vingt-six skills conduisent un projet d'une expression des besoins jusqu'à des contextes qui
-fonctionnent, six agents explorent, construisent un contexte dans son propre worktree,
+fonctionnent, sept agents contestent le découpage en contextes, explorent, construisent un contexte dans son propre worktree,
 écrivent les specs, relisent, jugent un changement d'un test d'acceptation verrouillé et
 vérifient une story à sa clôture dans un contexte neuf, et le hook refuse un fichier écrit à la main là où un générateur
 existe et vérifie chaque fichier écrit. Même sans plugin, l'`AGENTS.md` et les règles par couche

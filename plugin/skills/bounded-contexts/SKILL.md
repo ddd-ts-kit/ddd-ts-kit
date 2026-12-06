@@ -10,6 +10,7 @@ allowed-tools:
   - Read
   - Write
   - Edit
+  - Agent
   - Bash(npx ddd-ts-kit list *)
 ---
 
@@ -101,6 +102,14 @@ Names are kebab-case nouns of the business (`ordering`, `claims-handling`), neve
 `npx ddd-ts-kit generate context` (skill `ddd-ts-kit:scaffold`) once the owner agreed. A row
 that is a preset of the kit (`identity`) says so in its Purpose cell (`preset: identity`): its
 glossary is the preset's, see `ddd-ts-kit:glossary`.
+
+## 5. Have the cut challenged
+
+Once `contexts.md` is drafted for a new system, launch the `ddd-ts-kit:boundary-challenger`
+agent (read-only, fresh context) and wait for its answer. Put its questions to the owner with
+your own, in the words of the business; on the answers, keep the draft and add the competing
+cut under `## Rejected cuts`, or redraw. The agent argues, the owner decides. Skip it for a
+change of an existing project that moves one concept.
 
 ## Done when
 

@@ -43,7 +43,7 @@ Twenty-six skills, in the order a project meets them:
 | `quality-gate` | run the checks at the right scope and fix at the root cause |
 | `commit-discipline` | one slice per commit, generated files with what generated them |
 
-Six agents: `domain-explorer` (read-only answers about what exists and where),
+Seven agents: `domain-explorer` (read-only answers about what exists and where),
 `context-builder` (builds the slices of one context in its own worktree),
 `domain-test-writer` (turns `it.todo` entries into specs) and `architecture-reviewer`
 (read-only review of a diff, a branch or a context, under the `REVIEW.md` of the project when it
@@ -52,7 +52,10 @@ has one: the passes of the team on top of the agent's method, each finding tagge
 locked acceptance test, independently of the session that made it, and writes its verdict), and
 `story-verifier` (read-only verification of a story at its close, in a fresh context: it starts
 the application as the end-to-end tests do, exercises the routes of the story and the two nearest
-flows, and reports what does not match the design or a decision).
+flows, and reports what does not match the design or a decision), and `boundary-challenger`
+(read-only, launched by `bounded-contexts` once the cut is drafted: it writes the strongest
+competing cut, counts what crosses a boundary on both, and returns the questions that decide
+between them).
 
 The description of each skill says when to use it in at most 320 characters, and the 26 take
 at most 6,500 together; an agent's, at most 400. Claude Code loads the listing of the skills into
@@ -252,7 +255,7 @@ runs on every tool call: an ordinary session starts no more processes than befor
 a question of the guard opens with the id of the rule that took it (`ddd-ts-kit [worker-scope]: ...`,
 `ddd-ts-kit [held-changes]: ...`): a report, an issue or a deviation cites the rule by it.
 
-Each agent gets what its host runs. The skills work in all three. The six agents are sub-agents
+Each agent gets what its host runs. The skills work in all three. The seven agents are sub-agents
 of Claude Code; Codex loads no agent from a plugin, and one session per worktree takes the place
 of `context-builder`. The hook runs wherever the host runs the hooks of a plugin: it reads the
 patches of Codex, the tool calls of Copilot and the editor tools of VS Code as well as those of
