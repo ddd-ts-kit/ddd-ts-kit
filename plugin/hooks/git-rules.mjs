@@ -307,9 +307,14 @@ function scriptCommands(project, { words, directory }) {
 
 // `worker-scope` adds a worktree and a branch: the conductor's to place, from the trunk. A sub-agent
 // reads a briefing (`--dry-run`) or where a worker stands (`--resume`): both create nothing.
+// `prepare-row` runs the generators of a row that write shared files, on the branch of its worker:
+// the conductor's step before the worker starts.
 export function workerPlaceReason(input, commands) {
   if (!isSubAgent(input)) {
     return undefined;
+  }
+  if (kitInvocations(commands).some(({ subcommand }) => subcommand === 'prepare-row')) {
+    return 'Only the conductor prepares a row: `prepare-row` runs its generators, shared files included, and commits them on the branch of its worker before the worker starts. Build from the files it committed; a generator your row needs that writes a shared file is a need of your report.';
   }
   const preparing = kitInvocations(commands).some(
     ({ subcommand, args }) =>

@@ -217,22 +217,41 @@ test('a context worker changes the Prisma models of its context, and no other fi
   }
 });
 
-test('a context worker generates a working migration only', () => {
+// Commands that name a migration command without running it, or run another.
+const NOT_GENERATING = [
+  'npm run db:migrate',
+  'grep -rn db:generate docs',
+  'git commit -m "feat(ordering): add orders, npm run db:generate working-add-orders by the conductor"',
+  'echo drizzle-kit generate',
+  'npx drizzle-kit check',
+  'npx other drizzle-kit generate',
+  'npx ddd-ts-kit verify-slice ordering --since main',
+];
+
+test('a context worker leaves its working migration to the conductor', () => {
   const root = project();
   const agent = worker(root);
+  for (const command of NOT_GENERATING) {
+    assert.equal(run('pre-bash', bash(root, command, agent)).output, undefined, command);
+  }
   for (const command of [
     'npm run db:generate working-add-orders',
     'npm run db:generate -- working_add_orders',
-    'npm run db:generate migrations/working-add-orders',
-    'npm run db:migrate',
+    'pnpm db:generate migrations/working-add-orders',
+    'npm run db:generate add-orders',
+    'npx ddd-ts-kit drizzle-generate --name working-add-orders',
+    'npx ddd-ts-kit prisma-generate --name working-add-orders',
+    'node node_modules/ddd-ts-kit/dist/bin.js knex-generate --name working-add-orders',
+    'npx drizzle-kit generate --name working-add-orders',
+    'pnpm exec drizzle-kit generate',
+    'node_modules/.bin/drizzle-kit generate',
   ]) {
-    assert.equal(run('pre-bash', bash(root, command, agent)).output, undefined, command);
+    const generating = run('pre-bash', bash(root, command, agent));
+    assert.equal(decision(generating), 'deny', command);
+    assert.equal(rule(generating), 'working-migration', command);
+    assert.match(reason(generating), /the conductor generates the working migration in your worktree/, command);
   }
-  const real = run('pre-bash', bash(root, 'npm run db:generate add-orders', agent));
-  assert.equal(decision(real), 'deny');
-  assert.equal(rule(real), 'working-migration');
-  assert.match(reason(real), /db:generate working-add-orders/);
-  assert.equal(run('pre-bash', bash(root, 'npm run db:generate add-orders')).output, undefined);
+  assert.equal(run('pre-bash', bash(root, 'npm run db:generate working-add-orders')).output, undefined);
 });
 
 test('a generator of shared files is refused to a worker however the CLI is launched', () => {

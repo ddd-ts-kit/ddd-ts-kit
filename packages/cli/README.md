@@ -2136,6 +2136,31 @@ the worktrees of a context two workers build: choose one with `--worktree` or `-
 `--json` prints `{ context, worktree, root, branch, base, progress, next, sendMessage, briefing,
 notes }`.
 
+## prepare-row
+
+```
+ddd-ts-kit prepare-row <id> [--worktree <path>]
+```
+
+The conductor's step before it launches a worker on a `slice` row of
+`docs/architecture/slices.md`: runs every `generate` command of the `Start with` cell of the row,
+in order and without `--local-only`, in the worktree of the worker (`--worktree`, read as for
+`worker-scope`; by default the current checkout), the shared files they write included (the
+roles of a `--grant`, a registry of the platform, the composition root), and commits what they
+wrote on its branch in one commit, `chore(<context>): prepare row #<id>, <slice>`, without the
+`Slice:` trailer that closes a row. The rows are read from that worktree. The worker's own runs
+of the same commands with `--local-only` then write nothing new. Run again, it commits nothing
+and says nothing is left to generate. A command the generator refuses, or a commit a hook of the
+project refuses, leaves the worktree as its last commit holds it, with the refusal and its fix.
+It refuses an unknown id (or one two rows carry), a row of another kind than `slice`, a row
+`done`, a worktree that is not the one of the worker of the row (no `.ddd-ts-kit/worker.json`,
+another context, a row it was not briefed on), uncommitted changes in the worktree (read once it
+holds the lock of the project), and a cell that is not a list of `generate` commands between
+backquotes, separated by commas, semicolons, `then` or `and`, in the context of the row or the
+shared kernel (prose, a `fill ...`, a command with `--cwd` or `--force`). `--json` prints `{ row, context, slice, worktree, branch,
+commands, files, commit, message, next }`, `commit` null when nothing was left. The guard of the
+plugin refuses it to a sub-agent.
+
 ## story-scope
 
 ```

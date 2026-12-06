@@ -104,12 +104,12 @@ function scopeLines({ config, context, generators }: WorkerPlace, directory: str
     `- You may not write anything else. Shared files (config, ${config.platformDir}, ${config.sourceRoot}/main.ts,`,
     '  package.json, lockfile, migrations, docs/) and other contexts are refused by the guard:',
     '  report the need, do not work around it. The shell writes inside your scope only, as the editor tools do:',
-    '  inline code (`node -e`, a heredoc) that wrote outside it stops you. A slice that changes the stored state generates a',
-    '  working migration only, one per branch (regenerate it): `npm run db:generate working-<what-it-does>`. A decision taken in a slice is',
+    '  inline code (`node -e`, a heredoc) that wrote outside it stops you. Never `db:generate`: a changed stored state is',
+    '  a blocking need, and the conductor generates its working migration here. A decision taken in a slice is',
     '  recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated',
     '  documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.',
     `- Generators you may run: ${generators.join(', ')}.`,
-    '  The others are run by the conductor.',
+    '  The others the conductor ran on your branch (`prepare-row`).',
   ];
 }
 

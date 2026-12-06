@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:59341a41bf58cb8b -->
+<!-- translation-of: parallel-work.md sha256:e9506dfbf3e8737e -->
 
 # Travailler en parallèle sans collisions
 
@@ -44,7 +44,7 @@ est intestable tant que l'autre n'existe pas, et les deux se rencontrent dans ch
 | `docs/context-map.md`, les listes générées de chaque `CONTEXT.md` | `ddd-ts-kit docs`, chaque `generate` | **non**, mais peu coûteux | dérivés : régénérer après la fusion |
 | `openapi/*.yaml`, `docs/integration/asyncapi.yaml`, `docs/integration/event-catalog.md` | `npm run docs:generate` | **non**, mais peu coûteux | dérivés et déterministes : régénérer après la fusion |
 | `.dependency-cruiser.cjs` | `depcruise-config --write`, `generate context` | **non**, mais peu coûteux | dérivé de la configuration : régénérer |
-| les migrations de base de données | l'outillage de l'ORM | **non** | un schéma par contexte garde les tables séparées, mais la séquence des migrations est une seule liste : un *worker* génère une migration de travail, le chef d'orchestre la vraie au moment de la fusion |
+| les migrations de base de données | l'outillage de l'ORM | **non** | un schéma par contexte garde les tables séparées, mais la séquence des migrations est une seule liste : le chef d'orchestre génère la migration de travail d'un *worker* dans son *worktree*, et la vraie au moment de la fusion |
 | le `published-language/` d'un amont | le propriétaire de l'amont, et `generate gateway` lancé pour un consommateur (le contrat de lecture) | **non** pour ses consommateurs | fusionnez d'abord le contrat ; les consommateurs partent de lui |
 | `src/shared-kernel/` | les copropriétaires | **non** | rare par conception ; un changement à la fois |
 | `package.json`, le fichier de verrouillage | quiconque ajoute une dépendance | **non** | ajoutez les dépendances à l'amorçage ou dans un changement dédié |
@@ -277,10 +277,16 @@ branche par défaut à jour ; si deux branches ont chacune ajouté « la prochai
 seconde régénère la sienne. Ne modifiez jamais une migration qui a été exécutée quelque part.
 
 Un *worker* dont la *slice* change l'état stocké a quand même besoin de la table pour ses
-*specs* : il génère une migration de travail, `npm run db:generate working-<what-it-does>`, la
-seule migration que la garde le laisse écrire. `persistence/migration-history` l'admet dans le
-*worktree* et la signale sur le tronc : le chef d'orchestre la remplace donc à la fusion par la
-vraie, générée sur le tronc ([persistance](../tools/persistence.fr.md#migrations--noms-fusions-et-ordre)).
+*specs* : une migration de travail, `working-<what-it-does>`. Le *worker* ne la génère pas : les
+migrations et leur ordre sont partagés (sous drizzle-kit, son journal et ses *snapshots* aussi),
+et la garde lui refuse `db:generate` et les commandes de migration du kit. Il laisse ses tables et
+son *mapper* modifiés et signale la migration comme un besoin bloquant. Le chef d'orchestre lance
+`npm run db:generate working-<what-it-does>` dans le *worktree* (sous TypeORM, `npm run build &&
+npm run db:generate migrations/working-<what-it-does>`), y commite la migration, puis relance le
+*worker*.
+`persistence/migration-history` l'admet dans le *worktree* et la signale sur le tronc : le chef
+d'orchestre la remplace donc à la fusion par la vraie, générée sur le tronc
+([persistance](../tools/persistence.fr.md#migrations--noms-fusions-et-ordre)).
 
 Sous drizzle-kit, personne ne supprime ni ne régénère à la main : quand les deux côtés ont
 ajouté une migration depuis la base, `merge-trunk` prend le journal et les *snapshots* du tronc
@@ -418,6 +424,33 @@ quels fichiers. Un fichier écrit par une version plus ancienne du kit ne porte 
 contexte : le *worker* est affiché sans ses lignes ni sa base, et ses fichiers sont les seuls
 fichiers non commités. Sans *worker*, elle le dit en une ligne.
 
+Un *worker* ne lance avec `--local-only` que les générateurs qui restent dans son contexte : une
+ligne dont les commandes écrivent des fichiers partagés (un `--grant` à un rôle, une *policy*
+dans le registre de la plateforme, un *read model* stocké ; `generate --help --json` les liste
+sous `writesShared`) l'arrêterait à la première d'entre elles. Avant de lancer le *worker* sur
+une telle ligne, le chef d'orchestre la prépare sur la branche du *worker* :
+
+```bash
+npx ddd-ts-kit prepare-row M1.12 --worktree .worktrees/appointments
+```
+
+Elle lance chaque commande `generate` de la cellule `Start with` de la ligne, dans l'ordre et
+sans `--local-only`, dans ce *worktree* (par défaut le *checkout* d'où elle est lancée ; un
+`--worktree` relatif se lit comme pour `worker-scope`), fichiers partagés compris, et commite ce
+qu'elles ont écrit sur la branche du *worker* en un seul commit, `chore(appointments): prepare
+row #M1.12, <slice>`, sans le *trailer* `Slice:` qui fermerait la ligne. Le *worker* lance
+ensuite les mêmes commandes avec `--local-only` : elles trouvent leurs fichiers, n'écrivent rien
+de neuf et affichent les endroits à remplir. Relancée, `prepare-row` ne commite rien et dit
+qu'il ne reste rien à générer. Une commande que le générateur refuse, ou un commit qu'un *hook*
+du projet refuse, laisse le *worktree* tel qu'il était, avec le refus et sa correction. Elle
+refuse un identifiant inconnu, une ligne d'un autre type que `slice`, une ligne `done`, un
+*worktree* qui n'est pas celui du *worker* de la ligne (pas de `.ddd-ts-kit/worker.json`, un autre
+contexte, une ligne sur laquelle il n'a pas reçu de consigne), des changements non commités dans
+le *worktree*, et une cellule qui n'est pas une liste de commandes `generate` entre accents graves
+dans le contexte de la ligne (de la prose, un `fill ...`, un `--cwd`, un `--force`) : lancez-les
+à la main sur la branche. `--json` affiche `{ row, context, slice, worktree, branch, commands, files,
+commit, message, next }`. La garde la refuse à un sous-agent.
+
 La consigne est remplie à partir du projet. Dans l'application d'exemple, un extrait de ce
 qu'affiche `npx ddd-ts-kit worker-scope notification --rows M1.31,M1.32,M1.33,M1.34 --dry-run` (le chemin raccourci, `main`
 comme tronc, et les générateurs, les étapes et le compte rendu omis) :
@@ -436,8 +469,8 @@ Scope
 - You may not write anything else. Shared files (config, src/platform, src/main.ts,
   package.json, lockfile, migrations, docs/) and other contexts are refused by the guard:
   report the need, do not work around it. The shell writes inside your scope only, as the editor tools do:
-  a write outside it is refused, and the code you run that the guard cannot read (inline code, a script, your tests) is checked after it ran: a shared file it changed stops you until you put it back as the guard says. A slice that changes the stored state generates a
-  working migration only, one per branch (regenerate it): `npm run db:generate working-<what-it-does>`. A decision taken in a slice is
+  a write outside it is refused, and the code you run that the guard cannot read (inline code, a script, your tests) is checked after it ran: a shared file it changed stops you until you put it back as the guard says. Never `db:generate`: a changed stored state is
+  a blocking need, and the conductor generates its working migration here. A decision taken in a slice is
   recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated
   documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.
 

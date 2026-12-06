@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:fb7970ffb28b1e92 -->
+<!-- translation-of: README.md sha256:d17ac117a7ad6e42 -->
 
 # ddd-ts-kit
 
@@ -2275,6 +2275,33 @@ que rien ne reste. Elle refuse un contexte qu'aucun *worktree* ne construit, et 
 *worktrees* d'un contexte que deux *workers* construisent : choisissez-en un avec `--worktree` ou
 `--branch`. `--json` affiche `{ context, worktree, root, branch, base, progress, next,
 sendMessage, briefing, notes }`.
+
+## prepare-row
+
+```
+ddd-ts-kit prepare-row <id> [--worktree <path>]
+```
+
+L'étape du chef d'orchestre avant de lancer un *worker* sur une ligne `slice` de
+`docs/architecture/slices.md` : lance chaque commande `generate` de la cellule `Start with` de la
+ligne, dans l'ordre et sans `--local-only`, dans le *worktree* du *worker* (`--worktree`, lu
+comme pour `worker-scope` ; par défaut le *checkout* courant), y compris les fichiers partagés
+qu'elles écrivent (les rôles d'un `--grant`, un registre de la plateforme, la racine de
+composition), et commite ce qu'elles ont écrit sur sa branche en un seul commit,
+`chore(<context>): prepare row #<id>, <slice>`, sans le *trailer* `Slice:` qui ferme une ligne.
+Les lignes sont lues dans ce *worktree*. Les lancements des mêmes commandes par le *worker*, avec
+`--local-only`, n'écrivent ensuite rien de neuf. Relancée, elle ne commite rien et dit qu'il ne
+reste rien à générer. Une commande que le générateur refuse, ou un commit qu'un *hook* du projet
+refuse, laisse le *worktree* tel que son dernier commit le tient, avec le refus et sa correction.
+Elle refuse un identifiant inconnu (ou porté par deux lignes), une ligne d'un autre type que
+`slice`, une ligne `done`, un *worktree* qui n'est pas celui du *worker* de la ligne (pas de
+`.ddd-ts-kit/worker.json`, un autre contexte, une ligne sur laquelle il n'a pas reçu de consigne),
+des changements non commités dans le *worktree* (lus une fois le verrou du projet pris), et une
+cellule qui n'est pas une liste de commandes `generate` entre accents graves, séparées par des
+virgules, des points-virgules, `then` ou `and`, dans le contexte de la ligne ou le noyau partagé
+(de la prose, un `fill ...`, une commande avec `--cwd` ou `--force`).
+`--json` affiche `{ row, context, slice, worktree, branch, commands, files, commit, message,
+next }`, `commit` à null quand il ne restait rien. La garde du plugin la refuse à un sous-agent.
 
 ## story-scope
 
