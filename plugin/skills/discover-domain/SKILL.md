@@ -42,10 +42,11 @@ You write the examples, the owner judges them: work each one out from the rule a
 ("borrowed on 3 May, due on 10 May, returned on 13 May: 3 euros of lateness") and put them to
 the owner in your message, a few at a time, for a yes or a correction. An owner's own case
 replaces yours. An example whose outcome you cannot work out from what was said (is 11 May the
-first late day, or 10 May?) is the question to ask: finding it is what this pass is for. Never
-leave a cell as a placeholder to fill, and never make a hot spot of a rule only because its
-example waits for a yes: write the example as `proposed`. A rule the owner did not say is a
-question, never a row with an example of yours.
+first late day, or 10 May?) is the question to ask: finding it is what this pass is for, and
+what the owner cannot answer is a hot spot. Never leave a cell as a placeholder to fill, and
+never make a hot spot of a rule only because its example waits for a yes: end the cell with
+`(proposed)`, and remove the mark on the yes or with the owner's correction. A rule the owner
+did not say is a question, never a row with an example of yours.
 
 The read back of pass 4 is written in your message, not only in the file: an owner who is not
 a developer answers what they are shown.
@@ -124,7 +125,9 @@ that difference is what the next step needs. No class, no table, no technical no
 ## Done when
 
 Put this to the owner, under the read back of pass 4 in the same message: **is this your
-business as you would tell it, and are the examples right?** Every disagreement is then a hot
-spot, which is yours to check, not theirs. On a yes, the next step is `ddd-ts-kit:bounded-contexts`. The rules and their examples
-are what `ddd-ts-kit:plan-slices` writes under each slice, and what a story reads before it
-asks: they are not asked again.
+business as you would tell it, and are the examples right?** Before you ask, check yourself
+that every disagreement heard is under `## Hot spots`: the owner is not asked this. On a yes,
+the next step is `ddd-ts-kit:bounded-contexts`. The rules and their examples are what
+`ddd-ts-kit:plan-slices` writes under each slice, and what a story reads before it asks: the
+confirmed ones are not asked again, and one still marked `(proposed)` is put to the owner
+there.
