@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:ea6e16882ef98d09 -->
+<!-- translation-of: commands.md sha256:75a4b8dbea408725 -->
 
 # Quelle commande, quand
 
@@ -518,6 +518,9 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    status and by owner, each row not done ready on the trunk (its dependencies done), ready
                    on a branch (the others briefed to a worker with commits ahead of its base) or waiting
                    (with the ids it waits for), a row that landed with a worker's branch but is not marked done,
+                   a row not done whose id the Slice: trailer of a commit of the trunk cites, the trailer
+                   closing its row (the base of .ddd-ts-kit/worker.json or story.json, else origin/HEAD,
+                   origin/main, main or master, read from the commit that added slices.md), with that commit,
                    and the TODO(domain), TODO(platform), it.todo and TODO(review) left in each context, and
                    each story or milestone whose rows are all done while markers of its own keep it open (see
                    story-check, whose git blame it runs on those markers only); --workers shows instead each

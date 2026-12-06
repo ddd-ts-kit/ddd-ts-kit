@@ -40,7 +40,7 @@ beforeAll(() => {
   commitFiles(root, { 'docs/notes.md': 'Unrelated.\n' }, 'docs: notes (#2)');
 
   squash = squashInto(root, 'build/billing', {
-    message: 'feat(billing): issue an invoice (#3)',
+    message: 'feat(billing): issue an invoice (#3)\n\nSlice: M1.01',
     files: { [SLICES_FILE]: slices('todo') },
   });
 });
@@ -78,6 +78,8 @@ describe("status, once a worker's branch landed on its base", () => {
     expect(text).toContain(
       `  #M1.01 landed on the trunk (${squash.slice(0, 7)}) but is not marked done: mark it done in ${SLICES_FILE}\n`,
     );
+
+    expect(text).not.toContain('#M1.01 is todo while the trunk cites it');
 
     expect(text).toContain(
       '    #M1.02 billing slice "Cancel invoice" (owner billing, depends on M1.01): waits for #M1.01\n',
