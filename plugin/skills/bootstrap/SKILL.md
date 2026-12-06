@@ -15,6 +15,7 @@ allowed-tools:
   - Bash(git remote *)
   - Bash(npx ddd-ts-kit init *)
   - Bash(npx ddd-ts-kit@* init *)
+  - Bash(npx ddd-ts-kit@* drafts-check)
   - Bash(npx ddd-ts-kit generate context *)
   - Bash(npx ddd-ts-kit docs)
   - Bash(npx ddd-ts-kit list *)
@@ -65,6 +66,7 @@ the command under `## Decisions` of the plan.
 runs no `git init`), or `hooks:install` of step 5 fails.
 
 ```bash
+npx ddd-ts-kit@latest drafts-check                    # the drafts hold together; fix or ask on exit 1
 npx ddd-ts-kit@latest init <flags> --dry-run --json   # read `created`, `skipped`, `unwritable` and `notes`
 npx ddd-ts-kit@latest init <flags> --json             # its `notes` end with the two commands to run next
 pnpm install                                          # `npm install` with --package-manager npm

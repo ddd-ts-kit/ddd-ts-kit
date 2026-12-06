@@ -1,5 +1,5 @@
 [English](methodology.md) · **Français**
-<!-- translation-of: methodology.md sha256:9605ea5cfb05ed4c -->
+<!-- translation-of: methodology.md sha256:82be51cad5e9ef11 -->
 
 # Méthodologie : d'une expression des besoins au code qui tourne
 
@@ -18,15 +18,28 @@ vraies.
 
 | Étape | Entrée | Artefact produit | Produit par | Finie quand |
 |---|---|---|---|---|
-| 1. Découvrir | expression des besoins, experts du domaine | `docs/architecture/discovery.md` | *skill* `discover-domain` (un *event storming* écrit) | chaque besoin apparaît comme une commande et un événement du domaine, chaque règle a un exemple confirmé ou donné par le responsable, et chaque désaccord est un point chaud listé |
-| 2. Contextes | la chronologie de la découverte | `docs/architecture/contexts.md` | *skill* `bounded-contexts` | chaque contexte est un langage et un responsable, le cœur est nommé, chaque frontière est argumentée |
-| 3. Glossaires | les noms, les verbes et les faits de chaque contexte | `docs/architecture/glossary.md` avant l'amorçage, puis le `## Ubiquitous language` de chaque `CONTEXT.md` | *skill* `glossary` ; `generate ... --term` | un expert du domaine signerait chaque définition |
-| 4. Carte des contextes | les politiques et les modèles de lecture qui franchissent une frontière | `docs/architecture/context-map.md` (brouillon), puis `contexts.<name>.upstreams` dans la configuration et `docs/context-map.md` | *skill* `context-map` ; `ddd-ts-kit docs` | chaque flèche a un patron, un contrat et une raison, et il n'y a aucun cycle |
+| 1. Découvrir | expression des besoins, experts du domaine | `docs/architecture/discovery.md` | *skill* `discover-domain` (un *event storming* écrit) | chaque besoin apparaît comme une commande et un événement du domaine, chaque règle a un exemple confirmé ou donné par le responsable, et chaque désaccord est un point chaud listé ; `drafts-check` ne signale aucune erreur |
+| 2. Contextes | la chronologie de la découverte | `docs/architecture/contexts.md` | *skill* `bounded-contexts` | chaque contexte est un langage et un responsable, le cœur est nommé, chaque frontière est argumentée ; `drafts-check` ne signale aucune erreur |
+| 3. Glossaires | les noms, les verbes et les faits de chaque contexte | `docs/architecture/glossary.md` avant l'amorçage, puis le `## Ubiquitous language` de chaque `CONTEXT.md` | *skill* `glossary` ; `generate ... --term` | un expert du domaine signerait chaque définition ; `drafts-check` ne signale aucune erreur |
+| 4. Carte des contextes | les politiques et les modèles de lecture qui franchissent une frontière | `docs/architecture/context-map.md` (brouillon), puis `contexts.<name>.upstreams` dans la configuration et `docs/context-map.md` | *skill* `context-map` ; `ddd-ts-kit docs` | chaque flèche a un patron, un contrat et une raison, et il n'y a aucun cycle ; `drafts-check` ne signale aucune erreur |
 | 5. *Stack* et amorçage | les contraintes de l'équipe et de l'exploitation ; les trois brouillons | `stack` dans `ddd-ts-kit.config.json`, le squelette du projet, le *pipeline*, un ADR par choix débattu | *skill* `bootstrap` (lancé par une personne), `ddd-ts-kit init`, `generate adr` | `npm run verify` est vert sur le projet vide, et il est commité |
 | 6. Planifier | les commandes et les requêtes de l'étape 1 | `docs/architecture/slices.md` | *skill* `plan-slices` | chaque tranche peut être construite et fusionnée seule, dans cet ordre |
 | 7. Construire | une tranche | domaine, gestionnaire, adaptateur, route, leurs *specs* ; un *commit* par tranche | *skill* `use-case` (qui utilise `scaffold`), ou `parallel-work` pour plusieurs *workers* | il ne reste aucun `TODO(domain)` ni aucun `it.todo` dans la tranche |
 | 8. Vérifier | le changement | une porte verte | `npm run verify`, *skill* `quality-gate` | chaque contrôle passe sans nouvelle désactivation |
 | 9. Documenter | le *diff* des documents générés | carte des contextes, la `## Reference` de chaque `CONTEXT.md`, OpenAPI, AsyncAPI, catalogue, ADR | `ddd-ts-kit docs`, `npm run docs:generate`, *skill* `document` | `docs --check` ne signale rien de périmé |
+
+Avant l'amorçage, il n'existe aucun projet à contrôler, et le oui du responsable ferme seul les
+étapes 1 à 4. `npx ddd-ts-kit@latest drafts-check`, qui n'a besoin d'aucun projet, lit les
+brouillons présents sous `docs/architecture/` et signale chaque problème avec son fichier, sa
+ligne et la correction : une ligne de la chronologie qu'aucun contexte ne possède, ou que deux
+possèdent, une politique dont les deux côtés sont dans deux contextes sans ligne du brouillon de
+la carte des contextes entre eux, une règle sans son exemple accepté ou refusé, un terme donné
+deux fois dans une même section du glossaire, un contexte nommé par le glossaire ou par la carte
+que `contexts.md` ne contient pas, un cycle de la carte. Un exemple encore `(proposed)`, un
+contexte sans sa section du glossaire et chaque point chaud ouvert sont des avertissements. Il ne
+vérifie pas que chaque mot de la chronologie est défini dans le glossaire : quels mots sont des
+termes relève du jugement du responsable. Le chef d'orchestre `/ddd-ts-kit:start` le lance avant
+la question de clôture de chacune de ces étapes.
 
 **C'est le chemin pris en charge : suivez-le dans l'ordre.** Le README du kit et le README
 qu'écrit `init` en reprennent les étapes ; [Quelle commande, quand](commands.fr.md) donne la

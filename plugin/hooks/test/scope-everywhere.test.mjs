@@ -649,6 +649,7 @@ test('from the checkout of the conductor a builder runs the checks of the kit th
     'npx ddd-ts-kit affected --base main',
     'npx ddd-ts-kit doctor --since 0.119.0',
     'npx ddd-ts-kit doctor --strict --json',
+    'npx ddd-ts-kit drafts-check --dir docs/architecture --json',
     'npx ddd-ts-kit init --diff',
     'npx ddd-ts-kit init --diff --kept --logger pino',
     'npx ddd-ts-kit init --force --dry-run',

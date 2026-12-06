@@ -61,7 +61,8 @@ a developer answers what they are shown.
 3. **Actors**: who gives each command, by role, not by person. Include the system itself and
    time (every night, after 30 days).
 4. **Policies**: "whenever X happened, then do Y". Each is a reaction that links an event to
-   a command, often across a future boundary.
+   a command, often across a future boundary. Write it `whenever <event as in Domain event>,
+   <command as in Command>`: `drafts-check` follows it then.
 5. **Read models**: what an actor must see to decide to give a command (a list, a status, a
    total).
 6. **External systems**: what exists outside and is called or listened to (payment provider,
