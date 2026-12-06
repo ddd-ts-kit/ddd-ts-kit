@@ -32,12 +32,23 @@ recommended answer first), otherwise in batches of at most five.
 | Pass | What it adds | Closed when |
 |---|---|---|
 | 1. Timeline | the elements of section 2 | every need appears as a command and a domain event |
-| 2. Examples | for each command that carries a rule: the rule, one example it accepts and one it refuses, with real figures and dates | every rule heard has both examples, or is a hot spot |
+| 2. Examples | for each command that carries a rule: the rule, one example it accepts and one it refuses, with figures and dates | the owner said yes to the examples, or corrected them |
 | 3. Completeness | for each thing the business follows (an order, a claim): its states and how it ends; each deadline; each external system when it is down; who sees what | no state without a way out, no event without a cause, no actor who sees more than they should |
 | 4. Read back | one paragraph per main actor, "a day of <actor>", in prose from the tables | the owner recognises their business and has corrected what sounds wrong |
 
-A pass that changes an earlier one reopens it: say what changed. An example is a fact the owner
-gives, never one you invent to fill the table: a rule without its examples is a hot spot.
+A pass that changes an earlier one reopens it: say what changed.
+
+You write the examples, the owner judges them: work each one out from the rule as it was said
+("borrowed on 3 May, due on 10 May, returned on 13 May: 3 euros of lateness") and put them to
+the owner in your message, a few at a time, for a yes or a correction. An owner's own case
+replaces yours. An example whose outcome you cannot work out from what was said (is 11 May the
+first late day, or 10 May?) is the question to ask: finding it is what this pass is for. Never
+leave a cell as a placeholder to fill, and never make a hot spot of a rule only because its
+example waits for a yes: write the example as `proposed`. A rule the owner did not say is a
+question, never a row with an example of yours.
+
+The read back of pass 4 is written in your message, not only in the file: an owner who is not
+a developer answers what they are shown.
 
 ## 2. Find the elements, in this order
 
@@ -112,8 +123,8 @@ that difference is what the next step needs. No class, no table, no technical no
 
 ## Done when
 
-Put this to the owner, after the read back of pass 4: **is this your business as you would
-tell it, does every rule have an example you gave, and is every disagreement listed as a hot
-spot?** On a yes, the next step is `ddd-ts-kit:bounded-contexts`. The rules and their examples
+Put this to the owner, under the read back of pass 4 in the same message: **is this your
+business as you would tell it, and are the examples right?** Every disagreement is then a hot
+spot, which is yours to check, not theirs. On a yes, the next step is `ddd-ts-kit:bounded-contexts`. The rules and their examples
 are what `ddd-ts-kit:plan-slices` writes under each slice, and what a story reads before it
 asks: they are not asked again.
