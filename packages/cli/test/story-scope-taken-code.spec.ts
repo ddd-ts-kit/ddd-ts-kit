@@ -45,7 +45,7 @@ describe('story-scope, for a code a branch of origin already uses', () => {
       );
 
       expect(refused.stderr).toContain(
-        'fix: Give this story the next code free in docs/architecture/slices.md; or, if origin/story/us5 is yours, resume it: `--branch story/us5`.',
+        'fix: Give this story the next code free in the plan; or, if origin/story/us5 is yours, resume it: `--branch story/us5`.',
       );
     }
 

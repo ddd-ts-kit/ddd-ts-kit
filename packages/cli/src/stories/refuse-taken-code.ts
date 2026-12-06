@@ -29,7 +29,7 @@ export function refuseTakenCode(root: string, request: NewStory): void {
 
     throw new CliError(
       `The code ${request.story} is taken: ${remoteBranch} uses it (as of the last fetch); two stories under one code number their rows ${request.story}.01 twice and meet at the merge.`,
-      `Give this story the next code free in docs/architecture/slices.md; or, if ${remoteBranch} is yours, resume it: \`--branch ${taken}\`.`,
+      `Give this story the next code free in the plan; or, if ${remoteBranch} is yours, resume it: \`--branch ${taken}\`.`,
       2,
       { remoteBranch },
     );

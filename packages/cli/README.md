@@ -2156,7 +2156,7 @@ A code that a branch of origin already uses is refused too, exit code 2, `--dry-
 two people starting `US5` on two machines would each number rows `US5.01` and meet at the merge.
 The branch is `story/<story>` in any case, among the remote branches as the last fetch left them
 (the command fetches nothing: fetch first); a story whose worktree or local branch exists here is
-the same person resuming, never refused. Take the next code free in `slices.md`, or, when that
+the same person resuming, never refused. Take the next code free in the plan, or, when that
 branch is yours, name it: `--branch story/us5`. A branch asked that only origin has is cut from its
 remote copy, with a note: the story resumes the work pushed there. `--json` prints the refusal as
 `{ error: { message, fix, remoteBranch } }`.
