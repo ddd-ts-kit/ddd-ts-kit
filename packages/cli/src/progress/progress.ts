@@ -25,10 +25,24 @@ export interface SlicesProgress {
   readonly unscoped: readonly string[];
   /** The rows not marked done that landed on the trunk with a worker's branch, with the commit that took them in. */
   readonly landedNotDone: readonly { readonly id: string; readonly commit: string }[];
+  /**
+   * The rows not done whose id a `Slice:` trailer of a commit of the trunk cites, with the newest
+   * such commit (its short hash and subject); a row of `landedNotDone` is left there.
+   */
+  readonly citedOnTrunk: readonly CitedOnTrunk[];
   /** The stories and milestones whose rows are all done while markers of their own keep them open (`story-check`). */
   readonly unclosed: readonly UnclosedStory[];
   /** With `--ready` only: the rows not done that `rows` leaves out because they cannot start on the trunk now. */
   readonly notShown?: number;
+}
+
+/** A row not done whose commit reached the trunk. */
+export interface CitedOnTrunk {
+  readonly id: string;
+  readonly status: string;
+  /** The short hash of the commit of the trunk that cites it. */
+  readonly commit: string;
+  readonly subject: string;
 }
 
 /** A story or a milestone whose rows are all done, that `story-check` refuses to close. */

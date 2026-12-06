@@ -1,4 +1,5 @@
 import { runGit } from '../commit/run-git';
+import { type SliceCommit, sliceCommits } from '../commit/slice-commits';
 
 /** The commit that closed a row of a worker, read from its branch. */
 export interface RowCommit {
@@ -14,12 +15,6 @@ export interface RowsOfBranch {
   readonly base: string;
   readonly context: string;
   readonly rows: readonly string[];
-}
-
-interface LoggedCommit {
-  readonly commit: string;
-  readonly subject: string;
-  readonly slices: readonly string[];
 }
 
 /**
@@ -66,34 +61,14 @@ export function rowCommits(directory: string, branch: RowsOfBranch): RowCommit[]
  * branch holds the base, only the commits made on top of it: those the branch made before it
  * brought the base in are not its descendants, and belong to rows that landed.
  */
-function commitsSince(directory: string, base: string): LoggedCommit[] {
-  const format = '%h%x1f%s%x1f%(trailers:key=Slice,valueonly,separator=%x2C)%x1e';
+function commitsSince(directory: string, base: string): SliceCommit[] {
   const held = runGit(directory, ['merge-base', '--is-ancestor', base, 'HEAD']) !== undefined;
 
-  const log = runGit(directory, [
-    'log',
+  return sliceCommits(directory, [
     '--reverse',
     '--first-parent',
     '--no-merges',
     ...(held ? ['--ancestry-path'] : []),
-    `--format=${format}`,
     `${base}..HEAD`,
   ]);
-
-  return (log ?? '')
-    .split('\x1e')
-    .map((record) => record.trim())
-    .filter((record) => record !== '')
-    .map((record) => {
-      const [commit = '', subject = '', slices = ''] = record.split('\x1f');
-
-      return {
-        commit,
-        subject,
-        slices: slices
-          .split(',')
-          .map((id) => id.trim().replace(/^#/, ''))
-          .filter((id) => id !== ''),
-      };
-    });
 }

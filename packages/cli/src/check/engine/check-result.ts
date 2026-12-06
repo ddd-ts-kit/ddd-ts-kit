@@ -8,4 +8,9 @@ export interface CheckResult {
   readonly suppressedCount: number;
   readonly suppressionCount: number;
   readonly fileCount: number;
+  /**
+   * Compared with a base (`check --changed-since`, `verify-slice`): the findings the base already
+   * reported, listed apart and in no count; the others are the change's.
+   */
+  readonly before?: readonly Violation[];
 }
