@@ -133,8 +133,8 @@ is read as before; `npx ddd-ts-kit apply-moves` splits it):
   `authz/system-actor-granted` nor `scheduling/job-registered` for the permission, job or system
   actor the row adds. Only the conductor edits the plan: a worker
   reports, the conductor marks the row at the merge. A story or a milestone is closed when
-  `npx ddd-ts-kit story-check <code>` exits 0, which moves its file to
-  `docs/architecture/slices/archive/` (commit the move): its rows are `done` and no marker of its own is
+  `npx ddd-ts-kit story-check <code>` exits 0 (with `--archive` it moves the file to
+  `docs/architecture/slices/archive/`: commit the move): its rows are `done` and no marker of its own is
   left, a marker being its own when its text or the commit that wrote it names one of its rows
   (skill `ddd-ts-kit:quality-gate`). `status` names a story whose rows are all done while
   markers of its own keep it open.

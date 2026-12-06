@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:c3c94fad4123a347 -->
+<!-- translation-of: README.md sha256:378d85f48c98888f -->
 
 # Documentation
 
@@ -41,7 +41,7 @@ source.
 | [La garde nomme les lecteurs de VS Code](adr/0007-the-guard-names-the-readers-of-vs-code.fr.md) | les outils de VS Code qui n'écrivent rien, et pourquoi une liste de lecteurs et non d'écrivains |
 | [Un store de modèle de lecture sur OpenSearch](adr/0008-a-read-model-store-on-opensearch.fr.md) | chaque choix de `@ddd-ts-kit/opensearch`, et ce qui le défait |
 | [init câble OpenSearch](adr/0009-init-wires-opensearch.fr.md) | `init --search opensearch` : la stratégie de locataires, le provisionnement des stores déclarés, pas encore de générateur, et ce qui défait chaque choix |
-| [Le plan d'une story dans un fichier à lui](adr/0012-the-plan-of-a-story-in-a-file-of-its-own.fr.md) | les lignes de chaque story dans `docs/architecture/slices/<code>.md`, archivées par `story-check` ; mesuré sur l'exemple : les lignes lues, et la fusion de deux stories |
+| [Le plan d'une story dans un fichier à lui](adr/0012-the-plan-of-a-story-in-a-file-of-its-own.fr.md) | les lignes de chaque story dans `docs/architecture/slices/<code>.md`, archivées par `story-check --archive` ; mesuré sur l'exemple : les lignes lues, et la fusion de deux stories |
 | [Pipeline](../pipeline/README.md) | les portes de qualité, les *hooks* git, GitHub et GitLab côte à côte |
 | README des packages sous [`packages/`](../packages) | ce que fait chaque *package*, ses limites et ce qui a été vérifié |
 

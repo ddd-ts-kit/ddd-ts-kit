@@ -1,5 +1,5 @@
 [English](slices.md) · **Français**
-<!-- translation-of: slices.md sha256:8546e389d04a7837 -->
+<!-- translation-of: slices.md sha256:bb982de31c803fd6 -->
 
 # Tranches
 
@@ -11,8 +11,8 @@ exemple, elles sont exécutées avec `node scripts/gen.mjs <command>` (le
 sur des agrégats différents).
 
 Les lignes de chaque jalon ou *story*, avec les règles de chaque ligne, sont dans un fichier à
-elles : [slices/M1.md](slices/M1.fr.md) pour le jalon M1. `npx ddd-ts-kit story-check M1` le
-déplace dans `slices/archive/` une fois le jalon clos.
+elles : `slices/M1.md` pour le jalon M1. `npx ddd-ts-kit story-check M1 --archive` le déplace,
+avec sa traduction, dans `slices/archive/` une fois le jalon clos.
 
 ## Les permissions et l'élément sur lequel elles portent
 

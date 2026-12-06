@@ -689,8 +689,8 @@ waiting, with the ids it waits for:
 ```
 
 A story or a milestone closes when `npx ddd-ts-kit story-check <code>` exits 0: its rows are done
-and no marker of its own is left. It then moves `docs/architecture/slices/<code>.md` to
-`docs/architecture/slices/archive/` with `git mv`, for the commit that closes the story: the open
+and no marker of its own is left. With `--archive` it then moves `docs/architecture/slices/<code>.md`
+to `docs/architecture/slices/archive/` with `git mv`, for the commit that closes the story: the open
 plan stays the size of the stories under way, and an archived id still resolves for a dependency,
 `cited` and `status --archived`. With several stories building one context at once, a marker is
 attributed before it blocks: to the row its text names (`TODO(review): #US1.04 <remark>`, the form

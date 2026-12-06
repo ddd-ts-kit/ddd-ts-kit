@@ -12,6 +12,7 @@ const US1 = 'docs/architecture/slices/US1.md';
 const US1_ARCHIVED = 'docs/architecture/slices/archive/US1.md';
 const US2 = 'docs/architecture/slices/US2.md';
 const US3 = 'docs/architecture/slices/US3.md';
+const SLICES = 'docs/architecture/slices.md';
 
 function row(id: string, slice: string, status = 'todo'): string {
   return `| ${id} | billing | slice | ${slice} | generate command | | billing | ${status} |`;
@@ -93,5 +94,52 @@ describe('a merge, on the files of the plan of each story', () => {
 
     expect(cli(root, 'merge-trunk', '--trunk', 'main').code).toBe(0);
     expect(read(root, US1)).toBe(table(row('US1.01', 'Issue invoice', 'done'), row('US1.02', 'Pay invoice', 'done')));
+  });
+
+  it('stops on a row the trunk added to a story the branch archived, which git carried into the archive', () => {
+    const closed = [row('US1.01', 'Issue invoice', 'done'), row('US1.02', 'Pay invoice', 'done')];
+
+    const root = mergeRepository({
+      base: { 'ddd-ts-kit.config.json': '{}\n', '.gitignore': '.ddd-ts-kit/\n', [US1]: table(...closed) },
+      ours: { [US1]: null, [US1_ARCHIVED]: table(...closed) },
+      theirs: { [US1]: table(...closed, row('US1.03', 'Refund invoice')) },
+    });
+
+    const merged = cli(root, 'merge-trunk', '--trunk', 'main');
+
+    expect(merged.code).toBe(1);
+    expect(merged.stdout).toContain('1 row(s) not done went to the archive of the plan');
+    expect(merged.stdout).toContain('move each of these rows back to an open file of the plan');
+    expect(read(root, US1_ARCHIVED)).toContain('| US1.03 |');
+
+    git(root, 'commit', '--quiet', '--no-edit', '--no-verify');
+
+    expect(errors(root)).toEqual([`row-open-in-archive ${US1_ARCHIVED}:5`]);
+
+    const status = cli(root, 'status');
+
+    expect(status.stdout).toContain('Slices (no open file of the plan): 0');
+
+    expect(status.stdout).toContain(
+      `#US1.03 is todo in the archive (${US1_ARCHIVED}): move it back to an open file of the plan, or reopen its story there`,
+    );
+  });
+
+  it('stops on a row the trunk edited in slices.md while the branch archived its story', () => {
+    const closed = [row('US1.01', 'Issue invoice', 'done'), row('US1.02', 'Pay invoice', 'done')];
+    const plan = (...rows: readonly string[]): string => `# Slices\n\nNotes.\n\n${table(...rows)}`;
+
+    const root = mergeRepository({
+      base: { '.gitignore': '.ddd-ts-kit/\n', [SLICES]: plan(...closed, row('US2.01', 'Cancel invoice')) },
+      ours: { [SLICES]: plan(row('US2.01', 'Cancel invoice')), [US1_ARCHIVED]: table(...closed) },
+      theirs: {
+        [SLICES]: plan(closed[0] ?? '', row('US1.02', 'Pay an invoice', 'done'), row('US2.01', 'Cancel invoice')),
+      },
+    });
+
+    const merged = cli(root, 'merge-trunk', '--trunk', 'main');
+
+    expect(merged.code).toBe(1);
+    expect(merged.stdout).toContain('row(s) of the merged slices share their number');
   });
 });

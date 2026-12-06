@@ -3,6 +3,7 @@ import { placedSlicesIn } from './placed-slices-in';
 import { SLICES_FILE } from './plan-files/plan-places';
 import { storyPlanOf } from './plan-files/story-plan-of';
 import { appendedPlan } from './appended-plan';
+import { holdsNothing } from './holds-nothing';
 import { storyPlanText } from './story-plan-text';
 import { takenRows } from './taken-rows';
 
@@ -40,7 +41,7 @@ export function splitPlan(text: string, existing: (file: string) => string | und
     written.set(file, appendedPlan(existing(file), plan));
   }
 
-  const removed = left.split('\n').every((line) => line.trim() === '' || /^#\s/.test(line));
+  const removed = holdsNothing(left);
 
   return { written: removed ? written : new Map([...written, [SLICES_FILE, left]]), removed };
 }

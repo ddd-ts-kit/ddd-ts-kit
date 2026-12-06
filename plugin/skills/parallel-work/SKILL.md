@@ -248,8 +248,8 @@ second merge can conflict. For each branch:
 3. mark its rows `done` in `slices/<code>.md`, commit (`npx ddd-ts-kit status` shows what is left,
    and names a row not done that a commit of the trunk cites: set it done, or say why not);
    a slice merges with `TODO(review)` markers, a story or a milestone closes once
-   `npx ddd-ts-kit story-check <code>` exits 0 (skill `ddd-ts-kit:quality-gate`, "Review
-   remarks");
+   `npx ddd-ts-kit story-check <code> --archive` exits 0, which moves its plan to
+   `slices/archive/` for this commit (skill `ddd-ts-kit:quality-gate`, "Review remarks");
 4. the other workers bring the trunk into their branch with `merge-trunk` before their next
    slice; a branch reused for its next row does the same, from where its first row landed.
 

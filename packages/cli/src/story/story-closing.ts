@@ -31,7 +31,7 @@ export interface StoryClosing {
   readonly regulated: boolean;
   /** True when every row is done, no marker of its own is left, no done row departed from its design unsaid, and, held to it, no commit lacks its change reference. */
   readonly canClose: boolean;
-  /** Once it can close, the move of its plan to the archive; absent when it is archived already or cannot close. */
+  /** With `--archive`, once it can close, the move of its plan to the archive; absent otherwise, or when it is archived already. */
   readonly archive?: StoryArchive;
 }
 

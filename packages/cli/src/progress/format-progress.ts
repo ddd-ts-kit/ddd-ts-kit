@@ -1,4 +1,4 @@
-import type { Progress, RemainingCount, SlicesProgress, StatusRow, UnclosedStory } from './progress';
+import type { OpenInArchive, Progress, RemainingCount, SlicesProgress, StatusRow, UnclosedStory } from './progress';
 import { namedPlan } from './plan-files/named-plan';
 import { SLICE_STATUS } from './slice';
 
@@ -58,6 +58,7 @@ function sliceLines(slices: SlicesProgress): string[] {
   return [
     `Slices (${namedPlan(slices.files)}): ${slices.rows.length}, ${counts(slices.byStatus, statuses)}`,
     ...duplicated,
+    ...slices.openInArchive.map(openInArchiveLine),
     ...unscoped,
     ...slices.unclosed.map(unclosedLine),
     ...onTrunkLines(slices),
@@ -66,6 +67,11 @@ function sliceLines(slices: SlicesProgress): string[] {
     '  by owner',
     ...owners,
   ];
+}
+
+/** A row not done that a merge carried into the archive, and what to do with it. */
+function openInArchiveLine({ id, status, file }: OpenInArchive): string {
+  return `  #${id} is ${status} in the archive (${file}): move it back to an open file of the plan, or reopen its story there`;
 }
 
 /** What `--ready` leaves out. */

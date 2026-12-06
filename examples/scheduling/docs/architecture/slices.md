@@ -9,8 +9,8 @@ Owners: `conductor`, `platform`, or the worker of a context (scheduling has two:
 and `scheduling-appointment`, on different aggregates).
 
 The rows of each milestone or story, with the rules of each row, are in a file of their own:
-[slices/M1.md](slices/M1.md) for the milestone M1. `npx ddd-ts-kit story-check M1` moves it to
-`slices/archive/` once the milestone closes.
+`slices/M1.md` for the milestone M1. `npx ddd-ts-kit story-check M1 --archive` moves it, with its
+translation, to `slices/archive/` once the milestone closes.
 
 ## Permissions and the element they bear on
 

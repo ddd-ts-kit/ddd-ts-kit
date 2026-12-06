@@ -22,6 +22,11 @@ export interface SlicesProgress {
   readonly byOwner: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
   /** The ids that more than one row carries, across the files of the plan and the archive: each such row is counted. */
   readonly duplicates: readonly string[];
+  /**
+   * The rows of the archive that are not done: a merge carried a row added or reopened on one side
+   * into the file the other side archived, where no command lists it as open.
+   */
+  readonly openInArchive: readonly OpenInArchive[];
   /** The ids that are a bare number, without the code of their story or milestone (`12`, not `US5.12`). */
   readonly unscoped: readonly string[];
   /** The rows not marked done that landed on the trunk with a worker's branch, with the commit that took them in. */
@@ -35,6 +40,13 @@ export interface SlicesProgress {
   readonly unclosed: readonly UnclosedStory[];
   /** With `--ready` only: the rows not done that `rows` leaves out because they cannot start on the trunk now. */
   readonly notShown?: number;
+}
+
+/** A row of the archive that is not done, with the file of the archive that holds it. */
+export interface OpenInArchive {
+  readonly id: string;
+  readonly status: string;
+  readonly file: string;
 }
 
 /** A row not done whose commit reached the trunk. */

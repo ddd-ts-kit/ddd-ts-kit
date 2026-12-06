@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:19b1b7668314e8d0 -->
+<!-- translation-of: parallel-work.md sha256:e6d351412cedb48c -->
 
 # Travailler en parallèle sans collisions
 
@@ -747,7 +747,7 @@ son `.ddd-ts-kit/worker.json`), ou en attente, avec les identifiants qu'elle att
 ```
 
 Une story ou un jalon est clos quand `npx ddd-ts-kit story-check <code>` sort avec 0 : ses lignes
-sont faites et il ne reste aucun marqueur qui lui appartient. Elle déplace alors
+sont faites et il ne reste aucun marqueur qui lui appartient. Avec `--archive`, elle déplace alors
 `docs/architecture/slices/<code>.md` dans `docs/architecture/slices/archive/` avec `git mv`, pour le
 commit qui clôt la story : le plan ouvert garde la taille des stories en cours, et un identifiant
 archivé se résout encore pour une dépendance, `cited` et `status --archived`. Quand plusieurs stories construisent

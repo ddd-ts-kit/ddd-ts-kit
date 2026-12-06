@@ -6,12 +6,16 @@ import { storyPlanOf } from '../progress/plan-files/story-plan-of';
 import { readFiledSlices } from '../progress/read-filed-slices';
 import { relinked } from '../progress/relinked';
 import { appendedPlan } from '../progress/appended-plan';
+import { holdsNothing } from '../progress/holds-nothing';
 import { storyPlanText } from '../progress/story-plan-text';
 import { takenRows } from '../progress/taken-rows';
 import { Workspace } from '../workspace';
 import { storyOf } from './story-of';
 
-/** What the archive of a closed story moved, or would move under `--dry-run`. */
+/** What follows the code in the name of a translation of its plan: `.fr.md`. */
+const TRANSLATION = /^\.[a-z]{2}(?:-[A-Za-z]{2})?\.md$/;
+
+/** What the archive of a closed story moved. */
 export interface StoryArchive {
   /** The files of the plan its rows were in. */
   readonly from: readonly string[];
@@ -19,8 +23,6 @@ export interface StoryArchive {
   readonly to: string;
   /** `file`: its own file moved whole with `git mv`; `rows`: its rows and rule lines taken out of a shared file. */
   readonly how: 'file' | 'rows';
-  /** False under `--dry-run`: nothing was moved. */
-  readonly moved: boolean;
 }
 
 /**
@@ -30,7 +32,7 @@ export interface StoryArchive {
  * relative link is written again from the place it leaves. Undefined when no open file of the plan
  * holds a row of the story: it is archived already.
  */
-export function archiveStory(root: string, story: string, write: boolean): StoryArchive | undefined {
+export function archiveStory(root: string, story: string): StoryArchive | undefined {
   const ws = new Workspace(root, false);
   const filed = readFiledSlices(ws) ?? [];
   const from = [...new Set(filed.filter(({ row }) => storyOf(row.id) === story).map(({ file }) => file))];
@@ -48,11 +50,9 @@ export function archiveStory(root: string, story: string, write: boolean): Story
     !ws.exists(to) &&
     filed.every(({ file, row }) => file !== own || storyOf(row.id) === story);
 
-  if (write) {
-    (whole ? moveFile : moveRows)(root, { story, from, to });
-  }
+  (whole ? moveFile : moveRows)(root, { story, from, to });
 
-  return { from, to, how: whole ? 'file' : 'rows', moved: write };
+  return { from, to, how: whole ? 'file' : 'rows' };
 }
 
 interface Move {
@@ -61,12 +61,34 @@ interface Move {
   readonly to: string;
 }
 
-/** The file of the story renamed in the index and the tree, its links written again; renamed on disk alone when git does not hold it. */
-function moveFile(root: string, { from, to }: Move): void {
+/** The file of the story and its translations (`US5.fr.md`) moved to the archive. */
+function moveFile(root: string, { story, from, to }: Move): void {
   const [file = ''] = from;
-  const text = fs.readFileSync(path.join(root, file), 'utf8');
+
+  const translations = new Workspace(root, false)
+    .list(path.posix.dirname(file))
+    .filter((name) => name.startsWith(`${story}.`) && TRANSLATION.test(name.slice(story.length)));
+
+  const moves = new Map([
+    [file, to],
+    ...translations.map(
+      (name) => [`${path.posix.dirname(file)}/${name}`, `${path.posix.dirname(to)}/${name}`] as const,
+    ),
+  ]);
 
   fs.mkdirSync(path.dirname(path.join(root, to)), { recursive: true });
+
+  for (const [moved, target] of moves) {
+    renamed(root, { file: moved, to: target, along: moves });
+  }
+}
+
+/** A file renamed in the index and the tree, its links written again; renamed on disk alone when git does not hold it. */
+function renamed(
+  root: string,
+  { file, to, along }: { file: string; to: string; along: ReadonlyMap<string, string> },
+): void {
+  const text = fs.readFileSync(path.join(root, file), 'utf8');
 
   if (runGit(root, ['mv', '--', file, to]) === undefined) {
     fs.renameSync(path.join(root, file), path.join(root, to));
@@ -74,7 +96,7 @@ function moveFile(root: string, { from, to }: Move): void {
 
   const moved = text
     .split('\n')
-    .map((line) => relinked(line, file, to))
+    .map((line) => relinked(line, { from: file, to, along }))
     .join('\n');
 
   if (moved !== text) {
@@ -100,9 +122,18 @@ function moveRows(root: string, { story, from, to }: Move): void {
   const present = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : undefined;
 
   for (const { file, taken } of parts) {
-    fs.writeFileSync(path.join(root, file), taken.left);
+    left(root, file, taken.left);
   }
 
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, appendedPlan(present, archived));
+}
+
+/** What a file keeps once the rows of the story left it; a file left with its title alone is removed, as git sees it. */
+function left(root: string, file: string, text: string): void {
+  if (!holdsNothing(text)) {
+    fs.writeFileSync(path.join(root, file), text);
+  } else if (runGit(root, ['rm', '--quiet', '--force', '--', file]) === undefined) {
+    fs.rmSync(path.join(root, file));
+  }
 }

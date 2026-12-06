@@ -163,11 +163,9 @@ function notes({ story, canClose, strict, unread, archive }: StoryClosing): stri
   ];
 }
 
-/** What the archive of the plan of a story moved, or would move, and what is left to the caller. */
-function archiveLine({ from, to, how, moved }: StoryArchive): string {
+/** What the archive of the plan of a story moved, and what is left to the caller. */
+function archiveLine({ from, to, how }: StoryArchive): string {
   const what = how === 'file' ? `${from.join(', ')} to ${to} (git mv)` : `its rows from ${from.join(', ')} to ${to}`;
 
-  return moved
-    ? `Archived: moved ${what}, in the working tree; commit the move with the close of the story.`
-    : `Would archive: move ${what} (--dry-run moved nothing).`;
+  return `Archived: moved ${what}, in the working tree; commit the move with the close of the story.`;
 }

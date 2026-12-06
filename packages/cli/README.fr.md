@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:704d8be53a0b7666 -->
+<!-- translation-of: README.md sha256:34afdf83844c4e93 -->
 
 # ddd-ts-kit
 
@@ -1649,15 +1649,18 @@ les lignes `US5.*`), chacun avec les huit colonnes et les lignes de règle sous 
 `docs/architecture/slices.md` quand le projet l'a encore, lu comme avant : chaque commande qui lit
 le plan lit ces fichiers comme un seul, une traduction (`US5.fr.md`) laissée de côté, et un
 identifiant que deux lignes portent à travers eux est dit utilisé deux fois. Le plan d'une story
-que `story-check` a close est dans `docs/architecture/slices/archive/` : `status` n'en liste les
+que `story-check --archive` a close est dans `docs/architecture/slices/archive/` : `status` n'en liste les
 lignes qu'avec `--archived`, et les lit quand même comme des lignes faites qu'une dépendance nomme
 et comme des identifiants qu'une nouvelle ligne ne peut pas reprendre ; `plan-waves`,
-`worker-scope`, `cited --rows`, `story` et `acceptance` résolvent aussi un identifiant archivé. Un
+`worker-scope`, `cited --rows`, `story` et `acceptance` résolvent aussi un identifiant archivé.
+Une ligne de l'archive qui n'est pas faite (une fusion a porté une ligne que l'autre côté ajoutait
+dans le fichier qu'un côté archivait) est nommée, `#US5.03 is todo in the archive (<file>): move it
+back to an open file of the plan, or reopen its story there`, et `verify-merge` s'arrête dessus. Un
 projet dont le plan tient en un fichier passe à un fichier par story avec
 `npx ddd-ts-kit apply-moves --since <version>`. `--json` affiche
 `{ next, planNext, slices, remaining }` :
 `next` et `slices` valent `null` quand leur fichier manque, `slices` contient
-`{ files, rows, byStatus, byOwner, duplicates, unscoped, unclosed }`, `files` les fichiers du plan lus, `unclosed` valant
+`{ files, rows, byStatus, byOwner, duplicates, openInArchive, unscoped, unclosed }`, `files` les fichiers du plan lus, `openInArchive` chacune `{ id, status, file }`, `unclosed` valant
 `[{ story, markers, command }]`, une ligne non faite portant
 `ready: 'trunk' | 'branch' | 'waiting'` et `waitingFor` (ses dépendances non faites),
 `landedNotDone` les lignes non marquées terminées arrivées sur le tronc avec la branche d'un
@@ -1885,7 +1888,7 @@ FIX-412  fix, 2 regression specs, locked
 ## story-check
 
 ```
-ddd-ts-kit story-check <code> [--strict] [--dry-run]
+ddd-ts-kit story-check <code> [--strict] [--archive]
 ```
 
 Dit si une story ou un jalon peut être clos : chacune de ses lignes du
@@ -1946,14 +1949,14 @@ reference » ; il bloque la story quand la configuration dit `agents.profile: re
 branche pour un plus ancien. Trois appels git au plus, sur les *commits* qui touchent un tel
 fichier.
 
-Une fois que la story peut être close, elle déplace son plan dans l'archive, dans l'arbre de
+Avec `--archive`, une fois que la story peut être close, elle déplace son plan dans l'archive, dans l'arbre de
 travail pour le *commit* qui clôt la story : `docs/architecture/slices/<code>.md` vers
 `docs/architecture/slices/archive/<code>.md` avec `git mv` (un renommage sur le disque quand git ne
-suit pas le fichier), ou, pour une story dont les lignes sont encore dans `slices.md` ou partagent
+suit pas le fichier), ses traductions (`<code>.fr.md`) avec lui, ou, pour une story dont les lignes sont encore dans `slices.md` ou partagent
 un fichier avec une autre story, ses lignes et leurs lignes de règle sorties vers ce fichier de
 l'archive ; chaque lien relatif est réécrit depuis sa nouvelle place, et la sortie dit le
-déplacement (`Archived: moved ...`). `--dry-run` le dit (`Would archive: ...`) et ne déplace rien.
-Une story déjà archivée est lue là, et ne déplace rien. Sinon elle ne lit que les fichiers et git. Elle sort avec 0 quand la story peut être close (une ligne,
+déplacement (`Archived: moved ...`) ; un fichier qui ne garde que son titre est supprimé. Une story
+déjà archivée est lue là, et ne déplace rien. Sans `--archive`, elle ne lit que les fichiers et git. Elle sort avec 0 quand la story peut être close (une ligne,
 puis les marqueurs listés sans bloquer, s'il y en a), 1 quand quelque chose la garde ouverte,
 chaque marqueur bloquant avec la raison pour laquelle il est à elle (`names #M1.01`,
 `written by a782a19 Slice: M1.02`, `no other open story in payments`), son `file:line` et sa
@@ -1963,7 +1966,7 @@ que le code n'a pas avec son `fichier:ligne` dans la revue, chaque *commit* sans
 changement, et 2 sur un code qu'aucune ligne ne porte, l'archive comptée, ou sans tableau des tranches.
 `--json` affiche
 `{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose, archive? }`,
-`archive` valant `{ from, to, how: 'file' | 'rows', moved }` une fois qu'elle peut être close,
+`archive` valant `{ from, to, how: 'file' | 'rows' }` avec `--archive` une fois qu'elle peut être close,
 chaque marqueur valant `{ kind, context, file, line, text, attribution: { by, rows, commit? } }`,
 avec `why`, `sharedWith` et `fix` dans `markers` et `unattributed` ; `by` vaut `text`, `commit`,
 `worker` ou `none` ; chaque nom de `design` valant `{ row, document, line, cited, kind, why, fix }` ;
@@ -2437,6 +2440,7 @@ sont tenus hors des lignes.
 | un fichier qu'aucun côté n'a supprimé, absent du résultat avec des lignes qu'aucun autre fichier n'a (un constat par fichier) | erreur |
 | un fichier ajouté par un côté depuis la séparation des deux côtés (`git merge-base`), absent du résultat alors qu'aucun *commit* de l'autre côté n'a touché son chemin ; pas signalé quand le résultat le porte sous un autre chemin | erreur |
 | une ligne de `slices/<code>.md` terminée d'un côté et non terminée dans le résultat, ou une ligne d'un côté disparue | erreur |
+| une ligne non terminée dans un fichier de l'archive du plan qu'aucun côté n'y avait non terminée : un côté a archivé une story pendant que l'autre en ajoutait ou rouvrait une ligne (aucun *trailer* `Lost-Accepted:` ne l'accepte) | erreur |
 | le titre d'un `it(` ou d'un `test(` d'un côté disparu, un fichier de *spec* d'un côté supprimé | erreur |
 | une migration d'un côté dont aucune migration du résultat n'a la description (son nom sans numéro ni `working-`) | erreur |
 | un marqueur de conflit laissé dans un fichier modifié (`=======` seulement dans un conflit ouvert ; un fichier dont les côtés portent autant de marqueurs est écarté) | erreur |

@@ -4,7 +4,7 @@ import { attributeMarkers } from '../story/attribute-markers';
 import { projectContexts } from '../story/project-contexts';
 import { unclosedStories } from '../story/unclosed-stories';
 import type { Workspace } from '../workspace';
-import type { CitedOnTrunk, Progress, RemainingCount, SlicesProgress } from './progress';
+import type { CitedOnTrunk, OpenInArchive, Progress, RemainingCount, SlicesProgress } from './progress';
 import { buildNextOf } from './build-next-of';
 import { idsGivenTwice } from './ids-given-twice';
 import { readRemaining } from './read-remaining';
@@ -59,14 +59,19 @@ interface PlannedRows {
   readonly closed: readonly Slice[];
   readonly files: readonly string[];
   readonly fileOf: ReadonlyMap<string, string>;
+  readonly openInArchive: readonly OpenInArchive[];
 }
 
 function plannedRows(ws: Workspace, archived = false): PlannedRows {
   const filed = readFiledSlices(ws, { archived });
+  const archive = readArchivedSlices(ws);
 
   return {
     slices: filed?.map(({ row }) => row),
-    closed: archived ? [] : readArchivedSlices(ws),
+    closed: archived ? [] : archive.map(({ row }) => row),
+    openInArchive: archive
+      .filter(({ row }) => row.status !== SLICE_STATUS.done)
+      .map(({ row, file }) => ({ id: row.id, status: row.status, file })),
     files: planFiles(ws, { archived }),
     fileOf: new Map((filed ?? []).map(({ row, file }) => [row.id, file])),
   };
@@ -81,6 +86,7 @@ interface Around {
   readonly files: readonly string[];
   /** The file of the plan that holds each row, by id. */
   readonly fileOf: ReadonlyMap<string, string>;
+  readonly openInArchive: readonly OpenInArchive[];
   readonly onBranches: ReadonlySet<string>;
   readonly landed: ReadonlyMap<string, string>;
   readonly remaining: readonly Remaining[];
@@ -89,7 +95,7 @@ interface Around {
 
 function slicesProgress(
   rows: readonly Slice[],
-  { root, onBranches, landed, remaining, contexts, closed, files, fileOf }: Around,
+  { root, onBranches, landed, remaining, contexts, closed, files, fileOf, openInArchive }: Around,
 ): SlicesProgress {
   const ids = [...new Set(rows.map((row) => row.id))];
   const attribute = (markers: readonly Remaining[]) => attributeMarkers(root, markers, { ids, git: runGit });
@@ -114,6 +120,7 @@ function slicesProgress(
     byStatus: idsByStatus(rows),
     byOwner: Object.fromEntries(owners.map((owner) => [owner, idsByStatus(rows.filter((row) => row.owner === owner))])),
     duplicates: idsGivenTwice([...rows, ...closed]),
+    openInArchive,
     unscoped: [...new Set(rows.map((row) => row.id).filter((id) => /^\d+$/.test(id)))],
     unclosed: unclosedStories({ rows, remaining, contexts, attribute }),
   };

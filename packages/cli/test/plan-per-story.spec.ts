@@ -134,10 +134,10 @@ describe('the plan in a file per story, slices.md beside them, the archive apart
   });
 });
 
-describe('story-check, once a story can close', () => {
+describe('story-check --archive, once a story can close', () => {
   it('moves the file of the story to the archive with git mv, for the commit of the caller', () => {
     const root = plannedProject();
-    const check = cli(root, 'story-check', 'US3');
+    const check = cli(root, 'story-check', 'US3', '--archive');
 
     expect(check.code).toBe(0);
 
@@ -150,22 +150,15 @@ describe('story-check, once a story can close', () => {
     expect(jsonAt(jsonAt(cli(root, 'status', '--json').json(), 'slices'), 'files')).toEqual([ONE_FILE, US2]);
   });
 
-  it('says the move under --dry-run and makes none, then says nothing to move of a story archived already', () => {
+  it('reads only without --archive, then moves nothing of a story archived already', () => {
     const root = plannedProject();
-    const dry = cli(root, 'story-check', 'US3', '--dry-run', '--json');
+    const read = cli(root, 'story-check', 'US3', '--json');
 
-    expect(dry.code).toBe(0);
-
-    expect(jsonAt(dry.json(), 'archive')).toEqual({
-      from: [US3],
-      to: 'docs/architecture/slices/archive/US3.md',
-      how: 'file',
-      moved: false,
-    });
-
+    expect(read.code).toBe(0);
+    expect(jsonAt(read.json(), 'archive')).toBeUndefined();
     expect(exists(root, US3)).toBe(true);
 
-    const archived = cli(root, 'story-check', 'M0');
+    const archived = cli(root, 'story-check', 'M0', '--archive');
 
     expect(archived.code).toBe(0);
     expect(archived.stdout).not.toContain('Archived');
@@ -174,7 +167,7 @@ describe('story-check, once a story can close', () => {
   it('takes the rows of a story out of slices.md, with their rule lines, the links written from the archive', () => {
     const root = plannedProject();
 
-    expect(cli(root, 'story-check', 'M1').code).toBe(0);
+    expect(cli(root, 'story-check', 'M1', '--archive').code).toBe(0);
 
     expect(read(root, 'docs/architecture/slices/archive/M1.md')).toBe(
       plan(

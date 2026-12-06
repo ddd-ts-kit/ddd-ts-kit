@@ -1557,13 +1557,16 @@ The plan is one file per story or milestone, `docs/architecture/slices/<code>.md
 rows `US5.*`), each with the eight columns and the rule lines under its table, and
 `docs/architecture/slices.md` when the project still has it, read as before: every command that
 reads the plan reads these files as one, a translation (`US5.fr.md`) left out, and an id two rows
-carry across them is said used twice. The plan of a story `story-check` closed is in
+carry across them is said used twice. The plan of a story `story-check --archive` closed is in
 `docs/architecture/slices/archive/`: `status` lists its rows with `--archived` only, and reads them
 anyway as done rows a dependency names and as ids a new row may not take again; `plan-waves`,
-`worker-scope`, `cited --rows`, `story` and `acceptance` resolve an archived id too. A project whose
+`worker-scope`, `cited --rows`, `story` and `acceptance` resolve an archived id too. A row of the
+archive that is not done (a merge carried a row the other side added into the file one side
+archived) is named, `#US5.03 is todo in the archive (<file>): move it back to an open file of the
+plan, or reopen its story there`, and `verify-merge` stops on it. A project whose
 plan is one file moves to a file per story with `npx ddd-ts-kit apply-moves --since <version>`. `--json` prints
 `{ next, planNext, slices, remaining }`: `next` and `slices` are `null` when their file is missing,
-`slices` holds `{ files, rows, byStatus, byOwner, duplicates, unscoped, unclosed }`, `files` the files of the plan read, `unclosed`
+`slices` holds `{ files, rows, byStatus, byOwner, duplicates, openInArchive, unscoped, unclosed }`, `files` the files of the plan read, `openInArchive` each `{ id, status, file }`, `unclosed`
 being `[{ story, markers, command }]`, a row not done carrying
 `ready: 'trunk' | 'branch' | 'waiting'` and `waitingFor` (its dependencies not done),
 `landedNotDone` the rows not marked done that landed on the trunk with a worker's branch, each
@@ -1773,7 +1776,7 @@ FIX-412  fix, 2 regression specs, locked
 ## story-check
 
 ```
-ddd-ts-kit story-check <code> [--strict] [--dry-run]
+ddd-ts-kit story-check <code> [--strict] [--archive]
 ```
 
 Says whether a story or a milestone can close: every row of it in the plan
@@ -1826,14 +1829,14 @@ reference"; it blocks the story when the config says `agents.profile: regulated`
 request, `git commit --amend` for the last commit, an interactive rebase of the branch for an
 earlier one. Three git calls at most, on the commits that touch such a file.
 
-Once the story can close, it moves its plan to the archive, in the working tree for the commit
-that closes the story: `docs/architecture/slices/<code>.md` to
+With `--archive`, once the story can close, it moves its plan to the archive, in the working tree
+for the commit that closes the story: `docs/architecture/slices/<code>.md` to
 `docs/architecture/slices/archive/<code>.md` with `git mv` (a rename on disk when git does not
-hold the file), or, for a story whose rows are still in `slices.md` or share a file with another
+hold the file), its translations (`<code>.fr.md`) with it, or, for a story whose rows are still in `slices.md` or share a file with another
 story, its rows and their rule lines taken out to that file of the archive; each relative link is
-written again from its new place, and the output says the move (`Archived: moved ...`).
-`--dry-run` says it (`Would archive: ...`) and moves nothing. A story archived already is read
-there, and moves nothing. Otherwise it reads the files and git only. It exits 0 when the story can close (one line, then the markers
+written again from its new place, a file left with its title alone is removed, and the output
+says the move (`Archived: moved ...`). A story archived already is read there, and moves nothing.
+Without `--archive` it reads the files and git only. It exits 0 when the story can close (one line, then the markers
 listed without blocking, if any), 1 when something keeps it open, each blocker with why it is its
 own (`names #M1.01`, `written by a782a19 Slice: M1.02`, `no other open story in payments`), its
 `file:line` and its fix (handle it, or dismiss it by a decision record,
@@ -1841,7 +1844,7 @@ own (`names #M1.01`, `written by a782a19 Slice: M1.02`, `no other open story in 
 code lacks with its `file:line` in the review, each commit without its change reference, and 2
 on a code no row carries, the archive counted, or without a slices table. `--json` prints
 `{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose, archive? }`,
-`archive` being `{ from, to, how: 'file' | 'rows', moved }` once it can close,
+`archive` being `{ from, to, how: 'file' | 'rows' }` with `--archive` once it can close,
 each marker being `{ kind, context, file, line, text, attribution: { by, rows, commit? } }`, with
 `why`, `sharedWith` and `fix` in `markers` and `unattributed`; `by` is `text`, `commit`, `worker`
 or `none`; each name of `design` being `{ row, document, line, cited, kind, why, fix }`; each
@@ -2284,6 +2287,7 @@ are left out of the lines.
 | a file neither side deleted, gone from the result with lines no other file has (one finding per file) | error |
 | a file one side added since the two sides parted (`git merge-base`), gone from the result while no commit of the other side touched its path; not reported when the result holds it under another path | error |
 | a row of `slices/<code>.md` done on one side and not done in the result, or a row of one side gone | error |
+| a row not done in a file of the archive of the plan that neither side held there not done: one side archived a story while the other added or reopened a row of it (no `Lost-Accepted:` trailer accepts it) | error |
 | the title of an `it(` or a `test(` of one side gone, a spec file of one side deleted | error |
 | a migration of one side whose description (its name without number and `working-`) no migration of the result has | error |
 | a conflict marker left in a changed file (`=======` only inside an opened conflict; a file whose sides hold as many markers is passed over) | error |

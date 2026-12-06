@@ -439,7 +439,7 @@ records them in `docs/architecture/plan.md`; `npx ddd-ts-kit status` says which 
 5. **Bootstrap**: done by `init`. Declare each context with its language and its upstreams,
    upstreams first: `npx ddd-ts-kit generate context <name> --classification <core|supporting|generic> --term "<Term>=<meaning>" --upstream <context>:<pattern>`.
 6. **Plan the slices** (`/ddd-ts-kit:plan-slices`): one use case per slice, one file per story
-   or milestone in `docs/architecture/slices/` (`story-check` archives a closed one).
+   or milestone in `docs/architecture/slices/` (`story-check --archive` archives a closed one).
 7. **Build slice by slice** (`/ddd-ts-kit:use-case`): `npx ddd-ts-kit generate ...`, then the
    `TODO(domain)` places it lists (`npx ddd-ts-kit todo <context>`); builders and fakes, no mocks.
 8. **Pass the gate** (`/ddd-ts-kit:quality-gate`): `npm run verify` before each merge.

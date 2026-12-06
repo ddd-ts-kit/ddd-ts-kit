@@ -109,7 +109,7 @@ path). A field of another type, the `readonly string[]` of the products for one,
 | `/ddd-ts-kit:use-case <UseCase>` | one slice end to end, test first | for each row of the slices | domain, handler, route and specs, filled | `npm run verify` |
 | `npx ddd-ts-kit generate <kind> ...` | one file of a role with its spec, fake and registration (list below); `--module <module>` writes into a module of the model, and is required in a context that declares modules | whenever a file of a role is needed, never by hand | the file and the `TODO(domain)` places, `--json` for the list | fill the places, then `todo` |
 | `npx ddd-ts-kit todo [<context>]` | each `TODO(domain)`, `TODO(platform)`, `it.todo` and `TODO(review)` left, in the code, the pages, the files of `prisma/schema/` (under the context of the file or of the model), the migrations and the configuration at the root | before closing a slice, a story or a milestone | `file:line` entries, with their first words only under `--brief` | write them, then `npm test`; settle each `TODO(review)` or dismiss it with `generate adr` before the story or milestone is closed |
-| `npx ddd-ts-kit story-check <code> [--strict] [--dry-run]` | whether a story or a milestone (`M1` for the rows `M1.*`) can close: every row `done`, no marker of its own left, a marker being its own when its text, the commit that wrote it or the worker holding it names one of its rows, or when it belongs to no row in a context no other open story works in | before a story or a milestone is declared closed; `status` names one whose rows are done while markers keep it open | one line when it can close, then the move of its plan to `docs/architecture/slices/archive/` (`git mv`, for your commit; `--dry-run` moves nothing); else each blocker with why it is the story's, its `file:line` and its fix, then the unattributed markers it lists without blocking; exits 0, 1, or 2 on an unknown code | handle each blocker or dismiss it with `generate adr`, then delete the marker; name the row in an unattributed one (`TODO(review): #M1.03 ...`) |
+| `npx ddd-ts-kit story-check <code> [--strict] [--archive]` | whether a story or a milestone (`M1` for the rows `M1.*`) can close: every row `done`, no marker of its own left, a marker being its own when its text, the commit that wrote it or the worker holding it names one of its rows, or when it belongs to no row in a context no other open story works in | before a story or a milestone is declared closed; `status` names one whose rows are done while markers keep it open | one line when it can close, then, with `--archive`, the move of its plan to `docs/architecture/slices/archive/` (`git mv`, for your commit); else each blocker with why it is the story's, its `file:line` and its fix, then the unattributed markers it lists without blocking; exits 0, 1, or 2 on an unknown code | handle each blocker or dismiss it with `generate adr`, then delete the marker; name the row in an unattributed one (`TODO(review): #M1.03 ...`) |
 | `npx ddd-ts-kit measures [--since <date>] [--story <code>]` | what the loop of each story cost and left, from git and `docs/architecture/`: design, build and lead time, the requirements changed after the build started, the provisional decisions, the compromises, the review markers settled and the findings repeated across stories, the verification, the stories built at the same time, the origin, the incidents repeated; then the medians of the period; `--by-author` only when the team agreed on it | once a month, by whoever tunes the setup; before a retrospective | one line per story and the medians, `--json` for a dashboard; exits 0 | a repeated remark becomes a line of `AGENTS.md` or a rule of the config; a long design time, a question asked earlier |
 | `/ddd-ts-kit:parallel-work` | splits the slices between workers, one context each | when several agents or people build at once | a briefing per worker, `npx ddd-ts-kit worker-scope <context>` worktrees, with the documents of each row's design and the names they cite the trunk does not have | each worker's `use-case` |
 | `npx ddd-ts-kit status --workers` | each worker's worktree, branch, context, rows and commits ahead, its state (rows committed, row under way, last verify-slice), the files it changed, and the files two workers change | before briefing a second worker in a context, before each merge | a short text, `--json` for data | other rows for the new worker, the merge order, or `--resume` for a stopped one |
@@ -313,7 +313,7 @@ Usage
   ddd-ts-kit doctor [--strict] [--since <version>]
   ddd-ts-kit todo [<context>] [--brief]
   ddd-ts-kit plan-waves [<context>] [--ready]
-  ddd-ts-kit story-check <code> [--strict] [--dry-run]
+  ddd-ts-kit story-check <code> [--strict] [--archive]
   ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
   ddd-ts-kit worker-scope <context> [--base <ref>] [--rows <id,...>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
   ddd-ts-kit worker-scope <context> --resume [--worktree <path> | --branch <name>] [--fresh]
@@ -506,7 +506,8 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
   describe         one context as facts: use cases, routes, events, ports, policies, gateways, dependencies
   status           the next step of docs/architecture/plan.md, the rows of the plan (docs/architecture/slices/
                    <code>.md and slices.md, the archive left out unless --archived) by status and by owner,
-                   each row not done ready on the trunk (its dependencies done, an archived one counted), ready
+                   a row not done that a merge carried into the archive, each row not done ready on the trunk
+                   (its dependencies done, an archived one counted), ready
                    on a branch (the others briefed to a worker with commits ahead of its base) or waiting
                    (with the ids it waits for), a row that landed with a worker's branch but is not marked done,
                    a row not done whose id the Slice: trailer of a commit of the trunk cites, the trailer
@@ -587,10 +588,10 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    (its Slice: trailer, else its message naming a row or the story) that changes a
                    migration or a container file (the paths the change-reference hook of the regulated
                    profile watches) without a Change: <id> trailer is listed, with its files, and blocks
-                   under agents.profile regulated or with --strict. Once it can close, moves the plan of
-                   the story to docs/architecture/slices/archive/<code>.md (git mv, for your commit;
-                   --dry-run says the move). Exits 0 when it can close, 1 listing what keeps it open, 2 on
-                   a code no row carries, the archive counted, or without a plan
+                   under agents.profile regulated or with --strict. Reads only; with --archive, once it can
+                   close, moves the plan of the story to docs/architecture/slices/archive/<code>.md (git mv,
+                   its translations with it, for your commit). Exits 0 when it can close, 1 listing what keeps
+                   it open, 2 on a code no row carries, the archive counted, or without a plan
   acceptance       the acceptance scenarios of each story (test/acceptance/<story>.acceptance.spec.ts) against
                    its rows in the plan and the criteria of docs/architecture/stories/<story>.md: the rows and
                    criteria each scenario names (#US5.02 AC1 in its title), the scenarios left to write

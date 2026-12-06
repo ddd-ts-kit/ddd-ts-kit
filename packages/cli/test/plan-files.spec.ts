@@ -35,8 +35,8 @@ describe('the files of the plan', () => {
     expect(isArchivedPlan('docs/architecture/slices/US5.md')).toBe(false);
   });
 
-  it('are named by their path when there are two at most, else counted, and as slices.md when none was read', () => {
-    expect(namedPlan([])).toBe('docs/architecture/slices.md');
+  it('are named by their path when there are two at most, else counted, and said none when none was read', () => {
+    expect(namedPlan([])).toBe('no open file of the plan');
     expect(namedPlan(['a.md', 'b.md'])).toBe('a.md, b.md');
     expect(namedPlan(['a.md', 'b.md', 'c.md'])).toBe('3 files of the plan, in docs/architecture/slices/');
   });
@@ -85,11 +85,11 @@ describe('a link of a moved line', () => {
     const line =
       '- #US5.01: see [the review](reviews/a.md#us501), [the site](https://example.com/x.md), [above](#top) and [root](/docs/b.md).';
 
-    expect(relinked(line, 'docs/architecture/slices.md', 'docs/architecture/slices/US5.md')).toBe(
+    expect(relinked(line, { from: 'docs/architecture/slices.md', to: 'docs/architecture/slices/US5.md' })).toBe(
       '- #US5.01: see [the review](../reviews/a.md#us501), [the site](https://example.com/x.md), [above](#top) and [root](/docs/b.md).',
     );
 
-    expect(relinked(line, 'docs/architecture/slices.md', 'docs/architecture/notes.md')).toBe(line);
+    expect(relinked(line, { from: 'docs/architecture/slices.md', to: 'docs/architecture/notes.md' })).toBe(line);
   });
 });
 
@@ -173,15 +173,23 @@ describe('the archive of a story', () => {
       `${HEADER}\n${row('US5.01', 'done')}\n\n- #US5.01: [r](../reviews/a.md)\n`,
     );
 
-    expect(archiveStory(root, 'US5', true)).toEqual({
+    write(root, 'docs/architecture/slices/US5.fr.md', '[English](US5.md) · [revue](../reviews/a.fr.md)\n');
+    write(root, 'docs/architecture/slices/US55.fr.md', '# US55\n');
+
+    expect(archiveStory(root, 'US5')).toEqual({
       from: ['docs/architecture/slices/US5.md'],
       to: 'docs/architecture/slices/archive/US5.md',
       how: 'file',
-      moved: true,
     });
 
     expect(read(root, 'docs/architecture/slices/archive/US5.md')).toContain('- #US5.01: [r](../../reviews/a.md)');
-    expect(archiveStory(root, 'US5', true)).toBeUndefined();
+
+    expect(read(root, 'docs/architecture/slices/archive/US5.fr.md')).toBe(
+      '[English](US5.md) · [revue](../../reviews/a.fr.md)\n',
+    );
+
+    expect(exists(root, 'docs/architecture/slices/US55.fr.md')).toBe(true);
+    expect(archiveStory(root, 'US5')).toBeUndefined();
   });
 
   it('adds the rows of a story to its file of the archive, and takes them out of a file another story shares', () => {
@@ -190,11 +198,35 @@ describe('the archive of a story', () => {
     write(root, 'docs/architecture/slices/US5.md', `${HEADER}\n${row('US5.02', 'done')}\n${row('US6.01')}\n`);
     write(root, 'docs/architecture/slices/archive/US5.md', `# US5\n\n${HEADER}\n${row('US5.01', 'done')}\n`);
 
-    expect(archiveStory(root, 'US5', true)?.how).toBe('rows');
+    expect(archiveStory(root, 'US5')?.how).toBe('rows');
     expect(read(root, 'docs/architecture/slices/US5.md')).toBe(`${HEADER}\n${row('US6.01')}\n`);
 
     expect(read(root, 'docs/architecture/slices/archive/US5.md')).toBe(
       `# US5\n\n${HEADER}\n${row('US5.01', 'done')}\n\n${HEADER}\n${row('US5.02', 'done')}\n`,
     );
+  });
+
+  it('removes a file the rows of the story leave with its title alone, as git sees it', () => {
+    const root = tempDir('plan-files');
+
+    git(root, 'init', '--quiet');
+
+    commitFiles(root, {
+      message: 'docs: a story reopened',
+      files: {
+        'docs/architecture/slices/US5.md': `# US5\n\n${HEADER}\n${row('US5.02', 'done')}\n`,
+        'docs/architecture/slices/archive/US5.md': `# US5\n\n${HEADER}\n${row('US5.01', 'done')}\n`,
+      },
+    });
+
+    expect(archiveStory(root, 'US5')?.how).toBe('rows');
+    expect(exists(root, 'docs/architecture/slices/US5.md')).toBe(false);
+    expect(git(root, 'status', '--porcelain')).toContain('D  docs/architecture/slices/US5.md');
+
+    write(root, 'docs/architecture/slices/US6.md', `# US6\n\n${HEADER}\n${row('US6.01', 'done')}\n${row('US7.01')}\n`);
+    write(root, 'docs/architecture/slices.md', `# Slices\n\n${HEADER}\n${row('US6.02', 'done')}\n`);
+
+    expect(archiveStory(root, 'US6')?.from).toEqual(['docs/architecture/slices.md', 'docs/architecture/slices/US6.md']);
+    expect(exists(root, 'docs/architecture/slices.md')).toBe(false);
   });
 });

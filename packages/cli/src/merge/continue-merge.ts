@@ -96,19 +96,28 @@ function checkedAndCommitted(context: MergeContext, state: MergeState, options: 
   return committed(context, checked);
 }
 
-/** Why the findings of the gate stop the merge: what it lost, the row ids it gives twice, or both. */
+/** Why the findings of the gate stop the merge: what it lost, the row ids it gives twice, the rows left open in the archive. */
 function findingsStop({ errors }: LostLines): { why: string; next: string } | undefined {
   const twice = errors.filter(({ kind }) => kind === 'row-id-twice').length;
-  const lost = errors.length - twice;
+  const archived = errors.filter(({ kind }) => kind === 'row-open-in-archive').length;
+  const lost = errors.length - twice - archived;
 
   const reasons = [
     ...(lost === 0 ? [] : [`the merge lost ${lost} line(s), row(s) or test(s)`]),
     ...(twice === 0 ? [] : [`${twice} row(s) of the merged slices share their number`]),
+    ...(archived === 0 ? [] : [`${archived} row(s) not done went to the archive of the plan`]),
   ];
 
-  return reasons.length === 0
-    ? undefined
-    : { why: reasons.join(', and '), next: lost > 0 ? NEXT_STEPS.lostLines : NEXT_STEPS.rowNumbers };
+  return reasons.length === 0 ? undefined : { why: reasons.join(', and '), next: nextOf(lost, twice) };
+}
+
+/** What to do first: restore what was lost, then number the rows, then take the rows out of the archive. */
+function nextOf(lost: number, twice: number): string {
+  if (lost > 0) {
+    return NEXT_STEPS.lostLines;
+  }
+
+  return twice > 0 ? NEXT_STEPS.rowNumbers : NEXT_STEPS.openInArchive;
 }
 
 /**

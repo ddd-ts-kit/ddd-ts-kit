@@ -16,7 +16,7 @@ export function storyPlanText(
   ] = taken.find((part) => part.header !== undefined)?.header ?? [];
 
   const moved = (lines: readonly string[], index: number): string[] =>
-    lines.map((line) => relinked(line, places.from[index] ?? places.to, places.to));
+    lines.map((line) => relinked(line, { from: places.from[index] ?? places.to, to: places.to }));
 
   const rows = taken.flatMap((part, index) => moved(part.rows, index));
   const rules = taken.flatMap((part, index) => moved(part.rules, index));

@@ -185,8 +185,8 @@ plugin builds each row itself with skill `ddd-ts-kit:use-case`.
    a finding above: fixed, or a decision. A host without the agents of the plugin skips it, and
    the report says "not verified: the story-verifier agent, not available on this host".
 3. `npm run verify`, `npx ddd-ts-kit acceptance $0 --gate passing`, `npx ddd-ts-kit todo --brief`, and
-   `npx ddd-ts-kit story-check $0`: every row done, no marker of its own left; it then moves
-   `slices/$0.md` to `slices/archive/`, committed with the report.
+   `npx ddd-ts-kit story-check $0 --archive`: every row done, no marker of its own left; it then
+   moves `slices/$0.md` to `slices/archive/`, committed with the report.
 
 ## 8. The report, then the pull request
 

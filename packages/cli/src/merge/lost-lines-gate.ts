@@ -3,6 +3,7 @@ import { acceptInMergeMessage } from './accept-in-merge-message';
 import { inProgressMerge } from './lost/in-progress-merge';
 import type { MergeRepository } from './lost/merge-repository';
 import { verifyMerge } from './lost/verify-merge';
+import { isPlanFinding } from './lost/is-plan-finding';
 import type { LostLines } from './merge-report';
 
 /**
@@ -14,7 +15,7 @@ import type { LostLines } from './merge-report';
 export function lostLinesGate(repo: MergeRepository, acceptLost: boolean): LostLines {
   const first = checked(repo);
 
-  const lost = first.errors.filter(({ kind }) => kind !== 'row-id-twice');
+  const lost = first.errors.filter(({ kind }) => !isPlanFinding(kind));
 
   if (!acceptLost || lost.length === 0) {
     return first;
