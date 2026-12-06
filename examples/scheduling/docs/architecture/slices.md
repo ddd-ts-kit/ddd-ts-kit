@@ -8,8 +8,9 @@ lists them and `prepare-row` runs them. In this example a command runs through
 `node scripts/kit.mjs generate <kind> ...` (the kit's CLI, serialised and measured), or
 `node scripts/gen.mjs <kind> ...`, which adds `generate` and `--json` itself and prints a summary.
 A use case whose words are not in the glossary yet adds them with `--term "<Term>=<meaning>"`.
-Owners: `conductor`, `platform`, or the worker of a context (scheduling has two: `scheduling-calendar`
-and `scheduling-appointment`, on different aggregates).
+Owners: `conductor`, `platform`, or the worker of a context, named after it (one worker per
+context: `worker-scope` briefs the rows its owner holds). The rows of `scheduling` are briefed in
+two batches: the calendars with the waitlist, and the appointments (`briefings/`).
 
 The rows of each milestone or story, with the rules of each row, are in a file of their own:
 `slices/M1.md` for the milestone M1. `npx ddd-ts-kit story-check M1 --archive` moves it, with its

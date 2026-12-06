@@ -1,5 +1,5 @@
 [English](plan.md) · **Français**
-<!-- translation-of: plan.md sha256:c5acbe500b412dae -->
+<!-- translation-of: plan.md sha256:15d638b76bae8ab4 -->
 
 # Plan d'architecture
 
@@ -50,7 +50,7 @@ le code devient ensuite un enregistrement dans `docs/adr/` une fois le projet ex
 - 2026-10-10 commande d'amorçage, mot pour mot : `npx ddd-ts-kit init --http express --validation class-validator --di tsyringe --style declared --assembly barrel --orm knex --database postgres --events outbox --broker redis --cache redis --authn keycloak --authz rebac --audit on --errors sentry --logger pino --docs-ui swagger --ci both --json` (dans ce dépôt, la CLI est `node ../../packages/cli/dist/bin.js`, lancée depuis `examples/scheduling`).
 - 2026-10-10 le chevauchement des rendez-vous est décidé deux fois : par le domaine pour la réponse métier, par une contrainte d'exclusion PostgreSQL pour la concurrence ; le verrou Redis n'est pas utilisé pour cela (fiable au mieux seulement, voir le README de `@ddd-ts-kit/redis`) (chef d'orchestre, approuvé).
 - 2026-10-10 une offre de la liste d'attente est un rendez-vous demandé avec une échéance courte : la réservation temporaire, son expiration et la garantie contre le chevauchement sont celles des rendez-vous (chef d'orchestre).
-- 2026-10-10 construction en parallèle : le *worker* de la plateforme et trois *workers* de contexte à la fois, partageant un seul arbre (pas de git ici), chacun dans son dossier ; `scheduling` partagé entre deux *workers* sur des agrégats différents (chef d'orchestre ; résultat dans `docs/tooling-report.md`).
+- 2026-10-10 construction en parallèle : le *worker* de la plateforme et trois *workers* de contexte à la fois, partageant un seul arbre (pas de git ici), chacun dans son dossier ; les lignes de `scheduling`, toutes tenues par son *worker*, confiées en deux lots sur des agrégats différents, chacun mené par son propre agent (chef d'orchestre ; résultat dans `docs/tooling-report.md`).
 - 2026-10-10 le travail planifié tourne dans un processus *worker* (`src/apps/worker/main.ts`), pas dans l'API (*product owner*).
 - 2026-10-10, après la livraison : `analytics` garde une ligne par fait (l'issue de chaque rendez-vous) et calcule l'occupation à la lecture, dans la base de données ; l'occupation stockée, sa vérification nocturne et son *job* sont retirés : un compteur tenu par des événements doit être défendu contre l'ordre et réparé, un chiffre calculé à partir des faits ne peut pas dériver (*product owner* ; `slices/M1.md`, notes de M1.35 et M1.37).
 

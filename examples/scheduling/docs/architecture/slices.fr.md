@@ -1,5 +1,5 @@
 [English](slices.md) · **Français**
-<!-- translation-of: slices.md sha256:7d71b42b6c364381 -->
+<!-- translation-of: slices.md sha256:83bd1697fe3d0657 -->
 
 # Tranches
 
@@ -9,9 +9,11 @@ les lit, chacune entière entre accents graves (`generate command scheduling ...
 exemple, une commande passe par `node scripts/kit.mjs generate <kind> ...` (la CLI du kit,
 sérialisée et mesurée), ou par `node scripts/gen.mjs <kind> ...`, qui ajoute lui-même `generate`
 et `--json` et affiche un résumé. Un cas d'usage dont les mots ne sont pas encore dans le
-glossaire les ajoute avec `--term "<Term>=<meaning>"`. Responsables : `conductor` (le chef d'orchestre), `platform`, ou le
-*worker* d'un contexte (scheduling en a deux : `scheduling-calendar` et `scheduling-appointment`,
-sur des agrégats différents).
+glossaire les ajoute avec `--term "<Term>=<meaning>"`. Responsables : `conductor` (le chef
+d'orchestre), `platform`, ou le *worker* d'un contexte, qui porte son nom (un *worker* par
+contexte : `worker-scope` confie les lignes que tient son responsable). Les lignes de `scheduling`
+sont confiées en deux lots : les calendriers avec la liste d'attente, et les rendez-vous
+(`briefings/`).
 
 Les lignes de chaque jalon ou *story*, avec les règles de chaque ligne, sont dans un fichier à
 elles : `slices/M1.md` pour le jalon M1. `npx ddd-ts-kit story-check M1 --archive` le déplace,

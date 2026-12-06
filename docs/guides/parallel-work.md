@@ -803,8 +803,8 @@ from there (no more false overlaps with what already landed), its commits behind
 A scheduling application with four contexts: `calendars`, `appointments`, `availability`,
 `notifications` (`analytics` is added later the same way; identity is bought, not built). The
 example application of this repository ran the same kind of plan on its own four contexts
-(`identity`, `scheduling`, `notification`, `analytics`), with `scheduling` shared by two
-workers on two aggregates: its table is
+(`identity`, `scheduling`, `notification`, `analytics`), with the rows of `scheduling` briefed
+in two batches on two aggregates: its table is
 [examples/scheduling/docs/architecture/slices/M1.md](../../examples/scheduling/docs/architecture/slices/M1.md).
 
 ![The plan in four phases: in phase 0 one worker bootstraps the project and merges it; in phase 1 the contracts are merged in sequence, calendars before appointments; in phase 2 four workers build calendars, appointments, availability and notifications in parallel, each in its worktree; in phase 3 one worker merges in the order of the map, regenerates and adds the end-to-end specs](../assets/diagrams/parallel-work-plan.svg)

@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:0142b632d11f594e -->
+<!-- translation-of: parallel-work.md sha256:2a82a41fdc507a34 -->
 
 # Travailler en parallèle sans collisions
 
@@ -876,7 +876,7 @@ Une application de prise de rendez-vous avec quatre contextes : `calendars`, `ap
 `availability`, `notifications` (`analytics` est ajouté plus tard de la même façon ; l'identité
 est achetée, pas construite). L'application d'exemple de ce dépôt a suivi le même genre de plan
 sur ses propres quatre contextes (`identity`, `scheduling`, `notification`, `analytics`), avec
-`scheduling` partagé entre deux *workers* sur deux agrégats : son tableau est
+les lignes de `scheduling` confiées en deux lots sur deux agrégats : son tableau est
 [examples/scheduling/docs/architecture/slices/M1.fr.md](../../examples/scheduling/docs/architecture/slices/M1.fr.md).
 
 ![Le plan en quatre phases : en phase 0, un worker amorce le projet et le fusionne ; en phase 1, les contrats sont fusionnés en séquence, calendars avant appointments ; en phase 2, quatre workers construisent calendars, appointments, availability et notifications en parallèle, chacun dans son worktree ; en phase 3, un worker fusionne dans l'ordre de la carte, régénère et ajoute les specs de bout en bout](../assets/diagrams/parallel-work-plan.fr.svg)

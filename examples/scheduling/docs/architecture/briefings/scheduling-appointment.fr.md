@@ -1,20 +1,21 @@
 [English](scheduling-appointment.md) · **Français**
-<!-- translation-of: scheduling-appointment.md sha256:bb21f02fb40c738b -->
+<!-- translation-of: scheduling-appointment.md sha256:708407d7480b24fa -->
 
 # Consigne : scheduling, rendez-vous
 
 Vous construisez la moitié du contexte délimité `scheduling` (le cœur). Nom du *worker* :
-`scheduling-appointment`. Un autre *worker*, `scheduling-calendar`, construit l'autre moitié dans
-le même dossier au même moment.
+`scheduling`, le responsable des lignes du contexte ; voici le second de ses deux lots de lignes.
+L'autre lot, les calendriers et la liste d'attente ([scheduling-calendar.fr.md](scheduling-calendar.fr.md)),
+est construit par un autre agent du même *worker* dans le même dossier au même moment.
 
 Périmètre
 - Vous possédez : l'agrégat `Appointment` avec ses objets-valeurs, son *repository*, son *builder*
   et sa table ; le service du domaine `Scheduler` ; les deux politiques du préavis du patient ; les
   commandes, requêtes et routes des lignes M1.22 à M1.27 et M1.30 ; la projection de l'agenda ; la *gateway*
   vers l'annuaire des personnes ; l'implémentation d'`AppointmentExportContract` ; la méthode des
-  rendez-vous du port `SchedulingRelationships` (ligne M1.21 : `scheduling-calendar` crée le port et
+  rendez-vous du port `SchedulingRelationships` (ligne M1.21 : le lot des calendriers crée le port et
   son adaptateur, vous ajoutez la vôtre ; s'il n'existe pas encore quand vous en avez besoin,
-  créez-le avec le générateur et ne leur dites rien : ils le liront).
+  créez-le avec le générateur et ne lui dites rien : il le lira).
 - Vous ne touchez pas : `Calendar`, `Waitlist`, leurs objets-valeurs, la projection des praticiens.
   Fichiers partagés du contexte (`scheduling.permissions.ts`, `create-scheduling-tables.schema.ts`,
   `scheduling.schema.ts`, `scheduling.routes.ts`, `CONTEXT.md`) : les générateurs les écrivent ;
@@ -22,14 +23,14 @@ Périmètre
 - Générateurs que vous pouvez lancer : value-object, entity, domain-event, error, domain-service,
   command, query, route, port, adapter, event-handler, builder, e2e.
 
-La jonction avec `scheduling-calendar`, fixée : générez l'objet-valeur `Slot` EN PREMIER
+La jonction avec le lot des calendriers, fixée : générez l'objet-valeur `Slot` EN PREMIER
 (`Slot.between(startsAt, endsAt, heldUntil)` : début, fin du rendez-vous, fin de ce qu'il occupe
-avec le battement ; `overlaps(other)` compare ce qui est occupé). Ils fournissent sur `Calendar` :
+avec le battement ; `overlaps(other)` compare ce qui est occupé). Il fournit sur `Calendar` :
 `slotFor(appointmentTypeId, startsAt, now): Slot` (lève les erreurs de disponibilité de la règle
 M1.22), `confirmationDeadlineFor(appointmentTypeId, now): Date | undefined`, et les accesseurs
 `practiceId`, `practitionerId`, `limit`, `timeZone.dayOf(instant)`. Construisez d'abord la vie d'un
 rendez-vous (elle n'a besoin que de `Slot`), puis la réservation et le déplacement une fois que
-`Calendar.slotFor` existe. Ils ont besoin de vous, pour la liste d'attente : une fabrique (factory)
+`Calendar.slotFor` existe. Il a besoin de vous, pour la liste d'attente : une fabrique (factory)
 qui donne un rendez-vous demandé avec une échéance.
 
 Tranches, dans cet ordre : l'agrégat avec toute sa vie (lignes M1.22, M1.24, M1.25 au niveau du domaine),
