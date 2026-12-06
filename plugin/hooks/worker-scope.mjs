@@ -1,7 +1,7 @@
 // The scope of a context worker: the scope file of its worktree, the pin that records it at its first
 // call, and why a path is outside it. Read by session, pre-write, pre-bash and subagent-stop.
 import { existsSync, lstatSync, realpathSync, statSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { isRecord, readJson, realOf, realPlace } from './disk.mjs';
 import { git } from './git.mjs';
 import { sharedStateFile, stateFile, writeState } from './guard-state.mjs';
@@ -302,16 +302,16 @@ export function strayWriteReason(project, input) {
 
 // A sub-agent keeps the working directory of its session: its worktree shows in the command.
 export function commandDirectory(command, cwd) {
-  const named =
-    /--cwd[= ]\s*("[^"]+"|'[^']+'|\S+)/.exec(command) ??
-    /^\s*(?:cd|pushd)\s+("[^"]+"|'[^']+'|[^\s;&|]+)\s*&&/.exec(command);
-  const directory = named?.[1]?.replace(/^["']|["']$/g, '');
-  if (!directory) {
+  const flag = /--cwd([= ])\s*("[^"]+"|'[^']+'|\S+)/.exec(command);
+  const word = flag?.[2] ?? /^\s*(?:cd|pushd)\s+("[^"]+"|'[^']+'|[^\s;&|]+)\s*&&/.exec(command)?.[1];
+  if (!word) {
     return cwd;
   }
-
-  // The place as the shell reads it (`~`, `$HOME`); a word only the shell can compute names nothing here.
-  return placeOf(directory, cwd) ?? cwd;
+  const directory = word.replace(/^["']|["']$/g, '');
+  // What the shell leaves as written: a word in single quotes, and a tilde in quotes or after `=`.
+  const literal = word.startsWith("'") || (directory.startsWith('~') && (word.startsWith('"') || flag?.[1] === '='));
+  // Otherwise the place as the shell reads it (`~`, `$HOME`); a word only the shell can compute names nothing here.
+  return literal ? resolve(cwd, directory) : (placeOf(directory, cwd) ?? cwd);
 }
 
 // A file of a worker's scope is the file it reaches: through a link, or a folder of its path that is

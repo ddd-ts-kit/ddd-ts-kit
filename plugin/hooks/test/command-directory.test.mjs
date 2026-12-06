@@ -22,3 +22,12 @@ test('a command that moves to a relative or an absolute place is read from the w
 test('a place only the shell can compute names nothing: the working directory stands', () => {
   assert.equal(commandDirectory('cd $WORKTREE && npm test', '/work'), '/work');
 });
+
+test('a word the shell leaves as written is not expanded: single quotes, a tilde in quotes or after an equals sign', () => {
+  assert.equal(commandDirectory("cd '~/x' && ls", '/work'), '/work/~/x');
+  assert.equal(commandDirectory("cd '$HOME/x' && ls", '/work'), '/work/$HOME/x');
+  assert.equal(commandDirectory('cd "~/x" && ls', '/work'), '/work/~/x');
+  assert.equal(commandDirectory('npm test --cwd=~/x', '/work'), '/work/~/x');
+  assert.equal(commandDirectory('npm test --cwd ~/x', '/work'), join(homedir(), 'x'));
+  assert.equal(commandDirectory('npm test --cwd=/elsewhere', '/work'), '/elsewhere');
+});

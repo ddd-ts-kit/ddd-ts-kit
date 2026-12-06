@@ -13,7 +13,7 @@ import { STORY_SCOPE_FILE } from '../stories/story-scope-file';
 import { writeInsideProject } from '../workspace/write-inside-project';
 import { addWorktree } from './add-worktree';
 import { branchExists } from './branch-exists';
-import { briefedRows } from './briefed-rows';
+import { type BriefedRows, briefedRows } from './briefed-rows';
 import { briefingOf } from './briefing-of';
 import { designNote } from './design-note';
 import { ensureContainsBase } from './ensure-contains-base';
@@ -58,10 +58,9 @@ export function openWorkerScope(root: string, config: Config, request: WorkerReq
   const { context, dryRun } = request;
   const place = placeOf(root, config, request);
   const { project, worktree, branch, trunk, created, inside, placeNote } = place;
-  const source = rowsSource(root, created ? undefined : inside, request.rows);
-  const { slices, notes } = briefedRows(source.workspace, context, request.rows);
+  const { slices, notes, checkout } = rowsOfWorker(root, place, request);
   const rows = slices.map((row) => row.id);
-  const citations = staleNamesAt(root, config, { ref: trunk, commit: place.baseCommit, rows });
+  const citations = staleNamesAt(checkout, config, { ref: trunk, commit: place.baseCommit, rows });
   const install = prepareWorktree(root, request, { ...place, rows, manager: config.stack.packageManager });
   const generators = workerGenerators(KINDS);
   const briefing = briefingOf({ config, context, project, root: inside, branch, trunk, generators, slices, citations });
@@ -81,13 +80,19 @@ export function openWorkerScope(root: string, config: Config, request: WorkerReq
     citations,
     briefing,
     notes: [
-      ...source.notes,
       ...notes,
       ...designNote(citations),
       ...citations.notes,
       ...notesOf(root, dryRun ? root : inside, { manager: config.stack.packageManager, install, placeNote }),
     ],
   };
+}
+
+/** The rows of the worker, read where its worktree, when it exists, or this checkout has them. */
+function rowsOfWorker(root: string, place: Place, request: WorkerRequest): BriefedRows {
+  const source = rowsSource(root, place.created ? undefined : place.inside, request.rows);
+
+  return briefedRows(source, request.context, request.rows);
 }
 
 /** The place of a worker as `prepareWorktree` needs it. */
