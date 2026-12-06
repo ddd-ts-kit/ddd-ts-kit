@@ -1596,13 +1596,14 @@ and the yes of the owner is all that holds them. It needs no `ddd-ts-kit.config.
 `discovery.md`, `contexts.md`, `glossary.md` and `context-map.md` that exist, in the formats the
 skills `discover-domain`, `bounded-contexts`, `glossary` and `context-map` write, and runs each
 check when the drafts it reads are there. A column is found by how its header starts, whatever
-its place and the other columns; a section or a table a check cannot find is said once, as a
-warning, and that check is skipped.
+its place and the other columns, every table of a section is read and fenced code blocks are
+left out; a section or a table a check cannot find is said once, as a warning, and that check is
+skipped.
 
 | Check | Reads | Severity |
 |---|---|---|
-| each line of the timeline with a domain event is owned by one context of the `Owns (events of the timeline)` column (`1 to 4`, `24, 25`), and each number of that column is a line | `discovery.md`, `contexts.md` | error; a cell with no number, warning |
-| a policy (`whenever <event>, <command>`, clauses split by `;`) whose event and command lines are owned by two contexts has a row of the map between them, in either direction; a command the `Command` column does not hold is not followed | the three above with `context-map.md` | error |
+| each line of the timeline with a domain event is owned by one context of the `Owns (events of the timeline)` column (`1 to 4`, `24, 25`, `1 à 4`, `1-4`, `15b` for a line inserted after 15), and each id of that column is a line | `discovery.md`, `contexts.md` | error; a cell it cannot read (no id, or a word between two ids), warning |
+| a policy (`whenever <event>, <command>`, or `chaque fois que`, `dès que`, `quand`; clauses split by `;`) whose event and command lines are owned by two contexts has a row of the map between them, in either direction; a policy whose command is no cell of the `Command` column is not followed | the three above with `context-map.md` | error; the policies not followed, one warning that counts and names them |
 | each row of `## Rules and examples` has a rule, an accepted and a refused example; an example ending with `(proposed)` waits for the owner | `discovery.md` | error; `(proposed)`, warning |
 | a term is given once in a section of the glossary; each context has its section | `glossary.md`, `contexts.md` | error; a missing section, warning |
 | each context the glossary or the map names is a row of `contexts.md` | the three | error |

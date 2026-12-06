@@ -8,8 +8,9 @@ export interface DraftSection {
 }
 
 /**
- * One draft of `docs/architecture/`, read as its sections. What comes before the first `## `
- * heading is a section whose heading is empty: the table of a context map sits under its title.
+ * One draft of `docs/architecture/`, read as its sections, fenced code blocks left out. What comes
+ * before the first `## ` heading is a section whose heading is empty: the table of a context map
+ * sits under its title.
  */
 export class DraftFile {
   readonly sections: readonly DraftSection[];
@@ -36,7 +37,7 @@ export class DraftFile {
 function sectionsOf(lines: readonly NumberedLine[]): DraftSection[] {
   const sections: { heading: string; line: number; lines: NumberedLine[] }[] = [{ heading: '', line: 1, lines: [] }];
 
-  for (const numbered of lines) {
+  for (const numbered of outsideFences(lines)) {
     const heading = /^##\s+(.+?)\s*#*\s*$/.exec(numbered.text)?.[1];
 
     if (heading === undefined) {
@@ -47,4 +48,22 @@ function sectionsOf(lines: readonly NumberedLine[]): DraftSection[] {
   }
 
   return sections;
+}
+
+/** The lines, those of a fenced code block (its fences included) left blank: an example of a table is no table. */
+function outsideFences(lines: readonly NumberedLine[]): NumberedLine[] {
+  let fence: string | undefined;
+
+  return lines.map(({ line, text }) => {
+    const opening = /^\s*(`{3,}|~{3,})/.exec(text)?.[1];
+    const inside = fence !== undefined || opening !== undefined;
+
+    if (fence === undefined) {
+      fence = opening;
+    } else if (opening?.startsWith(fence) === true) {
+      fence = undefined;
+    }
+
+    return { line, text: inside ? '' : text };
+  });
 }

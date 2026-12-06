@@ -548,16 +548,19 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
   drafts-check     the drafts of steps 1 to 4 before the bootstrap, which need no project: discovery.md,
                    contexts.md, glossary.md and context-map.md of docs/architecture/ (or of --dir <path>),
                    those that exist, each check run when the drafts it reads are there, their columns found
-                   by the name of their header. Errors: a line of the timeline with a domain event owned by
-                   no context of the Owns column, or by two, or a number of that column no line has; a
-                   policy (whenever <event>, <command>) whose two lines are owned by two contexts with no
-                   row of the context map between them; a rule of ## Rules and examples without its accepted
-                   or its refused example; a term given twice in one section of the glossary; a context the
-                   glossary or the map names that contexts.md does not hold; a cycle of the context map.
-                   Warnings: an example still (proposed), a context without its section of the glossary,
-                   each open hot spot with their count, a section or a table a check cannot find. Whether
-                   each word of the timeline is defined in the glossary is not checked. Reads only: each
-                   finding as file:line with its fix; exits 1 on an error, 2 when the folder holds none
+                   by the name of their header, every table of a section read, fenced code left out. Errors:
+                   a line of the timeline with a domain event owned by no context of the Owns column (1 to
+                   4, 1 à 4, 9, 15b), or by two, or an id of that column no line has; a policy (whenever,
+                   chaque fois que, dès que or quand <event>, <command>) whose two lines are owned by two
+                   contexts with no row of the context map between them; a rule of ## Rules and examples
+                   without its accepted or its refused example; a term given twice in one section of the
+                   glossary; a context the glossary or the map names that contexts.md does not hold; a cycle
+                   of the context map. Warnings: an example still (proposed), an Owns cell it cannot read, the
+                   policies whose command is no cell of the Command column, counted once, a context without
+                   its section of the glossary, each open hot spot with their count, a section or a table a
+                   check cannot find. Whether each word of the timeline is defined in the glossary is not
+                   checked. Reads only: each finding as file:line with its fix; exits 1 on an error, 2 when
+                   the folder holds none
   plan-waves       the rows of slices.md not done, of the project or of one context, in waves (wave 1: every
                    dependency done; wave n: the others in earlier waves), each wave cut into batches of one
                    owner, one or two rows on one aggregate, with the worker-scope command that briefs each,

@@ -10,19 +10,24 @@ export interface RuleRow {
 }
 
 /**
- * The rows of the table under `## Rules and examples` with the columns `Rule`, `Accepted` and
+ * The rows of every table under `## Rules and examples` with the columns `Rule`, `Accepted` and
  * `Refused`, a row of three empty cells left out; undefined when the draft has no such table.
  */
 export function rulesOf(discovery: DraftFile): RuleRow[] | undefined {
-  const section = discovery.section('Rules and examples');
-  const table = DraftTable.allIn(section?.lines ?? []).find((found) => found.has('rule', 'accepted', 'refused'));
+  const tables = DraftTable.allIn(discovery.section('Rules and examples')?.lines ?? []).filter((found) =>
+    found.has('rule', 'accepted', 'refused'),
+  );
 
-  return table?.rows
-    .map((row) => ({
-      line: row.line,
-      rule: table.cell(row, 'rule'),
-      accepted: table.cell(row, 'accepted'),
-      refused: table.cell(row, 'refused'),
-    }))
-    .filter(({ rule, accepted, refused }) => `${rule}${accepted}${refused}` !== '');
+  return tables.length === 0
+    ? undefined
+    : tables.flatMap((table) =>
+        table.rows
+          .map((row) => ({
+            line: row.line,
+            rule: table.cell(row, 'rule'),
+            accepted: table.cell(row, 'accepted'),
+            refused: table.cell(row, 'refused'),
+          }))
+          .filter(({ rule, accepted, refused }) => `${rule}${accepted}${refused}` !== ''),
+      );
 }

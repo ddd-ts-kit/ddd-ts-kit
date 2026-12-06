@@ -4,8 +4,9 @@ import type { DraftFinding } from './drafts-report';
 /** A bullet of the list at the margin: `- `, `* `, `+ ` or `1. `. */
 const BULLET = /^[-*+]\s+(.+)$|^\d+[.)]\s+(.+)$/;
 
-/** A bullet that says the list is empty. */
-const NONE = /^(?:none|nothing)\.?$/i;
+/** A bullet that says the list is empty, in English or in French: `None yet`, `Aucun pour l'instant`. */
+const NONE =
+  /^(?:none|nothing|no hot spot|aucun|aucune|rien|pas de point chaud)(?:\s+(?:yet|so far|for now|pour l['\u2019]instant|pour le moment|à ce stade))?\s*[.!]?$/iu;
 
 /**
  * Each hot spot under `## Hot spots` is a warning with its count: a question still open, which

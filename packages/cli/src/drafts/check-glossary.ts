@@ -2,10 +2,10 @@ import type { ContextRow } from './contexts-of';
 import type { DraftFinding } from './drafts-report';
 import type { GlossarySection } from './glossary-sections-of';
 import type { Held } from './held';
-import { plainWords } from './plain-words';
 
 /**
- * A term is given once in a section of the glossary: the second row is an error. A context of
+ * A term is given once in a section of the glossary, case and backticks aside, its parentheses
+ * kept (`Order (noun)` and `Order (verb)` are two): the second row is an error. A context of
  * `contexts.md` without its section is a warning at its row, when `contexts.md` is there.
  */
 export function checkGlossary(
@@ -37,7 +37,7 @@ function twiceGiven(section: GlossarySection, file: string): DraftFinding[] {
   const first = new Map<string, number>();
 
   return section.terms.flatMap(({ term, line }): DraftFinding[] => {
-    const key = plainWords(term);
+    const key = term.replace(/[`*]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
     const earlier = first.get(key);
 
     if (earlier === undefined) {

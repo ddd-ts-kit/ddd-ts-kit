@@ -16,19 +16,21 @@ const EXAMPLE_FIX =
 
 /**
  * Each rule of `## Rules and examples` has a rule, an accepted and a refused example: an empty
- * cell is an error, an example still marked `(proposed)` a warning, since it waits for the owner.
+ * cell (or one that holds the mark alone) is an error, an example still marked `(proposed)` a
+ * warning, since it waits for the owner.
  */
 export function checkRules(rules: readonly RuleRow[], file: string): DraftFinding[] {
   return rules.flatMap((row): DraftFinding[] => {
     const unnamed = NO_EXAMPLE.test(row.rule);
     const subject = unnamed ? 'the rule left blank' : `the rule "${row.rule}"`;
     const at = { check: 'rule', file, line: row.line } as const;
+    const missing = (side: (typeof SIDES)[number]): boolean => NO_EXAMPLE.test(row[side].replace(PROPOSED, '').trim());
 
     return [
       ...(unnamed
         ? [{ ...at, severity: 'error', message: 'A row of the rules has no rule.', fix: RULE_FIX } as const]
         : []),
-      ...SIDES.filter((side) => NO_EXAMPLE.test(row[side])).map(
+      ...SIDES.filter(missing).map(
         (side) =>
           ({
             ...at,
@@ -37,7 +39,7 @@ export function checkRules(rules: readonly RuleRow[], file: string): DraftFindin
             fix: EXAMPLE_FIX,
           }) as const,
       ),
-      ...SIDES.filter((side) => PROPOSED.test(row[side])).map(
+      ...SIDES.filter((side) => !missing(side) && PROPOSED.test(row[side])).map(
         (side) =>
           ({
             ...at,

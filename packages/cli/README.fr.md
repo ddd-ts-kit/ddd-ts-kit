@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:eda576aabf1f82cf -->
+<!-- translation-of: README.md sha256:a5c8e1f1e0abc4ed -->
 
 # ddd-ts-kit
 
@@ -1690,13 +1690,14 @@ dépôt, ou donnez le dossier avec `--dir <path>` (depuis le répertoire de trav
 `context-map.md` qui existent, aux formats qu'écrivent les *skills* `discover-domain`,
 `bounded-contexts`, `glossary` et `context-map`, et lance chaque contrôle quand les brouillons
 qu'il lit sont là. Une colonne est trouvée par le début de son en-tête, quels que soient sa place
-et les autres colonnes ; une section ou un tableau qu'un contrôle ne trouve pas est signalé une
-fois, en avertissement, et ce contrôle est sauté.
+et les autres colonnes, chaque tableau d'une section est lu et les blocs de code délimités sont
+laissés de côté ; une section ou un tableau qu'un contrôle ne trouve pas est signalé une fois, en
+avertissement, et ce contrôle est sauté.
 
 | Contrôle | Lit | Gravité |
 |---|---|---|
-| chaque ligne de la chronologie qui porte un événement du domaine est possédée par un contexte de la colonne `Owns (events of the timeline)` (`1 to 4`, `24, 25`), et chaque numéro de cette colonne est une ligne | `discovery.md`, `contexts.md` | erreur ; une cellule sans numéro, avertissement |
-| une politique (`whenever <event>, <command>`, clauses séparées par `;`) dont les lignes de l'événement et de la commande sont possédées par deux contextes a une ligne de la carte entre eux, dans un sens ou dans l'autre ; une commande que la colonne `Command` ne contient pas n'est pas suivie | les trois ci-dessus avec `context-map.md` | erreur |
+| chaque ligne de la chronologie qui porte un événement du domaine est possédée par un contexte de la colonne `Owns (events of the timeline)` (`1 to 4`, `24, 25`, `1 à 4`, `1-4`, `15b` pour une ligne insérée après 15), et chaque identifiant de cette colonne est une ligne | `discovery.md`, `contexts.md` | erreur ; une cellule illisible (sans identifiant, ou un mot entre deux identifiants), avertissement |
+| une politique (`whenever <event>, <command>`, ou `chaque fois que`, `dès que`, `quand` ; clauses séparées par `;`) dont les lignes de l'événement et de la commande sont possédées par deux contextes a une ligne de la carte entre eux, dans un sens ou dans l'autre ; une politique dont la commande n'est aucune cellule de la colonne `Command` n'est pas suivie | les trois ci-dessus avec `context-map.md` | erreur ; les politiques non suivies, un avertissement qui les compte et les nomme |
 | chaque ligne de `## Rules and examples` a une règle, un exemple accepté et un exemple refusé ; un exemple qui finit par `(proposed)` attend le responsable | `discovery.md` | erreur ; `(proposed)`, avertissement |
 | un terme est donné une seule fois dans une section du glossaire ; chaque contexte a sa section | `glossary.md`, `contexts.md` | erreur ; une section absente, avertissement |
 | chaque contexte que nomment le glossaire ou la carte est une ligne de `contexts.md` | les trois | erreur |

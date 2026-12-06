@@ -13,8 +13,8 @@ interface OwnershipFiles {
 
 /**
  * Each line of the timeline with a domain event belongs to one context of `contexts.md`: none
- * or two is an error at the line of the timeline. A number an `Owns` cell writes that is no line
- * of the timeline is an error at the row of the context, and a cell with no number a warning.
+ * or two is an error at the line of the timeline. An id an `Owns` cell writes that is no line of
+ * the timeline is an error at the row of the context, and a cell it cannot read a warning.
  */
 export function checkOwnership(
   timeline: Held<readonly TimelineLine[]>,
@@ -26,13 +26,13 @@ export function checkOwnership(
   return [
     ...timeline.holds
       .filter((line) => line.event !== '')
-      .flatMap((line) => ownerFindings(line, owners.get(line.number) ?? [], files)),
+      .flatMap((line) => ownerFindings(line, owners.get(line.id) ?? [], files)),
     ...contexts.holds.flatMap((context) => cellFindings(context, timeline.holds, contexts.file)),
   ];
 }
 
 function ownerFindings(line: TimelineLine, owners: readonly string[], files: OwnershipFiles): DraftFinding[] {
-  const what = `line ${line.number} of the timeline (${line.event})`;
+  const what = `line ${line.id} of the timeline (${line.event})`;
   const at = { severity: 'error', check: 'ownership', file: files.discovery, line: line.line } as const;
 
   if (owners.length === 0) {
@@ -40,7 +40,7 @@ function ownerFindings(line: TimelineLine, owners: readonly string[], files: Own
       {
         ...at,
         message: `${what} is owned by no context of ${files.contexts}.`,
-        fix: `Add ${line.number} to the Owns cell of the context whose language it speaks.`,
+        fix: `Add ${line.id} to the Owns cell of the context whose language it speaks.`,
       },
     ];
   }
@@ -51,7 +51,7 @@ function ownerFindings(line: TimelineLine, owners: readonly string[], files: Own
         {
           ...at,
           message: `${what} is owned by ${owners.length} contexts: ${owners.join(', ')}.`,
-          fix: `Keep ${line.number} in the Owns cell of one of them, the one whose rules decide it.`,
+          fix: `Keep ${line.id} in the Owns cell of one of them, the one whose rules decide it.`,
         },
       ];
 }
@@ -65,21 +65,21 @@ function cellFindings(context: ContextRow, timeline: readonly TimelineLine[], fi
       {
         ...at,
         severity: 'warning',
-        message: `The Owns cell of ${context.name} ("${context.owns ?? ''}") names no line of the timeline.`,
-        fix: 'Write the numbers of the # column of the timeline it owns, as 1 to 4, 9.',
+        message: `The Owns cell of ${context.name} ("${context.owns ?? ''}") cannot be read as lines of the timeline.`,
+        fix: 'Write the ids of the # column of the timeline it owns, joined by commas and ranges: 1 to 4, 9, 15b.',
       },
     ];
   }
 
-  const numbers = new Set(timeline.map((line) => line.number));
+  const ids = new Set(timeline.map((line) => line.id));
   const written = [...new Set(spans.flatMap(({ from, to }) => [from, to]))];
 
   return written
-    .filter((number) => !numbers.has(number))
-    .map((number) => ({
+    .filter((id) => !ids.has(id))
+    .map((id) => ({
       ...at,
       severity: 'error',
-      message: `${context.name} owns ${number}, which is no line of the timeline.`,
-      fix: 'Write in its Owns cell the numbers of the # column of the timeline.',
+      message: `${context.name} owns ${id}, which is no line of the timeline.`,
+      fix: 'Write in its Owns cell the ids of the # column of the timeline.',
     }));
 }

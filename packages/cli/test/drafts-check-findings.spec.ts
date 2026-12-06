@@ -18,8 +18,8 @@ describe('drafts-check, the timeline and the contexts', () => {
         '  fix: Add 2 to the Owns cell of the context whose language it speaks.',
         'docs/architecture/discovery.md:8  error  line 3 of the timeline (Invoice issued) is owned by 2 contexts: ordering, billing.',
         '  fix: Keep 3 in the Owns cell of one of them, the one whose rules decide it.',
-        'docs/architecture/contexts.md:8  warning  The Owns cell of shipping ("most of them") names no line of the timeline.',
-        '  fix: Write the numbers of the # column of the timeline it owns, as 1 to 4, 9.',
+        'docs/architecture/contexts.md:8  warning  The Owns cell of shipping ("most of them") cannot be read as lines of the timeline.',
+        '  fix: Write the ids of the # column of the timeline it owns, joined by commas and ranges: 1 to 4, 9, 15b.',
         'docs/architecture/contexts.md:8  warning  The context shipping has no section ## shipping in docs/architecture/glossary.md.',
         '  fix: Write its terms under ## shipping: one row per noun, verb, fact and role of its lines of the timeline.',
         '',
@@ -64,6 +64,7 @@ describe('drafts-check, the timeline and the contexts', () => {
     const map = `${MAP.replace(/\| warehouse \| ordering .*\n/, '').replace(/\| billing \| ordering .*\n/, '')}| warehouse | billing | conformist | x | y |\n`;
 
     expect(findingsOf(repository({ ...ALL, discovery, 'context-map': map }))).toEqual([
+      'docs/architecture/discovery.md:6 warning policy',
       'docs/architecture/discovery.md:7 error policy',
       'docs/architecture/discovery.md:8 error policy',
       'docs/architecture/discovery.md:8 error policy',

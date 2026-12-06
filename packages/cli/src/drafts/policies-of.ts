@@ -8,6 +8,12 @@ export interface Policy {
   readonly text: string;
 }
 
+/** What opens a policy, in English or in French: `whenever`, `chaque fois que`, `dès que`, `quand`. */
+const WHENEVER = /^(?:whenever|chaque\s+fois\s+qu(?:e\s+|')|dès\s+qu(?:e\s+|')|quand\s+)\s*([^,]+),\s*(.+)$/iu;
+
+/** What may open the command after the comma: `then`, `alors`. */
+const THEN = /^(?:then|alors)\s+/iu;
+
 /**
  * The reactions of the policy cell of a line, one per clause between semicolons, as the
  * discover-domain skill writes them: `whenever Order placed, Reserve stock`. A clause without
@@ -21,10 +27,10 @@ export function policiesOf(line: TimelineLine): Policy[] {
     .map((clause) => clause.trim())
     .filter((clause) => clause !== '')
     .map((clause) => {
-      const whenever = /^whenever\s+([^,]+),\s*(.+)$/i.exec(clause);
+      const whenever = WHENEVER.exec(clause);
 
       event = whenever?.[1] ?? event;
 
-      return { event, command: (whenever?.[2] ?? clause).replace(/^then\s+/i, ''), text: clause };
+      return { event, command: (whenever?.[2] ?? clause).replace(THEN, ''), text: clause };
     });
 }

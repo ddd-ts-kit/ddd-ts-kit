@@ -61,8 +61,8 @@ the slices by status and by owner (at step 7 the next step is derived from the r
 
 For each step: invoke the skill, let it write its artefact, put its closing question to the
 owner, and wait for the answer. A step is done on a yes, never on your own judgement. At steps 1
-to 4, run `npx ddd-ts-kit@latest drafts-check` before the closing question: fix what it reports
-that the drafts already answer, and put the rest to the owner in their words.
+to 4, run `npx ddd-ts-kit@latest drafts-check` before the closing question: fix each error, or put
+it to the owner in business terms first; mention the warnings without asking them.
 
 ## 3. Record, then stop
 
