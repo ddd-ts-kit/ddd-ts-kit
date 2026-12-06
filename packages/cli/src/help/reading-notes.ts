@@ -71,6 +71,25 @@ export const READING_NOTES: readonly Note[] = [
     ],
   },
   {
+    name: 'drafts-check',
+    command: 'drafts-check',
+    lines: [
+      'the drafts of steps 1 to 4 before the bootstrap, which need no project: discovery.md,',
+      'contexts.md, glossary.md and context-map.md of docs/architecture/ (or of --dir <path>),',
+      'those that exist, each check run when the drafts it reads are there, their columns found',
+      'by the name of their header. Errors: a line of the timeline with a domain event owned by',
+      'no context of the Owns column, or by two, or a number of that column no line has; a',
+      'policy (whenever <event>, <command>) whose two lines are owned by two contexts with no',
+      'row of the context map between them; a rule of ## Rules and examples without its accepted',
+      'or its refused example; a term given twice in one section of the glossary; a context the',
+      'glossary or the map names that contexts.md does not hold; a cycle of the context map.',
+      'Warnings: an example still (proposed), a context without its section of the glossary,',
+      'each open hot spot with their count, a section or a table a check cannot find. Whether',
+      'each word of the timeline is defined in the glossary is not checked. Reads only: each',
+      'finding as file:line with its fix; exits 1 on an error, 2 when the folder holds none',
+    ],
+  },
+  {
     name: 'plan-waves',
     command: 'plan-waves',
     lines: [

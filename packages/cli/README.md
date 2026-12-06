@@ -1583,6 +1583,39 @@ context; `--brief` prints each as `file:line` and its first words (up to its fir
 twelve words at most), the file holding the rest, a quarter of the size mid-slice; `--json` prints
 `{ count, remaining: [{ kind, context, file, line, text }] }`, every text whole.
 
+## drafts-check
+
+```
+ddd-ts-kit drafts-check [--dir <path>]
+```
+
+Checks the drafts of steps 1 to 4 of the method before the bootstrap, when no project exists yet
+and the yes of the owner is all that holds them. It needs no `ddd-ts-kit.config.json`: run it as
+`npx ddd-ts-kit@latest drafts-check` from the root of the repository, or give the folder with
+`--dir <path>` (from the working directory; `docs/architecture` by default). It reads those of
+`discovery.md`, `contexts.md`, `glossary.md` and `context-map.md` that exist, in the formats the
+skills `discover-domain`, `bounded-contexts`, `glossary` and `context-map` write, and runs each
+check when the drafts it reads are there. A column is found by how its header starts, whatever
+its place and the other columns; a section or a table a check cannot find is said once, as a
+warning, and that check is skipped.
+
+| Check | Reads | Severity |
+|---|---|---|
+| each line of the timeline with a domain event is owned by one context of the `Owns (events of the timeline)` column (`1 to 4`, `24, 25`), and each number of that column is a line | `discovery.md`, `contexts.md` | error; a cell with no number, warning |
+| a policy (`whenever <event>, <command>`, clauses split by `;`) whose event and command lines are owned by two contexts has a row of the map between them, in either direction; a command the `Command` column does not hold is not followed | the three above with `context-map.md` | error |
+| each row of `## Rules and examples` has a rule, an accepted and a refused example; an example ending with `(proposed)` waits for the owner | `discovery.md` | error; `(proposed)`, warning |
+| a term is given once in a section of the glossary; each context has its section | `glossary.md`, `contexts.md` | error; a missing section, warning |
+| each context the glossary or the map names is a row of `contexts.md` | the three | error |
+| the map has no cycle, of two contexts or longer, which `context/no-cycle` refuses after the bootstrap | `context-map.md` | error |
+| each open hot spot of `## Hot spots`, with their count, for the owner to decide whether it blocks | `discovery.md` | warning |
+
+Whether every noun, verb and fact of the timeline is defined in the glossary is not checked:
+which words are terms is a judgement, not a match. Each finding is printed as `file:line`, its
+severity and what is wrong, its fix on the next line; `--json` gives
+`{ directory, read, errors, warnings, findings: [{ severity, check, file, line, message, fix }] }`.
+Reads only. Exits 1 on an error, 0 with warnings alone, 2 when the folder holds none of the drafts.
+The conductor of `/ddd-ts-kit:start` runs it before the closing question of steps 1 to 4.
+
 ## plan-waves
 
 ```

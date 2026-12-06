@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:41279bcf3f63060f -->
+<!-- translation-of: README.md sha256:eda576aabf1f82cf -->
 
 # ddd-ts-kit
 
@@ -1675,6 +1675,42 @@ un contexte ; `--brief` affiche chacun en `file:line` et ses premiers mots (jusq
 `:` ou `;`, douze mots au plus), le fichier gardant le reste, un quart de la taille en cours de
 tranche ; `--json` affiche `{ count, remaining: [{ kind, context, file, line, text }] }`, chaque
 texte entier.
+
+## drafts-check
+
+```
+ddd-ts-kit drafts-check [--dir <path>]
+```
+
+Contrôle les brouillons des étapes 1 à 4 de la méthode avant l'amorçage, quand aucun projet
+n'existe encore et que seul le oui du responsable les tient. Il n'a besoin d'aucun
+`ddd-ts-kit.config.json` : lancez-le en `npx ddd-ts-kit@latest drafts-check` depuis la racine du
+dépôt, ou donnez le dossier avec `--dir <path>` (depuis le répertoire de travail ;
+`docs/architecture` par défaut). Il lit ceux de `discovery.md`, `contexts.md`, `glossary.md` et
+`context-map.md` qui existent, aux formats qu'écrivent les *skills* `discover-domain`,
+`bounded-contexts`, `glossary` et `context-map`, et lance chaque contrôle quand les brouillons
+qu'il lit sont là. Une colonne est trouvée par le début de son en-tête, quels que soient sa place
+et les autres colonnes ; une section ou un tableau qu'un contrôle ne trouve pas est signalé une
+fois, en avertissement, et ce contrôle est sauté.
+
+| Contrôle | Lit | Gravité |
+|---|---|---|
+| chaque ligne de la chronologie qui porte un événement du domaine est possédée par un contexte de la colonne `Owns (events of the timeline)` (`1 to 4`, `24, 25`), et chaque numéro de cette colonne est une ligne | `discovery.md`, `contexts.md` | erreur ; une cellule sans numéro, avertissement |
+| une politique (`whenever <event>, <command>`, clauses séparées par `;`) dont les lignes de l'événement et de la commande sont possédées par deux contextes a une ligne de la carte entre eux, dans un sens ou dans l'autre ; une commande que la colonne `Command` ne contient pas n'est pas suivie | les trois ci-dessus avec `context-map.md` | erreur |
+| chaque ligne de `## Rules and examples` a une règle, un exemple accepté et un exemple refusé ; un exemple qui finit par `(proposed)` attend le responsable | `discovery.md` | erreur ; `(proposed)`, avertissement |
+| un terme est donné une seule fois dans une section du glossaire ; chaque contexte a sa section | `glossary.md`, `contexts.md` | erreur ; une section absente, avertissement |
+| chaque contexte que nomment le glossaire ou la carte est une ligne de `contexts.md` | les trois | erreur |
+| la carte n'a aucun cycle, de deux contextes ou plus, que `context/no-cycle` refuse après l'amorçage | `context-map.md` | erreur |
+| chaque point chaud ouvert de `## Hot spots`, avec leur nombre, pour que le responsable décide s'il bloque | `discovery.md` | avertissement |
+
+Il ne vérifie pas que chaque nom, verbe et fait de la chronologie est défini dans le glossaire :
+quels mots sont des termes relève du jugement, pas d'une correspondance. Chaque constat est
+affiché en `file:line`, avec sa gravité et ce qui ne va pas, et sa correction sur la ligne
+suivante ; `--json` le donne en
+`{ directory, read, errors, warnings, findings: [{ severity, check, file, line, message, fix }] }`.
+Lecture seule. Code de sortie 1 sur une erreur, 0 avec des avertissements seuls, 2 quand le dossier
+ne contient aucun des brouillons. Le chef d'orchestre de `/ddd-ts-kit:start` le lance avant la
+question de clôture des étapes 1 à 4.
 
 ## plan-waves
 
