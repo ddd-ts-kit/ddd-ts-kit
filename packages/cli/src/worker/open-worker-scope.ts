@@ -10,11 +10,10 @@ import { KINDS } from '../generate/kinds';
 import { inDialect } from '../package-manager/in-dialect';
 import { readStoryPlace } from '../stories/read-story-place';
 import { STORY_SCOPE_FILE } from '../stories/story-scope-file';
-import { Workspace } from '../workspace';
 import { writeInsideProject } from '../workspace/write-inside-project';
 import { addWorktree } from './add-worktree';
 import { branchExists } from './branch-exists';
-import { briefedRows } from './briefed-rows';
+import { type BriefedRows, briefedRows } from './briefed-rows';
 import { briefingOf } from './briefing-of';
 import { designNote } from './design-note';
 import { ensureContainsBase } from './ensure-contains-base';
@@ -22,6 +21,7 @@ import { type DependencyInstall, installDependencies } from './install-dependenc
 import { isWorktree } from './is-worktree';
 import { baseOf } from './base-of';
 import { repositoryPrefix } from './repository-prefix';
+import { rowsSource } from './rows-source';
 import type { WorkerScope } from './worker-scope';
 import type { WorkerFile } from './worker-file';
 import { workerGenerators } from './worker-generators';
@@ -58,9 +58,9 @@ export function openWorkerScope(root: string, config: Config, request: WorkerReq
   const { context, dryRun } = request;
   const place = placeOf(root, config, request);
   const { project, worktree, branch, trunk, created, inside, placeNote } = place;
-  const { slices, notes } = briefedRows(new Workspace(root, false), context, request.rows);
+  const { slices, notes, checkout } = rowsOfWorker(root, place, request);
   const rows = slices.map((row) => row.id);
-  const citations = staleNamesAt(root, config, { ref: trunk, commit: place.baseCommit, rows });
+  const citations = staleNamesAt(checkout, config, { ref: trunk, commit: place.baseCommit, rows });
   const install = prepareWorktree(root, request, { ...place, rows, manager: config.stack.packageManager });
   const generators = workerGenerators(KINDS);
   const briefing = briefingOf({ config, context, project, root: inside, branch, trunk, generators, slices, citations });
@@ -86,6 +86,13 @@ export function openWorkerScope(root: string, config: Config, request: WorkerReq
       ...notesOf(root, dryRun ? root : inside, { manager: config.stack.packageManager, install, placeNote }),
     ],
   };
+}
+
+/** The rows of the worker, read where its worktree, when it exists, or this checkout has them. */
+function rowsOfWorker(root: string, place: Place, request: WorkerRequest): BriefedRows {
+  const source = rowsSource(root, place.created ? undefined : place.inside, request.rows);
+
+  return briefedRows(source, request.context, request.rows);
 }
 
 /** The place of a worker as `prepareWorktree` needs it. */

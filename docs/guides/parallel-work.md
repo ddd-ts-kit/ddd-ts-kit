@@ -334,7 +334,10 @@ it, with the rows briefed, the base and the branch, and prints the briefing of t
 run, its rows of `docs/architecture/slices.md` with the rules written under the tables
 (`- #M1.12: refuses a booking outside working hours`), the contracts it consumes, and the base as
 the trunk of its checks. `--rows` narrows the briefing to those rows, in that order, with a note
-past two; without it, the briefing holds the first batch `plan-waves` cuts for the context (one
+past two, and on a worktree that exists a row its branch wrote and the checkout you run from
+does not have yet is read from that worktree, which a note says (a worktree opened by
+`ddd-ts-kit worktree` gets its scope this way: `worker-scope <context> --worktree <its path>
+--rows <ids>`); without it, the briefing holds the first batch `plan-waves` cuts for the context (one
 or two rows still to do on one aggregate: one agent's work), and a note names the `--rows` of the
 next batch. `--dry-run` prints
 the same without touching anything. It needs a repository with at least one commit. An

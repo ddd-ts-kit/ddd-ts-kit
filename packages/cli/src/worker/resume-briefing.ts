@@ -3,13 +3,13 @@ import path from 'node:path';
 import { staleNamesAt } from '../citations/stale-names-at';
 import type { Config } from '../config';
 import { KINDS } from '../generate/kinds';
-import { Workspace } from '../workspace';
 import { briefedRows } from './briefed-rows';
 import type { BriefedSlice } from './briefed-slice';
 import { briefingOf } from './briefing-of';
 import type { FoundWorker } from './find-worker';
 import { namedPaths } from './named-paths';
 import { REPORT_FILE } from './report-file';
+import { rowsOf } from './rows-source';
 import { workerGenerators } from './worker-generators';
 import type { WorkerProgress } from './worker-progress';
 
@@ -58,7 +58,7 @@ export function resumeBriefing(progress: WorkerProgress, resumed: ResumedWorker)
 /** The row with its rules; none when the slices file of the worktree no longer holds it. */
 function briefedRow(worker: FoundWorker, id: string): readonly BriefedSlice[] {
   try {
-    return briefedRows(new Workspace(worker.project, false), worker.scope.context, [id]).slices;
+    return briefedRows(rowsOf(worker.project), worker.scope.context, [id]).slices;
   } catch {
     return [];
   }

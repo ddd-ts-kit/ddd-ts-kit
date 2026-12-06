@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:e119c00d4d275fa1 -->
+<!-- translation-of: parallel-work.md sha256:578c5f923efedb2d -->
 
 # Travailler en parallèle sans collisions
 
@@ -360,7 +360,10 @@ nomme le contexte, avec les lignes de la consigne, la base et la branche, et aff
 générateurs qu'il peut lancer, ses lignes de `docs/architecture/slices.md` avec les règles écrites
 sous les tableaux (`- #M1.12: refuses a booking outside working hours`), les contrats qu'il consomme,
 et la base comme tronc de ses vérifications. `--rows` réduit la consigne à ces lignes, dans cet
-ordre, avec une note au-delà de deux ; sans lui, la consigne tient le premier lot que
+ordre, avec une note au-delà de deux, et sur un *worktree* qui existe une ligne que sa branche a
+écrite et que le checkout d'où l'on lance n'a pas encore est lue dans ce *worktree*, ce qu'une
+note dit (un *worktree* ouvert par `ddd-ts-kit worktree` reçoit son périmètre ainsi :
+`worker-scope <context> --worktree <son chemin> --rows <ids>`) ; sans lui, la consigne tient le premier lot que
 `plan-waves` découpe pour le contexte (une ou deux lignes encore à faire sur un agrégat : le
 travail d'un agent), et une note nomme le `--rows` du lot suivant. `--dry-run` affiche la même chose sans rien toucher. Elle a besoin d'un dépôt
 avec au moins un *commit*. Un *worktree*, ou une branche, qui existe déjà est conservé quand il

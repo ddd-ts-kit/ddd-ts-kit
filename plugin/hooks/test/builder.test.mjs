@@ -502,6 +502,7 @@ test('a first command that names no worktree pins no scope where several workers
   }
   const stray = run('pre-write', { cwd: other, ...write(join(conductor, 'src/main.ts'), agent) });
   assert.match(reason(stray), /under the worktree of your briefing/);
+  assert.match(reason(stray), /the conductor runs `npx ddd-ts-kit worker-scope <context> --worktree \S+ --rows <ids>`/);
   // The command that names its worktree pins it: the worktree the session stands in is another worker's.
   assert.equal(run('pre-bash', bash(other, `cd ${worktree} && npm test`, agent)).output, undefined);
   const strayed = run('pre-bash', bash(other, 'git status', agent));

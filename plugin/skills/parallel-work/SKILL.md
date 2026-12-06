@@ -165,7 +165,7 @@ shared: never write a column of a context on the trunk, where its mapper has not
 `worker-scope` prints the briefing of the rows of `--rows` (by default the first batch
 `plan-waves` cuts for the context, one or two rows on one aggregate, with a note naming the
 next `--rows`; a note past two rows asked for), each with its rules from `slices.md` and the documents of
-its design (`design:`): send it as it is ([briefing-template.md](briefing-template.md) is the
+its design (`design:`), read from the worktree when it exists and its branch wrote a row your checkout does not have yet (a worktree `ddd-ts-kit worktree` opened gets its scope with `worker-scope <context> --worktree <its path> --rows <ids>`): send it as it is ([briefing-template.md](briefing-template.md) is the
 same text, to write one by hand). When the design cites names the base removed, refuses or
 replaced, the briefing lists them (eight lines at most) and a note tells you the lines: correct
 them on the trunk before launching, or launch as is; the worker builds on the trunk's names and
