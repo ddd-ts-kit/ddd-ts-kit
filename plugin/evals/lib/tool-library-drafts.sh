@@ -38,7 +38,7 @@ A tool library run by volunteers: members borrow tools for a week.
 | at most 3 tools at once | Ana has 2, borrows a drill | Ana has 3, asks for a ladder |
 | no loan without a current membership | paid 15 Jan 2026, borrows 3 May 2026 | paid 15 Jan 2025, asks 3 May 2026 |
 | extended once, if not reserved | due 10 May, extended to 17 May | due 17 May after one extension, asks again |
-| 1 euro a day late | due 10 May, back 13 May: 3 euros | |
+| 1 euro a day late | due 10 May, back 13 May: 3 euros | due 10 May, back 10 May: nothing to pay |
 
 ## Lifecycles
 | Thing | States, in order | Ends when |
@@ -83,11 +83,16 @@ cat > docs/architecture/glossary.md <<'GLOSSARY'
 | Term | Meaning |
 |---|---|
 | Member | a person who paid the fee of the year |
+| Membership fee | 20 euros in cash, for one year |
 
 ## lending
 | Term | Meaning |
 |---|---|
+| Tool | one item of the catalogue, a power tool or not |
+| Reservation | a member's claim on a tool already lent, one per tool |
 | Loan | a tool lent to a member for 7 days |
+| Return | a tool brought back, in good state or damaged |
+| Reminder | a mail the day before a loan is due |
 | Deposit | a cheque of 50 euros held for a power tool |
 | Late fee | 1 euro per day late |
 | Suspension | a month without loans, after a third late return in a year |
