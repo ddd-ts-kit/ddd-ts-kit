@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:e6d351412cedb48c -->
+<!-- translation-of: parallel-work.md sha256:4da1b0ce59b09a26 -->
 
 # Travailler en parallèle sans collisions
 
@@ -777,8 +777,8 @@ l'identifiant, quel que soit son auteur, est nommée aussi, avec ce *commit* : l
 le *commit* qui clôt la ligne, tel que `verify-slice` l'affiche, donc marquez-la terminée, ou dites
 pourquoi elle ne l'est pas (un *trailer* mis sur un *commit* qui n'a livré qu'une partie de la
 ligne). Le tronc est la base qu'enregistre `.ddd-ts-kit/worker.json` ou `.ddd-ts-kit/story.json`,
-sinon origin/HEAD, origin/main, main ou master, lu depuis le *commit* qui a ajouté le fichier des
-tranches ; un *commit* de la seule branche courante ne compte pas.
+sinon origin/HEAD, origin/main, main ou master, lu depuis le *commit* qui a ajouté le premier
+fichier du plan ; un *commit* de la seule branche courante ne compte pas.
 
 ```text
   #US1.03 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice": set it done in docs/architecture/slices/US1.md, or say why it is not

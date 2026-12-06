@@ -15,15 +15,26 @@ Strategic decisions belong to people; the tools make them explicit and keep them
 
 | Step | Input | Output artefact | Produced by | Done when |
 |---|---|---|---|---|
-| 1. Discover | statement of needs, domain experts | `docs/architecture/discovery.md` | skill `discover-domain` (a written event storming) | every need appears as a command and a domain event, every rule has an example the owner confirmed or gave, and every disagreement is a listed hot spot |
-| 2. Contexts | the discovery timeline | `docs/architecture/contexts.md` | skill `bounded-contexts` | each context is one language and one owner, the core is named, every boundary is argued |
-| 3. Glossaries | the nouns, verbs and facts of each context | `docs/architecture/glossary.md` before the bootstrap, then `## Ubiquitous language` of each `CONTEXT.md` | skill `glossary`; `generate ... --term` | a domain expert would sign each definition |
-| 4. Context map | policies and read models that cross a boundary | `docs/architecture/context-map.md` (draft), then `contexts.<name>.upstreams` in the config and `docs/context-map.md` | skill `context-map`; `ddd-ts-kit docs` | every arrow has a pattern, a contract and a reason, and there is no cycle |
+| 1. Discover | statement of needs, domain experts | `docs/architecture/discovery.md` | skill `discover-domain` (a written event storming) | every need appears as a command and a domain event, every rule has an example the owner confirmed or gave, and every disagreement is a listed hot spot; `drafts-check` reports no error |
+| 2. Contexts | the discovery timeline | `docs/architecture/contexts.md` | skill `bounded-contexts` | each context is one language and one owner, the core is named, every boundary is argued; `drafts-check` reports no error |
+| 3. Glossaries | the nouns, verbs and facts of each context | `docs/architecture/glossary.md` before the bootstrap, then `## Ubiquitous language` of each `CONTEXT.md` | skill `glossary`; `generate ... --term` | a domain expert would sign each definition; `drafts-check` reports no error |
+| 4. Context map | policies and read models that cross a boundary | `docs/architecture/context-map.md` (draft), then `contexts.<name>.upstreams` in the config and `docs/context-map.md` | skill `context-map`; `ddd-ts-kit docs` | every arrow has a pattern, a contract and a reason, and there is no cycle; `drafts-check` reports no error |
 | 5. Stack and bootstrap | constraints of the team and of operations; the three drafts | `stack` in `ddd-ts-kit.config.json`, the project skeleton, the pipeline, one ADR per debated choice | skill `bootstrap` (started by a person), `ddd-ts-kit init`, `generate adr` | `npm run verify` is green on the empty project, and it is committed |
 | 6. Plan | the commands and queries of step 1 | `docs/architecture/slices/<code>.md` | skill `plan-slices` | each slice can be built and merged on its own, in this order |
 | 7. Build | one slice | domain, handler, adapter, route, their specs; one commit per slice | skill `use-case` (which uses `scaffold`), or `parallel-work` for several workers | no `TODO(domain)` and no `it.todo` is left in the slice |
 | 8. Verify | the change | a green gate | `npm run verify`, skill `quality-gate` | every check passes without a new suppression |
 | 9. Document | the diff of the generated documents | context map, the `## Reference` of each `CONTEXT.md`, OpenAPI, AsyncAPI, catalog, ADRs | `ddd-ts-kit docs`, `npm run docs:generate`, skill `document` | `docs --check` reports nothing stale |
+
+Before the bootstrap there is no project to check, and the yes of the owner alone closes steps 1
+to 4. `npx ddd-ts-kit@latest drafts-check`, which needs no project, reads the drafts that exist
+under `docs/architecture/` and reports each problem with its file, its line and the fix: a line
+of the timeline owned by no context or by two, a policy whose two sides sit in two contexts with
+no row of the draft context map between them, a rule without its accepted or its refused example,
+a term given twice in one section of the glossary, a context the glossary or the map names that
+`contexts.md` does not hold, a cycle of the map. An example still `(proposed)`, a context without
+its section of the glossary and each open hot spot are warnings. It does not check that every
+word of the timeline is defined in the glossary: which words are terms is the owner's judgement.
+The conductor `/ddd-ts-kit:start` runs it before the closing question of each of these steps.
 
 **This is the supported path: follow it in order.** The README of the kit and the README that
 `init` writes repeat the steps; [Which command, when](commands.md) gives the command or skill of

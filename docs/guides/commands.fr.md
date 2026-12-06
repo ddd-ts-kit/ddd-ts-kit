@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:f36b25aee0d9007c -->
+<!-- translation-of: commands.md sha256:6d072886d40afa07 -->
 
 # Quelle commande, quand
 
@@ -92,6 +92,7 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 | `/ddd-ts-kit:bounded-contexts` | trouve et classe les contextes, avec la raison de chaque frontière | étape 2 | `docs/architecture/contexts.md` | `/ddd-ts-kit:glossary` |
 | `/ddd-ts-kit:glossary` | le langage omniprésent d'un contexte | étape 3, et avant tout nouveau nom | `docs/architecture/glossary.md`, puis le `## Ubiquitous language` de chaque `CONTEXT.md` | `/ddd-ts-kit:context-map` |
 | `/ddd-ts-kit:context-map` | amont, aval, patron et contrat de chaque paire | étape 4, et quand deux contextes commencent à dépendre l'un de l'autre | `docs/architecture/context-map.md`, puis les amonts de la configuration | l'amorçage, ou la tranche qui en a besoin |
+| `npx ddd-ts-kit@latest drafts-check [--dir <path>]` | contrôle les brouillons présents des étapes 1 à 4, sans projet : chaque ligne de la chronologie possédée par un contexte, chaque politique entre deux contextes couverte par une ligne du brouillon de la carte, chaque règle avec un exemple accepté et un exemple refusé, chaque terme une seule fois dans sa section du glossaire, aucun contexte inconnu de `contexts.md`, aucun cycle dans la carte ; les exemples encore `(proposed)`, les contextes sans section du glossaire et les points chauds ouverts en avertissements. Il ne vérifie pas que chaque mot de la chronologie est dans le glossaire | avant la question de clôture des étapes 1 à 4 (le chef d'orchestre le lance), et avant l'amorçage | chaque constat en `file:line` avec sa correction, `--json` pour des données ; code de sortie 1 sur une erreur | corriger les brouillons, ou poser la question au responsable |
 | `npx ddd-ts-kit generate context <name> --classification <c> --reason "..." --term "<Term>=<meaning>\|<not to be confused with>" ... --upstream ...` | déclare un contexte avec son langage, la phrase qui dit pourquoi il a sa classification, et ses relations ; sur un contexte qui existe, déclare chaque `--upstream` qu'il ne déclare pas encore, et refuse celui qui ferme un cycle | après l'amorçage, un par ligne de `contexts.md`, les amonts d'abord | le répertoire du contexte, son `CONTEXT.md`, l'entrée de configuration | `npx ddd-ts-kit docs` |
 | `npx ddd-ts-kit list`, `describe <context>` | ce qui existe, par contexte ou pour un seul | avant de planifier ou de modifier un contexte | une carte des contextes, ou un contexte sous forme de faits (`--json`) | `/ddd-ts-kit:plan-slices` |
 | `npx ddd-ts-kit generate module <context> <module> --purpose "..." [--term ...]` | déclare un [module du modèle](../concepts/modules.fr.md) : l'entrée de la configuration, sa ligne de `## Modules` dans `CONTEXT.md`, ses termes, et dans le style explicite son fichier de module `<module>/<module>.module.ts`, composé par `<context>.module.ts` ; peut être relancé, il ajoute ce qui manque | quand un contexte tient des groupes de concepts d'un même langage qu'un lecteur ouvre séparément ; jamais pour cacher un second langage | le module, déclaré et documenté | `move-to-module`, puis `generate ... --module` |
@@ -322,6 +323,7 @@ Usage
   ddd-ts-kit status [--workers | --ready] [--archived]
   ddd-ts-kit doctor [--strict] [--since <version>]
   ddd-ts-kit todo [<context>] [--brief]
+  ddd-ts-kit drafts-check [--dir <path>]
   ddd-ts-kit plan-waves [<context>] [--ready]
   ddd-ts-kit story-check <code> [--strict] [--archive]
   ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
@@ -558,6 +560,22 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    whatever the scores, a reading for a change in progress. Runs no test: npm run
                    test:mutation runs Stryker, then this; the pipeline runs it every night and, with
                    the variable set to the merge base of the change, on a pull request
+  drafts-check     the drafts of steps 1 to 4 before the bootstrap, which need no project: discovery.md,
+                   contexts.md, glossary.md and context-map.md of docs/architecture/ (or of --dir <path>),
+                   those that exist, each check run when the drafts it reads are there, their columns found
+                   by the name of their header, every table of a section read, fenced code left out. Errors:
+                   a line of the timeline with a domain event owned by no context of the Owns column (1 to
+                   4, 1 à 4, 9, 15b), or by two, or an id of that column no line has; a policy (whenever,
+                   chaque fois que, dès que or quand <event>, <command>) whose two lines are owned by two
+                   contexts with no row of the context map between them; a rule of ## Rules and examples
+                   without its accepted or its refused example; a term given twice in one section of the
+                   glossary; a context the glossary or the map names that contexts.md does not hold; a cycle
+                   of the context map. Warnings: an example still (proposed), an Owns cell it cannot read, the
+                   policies whose command is no cell of the Command column, counted once, a context without
+                   its section of the glossary, each open hot spot with their count, a section or a table a
+                   check cannot find. Whether each word of the timeline is defined in the glossary is not
+                   checked. Reads only: each finding as file:line with its fix; exits 1 on an error, 2 when
+                   the folder holds none
   plan-waves       the rows of the plan not done, of the project or of one context, in waves (wave 1: every
                    dependency done; wave n: the others in earlier waves), each wave cut into batches of one
                    owner, one or two rows on one aggregate, with the worker-scope command that briefs each,
