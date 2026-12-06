@@ -68,8 +68,9 @@ export function briefingOf(place: WorkerPlace): string {
 function stepLines({ context, trunk }: WorkerPlace): string[] {
   return [
     'For each slice: generate with --local-only --json, fill the TODO(domain) markers, replace every it.todo',
-    `by a test, then \`npx ddd-ts-kit verify-slice ${context} --since ${trunk}\` (regenerate, the rules on your changed`,
-    'files, the tests of the context, the files near the size limit) until it passes, then stage the paths it lists,',
+    `by a test, then \`npx ddd-ts-kit verify-slice ${context} --since ${trunk}\` (regenerate, rules on your changed`,
+    "files, tests of the context, files near the size limit; findings listed apart are the trunk's) until it passes,",
+    'then stage the paths it lists,',
     'one by one, never one it leaves out, and commit with the command it prints:',
     `\`feat(${context}): <slice in business words>\` with the trailer \`Slice: <row>\`.`,
     'Format with `npm run format`, then `npm run lint:fix` (a blank line asked after a wrapped line is expected);',

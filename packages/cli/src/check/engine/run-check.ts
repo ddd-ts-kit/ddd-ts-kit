@@ -5,6 +5,7 @@ import type { Violation } from '../model/violation';
 import { findSuppressions } from '../suppressions/find-suppressions';
 import { perFile } from '../support/per-file';
 import { Silencing } from '../suppressions/silencing';
+import { byPlace } from './by-place';
 import type { CheckResult } from './check-result';
 import { summarize } from './summarize';
 
@@ -39,7 +40,7 @@ export function runCheck(project: Project, options: CheckOptions = {}): CheckRes
     kept.push(...idle.flatMap((violation) => placed(violation, project)));
   }
 
-  kept.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.ruleId.localeCompare(b.ruleId));
+  kept.sort(byPlace);
 
   return summarize(kept, { suppressedCount, suppressionCount: silencing.count, fileCount: project.files.length });
 }

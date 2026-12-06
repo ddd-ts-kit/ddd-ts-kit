@@ -129,7 +129,8 @@ install of its package manager), never an install that names a package.
 4. `npx ddd-ts-kit verify-slice <context> --since <trunk>`: one run regenerates the derived
    files, checks the files changed since the trunk and runs the specs of the context, then
    names the files near the 350-line limit and the paths to stage. Run it again until it
-   passes. Fix causes: no suppression, no skipped test, no lowered severity.
+   passes. Fix causes: no suppression, no skipped test, no lowered severity; the findings it lists
+   apart, already reported before this change, are the trunk's, not the slice's.
    A size limit is met by extracting (a value object, a domain service, a policy, a file per
    responsibility), never by shortening or deleting a comment, a test or a written rule.
    Format with `npm run format`, then `npm run lint:fix`: a blank line the lint asks for after
