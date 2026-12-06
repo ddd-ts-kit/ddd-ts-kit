@@ -15,7 +15,7 @@ Strategic decisions belong to people; the tools make them explicit and keep them
 
 | Step | Input | Output artefact | Produced by | Done when |
 |---|---|---|---|---|
-| 1. Discover | statement of needs, domain experts | `docs/architecture/discovery.md` | skill `discover-domain` (a written event storming) | every need appears as a command and a domain event, every rule has an example the owner gave, and every disagreement is a listed hot spot |
+| 1. Discover | statement of needs, domain experts | `docs/architecture/discovery.md` | skill `discover-domain` (a written event storming) | every need appears as a command and a domain event, every rule has an example the owner confirmed or gave, and every disagreement is a listed hot spot |
 | 2. Contexts | the discovery timeline | `docs/architecture/contexts.md` | skill `bounded-contexts` | each context is one language and one owner, the core is named, every boundary is argued |
 | 3. Glossaries | the nouns, verbs and facts of each context | `docs/architecture/glossary.md` before the bootstrap, then `## Ubiquitous language` of each `CONTEXT.md` | skill `glossary`; `generate ... --term` | a domain expert would sign each definition |
 | 4. Context map | policies and read models that cross a boundary | `docs/architecture/context-map.md` (draft), then `contexts.<name>.upstreams` in the config and `docs/context-map.md` | skill `context-map`; `ddd-ts-kit docs` | every arrow has a pattern, a contract and a reason, and there is no cycle |
@@ -98,11 +98,12 @@ developer is asked facts of the business only, one question at a time where the 
 | Pass | What it adds | Closed when |
 |---|---|---|
 | 1. Timeline | the elements above | every need appears as a command and a domain event |
-| 2. Examples | for each rule, one example it accepts and one it refuses, with real figures and dates | every rule has both, or is a hot spot |
+| 2. Examples | for each rule, one example it accepts and one it refuses, with figures and dates | the owner said yes to the examples, or corrected them |
 | 3. Completeness | the states of each thing the business follows and how it ends, the deadlines, each external system when it is down, who sees what | no state without a way out, no event without a cause |
 | 4. Read back | "a day of" each main actor, in prose | the owner recognises their business |
 
-The examples are given by the owner, never invented: they become the rule lines of the slices
+The agent works each example out from the rule as the owner said it and puts it to them for a
+yes or a correction; an example it cannot work out is the question to ask. They become the rule lines of the slices
 (step 6), and a story reads them before it asks its questions. The discovery also records, in the words of
 the business, what the system must hold: who sees what, what it keeps about persons, whether it
 must say who did what, whether past states are shown again, whether several organisations use
@@ -110,7 +111,7 @@ it, the volumes. Step 5 infers the authorization model, the audit trail, the ans
 subject, event sourcing and tenancy from these answers instead of asking for them by name.
 
 **Done when** every event has a command and an actor, every cross-cutting consequence is a
-policy, every rule has an example the owner gave, the owner recognises their business in the
+policy, every rule has an example the owner confirmed, the owner recognises their business in the
 read back, and the open questions are listed.
 
 ## 2. Find and classify the contexts

@@ -91,8 +91,8 @@ findings in two groups, each finding as `file:line`, the rule id or principle, w
 what to do instead, and, when `REVIEW.md` names passes, the pass it belongs to (`bugs`,
 `security`, `compliance`, or one the team added):
 
-- **Blocking**: fixed before the merge. Every violation `check` reports, wrong behaviour, a
-  broken boundary, design debt that will spread, an `it.todo` or a `TODO(domain)` left in the
+- **Blocking**: fixed before the merge. Every violation `check` reports, wrong behaviour
+  (a rule one path skips, a write an order of arrival or a replay loses), a broken boundary, design debt that will spread, an `it.todo` or a `TODO(domain)` left in the
   slice.
 - **Non-blocking**: may wait for a later slice of the same story or milestone. For each, the
   `file:line` it belongs to and the marker line to write there, in the comment syntax of the

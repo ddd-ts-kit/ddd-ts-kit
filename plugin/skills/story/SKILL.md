@@ -57,7 +57,8 @@ criterion, rewritten as what a client observes through the API; its author and s
 the `From:` line of `## Origin`. Read `docs/architecture/plan.md`, the `CONTEXT.md` of each
 context the story touches and `npx ddd-ts-kit describe <context>`, once each, and the rows of
 `## Rules and examples` of `docs/architecture/discovery.md` that the statement names, when the
-file has them: an example the owner already gave is a criterion, not a question. List every question
+file has them: an example there is a criterion, not a question, unless it is still marked
+`(proposed)`. List every question
 whose answer changes an artefact of the story: a business rule you would have to guess, who
 holds a permission, a word missing from a glossary, a criterion that cannot be observed, a
 boundary or a relationship between contexts. Ask them in one go with AskUserQuestion (four per

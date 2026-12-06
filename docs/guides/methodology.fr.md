@@ -1,5 +1,5 @@
 [English](methodology.md) · **Français**
-<!-- translation-of: methodology.md sha256:673462800e5bbaa6 -->
+<!-- translation-of: methodology.md sha256:15fe8da398ddf755 -->
 
 # Méthodologie : d'une expression des besoins au code qui tourne
 
@@ -18,7 +18,7 @@ vraies.
 
 | Étape | Entrée | Artefact produit | Produit par | Finie quand |
 |---|---|---|---|---|
-| 1. Découvrir | expression des besoins, experts du domaine | `docs/architecture/discovery.md` | *skill* `discover-domain` (un *event storming* écrit) | chaque besoin apparaît comme une commande et un événement du domaine, chaque règle a un exemple donné par le responsable, et chaque désaccord est un point chaud listé |
+| 1. Découvrir | expression des besoins, experts du domaine | `docs/architecture/discovery.md` | *skill* `discover-domain` (un *event storming* écrit) | chaque besoin apparaît comme une commande et un événement du domaine, chaque règle a un exemple confirmé ou donné par le responsable, et chaque désaccord est un point chaud listé |
 | 2. Contextes | la chronologie de la découverte | `docs/architecture/contexts.md` | *skill* `bounded-contexts` | chaque contexte est un langage et un responsable, le cœur est nommé, chaque frontière est argumentée |
 | 3. Glossaires | les noms, les verbes et les faits de chaque contexte | `docs/architecture/glossary.md` avant l'amorçage, puis le `## Ubiquitous language` de chaque `CONTEXT.md` | *skill* `glossary` ; `generate ... --term` | un expert du domaine signerait chaque définition |
 | 4. Carte des contextes | les politiques et les modèles de lecture qui franchissent une frontière | `docs/architecture/context-map.md` (brouillon), puis `contexts.<name>.upstreams` dans la configuration et `docs/context-map.md` | *skill* `context-map` ; `ddd-ts-kit docs` | chaque flèche a un patron, un contrat et une raison, et il n'y a aucun cycle |
@@ -108,11 +108,13 @@ l'agent peut en poser :
 | Passe | Ce qu'elle ajoute | Close quand |
 |---|---|---|
 | 1. Chronologie | les éléments ci-dessus | chaque besoin apparaît comme une commande et un événement de domaine |
-| 2. Exemples | pour chaque règle, un exemple qu'elle accepte et un qu'elle refuse, avec de vrais chiffres et de vraies dates | chaque règle a les deux, ou devient un point chaud |
+| 2. Exemples | pour chaque règle, un exemple qu'elle accepte et un qu'elle refuse, avec des chiffres et des dates | le responsable a dit oui aux exemples, ou les a corrigés |
 | 3. Complétude | les états de chaque chose que le métier suit et comment elle finit, les échéances, chaque système externe quand il est en panne, qui voit quoi | aucun état sans sortie, aucun événement sans cause |
 | 4. Relecture | « une journée de » chaque acteur principal, en prose | le responsable reconnaît son métier |
 
-Les exemples sont donnés par le responsable, jamais inventés : ils deviennent les lignes de règle
+L'agent calcule chaque exemple à partir de la règle telle que le responsable l'a dite et le lui
+soumet pour un oui ou une correction ; un exemple qu'il ne peut pas calculer est la question à
+poser. Ils deviennent les lignes de règle
 des tranches (étape 6), et une *story* les lit avant de poser ses questions. La découverte consigne aussi,
 dans les mots du métier, ce que le système doit tenir : qui voit quoi, ce qu'il garde sur des
 personnes, s'il doit dire qui a fait quoi, si les états passés se revoient, si plusieurs
@@ -121,7 +123,7 @@ d'autorisation, la piste d'audit, les réponses à une personne concernée, l'*e
 cloisonnement par organisation, au lieu de les demander par leur nom.
 
 **Finie quand** chaque événement a une commande et un acteur, chaque conséquence transverse est
-une politique, chaque règle a un exemple donné par le responsable, celui-ci reconnaît son métier
+une politique, chaque règle a un exemple confirmé par le responsable, celui-ci reconnaît son métier
 dans la relecture, et les questions ouvertes sont listées.
 
 ## 2. Trouver et classer les contextes
