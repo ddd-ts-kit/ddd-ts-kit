@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:a5085fc5d4219099 -->
+<!-- translation-of: CONTRIBUTING.md sha256:a26c53dfe6f82d47 -->
 
 # Contribuer
 
@@ -282,6 +282,9 @@ Chaque exécution a deux bras, avec le plugin et sans lui (la base sans plugin) 
 bras sans plugin passe aussi ne mesure rien, et il est retiré ou affûté jusqu'à distinguer les
 deux. Un cas reste peu coûteux : un *prompt* précis, un nombre de tours borné, l'exemple comme
 projet de référence plutôt qu'un projet à générer.
+Un changement qui guide un agent est essayé dans de vraies sessions avant d'être gardé, le plugin
+d'avant le changement contre celui d'après : l'[ADR-0010](docs/adr/0010-a-change-of-the-plugin-is-trialled-before-it-is-kept.fr.md)
+dit comment, et ce que les premiers essais ont gardé, reformulé ou abandonné.
 
 **La suite est désactivée par défaut.** Elle dépense des crédits d'API : chaque cas est une
 session complète de Claude Code, lancée dans les deux bras et `--runs` fois (3 par défaut), si

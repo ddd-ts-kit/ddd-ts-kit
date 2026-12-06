@@ -1541,13 +1541,25 @@ reads them), and waiting otherwise, with the ids it waits for. A story or a mile
 are all done while markers of its own keep it open gets a line of its own (only the markers that
 may keep such a story open are blamed, one git call per file), with the command that lists them:
 `story M1: every row done, 3 markers left: npx ddd-ts-kit story-check M1` (see
-[story-check](#story-check)). `--json` prints
+[story-check](#story-check)). A row `in progress` or `todo` whose id the `Slice:` trailer of a
+commit of the trunk cites is named with the newest such commit, for its status to be set:
+`#M1.02 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice":
+set it done in docs/architecture/slices.md, or say why it is not`. The trailer is read as the kit
+writes it, on the commit that closes its row (the commit command `verify-slice` prints). The trunk
+is the base the checkout records (`.ddd-ts-kit/worker.json`, else `.ddd-ts-kit/story.json`), else
+origin/HEAD, else origin/main, else the local main or master. Its history is read from the commit
+that added `docs/architecture/slices.md` to it, which no older commit can cite a row of: one
+`git log` finds that commit, one reads the trailers. A commit only on the current branch is not
+counted. A project outside git, without a commit, or whose trunk does not hold the slices file,
+gets no such line. `--json` prints
 `{ next, planNext, slices, remaining }`: `next` and `slices` are `null` when their file is missing,
 `slices` holds `{ file, rows, byStatus, byOwner, duplicates, unscoped, unclosed }`, `unclosed`
 being `[{ story, markers, command }]`, a row not done carrying
-`ready: 'trunk' | 'branch' | 'waiting'` and `waitingFor` (its dependencies not done), and
+`ready: 'trunk' | 'branch' | 'waiting'` and `waitingFor` (its dependencies not done),
 `landedNotDone` the rows not marked done that landed on the trunk with a worker's branch, each
-`{ id, commit }` (said as `#<id> landed on the trunk (<commit>) but is not marked done`),
+`{ id, commit }` (said as `#<id> landed on the trunk (<commit>) but is not marked done`), and
+`citedOnTrunk` the other rows not done that a commit of the trunk cites, each
+`{ id, status, commit, subject }`, `commit` being its short hash,
 `remaining` one `{ context, domain, platform, test }` per context, and one with an empty
 `context` for what is left outside them.
 
@@ -1582,6 +1594,40 @@ and did not stop since).
 context; `--brief` prints each as `file:line` and its first words (up to its first `:` or `;`,
 twelve words at most), the file holding the rest, a quarter of the size mid-slice; `--json` prints
 `{ count, remaining: [{ kind, context, file, line, text }] }`, every text whole.
+
+## drafts-check
+
+```
+ddd-ts-kit drafts-check [--dir <path>]
+```
+
+Checks the drafts of steps 1 to 4 of the method before the bootstrap, when no project exists yet
+and the yes of the owner is all that holds them. It needs no `ddd-ts-kit.config.json`: run it as
+`npx ddd-ts-kit@latest drafts-check` from the root of the repository, or give the folder with
+`--dir <path>` (from the working directory; `docs/architecture` by default). It reads those of
+`discovery.md`, `contexts.md`, `glossary.md` and `context-map.md` that exist, in the formats the
+skills `discover-domain`, `bounded-contexts`, `glossary` and `context-map` write, and runs each
+check when the drafts it reads are there. A column is found by how its header starts, whatever
+its place and the other columns, every table of a section is read and fenced code blocks are
+left out; a section or a table a check cannot find is said once, as a warning, and that check is
+skipped.
+
+| Check | Reads | Severity |
+|---|---|---|
+| each line of the timeline with a domain event is owned by one context of the `Owns (events of the timeline)` column (`1 to 4`, `24, 25`, `1 à 4`, `1-4`, `15b` for a line inserted after 15), and each id of that column is a line | `discovery.md`, `contexts.md` | error; a cell it cannot read (no id, or a word between two ids), warning |
+| a policy (`whenever <event>, <command>`, or `chaque fois que`, `dès que`, `quand`; clauses split by `;`) whose event and command lines are owned by two contexts has a row of the map between them, in either direction; a policy whose command is no cell of the `Command` column is not followed | the three above with `context-map.md` | error; the policies not followed, one warning that counts and names them |
+| each row of `## Rules and examples` has a rule, an accepted and a refused example; an example ending with `(proposed)` waits for the owner | `discovery.md` | error; `(proposed)`, warning |
+| a term is given once in a section of the glossary; each context has its section | `glossary.md`, `contexts.md` | error; a missing section, warning |
+| each context the glossary or the map names is a row of `contexts.md` | the three | error |
+| the map has no cycle, of two contexts or longer, which `context/no-cycle` refuses after the bootstrap | `context-map.md` | error |
+| each open hot spot of `## Hot spots`, with their count, for the owner to decide whether it blocks | `discovery.md` | warning |
+
+Whether every noun, verb and fact of the timeline is defined in the glossary is not checked:
+which words are terms is a judgement, not a match. Each finding is printed as `file:line`, its
+severity and what is wrong, its fix on the next line; `--json` gives
+`{ directory, read, errors, warnings, findings: [{ severity, check, file, line, message, fix }] }`.
+Reads only. Exits 1 on an error, 0 with warnings alone, 2 when the folder holds none of the drafts.
+The conductor of `/ddd-ts-kit:start` runs it before the closing question of steps 1 to 4.
 
 ## plan-waves
 

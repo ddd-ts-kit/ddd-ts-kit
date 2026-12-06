@@ -264,7 +264,8 @@ second merge can conflict. For each branch:
    `verify-merge` on each migration that sorts before the trunk's last; on a branch that already
    holds the trunk, `--to-land` still lands the migrations and leaves them to commit;
 2. `npm run verify` on the trunk; a red trunk is fixed before the next merge;
-3. mark its rows `done` in `slices.md`, commit (`npx ddd-ts-kit status` shows what is left);
+3. mark its rows `done` in `slices.md`, commit (`npx ddd-ts-kit status` shows what is left,
+   and names a row not done that a commit of the trunk cites: set it done, or say why not);
    a slice merges with `TODO(review)` markers, a story or a milestone closes once
    `npx ddd-ts-kit story-check <code>` exits 0 (skill `ddd-ts-kit:quality-gate`, "Review
    remarks");

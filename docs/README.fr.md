@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:aeb724880e9209e4 -->
+<!-- translation-of: README.md sha256:972f8a578d6e402d -->
 
 # Documentation
 
@@ -41,6 +41,7 @@ source.
 | [La garde nomme les lecteurs de VS Code](adr/0007-the-guard-names-the-readers-of-vs-code.fr.md) | les outils de VS Code qui n'écrivent rien, et pourquoi une liste de lecteurs et non d'écrivains |
 | [Un store de modèle de lecture sur OpenSearch](adr/0008-a-read-model-store-on-opensearch.fr.md) | chaque choix de `@ddd-ts-kit/opensearch`, et ce qui le défait |
 | [init câble OpenSearch](adr/0009-init-wires-opensearch.fr.md) | `init --search opensearch` : la stratégie de locataires, le provisionnement des stores déclarés, pas encore de générateur, et ce qui défait chaque choix |
+| [Un changement du plugin est essayé avant d'être gardé](adr/0010-a-change-of-the-plugin-is-trialled-before-it-is-kept.fr.md) | comment un *skill* ou un agent est essayé dans de vraies sessions, avant contre après, et ce que les premiers essais ont tranché |
 | [Le chef d'orchestre prépare une ligne avant que son agent ne démarre](adr/0011-the-conductor-prepares-a-row-before-its-worker-starts.fr.md) | `prepare-row` contre un périmètre élargi pour l'agent, mesuré sur l'exemple, et ce qui le renverserait |
 | [Pipeline](../pipeline/README.md) | les portes de qualité, les *hooks* git, GitHub et GitLab côte à côte |
 | README des packages sous [`packages/`](../packages) | ce que fait chaque *package*, ses limites et ce qui a été vérifié |

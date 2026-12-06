@@ -3,8 +3,7 @@ import { WORKER_SCOPE_FILE } from '../../commit/worker-scope-file';
 import { readWorkerFile } from '../../worker/read-worker-file';
 import { commitOf } from '../../commit/commit-of';
 import { knownCommit } from '../../commit/known-commit';
-
-const TRUNKS = ['origin/HEAD', 'origin/main'];
+import { TRUNKS } from '../trunk-of';
 
 /** The ref the merges are listed from, by its name, which the report prints, and the commit it names, which git is given. */
 export interface Since {

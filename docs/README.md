@@ -37,6 +37,7 @@ also published as a website, with search, in English and in French:
 | [The guard names the readers of VS Code](adr/0007-the-guard-names-the-readers-of-vs-code.md) | the tools of VS Code that write nothing, and why a list of readers and not of writers |
 | [A read model store on OpenSearch](adr/0008-a-read-model-store-on-opensearch.md) | each choice of `@ddd-ts-kit/opensearch`, and what reverses it |
 | [init wires OpenSearch](adr/0009-init-wires-opensearch.md) | `init --search opensearch`: the tenancy, the provisioning of the declared stores, no generator yet, and what reverses each |
+| [A change of the plugin is trialled before it is kept](adr/0010-a-change-of-the-plugin-is-trialled-before-it-is-kept.md) | how a skill or an agent is tried in real sessions, before against after, and what the first trials decided |
 | [The conductor prepares a row before its worker starts](adr/0011-the-conductor-prepares-a-row-before-its-worker-starts.md) | `prepare-row` against a wider scope for a worker, measured on the example, and what reverses it |
 | [Pipeline](../pipeline/README.md) | the quality gates, the git hooks, GitHub and GitLab side by side |
 | Package READMEs under [`packages/`](../packages) | what each package does, its limits and what was verified |

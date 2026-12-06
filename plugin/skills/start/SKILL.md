@@ -14,6 +14,8 @@ allowed-tools:
   - Agent
   - AskUserQuestion
   - Bash(npx ddd-ts-kit status)
+  - Bash(npx ddd-ts-kit@* drafts-check)
+  - Bash(npx ddd-ts-kit@* drafts-check *)
   - Bash(npx ddd-ts-kit list *)
   - Bash(npx ddd-ts-kit check *)
 ---
@@ -58,7 +60,9 @@ the slices by status and by owner (at step 7 the next step is derived from the r
 | 7 | Build | `ddd-ts-kit:use-case`, `ddd-ts-kit:parallel-work` for several workers, or one user story per session with `/ddd-ts-kit:story` (the owner runs it, one terminal per story) | code, one commit per slice | Is every slice merged, verified and marked done? |
 
 For each step: invoke the skill, let it write its artefact, put its closing question to the
-owner, and wait for the answer. A step is done on a yes, never on your own judgement.
+owner, and wait for the answer. A step is done on a yes, never on your own judgement. At steps 1
+to 4, run `npx ddd-ts-kit@latest drafts-check` before the closing question: fix each error, or put
+it to the owner in business terms first; mention the warnings without asking them.
 
 ## 3. Record, then stop
 

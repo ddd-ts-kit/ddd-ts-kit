@@ -87,6 +87,7 @@ path). A field of another type, the `readonly string[]` of the products for one,
 | `/ddd-ts-kit:bounded-contexts` | finds and classifies the contexts, with the reason of each boundary | step 2 | `docs/architecture/contexts.md` | `/ddd-ts-kit:glossary` |
 | `/ddd-ts-kit:glossary` | the ubiquitous language of a context | step 3, and before any new name | `docs/architecture/glossary.md`, then `## Ubiquitous language` of each `CONTEXT.md` | `/ddd-ts-kit:context-map` |
 | `/ddd-ts-kit:context-map` | upstream, downstream, pattern and contract of each pair | step 4, and when two contexts start depending on each other | `docs/architecture/context-map.md`, then the upstreams of the config | the bootstrap, or the slice that needs it |
+| `npx ddd-ts-kit@latest drafts-check [--dir <path>]` | checks the drafts of steps 1 to 4 that exist, without a project: each line of the timeline owned by one context, each policy between two contexts matched by a row of the draft map, each rule with an accepted and a refused example, each term once in its section of the glossary, no context unknown to `contexts.md`, no cycle in the map; examples still `(proposed)`, contexts without a glossary section and open hot spots as warnings. Whether every word of the timeline is in the glossary is not checked | before the closing question of steps 1 to 4 (the conductor runs it), and before the bootstrap | each finding as `file:line` with its fix, `--json` for data; exits 1 on an error | fix the drafts, or put the question to the owner |
 | `npx ddd-ts-kit generate context <name> --classification <c> --reason "..." --term "<Term>=<meaning>\|<not to be confused with>" ... --upstream ...` | declares a context with its language, the sentence of why it is of its classification, and its relationships; on a context that exists, declares each `--upstream` it does not declare yet, refusing one that closes a cycle | after the bootstrap, one per row of `contexts.md`, upstreams first | the context directory, its `CONTEXT.md`, the config entry | `npx ddd-ts-kit docs` |
 | `npx ddd-ts-kit list`, `describe <context>` | what exists, per context or for one | before planning or changing a context | a map of the contexts, or one as facts (`--json`) | `/ddd-ts-kit:plan-slices` |
 | `npx ddd-ts-kit generate module <context> <module> --purpose "..." [--term ...]` | declares a [module of the model](../concepts/modules.md): the config entry, its row of `## Modules` in `CONTEXT.md`, its terms, and in the explicit style its module file `<module>/<module>.module.ts`, composed by `<context>.module.ts`; re-runnable, it adds what is missing | when one context holds clusters of concepts of one language that a reader opens separately; never to hide a second language | the module, declared and documented | `move-to-module`, then `generate ... --module` |
@@ -313,6 +314,7 @@ Usage
   ddd-ts-kit status [--workers | --ready]
   ddd-ts-kit doctor [--strict] [--since <version>]
   ddd-ts-kit todo [<context>] [--brief]
+  ddd-ts-kit drafts-check [--dir <path>]
   ddd-ts-kit plan-waves [<context>] [--ready]
   ddd-ts-kit story-check <code> [--strict]
   ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
@@ -510,6 +512,9 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    status and by owner, each row not done ready on the trunk (its dependencies done), ready
                    on a branch (the others briefed to a worker with commits ahead of its base) or waiting
                    (with the ids it waits for), a row that landed with a worker's branch but is not marked done,
+                   a row not done whose id the Slice: trailer of a commit of the trunk cites, the trailer
+                   closing its row (the base of .ddd-ts-kit/worker.json or story.json, else origin/HEAD,
+                   origin/main, main or master, read from the commit that added slices.md), with that commit,
                    and the TODO(domain), TODO(platform), it.todo and TODO(review) left in each context, and
                    each story or milestone whose rows are all done while markers of its own keep it open (see
                    story-check, whose git blame it runs on those markers only); --workers shows instead each
@@ -545,6 +550,22 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    whatever the scores, a reading for a change in progress. Runs no test: npm run
                    test:mutation runs Stryker, then this; the pipeline runs it every night and, with
                    the variable set to the merge base of the change, on a pull request
+  drafts-check     the drafts of steps 1 to 4 before the bootstrap, which need no project: discovery.md,
+                   contexts.md, glossary.md and context-map.md of docs/architecture/ (or of --dir <path>),
+                   those that exist, each check run when the drafts it reads are there, their columns found
+                   by the name of their header, every table of a section read, fenced code left out. Errors:
+                   a line of the timeline with a domain event owned by no context of the Owns column (1 to
+                   4, 1 à 4, 9, 15b), or by two, or an id of that column no line has; a policy (whenever,
+                   chaque fois que, dès que or quand <event>, <command>) whose two lines are owned by two
+                   contexts with no row of the context map between them; a rule of ## Rules and examples
+                   without its accepted or its refused example; a term given twice in one section of the
+                   glossary; a context the glossary or the map names that contexts.md does not hold; a cycle
+                   of the context map. Warnings: an example still (proposed), an Owns cell it cannot read, the
+                   policies whose command is no cell of the Command column, counted once, a context without
+                   its section of the glossary, each open hot spot with their count, a section or a table a
+                   check cannot find. Whether each word of the timeline is defined in the glossary is not
+                   checked. Reads only: each finding as file:line with its fix; exits 1 on an error, 2 when
+                   the folder holds none
   plan-waves       the rows of slices.md not done, of the project or of one context, in waves (wave 1: every
                    dependency done; wave n: the others in earlier waves), each wave cut into batches of one
                    owner, one or two rows on one aggregate, with the worker-scope command that briefs each,
