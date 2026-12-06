@@ -7,6 +7,7 @@ import { cli, exists, write } from './helpers';
 import { committedProject } from './support/committed-project';
 import { expectOk } from './support/expect-ok';
 import { git } from './support/git';
+import { withGitIdentity } from './support/git-identity';
 import { initProject } from './support/init-project';
 import { jsonAt } from './support/json-at';
 
@@ -50,6 +51,7 @@ let root: string;
 let worktree: string;
 
 beforeAll(() => {
+  withGitIdentity();
   root = committedProject('shop', '--context', 'billing:core');
   expectOk(cli(root, 'generate', 'aggregate', 'billing', 'Invoice', '--term', 'Invoice=What a customer owes'));
   expectOk(cli(root, 'generate', 'repository', 'billing', 'Invoice'));

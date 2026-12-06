@@ -16,7 +16,7 @@ import { refuseOtherWorker } from './refuse-other-worker';
 import { worktreeChanges } from './worktree-changes';
 
 /** Runs `generate` with the arguments that follow it; answers its exit code, throws what it refuses. */
-export type Generate = (argv: readonly string[]) => number;
+type Generate = (argv: readonly string[]) => number;
 
 /** What `prepare-row` was asked. */
 export interface PrepareRequest {
