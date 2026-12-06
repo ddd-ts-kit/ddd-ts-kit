@@ -37,6 +37,7 @@ also published as a website, with search, in English and in French:
 | [The guard names the readers of VS Code](adr/0007-the-guard-names-the-readers-of-vs-code.md) | the tools of VS Code that write nothing, and why a list of readers and not of writers |
 | [A read model store on OpenSearch](adr/0008-a-read-model-store-on-opensearch.md) | each choice of `@ddd-ts-kit/opensearch`, and what reverses it |
 | [init wires OpenSearch](adr/0009-init-wires-opensearch.md) | `init --search opensearch`: the tenancy, the provisioning of the declared stores, no generator yet, and what reverses each |
+| [The plan of a story in a file of its own](adr/0012-the-plan-of-a-story-in-a-file-of-its-own.md) | the rows of each story in `docs/architecture/slices/<code>.md`, archived by `story-check`; measured on the example: the lines read, and the merge of two stories |
 | [Pipeline](../pipeline/README.md) | the quality gates, the git hooks, GitHub and GitLab side by side |
 | Package READMEs under [`packages/`](../packages) | what each package does, its limits and what was verified |
 
