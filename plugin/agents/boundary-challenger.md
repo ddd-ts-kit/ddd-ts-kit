@@ -40,7 +40,7 @@ glossary when it exists.
 
 ## Output
 
-At most 400 words, in the language of the discovery:
+At most 400 words besides the table and the replay lines, in the language of the discovery:
 
 - the competing cut, as a table `Context | Owns (lines of the timeline)`;
 - the replay: one line per line of the timeline, `line N: draft <crossings>, competing <crossings>`, then the totals;

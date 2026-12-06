@@ -105,10 +105,11 @@ glossary is the preset's, see `ddd-ts-kit:glossary`.
 
 ## 5. Have the cut challenged
 
-Once `contexts.md` is drafted for a new system, launch the `ddd-ts-kit:boundary-challenger`
+Once `contexts.md` is drafted and `discovery.md` exists, launch the `ddd-ts-kit:boundary-challenger`
 agent (read-only, fresh context) and wait for its answer. Put its questions to the owner with
 your own, in the words of the business; on the answers, keep the draft and add the competing
-cut under `## Rejected cuts`, or redraw. The agent argues, the owner decides. Skip it for a
+cut under `## Rejected cuts`, or redraw, without launching it again. The agent argues, the
+owner decides. Skip it for a
 change of an existing project that moves one concept.
 
 ## Done when

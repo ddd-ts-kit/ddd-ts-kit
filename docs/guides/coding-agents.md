@@ -49,8 +49,7 @@ Seven agents: `domain-explorer` (read-only answers about what exists and where),
 (read-only review of a diff, a branch or a context, under the `REVIEW.md` of the project when it
 has one: the passes of the team on top of the agent's method, each finding tagged with its pass),
 `acceptance-judge` (judges a change to a
-locked acceptance test, independently of the session that made it, and writes its verdict), and
-`story-verifier` (read-only verification of a story at its close, in a fresh context: it starts
+locked acceptance test, independently of the session that made it, and writes its verdict), `story-verifier` (read-only verification of a story at its close, in a fresh context: it starts
 the application as the end-to-end tests do, exercises the routes of the story and the two nearest
 flows, and reports what does not match the design or a decision), and `boundary-challenger`
 (read-only, launched by `bounded-contexts` once the cut is drafted: it writes the strongest

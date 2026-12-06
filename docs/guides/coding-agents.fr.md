@@ -1,5 +1,5 @@
 [English](coding-agents.md) · **Français**
-<!-- translation-of: coding-agents.md sha256:0255f756756b1b30 -->
+<!-- translation-of: coding-agents.md sha256:ee66e0d24db4e36c -->
 
 # Le plugin pour agents de code : Claude Code, Codex, GitHub Copilot
 
