@@ -1544,10 +1544,14 @@ may keep such a story open are blamed, one git call per file), with the command 
 [story-check](#story-check)). A row `in progress` or `todo` whose id the `Slice:` trailer of a
 commit of the trunk cites is named with the newest such commit, for its status to be set:
 `#M1.02 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice":
-set it done in docs/architecture/slices.md, or say why it is not`. The trunk is origin/HEAD, else
-origin/main, as `merge-trunk` reads it, else the local main or master; its history is read with one
-`git log`, and a commit only on the current branch is not counted. A project outside git, or
-without a commit, gets no such line. `--json` prints
+set it done in docs/architecture/slices.md, or say why it is not`. The trailer is read as the kit
+writes it, on the commit that closes its row (the commit command `verify-slice` prints). The trunk
+is the base the checkout records (`.ddd-ts-kit/worker.json`, else `.ddd-ts-kit/story.json`), else
+origin/HEAD, else origin/main, else the local main or master. Its history is read from the commit
+that added `docs/architecture/slices.md` to it, which no older commit can cite a row of: one
+`git log` finds that commit, one reads the trailers. A commit only on the current branch is not
+counted. A project outside git, without a commit, or whose trunk does not hold the slices file,
+gets no such line. `--json` prints
 `{ next, planNext, slices, remaining }`: `next` and `slices` are `null` when their file is missing,
 `slices` holds `{ file, rows, byStatus, byOwner, duplicates, unscoped, unclosed }`, `unclosed`
 being `[{ story, markers, command }]`, a row not done carrying

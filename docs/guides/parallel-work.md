@@ -710,8 +710,11 @@ done is named, so that the conductor marks it:
 ```
 
 A row still `in progress` or `todo` whose id the `Slice:` trailer of a commit of the trunk cites,
-whoever committed it, is named too, with that commit: set it done, or say why it is not (a commit
-that delivered only part of the row). A commit only on the current branch is not counted.
+whoever committed it, is named too, with that commit: the trailer goes on the commit that closes
+the row, as `verify-slice` prints it, so set the row done, or say why it is not (a trailer put on a
+commit that delivered only part of the row). The trunk is the base `.ddd-ts-kit/worker.json` or
+`.ddd-ts-kit/story.json` records, else origin/HEAD, origin/main, main or master, read from the
+commit that added the slices file; a commit only on the current branch is not counted.
 
 ```text
   #US1.03 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice": set it done in docs/architecture/slices.md, or say why it is not

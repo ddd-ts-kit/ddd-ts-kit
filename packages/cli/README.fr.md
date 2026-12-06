@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:95a05a8cbf3cda92 -->
+<!-- translation-of: README.md sha256:10663fe1e3d425c8 -->
 
 # ddd-ts-kit
 
@@ -1635,10 +1635,14 @@ marqueurs qui peuvent garder une telle story ouverte passent par git blame, un a
 *commit* du tronc cite l'identifiant est nommée avec le plus récent de ces *commits*, pour que son
 statut soit mis à jour :
 `#M1.02 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice":
-set it done in docs/architecture/slices.md, or say why it is not`. Le tronc est origin/HEAD, sinon
-origin/main, comme `merge-trunk` le lit, sinon la branche locale main ou master ; son historique
-est lu par un seul `git log`, et un *commit* de la seule branche courante ne compte pas. Un projet
-hors de git, ou sans *commit*, n'a pas cette ligne. `--json` affiche
+set it done in docs/architecture/slices.md, or say why it is not`. Le *trailer* est lu comme le
+kit l'écrit, sur le *commit* qui clôt sa ligne (la commande de *commit* qu'affiche `verify-slice`).
+Le tronc est la base que la copie de travail enregistre (`.ddd-ts-kit/worker.json`, sinon
+`.ddd-ts-kit/story.json`), sinon origin/HEAD, sinon origin/main, sinon la branche locale main ou
+master. Son historique est lu depuis le *commit* qui y a ajouté `docs/architecture/slices.md`,
+dont aucun *commit* plus ancien ne peut citer une ligne : un `git log` trouve ce *commit*, un autre
+lit les *trailers*. Un *commit* de la seule branche courante ne compte pas. Un projet hors de git,
+sans *commit*, ou dont le tronc n'a pas le fichier des tranches, n'a pas cette ligne. `--json` affiche
 `{ next, planNext, slices, remaining }` :
 `next` et `slices` valent `null` quand leur fichier manque, `slices` contient
 `{ file, rows, byStatus, byOwner, duplicates, unscoped, unclosed }`, `unclosed` valant

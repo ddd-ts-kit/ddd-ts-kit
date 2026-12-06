@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { cli, write } from './helpers';
 import { committedProject } from './support/committed-project';
@@ -16,20 +18,26 @@ const SLICES = `# Slices
 | M1.02 | billing | slice | Cancel invoice | \`generate command billing CancelInvoice --public\` | M1.01 | billing | in progress |
 | M1.03 | billing | slice | Refund invoice | \`generate command billing RefundInvoice --public\` | M1.01 | billing | todo |
 | M1.04 | billing | slice | Remind payer | \`generate command billing RemindPayer --public\` | M1.01 | billing | todo |
+| M1.05 | billing | slice | Void invoice | \`generate command billing VoidInvoice --public\` | M1.01 | billing | todo |
 `;
+
+const STORY_FILE = '.ddd-ts-kit/story.json';
 
 const CANCELLED = 'feat(billing): cancel an invoice';
 
 let root: string;
 let issued: string;
 let cancelled: string;
+let voided: string;
 
 /**
  * On the trunk, M1.01 is done and its commit cites it; the commit of M1.02 reached the trunk while
- * its row stayed in progress; M1.03 is cited only by a commit of the branch checked out; M1.04 by none.
+ * its row stayed in progress; M1.03 is cited only by a commit of the branch checked out; M1.04
+ * only by a commit older than the slices file; M1.05 only on the branch release/x.
  */
 beforeAll(() => {
   root = committedProject('shop', '--context', 'billing:core');
+  commitFiles(root, {}, 'chore: an older numbering\n\nSlice: M1.04');
   write(root, SLICES_FILE, SLICES);
   commitFiles(root, {}, 'docs: slices');
 
@@ -45,6 +53,15 @@ beforeAll(() => {
     `${CANCELLED}\n\nSlice: #M1.02`,
   );
 
+  onBranch(root, 'release/x', issued);
+
+  voided = commitFiles(
+    root,
+    { 'src/contexts/billing/void.ts': 'export const voided = 1;\n' },
+    'feat(billing): void an invoice\n\nSlice: M1.05',
+  );
+
+  onBranch(root, 'main');
   onBranch(root, 'refunds');
 
   commitFiles(
@@ -65,10 +82,10 @@ describe('status, on a row not done that a commit of the trunk cites', () => {
     );
   });
 
-  it('leaves out a row done, a row cited only on the current branch, and a row no commit cites', () => {
+  it('leaves out a row done, a row cited only on another branch or before the slices file existed', () => {
     const text = cli(root, 'status').stdout;
 
-    expect(text).not.toMatch(/#M1\.0[134] is .* while the trunk cites it/);
+    expect(text).not.toMatch(/#M1\.0[1345] is .* while the trunk cites it/);
   });
 
   it('gives each such row in --json, beside the rows that landed with a worker', () => {
@@ -94,6 +111,19 @@ describe('status, on a row not done that a commit of the trunk cites', () => {
       );
     } finally {
       git(root, 'update-ref', '-d', 'refs/remotes/origin/main');
+    }
+  });
+
+  it('reads the base the worktree of a story records, not main', () => {
+    write(root, STORY_FILE, JSON.stringify({ story: 'M1', base: 'release/x', branch: 'refunds' }));
+
+    try {
+      const text = cli(root, 'status').stdout;
+
+      expect(text).toContain(`#M1.05 is todo while the trunk cites it in ${voided.slice(0, 7)}`);
+      expect(text).not.toContain('#M1.02 is in progress while the trunk cites it');
+    } finally {
+      fs.rmSync(path.join(root, STORY_FILE));
     }
   });
 });
