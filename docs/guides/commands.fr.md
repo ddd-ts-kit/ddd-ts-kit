@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:d2060326de2fcfc1 -->
+<!-- translation-of: commands.md sha256:1cfd4d4ddb5208ec -->
 
 # Quelle commande, quand
 
@@ -118,6 +118,7 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 | `npx ddd-ts-kit story-check <code> [--strict]` | si une story ou un jalon (`M1` pour les lignes `M1.*`) peut être clos : chaque ligne `done`, aucun marqueur qui lui appartient, un marqueur lui appartenant quand son texte, le *commit* qui l'a écrit ou le *worker* qui le porte nomme une de ses lignes, ou quand il n'appartient à aucune ligne dans un contexte où aucune autre story ouverte ne travaille | avant de déclarer clos une story ou un jalon ; `status` nomme celui dont les lignes sont faites mais que des marqueurs gardent ouvert | une ligne quand il peut être clos ; sinon chaque marqueur bloquant avec la raison pour laquelle il est à lui, son `file:line` et sa correction, puis les marqueurs non attribués listés sans bloquer ; sort avec 0, 1, ou 2 sur un code inconnu | traiter chaque marqueur bloquant ou l'écarter par `generate adr`, puis supprimer le marqueur ; nommer la ligne dans un marqueur non attribué (`TODO(review): #M1.03 ...`) |
 | `npx ddd-ts-kit measures [--since <date>] [--story <code>]` | ce que la boucle de chaque *story* a coûté et laissé, depuis git et `docs/architecture/` : temps de conception, de construction et de livraison, les exigences changées après le début de la construction, les décisions provisoires, les compromis, les marqueurs de revue réglés et les constats répétés d'une *story* à l'autre, la vérification, les *stories* construites en même temps, l'origine, les incidents répétés ; puis les médianes de la période ; `--by-author` seulement quand l'équipe en a convenu | une fois par mois, par qui règle l'installation ; avant une rétrospective | une ligne par *story* et les médianes, `--json` pour un tableau de bord ; sort avec 0 | une remarque répétée devient une ligne d'`AGENTS.md` ou une règle de la config ; un long temps de conception, une question posée plus tôt |
 | `/ddd-ts-kit:parallel-work` | répartit les tranches entre des *workers*, un contexte chacun | quand plusieurs agents ou personnes construisent en même temps | une consigne par *worker*, des *worktrees* `npx ddd-ts-kit worker-scope <context>`, avec les documents de la conception de chaque ligne et les noms qu'ils citent que le tronc n'a pas | le `use-case` de chaque *worker* |
+| `npx ddd-ts-kit prepare-row <id> --worktree <path>` | chaque commande `generate` de la cellule `Start with` d'une ligne `slice`, y compris les générateurs qu'un *worker* ne peut pas lancer (fichiers partagés), lancée dans le *worktree* du *worker* et commitée sur sa branche en un commit, `chore(<context>): prepare row #<id>, <slice>` | par le chef d'orchestre, après `worker-scope` et avant de lancer le *worker* sur cette ligne | le commit et ses fichiers ; relancée, « nothing left to generate » ; `--json` pour des données | lancer le *worker* ; quand il signale un changement de l'état stocké, générer sa migration de travail dans son *worktree* (`db:generate working-<what>`, `migrations/working-<what>` sous TypeORM) et la commiter |
 | `npx ddd-ts-kit status --workers` | le *worktree*, la branche, le contexte, les lignes et l'avance de chaque *worker*, son état (lignes commitées, ligne en cours, dernier verify-slice), les fichiers qu'il a changés, et ceux que deux *workers* changent | avant de confier une consigne à un second *worker* dans un contexte, avant chaque fusion | un texte court, `--json` pour des données | d'autres lignes pour le nouveau *worker*, l'ordre des fusions, ou `--resume` pour un *worker* arrêté |
 | `npx ddd-ts-kit worker-scope <context> --resume` | où en est un *worker* arrêté (lignes d'après leur *trailer* `Slice:`, fichiers de la ligne en cours, marqueurs, dernier verify-slice, rapport, agent), lu sans rien changer | sur une notification d'arrêt d'un `context-builder` (limite de tours, erreur, une personne) | le texte du SendMessage pour son agent, ou la consigne d'un nouvel agent | l'envoyer tel quel |
 
@@ -330,6 +331,7 @@ Usage
   ddd-ts-kit worker-scope <context> [--base <ref>] [--rows <id,...>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
   ddd-ts-kit worker-scope <context> --resume [--worktree <path> | --branch <name>] [--fresh]
   ddd-ts-kit worker-scope <context> --here [--rows <id,...>] [--base <ref>] [--dry-run]
+  ddd-ts-kit prepare-row <id> [--worktree <path>]
   ddd-ts-kit story-scope <story> [--from <file>] [--kind story|fix] [--base <ref>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
   ddd-ts-kit story [<story>] [--gate build|close]
   ddd-ts-kit stories
@@ -648,6 +650,16 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
   --here           worker-scope in the worktree of a story (.ddd-ts-kit/story.json): writes the scope of the
                    next agent in place, its base the base of the story, and prints its briefing; no
                    worktree, branch or install of its own; the agents of a story run one after the other
+  prepare-row      the conductor's step before a worker starts a slice row of slices.md: runs every generate
+                   command of its Start with cell, without --local-only, in the worktree of the worker
+                   (--worktree <path>, by default the current checkout), the shared files they write included
+                   (roles, registries, composition), and commits what they wrote on its branch, one commit
+                   chore(<context>): prepare row #<id>, <slice>, without a Slice: trailer; run again, it says
+                   nothing is left to generate; a refused command or commit leaves the worktree as it was;
+                   refuses an unknown id, a row of another kind or done, a worktree whose
+                   .ddd-ts-kit/worker.json is missing or names another context or other rows, uncommitted
+                   changes, and a cell that is not a list of generate commands between backquotes in the
+                   context of the row (or with --cwd or --force)
   story-scope      the worktree of one story, .worktrees/<story> on story/<story> cut from --base (by default
                    origin/main from the trunk, else the current branch, refused from the worktree of a
                    story), its .ddd-ts-kit/story.json ({ story, base, baseCommit, branch, kind, from }) and

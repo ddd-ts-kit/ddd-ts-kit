@@ -23,14 +23,14 @@ Scope
 - You may not write anything else. Shared files (config, src/platform, src/main.ts,
   package.json, lockfile, migrations, docs/) and other contexts are refused by the guard:
   report the need, do not work around it. The shell writes inside your scope only, as the editor tools do:
-  a write outside it is refused, and the code you run that the guard cannot read (inline code, a script, your tests) is checked after it ran: a shared file it changed stops you until you put it back as the guard says. A slice that changes the stored state generates a
-  working migration only, one per branch (regenerate it): `npm run db:generate working-<what-it-does>`. A decision taken in a slice is
+  a write outside it is refused, and the code you run that the guard cannot read (inline code, a script, your tests) is checked after it ran: a shared file it changed stops you until you put it back as the guard says. Never `db:generate`: a changed stored state is
+  a blocking need, and the conductor generates its working migration here. A decision taken in a slice is
   recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated
   documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.
 - Generators you may run: aggregate, builder, entity, value-object, domain-event,
   error, domain-service, command (on an aggregate that has its repository), query,
   port, route, integration-handler, event-handler, acl, e2e, adapter, adr (without --deviation).
-  The others are run by the conductor.
+  The others the conductor ran on your branch (`prepare-row`).
 
 Slices, in this order (rows of docs/architecture/slices.md, one or two per agent)
 - #<n> <slice>: <generator commands of the row> ; rules: <invariants and failures by name>

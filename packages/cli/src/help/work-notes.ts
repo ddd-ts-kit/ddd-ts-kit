@@ -27,6 +27,22 @@ export const WORK_NOTES: readonly Note[] = [
     ],
   },
   {
+    name: 'prepare-row',
+    command: 'prepare-row',
+    lines: [
+      "the conductor's step before a worker starts a slice row of slices.md: runs every generate",
+      'command of its Start with cell, without --local-only, in the worktree of the worker',
+      '(--worktree <path>, by default the current checkout), the shared files they write included',
+      '(roles, registries, composition), and commits what they wrote on its branch, one commit',
+      'chore(<context>): prepare row #<id>, <slice>, without a Slice: trailer; run again, it says',
+      'nothing is left to generate; a refused command or commit leaves the worktree as it was;',
+      'refuses an unknown id, a row of another kind or done, a worktree whose',
+      '.ddd-ts-kit/worker.json is missing or names another context or other rows, uncommitted',
+      'changes, and a cell that is not a list of generate commands between backquotes in the',
+      'context of the row (or with --cwd or --force)',
+    ],
+  },
+  {
     name: 'story-scope',
     command: 'story-scope',
     lines: [
