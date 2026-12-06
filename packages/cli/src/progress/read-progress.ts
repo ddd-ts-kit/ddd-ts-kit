@@ -6,6 +6,7 @@ import { unclosedStories } from '../story/unclosed-stories';
 import type { Workspace } from '../workspace';
 import type { Progress, RemainingCount, SlicesProgress } from './progress';
 import { buildNextOf } from './build-next-of';
+import { idsGivenTwice } from './ids-given-twice';
 import { readRemaining } from './read-remaining';
 import { readSlices, SLICES_FILE } from './read-slices';
 import type { Remaining } from './remaining';
@@ -71,7 +72,7 @@ function slicesProgress(
     }),
     byStatus: idsByStatus(rows),
     byOwner: Object.fromEntries(owners.map((owner) => [owner, idsByStatus(rows.filter((row) => row.owner === owner))])),
-    duplicates: [...new Set(rows.map((row) => row.id).filter((id, index, ids) => ids.indexOf(id) !== index))],
+    duplicates: idsGivenTwice(rows),
     unscoped: [...new Set(rows.map((row) => row.id).filter((id) => /^\d+$/.test(id)))],
     unclosed: unclosedStories({ rows, remaining, contexts, attribute }),
   };

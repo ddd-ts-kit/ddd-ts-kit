@@ -7,6 +7,7 @@ const ERROR_SECTIONS: ReadonlyArray<readonly [MergeFinding['kind'], string]> = [
   ['lost-line', 'lost lines'],
   ['row-not-done', 'rows no longer done'],
   ['row-lost', 'rows gone'],
+  ['row-id-twice', 'row numbers given twice (give each row its own number, in the rows that depend on it too)'],
   ['test-lost', 'tests lost'],
   ['spec-deleted', 'spec files deleted'],
   ['file-deleted', 'files deleted by the merge'],
@@ -33,7 +34,14 @@ export function findingSections(findings: Findings): string[] {
     ),
     ...section('warnings (check that the result keeps the intent of both sides)', findings.warnings),
     ...section('accepted (Lost-Accepted)', findings.accepted),
-    ...section('repaired since (HEAD has them again)', findings.repaired ?? []),
+    ...section(
+      'repaired since (HEAD has them again)',
+      (findings.repaired ?? []).filter(({ kind }) => kind !== 'row-id-twice'),
+    ),
+    ...section(
+      'renumbered since (HEAD gives each row its own number)',
+      (findings.repaired ?? []).filter(({ kind }) => kind === 'row-id-twice'),
+    ),
   ];
 }
 

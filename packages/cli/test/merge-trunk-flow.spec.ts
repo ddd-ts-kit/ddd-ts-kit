@@ -120,6 +120,35 @@ describe('merge-trunk: a merge left to a person, then --continue', () => {
     expect(accepted.stdout).toContain('accepted (Lost-Accepted):');
     expect(lastMessage(root)).toMatch(new RegExp(`Lost-Accepted: ${INVOICE}:\\d+`));
   });
+
+  it('stops on a row number the resolved slices give to two rows, which --accept-lost does not accept', () => {
+    const root = stoppedOnSources();
+    const refund = '| US1.03 | billing | slice | Refund invoice | generate command | US1.01 | billing | done |';
+
+    resolveBoth(root);
+    write(root, SLICES, `${BOTH_KEPT[SLICES]}${refund.replace('done', 'todo')}\n`);
+    git(root, 'add', SLICES);
+
+    expect(goOn(root, '--continue').stdout).toContain(
+      'stopped: the merge lost 1 line(s), row(s) or test(s), and 2 row(s) of the merged slices share their number',
+    );
+
+    write(root, SLICES, `${BOTH_KEPT[SLICES]}${refund}\n`);
+    git(root, 'add', SLICES);
+
+    const stopped = goOn(root, '--continue');
+
+    expect(stopped.code).toBe(1);
+    expect(stopped.stdout).toContain(`${SLICES}:5 (both)  #US1.03 Cancel invoice`);
+    expect(stopped.stdout).toContain(`${SLICES}:6 (result)  #US1.03 Refund invoice`);
+    expect(stopped.stdout).toContain('stopped: 2 row(s) of the merged slices share their number');
+    expect(stopped.stdout).toContain('next: give each of these rows its own number in the slices file');
+
+    const insisted = goOn(root, '--continue', '--accept-lost');
+
+    expect(insisted.code).toBe(1);
+    expect(merging(root)).toBe(true);
+  });
 });
 
 describe('merge-trunk: what the person does around the merge', () => {
