@@ -49,7 +49,7 @@ the slices by status and by owner (at step 7 the next step is derived from the r
 
 | # | Step | Skill | Artefact | Done when the owner answers yes to |
 |---|---|---|---|---|
-| 1 | Discover the domain | `ddd-ts-kit:discover-domain` | `docs/architecture/discovery.md` | Does every need appear as a command and a domain event, in your words? |
+| 1 | Discover the domain | `ddd-ts-kit:discover-domain` | `docs/architecture/discovery.md` | Is this your business as you would tell it, with an example you gave for every rule? |
 | 2 | Find the bounded contexts | `ddd-ts-kit:bounded-contexts` | `docs/architecture/contexts.md` | Is each context one language and one owner, and is the core named? |
 | 3 | Write the glossaries | `ddd-ts-kit:glossary` | `docs/architecture/glossary.md` | Would a domain expert sign each definition? |
 | 4 | Draw the context map | `ddd-ts-kit:context-map` | `docs/architecture/context-map.md` | Does every arrow have a pattern, a contract and no cycle? |

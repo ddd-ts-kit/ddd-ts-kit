@@ -1,5 +1,5 @@
 [English](methodology.md) · **Français**
-<!-- translation-of: methodology.md sha256:113b2cf5468549f2 -->
+<!-- translation-of: methodology.md sha256:673462800e5bbaa6 -->
 
 # Méthodologie : d'une expression des besoins au code qui tourne
 
@@ -18,7 +18,7 @@ vraies.
 
 | Étape | Entrée | Artefact produit | Produit par | Finie quand |
 |---|---|---|---|---|
-| 1. Découvrir | expression des besoins, experts du domaine | `docs/architecture/discovery.md` | *skill* `discover-domain` (un *event storming* écrit) | chaque besoin apparaît comme une commande et un événement du domaine, et chaque désaccord est un point chaud listé |
+| 1. Découvrir | expression des besoins, experts du domaine | `docs/architecture/discovery.md` | *skill* `discover-domain` (un *event storming* écrit) | chaque besoin apparaît comme une commande et un événement du domaine, chaque règle a un exemple donné par le responsable, et chaque désaccord est un point chaud listé |
 | 2. Contextes | la chronologie de la découverte | `docs/architecture/contexts.md` | *skill* `bounded-contexts` | chaque contexte est un langage et un responsable, le cœur est nommé, chaque frontière est argumentée |
 | 3. Glossaires | les noms, les verbes et les faits de chaque contexte | `docs/architecture/glossary.md` avant l'amorçage, puis le `## Ubiquitous language` de chaque `CONTEXT.md` | *skill* `glossary` ; `generate ... --term` | un expert du domaine signerait chaque définition |
 | 4. Carte des contextes | les politiques et les modèles de lecture qui franchissent une frontière | `docs/architecture/context-map.md` (brouillon), puis `contexts.<name>.upstreams` dans la configuration et `docs/context-map.md` | *skill* `context-map` ; `ddd-ts-kit docs` | chaque flèche a un patron, un contrat et une raison, et il n'y a aucun cycle |
@@ -94,7 +94,7 @@ une projection, un acteur une permission.
 
 Le *skill* liste aussi les systèmes externes (ici : le fournisseur d'identité, les fournisseurs
 d'e-mail et de SMS) avec ce qui se passe quand chacun est en panne, et les règles entendues en
-chemin (« un praticien n'est jamais réservé deux fois »).
+chemin (« un praticien n'est jamais réservé deux fois »), chacune avec ses exemples.
 
 Marquez ensuite les points chauds (hot spots) : chaque endroit où deux personnes emploient un même
 mot différemment, ou où personne ne connaît la règle (« jusqu'à quand un client peut-il annuler
@@ -113,7 +113,7 @@ l'agent peut en poser :
 | 4. Relecture | « une journée de » chaque acteur principal, en prose | le responsable reconnaît son métier |
 
 Les exemples sont donnés par le responsable, jamais inventés : ils deviennent les lignes de règle
-des tranches (étape 6) et les critères d'acceptation des *stories*. La découverte consigne aussi,
+des tranches (étape 6), et une *story* les lit avant de poser ses questions. La découverte consigne aussi,
 dans les mots du métier, ce que le système doit tenir : qui voit quoi, ce qu'il garde sur des
 personnes, s'il doit dire qui a fait quoi, si les états passés se revoient, si plusieurs
 organisations l'utilisent, les volumes. L'étape 5 déduit de ces réponses le modèle
@@ -249,7 +249,8 @@ version courante, couvert par les suites de contrat du kit (Express, zod, Postgr
 Vitest, et RabbitMQ ou Redis seulement quand un *broker* ou un cache partagé est nécessaire). Un
 responsable sans préférence l'obtient sans avoir à choisir entre des noms qu'il ne connaît pas ;
 une équipe qui exploite déjà ou préfère un autre membre pris en charge (Fastify, Prisma, Kafka,
-Keycloak, ...) le dit une fois et l'obtient, à parité. Le tableau du *skill*
+Keycloak, ...) le dit une fois et l'obtient. Les quatre ORM sont écrits pour PostgreSQL ; une autre base est un
+adaptateur à écrire (`--orm custom`). Le tableau du *skill*
 (`plugin/skills/bootstrap/stack-criteria.md`) donne les deux colonnes.
 
 Commencez par le minimum qui fonctionne : aucun *broker* (le bus en mémoire derrière l'outbox),

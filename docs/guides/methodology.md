@@ -15,7 +15,7 @@ Strategic decisions belong to people; the tools make them explicit and keep them
 
 | Step | Input | Output artefact | Produced by | Done when |
 |---|---|---|---|---|
-| 1. Discover | statement of needs, domain experts | `docs/architecture/discovery.md` | skill `discover-domain` (a written event storming) | every need appears as a command and a domain event, and every disagreement is a listed hot spot |
+| 1. Discover | statement of needs, domain experts | `docs/architecture/discovery.md` | skill `discover-domain` (a written event storming) | every need appears as a command and a domain event, every rule has an example the owner gave, and every disagreement is a listed hot spot |
 | 2. Contexts | the discovery timeline | `docs/architecture/contexts.md` | skill `bounded-contexts` | each context is one language and one owner, the core is named, every boundary is argued |
 | 3. Glossaries | the nouns, verbs and facts of each context | `docs/architecture/glossary.md` before the bootstrap, then `## Ubiquitous language` of each `CONTEXT.md` | skill `glossary`; `generate ... --term` | a domain expert would sign each definition |
 | 4. Context map | policies and read models that cross a boundary | `docs/architecture/context-map.md` (draft), then `contexts.<name>.upstreams` in the config and `docs/context-map.md` | skill `context-map`; `ddd-ts-kit docs` | every arrow has a pattern, a contract and a reason, and there is no cycle |
@@ -86,7 +86,7 @@ downstream (step 4), a read model a query or a projection, an actor a permission
 
 The skill also lists the external systems (here: the identity provider, the email and SMS
 providers) with what happens when each is down, and the rules heard on the way ("a
-practitioner is never booked twice").
+practitioner is never booked twice"), each with its examples.
 
 Then mark the hot spots: every place where two people use one word differently, or where
 nobody knows the rule ("until when may a client cancel for free?"). A hot spot is a question
@@ -103,7 +103,7 @@ developer is asked facts of the business only, one question at a time where the 
 | 4. Read back | "a day of" each main actor, in prose | the owner recognises their business |
 
 The examples are given by the owner, never invented: they become the rule lines of the slices
-(step 6) and the acceptance criteria of the stories. The discovery also records, in the words of
+(step 6), and a story reads them before it asks its questions. The discovery also records, in the words of
 the business, what the system must hold: who sees what, what it keeps about persons, whether it
 must say who did what, whether past states are shown again, whether several organisations use
 it, the volumes. Step 5 infers the authorization model, the audit trail, the answers to a data
@@ -235,7 +235,8 @@ release, covered by the contract suites of the kit (Express, zod, PostgreSQL thr
 Vitest, and RabbitMQ or Redis only when a broker or a shared cache is needed). An owner with no
 preference gets it without being asked to choose between names they do not know; a team that
 already runs or prefers another supported member (Fastify, Prisma, Kafka, Keycloak, ...) says
-so once and gets that one, at parity. The table of the skill
+so once and gets that one. The four ORMs are written for PostgreSQL; another database is an
+adapter to write (`--orm custom`). The table of the skill
 (`plugin/skills/bootstrap/stack-criteria.md`) lists both columns.
 
 Start with the least that works: no broker (the in-memory bus behind the outbox), roles for

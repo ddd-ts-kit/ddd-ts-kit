@@ -8,19 +8,19 @@ strategic artefacts or the existing code, and write that reason down. Flags and 
 
 The default of each family is the member that is most used, maintained on a current release and
 covered by the contract suites of the kit: an owner with no preference gets it, and is never
-asked to choose between names they do not know. Every member below is supported at parity, so a
+asked to choose between names they do not know. Every member below is supported, so a
 preference is honoured when it is one of them:
 
 | Need | With no preference | Offered when the owner or the team prefers it |
 |---|---|---|
 | serve the API | Express | Fastify, Hono, NestJS |
 | check what comes in | zod | class-validator |
-| store | PostgreSQL through Drizzle | Prisma, TypeORM or Knex; MySQL, SQLite or MongoDB where the ORM reaches it |
+| store | PostgreSQL through Drizzle | Prisma, TypeORM or Knex, on PostgreSQL too: the generated adapters are written for it. Another database is `--orm custom`, an adapter to write (last paragraph) |
 | test | Vitest | Jest |
 | messages between services, only when one is needed | RabbitMQ | Kafka, NATS, Redis Streams |
 | shared cache and locks, only with several instances | Redis | |
 | sign users in | any OpenID Connect provider already in place | Keycloak, hosted by the team, when there is none; Passport |
-| files | none, then the S3 protocol | a local directory |
+| files | a local directory while developing (`--storage local`) | the S3 protocol of any provider (`s3`); `none` when the system receives no file |
 | logs | JSON lines on the standard output | pino, winston |
 | incidents | none | Sentry or GlitchTip |
 
@@ -54,8 +54,8 @@ the business. Read it before asking anything:
 
 | The owner said | Flag |
 |---|---|
-| rights follow the job (sales sees all, a customer their own orders by role) | `--authz rbac` |
-| someone sees only their own, their team's, or what was shared with them | `--authz rebac` |
+| rights follow the job alone: everyone of one role sees and does the same | `--authz rbac` |
+| someone sees only their own things, their team's, or what was shared with them | `--authz rebac` |
 | a right depends on an amount, a department, a time | `--authz abac` |
 | the system keeps something about a person | `--privacy on` |
 | it must say who did what | `--audit on` |
@@ -66,8 +66,8 @@ the business. Read it before asking anything:
 ## Asked, when the artefacts do not answer
 
 Ask in one batch, each with the recommended value and what it costs to change later. To an owner
-who is not a developer, ask the question of the first column of the table above instead, and
-take the recommended value of the rest yourself, recorded under `## Decisions` of the plan as
+who is not a developer, ask only what the discovery left unanswered, in the words of the first
+column of "Inferred from the discovery", and take the recommended value of the table below yourself, recorded under `## Decisions` of the plan as
 provisional, with what replacing it would touch.
 
 | Question | Flag | Criteria |

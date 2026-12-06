@@ -115,5 +115,5 @@ that difference is what the next step needs. No class, no table, no technical no
 Put this to the owner, after the read back of pass 4: **is this your business as you would
 tell it, does every rule have an example you gave, and is every disagreement listed as a hot
 spot?** On a yes, the next step is `ddd-ts-kit:bounded-contexts`. The rules and their examples
-are what `ddd-ts-kit:plan-slices` writes under each slice and what a story turns into
-acceptance criteria: they are not asked again.
+are what `ddd-ts-kit:plan-slices` writes under each slice, and what a story reads before it
+asks: they are not asked again.
