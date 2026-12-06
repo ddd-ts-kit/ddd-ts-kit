@@ -126,6 +126,13 @@ describe('merge-trunk: a merge left to a person, then --continue', () => {
     const refund = '| US1.03 | billing | slice | Refund invoice | generate command | US1.01 | billing | done |';
 
     resolveBoth(root);
+    write(root, SLICES, `${BOTH_KEPT[SLICES]}${refund.replace('done', 'todo')}\n`);
+    git(root, 'add', SLICES);
+
+    expect(goOn(root, '--continue').stdout).toContain(
+      'stopped: the merge lost 1 line(s), row(s) or test(s), and 2 row(s) of the merged slices share their number',
+    );
+
     write(root, SLICES, `${BOTH_KEPT[SLICES]}${refund}\n`);
     git(root, 'add', SLICES);
 

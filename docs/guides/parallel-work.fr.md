@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:4a5d25233c92b926 -->
+<!-- translation-of: parallel-work.md sha256:881051d3758ba09a -->
 
 # Travailler en parallèle sans collisions
 
@@ -217,8 +217,8 @@ résultat non commité : une ligne ajoutée par un côté qui manque au résulta
 l'arrête (sortie 1), avec `file:line` et le côté d'où la rétablir (`git show ORIG_HEAD:<file>`
 pour cette branche). Ce que la branche principale a elle-même supprimé ou remplacé depuis la base,
 dans un fichier que la branche n'a pas touché depuis qu'elle l'a quittée, est son changement, pas une
-perte. Un numéro que le `slices.md` fusionné donne à deux lignes, quand aucun des deux côtés ne le
-faisait (deux branches l'ont chacune donné à une ligne à elles, et chacune passait `plan-waves`
+perte. Un numéro que le `slices.md` fusionné donne à deux lignes, quand aucun côté ne le
+faisait à lui seul (deux branches l'ont chacune donné à une ligne à elles, et chacune passait `plan-waves`
 seule), l'arrête aussi, avec l'endroit de chacune dans le fichier et le côté d'où elle vient : donnez à
 chacune son propre numéro, y compris dans les lignes qui en dépendent. `--accept-lost` ne
 l'accepte pas. Une suppression voulue : `merge-trunk --continue --accept-lost`, qui la

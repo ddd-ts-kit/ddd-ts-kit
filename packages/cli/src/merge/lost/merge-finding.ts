@@ -37,4 +37,6 @@ export interface MergeFinding {
    */
   readonly side: 'ours' | 'theirs' | 'both' | 'result';
   readonly text: string;
+  /** For `row-id-twice`, the id the rows share. */
+  readonly id?: string;
 }

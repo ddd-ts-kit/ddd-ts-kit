@@ -108,21 +108,72 @@ describe('verify-merge, a row id the merged slices carry twice', () => {
     ]);
   });
 
-  it('holds the error while a later commit only moves the rows, and reads it as repaired once a row has its own number', () => {
+  it('holds the error while a later commit moves or rewords the rows, and reads it as renumbered once a row has its own number', () => {
     const root = sameNumberOnBothSides();
+    const since = ['--since', 'main'];
 
     mergeWith(root, { [SLICES]: table(ISSUE, PAY, CANCEL) });
     commit(root, { [SLICES]: table(row('US1.00', 'Open account'), ISSUE, PAY, CANCEL) }, 'docs: a row above');
 
-    expect(cli(root, 'verify-merge', '--since', 'main').code).toBe(1);
+    expect(cli(root, 'verify-merge', ...since).code).toBe(1);
+
+    commit(root, { [SLICES]: table(ISSUE, PAY, row('US1.02', 'Void invoice')) }, 'docs: one title reworded');
+
+    expect(cli(root, 'verify-merge', ...since).code).toBe(1);
+    expect(found(root, since).length).toBe(2);
+
+    commit(
+      root,
+      { [SLICES]: table(ISSUE, row('US1.02', 'Settle invoice'), row('US1.02', 'Void invoice')) },
+      'docs: both',
+    );
+
+    expect(cli(root, 'verify-merge', ...since).code).toBe(1);
+    expect(found(root, since).length).toBe(2);
 
     commit(root, { [SLICES]: table(ISSUE, PAY, row('US1.03', 'Cancel invoice')) }, 'docs: its own number');
 
-    expect(cli(root, 'verify-merge', '--since', 'main').code).toBe(0);
+    const renumbered = cli(root, 'verify-merge', ...since);
 
-    expect(found(root, ['--since', 'main'], 'repaired')).toEqual([
+    expect(renumbered.code).toBe(0);
+    expect(renumbered.stdout).toContain('renumbered since (HEAD gives each row its own number):');
+    expect(renumbered.stdout).not.toContain('repaired since');
+
+    expect(found(root, since, 'repaired')).toEqual([
       'row-id-twice 4 ours #US1.02 Pay invoice',
       'row-id-twice 5 theirs #US1.02 Cancel invoice',
     ]);
+  });
+
+  it('reports an id a side already gave twice once the result gives it to a row of each side', () => {
+    const settle = row('US1.02', 'Settle invoice');
+
+    const root = mergeRepository({
+      base: { [SLICES]: table(ISSUE) },
+      ours: { [SLICES]: table(ISSUE, PAY, settle) },
+      theirs: { [SLICES]: table(ISSUE, CANCEL) },
+    });
+
+    mergeWith(root, { [SLICES]: table(ISSUE, PAY, CANCEL) });
+
+    expect(found(root, ['HEAD'])).toEqual([
+      'row-id-twice 4 ours #US1.02 Pay invoice',
+      'row-id-twice 5 theirs #US1.02 Cancel invoice',
+    ]);
+  });
+
+  it('leaves alone the id a side alone gave twice, and the rows without id', () => {
+    const settle = row('US1.02', 'Settle invoice');
+
+    const root = mergeRepository({
+      base: { [SLICES]: table(ISSUE) },
+      ours: { [SLICES]: table(ISSUE, PAY, settle) },
+      theirs: { [SLICES]: table(ISSUE, row('', 'Cancel invoice')) },
+    });
+
+    mergeWith(root, { [SLICES]: table(ISSUE, PAY, settle, row('', 'Cancel invoice'), row('', 'Refund invoice')) });
+
+    expect(cli(root, 'verify-merge', 'HEAD').code).toBe(0);
+    expect(found(root, ['HEAD'])).toEqual([]);
   });
 });

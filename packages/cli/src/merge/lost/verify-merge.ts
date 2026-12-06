@@ -130,15 +130,16 @@ function laterKeys(repo: MergeRepository, merge: MergeToVerify): Set<string> | u
 
 /**
  * A finding at HEAD is the same one when it points at the same place of a side; a marker, in the
- * same file; a row whose id is given twice, on whatever line of the result it stands now.
+ * same file; a row whose id is given twice, while the result gives that id twice, whatever its
+ * rows say now and wherever they stand.
  */
-function keyOf({ kind, file, line, text }: MergeFinding): string {
+function keyOf({ kind, file, line, text, id }: MergeFinding): string {
   if (kind === 'conflict-marker') {
     return `${kind}|${file}`;
   }
 
   if (kind === 'row-id-twice') {
-    return `${kind}|${file}|${text}`;
+    return `${kind}|${file}|${id}`;
   }
 
   return `${kind === 'rewritten' || kind === 'superseded' ? 'lost-line' : kind}|${file}|${line}|${text}`;

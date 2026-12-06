@@ -96,18 +96,19 @@ function checkedAndCommitted(context: MergeContext, state: MergeState, options: 
   return committed(context, checked);
 }
 
-/** Why the findings of the gate stop the merge: what it lost first, then the row ids it gives twice. */
+/** Why the findings of the gate stop the merge: what it lost, the row ids it gives twice, or both. */
 function findingsStop({ errors }: LostLines): { why: string; next: string } | undefined {
   const twice = errors.filter(({ kind }) => kind === 'row-id-twice').length;
   const lost = errors.length - twice;
 
-  if (lost > 0) {
-    return { why: `the merge lost ${lost} line(s), row(s) or test(s)`, next: NEXT_STEPS.lostLines };
-  }
+  const reasons = [
+    ...(lost === 0 ? [] : [`the merge lost ${lost} line(s), row(s) or test(s)`]),
+    ...(twice === 0 ? [] : [`${twice} row(s) of the merged slices share their number`]),
+  ];
 
-  return twice === 0
+  return reasons.length === 0
     ? undefined
-    : { why: `${twice} row(s) of the merged slices share their number`, next: NEXT_STEPS.rowNumbers };
+    : { why: reasons.join(', and '), next: lost > 0 ? NEXT_STEPS.lostLines : NEXT_STEPS.rowNumbers };
 }
 
 /**

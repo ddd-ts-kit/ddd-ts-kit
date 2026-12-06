@@ -161,7 +161,7 @@ export const WORK_NOTES: readonly Note[] = [
       'deleted gone from the result, a row of slices.md done on one side and no longer done or',
       'gone, a test title or a spec file of one side gone, a migration of one side whose',
       'description (name without number and working-) the result lacks, a conflict marker, a',
-      'row id of slices.md the result gives to two rows when no side did (no trailer accepts it);',
+      'row id of slices.md the merge gives to two rows, one side alone not (no trailer accepts it);',
       'warnings: a line one side removed brought back, a line one side wrote where the other',
       'changed the same lines or deleted the file (the merge chose), a line the merge replaced',
       'by lines of its own. Derived files, files a tool says it wrote, migrations, lockfiles',

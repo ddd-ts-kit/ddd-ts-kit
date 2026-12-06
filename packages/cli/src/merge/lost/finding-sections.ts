@@ -34,7 +34,14 @@ export function findingSections(findings: Findings): string[] {
     ),
     ...section('warnings (check that the result keeps the intent of both sides)', findings.warnings),
     ...section('accepted (Lost-Accepted)', findings.accepted),
-    ...section('repaired since (HEAD has them again)', findings.repaired ?? []),
+    ...section(
+      'repaired since (HEAD has them again)',
+      (findings.repaired ?? []).filter(({ kind }) => kind !== 'row-id-twice'),
+    ),
+    ...section(
+      'renumbered since (HEAD gives each row its own number)',
+      (findings.repaired ?? []).filter(({ kind }) => kind === 'row-id-twice'),
+    ),
   ];
 }
 
