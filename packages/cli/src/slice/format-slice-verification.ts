@@ -12,12 +12,18 @@ const MIGRATIONS_BLOCK =
 /** The verification of a slice as a short report: each step, what failed with its cause, then what to do next. */
 export function formatSliceVerification(verification: SliceVerification): string {
   const { check, context, since } = verification;
-  const checked = check.errorCount === 0 ? 'ok' : `${check.errorCount} error(s)`;
+  const before = check.before?.length ?? 0;
+
+  const checked = [
+    check.errorCount === 0 ? 'ok' : `${check.errorCount} error(s)`,
+    ...(check.warningCount > 0 ? [`${check.warningCount} warning(s)`] : []),
+    ...(before > 0 ? [`${before} finding(s) the base already had, listed apart`] : []),
+  ];
 
   return [
     ...step('regenerate', verification.regenerate),
-    `check (changed since ${since}): ${checked}${check.warningCount > 0 ? `, ${check.warningCount} warning(s)` : ''}`,
-    ...(check.violations.length > 0 ? indented(formatCheck(check, 'text')) : []),
+    `check (changed since ${since}): ${checked.join(', ')}`,
+    ...(check.violations.length + before > 0 ? indented(formatCheck(check, 'text')) : []),
     ...step(`tests of ${context}`, verification.tests),
     ...mergesLines(verification),
     ...nearTheLimitLines(verification),

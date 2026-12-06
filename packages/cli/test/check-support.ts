@@ -22,6 +22,8 @@ export interface CheckJson {
   readonly suppressed: number;
   readonly files: number;
   readonly violations: readonly ReportedViolation[];
+  /** Compared with a base: what the base already reported, apart. */
+  readonly before?: readonly ReportedViolation[];
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

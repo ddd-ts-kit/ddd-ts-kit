@@ -1,3 +1,4 @@
+import { forkOf } from './fork-of';
 import { runGit } from './run-git';
 
 /** A renamed file counts under both its names, and `-z` gives every name as it is on disk, never quoted. */
@@ -17,10 +18,6 @@ export function changedFiles(directory: string, since?: string): ReadonlySet<str
   return committed === undefined || modified === undefined || untracked === undefined
     ? undefined
     : new Set([...committed, ...modified, ...untracked]);
-}
-
-function forkOf(directory: string, since: string): string {
-  return runGit(directory, ['merge-base', since, 'HEAD'])?.trim() ?? since;
 }
 
 function namesOf(directory: string, args: readonly string[]): string[] | undefined {

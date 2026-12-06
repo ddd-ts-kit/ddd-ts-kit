@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { apartFromBase } from '../check/commands/apart-from-base';
 import { changedSince } from '../check/commands/changed-since';
 import { citedRemovals } from '../citations/cited-removals';
 import { runCheck } from '../check/engine/run-check';
-import { summarize } from '../check/engine/summarize';
 import { loadProject } from '../check/project/load-project';
 import { CliError } from '../cli-error';
 import { isRecord } from '../config/values/is-record';
@@ -23,7 +23,8 @@ const SCRIPTS = ['regenerate', 'test'];
 
 /**
  * The steps that close a slice before its commit, in one run: the derived files regenerated,
- * the architecture rules on the files changed since `since` (new ones included), the specs of
+ * the architecture rules on the files changed since `since` (new ones included; what the base
+ * already reported is listed apart and fails nothing), the specs of
  * the context, the merges of the branch since `since` (what one of them lost is reported but does
  * not fail the slice in this version: the check reaches projects as a warning first); then the
  * changed files near the size limit and the paths to stage. Every step runs, so that one answer
@@ -39,9 +40,10 @@ export function verifySlice({ root, config, context, since, sinceCommit }: Slice
   const project = loadProject(root);
   const run = runCheck(project, { rules: [] });
 
-  const check = summarize(
+  const check = apartFromBase(
     run.violations.filter((violation) => changed.has(violation.file)),
     run,
+    { root, commit: sinceCommit, rules: [] },
   );
 
   const tests = runScript({ root, manager, script: 'test', args: [context] });
