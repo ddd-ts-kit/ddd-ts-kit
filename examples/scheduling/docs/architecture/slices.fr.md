@@ -1,12 +1,15 @@
 [English](slices.md) · **Français**
-<!-- translation-of: slices.md sha256:bb982de31c803fd6 -->
+<!-- translation-of: slices.md sha256:7d71b42b6c364381 -->
 
 # Tranches
 
-La colonne « Commencer par » contient des commandes du générateur sans leur lanceur : dans cet
-exemple, elles sont exécutées avec `node scripts/gen.mjs <command>` (le
-`npx ddd-ts-kit generate <command> --json` du kit, mesuré). Un cas d'usage dont les mots ne sont pas encore dans le glossaire les ajoute avec
-`--term "<Term>=<meaning>"`. Responsables : `conductor` (le chef d'orchestre), `platform`, ou le
+La colonne « Commencer par » contient les commandes du générateur telles que le kit les écrit et
+les lit, chacune entière entre accents graves (`generate command scheduling ...`, sans
+`npx ddd-ts-kit` ni `--json`) : `plan-waves` les liste et `prepare-row` les exécute. Dans cet
+exemple, une commande passe par `node scripts/kit.mjs generate <kind> ...` (la CLI du kit,
+sérialisée et mesurée), ou par `node scripts/gen.mjs <kind> ...`, qui ajoute lui-même `generate`
+et `--json` et affiche un résumé. Un cas d'usage dont les mots ne sont pas encore dans le
+glossaire les ajoute avec `--term "<Term>=<meaning>"`. Responsables : `conductor` (le chef d'orchestre), `platform`, ou le
 *worker* d'un contexte (scheduling en a deux : `scheduling-calendar` et `scheduling-appointment`,
 sur des agrégats différents).
 

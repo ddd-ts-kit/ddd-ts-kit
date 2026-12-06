@@ -2,8 +2,11 @@
 
 # Slices
 
-`Start with` holds generator commands without the runner: in this example they are run with
-`node scripts/gen.mjs <command>` (the kit's `npx ddd-ts-kit generate <command> --json`, measured).
+`Start with` holds the generator commands as the kit writes and reads them, each whole between
+backquotes (`generate command scheduling ...`, without `npx ddd-ts-kit` and `--json`): `plan-waves`
+lists them and `prepare-row` runs them. In this example a command runs through
+`node scripts/kit.mjs generate <kind> ...` (the kit's CLI, serialised and measured), or
+`node scripts/gen.mjs <kind> ...`, which adds `generate` and `--json` itself and prints a summary.
 A use case whose words are not in the glossary yet adds them with `--term "<Term>=<meaning>"`.
 Owners: `conductor`, `platform`, or the worker of a context (scheduling has two: `scheduling-calendar`
 and `scheduling-appointment`, on different aggregates).
