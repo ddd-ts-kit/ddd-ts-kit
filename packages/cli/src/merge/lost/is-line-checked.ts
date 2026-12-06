@@ -1,5 +1,5 @@
 import { isDerived } from '../../derived/is-derived';
-import { SLICES_FILE } from '../../progress/read-slices';
+import { isPlanFile } from '../../progress/plan-files/is-plan-file';
 import type { MergeRepository } from './merge-repository';
 
 const LOCKFILES = new Set([
@@ -22,7 +22,7 @@ const LOCKFILES = new Set([
 /**
  * Whether the lines of a path are compared. Left out: the kit's working files, the derived files
  * (a merge takes either side and regenerates them), the migrations (checked by description), the
- * lockfiles and the slices file (checked by rows).
+ * lockfiles and the files of the plan (checked by rows).
  */
 export function isLineChecked(file: string, repo: MergeRepository): boolean {
   const { prefix } = repo;
@@ -33,6 +33,6 @@ export function isLineChecked(file: string, repo: MergeRepository): boolean {
     /(?:^|\/)\.ddd-ts-kit\//.test(file) ||
     /(?:^|\/)migrations\//.test(file) ||
     LOCKFILES.has(name) ||
-    (inProject !== undefined && (inProject === SLICES_FILE || isDerived(inProject, repo)))
+    (inProject !== undefined && (isPlanFile(inProject) || isDerived(inProject, repo)))
   );
 }

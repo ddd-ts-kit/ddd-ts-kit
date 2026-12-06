@@ -34,7 +34,7 @@ describe('status', () => {
     expect(status.code).toBe(0);
     expect(status.stdout).toContain('Next: no docs/architecture/plan.md');
     expect(status.stdout).toContain('The recommended path starts with step 1, discover the domain, before any code');
-    expect(status.stdout).toContain('Slices: no docs/architecture/slices.md');
+    expect(status.stdout).toContain('Slices: no docs/architecture/slices/<code>.md nor docs/architecture/slices.md');
     expect(cli(root, 'status', '--json').json()).toMatchObject({ next: null, slices: null });
   });
 
@@ -54,7 +54,7 @@ describe('status', () => {
     const slices = jsonAt(cli(root, 'status', '--json').json(), 'slices');
 
     expect(slices).toMatchObject({
-      file: 'docs/architecture/slices.md',
+      files: ['docs/architecture/slices.md'],
       byStatus: { done: ['1'], 'in progress': ['2'], todo: ['3', '4'] },
       byOwner: {
         billing: { todo: ['3'] },

@@ -1,5 +1,5 @@
 [English](methodology.md) · **Français**
-<!-- translation-of: methodology.md sha256:9605ea5cfb05ed4c -->
+<!-- translation-of: methodology.md sha256:d7714f27284ee323 -->
 
 # Méthodologie : d'une expression des besoins au code qui tourne
 
@@ -23,7 +23,7 @@ vraies.
 | 3. Glossaires | les noms, les verbes et les faits de chaque contexte | `docs/architecture/glossary.md` avant l'amorçage, puis le `## Ubiquitous language` de chaque `CONTEXT.md` | *skill* `glossary` ; `generate ... --term` | un expert du domaine signerait chaque définition |
 | 4. Carte des contextes | les politiques et les modèles de lecture qui franchissent une frontière | `docs/architecture/context-map.md` (brouillon), puis `contexts.<name>.upstreams` dans la configuration et `docs/context-map.md` | *skill* `context-map` ; `ddd-ts-kit docs` | chaque flèche a un patron, un contrat et une raison, et il n'y a aucun cycle |
 | 5. *Stack* et amorçage | les contraintes de l'équipe et de l'exploitation ; les trois brouillons | `stack` dans `ddd-ts-kit.config.json`, le squelette du projet, le *pipeline*, un ADR par choix débattu | *skill* `bootstrap` (lancé par une personne), `ddd-ts-kit init`, `generate adr` | `npm run verify` est vert sur le projet vide, et il est commité |
-| 6. Planifier | les commandes et les requêtes de l'étape 1 | `docs/architecture/slices.md` | *skill* `plan-slices` | chaque tranche peut être construite et fusionnée seule, dans cet ordre |
+| 6. Planifier | les commandes et les requêtes de l'étape 1 | `docs/architecture/slices/<code>.md` | *skill* `plan-slices` | chaque tranche peut être construite et fusionnée seule, dans cet ordre |
 | 7. Construire | une tranche | domaine, gestionnaire, adaptateur, route, leurs *specs* ; un *commit* par tranche | *skill* `use-case` (qui utilise `scaffold`), ou `parallel-work` pour plusieurs *workers* | il ne reste aucun `TODO(domain)` ni aucun `it.todo` dans la tranche |
 | 8. Vérifier | le changement | une porte verte | `npm run verify`, *skill* `quality-gate` | chaque contrôle passe sans nouvelle désactivation |
 | 9. Documenter | le *diff* des documents générés | carte des contextes, la `## Reference` de chaque `CONTEXT.md`, OpenAPI, AsyncAPI, catalogue, ADR | `ddd-ts-kit docs`, `npm run docs:generate`, *skill* `document` | `docs --check` ne signale rien de périmé |
@@ -297,7 +297,7 @@ les tests. Ordonnez-les par contexte de sorte que chacune soit démontrable :
 `npx ddd-ts-kit list` montre ce qui existe par contexte (`describe <context>` donne un contexte en
 entier : cas d'usage, routes, événements, ports, politiques), si bien que le plan est la
 différence entre cette sortie et les listes de l'étape 1. Le *skill* `plan-slices` l'écrit dans
-`docs/architecture/slices.md`, et `npx ddd-ts-kit status` le relit : la prochaine étape de
+`docs/architecture/slices/<code>.md`, et `npx ddd-ts-kit status` le relit : la prochaine étape de
 `docs/architecture/plan.md`, les tranches par statut et par responsable, et ce qui reste à écrire
 dans chaque contexte.
 

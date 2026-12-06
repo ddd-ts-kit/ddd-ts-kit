@@ -1,6 +1,6 @@
 import { STORED_EVENTS_LOCK } from '../check/event-sourcing/stored-events-lock-file';
 import { isDerivedInMerge } from './is-derived-in-merge';
-import { SLICES_FILE } from '../progress/read-slices';
+import { isPlanFile } from '../progress/plan-files/is-plan-file';
 import { CLIENTS_DIRECTORY } from '../sdk/clients-directory';
 import type { MergeRepository } from './lost/merge-repository';
 
@@ -9,7 +9,7 @@ import type { MergeRepository } from './lost/merge-repository';
  * - `derived`: written again by `regenerate`, the trunk's side is taken;
  * - `client-manifest`: the package.json of a generated client, the trunk's side at the higher version;
  * - `mixed`: a document whose generated regions take the trunk's side, the rest is a person's;
- * - `slices`: the slices file, merged row by row;
+ * - `slices`: a file of the plan, merged row by row;
  * - `drizzle-meta`: the journal and snapshots of drizzle-kit, the trunk's side, then the replay;
  * - `lockfile`: the trunk's side, then an install when the branch changed package.json;
  * - `stored-events`: the stored-events lock, the union of both sides;
@@ -38,7 +38,7 @@ export function classifyConflict(file: string, repo: MergeRepository): ConflictC
     return 'source';
   }
 
-  if (inProject === SLICES_FILE) {
+  if (isPlanFile(inProject)) {
     return 'slices';
   }
 

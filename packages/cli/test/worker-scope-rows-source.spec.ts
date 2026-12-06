@@ -75,7 +75,7 @@ describe('worker-scope --rows on a worktree that exists', () => {
     const refused = scopeOf('7.01,9.99');
 
     expect(refused.code).toBe(2);
-    expect(refused.stderr).toContain('Row #9.99 is not in docs/architecture/slices.md of the worktree');
+    expect(refused.stderr).toContain('Row #9.99 is not in the plan of the worktree');
     expect(refused.stderr).toContain('--worktree <its path>');
   });
 
@@ -83,6 +83,6 @@ describe('worker-scope --rows on a worktree that exists', () => {
     const refused = scopeOf('9.99');
 
     expect(refused.code).toBe(2);
-    expect(refused.stderr).toContain('Row #9.99 is not in docs/architecture/slices.md.');
+    expect(refused.stderr).toContain('Row #9.99 is not in the plan.');
   });
 });

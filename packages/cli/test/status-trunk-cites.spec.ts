@@ -92,7 +92,13 @@ describe('status, on a row not done that a commit of the trunk cites', () => {
     const slices = jsonAt(cli(root, 'status', '--json').json(), 'slices');
 
     expect(jsonAt(slices, 'citedOnTrunk')).toEqual([
-      { id: 'M1.02', status: 'in progress', commit: cancelled.slice(0, 7), subject: CANCELLED },
+      {
+        id: 'M1.02',
+        status: 'in progress',
+        file: 'docs/architecture/slices.md',
+        commit: cancelled.slice(0, 7),
+        subject: CANCELLED,
+      },
     ]);
 
     expect(jsonAt(slices, 'landedNotDone')).toEqual([]);

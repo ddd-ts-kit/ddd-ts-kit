@@ -107,8 +107,8 @@ function rowsLines(sections: readonly PageSection[]): string[] {
     '## Rows of the plan',
     '',
     cited.size === 0
-      ? 'No title cites a row of `docs/architecture/slices.md` yet: a title opens with the row it serves and the criterion it proves, `#US5.02 AC1 ...`.'
-      : 'The rows of `docs/architecture/slices.md` the titles of this page cite, and how many titles cite each: each rule line of a row has its title.',
+      ? 'No title cites a row of the plan (`docs/architecture/slices/`) yet: a title opens with the row it serves and the criterion it proves, `#US5.02 AC1 ...`.'
+      : 'The rows of the plan (`docs/architecture/slices/`) the titles of this page cite, and how many titles cite each: each rule line of a row has its title.',
     ...(cited.size === 0 ? [] : ['', '| Row | Titles |', '|---|---|']),
     ...[...cited]
       .sort(([left], [right]) => left.localeCompare(right, 'en', { numeric: true }))

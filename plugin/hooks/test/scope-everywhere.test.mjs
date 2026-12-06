@@ -654,6 +654,7 @@ test('from the checkout of the conductor a builder runs the checks of the kit th
     'npx ddd-ts-kit init --force --dry-run',
     'npx ddd-ts-kit apply-moves --since 0.114.1 --dry-run',
     'npx ddd-ts-kit kernel-entries --dry-run --json',
+    'npx ddd-ts-kit story-check US5 --dry-run --json',
   ]) {
     assert.equal(run('pre-bash', bash(conductor, command, agent)).output, undefined, command);
   }
@@ -663,6 +664,7 @@ test('from the checkout of the conductor a builder runs the checks of the kit th
     'npx ddd-ts-kit init --kept',
     'npx ddd-ts-kit apply-moves --since 0.114.1',
     'npx ddd-ts-kit kernel-entries',
+    'npx ddd-ts-kit story-check US5',
     'npx ddd-ts-kit docs',
     'npx ddd-ts-kit docs --check --stored-events',
     'npx ddd-ts-kit lint --fix',

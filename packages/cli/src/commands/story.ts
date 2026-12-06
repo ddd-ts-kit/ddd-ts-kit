@@ -22,7 +22,13 @@ export const storyCommand = defineCommand({
     const root = args.projectRoot;
     const story = storyAsked(root, args.positionals[0]);
     const gate = args.text('gate');
-    const phases = readStoryPhases(new Workspace(root, false), story, readSlices(new Workspace(root, false)) ?? []);
+
+    const phases = readStoryPhases(
+      new Workspace(root, false),
+      story,
+      readSlices(new Workspace(root, false), { archived: true }) ?? [],
+    );
+
     const met = phases.filter((phase) => gate === 'close' || phase.gate === 'build').every((phase) => phase.met);
 
     io.out(

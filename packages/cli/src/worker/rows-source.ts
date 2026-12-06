@@ -1,16 +1,16 @@
-import { readSlices, SLICES_FILE } from '../progress/read-slices';
+import { readSlices } from '../progress/read-slices';
 import { Workspace } from '../workspace';
 
 /** The checkout the rows of a worker are read in, and what to say when it is not the one the command ran in. */
 export interface RowsSource {
   readonly workspace: Workspace;
-  /** The slices file as a refusal names it: with its worktree when it is not the one of this checkout. */
+  /** The plan as a refusal names it: with its worktree when it is not the one of this checkout. */
   readonly file: string;
   readonly notes: readonly string[];
 }
 
 /**
- * Where the rows asked for are read: the slices file of the checkout the command runs in, or, when
+ * Where the rows asked for are read: the plan of the checkout the command runs in, or, when
  * it lacks one of them that the worktree the worker builds in has, the one of that worktree. The
  * rows of a branch are written there before they reach the checkout of the conductor.
  */
@@ -29,19 +29,19 @@ export function rowsSource(root: string, worktree: string | undefined, ids: read
     return here;
   }
 
-  const file = `${SLICES_FILE} of the worktree ${worktree}`;
+  const file = `the plan of the worktree ${worktree}`;
   const named = found.map((id) => `#${id}`).join(', ');
 
   return { workspace: there, file, notes: [`Rows read from ${file}: this checkout does not have ${named} yet.`] };
 }
 
-/** The rows of one checkout, read in its own slices file. */
+/** The rows of one checkout, read in its own plan. */
 export function rowsOf(root: string): RowsSource {
-  return { workspace: new Workspace(root, false), file: SLICES_FILE, notes: [] };
+  return { workspace: new Workspace(root, false), file: 'the plan', notes: [] };
 }
 
 function missingFrom(ws: Workspace, ids: readonly string[]): string[] {
-  const known = new Set((readSlices(ws) ?? []).map((row) => row.id));
+  const known = new Set((readSlices(ws, { archived: true }) ?? []).map((row) => row.id));
 
   return ids.filter((id) => !known.has(id));
 }

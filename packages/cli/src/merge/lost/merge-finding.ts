@@ -3,8 +3,8 @@
  * side that added a lost line, the result for a conflict marker.
  *
  * - `lost-line`: a line one side added or both kept, missing from the result;
- * - `row-not-done`, `row-lost`: a row of the slices file done on one side and not in the result, or gone;
- * - `row-id-twice`: a row of the slices file of the result whose id another of its rows carries, while no
+ * - `row-not-done`, `row-lost`: a row of a file of the plan done on one side and not in the result, or gone;
+ * - `row-id-twice`: a row of the plan of the result whose id another of its rows carries, while no
  *   side carried it that many times: `file:line` points at the result, the side is where the row came from;
  * - `test-lost`, `spec-deleted`: the title of a test, or a whole spec file, of one side missing from the result;
  * - `file-deleted`: a file neither side deleted, gone from the result with lines no other file has;

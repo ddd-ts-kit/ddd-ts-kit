@@ -186,7 +186,8 @@ export const SCRIPT_MANAGERS = ['npm', 'pnpm', 'yarn', 'bun'];
 // checks (`check` without `--baseline`, `lint` without `--fix`, `docs --check` without
 // `--stored-events`, `affected` without `--run`), the acceptance read without `--lock`, a briefing,
 // the place of a worker or a generator read without running it, and what an upgrade reads before
-// it writes: `doctor`, `init --diff` or `--dry-run`, `apply-moves` and `kernel-entries` under `--dry-run`.
+// it writes: `doctor`, `init --diff` or `--dry-run`, `apply-moves` and `kernel-entries` under `--dry-run`;
+// `story-check` under `--dry-run` too (KIT_SAYS_ONLY).
 const KIT_READS = new Set([
   'list',
   'describe',
@@ -194,7 +195,6 @@ const KIT_READS = new Set([
   'status',
   'stories',
   'story',
-  'story-check',
   'todo',
   'check',
   'lint',
@@ -205,8 +205,14 @@ const KIT_READS = new Set([
   'affected',
   'doctor',
 ]);
-// The commands of an upgrade that write unless one of these options is given, each as the kit reads it.
-const KIT_SAYS_ONLY = { init: ['--diff', '--dry-run'], 'apply-moves': ['--dry-run'], 'kernel-entries': ['--dry-run'] };
+// The commands that write unless one of these options is given, each as the kit reads it: those of an
+// upgrade, and `story-check`, which archives the plan of a story it closes.
+const KIT_SAYS_ONLY = {
+  init: ['--diff', '--dry-run'],
+  'apply-moves': ['--dry-run'],
+  'kernel-entries': ['--dry-run'],
+  'story-check': ['--dry-run'],
+};
 // The options by which a check of the kit writes: the baseline, a fix, the record of the stored events, a script run.
 const KIT_WRITING_OPTIONS = /^--(?:baseline|fix|stored-events|run)(?:=|$)/;
 

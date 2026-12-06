@@ -8,7 +8,7 @@ the branch with `npx ddd-ts-kit merge-trunk` (`--cwd <worktree>` from outside it
 merge from the newest commit of the branch the trunk holds (a first row already squash-merged, a
 branch it was stacked on), settles the derived files (the `package.json` of a client at the higher
 of both versions), generated regions and registries, the rows
-of `slices.md`, the drizzle-kit journal and the lockfile itself, and leaves each source or test
+of the plan (`slices/<code>.md`, `slices.md`), the drizzle-kit journal and the lockfile itself, and leaves each source or test
 hunk in a merge in progress with what each side did there (exit 1). Where both sides added a
 table, a model or a function at one place of a generated region, each is kept whole; one both
 wrote differently is one hunk that holds each version whole: write the one declaration that
@@ -25,7 +25,7 @@ both sides, never by taking one side of a source file or a test (`-X theirs`, `-
 `checkout --theirs` erase the other side without a conflict, and the guard refuses them to a
 sub-agent), `git add` it, then `npx ddd-ts-kit merge-trunk --continue`: it replays the
 migrations, regenerates, runs `verify-merge` on the result and commits only once no line, row
-or test is lost and no row id of `slices.md` is given twice (a removal decided on purpose: `--continue --accept-lost`; `--abort` undoes, and restores the derived files the kit regenerated). On Prisma it also runs `npm run db:client` when the merge changed a schema, so the test database is current. When the trunk moved since the merge started, `--continue` says so: it concludes the commit of the first run, so run `merge-trunk` again after it.
+or test is lost and no row id of the plan is given twice (a removal decided on purpose: `--continue --accept-lost`; `--abort` undoes, and restores the derived files the kit regenerated). On Prisma it also runs `npm run db:client` when the merge changed a schema, so the test database is current. When the trunk moved since the merge started, `--continue` says so: it concludes the commit of the first run, so run `merge-trunk` again after it.
 `verify-merge` also fails, `--warn` included, on a migration of the branch that sorts before the
 last one of the trunk (a working one aside) or that the drizzle-kit journal does not list: it
 names both migrations and the command, `merge-trunk` under drizzle-kit, `merge-trunk --to-land`

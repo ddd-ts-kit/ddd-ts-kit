@@ -1,6 +1,6 @@
 import { runGit } from '../../commit/run-git';
 import { rowIdsTwice } from './row-ids-twice';
-import { SLICES_FILE } from '../../progress/read-slices';
+import { isPlanFile } from '../../progress/plan-files/is-plan-file';
 import { changedPaths } from './changed-paths';
 import { commitOf } from '../../commit/commit-of';
 import { conflictMarkers } from './conflict-markers';
@@ -68,12 +68,12 @@ function findingsAt(
   const sides: MergeSides = { base: read(base), ours: read(ours), theirs: read(theirs), result: read(at.result) };
   const fork = runGit(repo.top, ['merge-base', ours, theirs])?.trim() ?? '';
   const forked = fork === '' ? sides.base : read(fork);
-  const slices = `${repo.prefix}${SLICES_FILE}`;
+  const plans = paths.filter((file) => file.startsWith(repo.prefix) && isPlanFile(file.slice(repo.prefix.length)));
 
   const findings = [
     ...lineFindings(linesOf(sides, repo), changesOf(repo.top, merge, at.result), new Set(merge.kitWritten ?? [])),
-    ...keptRows(sides, slices, forked.get(slices)),
-    ...rowIdsTwice(sides, slices),
+    ...keptRows(sides, plans, forked),
+    ...rowIdsTwice(sides, plans),
     ...lostTests(sides),
     ...deletedSpecs(sides),
     ...lostMigrations(sides),

@@ -302,13 +302,13 @@ rule id named here is unknown to the CLI, or when a skill has no row.
 
 | Skill | Deterministic control behind it | Gap |
 |---|---|---|
-| `start` | `ddd-ts-kit status` reads `docs/architecture/plan.md` and `slices.md` and names the next step; the guard reminds the workflow at session start | the shape of `plan.md` is read, not checked |
+| `start` | `ddd-ts-kit status` reads `docs/architecture/plan.md` and `slices/<code>.md` and names the next step; the guard reminds the workflow at session start | the shape of `plan.md` is read, not checked |
 | `discover-domain` | none of its own: `docs/architecture/discovery.md` is read by the next steps, not checked | strategic truth is not checkable, as the [methodology](methodology.md) says |
 | `bounded-contexts` | `context/no-cycle`, `context/extractable`, `tree/context-doc` (every context has its `CONTEXT.md`), `docs --check` | the classification of a context is read, not judged |
 | `glossary` | the generator refuses a name the glossary does not hold; `language/glossary-term`, `language/declared-vocabulary`, `language/no-technical-name` | |
 | `context-map` | `context/no-cycle`, `context/declared-relationship`, `context/published-language-only`, `context/published-language-is-a-contract`, the context map regenerated and compared by `docs --check` | |
 | `bootstrap` | `init` writes a project green under `npm run verify`; `config/valid`; `doctor --strict` | |
-| `plan-slices` | `status`, `story-check` and `worker-scope --rows` read the rows of `slices.md` and refuse an unknown one; `plan-waves` replays the generator commands of the rows and refuses a name whose words the glossary does not define, any command the generator refuses, with its refusal under the row, and a row that builds on what a row it does not wait for generates; `verify-slice` | the order of the rows is advised (`plan-waves`), never refused |
+| `plan-slices` | `status`, `story-check` and `worker-scope --rows` read the rows of `slices/<code>.md` and refuse an unknown one; `plan-waves` replays the generator commands of the rows and refuses a name whose words the glossary does not define, any command the generator refuses, with its refusal under the row, and a row that builds on what a row it does not wait for generates; `verify-slice` | the order of the rows is advised (`plan-waves`), never refused |
 | `parallel-work` | the worker guard (`.ddd-ts-kit/worker.json`: a write outside the context is refused, by the editor tools and by the shell), `verify-merge`, `merge-trunk`, `status --workers` | |
 | `intent` | `story-scope --from` refuses an intent whose status is not `accepted`; the `## Origin` block of the story, which `story --gate close` requires | the content of an intent is read by people, not checked |
 | `story` | `story --gate build` and `--gate close`, the guard in the worktree of a story (no code before the design review and the lock), `acceptance --lock`, `test/acceptance-black-box`, the `acceptance-judge` agent | the design pass of `story-check` holds names, not behaviour |

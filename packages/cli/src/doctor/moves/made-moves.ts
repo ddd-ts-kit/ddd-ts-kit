@@ -15,30 +15,31 @@ export interface WaitingMove {
 export interface MadeMoves {
   /** The moves the project waits for, in the order of the table. */
   readonly waiting: readonly WaitingMove[];
-  /** The sources written again, by their path, each with the names of the moves made in it. */
-  readonly rewritten: ReadonlyMap<string, { readonly text: string; readonly moves: readonly string[] }>;
+  /** The files written again, by their path, each with the names of the moves made in it; no text for a file removed. */
+  readonly rewritten: ReadonlyMap<string, { readonly text: string | undefined; readonly moves: readonly string[] }>;
 }
 
 /**
- * Makes, in memory, each move of the versions after `since` that has a rewrite, one after the
- * other on the sources the one before left. What is left of a move is what its places still find
+ * Makes, in memory, each move of the versions after `since` that has a rewrite or moves files,
+ * one after the other on the files the one before left. What is left of a move is what its places still find
  * in the project as rewritten: `doctor --since` and `apply-moves` read one list.
  */
 export function madeMoves(project: ProjectFiles, since: string): MadeMoves {
   const moves = UPGRADE_MOVES.filter(({ version }) => newerThan(version, since));
-  const rewritten = new Map<string, { text: string; moves: string[] }>();
+  const rewritten = new Map<string, { text: string | undefined; moves: string[] }>();
   let written = project;
 
-  for (const { name, rewrite } of moves) {
-    if (rewrite === undefined) {
-      continue;
-    }
+  for (const { name, rewrite, files } of moves) {
+    const texts = [
+      ...(rewrite === undefined
+        ? []
+        : written.sources.map((source) => [source.file, rewrite(source), source.text] as const)),
+      ...[...(files?.(written) ?? [])].map(([file, text]) => [file, text, written.textOf(file)] as const),
+    ];
 
-    for (const source of written.sources) {
-      const text = rewrite(source);
-
-      if (text !== source.text) {
-        rewritten.set(source.file, { text, moves: [...(rewritten.get(source.file)?.moves ?? []), name] });
+    for (const [file, text, before] of texts) {
+      if (text !== before) {
+        rewritten.set(file, { text, moves: [...(rewritten.get(file)?.moves ?? []), name] });
       }
     }
 

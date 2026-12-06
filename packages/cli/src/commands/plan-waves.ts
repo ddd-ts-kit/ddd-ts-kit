@@ -6,7 +6,10 @@ import { planWaves } from '../plan/plan-waves';
 import { readyNow } from '../plan/ready-now';
 import { replayPlan } from '../plan/replay-plan';
 import type { WavePlan } from '../plan/wave-plan';
-import { readSlices, SLICES_FILE } from '../progress/read-slices';
+import { namedPlan } from '../progress/plan-files/named-plan';
+import { planFiles } from '../progress/plan-files/plan-files';
+import { THE_PLAN } from '../progress/plan-files/plan-places';
+import { readSlices } from '../progress/read-slices';
 import type { Slice } from '../progress/slice';
 import { Workspace } from '../workspace';
 import { defineCommand } from './command';
@@ -15,7 +18,7 @@ import type { Io } from './io';
 import { stdoutJson } from '../json/stdout-json';
 
 /**
- * Orders the rows of the slices file not done, of the project or of one context, in waves cut
+ * Orders the rows of the plan not done, of the project or of one context, in waves cut
  * into batches of one or two rows, with the command that briefs each batch and the order of the
  * merges. Exits 1, without waves, while a cycle, an unknown dependency, a row without owner or a row whose id or context is not one a command can carry
  * keeps the rows from being ordered, or while a planned command, replayed in a copy of the
@@ -29,11 +32,12 @@ export const planWavesCommand = defineCommand({
   options: { ready: { type: 'boolean' } },
   run(args, io) {
     const root = args.projectRoot;
-    const rows = readSlices(new Workspace(root, false));
+    const ws = new Workspace(root, false);
+    const rows = readSlices(ws, { archived: true });
 
     if (rows === undefined) {
       throw new CliError(
-        `${SLICES_FILE} has no slices table.`,
+        `No file of the plan, ${THE_PLAN}, has a slices table.`,
         'Plan the slices first (the skill ddd-ts-kit:plan-slices writes the table), then run plan-waves again.',
       );
     }
@@ -43,7 +47,12 @@ export const planWavesCommand = defineCommand({
     const plan = withReplay(
       root,
       rows,
-      planWaves(rows, { context, contexts: Object.keys(readConfig(root).config.contexts), trunk: resolvedTrunk(root) }),
+      planWaves(rows, {
+        context,
+        contexts: Object.keys(readConfig(root).config.contexts),
+        trunk: resolvedTrunk(root),
+        file: namedPlan(planFiles(ws)),
+      }),
     );
 
     const shown = args.flag('ready') ? readyNow(plan) : plan;
@@ -82,7 +91,7 @@ function contextOf(rows: readonly Slice[], asked: string | undefined): string | 
   const contexts = [...new Set(rows.map((row) => row.context))].sort();
 
   if (!contexts.includes(asked)) {
-    throw new CliError(`No row of ${SLICES_FILE} is in the context "${asked}".`, `Use one of: ${contexts.join(', ')}.`);
+    throw new CliError(`No row of the plan is in the context "${asked}".`, `Use one of: ${contexts.join(', ')}.`);
   }
 
   return asked;

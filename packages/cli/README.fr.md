@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:10663fe1e3d425c8 -->
+<!-- translation-of: README.md sha256:704d8be53a0b7666 -->
 
 # ddd-ts-kit
 
@@ -977,7 +977,7 @@ Next, in this order: the language of the context first, then the business decisi
 | `process` (`process-manager`) | `<context> <Name> [--module <module>]` | `application/processes/<name>.process.ts` (son état, `processName`, `timeoutJob`, `isState`, une première étape qui arme une échéance, une étape qui y met fin à temps, l'étape de l'échéance), `application/background/<name>-timeout.background-job.ts`, qui livre ses expirations au moyen de `ProcessRunner`, et les *specs* des deux (`givenProcess`, la file de l'application de test sur tsyringe, une file et un *runner* en mémoire sur les bus de test sinon) |
 | `acl` | `<context> <upstreamOrSystemName> [--module <module>]` | traducteur dans `infrastructure/anti-corruption/`, qui refuse tout enregistrement (`undecided`) tant que sa correspondance n'est pas écrite, *spec* |
 | `e2e` | `<context> <UseCaseName> [--event <eventType> \| --job <JobName>]` | `test/e2e/<use-case>.e2e.spec.ts` qui pilote la route du cas d'usage : 401 sans identifiant de connexion, 403 sans la permission, le statut documenté avec elle (tant que le cas d'usage refuse encore, tel que généré, les scénarios qui l'atteignent sont tenus par `pending(...)` de `@ddd-ts-kit/testing/e2e`, qui les fait échouer une fois le cas d'usage écrit : on le retire alors) ; pour une commande, un test de plus vérifie la trace de la requête HTTP, exacte sur les noms et la structure, avec `installTestTracing()` et `expectSpanTree(storyOf(trace), [...])` de `@ddd-ts-kit/tracing/testing` (`POST /invoices`, puis `command IssueInvoiceCommand`, puis `repository InvoiceRepository.save`, et après lui, pour une commande qui donne naissance à un agrégat né avec `--birth`, `unit-of-work before-commit` et `domain-event <name>` de son événement de naissance, une note nommant ce qui y réagit déjà). Un cas d'usage qu'aucune route n'atteint, lancé par un gestionnaire d'événement d'intégration du contexte, reçoit une spec qui publie l'événement de l'amont, construit depuis sa déclaration, avec `application.publish([event])`, attend `application.settled()` et laisse des `it.todo` pour ce qu'un client observe (les routes `GET` du contexte, ou les événements qu'il publie, avec `collectEvents`) ; le gestionnaire qui envoie `<UseCase>Command` est cherché dans `application/integration/handlers/`, et `--event billing.invoice.issued` nomme l'événement quand des gestionnaires de plusieurs l'envoient, ou quand le gestionnaire ne l'envoie pas encore. Un cas d'usage dont seul un *job* envoie la commande reçoit un test par *job* : `await application.runJob('<context>.<job>')` pour un *job* planifié (`application/scheduling/`), et, pour un *job* en arrière-plan (`application/background/`), la requête qui le met en file laissée à écrire, `const ran = await application.runDueJobs()`, qui exécute ce qui est échu dans les files comme le ferait le *worker*, et la vérification que le *job* est parmi `ran` ; chacun attend ensuite `application.settled()`. `--job VoidInvoice` nomme un seul *job*, par sa classe ou par le nom sous lequel il s'exécute (`billing.void-invoice`), y compris pour un cas d'usage qu'une route atteint, et écrit `test/e2e/<use-case>-<job>.e2e.spec.ts`. Demande la route, ce gestionnaire, ou un *job* qui envoie la commande |
-| `acceptance` | `<story> ["<title>"]` | `test/acceptance/<story>.acceptance.spec.ts`, écrit avant le code : un `it.todo` par critère d'acceptation de `docs/architecture/stories/<story>.md`, ou par ligne de tranche de l'histoire dans `docs/architecture/slices.md` quand elle n'en énonce aucun |
+| `acceptance` | `<story> ["<title>"]` | `test/acceptance/<story>.acceptance.spec.ts`, écrit avant le code : un `it.todo` par critère d'acceptation de `docs/architecture/stories/<story>.md`, ou par ligne de tranche de l'histoire dans `docs/architecture/slices/<code>.md` quand elle n'en énonce aucun |
 | `policy` | `<context> <Name> --permission <aggregate>.<action> [--module <module>]` | `application/authorization/<name>.policy.ts`, qui refuse tout le monde tant que sa règle n'est pas écrite, *spec* ; les cas d'usage générés de sa permission sont réécrits pour l'interroger, la naissance d'un agrégat sur l'agrégat qu'elle construit, une requête sur ce qu'elle a lu, un gestionnaire qui refuse encore par un `TODO(domain)` là où il l'interrogera ; déclaré : la classe porte `@Policy(permission, { name })` et rien d'autre n'est écrit ; explicite : l'enregistrement dans `platform/auth/authorization/access-policies.ts` |
 | `gateway` | `<context> <upstreamContext> <Name> [--module <module>]` | le contrat de lecture dans le langage publié de l'amont (`<name>.contract.ts`, une classe abstraite et le jeton de la valeur de l'amont), le port `application/ports/<name>-gateway.port.ts`, un adaptateur dans le processus dans `infrastructure/external/` lié `.as('gateway')`, un *fake*, une suite de contrat ; le contrat est lié à un refus (`undecided`, sous un `TODO(platform)` que `todo` liste) tant que l'implémentation de l'amont n'est pas liée ; refusé sauf si l'amont est déclaré |
 | `adapter` | `<context> <Port> [--kind external\|gateway\|simulated] [--decorators] [--module <module>]` | `infrastructure/external/remote-<port>.adapter.ts` pour un port existant, sa *spec*, et sur tsyringe sa liaison `builder.bind(<Port>).toClass(Remote<Port>).as(<kind>).with(ownPolicy(retry(...), timeout(...)))` ; avec `--decorators`, sur toute *stack*, la classe porte `@Retry` et `@Timeout` de `@ddd-ts-kit/aspects/decorators` sur son unique méthode sortante et est liée `.with(ownPolicy())`. Explicite : un port déjà lié, ou le câblage manuel, reçoit une note au lieu d'une liaison. Déclaré : la classe porte `@Adapter(<Port>, { kind, aspects })`, ou `@Gateway(<Port>, { aspects })` dans `remote-<port>.gateway.ts` avec `--kind gateway`, et un port qui a déjà un adaptateur déclaré est refusé. Avec `--kind simulated` : `infrastructure/external/simulated-<port>.adapter.ts` et sa *spec*, une classe du code de production qui répond dans la mémoire du processus comme le système extérieur répondrait, pour un environnement dont le fournisseur est simulé ; elle ne porte aucune politique (`--decorators` est refusé), est déclarée `@Adapter(<Port>, { kind: 'external' })` ou liée `.toClass(Simulated<Port>).as('external')`, et alterne avec l'adaptateur distant, un par port |
@@ -1223,7 +1223,7 @@ Régénère ce qui dérive de la configuration et du code, et rien d'autre :
   par l'équipe garde ses lignes, le bloc ajouté à leur suite ; sans aucun propriétaire, rien
   n'est écrit.
 
-`--behaviour` n'écrit que les pages de `docs/behaviour/`, tout autre document généré laissé tel quel : c'est ce que lance le *hook* de pre-commit quand une *spec*, une source sous `src/` ou `ddd-ts-kit.config.json` est indexée, car une source peut faire passer une *spec* sous un autre titre (le cas d'usage qu'envoie sa route, la permission que décide sa *policy*) sans qu'aucune *spec* ne change ; avec `--check`, seules ces pages sont comparées. Une page se lit comme une spécification. Elle s'ouvre sur un titre par cas d'usage du contexte, la commande ou la requête dans les mots qui décrivent la *spec* de son *handler* (`Cancel invoice (command)`), qui réunit les règles de son *handler*, de sa *policy* (nommée d'après lui, ou qui décide la permission qu'il exige ; une *policy* que plusieurs cas d'usage partagent énonce ses règles sous le premier, `shared with ...`, et est nommée sous les autres), de son contrôleur ou de sa route, de son lecteur, de sa *spec* de bout en bout (`test/e2e/<use-case>.e2e.spec.ts`, `<use-case>-<behaviour>`, ou nommée d'après sa route) et des scénarios d'acceptation qui citent une ligne que ses titres sont seuls à citer (une ligne que deux cas d'usage citent laisse le scénario sur la page de l'application). Suit un titre par partie du modèle (agrégat, entité, *value object*, machine à états, service du domaine, événement du domaine, erreur), puis un par réaction (*handlers* d'événements et d'intégration, *publishers*, projections, *process managers*, *jobs*), puis chaque *spec* qui n'entre dans aucun, sous son répertoire. Sous chaque titre viennent les règles écrites pour le projet, puis, dans une sous-liste `Generated by the kit`, chacun sous le `describe` de sa *spec*, les titres identiques mot pour mot à un titre qu'un *template* de *spec* du kit écrit pour une *spec* de ce rôle, ses noms substitués (`saves the invoice and answers its identifier`, `is refused to an actor who does not hold the permission invoice.cancel`), pour que l'œil aille à ce que le projet a ajouté ; une règle planifiée (`it.todo`) vient en dernier dans chaque liste, y compris les génériques qu'un générateur a plantées. `docs/behaviour/application.md` garde les *specs* de `test/` qui ne servent aucun cas d'usage : les parcours, l'architecture, les scénarios qui ne citent aucune ligne d'un cas d'usage. Les lignes du plan et le critère qui ouvrent un titre, tels que `test/title-states-a-rule` demande de les écrire (`#US5.02 AC1 ...`), sont montrés avant la règle (`` `#US5.02 AC1` a customer places an order ``), et chaque page finit par `Rows of the plan` : chaque ligne que ses titres citent et le nombre de titres qui la citent, pour qu'un relecteur vérifie que chaque ligne de règle d'une ligne de `docs/architecture/slices.md` a son titre.
+`--behaviour` n'écrit que les pages de `docs/behaviour/`, tout autre document généré laissé tel quel : c'est ce que lance le *hook* de pre-commit quand une *spec*, une source sous `src/` ou `ddd-ts-kit.config.json` est indexée, car une source peut faire passer une *spec* sous un autre titre (le cas d'usage qu'envoie sa route, la permission que décide sa *policy*) sans qu'aucune *spec* ne change ; avec `--check`, seules ces pages sont comparées. Une page se lit comme une spécification. Elle s'ouvre sur un titre par cas d'usage du contexte, la commande ou la requête dans les mots qui décrivent la *spec* de son *handler* (`Cancel invoice (command)`), qui réunit les règles de son *handler*, de sa *policy* (nommée d'après lui, ou qui décide la permission qu'il exige ; une *policy* que plusieurs cas d'usage partagent énonce ses règles sous le premier, `shared with ...`, et est nommée sous les autres), de son contrôleur ou de sa route, de son lecteur, de sa *spec* de bout en bout (`test/e2e/<use-case>.e2e.spec.ts`, `<use-case>-<behaviour>`, ou nommée d'après sa route) et des scénarios d'acceptation qui citent une ligne que ses titres sont seuls à citer (une ligne que deux cas d'usage citent laisse le scénario sur la page de l'application). Suit un titre par partie du modèle (agrégat, entité, *value object*, machine à états, service du domaine, événement du domaine, erreur), puis un par réaction (*handlers* d'événements et d'intégration, *publishers*, projections, *process managers*, *jobs*), puis chaque *spec* qui n'entre dans aucun, sous son répertoire. Sous chaque titre viennent les règles écrites pour le projet, puis, dans une sous-liste `Generated by the kit`, chacun sous le `describe` de sa *spec*, les titres identiques mot pour mot à un titre qu'un *template* de *spec* du kit écrit pour une *spec* de ce rôle, ses noms substitués (`saves the invoice and answers its identifier`, `is refused to an actor who does not hold the permission invoice.cancel`), pour que l'œil aille à ce que le projet a ajouté ; une règle planifiée (`it.todo`) vient en dernier dans chaque liste, y compris les génériques qu'un générateur a plantées. `docs/behaviour/application.md` garde les *specs* de `test/` qui ne servent aucun cas d'usage : les parcours, l'architecture, les scénarios qui ne citent aucune ligne d'un cas d'usage. Les lignes du plan et le critère qui ouvrent un titre, tels que `test/title-states-a-rule` demande de les écrire (`#US5.02 AC1 ...`), sont montrés avant la règle (`` `#US5.02 AC1` a customer places an order ``), et chaque page finit par `Rows of the plan` : chaque ligne que ses titres citent et le nombre de titres qui la citent, pour qu'un relecteur vérifie que chaque ligne de règle d'une ligne de `docs/architecture/slices/<code>.md` a son titre.
 
 `--stored-events` enregistre aussi dans `stored-events.lock.json` la forme de chaque version d'un
 événement stocké déclarée dans les codecs de `infrastructure/persistence/`, sans jamais réécrire
@@ -1615,12 +1615,12 @@ dans chaque `CONTEXT.md`.
 ## status, todo
 
 ```
-ddd-ts-kit status [--workers | --ready]
+ddd-ts-kit status [--workers | --ready] [--archived]
 ddd-ts-kit todo [<context>] [--brief]
 ```
 
-`status` affiche la ligne `Next:` de `docs/architecture/plan.md`, les lignes de
-`docs/architecture/slices.md` par statut et par responsable, et par contexte les `TODO(domain)`,
+`status` affiche la ligne `Next:` de `docs/architecture/plan.md`, les lignes du plan par statut
+et par responsable, et par contexte les `TODO(domain)`,
 `TODO(platform)` et `it.todo` restants, puis ceux hors des contextes. Un fichier manquant n'est
 pas une erreur ; un `ddd-ts-kit.config.json` manquant en est une : avant `init`, `status` refuse avec le
 code 2, nomme `init` et n'imprime aucune demi-réponse. Quand le plan est à l'étape 7 (la construction), la ligne `Next:` est déduite des lignes (la prochaine ligne prête sur le tronc, ou `7 build done` quand toutes sont faites) et la ligne du plan est affichée à côté, `planNext` dans `--json`. Chaque ligne qui n'est pas faite dit si elle peut commencer : prête sur le tronc
@@ -1635,23 +1635,35 @@ marqueurs qui peuvent garder une telle story ouverte passent par git blame, un a
 *commit* du tronc cite l'identifiant est nommée avec le plus récent de ces *commits*, pour que son
 statut soit mis à jour :
 `#M1.02 is in progress while the trunk cites it in 3f9c2a1 "feat(billing): cancel an invoice":
-set it done in docs/architecture/slices.md, or say why it is not`. Le *trailer* est lu comme le
+set it done in docs/architecture/slices/M1.md, or say why it is not`. Le *trailer* est lu comme le
 kit l'écrit, sur le *commit* qui clôt sa ligne (la commande de *commit* qu'affiche `verify-slice`).
 Le tronc est la base que la copie de travail enregistre (`.ddd-ts-kit/worker.json`, sinon
 `.ddd-ts-kit/story.json`), sinon origin/HEAD, sinon origin/main, sinon la branche locale main ou
-master. Son historique est lu depuis le *commit* qui y a ajouté `docs/architecture/slices.md`,
+master. Son historique est lu depuis le *commit* qui y a ajouté le premier fichier du plan,
 dont aucun *commit* plus ancien ne peut citer une ligne : un `git log` trouve ce *commit*, un autre
 lit les *trailers*. Un *commit* de la seule branche courante ne compte pas. Un projet hors de git,
-sans *commit*, ou dont le tronc n'a pas le fichier des tranches, n'a pas cette ligne. `--json` affiche
+sans *commit*, ou dont le tronc n'a aucun fichier du plan, n'a pas cette ligne.
+
+Le plan est un fichier par story ou par jalon, `docs/architecture/slices/<code>.md` (`US5.md` pour
+les lignes `US5.*`), chacun avec les huit colonnes et les lignes de règle sous son tableau, et
+`docs/architecture/slices.md` quand le projet l'a encore, lu comme avant : chaque commande qui lit
+le plan lit ces fichiers comme un seul, une traduction (`US5.fr.md`) laissée de côté, et un
+identifiant que deux lignes portent à travers eux est dit utilisé deux fois. Le plan d'une story
+que `story-check` a close est dans `docs/architecture/slices/archive/` : `status` n'en liste les
+lignes qu'avec `--archived`, et les lit quand même comme des lignes faites qu'une dépendance nomme
+et comme des identifiants qu'une nouvelle ligne ne peut pas reprendre ; `plan-waves`,
+`worker-scope`, `cited --rows`, `story` et `acceptance` résolvent aussi un identifiant archivé. Un
+projet dont le plan tient en un fichier passe à un fichier par story avec
+`npx ddd-ts-kit apply-moves --since <version>`. `--json` affiche
 `{ next, planNext, slices, remaining }` :
 `next` et `slices` valent `null` quand leur fichier manque, `slices` contient
-`{ file, rows, byStatus, byOwner, duplicates, unscoped, unclosed }`, `unclosed` valant
+`{ files, rows, byStatus, byOwner, duplicates, unscoped, unclosed }`, `files` les fichiers du plan lus, `unclosed` valant
 `[{ story, markers, command }]`, une ligne non faite portant
 `ready: 'trunk' | 'branch' | 'waiting'` et `waitingFor` (ses dépendances non faites),
 `landedNotDone` les lignes non marquées terminées arrivées sur le tronc avec la branche d'un
-*worker*, chacune `{ id, commit }` (dite `#<id> landed on the trunk (<commit>) but is not marked
+*worker*, chacune `{ id, commit, file }` (dite `#<id> landed on the trunk (<commit>) but is not marked
 done`), et `citedOnTrunk` les autres lignes non faites qu'un *commit* du tronc cite, chacune
-`{ id, status, commit, subject }`, `commit` étant son *hash* court,
+`{ id, status, file, commit, subject }`, `file` le fichier du plan qui porte la ligne, `commit` étant son *hash* court,
 `remaining` un `{ context, domain, platform, test }` par contexte, et un avec un `context` vide
 pour ce qui reste hors d'eux.
 
@@ -1695,7 +1707,7 @@ texte entier.
 ddd-ts-kit plan-waves [<context>] [--ready]
 ```
 
-Ordonne les lignes de `docs/architecture/slices.md` qui ne sont pas `done`, pour une construction
+Ordonne les lignes du plan (`docs/architecture/slices/<code>.md`) qui ne sont pas `done`, pour une construction
 répartie entre des *workers*. La vague 1 porte les lignes dont toutes les dépendances sont faites ;
 la vague n les lignes dont les dépendances sont faites ou dans des vagues antérieures, de sorte
 qu'une ligne n'attend jamais une ligne de sa propre vague. Chaque vague est découpée en lots : un
@@ -1796,7 +1808,7 @@ ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
 ```
 
 Les scénarios d'acceptation de chaque story (`test/acceptance/<story>.acceptance.spec.ts`, écrits
-par `generate acceptance <story>`) face à ses lignes de `docs/architecture/slices.md` et aux
+par `generate acceptance <story>`) face à ses lignes de `docs/architecture/slices/<code>.md` et aux
 critères de `docs/architecture/stories/<story>.md` : les lignes et les critères que chaque
 scénario nomme dans son titre (`#US5.02 AC1 ...`), les scénarios restant à écrire (`it.todo`),
 ceux enveloppés dans `pending(...)` jusqu'à ce que leur code soit construit, et ce qui est
@@ -1839,7 +1851,7 @@ A customer cancels an order after it was shipped, and the order is still marked 
 - test/unit/cancel-order.handler.spec.ts
 ```
 
-Une telle story n'a besoin d'aucune ligne de `slices.md` ni de spec d'acceptation :
+Une telle story n'a besoin d'aucune ligne de `slices/<code>.md` ni de spec d'acceptation :
 `acceptance FIX-412` lit chaque fichier listé et prend l'empreinte de chacun de ses `it` ou
 `test` comme celle d'un scénario. `--gate written` tient que chaque fichier listé existe et
 contient au moins un test (un `it.todo` reste à écrire ; un test que le lanceur met de côté est
@@ -1873,11 +1885,11 @@ FIX-412  fix, 2 regression specs, locked
 ## story-check
 
 ```
-ddd-ts-kit story-check <code> [--strict]
+ddd-ts-kit story-check <code> [--strict] [--dry-run]
 ```
 
-Dit si une story ou un jalon peut être clos : chacune de ses lignes de
-`docs/architecture/slices.md` est `done` (les autres sont listées avec leur statut), et il ne reste
+Dit si une story ou un jalon peut être clos : chacune de ses lignes du
+plan est `done` (les autres sont listées avec leur statut), et il ne reste
 aucun marqueur qui lui appartient. `<code>` est le début des identifiants de ses lignes,
 l'identifiant sans son dernier `.<numéro>` : `M1` pour `M1.01`, `M1.02`, `US5` pour `US5.03` (un
 `#` devant est ignoré).
@@ -1934,16 +1946,24 @@ reference » ; il bloque la story quand la configuration dit `agents.profile: re
 branche pour un plus ancien. Trois appels git au plus, sur les *commits* qui touchent un tel
 fichier.
 
-Elle ne lit que les fichiers et git. Elle sort avec 0 quand la story peut être close (une ligne,
+Une fois que la story peut être close, elle déplace son plan dans l'archive, dans l'arbre de
+travail pour le *commit* qui clôt la story : `docs/architecture/slices/<code>.md` vers
+`docs/architecture/slices/archive/<code>.md` avec `git mv` (un renommage sur le disque quand git ne
+suit pas le fichier), ou, pour une story dont les lignes sont encore dans `slices.md` ou partagent
+un fichier avec une autre story, ses lignes et leurs lignes de règle sorties vers ce fichier de
+l'archive ; chaque lien relatif est réécrit depuis sa nouvelle place, et la sortie dit le
+déplacement (`Archived: moved ...`). `--dry-run` le dit (`Would archive: ...`) et ne déplace rien.
+Une story déjà archivée est lue là, et ne déplace rien. Sinon elle ne lit que les fichiers et git. Elle sort avec 0 quand la story peut être close (une ligne,
 puis les marqueurs listés sans bloquer, s'il y en a), 1 quand quelque chose la garde ouverte,
 chaque marqueur bloquant avec la raison pour laquelle il est à elle (`names #M1.01`,
 `written by a782a19 Slice: M1.02`, `no other open story in payments`), son `file:line` et sa
 correction (le traiter, ou l'écarter par un enregistrement de décision,
 `npx ddd-ts-kit generate adr "<title>"`, puis supprimer le marqueur), chaque nom de sa conception
 que le code n'a pas avec son `fichier:ligne` dans la revue, chaque *commit* sans sa référence de
-changement, et 2 sur un code qu'aucune ligne ne porte ou sans tableau des tranches. `--json`
-affiche
-`{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose }`,
+changement, et 2 sur un code qu'aucune ligne ne porte, l'archive comptée, ou sans tableau des tranches.
+`--json` affiche
+`{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose, archive? }`,
+`archive` valant `{ from, to, how: 'file' | 'rows', moved }` une fois qu'elle peut être close,
 chaque marqueur valant `{ kind, context, file, line, text, attribution: { by, rows, commit? } }`,
 avec `why`, `sharedWith` et `fix` dans `markers` et `unattributed` ; `by` vaut `text`, `commit`,
 `worker` ou `none` ; chaque nom de `design` valant `{ row, document, line, cited, kind, why, fix }` ;
@@ -2015,7 +2035,7 @@ ddd-ts-kit measures [--since <date>] [--story <code>] [--by-author] [--format te
 
 Ce que la boucle d'une *story* coûte et laisse, lu dans l'historique git de la branche courante
 (`git log`, rien d'autre) et dans les fichiers de `docs/architecture/` (les *stories*, les revues,
-les intentions sous `intents/`, les incidents sous `incidents/`, `slices.md`) et de
+les intentions sous `intents/`, les incidents sous `incidents/`, `slices/<code>.md`) et de
 `test/acceptance/` (les verrous et les verdicts) : les indicateurs que le
 [playbook du cycle de vie AI-native d'Anthropic](https://cdn.prod.website-files.com/6889473510b50328dbb70ae6/6aba736348bdf4f08183f463_AI%20Native%20SDLC%20Playbook_designv2%20(1).pdf)
 nomme pour chacune de ses pratiques, dans les termes du kit. Une ligne par *story* de
@@ -2189,7 +2209,7 @@ branche, une étiquette ou un *commit* : `origin/main` ; par défaut la branche 
 `.ddd-ts-kit/worker.json` (`{ context, rows, base, baseCommit, branch }`, `baseCommit` étant le
 *commit* que nomme la base à ce moment ; `init` ignore `.ddd-ts-kit/`), et
 affiche la consigne du *worker* : son périmètre, les générateurs qu'il peut lancer, ses tranches
-d'après `docs/architecture/slices.md` (par défaut le premier lot que `plan-waves` découpe pour le
+d'après `docs/architecture/slices/<code>.md` (par défaut le premier lot que `plan-waves` découpe pour le
 contexte, une ou deux lignes encore à faire sur un agrégat, avec une note qui nomme le `--rows` du
 lot suivant), son budget de tours, les langages publiés qu'il consomme, et la
 base comme tronc de ses vérifications (`check --changed-since <base>`). `--rows 4.15,4.16` ne
@@ -2272,7 +2292,7 @@ ddd-ts-kit story [<story>] [--gate build|close]
 ```
 
 Où en est une story, phase par phase, et l'étape suivante : sa spécification et ses critères
-(`docs/architecture/stories/<story>.md`), ses lignes dans `slices.md`, une section de revue de
+(`docs/architecture/stories/<story>.md`), ses lignes dans `slices/<code>.md`, une section de revue de
 conception par ligne non faite (`docs/architecture/reviews/<story>.md`, `## #<id>`), son
 acceptation écrite et verrouillée, ses lignes faites sans marqueur à elle, son acceptation qui
 passe, son tronc fusionné, son `## Origin` (`From:` et `Built with:`), son `## Report` avec
@@ -2333,7 +2353,7 @@ ddd-ts-kit cited [<context>] [--rows <id,...>] [--base <ref>] [--removed-since <
 
 Les noms que la conception des lignes non terminées cite comme du code et que le code n'a pas. La
 conception d'une ligne, ce sont ses cellules `Slice` et `Start with` et ses lignes de règles dans
-`docs/architecture/slices.md`, la section d'un fichier Markdown de `docs/architecture/` dont le
+`docs/architecture/slices/<code>.md`, la section d'un fichier Markdown de `docs/architecture/` dont le
 titre nomme la ligne (jusqu'au titre suivant de même niveau), un fichier qui la nomme dans son
 texte (le fichier entier), et un fichier vers lequel pointe sa ligne de règles ; un fichier écrit
 avant l'amorçage et une traduction à côté de son original sont laissés de côté. Un nom est un
@@ -2377,7 +2397,7 @@ $ npx ddd-ts-kit cited analytics --rows M1.37 --base HEAD
 Names of the design of #M1.37 that HEAD does not have (checked at d2bb88de):
 - docs/architecture/briefings/analytics.md:18 `VerifyOccupancy`: removed by eefe4d21 (2026-10-10, "refactor(example): compute analytics occupancy at read time from one row per appointment (#5)") (#M1.37)
 - docs/architecture/briefings/analytics.md:33 `VerifyOccupancy`: removed by eefe4d21 (2026-10-10, "refactor(example): compute analytics occupancy at read time from one row per appointment (#5)") (#M1.37)
-- docs/architecture/slices.md:49 `VerifyOccupancy`: removed by eefe4d21 (2026-10-10, "refactor(example): compute analytics occupancy at read time from one row per appointment (#5)") (#M1.37)
+- docs/architecture/slices/M1.md:43 `VerifyOccupancy`: removed by eefe4d21 (2026-10-10, "refactor(example): compute analytics occupancy at read time from one row per appointment (#5)") (#M1.37)
 Also cited: 4 present, 3 planned (silent).
 ```
 
@@ -2408,7 +2428,7 @@ d'un fichier différent (un marqueur généré rempli dans un fichier par la bra
 par le tronc) n'est pas une perte. Les titres des tests sont comptés de la même façon. Les fichiers dérivés, les
 fichiers dont les premières lignes disent qu'un outil les a écrits (`@generated`,
 `autogenerated`, `DO NOT EDIT`), les migrations, les fichiers de verrouillage (npm, pnpm, yarn,
-bun, uv, poetry, Pipfile, Cargo, Bundler, Composer, Go, NuGet) et `docs/architecture/slices.md`
+bun, uv, poetry, Pipfile, Cargo, Bundler, Composer, Go, NuGet) et `docs/architecture/slices/<code>.md`
 sont tenus hors des lignes.
 
 | Constat | Gravité |
@@ -2416,7 +2436,7 @@ sont tenus hors des lignes.
 | une ligne ajoutée par un côté, ou gardée par les deux, absente du résultat | erreur |
 | un fichier qu'aucun côté n'a supprimé, absent du résultat avec des lignes qu'aucun autre fichier n'a (un constat par fichier) | erreur |
 | un fichier ajouté par un côté depuis la séparation des deux côtés (`git merge-base`), absent du résultat alors qu'aucun *commit* de l'autre côté n'a touché son chemin ; pas signalé quand le résultat le porte sous un autre chemin | erreur |
-| une ligne de `slices.md` terminée d'un côté et non terminée dans le résultat, ou une ligne d'un côté disparue | erreur |
+| une ligne de `slices/<code>.md` terminée d'un côté et non terminée dans le résultat, ou une ligne d'un côté disparue | erreur |
 | le titre d'un `it(` ou d'un `test(` d'un côté disparu, un fichier de *spec* d'un côté supprimé | erreur |
 | une migration d'un côté dont aucune migration du résultat n'a la description (son nom sans numéro ni `working-`) | erreur |
 | un marqueur de conflit laissé dans un fichier modifié (`=======` seulement dans un conflit ouvert ; un fichier dont les côtés portent autant de marqueurs est écarté) | erreur |
@@ -2429,7 +2449,7 @@ même quand l'autre côté a inséré au même endroit : perdre l'une de deux no
 perte que le contrôle cherche. De même pour une réécriture qui a perdu plus de lignes que les
 lignes de la base ou que la réécriture de l'autre côté qu'elle concurrençait (une modification
 suivie d'une nouvelle méthode). Ce qu'un côté a supprimé, ou rouvert, n'est jamais signalé. Pour
-le côté apporté, une ligne de `slices.md` est lue aussi là où les côtés se sont séparés : une base
+le côté apporté, une ligne de `slices/<code>.md` est lue aussi là où les côtés se sont séparés : une base
 trouvée sur la branche après un *squash* peut porter une ligne, ou un `done`, que le tronc n'a
 jamais pris, et une ligne que le tronc n'a jamais portée n'est pas une ligne qu'il a supprimée ou
 rouverte. Le fichier ajouté ci-dessus est lu de là aussi : une base nommée trop récente
@@ -2495,7 +2515,7 @@ par un *commit*), un tronc inconnu.
    <commit>` (un *commit* de la branche, refusé quand c'est sa tête : le résultat serait le tronc
    seul) ; sinon le point d'arrivée : le *commit* le plus récent
    dont le changement entier depuis le tronc est un *commit* du tronc, comparé par *patch id*
-   stable sans lignes de contexte, sans les fichiers dérivés, les migrations, `slices.md`,
+   stable sans lignes de contexte, sans les fichiers dérivés, les migrations, `slices/<code>.md`,
    `plan.md` ni les fichiers de verrouillage, cherché sur cette branche, sur la branche que
    `.ddd-ts-kit/worker.json` enregistre comme sa base, et sur les branches locales qui partagent
    des *commits* avec elle (une branche empilée dont le parent a été fusionné en *squash*, une
@@ -2525,7 +2545,7 @@ par un *commit*), un tronc inconnu.
    | dérivé | `openapi/`, `clients/`, `docs/integration/`, `docs/behaviour/`, `.dependency-cruiser.cjs`, les *barrels* et listes de chaque contexte | côté du tronc, réécrit par `regenerate` |
    | document mixte | `CONTEXT.md`, `docs/context-map.md` | un conflit dans une région `<!-- ddd-ts-kit:<region> -->` : côté du tronc ; hors région : pour vous |
    | registre | un conflit entre des marqueurs `// ddd-ts-kit:<region>` de n'importe quel fichier | la base sans ce que l'un ou l'autre côté a retiré, plus ce que chacun a ajouté, le nôtre d'abord, une fois chacun ; dans `imports`, les noms importés d'un même module joints en une instruction |
-   | tranches | `docs/architecture/slices.md` | ligne par ligne par `#` : le statut le plus avancé (done, in progress, todo), chaque autre cellule du côté qui l'a changée ; une cellule changée autrement par les deux : pour vous. Quand la base n'est pas l'endroit où la branche a quitté le tronc et porte un autre `slices.md`, les lignes sont fusionnées à partir de cette séparation, en conflit ou non : la base peut porter une ligne que le tronc n'a jamais prise |
+   | tranches | `docs/architecture/slices/<code>.md` | ligne par ligne par `#` : le statut le plus avancé (done, in progress, todo), chaque autre cellule du côté qui l'a changée ; une cellule changée autrement par les deux : pour vous. Quand la base n'est pas l'endroit où la branche a quitté le tronc et porte un autre `slices/<code>.md`, les lignes sont fusionnées à partir de cette séparation, en conflit ou non : la base peut porter une ligne que le tronc n'a jamais prise |
    | méta de drizzle | `<out>/meta/_journal.json`, *snapshots* | côté du tronc, puis le *replay* |
    | verrouillage | `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` | côté du tronc ; `<manager> install` quand la branche a changé `package.json` depuis la base |
    | événements stockés | `stored-events.lock.json` | chaque version des deux côtés ; une enregistrée sous deux formes : pour vous |
@@ -2558,7 +2578,7 @@ par un *commit*), un tronc inconnu.
    *trailer* `Lost-Accepted:` et continue.
 8. **Le *commit*** des seuls chemins de la fusion : ce qui est indexé plus ce que les étapes ont
    réécrit (les fichiers dérivés, les migrations, les décisions, le fichier de verrouillage,
-   `slices.md`, le verrou des événements stockés). Tout autre chemin changé est listé comme laissé
+   `slices/<code>.md`, le verrou des événements stockés). Tout autre chemin changé est listé comme laissé
    de côté et le bloque jusqu'à ce qu'il soit indexé ou mis de côté. Les *hooks* du projet
    tournent.
 

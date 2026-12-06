@@ -20,7 +20,7 @@ Strategic decisions belong to people; the tools make them explicit and keep them
 | 3. Glossaries | the nouns, verbs and facts of each context | `docs/architecture/glossary.md` before the bootstrap, then `## Ubiquitous language` of each `CONTEXT.md` | skill `glossary`; `generate ... --term` | a domain expert would sign each definition |
 | 4. Context map | policies and read models that cross a boundary | `docs/architecture/context-map.md` (draft), then `contexts.<name>.upstreams` in the config and `docs/context-map.md` | skill `context-map`; `ddd-ts-kit docs` | every arrow has a pattern, a contract and a reason, and there is no cycle |
 | 5. Stack and bootstrap | constraints of the team and of operations; the three drafts | `stack` in `ddd-ts-kit.config.json`, the project skeleton, the pipeline, one ADR per debated choice | skill `bootstrap` (started by a person), `ddd-ts-kit init`, `generate adr` | `npm run verify` is green on the empty project, and it is committed |
-| 6. Plan | the commands and queries of step 1 | `docs/architecture/slices.md` | skill `plan-slices` | each slice can be built and merged on its own, in this order |
+| 6. Plan | the commands and queries of step 1 | `docs/architecture/slices/<code>.md` | skill `plan-slices` | each slice can be built and merged on its own, in this order |
 | 7. Build | one slice | domain, handler, adapter, route, their specs; one commit per slice | skill `use-case` (which uses `scaffold`), or `parallel-work` for several workers | no `TODO(domain)` and no `it.todo` is left in the slice |
 | 8. Verify | the change | a green gate | `npm run verify`, skill `quality-gate` | every check passes without a new suppression |
 | 9. Document | the diff of the generated documents | context map, the `## Reference` of each `CONTEXT.md`, OpenAPI, AsyncAPI, catalog, ADRs | `ddd-ts-kit docs`, `npm run docs:generate`, skill `document` | `docs --check` reports nothing stale |
@@ -281,7 +281,7 @@ one is demonstrable:
 `npx ddd-ts-kit list` shows what exists per context (`describe <context>` gives one context
 in full: use cases, routes, events, ports, policies), so the plan is a difference between that
 output and the lists of step 1. The skill `plan-slices` writes it to
-`docs/architecture/slices.md`, and `npx ddd-ts-kit status` reads it back: the next step of
+`docs/architecture/slices/<code>.md`, and `npx ddd-ts-kit status` reads it back: the next step of
 `docs/architecture/plan.md`, the slices by status and by owner, and what is left to write in
 each context.
 

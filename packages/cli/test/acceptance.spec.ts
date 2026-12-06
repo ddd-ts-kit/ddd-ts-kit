@@ -17,7 +17,11 @@ describe('generate acceptance', () => {
     const refused = cli(root, 'generate', 'acceptance', 'US5');
 
     expect(refused.code).not.toBe(0);
-    expect(refused.stderr).toContain('No row of docs/architecture/slices.md belongs to US5.');
+
+    expect(refused.stderr).toContain(
+      'No row of the plan, docs/architecture/slices/<code>.md (or docs/architecture/slices.md), belongs to US5.',
+    );
+
     expect(exists(root, SPEC)).toBe(false);
   });
 
@@ -186,7 +190,7 @@ describe('what acceptance always reports', () => {
     const none = cli(bare, 'acceptance');
 
     expect(none.code).toBe(0);
-    expect(none.stdout).toBe('No story: docs/architecture/slices.md has no row and test/acceptance/ no spec.');
+    expect(none.stdout).toBe('No story: the plan (docs/architecture/slices/) has no row and test/acceptance/ no spec.');
   });
 
   it('lists every story of slices.md and every spec without a story', () => {
@@ -197,12 +201,12 @@ describe('what acceptance always reports', () => {
     expect(all.stdout).toContain(`US5  ${SPEC}`);
     expect(all.stdout).toContain('US6  test/acceptance/us6.acceptance.spec.ts');
     expect(all.stdout).toContain('us9  test/acceptance/us9.acceptance.spec.ts');
-    expect(all.stdout).toContain('No row of docs/architecture/slices.md belongs to us9');
+    expect(all.stdout).toContain('No row of the plan belongs to us9');
   });
 
   it('refuses a story it knows nothing of, an unknown gate, and a lock without a story', () => {
     expect(cli(root, 'acceptance', 'US42').stderr).toContain(
-      'US42 is neither a story of docs/architecture/slices.md, nor the name of a spec of test/acceptance/, nor a fix whose docs/architecture/stories/US42.md lists its specs under `## Regression`.',
+      'US42 is neither a story of the plan (docs/architecture/slices/), nor the name of a spec of test/acceptance/, nor a fix whose docs/architecture/stories/US42.md lists its specs under `## Regression`.',
     );
 
     expect(cli(root, 'acceptance', 'US5', '--gate', 'green').stderr).toContain('Unknown value "green" for --gate.');

@@ -2,7 +2,7 @@
 name: use-case
 description: >-
   Use when the user asks for a feature, an endpoint, a business rule or "add the ability to
-  ...", or to build the next row of docs/architecture/slices.md. One vertical slice in one
+  ...", or to build the next row of docs/architecture/slices/<code>.md. One vertical slice in one
   context, test first: aggregate, command or query, permission, handler, route.
 argument-hint: "<context> <use case in plain words, or the slice number>"
 allowed-tools:
@@ -28,7 +28,7 @@ allowed-tools:
 Context: `$0`. Use case: `$ARGUMENTS`
 
 One use case, one context, one commit. Read `src/contexts/$0/CONTEXT.md` above its `## Reference` and the row of
-`docs/architecture/slices.md` when there is one; never browse the tree
+`docs/architecture/slices/<code>.md` when there is one; never browse the tree
 (`npx ddd-ts-kit describe $0` says what exists: use cases, routes, events, ports).
 A single file is skill `ddd-ts-kit:scaffold`.
 
@@ -53,7 +53,7 @@ A row of a story whose acceptance exists starts once it is written and locked:
 `npx ddd-ts-kit acceptance <story> --gate written` passes. It names what is missing; writing the
 scenarios is skill `ddd-ts-kit:testing`, never a step of the slice.
 
-Before generating a row of the slices file, check its design against the trunk:
+Before generating a row of the plan, check its design against the trunk:
 `npx ddd-ts-kit cited --rows <id> --base origin/main`. Each line it prints is a name the design
 cites that the trunk removed, refuses or replaced: build on the name the trunk has, and report the
 line so that the document is corrected. A name still to build is never listed.
@@ -153,7 +153,7 @@ to open.
 ## 3. Fill, inside out, test first
 
 Each `it.todo` turned into a test is named after the rule of the slice row it serves and cites
-the row: `- #US1.03: refuses an order without lines` in `slices.md` gives
+the row: `- #US1.03: refuses an order without lines` in `slices/US1.md` gives
 `it('#US1.03 refuses an order without lines', ...)`, `#<id> AC<n> ...` when a criterion of the
 story states it.
 
@@ -212,7 +212,7 @@ starts. A warning of `authz/granted` left on purpose (the grant comes with a lat
 in the report and the row stays `in progress`.
 
 Then one commit for the slice (skill `ddd-ts-kit:commit-discipline`), and its row marked in
-`slices.md` when you are the conductor. Before the pull request, read as the reviewer will, `npx ddd-ts-kit digest --base <trunk>`:
+`slices/<code>.md` when you are the conductor. Before the pull request, read as the reviewer will, `npx ddd-ts-kit digest --base <trunk>`:
 under `New spec titles`, each rule line of the row has its title, apart from what the kit generated
 (`docs/behaviour/<ctx>.md`: a range, not the page). Report in a few lines: the rules encoded and where,
 test results, contract changes. A marker `todo` still lists in the slice means not done:

@@ -1,5 +1,5 @@
 [English](story-workflow.md) · **Français**
-<!-- translation-of: story-workflow.md sha256:4bdd23d6ebd3dddc -->
+<!-- translation-of: story-workflow.md sha256:733528d9be85f059 -->
 
 # Parcours d'une story : une session par user story
 
@@ -56,7 +56,7 @@ l'intention et le chemin dans le ticket, et `## Origin` porte les deux.
 |---|---|---|---|
 | 0 | son *worktree* : `npx ddd-ts-kit story-scope US5 [--from <intention ou incident>]` | `.worktrees/us5` sur `story/us5`, `.ddd-ts-kit/story.json` (`kind`, `from`) | |
 | 1 | toutes les questions, d'un coup, puis les critères relus | `## Origin`, `## Questions` et `## Acceptance criteria` de `docs/architecture/stories/US5.md` | le responsable du projet : les questions, puis un oui sur les critères |
-| 2 | spécification et lignes | `## Acceptance criteria` (`- AC1: ...`), les lignes `US5.01`, ... de `slices.md` | la session |
+| 2 | spécification et lignes | `## Acceptance criteria` (`- AC1: ...`), les lignes `US5.01`, ... de `slices/<code>.md` | la session |
 | 3 | une revue de conception de chaque ligne | `docs/architecture/reviews/US5.md`, une section `## #US5.02 ...` par ligne, lue par `architecture-reviewer` | la session |
 | 4 | l'acceptation, avant tout code | `test/acceptance/us5.acceptance.spec.ts` et son verrou | la session |
 | 5 | la barrière de construction : `npx ddd-ts-kit story US5 --gate build` | la garde ouvre le code des contextes | |
@@ -254,7 +254,7 @@ ligne ; la garde le dit au démarrage de la session, et une fois par fichier qua
 qu'une autre *story* change quand elle le peut, sinon elle consigne laquelle arrive la première.
 Chaque branche fusionne le tronc avant sa *pull request* avec
 `npx ddd-ts-kit merge-trunk --trunk <base>` : les fichiers partagés par construction (documents
-générés, registres, migrations, `slices.md`) se fusionnent comme le dit le
+générés, registres, migrations, `slices/<code>.md`) se fusionnent comme le dit le
 [travail en parallèle](parallel-work.fr.md), le reste revient à la session ; la seconde *story*
 à arriver règle le conflit que les deux partagent. Les *pull requests* fusionnent l'une après
 l'autre, chacune sur un tronc vert.

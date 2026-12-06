@@ -1,4 +1,4 @@
-import { SLICES_FILE } from '../progress/read-slices';
+import { SLICES_FILE } from '../progress/plan-files/plan-places';
 import type { Slice } from '../progress/slice';
 import { batchedWaves } from './batched-waves';
 import { mergeOrder } from './merge-order';
@@ -16,6 +16,8 @@ export interface PlanRequest {
   readonly contexts?: readonly string[];
   /** The ref the briefs name as `--base`; undefined when the repository has none that resolves: a brief then leaves `--base` out. */
   readonly trunk?: string | undefined;
+  /** The files of the plan the rows were read in, as the report names them; `docs/architecture/slices.md` when not given. */
+  readonly file?: string;
 }
 
 /**
@@ -26,18 +28,19 @@ export interface PlanRequest {
  */
 export function planWaves(rows: readonly Slice[], request: PlanRequest): WavePlan {
   const { context } = request;
+  const file = request.file ?? SLICES_FILE;
   const planned = rowsToPlan(rows, context);
   const problems = planProblems(rows, planned, request.contexts);
 
   if (problems.length > 0) {
-    return { file: SLICES_FILE, context, problems, waves: [], mergeOrder: [], otherStories: [], started: [] };
+    return { file, context, problems, waves: [], mergeOrder: [], otherStories: [], started: [] };
   }
 
   const shown = planned.filter((row) => context === null || row.context === context);
   const waves = batchedWaves({ rows: shown, planned, numbers: waveNumbers(planned), trunk: request.trunk });
 
   return {
-    file: SLICES_FILE,
+    file,
     context,
     problems,
     waves,

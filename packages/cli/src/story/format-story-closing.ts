@@ -1,5 +1,6 @@
 import type { Remaining } from '../progress/remaining';
 import { storyOf } from './story-of';
+import type { StoryArchive } from './archive-story';
 import type { StoryClosing, StoryMarker } from './story-closing';
 
 const MARK: Readonly<Record<Remaining['kind'], string>> = {
@@ -145,9 +146,9 @@ function notBlocking({ unattributed, others }: StoryClosing): string[] {
   return [...listed, ...counted];
 }
 
-function notes({ story, canClose, strict, unread }: StoryClosing): string[] {
+function notes({ story, canClose, strict, unread, archive }: StoryClosing): string[] {
   if (canClose) {
-    return [];
+    return archive === undefined ? [] : ['', archiveLine(archive)];
   }
 
   return [
@@ -160,4 +161,13 @@ function notes({ story, canClose, strict, unread }: StoryClosing): string[] {
         ]),
     `Once each is settled: npx ddd-ts-kit story-check ${story}`,
   ];
+}
+
+/** What the archive of the plan of a story moved, or would move, and what is left to the caller. */
+function archiveLine({ from, to, how, moved }: StoryArchive): string {
+  const what = how === 'file' ? `${from.join(', ')} to ${to} (git mv)` : `its rows from ${from.join(', ')} to ${to}`;
+
+  return moved
+    ? `Archived: moved ${what}, in the working tree; commit the move with the close of the story.`
+    : `Would archive: move ${what} (--dry-run moved nothing).`;
 }

@@ -17,13 +17,15 @@ import { stdoutJson } from '../json/stdout-json';
  * Each slice not done says whether it is ready on the trunk, ready once a worker's branch merges, or waiting.
  * With `--ready`, only the rows a conductor can start now: not started, every dependency done.
  * With `--workers`, the workers of a parallel build instead: who builds what in which worktree, and the files two of them change.
+ * With `--archived`, the rows of the stories `story-check` closed and archived are listed too.
  */
 export const statusCommand = defineCommand({
   name: 'status',
-  usage: ['ddd-ts-kit status [--workers | --ready]'],
+  usage: ['ddd-ts-kit status [--workers | --ready] [--archived]'],
   options: {
     workers: { type: 'boolean' },
     ready: { type: 'boolean' },
+    archived: { type: 'boolean' },
   },
   run(args, io) {
     const root = args.projectRoot;
@@ -38,7 +40,7 @@ export const statusCommand = defineCommand({
 
     const rows = { onBranches: rowsOnBranches(workers), landed: landedRows(workers) };
     const { config } = readConfig(root);
-    const all = readProgress(new Workspace(root, false), config, rows);
+    const all = readProgress(new Workspace(root, false), config, { ...rows, archived: args.flag('archived') });
     const progress = args.flag('ready') ? readyRows(all) : all;
     const merge = mergeInProgress(root);
     const line = merge === undefined ? undefined : inDialect(merge, config.stack.packageManager);

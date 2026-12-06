@@ -21,7 +21,7 @@ import { storyOfRow } from './story-of-row';
 import { type StoryParts, storyProblems } from './story-problems';
 
 /**
- * The acceptance of every story of slices.md, of every acceptance spec and of every fix (a story
+ * The acceptance of every story of the plan, of every acceptance spec and of every fix (a story
  * file with a `## Regression` section), in the order of the file, of the specs, then of the
  * fixes; of one story when `only` names it, in any case.
  */
@@ -123,7 +123,7 @@ function wholeProblems(story: string, parts: WholeParts): AcceptanceProblem[] {
   return regression === undefined ? storyProblems({ story, ...rest }) : regressionProblems(story, regression);
 }
 
-/** The rows of the story in slices.md, each with the scenarios that name it. */
+/** The rows of the story in the plan, each with the scenarios that name it. */
 function rowsOf(story: string, slices: readonly Slice[], scenarios: readonly Scenario[]): RowAcceptance[] {
   return slices
     .filter((row) => storyOfRow(row.id).toLowerCase() === story.toLowerCase())

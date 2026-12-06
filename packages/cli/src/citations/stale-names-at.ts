@@ -41,7 +41,7 @@ export interface RowsAtRef {
  */
 export function staleNamesAt(root: string, config: Config, asked: RowsAtRef): CitationsAtRef {
   const { ref } = asked;
-  const slices = readSlices(new Workspace(root, false)) ?? [];
+  const slices = readSlices(new Workspace(root, false), { archived: true }) ?? [];
   const parts = selectParts(rowDocuments(root, slices), { rows: new Set(asked.rows), unlinked: false });
   const citations = citationsOf(citedParts(parts, slices, { root, config }));
   const full = asked.commit ?? commitOf(root, ref);

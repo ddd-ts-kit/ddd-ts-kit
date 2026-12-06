@@ -106,7 +106,9 @@ describe('behaviourPage, the rows of the plan a rule serves', () => {
       },
     ]);
 
-    expect(uncited).toContain('## Rows of the plan\n\nNo title cites a row of `docs/architecture/slices.md` yet');
+    expect(uncited).toContain(
+      '## Rows of the plan\n\nNo title cites a row of the plan (`docs/architecture/slices/`) yet',
+    );
   });
 });
 

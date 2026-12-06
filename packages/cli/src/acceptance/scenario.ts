@@ -10,7 +10,7 @@ export type ScenarioState = 'todo' | 'pending' | 'active' | 'skipped';
 export interface Scenario {
   readonly title: string;
   readonly line: number;
-  /** The ids of the rows of slices.md its title names (`#US5.02`): what makes it pass. */
+  /** The ids of the rows of the plan its title names (`#US5.02`): what makes it pass. */
   readonly rows: readonly string[];
   /** The acceptance criteria of the story its title names (`AC1`): what it proves. */
   readonly criteria: readonly string[];

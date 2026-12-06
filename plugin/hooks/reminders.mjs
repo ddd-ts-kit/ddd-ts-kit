@@ -22,7 +22,7 @@ export function designReminder(project, input) {
   if (story === undefined || !project.cli || fixOf(project) !== undefined) {
     return undefined;
   }
-  const design = runCli(project, ['story-check', story, '--json'], 20000)?.design ?? [];
+  const design = runCli(project, ['story-check', story, '--dry-run', '--json'], 20000)?.design ?? [];
   if (design.length === 0) {
     return undefined;
   }

@@ -4,7 +4,8 @@ import { storyFileOf } from '../../acceptance/story-file-of';
 import { storyOfRow } from '../../acceptance/story-of-row';
 import { CliError } from '../../cli-error';
 import type { Config } from '../../config';
-import { readSlices, SLICES_FILE } from '../../progress/read-slices';
+import { readSlices } from '../../progress/read-slices';
+import { THE_PLAN } from '../../progress/plan-files/plan-places';
 import type { Slice } from '../../progress/slice';
 import { stackVars } from '../../stack/stack-vars';
 import { renderTemplate } from '../../templating';
@@ -16,7 +17,7 @@ const STORY = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
 export const acceptanceKind = defineKind({
   name: 'acceptance',
   summary:
-    'The acceptance spec of a story, in test/acceptance/, written before its code: an it.todo per acceptance criterion of docs/architecture/stories/<story>.md, or per slice row of the story in docs/architecture/slices.md when it states none.',
+    'The acceptance spec of a story, in test/acceptance/, written before its code: an it.todo per acceptance criterion of docs/architecture/stories/<story>.md, or per slice row of the story in docs/architecture/slices/<story>.md when it states none.',
   scope: 'project',
   positionals: ['story'],
   optionalPositionals: ['title'],
@@ -59,7 +60,7 @@ function storyNamed(story: string): string {
   if (!STORY.test(story)) {
     throw new CliError(
       `"${story}" is not the code of a story.`,
-      'Pass the code its rows start with in docs/architecture/slices.md: `US5` for the rows `US5.01`, `US5.02`.',
+      'Pass the code its rows start with in the plan: `US5` for the rows `US5.01`, `US5.02`.',
     );
   }
 
@@ -96,7 +97,7 @@ function slicesOf(slices: readonly Slice[], story: string): Slice[] {
 
   if (own.length === 0) {
     throw new CliError(
-      `No row of ${SLICES_FILE} belongs to ${story}.`,
+      `No row of the plan, ${THE_PLAN}, belongs to ${story}.`,
       `Plan the story first (skill ddd-ts-kit:plan-slices), its rows numbered ${story}.01, ${story}.02: each scenario names the row that makes it pass.`,
     );
   }

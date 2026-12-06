@@ -6,25 +6,26 @@ export interface Progress {
   readonly next: string | null;
   /** The `Next:` line of the plan when `next` was derived from the slices and differs from it; else null. */
   readonly planNext: string | null;
-  /** Null when the project has no `docs/architecture/slices.md`, or the file has no slices table. */
+  /** Null when no file of the plan (`docs/architecture/slices/<code>.md`, `docs/architecture/slices.md`) has a slices table. */
   readonly slices: SlicesProgress | null;
   /** One entry per context, then one with an empty context for the rest of the project when something is left there. */
   readonly remaining: readonly RemainingCount[];
 }
 
 export interface SlicesProgress {
-  readonly file: string;
+  /** The files of the plan the rows were read in: the archive only with `--archived`. */
+  readonly files: readonly string[];
   readonly rows: readonly StatusRow[];
   /** The ids of the rows, by status. */
   readonly byStatus: Readonly<Record<string, readonly string[]>>;
   /** The ids of the rows, by owner then by status. */
   readonly byOwner: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
-  /** The ids that more than one row carries, across the tables of the file: each such row is counted. */
+  /** The ids that more than one row carries, across the files of the plan and the archive: each such row is counted. */
   readonly duplicates: readonly string[];
   /** The ids that are a bare number, without the code of their story or milestone (`12`, not `US5.12`). */
   readonly unscoped: readonly string[];
   /** The rows not marked done that landed on the trunk with a worker's branch, with the commit that took them in. */
-  readonly landedNotDone: readonly { readonly id: string; readonly commit: string }[];
+  readonly landedNotDone: readonly { readonly id: string; readonly commit: string; readonly file: string }[];
   /**
    * The rows not done whose id a `Slice:` trailer of a commit of the trunk cites, with the newest
    * such commit (its short hash and subject); a row of `landedNotDone` is left there.
@@ -40,6 +41,8 @@ export interface SlicesProgress {
 export interface CitedOnTrunk {
   readonly id: string;
   readonly status: string;
+  /** The file of the plan that holds the row. */
+  readonly file: string;
   /** The short hash of the commit of the trunk that cites it. */
   readonly commit: string;
   readonly subject: string;

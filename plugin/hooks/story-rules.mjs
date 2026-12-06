@@ -32,12 +32,13 @@ const WORKTREES_DIR = '.worktrees';
 // How long the guard keeps what `stories --json` said before reading it again.
 const STORIES_TTL = 60_000;
 
-// The files a merge of two stories settles by their kind: no story is warned of them.
+// The files a merge of two stories settles by their kind, the files of the plan among them: no story is warned of them.
 const SETTLED_BY_MERGE =
-  /(^|\/)(docs\/architecture\/slices\.md|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lock|stored-events\.lock\.json)$/;
+  /(^|\/)(docs\/architecture\/slices\.md|docs\/architecture\/slices\/(archive\/)?[^/]+\.md|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lock|stored-events\.lock\.json)$/;
 // What the build gate of a story reads: when none of them changed, a gate once met stays met.
 const STORY_INPUTS = [
   'docs/architecture/slices.md',
+  'docs/architecture/slices',
   'docs/architecture/stories',
   'docs/architecture/reviews',
   'test/acceptance',

@@ -38,7 +38,7 @@ describe('the phases of a story, read from its files', () => {
     expect(phasesOf({}, [rowOf('US5.01')])).toEqual(
       expect.arrayContaining([
         ['specification', false, `no ${SPECIFICATION}`],
-        ['rows', true, '1 row in docs/architecture/slices.md'],
+        ['rows', true, '1 row in the plan'],
         ['design', false, 'no docs/architecture/reviews/US5.md'],
         ['acceptance', false, expect.stringContaining(NO_ACCEPTANCE)],
         ['built', false, '0 of 1 done, next #US5.01 Place order'],
@@ -69,7 +69,7 @@ describe('the phases of a story, read from its files', () => {
     expect(phases).toEqual(
       expect.arrayContaining([
         ['specification', true, `${SPECIFICATION}, 2 acceptance criteria`],
-        ['rows', true, '2 rows in docs/architecture/slices.md'],
+        ['rows', true, '2 rows in the plan'],
         ['built', true, '2 of 2 done'],
         ['passing', false, expect.stringContaining(NO_ACCEPTANCE)],
       ]),

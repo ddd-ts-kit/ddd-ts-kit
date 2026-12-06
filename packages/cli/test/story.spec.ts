@@ -189,7 +189,7 @@ describe('story', () => {
 
     expect(report.code).toBe(1);
     expect(report.stdout).toMatch(/^US5\n {2}\[ \] specification +no docs\/architecture\/stories\/US5\.md$/m);
-    expect(report.stdout).toMatch(/\[x\] rows +2 rows in docs\/architecture\/slices\.md/);
+    expect(report.stdout).toMatch(/\[x\] rows +2 rows in the plan/);
     expect(report.stdout).toContain('Next: Write docs/architecture/stories/US5.md');
     expect(report.stdout).toContain('gate build: not met');
   });

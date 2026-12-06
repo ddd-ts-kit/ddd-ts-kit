@@ -1,5 +1,5 @@
 [English](commit-discipline.md) · **Français**
-<!-- translation-of: commit-discipline.md sha256:5aa0503b8c282373 -->
+<!-- translation-of: commit-discipline.md sha256:3198c4d834958c3f -->
 
 # La discipline des commits et des pull requests
 
@@ -108,7 +108,7 @@ par défaut ; le titre suit donc le même format, et le *pipeline* le vérifie a
 configuration.
 
 Deux *trailers* portent ce qu'un message ne peut pas dire. `Slice: <id de ligne>` nomme la ligne
-de `docs/architecture/slices.md` qu'un *commit* clôt ([Travail en parallèle](parallel-work.fr.md)) ;
+de `docs/architecture/slices/<code>.md` qu'un *commit* clôt ([Travail en parallèle](parallel-work.fr.md)) ;
 `story-check` le lit. `Change: <id>` nomme le ticket de changement, ou la *story*, auquel
 appartient une modification d'une migration ou des conteneurs : le *hook* `change-reference` du
 profil réglementé ([Mettre les agents de code en bac à sable](agent-sandbox.fr.md#le-profil-réglementé))

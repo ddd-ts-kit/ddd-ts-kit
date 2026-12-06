@@ -39,7 +39,7 @@ export function workerSliceOf(root: string, context: string, since: string): Wor
     return {};
   }
 
-  const name = readSlices(new Workspace(root, false))?.find((slice) => slice.id === row)?.slice;
+  const name = readSlices(new Workspace(root, false), { archived: true })?.find((slice) => slice.id === row)?.slice;
   const subject = name === undefined ? '<the slice in business words>' : lowerFirst(name.replace(SHELL_SPECIAL, ''));
 
   return { row, commit: `git commit -m "feat(${context}): ${subject}" -m "Slice: ${row}"` };

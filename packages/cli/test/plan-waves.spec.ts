@@ -255,9 +255,7 @@ describe('plan-waves <context>', () => {
       'Rows another story waits for, not done\n  #US1.04 billing slice "Pay invoice" (story US1, owner billing, todo): not shown here (npx ddd-ts-kit plan-waves billing), waited for by #US2.05\n',
     );
 
-    expect(cli(root, 'plan-waves', 'ordering').stderr).toContain(
-      'No row of docs/architecture/slices.md is in the context "ordering"',
-    );
+    expect(cli(root, 'plan-waves', 'ordering').stderr).toContain('No row of the plan is in the context "ordering"');
   });
 });
 

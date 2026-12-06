@@ -104,7 +104,7 @@ With squash merges the pull request title becomes the commit on the default bran
 title follows the same format and the pipeline checks it with the same configuration.
 
 Two trailers carry what a message cannot. `Slice: <row id>` names the row of
-`docs/architecture/slices.md` a commit closes ([Parallel work](parallel-work.md)); `story-check`
+`docs/architecture/slices/<code>.md` a commit closes ([Parallel work](parallel-work.md)); `story-check`
 reads it. `Change: <id>` names the change ticket, or the story, a change of a migration or of the
 containers belongs to: the `change-reference` hook of the regulated profile
 ([Sandboxing coding agents](agent-sandbox.md#the-regulated-profile)) asks for it before the

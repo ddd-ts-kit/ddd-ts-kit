@@ -76,7 +76,7 @@ describe('the parts of a design document', () => {
       '- M9.99: a rule no row asks for',
     ].join('\n');
 
-    const { parts, links } = partsOfSlices(slices, ['M2.03']);
+    const { parts, links } = partsOfSlices('docs/architecture/slices.md', slices, ['M2.03']);
 
     expect(parts).toEqual([
       {

@@ -22,7 +22,7 @@ export function storyProblems(parts: StoryParts): AcceptanceProblem[] {
       {
         kind: 'no-rows',
         at: file,
-        message: `No row of docs/architecture/slices.md belongs to ${story}: plan its rows (\`${story}.01\`, ...) before its scenarios name them.`,
+        message: `No row of the plan belongs to ${story} (docs/architecture/slices/${story}.md): plan its rows (\`${story}.01\`, ...) before its scenarios name them.`,
         from: 'written',
       },
     ];

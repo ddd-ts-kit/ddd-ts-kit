@@ -6,7 +6,7 @@ import type { RowAcceptance, StoryAcceptance } from './story-acceptance';
 /** The acceptance of each story as text: its spec, each row with its scenarios, then what keeps it from the gate. */
 export function formatAcceptance(stories: readonly StoryAcceptance[], gate: AcceptanceGate | undefined): string {
   if (stories.length === 0) {
-    return 'No story: docs/architecture/slices.md has no row and test/acceptance/ no spec.';
+    return 'No story: the plan (docs/architecture/slices/) has no row and test/acceptance/ no spec.';
   }
 
   return stories.map((story) => formatStory(story, gate)).join('\n\n');

@@ -116,7 +116,7 @@ project (step 5), `npx ddd-ts-kit status` says at any time which step is next: b
 | 3 | Write the glossaries | `glossary` | the ubiquitous language of each context |
 | 4 | Draw the context map | `context-map` | who is upstream of whom, and by which pattern |
 | 5 | Choose the stack and bootstrap | `bootstrap`, `ddd-ts-kit init`, `generate context` | the project, green on `verify`, one `CONTEXT.md` per context |
-| 6 | Plan the slices | `plan-slices` | `docs/architecture/slices.md`: one use case per slice, in order |
+| 6 | Plan the slices | `plan-slices` | `docs/architecture/slices/<code>.md`: one use case per slice, in order |
 | 7 | Build slice by slice | `use-case` (`parallel-work` for several workers) | the code and its tests, one commit per slice |
 | 8 | Pass the quality gate | `quality-gate`, `npm run verify` | a green gate before each merge |
 | 9 | Document | `document`, `npm run docs:generate` | current contracts, context map and decision records |

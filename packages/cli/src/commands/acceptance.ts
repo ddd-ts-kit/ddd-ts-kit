@@ -13,7 +13,7 @@ import type { Io } from './io';
 import { stdoutJson } from '../json/stdout-json';
 
 /**
- * The acceptance scenarios of each story against its rows in slices.md and the criteria of its
+ * The acceptance scenarios of each story against its rows in the plan and the criteria of its
  * specification: which rows and criteria a scenario covers, which scenarios are left to write or
  * wait for their code, which changed since the lock, and what is inconsistent. A fix (a story file
  * with a `## Regression` section) is held the same way to the tests of the specs it lists.
@@ -34,11 +34,11 @@ export const acceptanceCommand = defineCommand({
     const ws = new Workspace(args.projectRoot, false);
     const gate = args.text('gate');
     const [asked] = args.positionals;
-    const stories = readAcceptance(ws, readSlices(ws) ?? [], asked);
+    const stories = readAcceptance(ws, readSlices(ws, { archived: true }) ?? [], asked);
 
     if (asked !== undefined && stories.length === 0) {
       throw new CliError(
-        `${asked} is neither a story of docs/architecture/slices.md, nor the name of a spec of test/acceptance/, nor a fix whose docs/architecture/stories/${asked}.md lists its specs under \`## Regression\`.`,
+        `${asked} is neither a story of the plan (docs/architecture/slices/), nor the name of a spec of test/acceptance/, nor a fix whose docs/architecture/stories/${asked}.md lists its specs under \`## Regression\`.`,
         'Pass the code of a story as its rows start (`US5` for `US5.03`); `npx ddd-ts-kit status` lists the rows.',
       );
     }

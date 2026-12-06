@@ -1,4 +1,4 @@
-/** One row of the table of `docs/architecture/slices.md`, as the plan-slices skill writes it. */
+/** One row of a table of the plan (`docs/architecture/slices/<code>.md`, `docs/architecture/slices.md`), as the plan-slices skill writes it. */
 export interface Slice {
   /** The `#` column. */
   readonly id: string;

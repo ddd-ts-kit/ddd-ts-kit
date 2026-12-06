@@ -1,10 +1,9 @@
 import path from 'node:path';
 import { cellsOf } from '../progress/cells-of';
-import { SLICES_FILE } from '../progress/read-slices';
 import { RULE_LINE } from '../progress/rule-line';
 import type { DocumentPart, PartText } from './document-part';
 
-/** The design each row has in the slices file, and the documents its rule lines link to, by document. */
+/** The design each row has in a file of the plan, and the documents its rule lines link to, by document. */
 export interface SlicesParts {
   readonly parts: readonly DocumentPart[];
   readonly links: ReadonlyMap<string, readonly string[]>;
@@ -16,11 +15,11 @@ const CITED_DOCUMENT = /`(docs\/architecture\/[^`\s]+\.md)`/g;
 const COLUMNS = 8;
 
 /**
- * The part of the slices file each row of `ids` owns: its `Slice` and `Start with` cells, each
+ * The part of a file of the plan, `document`, each row of `ids` owns: its `Slice` and `Start with` cells, each
  * read alone, and the text of its rule lines `- #<row>: ...`. A document its rule line links to
  * (a Markdown link, or `docs/architecture/...md` as code) belongs to the row as a whole.
  */
-export function partsOfSlices(text: string, ids: readonly string[]): SlicesParts {
+export function partsOfSlices(document: string, text: string, ids: readonly string[]): SlicesParts {
   const texts = new Map<string, PartText[]>();
   const links = new Map<string, string[]>();
 
@@ -36,19 +35,19 @@ export function partsOfSlices(text: string, ids: readonly string[]): SlicesParts
 
     if (ids.includes(ruled)) {
       added(texts, ruled, { line, text: rule });
-      linkedDocuments(rule).forEach((document) => added(links, document, ruled));
+      linkedDocuments(document, rule).forEach((linked) => added(links, linked, ruled));
     }
   });
 
-  return { parts: [...texts].map(([id, owned]) => ({ document: SLICES_FILE, rows: [id], texts: owned })), links };
+  return { parts: [...texts].map(([id, owned]) => ({ document, rows: [id], texts: owned })), links };
 }
 
 function added<T>(map: Map<string, T[]>, key: string, ...values: readonly T[]): void {
   map.set(key, [...(map.get(key) ?? []), ...values]);
 }
 
-function linkedDocuments(rule: string): string[] {
-  const directory = path.posix.dirname(SLICES_FILE);
+function linkedDocuments(document: string, rule: string): string[] {
+  const directory = path.posix.dirname(document);
 
   const linked = [...rule.matchAll(LINK)].map(([, target = '']) =>
     path.posix.normalize(path.posix.join(directory, target)),

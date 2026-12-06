@@ -6,7 +6,7 @@ import { WORKER_SCOPE_FILE } from '../commit/worker-scope-file';
 import { TRUNKS } from '../merge/trunk-of';
 import { readStoryPlace } from '../stories/read-story-place';
 import { readWorkerFile } from '../worker/read-worker-file';
-import { SLICES_FILE } from './read-slices';
+import { SLICES_FILE, STORY_PLANS } from './plan-files/plan-places';
 
 /** The branches that stand for the trunk in a repository no remote names it in. */
 const LOCAL_TRUNKS = ['main', 'master'];
@@ -22,9 +22,9 @@ export interface TrunkCitation {
  * The rows a `Slice:` trailer of a commit of the trunk cites, by id, each with the newest such
  * commit. The trunk is the base the checkout records (`.ddd-ts-kit/worker.json`, else
  * `.ddd-ts-kit/story.json`), else origin/HEAD, else origin/main, else the local main or master.
- * Its history is read from the commit that added the slices file to it, which no older commit can
+ * Its history is read from the commit that added the first file of the plan to it, which no older commit can
  * cite a row of: one `git log` to find that commit, one for the trailers. Empty without git,
- * without a commit, or without a trunk that holds the slices file.
+ * without a commit, or without a trunk that holds a file of the plan.
  */
 export function trunkCitations(root: string): Map<string, TrunkCitation> {
   const cited = new Map<string, TrunkCitation>();
@@ -62,9 +62,9 @@ function trunkCommit(root: string): string | undefined {
   return undefined;
 }
 
-/** The oldest commit of the trunk that added the slices file. */
+/** The oldest commit of the trunk that added a file of the plan. */
 function plannedAt(root: string, trunk: string): string | undefined {
-  const added = runGit(root, ['log', '--diff-filter=A', '--format=%H', trunk, '--', SLICES_FILE]) ?? '';
+  const added = runGit(root, ['log', '--diff-filter=A', '--format=%H', trunk, '--', SLICES_FILE, STORY_PLANS]) ?? '';
 
   return added.trim().split('\n').at(-1) || undefined;
 }

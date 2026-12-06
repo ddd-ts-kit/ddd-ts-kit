@@ -1,4 +1,5 @@
 import type { Progress, RemainingCount, SlicesProgress, StatusRow, UnclosedStory } from './progress';
+import { namedPlan } from './plan-files/named-plan';
 import { SLICE_STATUS } from './slice';
 
 const STATUS_ORDER: readonly string[] = [SLICE_STATUS.inProgress, SLICE_STATUS.todo, SLICE_STATUS.done];
@@ -16,7 +17,9 @@ export function formatProgress(progress: Progress): string {
       : [`  (the plan says: ${progress.planNext}; at step 7 the next step is read from the slices)`]),
     '',
     ...(progress.slices === null
-      ? ['Slices: no docs/architecture/slices.md with a slices table (the skill ddd-ts-kit:plan-slices writes it)']
+      ? [
+          'Slices: no docs/architecture/slices/<code>.md nor docs/architecture/slices.md with a slices table (the skill ddd-ts-kit:plan-slices writes it)',
+        ]
       : sliceLines(progress.slices)),
     '',
     'Remaining',
@@ -53,7 +56,7 @@ function sliceLines(slices: SlicesProgress): string[] {
         ];
 
   return [
-    `Slices (${slices.file}): ${slices.rows.length}, ${counts(slices.byStatus, statuses)}`,
+    `Slices (${namedPlan(slices.files)}): ${slices.rows.length}, ${counts(slices.byStatus, statuses)}`,
     ...duplicated,
     ...unscoped,
     ...slices.unclosed.map(unclosedLine),
@@ -116,18 +119,18 @@ function onTrunkLines(slices: SlicesProgress): string[] {
   return [...landedLines(slices), ...citedLines(slices)];
 }
 
-/** The rows that landed with a worker's branch while the slices file does not mark them done. */
-function landedLines({ landedNotDone, file }: SlicesProgress): string[] {
+/** The rows that landed with a worker's branch while the plan does not mark them done. */
+function landedLines({ landedNotDone }: SlicesProgress): string[] {
   return landedNotDone.map(
-    ({ id, commit }) =>
+    ({ id, commit, file }) =>
       `  #${id} landed on the trunk (${commit.slice(0, 7)}) but is not marked done: mark it done in ${file}`,
   );
 }
 
 /** The rows not done that a commit of the trunk cites in its `Slice:` trailer. */
-function citedLines({ citedOnTrunk, file }: SlicesProgress): string[] {
+function citedLines({ citedOnTrunk }: SlicesProgress): string[] {
   return citedOnTrunk.map(
-    ({ id, status, commit, subject }) =>
+    ({ id, status, commit, subject, file }) =>
       `  #${id} is ${status} while the trunk cites it in ${commit} "${subject}": set it done in ${file}, or say why it is not`,
   );
 }
