@@ -17,8 +17,9 @@ const WORKER_REPORT = '.ddd-ts-kit/report.md';
 
 // A decision record of a worker's own slices: a new file of docs/adr/. With --deviation it also writes the config.
 export const DECISION_RECORD = /^docs\/adr\/[^/]+\.md$/;
-// The migration a worker generates in its worktree, `npm run db:generate working-<what>`, as each
-// migration tool writes it; the conductor generates the real one on the trunk at merge.
+// The working migration of a worker's branch, `npm run db:generate working-<what>`, as each
+// migration tool writes it: the conductor generates it in the worktree (the guard refuses
+// `db:generate` to a worker), `merge-trunk` replays it there, and the real one lands at merge.
 const WORKING_MIGRATION = /(^|\/)migrations\/(.+\/)?\d+[_-]working[_-][\w-]*(\.(sql|[cm]?[jt]s)|\/migration\.sql)$/;
 // The models of one context on Prisma, `prisma/schema/<context>.prisma`: its worker changes a column
 // with the mapper; `prisma/schema/schema.prisma` (the client, the datasource, the platform) is shared.

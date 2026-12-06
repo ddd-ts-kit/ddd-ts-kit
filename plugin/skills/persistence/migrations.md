@@ -86,8 +86,10 @@ what it changes this time.
 
 ## In a parallel build
 
-A worker generates a working migration only, `npm run db:generate working-<what>`, which the
-conductor replaces on the trunk at merge.
+A worker never runs `db:generate` (the migrations and their order are shared; under drizzle-kit,
+its journal and snapshots too): it reports the need, the conductor generates its working migration
+in its worktree, `npm run db:generate working-<what>` (TypeORM: `npm run build && npm run
+db:generate migrations/working-<what>`), and replaces it on the trunk at merge.
 
 ## After a migration that touches a read model
 
