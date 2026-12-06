@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:cafecdcfdad206d5 -->
+<!-- translation-of: commands.md sha256:85437eb5a3cbb3a4 -->
 
 # Quelle commande, quand
 
@@ -668,13 +668,16 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    origin/main from the trunk, else the current branch, refused from the worktree of a
                    story), its .ddd-ts-kit/story.json ({ story, base, baseCommit, branch, kind, from }) and
                    its clean install; an existing one is kept and the story resumes there; refused when the
-                   story is open in another worktree; names the other open stories and the contexts their
-                   rows change; --kind story (the default) or fix (a story built behind locked regression
-                   specs, listed under ## Regression of its file); --from <file> records where the story
-                   comes from, an intent of docs/architecture/intents/ (refused unless its header says
+                   story is open in another worktree, and when a branch of origin, story/<story> in any case
+                   as the last fetch left it, uses the code while the story has no worktree nor local branch
+                   here: take the next free code, or name that branch with --branch when it is yours (a
+                   branch only origin has is cut from its remote copy); names the other open stories and the
+                   contexts their rows change; --kind story (the default) or fix (a story built behind locked
+                   regression specs, listed under ## Regression of its file); --from <file> records where the
+                   story comes from, an intent of docs/architecture/intents/ (refused unless its header says
                    Status: accepted) or an incident record of docs/architecture/incidents/, and the Next:
-                   line says that the story skill seeds the statement from it while the story file does
-                   not exist
+                   line says that the story skill seeds the statement from it while the story file does not
+                   exist
   worktree         the worktree of any other piece of work, .worktrees/<name> on work/<name> cut from --base
                    (by default origin/main from the trunk, else the current branch), and its clean install
                    unless --no-install; an existing one is kept; .worktrees/ lies in the main checkout,

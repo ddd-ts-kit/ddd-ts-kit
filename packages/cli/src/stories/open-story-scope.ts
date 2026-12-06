@@ -4,6 +4,8 @@ import { CliError } from '../cli-error';
 import { runGit } from '../commit/run-git';
 import type { Config } from '../config';
 import { addWorktree } from '../worker/add-worktree';
+import { branchExists } from '../worker/branch-exists';
+import { commitOf } from '../commit/commit-of';
 import { type Base, baseOf } from '../worker/base-of';
 import { ensureContainsBase } from '../worker/ensure-contains-base';
 import { writeInsideProject } from '../workspace/write-inside-project';
@@ -17,6 +19,7 @@ import { storyFileOf } from '../acceptance/story-file-of';
 import { Workspace } from '../workspace';
 import { openStories } from './open-stories';
 import { originOf } from './origin-of';
+import { refuseTakenCode } from './refuse-taken-code';
 import { readStoryPlace } from './read-story-place';
 import type { StoryKind } from './story-kind';
 import type { StoryPlace } from './story-place';
@@ -30,7 +33,7 @@ export interface StoryRequest {
   readonly story: string;
   /** The worktree directory, relative to the project root; by default `.worktrees/<story>` in the project of the main checkout. */
   readonly worktree?: string;
-  /** By default `story/<story>`, in lower case. */
+  /** By default `story/<story>`, in lower case. One that only origin has is cut from its remote copy: the story resumes it. */
   readonly branch?: string;
   /** The ref the branch is cut from and merges back into; by default the branch the current one follows, else the current one. */
   readonly base?: string;
@@ -53,30 +56,26 @@ interface StoryIdentity {
  * take other stories: a git worktree on its own branch cut from the base, its dependencies
  * installed, and `.ddd-ts-kit/story.json`. The worktree of a story already open is kept, and the
  * story resumes there; the story open in another worktree is refused, so that two sessions never
- * take the same one. Names the other open stories and the contexts they change.
+ * take the same one, and so is a code a branch of origin already uses, so that two people never
+ * number rows under one code. Names the other open stories and the contexts they change.
  */
 export function openStoryScope(root: string, config: Config, request: StoryRequest): StoryScope {
   const story = storyNamed(request.story);
   const prefix = repositoryPrefix(root);
   const base = baseOutsideStory(root, config, request.base);
   const { worktree, note } = worktreeOf(root, request.worktree, story.toLowerCase());
-  const branch = request.branch ?? `story/${story.toLowerCase()}`;
   const inside = path.join(worktree, prefix);
   const all = openStories(root, prefix);
 
   refuseOpenElsewhere(all, story, inside);
 
   const created = !isWorktree(root, worktree);
-
-  if (!created) {
-    ensureContainsBase(worktree, runGit(worktree, ['branch', '--show-current'])?.trim() || 'HEAD', base);
-  }
-
+  const target = targetOf(root, { worktree, created, story, asked: request.branch }, base);
   const { seeds, ...identity } = identityOf(root, request, { inside, created });
 
   const install = request.dryRun
     ? undefined
-    : prepare(root, { worktree, inside, created, install: request.install, story, base, branch, config, ...identity });
+    : prepare(root, { worktree, inside, created, install: request.install, story, base, target, config, ...identity });
 
   return {
     story,
@@ -84,13 +83,61 @@ export function openStoryScope(root: string, config: Config, request: StoryReque
     seeds,
     dryRun: request.dryRun,
     worktree: inside,
-    branch,
+    branch: target.branch,
     base: base.name,
     created,
     ...(install === undefined ? {} : { install }),
     others: all.filter((open) => open.story.toLowerCase() !== story.toLowerCase()),
-    notes: [...(note === undefined ? [] : [note]), ...installNotes(inside, config, install)],
+    notes: [...[note, target.note].filter((text) => text !== undefined), ...installNotes(inside, config, install)],
   };
+}
+
+/** Where the worktree of the story stands, and the branch asked with `--branch`, if any. */
+interface TargetRequest {
+  readonly worktree: string;
+  readonly created: boolean;
+  readonly story: string;
+  readonly asked: string | undefined;
+}
+
+/** The branch of the story, the commit a new one starts from, and what to say when that is not the base. */
+interface Target {
+  readonly branch: string;
+  readonly start: string;
+  readonly note?: string;
+}
+
+/**
+ * The branch of the story, by default `story/<story>` in lower case, and where it starts. A kept
+ * worktree must contain the base. A new one checks out a local branch as it is, the same person
+ * resuming; else the code is refused when a branch of origin already uses it, and a branch asked
+ * by name that only origin has starts from its remote copy, any other from the base.
+ */
+function targetOf(root: string, request: TargetRequest, base: Base): Target {
+  const { worktree, created, story, asked } = request;
+  const branch = asked ?? `story/${story.toLowerCase()}`;
+
+  if (!created) {
+    ensureContainsBase(worktree, runGit(worktree, ['branch', '--show-current'])?.trim() || 'HEAD', base);
+
+    return { branch, start: base.commit };
+  }
+
+  if (branchExists(root, branch)) {
+    return { branch, start: base.commit };
+  }
+
+  refuseTakenCode(root, { story, branch, asked: asked !== undefined });
+
+  const pushed = asked === undefined ? undefined : commitOf(root, `refs/remotes/origin/${branch}`);
+
+  return pushed === undefined
+    ? { branch, start: base.commit }
+    : {
+        branch,
+        start: pushed,
+        note: `the branch ${branch} is cut from origin/${branch} as of the last fetch: the story resumes the work pushed there.`,
+      };
 }
 
 function storyNamed(story: string): string {
@@ -165,16 +212,17 @@ interface PreparedStory extends StoryIdentity {
   readonly install: boolean;
   readonly story: string;
   readonly base: Base;
-  readonly branch: string;
+  readonly target: Target;
   readonly config: Config;
 }
 
 /** The worktree it creates, the story file, then the clean install of a worktree it created, unless refused. */
 function prepare(root: string, place: PreparedStory): ReturnType<typeof installDependencies> | undefined {
-  const { worktree, inside, created, story, base, branch, config, kind, from } = place;
+  const { worktree, inside, created, story, base, target, config, kind, from } = place;
+  const { branch } = target;
 
   if (created) {
-    addWorktree(root, { worktree, branch, base: base.commit });
+    addWorktree(root, { worktree, branch, base: target.start });
   }
 
   const written: StoryPlace = {
