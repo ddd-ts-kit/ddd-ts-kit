@@ -73,7 +73,7 @@ function asked(rows: readonly Slice[], context: string, ids: readonly string[]):
     if (row === undefined) {
       throw new CliError(
         `Row #${id} is not in ${SLICES_FILE}.`,
-        `Pass the ids of the # column as written (\`--rows 4.15,4.16\`); \`npx ddd-ts-kit status\` lists them.`,
+        `Pass the ids of the # column as written (\`--rows 4.15,4.16\`); \`npx ddd-ts-kit status\` lists them. A row written on another branch is read from the worktree of that branch: \`--worktree <its path>\`.`,
       );
     }
 

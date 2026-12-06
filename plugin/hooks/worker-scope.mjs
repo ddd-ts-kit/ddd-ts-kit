@@ -1,7 +1,7 @@
 // The scope of a context worker: the scope file of its worktree, the pin that records it at its first
 // call, and why a path is outside it. Read by session, pre-write, pre-bash and subagent-stop.
 import { existsSync, lstatSync, realpathSync, statSync } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { isRecord, readJson, realOf, realPlace } from './disk.mjs';
 import { git } from './git.mjs';
 import { sharedStateFile, stateFile, writeState } from './guard-state.mjs';
@@ -10,6 +10,7 @@ import { removeKitFile } from './kit-files.mjs';
 import { E2E_SPEC, findProject, insideContexts, projectPath } from './project.mjs';
 import { commonDirOf, hasWorkerWorktree, repositoryTop, WORKER_SCOPE, workerWorktrees } from './repository.mjs';
 import { COMMIT_ID, CONTEXT_NAME, GIT_REF, named } from './said-as-data.mjs';
+import { placeOf } from './shell-commands.mjs';
 
 // The report a worker keeps current after each commit and before it ends, ignored by git: what the conductor reads when it stops.
 const WORKER_REPORT = '.ddd-ts-kit/report.md';
@@ -287,9 +288,16 @@ function awayReason(pinned, project) {
 // A builder that has no pin yet, writing in a checkout without a scope of a repository of worker
 // worktrees: a path that forgot its worktree lands in the checkout of the conductor.
 export function strayWriteReason(project, input) {
-  return isWorkerAgent(input) && !workerScope(project, input) && hasWorkerWorktree(project.root)
-    ? `${namedContext(project) ? 'This call names no worktree, and several workers have one in this repository' : `${project.root} holds no scope of a worker, and worker worktrees stand in this repository`}. Write the file by its absolute path under the worktree of your briefing, and run a command as \`cd <worktree> && ...\`. ${REPORT_TO_CONDUCTOR}`
-    : undefined;
+  if (!isWorkerAgent(input) || workerScope(project, input) || !hasWorkerWorktree(project.root)) {
+    return undefined;
+  }
+  const how =
+    'Write the file by its absolute path under the worktree of your briefing, and run a command as `cd <worktree> && ...`.';
+  // A worktree the conductor opened without a scope refuses its own worker: the conductor is told what gives it one.
+  const where = namedContext(project)
+    ? `This call names no worktree, and several workers have one in this repository. ${how}`
+    : `${project.root} holds no scope of a worker, and worker worktrees stand in this repository. ${how} When ${project.root} is the worktree of your briefing, it was given no scope: the conductor runs \`npx ddd-ts-kit worker-scope <context> --worktree ${project.root} --rows <ids>\` from the main checkout, then launches you again.`;
+  return `${where} ${REPORT_TO_CONDUCTOR}`;
 }
 
 // A sub-agent keeps the working directory of its session: its worktree shows in the command.
@@ -302,7 +310,8 @@ export function commandDirectory(command, cwd) {
     return cwd;
   }
 
-  return isAbsolute(directory) ? directory : resolve(cwd, directory);
+  // The place as the shell reads it (`~`, `$HOME`); a word only the shell can compute names nothing here.
+  return placeOf(directory, cwd) ?? cwd;
 }
 
 // A file of a worker's scope is the file it reaches: through a link, or a folder of its path that is
