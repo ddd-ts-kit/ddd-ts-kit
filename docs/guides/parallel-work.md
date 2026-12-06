@@ -43,7 +43,7 @@ until the other exists, and the two meet in every file.
 | `docs/context-map.md`, the generated lists of each `CONTEXT.md` | `ddd-ts-kit docs`, every `generate` | **no**, but cheap | derived: regenerate after merging |
 | `openapi/*.yaml`, `docs/integration/asyncapi.yaml`, `docs/integration/event-catalog.md` | `npm run docs:generate` | **no**, but cheap | derived and deterministic: regenerate after merging |
 | `.dependency-cruiser.cjs` | `depcruise-config --write`, `generate context` | **no**, but cheap | derived from the config: regenerate |
-| database migrations | the ORM's tooling | **no** | one schema per context keeps tables apart, but the migration sequence is one list: a worker generates a working migration, the conductor the real one at merge time |
+| database migrations | the ORM's tooling | **no** | one schema per context keeps tables apart, but the migration sequence is one list: the conductor generates a worker's working migration in its worktree, and the real one at merge time |
 | the `published-language/` of an upstream | the upstream's owner, and `generate gateway` run for a consumer (the read contract) | **no** for its consumers | merge the contract first; consumers branch from it |
 | `src/shared-kernel/` | co-owners | **no** | rare by design; one change at a time |
 | `package.json`, the lockfile | anyone adding a dependency | **no** | add dependencies in the bootstrap or in a dedicated change |
@@ -254,11 +254,14 @@ just before merging, on top of the current default branch; if two branches each 
 next" migration, the second one regenerates its own. Never edit a migration that has run
 somewhere.
 
-A worker whose slice changes the stored state still needs the table for its specs: it generates
-a working migration, `npm run db:generate working-<what-it-does>`, the only migration the guard
-lets it write. `persistence/migration-history` accepts it in the worktree and reports it on the
-trunk, so the conductor replaces it at the merge by the real one, generated on the trunk
-([persistence](../tools/persistence.md#migrations-names-merges-and-order)).
+A worker whose slice changes the stored state still needs the table for its specs: a working
+migration, `working-<what-it-does>`. The worker does not generate it, since `db:generate` also
+writes the journal and the snapshots of the migration tool, which every branch shares and the
+guard refuses it: it leaves its tables and its mapper changed and reports the migration as a
+blocking need. The conductor runs `npm run db:generate working-<what-it-does>` in the worktree,
+commits the migration there, and resumes the worker. `persistence/migration-history` accepts it
+in the worktree and reports it on the trunk, so the conductor replaces it at the merge by the
+real one, generated on the trunk ([persistence](../tools/persistence.md#migrations-names-merges-and-order)).
 
 Under drizzle-kit, nobody deletes and regenerates by hand: when both sides added a migration
 since the base, `merge-trunk` takes the trunk's journal and snapshots and generates the
@@ -385,6 +388,30 @@ file written by an older version of the kit holds the context only: the worker i
 without its rows and its base, and its files are the uncommitted ones only. With no worker, it
 says so in one line.
 
+A worker runs with `--local-only` only the generators that stay in its context: a row whose
+commands write shared files (a `--grant` to a role, a policy in the registry of the platform, a
+stored read model; `generate --help --json` lists them under `writesShared`) would stop it at
+its first such command. Before
+launching the worker on such a row, the conductor prepares it on the worker's branch:
+
+```bash
+npx ddd-ts-kit prepare-row M1.12 --worktree .worktrees/appointments
+```
+
+It runs every `generate` command of the `Start with` cell of the row, in order and without
+`--local-only`, in that worktree (by default the checkout it runs from; a relative `--worktree`
+reads as for `worker-scope`), shared files included, and commits what they wrote on the branch
+of the worker in one commit, `chore(appointments): prepare row #M1.12, <slice>`, without the
+`Slice:` trailer that would close the row. The worker then runs the same commands with
+`--local-only`: they find their files, write nothing new and print the places to fill. Run
+again, `prepare-row` commits nothing and says nothing is left to generate. A command the
+generator refuses, or a commit a hook of the project refuses, leaves the worktree as it was,
+with the refusal and its fix. It refuses an unknown id, a row of another kind than `slice`, a
+row `done`, uncommitted changes in the worktree, and a cell that is not a list of `generate`
+commands between backquotes (prose, a `fill ...`, a `--cwd`): run those by hand on the branch.
+`--json` prints `{ row, context, slice, worktree, branch, commands, files, commit, message,
+next }`. The guard refuses it to a sub-agent.
+
 The briefing is filled from the project. In the example application, an excerpt of what
 `npx ddd-ts-kit worker-scope notification --rows M1.31,M1.32,M1.33,M1.34 --dry-run` prints (the path shortened, `main` as the
 trunk, and the generators, steps and report left out):
@@ -403,8 +430,8 @@ Scope
 - You may not write anything else. Shared files (config, src/platform, src/main.ts,
   package.json, lockfile, migrations, docs/) and other contexts are refused by the guard:
   report the need, do not work around it. The shell writes inside your scope only, as the editor tools do:
-  a write outside it is refused, and the code you run that the guard cannot read (inline code, a script, your tests) is checked after it ran: a shared file it changed stops you until you put it back as the guard says. A slice that changes the stored state generates a
-  working migration only, one per branch (regenerate it): `npm run db:generate working-<what-it-does>`. A decision taken in a slice is
+  a write outside it is refused, and the code you run that the guard cannot read (inline code, a script, your tests) is checked after it ran: a shared file it changed stops you until you put it back as the guard says. Never `db:generate`: a changed stored state is
+  a blocking need, and the conductor generates its working migration here. A decision taken in a slice is
   recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated
   documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.
 

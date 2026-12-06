@@ -17,6 +17,7 @@ allowed-tools:
   - Bash(npx ddd-ts-kit plan-waves *)
   - Bash(npx ddd-ts-kit story-check *)
   - Bash(npx ddd-ts-kit worker-scope *)
+  - Bash(npx ddd-ts-kit prepare-row *)
   - Bash(npx ddd-ts-kit generate *)
   - Bash(npx ddd-ts-kit docs)
   - Bash(npx ddd-ts-kit depcruise-config --write)
@@ -26,6 +27,7 @@ allowed-tools:
   - Bash(npx ddd-ts-kit merge-trunk)
   - Bash(npx ddd-ts-kit merge-trunk *)
   - Bash(npm run regenerate)
+  - Bash(npm run db:generate *)
   - Bash(npm run docs:generate)
   - Bash(npm run verify)
   - Bash(npm ci)
@@ -145,7 +147,7 @@ stale `node_modules`, packages of the kit at another version and submodules not 
 | registries the generators fill between markers (composition root, database schema index, read model tables, audited events, job settings, access policies) | generators, run by the conductor | skeleton first; at a merge, `merge-trunk` keeps both sides' lines, reads them back, and merges the region declaration by declaration where they would leave a table, a model or a function open or would mix the two sides: a column of one side in a table of the other, a table one side removed, a declaration above one it reads (in a region merged this way, one the two sides do not agree on is left as one hunk that holds each version whole: both wrote it differently, both added a column to it at one place while one of them added a table below it, one removed it and the other changed it; a region the kit merges neither way is left as git wrote it, and the report says why); on Drizzle, a table whose name the trunk exports for another context is listed under its context in the schema index (`shippingOrders`), whatever the order of the index and the layout of the context on either side (each side read as its commit lays it out; a line naming a tables file the other side moved is said, not written again, and the kit then writes no name in that merge; on Drizzle, a context left with two tables files, one per layout, that declare a name in common gets no line and one sentence saying which of the two files keeps each name (the one the trunk's index exports it from, under that name or another) and what must hold once they are one file), and the report says so, at `--continue` when the merge stopped on a conflict; what the kit does not repair (a table a line by hand or a module that is no tables file hides, a name that names another table after the merge) the report names, in the dry run too; when a file is not read with certainty it says once which names may be shared and who keeps them, with no line to copy, and it gives the lines to write by hand when the index cannot be written; on TypeORM the merge and `init --force` write no name of the index, as before: each name imported twice is said once, with its files, and you write the alias, or take out the extra import, by hand |
 | `<context>.declarations.ts` and the `<layer>.declarations.ts` of each layer, `docs/context-map.md`, `openapi/*`, `docs/integration/*`, `.dependency-cruiser.cjs`, `clients/*` | `npm run regenerate`, a worker's included | a worker regenerates and commits them with its slice; never merged by hand: `merge-trunk` takes the trunk's side and regenerates |
 | `package.json`, the lockfile | conductor | a worker asks for a dependency; `merge-trunk` takes the trunk's lockfile and installs again when the branch changed `package.json` |
-| migrations and their order | conductor | a worker generates a working one only (`db:generate working-<what>`); `merge-trunk` replays the drizzle ones of both sides, and `merge-trunk --to-land` gives them their real names before the squash merge |
+| migrations and their order | conductor | a worker reports the need of a working one, which you generate in its worktree (`db:generate working-<what>`) and commit there; `merge-trunk` replays the drizzle ones of both sides, and `merge-trunk --to-land` gives them their real names before the squash merge |
 | `docs/architecture/plan.md`, `slices.md` | conductor | workers report, the conductor marks; `merge-trunk` merges `slices.md` row by row |
 | `docs/architecture/stories/*.md`, `test/acceptance/*` (the acceptance of a story and its lock) | conductor, before the first row of the story | a worker removes `pending(...)` from the scenarios its row satisfies, nothing else; a scenario it finds wrong is a need of its report |
 | `docs/adr/` | conductor; a worker for a decision of its slices (`generate adr`, without `--deviation`) | a new file per decision; `merge-trunk` renumbers a number the trunk took meanwhile |
@@ -184,6 +186,17 @@ file) and a `SubagentStop` hook writes it to `.ddd-ts-kit/report.md` of its work
 is missing after a worker returns, write it yourself from the worker's final message, so that
 `worker-scope --resume` reads it.
 
+**Prepare the row first.** A worker runs only the generators that stay in its context
+(`--local-only`): a row whose commands write shared files (a `--grant`, a policy, a stored read
+model: `writesShared` of `generate --help --json`) would stop it at its first command. Before
+launching the agent on a `slice` row, run `npx ddd-ts-kit prepare-row <id> --worktree <worktree>`
+from your session: it runs every `generate` command of its `Start with` cell in the worktree,
+shared files included, and commits them on the worker's branch (`chore(<context>): prepare row
+#<id>, <slice>`, no `Slice:` trailer); the worker's own runs of the same commands then write
+nothing new. Run again it commits nothing. It refuses an unknown id, a row of another kind or
+`done`, a dirty worktree, and a cell that is not a list of `generate` commands: run those by hand
+on the branch. The guard refuses it to a sub-agent.
+
 **When an agent stops**, whatever the reason:
 
 1. On a notification "stopped at its N-turn limit", "failed: ... API error", "was stopped", or a
@@ -202,7 +215,11 @@ is missing after a worker returns, write it yourself from the worker's final mes
    the row in `slices.md` (plan-slices), or ask the owner (unattended: finish it yourself, section 7).
 
 A report sorts its needs. A **blocking** one stops that row: do it in your worktree and land it, have the
-worker bring the trunk in (`npx ddd-ts-kit merge-trunk`), then launch the next agent. A **note** waits for the merge of the
+worker bring the trunk in (`npx ddd-ts-kit merge-trunk`), then launch the next agent. A working
+migration is the exception, done in the worker's worktree: `cd <worktree> && npm run db:generate
+working-<what>` (it reads the tables the worker left changed), commit the migration files alone
+there, then resume the worker. The guard refuses `db:generate` to a worker: it writes the journal
+and the snapshots every branch shares. A **note** waits for the merge of the
 branch (step 6): the run goes on.
 
 ### Bring the trunk in
@@ -210,7 +227,7 @@ branch (step 6): the run goes on.
 Each agent commits its rows. Then bring the trunk into the branch: `npx ddd-ts-kit merge-trunk
 --cwd <worktree>`, resolve what it stops on keeping both sides, `--continue` (skill
 `ddd-ts-kit:quality-gate`, `merge-trunk.md`).
-A worker under the sandbox of the regulated profile cannot reach the database: `db:migrate` and a spec that names a `DATABASE_URL` are run by the owner or the CI, not by the worker. Its working migration it generates itself: with `DATABASE_URL` unset, `db:generate` of Prisma and TypeORM runs on PostgreSQL in process (it exits 3 only when `DATABASE_URL` names a server that does not answer).
+A worker under the sandbox of the regulated profile cannot reach the database: `db:migrate` and a spec that names a `DATABASE_URL` are run by the owner or the CI, not by the worker. Its working migration you generate in its worktree, as for any worker: with `DATABASE_URL` unset, `db:generate` of Prisma and TypeORM runs on PostgreSQL in process (it exits 3 only when `DATABASE_URL` names a server that does not answer).
 
 ### Review the batch
 

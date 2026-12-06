@@ -26,6 +26,16 @@ test('a sub-agent reads a briefing of worker-scope, and only the conductor prepa
   );
 });
 
+test('only the conductor prepares a row on the branch of its worker', () => {
+  const root = project();
+  const command = 'npx ddd-ts-kit prepare-row 3 --worktree .worktrees/ordering';
+  const preparing = run('pre-bash', bash(root, command, worker(root)));
+  assert.equal(decision(preparing), 'deny');
+  assert.equal(rule(preparing), 'worker-place');
+  assert.match(reason(preparing), /Only the conductor prepares a row/);
+  assert.equal(run('pre-bash', bash(root, command)).output, undefined);
+});
+
 test('worker-scope is refused to a sub-agent however the CLI is launched', () => {
   const root = project();
   const reviewer = { agent_type: 'ddd-ts-kit:architecture-reviewer' };

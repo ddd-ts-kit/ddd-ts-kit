@@ -10,6 +10,7 @@ import { planWavesCommand } from './commands/plan-waves';
 import { storyCheckCommand } from './commands/story-check';
 import { acceptanceCommand } from './commands/acceptance';
 import { workerScopeCommand } from './commands/worker-scope';
+import { prepareRowCommand } from './commands/prepare-row';
 import { storyScopeCommand } from './commands/story-scope';
 import { storyCommand } from './commands/story';
 import { storiesCommand } from './commands/stories';
@@ -61,6 +62,7 @@ export const COMMANDS: readonly Command[] = [
   storyCheckCommand,
   acceptanceCommand,
   workerScopeCommand,
+  prepareRowCommand,
   storyScopeCommand,
   storyCommand,
   storiesCommand,

@@ -217,22 +217,24 @@ test('a context worker changes the Prisma models of its context, and no other fi
   }
 });
 
-test('a context worker generates a working migration only', () => {
+test('a context worker leaves its working migration to the conductor', () => {
   const root = project();
   const agent = worker(root);
+  for (const command of ['npm run db:migrate', 'grep -rn db:generate docs']) {
+    assert.equal(run('pre-bash', bash(root, command, agent)).output, undefined, command);
+  }
   for (const command of [
     'npm run db:generate working-add-orders',
     'npm run db:generate -- working_add_orders',
-    'npm run db:generate migrations/working-add-orders',
-    'npm run db:migrate',
+    'pnpm db:generate migrations/working-add-orders',
+    'npm run db:generate add-orders',
   ]) {
-    assert.equal(run('pre-bash', bash(root, command, agent)).output, undefined, command);
+    const generating = run('pre-bash', bash(root, command, agent));
+    assert.equal(decision(generating), 'deny', command);
+    assert.equal(rule(generating), 'working-migration', command);
+    assert.match(reason(generating), /the conductor generates the working migration in your worktree/, command);
   }
-  const real = run('pre-bash', bash(root, 'npm run db:generate add-orders', agent));
-  assert.equal(decision(real), 'deny');
-  assert.equal(rule(real), 'working-migration');
-  assert.match(reason(real), /db:generate working-add-orders/);
-  assert.equal(run('pre-bash', bash(root, 'npm run db:generate add-orders')).output, undefined);
+  assert.equal(run('pre-bash', bash(root, 'npm run db:generate working-add-orders')).output, undefined);
 });
 
 test('a generator of shared files is refused to a worker however the CLI is launched', () => {

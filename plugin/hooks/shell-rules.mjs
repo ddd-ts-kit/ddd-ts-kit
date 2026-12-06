@@ -432,11 +432,12 @@ function hasRepository(project, context, aggregate) {
   );
 }
 
-// TypeORM takes the path of the migration (`migrations/working-add-claims`): its last segment is the name.
+// `db:generate` writes, beside the migration, files every branch shares (the journal and the snapshots
+// of drizzle-kit, the lock of Prisma): the conductor generates the working migration of a worker in its
+// worktree, as `prepare-row` runs the generators of its row that write shared files.
 function workingMigrationReason(command) {
-  const name = /\bdb:generate(?:\s+--)?\s+([^\s;&|]+)/.exec(command)?.[1]?.split('/').pop();
-  return name && !/^working[_-]/.test(name)
-    ? `A worker generates a working migration only: \`npm run db:generate working-${name}\`. It lets the specs of the branch run; the conductor deletes it and generates the real one on the trunk at merge.`
+  return /(?:^|[\s;&|(])(?:npm|pnpm|yarn|bun)\s[^;&|]*\bdb:generate\b/.test(command)
+    ? 'A worker does not generate its migration: `db:generate` also writes the journal and the snapshots of the migration tool, which every branch shares. Leave the tables and the mapper changed, and report the migration as a blocking need (what the stored state gains): the conductor generates the working migration in your worktree (`npm run db:generate working-<what>`), commits it, and resumes you.'
     : undefined;
 }
 
