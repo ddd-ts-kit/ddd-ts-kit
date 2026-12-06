@@ -217,7 +217,7 @@ export const UPGRADE_MOVES: readonly UpgradeMove[] = [
   },
   {
     name: 'plan-per-story',
-    version: '0.121.0',
+    version: '0.122.0',
     line: 'the rows of each story or milestone move from `docs/architecture/slices.md` to `docs/architecture/slices/<code>.md`',
     compiles: true,
     toMove:

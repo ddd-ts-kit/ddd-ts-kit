@@ -192,13 +192,13 @@ describe('apply-moves on a project whose plan is one file', () => {
       `# Slices\n\nOwners are contexts.\n\n${HEADER}${row('M1.01', 'IssueInvoice', { status: 'done' })}\n${row('US2.01', 'CancelInvoice')}\n${row('7', 'Unnumbered')}\n\n## Rules per slice\n\n- #US2.01: refuses a paid invoice.\n`,
     );
 
-    const doctor = cli(root, 'doctor', '--since', '0.120.1', '--json').json();
+    const doctor = cli(root, 'doctor', '--since', '0.121.0', '--json').json();
 
     expect(jsonAt(doctor, 'findings')).toContainEqual(
       expect.objectContaining({ name: 'plan-per-story', places: [`${ONE_FILE}:7`, `${ONE_FILE}:8`] }),
     );
 
-    expect(cli(root, 'apply-moves', '--since', '0.120.1').stdout).toContain(`rewrite       ${US2}`);
+    expect(cli(root, 'apply-moves', '--since', '0.121.0').stdout).toContain(`rewrite       ${US2}`);
 
     expect(read(root, 'docs/architecture/slices/M1.md')).toBe(
       plan('M1', [row('M1.01', 'IssueInvoice', { status: 'done' })]),
@@ -206,6 +206,6 @@ describe('apply-moves on a project whose plan is one file', () => {
 
     expect(read(root, US2)).toBe(plan('US2', [row('US2.01', 'CancelInvoice')], ['- #US2.01: refuses a paid invoice.']));
     expect(read(root, ONE_FILE)).toBe(`# Slices\n\nOwners are contexts.\n\n${HEADER}${row('7', 'Unnumbered')}\n`);
-    expect(cli(root, 'apply-moves', '--since', '0.120.1').stdout).toContain('Nothing to do');
+    expect(cli(root, 'apply-moves', '--since', '0.121.0').stdout).toContain('Nothing to do');
   });
 });
