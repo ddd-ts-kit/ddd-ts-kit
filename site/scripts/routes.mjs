@@ -35,7 +35,8 @@ const DIRECTORY_ROUTES = [
 
 /**
  * The route of an English page, without locale and without slashes around it (`concepts/aggregates`),
- * or undefined when the page has none: a README is the page of its directory.
+ * or undefined when the page has none: a README is the page of its directory. In lower case, as
+ * Starlight names its entries: the plan of a story `slices/M1.md` is the route `slices/m1`.
  */
 export function routeOf(english) {
   const fixed = FIXED_ROUTES.get(english);
@@ -48,7 +49,7 @@ export function routeOf(english) {
     const match = pattern.exec(english);
 
     if (match !== null) {
-      return withoutReadme(route(...match.slice(1)));
+      return withoutReadme(route(...match.slice(1))).toLowerCase();
     }
   }
 

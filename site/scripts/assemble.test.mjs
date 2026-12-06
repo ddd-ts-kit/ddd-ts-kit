@@ -81,6 +81,7 @@ test('each kind of page has its route, a README being the page of its directory'
     'examples/scheduling/README.md': 'example/scheduling',
     'examples/scheduling/docs/adr/0001-x.md': 'example/scheduling/adr/0001-x',
     'examples/scheduling/docs/architecture/briefings/README.md': 'example/scheduling/architecture/briefings',
+    'examples/scheduling/docs/architecture/slices/M1.md': 'example/scheduling/architecture/slices/m1',
   };
 
   for (const [page, route] of Object.entries(routes)) {
