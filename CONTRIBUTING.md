@@ -247,6 +247,8 @@ A case is a directory of `plugin/evals/`:
   `plugin/evals/lib/scheduling-example.sh` (the scheduling example copied into the empty
   workspace of the run, the `node_modules` of this repository linked so that `npx ddd-ts-kit` is
   the built CLI, one git commit) and plants what the case needs: a violation, a story, a lock;
+  the cases of the strategic steps source `plugin/evals/lib/tool-library-drafts.sh` instead (the
+  drafts of steps 1 to 4 of a small project, as far as `TOOL_LIBRARY_UP_TO` says, no code, no CLI);
 - `prompt.md` holds the prompt, with `max_turns`, `timeout_seconds` and `allowed_tools` in its
   front matter (`Bash`, `Edit` and `Write` are granted at run time with `--allow-tools`);
 - `graders/*.md`, one grader per file: deterministic ones first (`tool_used` with an
@@ -260,8 +262,8 @@ nothing, and is retired or sharpened until it tells the two apart. A case stays 
 prompt, a bounded number of turns, the example as the fixture rather than a project to generate.
 
 **The suite is off by default.** It spends API credits: each case is a full Claude Code session,
-run in both arms and `--runs` times (3 by default), so the twelve cases are 24 sessions with
-`--runs 1` and 72 with the default, and a nightly run of twenty cases would be sixty sessions a
+run in both arms and `--runs` times (3 by default), so the sixteen cases are 32 sessions with
+`--runs 1` and 96 with the default, and a nightly run of twenty cases would be sixty sessions a
 night. Nothing runs on a pull request, on a schedule, or in `npm test`. A maintainer runs it by
 hand from the Actions tab (the workflow `agent-evals.yml`, `workflow_dispatch` only) once the
 secret `ANTHROPIC_API_KEY` exists in the repository; without the secret the job says so and ends
@@ -280,8 +282,8 @@ claude plugin eval plugin --runs 1 --no-publish --max-cost-usd 5 --case describe
 `--max-cost-usd` is a hard ceiling, and `--output-dir` keeps the results out of the tree
 (`plugin/evals/results/`, the default, is ignored by git but read by `npm run check:dashes`).
 A shell grant needs the sandbox of Claude Code, `bubblewrap` and `socat` on Linux: without them
-the run is refused rather than run unconfined, and a case that grants no tool (`deviation-refused`)
-still runs. One case, once, while writing it: the whole suite is the maintainer's run. The
+the run is refused rather than run unconfined, and a case that grants no tool (`deviation-refused`), or no shell
+(the cases of the strategic steps, `--allow-tools Write Edit Agent`), still runs. One case, once, while writing it: the whole suite is the maintainer's run. The
 format of a case is checked without running anything: `claude plugin eval` has no dry run, so
 parse each `case.yaml`, the front matter of each `prompt.md` and of each grader with a YAML
 parser, and compare with the template `claude plugin eval init --bare <name>` writes.
