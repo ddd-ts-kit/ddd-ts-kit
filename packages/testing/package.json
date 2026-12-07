@@ -92,7 +92,7 @@
     "@ddd-ts-kit/events": "0.123.0",
     "@faker-js/faker": "^10.6.0",
     "@ddd-ts-kit/scheduling": "0.123.0",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@faker-js/faker": ">=9.0.0",
