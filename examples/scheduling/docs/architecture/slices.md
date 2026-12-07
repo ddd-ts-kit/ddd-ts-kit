@@ -12,6 +12,12 @@ Owners: `conductor`, `platform`, or the worker of a context, named after it (one
 context: `worker-scope` briefs the rows its owner holds). The rows of `scheduling` are briefed in
 two batches: the calendars with the waitlist, and the appointments (`briefings/`).
 
+The code of every row is built, but the rows from M1.10 on stay `todo`, as the plan stood when
+the workers started: a copy of the example replays them (the end-to-end spec of `merge-trunk`
+marks and merges two of them on two branches). On this built tree, `plan-waves` refuses the
+adapters of M1.16, M1.21 and M1.32 as already bound, and `prepare-row` a row whose generators
+already ran.
+
 The rows of each milestone or story, with the rules of each row, are in a file of their own:
 `slices/M1.md` for the milestone M1. `npx ddd-ts-kit story-check M1 --archive` moves it, with its
 translation, to `slices/archive/` once the milestone closes.

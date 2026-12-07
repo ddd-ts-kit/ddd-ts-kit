@@ -1,5 +1,5 @@
 [English](slices.md) · **Français**
-<!-- translation-of: slices.md sha256:83bd1697fe3d0657 -->
+<!-- translation-of: slices.md sha256:93baf825f1fd0a26 -->
 
 # Tranches
 
@@ -14,6 +14,12 @@ d'orchestre), `platform`, ou le *worker* d'un contexte, qui porte son nom (un *w
 contexte : `worker-scope` confie les lignes que tient son responsable). Les lignes de `scheduling`
 sont confiées en deux lots : les calendriers avec la liste d'attente, et les rendez-vous
 (`briefings/`).
+
+Le code de chaque ligne est construit, mais les lignes à partir de M1.10 restent `todo`, comme
+le plan était quand les *workers* ont commencé : une copie de l'exemple les rejoue (la spec de
+bout en bout de `merge-trunk` en marque et en fusionne deux sur deux branches).
+Sur cet arbre construit, `plan-waves` refuse les adaptateurs de M1.16, M1.21 et M1.32, déjà
+liés, et `prepare-row` une ligne dont les générateurs ont déjà tourné.
 
 Les lignes de chaque jalon ou *story*, avec les règles de chaque ligne, sont dans un fichier à
 elles : `slices/M1.md` pour le jalon M1. `npx ddd-ts-kit story-check M1 --archive` le déplace,
