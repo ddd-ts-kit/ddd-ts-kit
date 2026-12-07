@@ -65,7 +65,8 @@ costs: [../start/token-economy.md](../start/token-economy.md).
    its request was done as asked; otherwise leave it to its author. A comment that changed the
    code is a finding: append it to `## Findings` of `docs/architecture/reviews/<story>.md` with
    its outcome, as the close of the story does.
-3. The checks of the story: the scoped ones while iterating, then `npm run verify` and
+3. The checks of the story: `npm run verify:affected` once the corrections of the round are
+   made (the pipeline runs the whole of `verify` on the push), and
    `npx ddd-ts-kit story --gate close`. Commit, `git push` (never `--force`), then
    `gh pr checks $ARGUMENTS --watch`.
    After each push, the digest of the branch as it now stands goes at the top of the body:

@@ -43,6 +43,7 @@ const ALLOW: readonly string[] = [
   'Bash(npx ddd-ts-kit explain *)',
   'Bash(npx ddd-ts-kit rules)',
   'Bash(npm run verify)',
+  'Bash(npm run verify:affected)',
   'Bash(npm run typecheck)',
   'Bash(npm run lint *)',
   'Bash(npm test *)',

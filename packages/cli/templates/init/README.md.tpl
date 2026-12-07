@@ -459,3 +459,4 @@ for each moment of the project: https://github.com/ddd-ts-kit/ddd-ts-kit/blob/ma
 | `npm run docs:generate` | context map, OpenAPI, AsyncAPI and event catalog, the pages of what the tests state (`docs/behaviour/`){{#if sdk.on}}, the clients under `clients/`{{/if}} |
 | `npm run regenerate` | every derived file after a change: `.dependency-cruiser.cjs`, then `docs:generate` |
 | `npm run verify` | everything CI runs |
+| `npm run verify:affected` | after each correction of a review: `verify` without the end-to-end specs, the specs of the contexts the branch reaches since `origin/HEAD` only; `verify` once before the pull request |

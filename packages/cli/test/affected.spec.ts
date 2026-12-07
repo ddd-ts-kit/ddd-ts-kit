@@ -6,6 +6,7 @@ import { parseConfig } from '../src/config';
 import { cli, tempDir, write } from './helpers';
 import { committedProject } from './support/committed-project';
 import { git } from './support/git';
+import { type ProbedProject, type ProbeRun, probedProject } from './support/probed-project';
 
 /** identity <- scheduling <- notification, analytics; billing stands alone. */
 const CONFIG = parseConfig({
@@ -231,65 +232,17 @@ describe('ddd-ts-kit affected', () => {
 });
 
 describe('ddd-ts-kit affected --run', () => {
-  let root: string;
-  /** Where the script `probe` of the project writes what it was run with: outside the project, whose diff it would change. */
-  let probed: string;
+  let project: ProbedProject;
 
   beforeAll(() => {
-    // npm runs the script: every runner of the pipeline has it, not every one has pnpm.
-    root = committedProject(
-      'shop',
-      '--context',
-      'billing:core',
-      '--context',
-      'catalog:supporting',
-      '--package-manager',
-      'npm',
-    );
-
-    cli(root, 'generate', 'context', 'shipping', '--classification', 'supporting', '--upstream', 'billing');
-    probed = path.join(tempDir('probe'), 'probed.json');
-
-    write(
-      root,
-      'probe.mjs',
-      `import fs from 'node:fs';\nfs.writeFileSync(${JSON.stringify(probed)}, JSON.stringify({ affected: process.env.DDD_TS_KIT_AFFECTED, args: process.argv.slice(2) }));\n`,
-    );
-
-    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')) as {
-      scripts: Record<string, string>;
-    };
-
-    write(
-      root,
-      'package.json',
-      `${JSON.stringify({ ...manifest, scripts: { ...manifest.scripts, probe: 'node probe.mjs' } }, null, 2)}\n`,
-    );
-
-    git(root, 'add', '--all');
-    git(root, 'commit', '--quiet', '--message', 'feat(shipping): add the context');
+    project = probedProject();
   });
 
-  const commit = (file: string, content: string): void => {
-    write(root, file, content);
-    git(root, 'add', '--all');
-    git(root, 'commit', '--quiet', '--message', `chore: change ${file}`);
-  };
-
-  const probe = (...args: string[]): { code: number; stdout: string; run: unknown } => {
-    fs.rmSync(probed, { force: true });
-    const result = cli(root, 'affected', ...args, '--run', 'probe');
-
-    return {
-      code: result.code,
-      stdout: result.stdout,
-      run: fs.existsSync(probed) ? (JSON.parse(fs.readFileSync(probed, 'utf8')) as unknown) : undefined,
-    };
-  };
+  const probe = (...args: string[]): ProbeRun => project.probe(args);
 
   it('runs a script of the project on the contexts the change reaches, as the pre-push hook runs the unit specs', () => {
-    git(root, 'branch', '--force', 'base');
-    commit('src/contexts/billing/domain/rate.ts', 'export const rate = 1;\n');
+    git(project.root, 'branch', '--force', 'base');
+    project.commit('src/contexts/billing/domain/rate.ts', 'export const rate = 1;\n');
 
     expect(probe('--base', 'base')).toEqual({
       code: 0,
@@ -303,8 +256,8 @@ describe('ddd-ts-kit affected --run', () => {
     expect(probe()).toMatchObject({ code: 0, run: { affected: '', args: [] } });
     expect(probe('--base', 'no-such-ref')).toMatchObject({ code: 0, run: { affected: '', args: [] } });
 
-    git(root, 'branch', '--force', 'base');
-    commit('docs/rates.md', '# Rates\n');
+    git(project.root, 'branch', '--force', 'base');
+    project.commit('docs/rates.md', '# Rates\n');
 
     expect(probe('--base', 'base')).toEqual({
       code: 0,
@@ -314,7 +267,7 @@ describe('ddd-ts-kit affected --run', () => {
   });
 
   it('answers the exit code of the script', () => {
-    write(root, 'probe.mjs', 'process.exit(3);\n');
+    write(project.root, 'probe.mjs', 'process.exit(3);\n');
 
     expect(probe().code).toBe(3);
   });
@@ -325,7 +278,7 @@ describe('ddd-ts-kit affected --run', () => {
     process.env['PATH'] = tempDir('no-npm');
 
     try {
-      const refused = cli(root, 'affected', '--run', 'probe');
+      const refused = cli(project.root, 'affected', '--run', 'probe');
 
       expect(refused.code).toBe(2);
       expect(refused.stderr).toContain('error: npm could not run (spawnSync npm ENOENT).');
