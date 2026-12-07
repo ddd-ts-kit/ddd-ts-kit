@@ -98,7 +98,8 @@ authorizer handed to `authorizationModule` or `authorizationMiddleware`. Execute
 through `application.commandBus` or `queryBus` with an actor built by `anActor()`. Cover: the
 happy path, each failure by its error code, nothing saved or published on failure, and the
 refusal of an actor without the permission (generated). Reactions: dispatch the event and
-assert the command's effect; an integration event handler run twice changes state once.
+assert the command's effect; events replayed or out of order leave a reaction or projection
+as delivered once, in order.
 A reaction or a controller alone is given a `RecordingCommandBus` (or `RecordingQueryBus`) of
 `@ddd-ts-kit/kernel/testing` and asserts `executed`; a controller or a route is sent its
 request by `routeOf(controller).send(...)` of `@ddd-ts-kit/http/testing`, guards included, as
