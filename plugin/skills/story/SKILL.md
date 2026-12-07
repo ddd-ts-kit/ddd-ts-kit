@@ -193,8 +193,8 @@ plugin builds each row itself with skill `ddd-ts-kit:use-case`.
 ## 8. The report, then the pull request
 
 Write `## Report` in `docs/architecture/stories/$0.md`, short and in this order: what the story
-delivers; each decision taken without the owner (`D<n>`, provisional: what, why, the
-alternatives, where in the code); each compromise (what was left simpler than the design, and
+delivers; each decision taken without the owner (`D<n>`: what, why, where in the code, its
+fate); each compromise (what was left simpler than the design, and
 why); each amendment of the acceptance and each criterion changed after the lock
 with its verdict (`npx ddd-ts-kit acceptance $0` lists them); each `TODO(review)` left; then
 `### Digest`, what `npx ddd-ts-kit digest --base <base>` prints once the last row is committed
@@ -207,7 +207,9 @@ kit regenerated, which the reviewer reads before the diff; then
 story-check $0`, pasted as they were printed, and `not verified:` for what could not run here
 (a broker, a provider, a platform) and why; with `commit.agentTrailer` on, one line counting
 the commits of the branch made by an agent (`git log <base>..HEAD --format=%B | grep -c
-'^Agent:'`) against those made by hand. `npx ddd-ts-kit story $0 --gate close` passes. Commit, push the branch, and
+'^Agent:'`) against those made by hand. Each `D<n>` gets the `Fate:` line of the template: accepted
+once the owner agreed and a `CONTEXT.md`, a rule or an ADR holds it, reversed, or open with why
+and who settles it, listed apart. `npx ddd-ts-kit story $0 --gate close` passes. Commit, push the branch, and
 `gh pr create` with the report as its body, `## Origin` repeated at its top: the record on the
 trunk links back to the intent, the ticket or the incident; `/ddd-ts-kit:pull-request` keeps the
 digest at the very top of the body afterwards. Give the owner the link and the
@@ -233,7 +235,7 @@ the worktree and the answers. Then stop.
 ## While working
 
 - A question after phase 1: take the option easiest to undo, record it as `D<n>` under
-  `## Decisions` (what, why, the alternatives, where), go on.
+  `## Decisions` (what, why, the alternatives, where; its fate at phase 8), go on.
 - Never lower a rule, skip a test, suppress a check or change a locked scenario to get to
   green: skill `ddd-ts-kit:deviation`; it is a decision for the report, not one to take.
 - The guard says, once per file, when you write a file another open story changes too, and at

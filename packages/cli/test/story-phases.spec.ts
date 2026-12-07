@@ -58,6 +58,7 @@ describe('the phases of a story, read from its files', () => {
       ['built', true, 'no row, optional for a fix: the fix is built in its commits'],
       ['trunk', true, 'read in the worktree of the story'],
       ['origin', false, 'no `## Origin` in the specification'],
+      ['decisions', true, 'no decision taken without the owner'],
       ['report', false, 'no `## Report` in the specification'],
     ]);
   });

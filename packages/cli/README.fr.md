@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:8ac1f2fc8ebcfb91 -->
+<!-- translation-of: README.md sha256:5fa34bdd153e9089 -->
 
 # ddd-ts-kit
 
@@ -2372,8 +2372,13 @@ Où en est une story, phase par phase, et l'étape suivante : sa spécification 
 (`docs/architecture/stories/<story>.md`), ses lignes dans `slices/<code>.md`, une section de revue de
 conception par ligne non faite (`docs/architecture/reviews/<story>.md`, `## #<id>`), son
 acceptation écrite et verrouillée, ses lignes faites sans marqueur à elle, son acceptation qui
-passe, son tronc fusionné, son `## Origin` (`From:` et `Built with:`), son `## Report` avec
-`### Digest` (ce qu'imprime `digest`) puis `### Verification` nommant `npm run verify`. Dans le *worktree* d'une story, la story est la
+passe, son tronc fusionné, son `## Origin` (`From:` et `Built with:`), un sort pour chaque décision
+prise sans le responsable, son `## Report` avec `### Digest` (ce qu'imprime `digest`) puis
+`### Verification` nommant `npm run verify`. Une décision est un élément de liste `D<n>` du fichier
+de la story, sous `## Decisions` ou repris dans le rapport ; son sort est une ligne `Fate:` sous
+elle, l'une de `accepted, in <où elle vit désormais>` (un chemin `.md` entre accents graves doit y
+exister), `reversed by <le commit ou la ligne>`, ou `open: <pourquoi elle attend encore>; owner:
+<qui la tranche>`, que la phase liste avec son responsable. Dans le *worktree* d'une story, la story est la
 sienne. `--gate build` sort en 1 tant que les quatre premières phases ne sont pas franchies (le
 code peut commencer : la garde du plugin ouvre les contextes) ; `--gate close` tant que toutes ne
 le sont pas. Pour une story de type `fix` (son `story.json`, ou une section `## Regression` dans

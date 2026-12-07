@@ -56,6 +56,7 @@ const REPORT = `
 ## Report
 
 - D1 (provisional): the number is a sequence.
+  Fate: open: the owner reads it at the review; owner: Ann (product).
 
 ### Verification
 
@@ -248,9 +249,25 @@ describe('story', () => {
     expect(unverified.code).toBe(1);
     expect(unverified.stdout).toMatch(/\[ \] report +written, without `### Verification` naming `npm run verify`/);
 
+    write(story, 'docs/architecture/stories/US5.md', `${SPECIFICATION}${REPORT.replace(/^ {2}Fate:.*\n/m, '')}`);
+
+    const unsettled = cli(story, 'story', '--gate', 'close');
+
+    expect(unsettled.code).toBe(1);
+    expect(unsettled.stdout).toMatch(/\[ \] decisions settled +D1 has no fate$/m);
+
+    expect(unsettled.stdout).toContain(
+      'Next: Give D1 its fate in docs/architecture/stories/US5.md, on a `Fate:` line under it: `Fate: accepted, in <where it now lives',
+    );
+
+    expect(unsettled.stdout).toContain('`Fate: reversed by <the commit or the row that undoes it>`');
+    expect(unsettled.stdout).toContain('`Fate: open: <why it still waits>; owner: <who settles it>`');
+
     write(story, 'docs/architecture/stories/US5.md', `${SPECIFICATION}${REPORT}`);
 
     const closed = cli(story, 'story', '--gate', 'close');
+
+    expect(closed.stdout).toMatch(/\[x\] decisions settled +1 decision: D1 open \(owner: Ann \(product\)\)$/m);
 
     expect(closed.code).toBe(0);
     expect(closed.stdout).toContain('Next: nothing, the story is ready for its pull request.');
