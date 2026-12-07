@@ -64,7 +64,7 @@
     }
   },
   "devDependencies": {
-    "ioredis": "^6.0.0",
+    "ioredis": "^6.1.0",
     "@ddd-ts-kit/events": "0.123.0",
     "@ddd-ts-kit/testing": "0.123.0",
     "wasmoon-lua5.1": "1.18.13"
