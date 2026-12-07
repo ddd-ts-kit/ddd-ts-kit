@@ -100,8 +100,8 @@
     "@commitlint/config-conventional": "^21.2.3",
     "@ddd-ts-kit/eslint-plugin": "^0.123.0",
     "@ddd-ts-kit/testing": "^0.123.0",
-    "@electric-sql/pglite": "0.6.0",
-    "@electric-sql/pglite-socket": "0.3.0",
+    "@electric-sql/pglite": "0.6.2",
+    "@electric-sql/pglite-socket": "0.3.2",
     "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
     "@opentelemetry/context-async-hooks": "^3.1.0",
@@ -112,7 +112,7 @@
     "@types/node": "^24.19.2",
     "@types/pg": "^8.23.1",
     "@typescript/native": "npm:typescript@~7.0.2",
-    "@vitest/coverage-v8": "5.1.1",
+    "@vitest/coverage-v8": "5.1.2",
     "ddd-ts-kit": "^0.123.0",
     "dependency-cruiser": "^18.9.0",
     "eslint": "^10.15.0",
@@ -123,7 +123,7 @@
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "workspaces": [
     "clients/*"
