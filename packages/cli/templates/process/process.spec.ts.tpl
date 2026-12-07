@@ -39,6 +39,7 @@ describe('{{name.title}}', () => {
 
   // TODO(domain): one case per step, and the commands a missed deadline sends.
   it.todo('sends the command that answers a missed deadline');
+  it.todo('does not wait for its deadline when its end arrives before its start');
 });
 
 function timedOut(timeout: string) {

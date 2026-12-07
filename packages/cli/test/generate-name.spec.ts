@@ -40,6 +40,14 @@ describe('generate takes --name for a handler its event would name otherwise', (
     // The command it executes is the decision of the team: pending until then, never green by construction.
     expect(spec).toContain("it.todo('executes the command that follows the upstream fact');");
 
+    // Delivered at least once and in no guaranteed order: the replay and the reverse order are planned.
+    expect(spec).toContain(
+      [
+        "  it.todo('executes a command that is safe to repeat when the same event is delivered twice');",
+        "  it.todo('has the same outcome whichever of billing.invoice.issued and another upstream fact arrives first');",
+      ].join('\n'),
+    );
+
     expect(spec).toContain("it('refuses the event until what shipping does with it is written', async () => {");
   });
 

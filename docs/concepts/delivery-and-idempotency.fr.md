@@ -1,5 +1,5 @@
 [English](delivery-and-idempotency.md) · **Français**
-<!-- translation-of: delivery-and-idempotency.md sha256:2c079d526c7ee90b -->
+<!-- translation-of: delivery-and-idempotency.md sha256:35171dfe0923f118 -->
 
 # Garanties de livraison et consommateurs idempotents
 
@@ -290,6 +290,16 @@ RabbitMQ et NATS déclarent « no ordering ».
 L'ordre entre agrégats ou entre contextes n'est jamais disponible. Un flux qui en a besoin est un
 processus aux étapes explicites : voir
 [Sagas et gestionnaires de processus](sagas-and-process-managers.fr.md).
+
+Un tampon par ligne a son propre piège : quand deux événements écrivent des champs différents
+d'une même ligne, le plus ancien arrivé en dernier est ignoré en entier, et le champ que lui seul
+pose est perdu ; une projection qui écrit la ligne entière à partir de chaque événement perd le
+champ qu'un autre événement a posé, dans n'importe quel ordre. La *spec* qu'écrit un générateur
+nomme donc ces cas en `it.todo`, pour le développeur ou l'agent qui la remplit : pour une
+projection, le même événement livré deux fois, un plus ancien livré en retard, les champs que
+possède son événement et un autre événement arrivé en premier ; pour un gestionnaire
+d'événement d'intégration, le même événement livré deux fois et un autre fait de l'amont arrivé
+en premier ; pour un gestionnaire de processus, sa fin arrivée avant son début.
 
 ## Quand un gestionnaire échoue sans cesse
 

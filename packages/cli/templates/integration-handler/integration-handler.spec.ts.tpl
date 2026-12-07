@@ -31,4 +31,5 @@ describe('When {{upstream.kebab}} publishes {{upstream.eventName}}', () => {
 
   it.todo('executes the command that follows the upstream fact');
   it.todo('executes a command that is safe to repeat when the same event is delivered twice');
+  it.todo('has the same outcome whichever of {{upstream.eventName}} and another upstream fact arrives first');
 });
