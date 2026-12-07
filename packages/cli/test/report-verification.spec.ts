@@ -28,6 +28,13 @@ describe('the verification of a story report', () => {
     expect(reportMeasuresOf(story).verification).toBe(true);
   });
 
+  it('takes the whole gate named before a colon, as a report writes its result', () => {
+    const story = storyVerifiedBy('- npm run verify: ok');
+
+    expect(reportPhaseOf(story)).toEqual([true, 'written, with its verification']);
+    expect(reportMeasuresOf(story).verification).toBe(true);
+  });
+
   it('does not take the check of a review loop for the whole gate: it leaves out the end-to-end specs and the contexts the branch does not reach', () => {
     const story = storyVerifiedBy('- `npm run verify:affected`: exits 0');
 

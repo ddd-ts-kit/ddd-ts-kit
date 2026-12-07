@@ -8,7 +8,7 @@ const INCIDENT = /incidents\/([\w.-]+\.md)/;
 const INTENT = /intents\/[\w.-]+\.md/;
 const TICKET = /\b[A-Z][A-Z0-9]+-\d+\b|(?<![\w.])#\d+\b|https?:\/\//;
 /** The whole gate, never `verify:affected`, the check of a review loop. */
-const WHOLE_GATE = /npm run verify(?![\w:-])/;
+const WHOLE_GATE = /npm run verify(?![\w-]|:\w)/;
 
 /** The decisions, the compromises, the verification and the origin a story file states. */
 export function reportMeasuresOf(story: string): ReportMeasures {
