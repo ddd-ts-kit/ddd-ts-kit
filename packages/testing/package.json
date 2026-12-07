@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/testing",
-  "version": "0.121.0",
+  "version": "0.122.0",
   "description": "Readable tests without mocks: test data builders, given/when/then scenarios and contract suites shared by fakes and real adapters.",
   "keywords": [
     "ddd",
@@ -85,13 +85,13 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.121.0"
+    "@ddd-ts-kit/kernel": "0.122.0"
   },
   "devDependencies": {
-    "@ddd-ts-kit/aspects": "0.121.0",
-    "@ddd-ts-kit/events": "0.121.0",
+    "@ddd-ts-kit/aspects": "0.122.0",
+    "@ddd-ts-kit/events": "0.122.0",
     "@faker-js/faker": "^10.6.0",
-    "@ddd-ts-kit/scheduling": "0.121.0",
+    "@ddd-ts-kit/scheduling": "0.122.0",
     "vitest": "^5.1.1"
   },
   "peerDependencies": {
