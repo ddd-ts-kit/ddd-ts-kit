@@ -1,11 +1,12 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:0a4d7211b9af70d7 -->
+<!-- translation-of: README.md sha256:ed9a64fc362dd724 -->
 
 # Consignes des *workers*
 
-Un fichier par *worker*, rempli à partir du `parallel-work/briefing-template.md` du kit. Ce qui suit
-est commun à tous et propre à cet exemple : il n'y a pas de git ici, si bien que les *workers*
-partagent un seul arbre au lieu d'avoir chacun un *worktree*, et l'exemple mesure l'outillage.
+Un fichier par *worker* (deux pour `scheduling`, dont les lignes sont confiées en deux lots),
+rempli à partir du `parallel-work/briefing-template.md` du kit. Ce qui suit est commun à tous et
+propre à cet exemple : il n'y a pas de git ici, si bien que les *workers* partagent un seul arbre
+au lieu d'avoir chacun un *worktree*, et l'exemple mesure l'outillage.
 
 ## Règles communes
 

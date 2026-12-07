@@ -2,9 +2,10 @@
 
 # Briefings of the workers
 
-One file per worker, filled from the kit's `parallel-work/briefing-template.md`. What follows is
-common to all of them and specific to this example: there is no git here, so the workers share one
-tree instead of a worktree each, and the example measures the tooling.
+One file per worker (two for `scheduling`, whose rows are briefed in two batches), filled from
+the kit's `parallel-work/briefing-template.md`. What follows is common to all of them and
+specific to this example: there is no git here, so the workers share one tree instead of a
+worktree each, and the example measures the tooling.
 
 ## Common rules
 

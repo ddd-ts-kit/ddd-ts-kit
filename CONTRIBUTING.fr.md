@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:a26c53dfe6f82d47 -->
+<!-- translation-of: CONTRIBUTING.md sha256:02c62ef3abab8dc0 -->
 
 # Contribuer
 
@@ -266,7 +266,9 @@ Un cas est un répertoire de `plugin/evals/` :
 - `case.yaml` le nomme et nomme son script de préparation, `fixture.sh`, qui charge
   `plugin/evals/lib/scheduling-example.sh` (l'exemple scheduling copié dans l'espace de travail
   vide de l'exécution, le `node_modules` de ce dépôt lié pour que `npx ddd-ts-kit` soit la CLI
-  construite, un *commit* git) et plante ce dont le cas a besoin : une violation, une *story*,
+  construite, les réglages Biome de la racine écrits dans son propre `biome.json` et ses scripts
+  du kit pointés vers cette CLI, pour qu'il formate et régénère comme un projet à part entière, un
+  *commit* git) et plante ce dont le cas a besoin : une violation, une *story*,
   un verrou ; les cas des étapes stratégiques chargent à la place
   `plugin/evals/lib/tool-library-drafts.sh` (les ébauches des étapes 1 à 4 d'un petit projet,
   jusqu'où le dit `TOOL_LIBRARY_UP_TO`, sans code ni CLI) ;

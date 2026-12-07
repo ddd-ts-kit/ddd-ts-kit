@@ -1,5 +1,5 @@
 [English](tooling-report.md) · **Français**
-<!-- translation-of: tooling-report.md sha256:d48d760fe477f2d4 -->
+<!-- translation-of: tooling-report.md sha256:caaff98913a0778f -->
 
 # Rapport sur l'outillage
 
@@ -257,8 +257,8 @@ friction 3) ne sont comptés nulle part.
 |---|---|---|---|
 | plateforme | `src/platform/auth`, bus, support de test | 1 | terminé en 9 min |
 | identity | le contexte | 47 | tranches M1.11 à M1.17, 286 tests, 36 tests de bout en bout |
-| scheduling-calendar | Calendar, Waitlist, praticiens, vue du jour | 50 | tranches M1.18 à M1.21, M1.28, M1.29 |
-| scheduling-appointment | Appointment, Scheduler, listes, export | 34 | tranches M1.21 à M1.27, M1.30 ; rappelé une fois pour le défaut des modèles de lecture |
+| scheduling, lot des calendriers | Calendar, Waitlist, praticiens, vue du jour | 50 | tranches M1.18 à M1.21, M1.28, M1.29 |
+| scheduling, lot des rendez-vous | Appointment, Scheduler, listes, export | 34 | tranches M1.21 à M1.27, M1.30 ; rappelé une fois pour le défaut des modèles de lecture |
 | notification | le contexte | 22 | tranches M1.31 à M1.34, 184 tests |
 | analytics | le contexte | 7 | tranches M1.35 à M1.37, 94 tests |
 | bout en bout | `test/e2e/journey-*`, corrections d'intégration | 0 | 17 tests, trois fautes d'intégration corrigées |
