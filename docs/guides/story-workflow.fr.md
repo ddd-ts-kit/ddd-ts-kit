@@ -1,5 +1,5 @@
 [English](story-workflow.md) · **Français**
-<!-- translation-of: story-workflow.md sha256:567056dd64c26acb -->
+<!-- translation-of: story-workflow.md sha256:5a070dd780218d4b -->
 
 # Parcours d'une story : une session par user story
 
@@ -100,7 +100,9 @@ exister) ; renversée, le commit ou la ligne qui la défait ; ouverte, pourquoi 
 et qui la tranche, et la barrière de clôture la liste avec son responsable. Avant la revue, le sort habituel
 est ouvert, le responsable nommé ; la *skill* `pull-request` le change en accepté ou renversé à
 mesure que le responsable répond dans les fils, en écrivant la décision là où elle vit
-désormais. Une frontière, un nouveau contexte ou un patron de relation ne se décide jamais ainsi : demandé en
+désormais. Une story dont le *worktree* a été ouvert avant la 0.124.0 (son
+`.ddd-ts-kit/story.json` ne nomme pas `openedWith`) n'est pas retenue : la barrière nomme ses
+décisions sans sort et la laisse se clore. Une frontière, un nouveau contexte ou un patron de relation ne se décide jamais ainsi : demandé en
 phase 1, ou, quand il apparaît plus tard et que rien de réversible n'existe, la seule raison de
 s'arrêter, avec un rapport qui le dit.
 
