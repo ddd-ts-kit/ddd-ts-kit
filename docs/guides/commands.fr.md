@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:18820c230d087ddb -->
+<!-- translation-of: commands.md sha256:5082d02bcf85e56b -->
 
 # Quelle commande, quand
 
@@ -19,6 +19,21 @@ situation s'y prête.
 Les sections ci-dessous suivent ces moments. L'essentiel du temps se passe dans la boucle qui va
 de [Construire une tranche](#construire-une-tranche) à
 [Avant une pull request](#avant-une-pull-request), une tranche par tour de boucle.
+
+## Quelle voie pour un changement
+
+Le cérémonial suit ce que le changement ajoute. Le début de session du *plugin* dit ce tableau en
+deux lignes.
+
+| Le changement | La voie |
+|---|---|
+| un défaut | `/ddd-ts-kit:fix <code>` : sa *spec* de régression verrouillée avant le code ([un correctif](story-workflow.fr.md#un-correctif--la-spec-de-régression-dabord-verrouillée)) |
+| un nouveau comportement dans un contexte | skill `use-case` : une tranche, le test d'abord |
+| plusieurs comportements, ou une demande du propriétaire avec des critères d'acceptation | `/ddd-ts-kit:story <code>` ([parcours d'une story](story-workflow.fr.md)) |
+| une idée pas encore acceptée | `/ddd-ts-kit:intent` |
+| un nouveau projet, ou un nouveau domaine d'un projet | `/ddd-ts-kit:start` |
+| plusieurs contextes construits en même temps | skill `parallel-work` |
+| aucune nouvelle règle, route, permission, aucun événement ni table : un renommage, une refactorisation dans un contexte, un message, une montée de version d'une dépendance | le changement et les tests qu'il touche, `npx ddd-ts-kit check --changed-since <ref>`, un commit ; ni ligne de tranche, ni *story* |
 
 ## Une première fonctionnalité, à partir de zéro
 

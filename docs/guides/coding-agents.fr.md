@@ -1,5 +1,5 @@
 [English](coding-agents.md) · **Français**
-<!-- translation-of: coding-agents.md sha256:f1f0c099a69261ef -->
+<!-- translation-of: coding-agents.md sha256:8556821ce041bdab -->
 
 # Le plugin pour agents de code : Claude Code, Codex, GitHub Copilot
 
@@ -85,7 +85,7 @@ comptés comme `wc -w` les compte : `wiring` 1 200, `access-control` 1 900, `per
 `use-case` 2 200.
 
 Le hook est la partie qui rend le reste contraignant. Dans un projet qui a un
-`ddd-ts-kit.config.json`, il rappelle la démarche et la carte des contextes au début de la
+`ddd-ts-kit.config.json`, il rappelle la démarche, [la voie que prend un changement](commands.fr.md#quelle-voie-pour-un-changement) et la carte des contextes au début de la
 session, signale quand les packages installés ne sont pas la version que décrivent les skills, refuse un fichier écrit à la main là où un générateur existe, toute
 modification d'un contrat généré et l'écriture de la *baseline* des erreurs (`check --baseline
 write`, quelle que soit la façon de lancer le kit, script de paquet compris, ou une modification

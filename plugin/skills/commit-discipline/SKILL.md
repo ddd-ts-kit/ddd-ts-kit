@@ -29,6 +29,7 @@ that thing has a natural size: **one slice**. The checks before the commit are s
 | a contract | one integration event or read contract of a `published-language/`, with its publisher |
 | a strategic step | one artefact of `docs/architecture/` and the updated plan |
 | a decision | one `docs/adr/` record and the config entry it justifies |
+| a change with no new behaviour | one rename, refactoring, message or dependency bump with the tests it touches; no slice row |
 
 Always in the same commit as what caused them: the files the generator wrote and updated
 (the `created`, `updated` and `deleted` lists of its output), the regenerated declarations

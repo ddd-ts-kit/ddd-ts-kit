@@ -108,6 +108,21 @@ test('session start points to the plan and its next step, so a session resumes c
     context,
     /^Plan \(docs\/architecture\/plan\.md\): "6 plan-slices - order the slices of billing"\. Resume with \/ddd-ts-kit:start\.$/m,
   );
+  put(root, 'docs/architecture/plan.md', '# Architecture plan\n\nNext: done\n');
+  const done = run('session', { cwd: root }).output.hookSpecificOutput.additionalContext;
+  assert.match(done, /^Plan \(docs\/architecture\/plan\.md\): "done"\.$/m);
+});
+
+test('session start says which way a change takes by what it is, a change that adds no behaviour taking no slice row', () => {
+  const briefing = run('session', { cwd: project() }).output.hookSpecificOutput.additionalContext;
+  assert.match(
+    briefing,
+    /^Which way: a defect, \/ddd-ts-kit:fix; one new behaviour in one context, skill ddd-ts-kit:use-case; /m,
+  );
+  assert.match(
+    briefing,
+    /^A change that adds no behaviour \(no rule, route, permission, event or table: .*\) takes no story and no slice row: the change, its tests, `pnpm exec ddd-ts-kit check --changed-since <ref>`, one commit; /m,
+  );
 });
 
 test('before the bootstrap, a plan alone is enough to resume', () => {
@@ -228,6 +243,7 @@ test('with a CLI that answers no report, session start points to the commands, a
   assert.match(briefing, /^Story US5: run `pnpm exec ddd-ts-kit story US5` for where it stands\.$/m);
   assert.match(briefing, /^Contexts:\n$/m);
   assert.doesNotMatch(briefing, /Worker to resume/);
+  assert.doesNotMatch(briefing, /^Which way/m);
   put(root, 'docs/notes.md', 'a change for the stop to check\n');
   assert.equal(run('stop', { cwd: root, stop_hook_active: false }).output, undefined);
 });
@@ -245,6 +261,8 @@ test('a session started as a context worker is told the bounded context it build
   const root = project();
   const briefing = run('session', { cwd: root, ...worker(root) }).output.hookSpecificOutput.additionalContext;
   assert.match(briefing, /^Worker scope: bounded context "ordering" only \(src\/contexts\/ordering\/, /m);
+  assert.doesNotMatch(briefing, /^Which way/m);
+  assert.doesNotMatch(briefing, /takes no slice row/);
 });
 
 test('with the guard off, session start still hands the map over, without a version gap nor a commit reminder', () => {

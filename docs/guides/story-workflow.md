@@ -19,6 +19,8 @@ once. The guard of the plugin holds the order: no code before the design and the
 - One story at a time per session. To build several contexts of one plan at once instead, see
   [parallel work](parallel-work.md); the story workflow reuses its worktrees, its briefings and
   its merge rules.
+- Not for a defect, one behaviour in one context, or a change that adds no behaviour:
+  [which way for a change](commands.md#which-way-for-a-change).
 
 ```text
 terminal 1: /ddd-ts-kit:story US5 "A customer places an order and is invoiced"

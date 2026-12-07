@@ -18,6 +18,21 @@ The sections below follow these moments. Most of the time is spent in the loop f
 [Build a slice](#build-a-slice) to [Before a pull request](#before-a-pull-request), one slice
 per turn of the loop.
 
+## Which way for a change
+
+The ceremony follows what the change adds. The session start of the plugin says this table in two
+lines.
+
+| The change | The way |
+|---|---|
+| a defect | `/ddd-ts-kit:fix <code>`: its regression spec locked before the code ([a fix](story-workflow.md#a-fix-the-regression-spec-first-locked)) |
+| one new behaviour in one context | skill `use-case`: one slice, test first |
+| several behaviours, or an owner's request with acceptance criteria | `/ddd-ts-kit:story <code>` ([story workflow](story-workflow.md)) |
+| an idea not agreed yet | `/ddd-ts-kit:intent` |
+| a new project, or a new area of one | `/ddd-ts-kit:start` |
+| several contexts built at once | skill `parallel-work` |
+| no new rule, route, permission, event or table: a rename, a refactoring inside a context, a message, a dependency bump | the change and the tests it touches, `npx ddd-ts-kit check --changed-since <ref>`, one commit; no slice row, no story |
+
 ## A first feature, from zero
 
 The realistic sequence for an order-taking service, each line in the order it is typed:
