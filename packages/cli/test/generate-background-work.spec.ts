@@ -227,6 +227,12 @@ describe('generate process', () => {
     expect(read(root, TIMEOUT_SPEC)).toContain("{ job: 'billing.dunning-timeout', outcome: 'succeeded' },");
   });
 
+  it('plans the end that arrives before the start, which the generated steps leave waiting for a deadline', () => {
+    expect(read(root, PROCESS_SPEC)).toContain(
+      "  it.todo('does not wait for its deadline when its end arrives before its start');\n});",
+    );
+  });
+
   it('lists the process in CONTEXT.md', () => {
     expect(read(root, `${BILLING}/CONTEXT.md`)).toContain('billing.dunning');
   });

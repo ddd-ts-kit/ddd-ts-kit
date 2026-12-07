@@ -30,4 +30,6 @@ describe('{{name.title}}, kept from what {{publisher.kebab}} announces', () => {
   it.todo('keeps the line {{event.type}} says');
   it.todo('keeps the same line when the same event is delivered twice');
   it.todo('keeps the newest line when an older event is delivered late');
+  it.todo('changes only the fields {{event.type}} owns, keeping what another event set');
+  it.todo('ends on the same line whichever of {{event.type}} and another event arrives first');
 });

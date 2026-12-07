@@ -272,6 +272,15 @@ and NATS state "no ordering".
 Order across aggregates or across contexts is never available. A flow that needs it is a process
 with explicit steps: see [Sagas and process managers](sagas-and-process-managers.md).
 
+A stamp per line has a trap of its own: when two events write different fields of one line, the
+older one arriving last is ignored as a whole, and the field only it sets is lost; a projection
+that writes the whole line from each event loses the field another event set, in any order. So
+the spec a generator writes names these cases as `it.todo`, for the developer or the agent who
+fills it: a projection, the same event delivered twice, an older one delivered late, the fields
+its event owns and another event arriving first; an integration event handler, the same event
+delivered twice and another fact of the upstream arriving first; a process manager, its end
+arriving before its start.
+
 ## When a handler keeps failing
 
 A handler throws; the provider retries a bounded number of times with a delay; then the event is

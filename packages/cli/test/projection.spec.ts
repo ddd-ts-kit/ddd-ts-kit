@@ -210,3 +210,30 @@ describe('generate projection of a read model that exists', () => {
     ]);
   });
 });
+
+describe('generate projection, what its spec plans', () => {
+  let planned: string;
+
+  beforeAll(() => {
+    planned = tempDir('projection-planned');
+    scaffoldEverything(planned);
+    cli(planned, 'generate', 'projection', 'shipping', 'InvoicesToShip', 'billing.invoice.issued');
+  });
+
+  it('plans the defects of a line several events write: a replay, a late event, a field another event set, two events the other way round', () => {
+    expect(read(planned, SPEC)).toContain(
+      [
+        "  it.todo('keeps the same line when the same event is delivered twice');",
+        "  it.todo('keeps the newest line when an older event is delivered late');",
+        "  it.todo('changes only the fields billing.invoice.issued owns, keeping what another event set');",
+        "  it.todo('ends on the same line whichever of billing.invoice.issued and another event arrives first');",
+      ].join('\n'),
+    );
+  });
+
+  it('lists them with every planned behaviour, for the developer or the agent who fills the spec', () => {
+    expect(cli(planned, 'todo', 'shipping', '--brief').stdout).toMatch(
+      /invoices-to-ship\.projection\.spec\.ts:\d+ {2}ends on the same line whichever of billing\.invoice\.issued and another event/,
+    );
+  });
+});
