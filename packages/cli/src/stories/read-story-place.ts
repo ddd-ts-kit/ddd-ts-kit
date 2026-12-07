@@ -20,6 +20,7 @@ export function readStoryPlace(root: string): StoryPlace | undefined {
       branch: typeof raw['branch'] === 'string' ? raw['branch'] : '',
       kind: raw['kind'] === 'fix' ? 'fix' : 'story',
       ...(typeof raw['from'] === 'string' ? { from: raw['from'] } : {}),
+      ...(typeof raw['openedWith'] === 'string' ? { openedWith: raw['openedWith'] } : {}),
     };
   } catch {
     return undefined;

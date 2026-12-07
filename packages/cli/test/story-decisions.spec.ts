@@ -131,3 +131,40 @@ describe('the fate of each decision taken without the owner, at the close of a s
     );
   });
 });
+
+describe('a story opened before the close asked each decision its fate', () => {
+  /** The decisions phase of US5 in the worktree of the story, its story.json as `place` writes it. */
+  function inWorktree(place: Record<string, string>): StoryPhase | undefined {
+    const root = tempDir('story-decisions-worktree');
+
+    write(
+      root,
+      SPECIFICATION,
+      '# US5 Place an order\n\n## Decisions\n\n- D1 (provisional): the number is a sequence.\n',
+    );
+
+    write(
+      root,
+      '.ddd-ts-kit/story.json',
+      JSON.stringify({ story: 'US5', base: 'main', branch: 'story/us5', ...place }),
+    );
+
+    return readStoryPhases(new Workspace(root, false), 'US5', []).find(({ id }) => id === 'decisions');
+  }
+
+  it('names a decision without a fate and lets the story close, its story.json naming no version', () => {
+    expect(inWorktree({})).toMatchObject({
+      met: true,
+      detail:
+        'D1 has no fate: not required, the story was opened before ddd-ts-kit 0.124.0; give each its `Fate:` line all the same, or it stays in the report alone',
+    });
+  });
+
+  it('holds the close of a story opened by a version that asks it', () => {
+    expect(inWorktree({ openedWith: '0.124.0' })).toMatchObject({ met: false, detail: 'D1 has no fate' });
+  });
+
+  it('holds the close of another story than the one of the worktree', () => {
+    expect(inWorktree({ story: 'US4' })).toMatchObject({ met: false, detail: 'D1 has no fate' });
+  });
+});

@@ -5,6 +5,7 @@ import { cli, write } from './helpers';
 import { committedProject } from './support/committed-project';
 import { jsonAt } from './support/json-at';
 import { type StubInstallers, stubInstallers } from './support/stub-installers';
+import { VERSION } from '../src/version';
 
 let root: string;
 let installers: StubInstallers;
@@ -199,3 +200,22 @@ describe('story-scope --from with the template of the intent skill', () => {
     expect(draft.stderr).toContain('is not an accepted intent.');
   });
 });
+
+describe('story-scope records the version that opened a story', () => {
+  it('keeps a story.json written before the version was recorded without one, when the story resumes', () => {
+    expectOpened(cli(root, 'story-scope', 'US8'));
+
+    const story = path.join(fs.realpathSync(root), '.worktrees', 'us8', '.ddd-ts-kit/story.json');
+
+    expect(JSON.parse(fs.readFileSync(story, 'utf8'))).toMatchObject({ story: 'US8', openedWith: VERSION });
+
+    fs.writeFileSync(story, JSON.stringify({ story: 'US8', base: 'main', branch: 'story/us8', kind: 'story' }));
+    expectOpened(cli(root, 'story-scope', 'US8'));
+
+    expect(JSON.parse(fs.readFileSync(story, 'utf8'))).not.toHaveProperty('openedWith');
+  });
+});
+
+function expectOpened(opened: { code: number; stderr: string }): void {
+  expect(opened.code, opened.stderr).toBe(0);
+}
