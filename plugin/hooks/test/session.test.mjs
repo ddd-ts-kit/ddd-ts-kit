@@ -261,7 +261,8 @@ test('a session started as a context worker is told the bounded context it build
   const root = project();
   const briefing = run('session', { cwd: root, ...worker(root) }).output.hookSpecificOutput.additionalContext;
   assert.match(briefing, /^Worker scope: bounded context "ordering" only \(src\/contexts\/ordering\/, /m);
-  assert.doesNotMatch(briefing, /^Which way|takes no slice row/m);
+  assert.doesNotMatch(briefing, /^Which way/m);
+  assert.doesNotMatch(briefing, /takes no slice row/);
 });
 
 test('with the guard off, session start still hands the map over, without a version gap nor a commit reminder', () => {
