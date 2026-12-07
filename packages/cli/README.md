@@ -2232,7 +2232,8 @@ its `## Report` with `### Digest` (what `digest` prints) then `### Verification`
 `npm run verify`. A decision is a list item `D<n>` of the story file, under `## Decisions` or
 restated in the report; its fate is a `Fate:` line under it, one of `accepted, in <where it now
 lives>` (a backticked `.md` path there must exist), `reversed by <the commit or the row>`, or
-`open: <why it still waits>; owner: <who settles it>`, which the phase lists with its owner. In the worktree of a story, the story is its own. `--gate build` exits 1 until
+`open: <why it still waits>; owner: <who settles it>`, which the phase lists with its owner. A story whose `story.json` names no `openedWith` (its worktree opened before 0.124.0) is not
+held: the phase names its decisions without a fate and is met. In the worktree of a story, the story is its own. `--gate build` exits 1 until
 the first four phases are met (the code may start: the guard of the plugin opens the contexts);
 `--gate close` until all are. For a story of kind `fix` (its `story.json`, or a `## Regression`
 section in its file), the rows and their design are optional, the acceptance phase reads the

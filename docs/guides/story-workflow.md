@@ -93,7 +93,8 @@ spec, or the decision record (a path in backticks must exist); reversed names th
 row that undoes it; open says why it still waits and who settles it, and the gate lists it with
 its owner. Before the review the usual fate is open, the owner named; the pull-request skill
 turns it to accepted or reversed as the owner answers in the threads, writing the decision where
-it now lives. A boundary, a new context or a relationship pattern is never
+it now lives. A story whose worktree was opened before 0.124.0 (its `.ddd-ts-kit/story.json` names
+no `openedWith`) is not held: the gate names its decisions without a fate and lets it close. A boundary, a new context or a relationship pattern is never
 decided this way: asked in phase 1, or, when it appears later and nothing reversible exists, the
 one reason to stop, with a report that says so.
 

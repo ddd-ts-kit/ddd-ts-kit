@@ -16,4 +16,10 @@ export interface StoryPlace {
   readonly kind: StoryKind;
   /** Where the story comes from, relative to the project root: an accepted intent or an incident record, as `--from` gave it. */
   readonly from?: string;
+  /**
+   * The version of the kit that opened the worktree. A file without it was written before 0.124.0,
+   * when the close did not ask each decision its fate yet: the close then names the decisions
+   * without one and lets the story close.
+   */
+  readonly openedWith?: string;
 }

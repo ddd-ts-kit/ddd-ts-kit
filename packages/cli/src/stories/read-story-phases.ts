@@ -54,9 +54,19 @@ export function readStoryPhases(ws: Workspace, story: string, slices: readonly S
     ...(fix ? [] : [acceptancePhase(facts, 'passing')]),
     trunkPhase(ws, story),
     originPhase(ws, story, specification),
-    decisionsPhase(ws, story, specification),
+    decisionsPhase(ws, story, { specification, required: !openedBeforeDecisions(ws, story) }),
     reportPhase(facts),
   ];
+}
+
+/**
+ * The worktree of the story was opened before 0.124.0: its `story.json` names no version. Its close
+ * names the decisions without a fate and does not refuse it, since it started without the rule.
+ */
+function openedBeforeDecisions(ws: Workspace, story: string): boolean {
+  const place = readStoryPlace(ws.root);
+
+  return place !== undefined && place.story.toLowerCase() === story.toLowerCase() && place.openedWith === undefined;
 }
 
 /** A fix: opened with `story-scope --kind fix` (read in its worktree), or a specification with a `## Regression` section. */

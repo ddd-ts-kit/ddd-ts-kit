@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:5fa34bdd153e9089 -->
+<!-- translation-of: README.md sha256:7f4df5f9658c667d -->
 
 # ddd-ts-kit
 
@@ -2378,7 +2378,8 @@ prise sans le responsable, son `## Report` avec `### Digest` (ce qu'imprime `dig
 de la story, sous `## Decisions` ou repris dans le rapport ; son sort est une ligne `Fate:` sous
 elle, l'une de `accepted, in <où elle vit désormais>` (un chemin `.md` entre accents graves doit y
 exister), `reversed by <le commit ou la ligne>`, ou `open: <pourquoi elle attend encore>; owner:
-<qui la tranche>`, que la phase liste avec son responsable. Dans le *worktree* d'une story, la story est la
+<qui la tranche>`, que la phase liste avec son responsable. Une story dont le `story.json` ne nomme pas `openedWith` (son *worktree* ouvert avant
+la 0.124.0) n'est pas retenue : la phase nomme ses décisions sans sort et est remplie. Dans le *worktree* d'une story, la story est la
 sienne. `--gate build` sort en 1 tant que les quatre premières phases ne sont pas franchies (le
 code peut commencer : la garde du plugin ouvre les contextes) ; `--gate close` tant que toutes ne
 le sont pas. Pour une story de type `fix` (son `story.json`, ou une section `## Regression` dans

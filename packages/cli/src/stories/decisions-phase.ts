@@ -33,7 +33,11 @@ interface Verdict {
  * with why it still waits and who settles it. Read at the close: once the pull request merges,
  * nothing else brings a decision back from the archived report.
  */
-export function decisionsPhase(ws: Workspace, story: string, specification: string | undefined): StoryPhase {
+export function decisionsPhase(
+  ws: Workspace,
+  story: string,
+  { specification, required }: { specification: string | undefined; required: boolean },
+): StoryPhase {
   const verdicts = decisionsIn(specification === undefined ? '' : (ws.read(specification) ?? '')).map((decision) =>
     verdictOf(ws, decision),
   );
@@ -43,8 +47,8 @@ export function decisionsPhase(ws: Workspace, story: string, specification: stri
   return {
     id: 'decisions',
     title: 'decisions settled',
-    met: unsettled.length === 0,
-    detail: detailOf(verdicts, unsettled),
+    met: unsettled.length === 0 || !required,
+    detail: required || unsettled.length === 0 ? detailOf(verdicts, unsettled) : spared(unsettled),
     next: nextOf(story, unsettled),
     gate: 'close',
   };
@@ -127,6 +131,11 @@ function openVerdict(id: string, told: string): Verdict {
 /** The text without the punctuation that joins it to what is around it. */
 function trimmed(text: string): string {
   return text.replace(/^[\s,:;.-]+|[\s,;.]+$/g, '');
+}
+
+/** What a story opened before the close asked a fate of each decision is told instead of refused. */
+function spared(unsettled: readonly Verdict[]): string {
+  return `${unsettled.map(({ says }) => says).join('; ')}: not required, the story was opened before ddd-ts-kit 0.124.0; give each its \`Fate:\` line all the same, or it stays in the report alone`;
 }
 
 function detailOf(verdicts: readonly Verdict[], unsettled: readonly Verdict[]): string {

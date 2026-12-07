@@ -8,6 +8,7 @@ import { branchExists } from '../worker/branch-exists';
 import { commitOf } from '../commit/commit-of';
 import { type Base, baseOf } from '../worker/base-of';
 import { ensureContainsBase } from '../worker/ensure-contains-base';
+import { VERSION } from '../version';
 import { writeInsideProject } from '../workspace/write-inside-project';
 import { installDependencies } from '../worker/install-dependencies';
 import { isWorktree } from '../worker/is-worktree';
@@ -225,6 +226,8 @@ function prepare(root: string, place: PreparedStory): ReturnType<typeof installD
     addWorktree(root, { worktree, branch, base: target.start });
   }
 
+  const openedWith = created ? VERSION : readStoryPlace(inside)?.openedWith;
+
   const written: StoryPlace = {
     story,
     base: base.name,
@@ -232,6 +235,7 @@ function prepare(root: string, place: PreparedStory): ReturnType<typeof installD
     branch,
     kind,
     ...(from === undefined ? {} : { from }),
+    ...(openedWith === undefined ? {} : { openedWith }),
   };
 
   writeInsideProject(inside, STORY_SCOPE_FILE, `${JSON.stringify(written, null, 2)}\n`);
