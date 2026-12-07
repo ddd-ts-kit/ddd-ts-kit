@@ -223,7 +223,7 @@ test('a session of a story starts on its phase and ends on its report, refused o
   const started = run('session', { cwd: root }).output.hookSpecificOutput.additionalContext;
   assert.match(
     started,
-    /Story US5 \(skill ddd-ts-kit:story\): done: rows\. Next: "Write docs\/architecture\/stories\/US5\.md/,
+    /Story US5 \(skill ddd-ts-kit:story\): done: rows, decisions settled\. Next: "Write docs\/architecture\/stories\/US5\.md/,
   );
   const stopping = { cwd: root, session_id: 'story-session', stop_hook_active: false };
   const refused = run('stop', stopping);
