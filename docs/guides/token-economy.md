@@ -64,7 +64,7 @@ the CLI installed, a session starts with:
 ```text
 ddd-ts-kit project (DDD, Clean Architecture). The rules are checked: `npx ddd-ts-kit explain <rule-id>`.
 Which way: a defect, /ddd-ts-kit:fix; one new behaviour in one context, skill ddd-ts-kit:use-case; several behaviours or acceptance criteria of an owner, /ddd-ts-kit:story; an idea still to agree, /ddd-ts-kit:intent; a new project or area, /ddd-ts-kit:start; several contexts built at once, skill ddd-ts-kit:parallel-work. A /ddd-ts-kit: command is the user's to type.
-A change that adds no rule, route, permission, event or table (a rename, a refactor inside a context, a message, a dependency bump) takes no slice row: the change, its tests, `npx ddd-ts-kit check --changed-since <ref>`, one commit; a file is renamed with `git mv`.
+A change that adds no behaviour (no rule, route, permission, event or table: a rename, a refactor inside a context, a message, a dependency bump) takes no story and no slice row: the change, its tests, `npx ddd-ts-kit check --changed-since <ref>`, one commit; a file is renamed with `git mv`.
 Order of work: glossary of the context (CONTEXT.md), `npx ddd-ts-kit generate <kind> ... --json`, fill only the TODO(domain) places it lists, tests, `npx ddd-ts-kit check --changed-since <ref>`, then commit the slice.
 Never write by hand a file a generator produces; never edit a generated file (declaration barrels, contracts).
 Read `npx ddd-ts-kit list` (text; `--json` for a script) and the CONTEXT.md of one context instead of browsing the tree.

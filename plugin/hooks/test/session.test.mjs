@@ -121,7 +121,7 @@ test('session start says which way a change takes by what it is, a change that a
   );
   assert.match(
     briefing,
-    /^A change that adds no rule, route, permission, event or table \(.*\) takes no slice row: the change, its tests, `pnpm exec ddd-ts-kit check --changed-since <ref>`, one commit; /m,
+    /^A change that adds no behaviour \(no rule, route, permission, event or table: .*\) takes no story and no slice row: the change, its tests, `pnpm exec ddd-ts-kit check --changed-since <ref>`, one commit; /m,
   );
 });
 

@@ -33,7 +33,7 @@ const BRIEFING_CUT =
 // Which way a change takes, by what it is: the ceremony of a story or a row is kept for what adds behaviour.
 const WAYS = [
   "Which way: a defect, /ddd-ts-kit:fix; one new behaviour in one context, skill ddd-ts-kit:use-case; several behaviours or acceptance criteria of an owner, /ddd-ts-kit:story; an idea still to agree, /ddd-ts-kit:intent; a new project or area, /ddd-ts-kit:start; several contexts built at once, skill ddd-ts-kit:parallel-work. A /ddd-ts-kit: command is the user's to type.",
-  'A change that adds no rule, route, permission, event or table (a rename, a refactor inside a context, a message, a dependency bump) takes no slice row: the change, its tests, `npx ddd-ts-kit check --changed-since <ref>`, one commit; a file is renamed with `git mv`.',
+  'A change that adds no behaviour (no rule, route, permission, event or table: a rename, a refactor inside a context, a message, a dependency bump) takes no story and no slice row: the change, its tests, `npx ddd-ts-kit check --changed-since <ref>`, one commit; a file is renamed with `git mv`.',
 ];
 
 export function projectBriefing(project, input) {
