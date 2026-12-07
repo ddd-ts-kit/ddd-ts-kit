@@ -1,5 +1,5 @@
 [English](story-workflow.md) · **Français**
-<!-- translation-of: story-workflow.md sha256:daa48636d91aa6e4 -->
+<!-- translation-of: story-workflow.md sha256:567056dd64c26acb -->
 
 # Parcours d'une story : une session par user story
 
@@ -21,6 +21,8 @@ garde du plugin tient l'ordre : pas de code avant la conception et l'acceptation
 - Une *story* à la fois par session. Pour construire en même temps plusieurs contextes d'un même
   plan, voir plutôt le [travail en parallèle](parallel-work.fr.md) ; le parcours d'une *story*
   reprend ses *worktrees*, ses consignes et ses règles de fusion.
+- Pas pour un défaut, un comportement dans un seul contexte, ni un changement qui n'ajoute aucun
+  comportement : [quelle voie pour un changement](commands.fr.md#quelle-voie-pour-un-changement).
 
 ```text
 terminal 1 : /ddd-ts-kit:story US5 "Un client passe une commande et reçoit sa facture"

@@ -55,7 +55,7 @@ The same task, walked both ways:
 
 ![The same task on two projects: on the left, listing directories, searching, opening candidate files, writing by hand, being refused and rewriting, in six steps with a rework loop; on the right, describe, generate, fill the listed places and check what changed, in four steps](../assets/diagrams/token-economy-search-or-map.svg)
 
-The session start hook of the plugin also reminds the order of work, the next step of the plan
+The session start hook of the plugin also reminds which way a change takes, the order of work, the next step of the plan
 and a one-line map per context, capped in size, so a new session does not begin by
 rediscovering them. When the installed `ddd-ts-kit` is not the version the skills of the plugin
 describe, a line says so first, with the move to make. On the [example application](../../examples/scheduling/README.md), with
@@ -63,10 +63,12 @@ the CLI installed, a session starts with:
 
 ```text
 ddd-ts-kit project (DDD, Clean Architecture). The rules are checked: `npx ddd-ts-kit explain <rule-id>`.
+Which way: a defect, /ddd-ts-kit:fix; one new behaviour in one context, skill ddd-ts-kit:use-case; several behaviours or acceptance criteria of an owner, /ddd-ts-kit:story; an idea still to agree, /ddd-ts-kit:intent; a new project or area, /ddd-ts-kit:start; several contexts built at once, skill ddd-ts-kit:parallel-work. A /ddd-ts-kit: command is the user's to type.
+A change that adds no rule, route, permission, event or table (a rename, a refactor inside a context, a message, a dependency bump) takes no slice row: the change, its tests, `npx ddd-ts-kit check --changed-since <ref>`, one commit; a file is renamed with `git mv`.
 Order of work: glossary of the context (CONTEXT.md), `npx ddd-ts-kit generate <kind> ... --json`, fill only the TODO(domain) places it lists, tests, `npx ddd-ts-kit check --changed-since <ref>`, then commit the slice.
 Never write by hand a file a generator produces; never edit a generated file (declaration barrels, contracts).
 Read `npx ddd-ts-kit list` (text; `--json` for a script) and the CONTEXT.md of one context instead of browsing the tree.
-Plan (docs/architecture/plan.md): "done". Resume with /ddd-ts-kit:start.
+Plan (docs/architecture/plan.md): "done".
 Contexts:
 analytics [supporting] upstreams: scheduling; glossary: 9 terms; 0 aggregates, 0 commands, 1 queries, 0 published events
 identity [supporting] upstreams: none; glossary: 21 terms; 3 aggregates, 7 commands, 0 queries, 6 published events
@@ -74,7 +76,7 @@ notification [supporting] upstreams: scheduling, identity; glossary: 16 terms; 2
 scheduling [core] upstreams: identity; glossary: 65 terms; 4 aggregates, 19 commands, 8 queries, 8 published events
 ```
 
-Ten lines, and the agent knows the rules of the house, where the project stands and what each
+Twelve lines, and the agent knows the rules of the house, where the project stands and what each
 context holds, before it has opened a single file.
 
 None of this is specific to one agent product: a path convention and a map of facts help any tool

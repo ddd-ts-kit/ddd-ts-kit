@@ -30,9 +30,16 @@ const REGULATED_NOTICE =
 const BRIEFING_CUT =
   'Briefing cut short: the CLI did not answer in time; `npx ddd-ts-kit status` and `npx ddd-ts-kit list` say the rest.';
 
+// Which way a change takes, by what it is: the ceremony of a story or a row is kept for what adds behaviour.
+const WAYS = [
+  "Which way: a defect, /ddd-ts-kit:fix; one new behaviour in one context, skill ddd-ts-kit:use-case; several behaviours or acceptance criteria of an owner, /ddd-ts-kit:story; an idea still to agree, /ddd-ts-kit:intent; a new project or area, /ddd-ts-kit:start; several contexts built at once, skill ddd-ts-kit:parallel-work. A /ddd-ts-kit: command is the user's to type.",
+  'A change that adds no rule, route, permission, event or table (a rename, a refactor inside a context, a message, a dependency bump) takes no slice row: the change, its tests, `npx ddd-ts-kit check --changed-since <ref>`, one commit; a file is renamed with `git mv`.',
+];
+
 export function projectBriefing(project, input) {
   const lines = [
     'ddd-ts-kit project (DDD, Clean Architecture). The rules are checked: `npx ddd-ts-kit explain <rule-id>`.',
+    ...waysOfChange(project),
     'Order of work: glossary of the context (CONTEXT.md), `npx ddd-ts-kit generate <kind> ... --json`, fill only the TODO(domain) places it lists, tests, `npx ddd-ts-kit check --changed-since <ref>`, then commit the slice.',
     'Never write by hand a file a generator produces; never edit a generated file (declaration barrels, contracts).',
     'Read `npx ddd-ts-kit list` (text; `--json` for a script) and the CONTEXT.md of one context instead of browsing the tree.',
@@ -57,6 +64,11 @@ export function projectBriefing(project, input) {
   const reminder = project.mode === 'off' ? undefined : commitReminder(project, input, { repeat: true });
 
   return (reminder ? [...lines, reminder] : lines).map((line) => inRunnerOf(project, line));
+}
+
+// Said where a session may take any way: not in the worktree of a story, a fix or a worker, whose way is taken.
+function waysOfChange(project) {
+  return storyOf(project) === undefined && !existsSync(join(project.root, WORKER_SCOPE)) ? WAYS : [];
 }
 
 // The commands of the preamble in the dialect of the project: the runner its settings allow and its AGENTS.md names.
@@ -144,9 +156,9 @@ export function planPointer(root) {
     return [];
   }
   const next = /^Next:\s*(.+)$/m.exec(plan)?.[1];
-  return [
-    `Plan (${PLAN}): ${next ? quoted(next) : 'no next step stated, read the plan'}. Resume with /ddd-ts-kit:start.`,
-  ];
+  // A plan whose build is done has nothing to resume: a change then takes the way of its kind.
+  const resume = /^done\b/i.test(next ?? '') ? '' : ' Resume with /ddd-ts-kit:start.';
+  return [`Plan (${PLAN}): ${next ? quoted(next) : 'no next step stated, read the plan'}.${resume}`];
 }
 
 // In the worktree of a story: the story, its phase and its next step, so that a session resumes it.

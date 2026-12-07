@@ -1,5 +1,5 @@
 [English](token-economy.md) · **Français**
-<!-- translation-of: token-economy.md sha256:02035f48dc010523 -->
+<!-- translation-of: token-economy.md sha256:bc2b7bf4a7d46457 -->
 
 # Économie de tokens : dépenser moins avec les agents de code
 
@@ -58,7 +58,7 @@ La même tâche, faite des deux façons :
 
 ![La même tâche sur deux projets : à gauche, lister les répertoires, chercher, ouvrir des fichiers candidats, écrire à la main, se faire refuser et réécrire, en six étapes avec une boucle de reprise ; à droite, describe, generate, remplir les endroits listés et contrôler ce qui a changé, en quatre étapes](../assets/diagrams/token-economy-search-or-map.fr.svg)
 
-Le *hook* de début de session du *plugin* rappelle aussi l'ordre de travail, la prochaine étape du
+Le *hook* de début de session du *plugin* rappelle aussi quelle voie prend un changement, l'ordre de travail, la prochaine étape du
 plan et une carte d'une ligne par contexte, de taille plafonnée, si bien qu'une nouvelle session ne
 commence pas par les redécouvrir. Quand le `ddd-ts-kit` installé n'est pas la version que décrivent
 les skills du *plugin*, une ligne le dit d'abord, avec ce qu'il faut faire. Sur l'[application d'exemple](../../examples/scheduling/README.fr.md),
@@ -66,10 +66,12 @@ avec la CLI installée, une session commence par :
 
 ```text
 ddd-ts-kit project (DDD, Clean Architecture). The rules are checked: `npx ddd-ts-kit explain <rule-id>`.
+Which way: a defect, /ddd-ts-kit:fix; one new behaviour in one context, skill ddd-ts-kit:use-case; several behaviours or acceptance criteria of an owner, /ddd-ts-kit:story; an idea still to agree, /ddd-ts-kit:intent; a new project or area, /ddd-ts-kit:start; several contexts built at once, skill ddd-ts-kit:parallel-work. A /ddd-ts-kit: command is the user's to type.
+A change that adds no rule, route, permission, event or table (a rename, a refactor inside a context, a message, a dependency bump) takes no slice row: the change, its tests, `npx ddd-ts-kit check --changed-since <ref>`, one commit; a file is renamed with `git mv`.
 Order of work: glossary of the context (CONTEXT.md), `npx ddd-ts-kit generate <kind> ... --json`, fill only the TODO(domain) places it lists, tests, `npx ddd-ts-kit check --changed-since <ref>`, then commit the slice.
 Never write by hand a file a generator produces; never edit a generated file (declaration barrels, contracts).
 Read `npx ddd-ts-kit list` (text; `--json` for a script) and the CONTEXT.md of one context instead of browsing the tree.
-Plan (docs/architecture/plan.md): "done". Resume with /ddd-ts-kit:start.
+Plan (docs/architecture/plan.md): "done".
 Contexts:
 analytics [supporting] upstreams: scheduling; glossary: 9 terms; 0 aggregates, 0 commands, 1 queries, 0 published events
 identity [supporting] upstreams: none; glossary: 21 terms; 3 aggregates, 7 commands, 0 queries, 6 published events
@@ -77,7 +79,7 @@ notification [supporting] upstreams: scheduling, identity; glossary: 16 terms; 2
 scheduling [core] upstreams: identity; glossary: 65 terms; 4 aggregates, 19 commands, 8 queries, 8 published events
 ```
 
-Dix lignes, et l'agent connaît les règles de la maison, l'état du projet et ce que contient chaque
+Douze lignes, et l'agent connaît les règles de la maison, l'état du projet et ce que contient chaque
 contexte, avant d'avoir ouvert un seul fichier.
 
 Rien de tout cela n'est propre à un produit d'agent : une convention de chemins et une carte de faits

@@ -83,7 +83,7 @@ as `wc -w` counts them: `wiring` 1,200, `access-control` 1,900, `persistence` 1,
 2,200.
 
 The hook is the part that makes the rest binding. In a project that has a
-`ddd-ts-kit.config.json` it reminds the workflow and the context map at session start, says
+`ddd-ts-kit.config.json` it reminds the workflow, [which way a change takes](commands.md#which-way-for-a-change) and the context map at session start, says
 when the installed packages are not the version the skills describe, refuses
 a hand-written file where a generator exists, any edit of a generated contract and the writing
 of the baseline of the errors (`check --baseline write` however the kit is launched, a package
