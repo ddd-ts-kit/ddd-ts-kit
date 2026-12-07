@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:cd2e71b1af1be44b -->
+<!-- translation-of: commands.md sha256:18820c230d087ddb -->
 
 # Quelle commande, quand
 
@@ -157,7 +157,7 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 | `npx ddd-ts-kit merge-trunk` | apporte le tronc dans la branche en un seul *commit* de fusion calculé à partir du *diff* propre de la branche (depuis l'endroit où elle est arrivée après un *squash*) : fichiers dérivés, package.json de chaque client (à la plus haute des deux versions), régions et registres générés, lignes de `slices/<code>.md`, méta de drizzle, fichier de verrouillage et verrou des événements stockés réglés, migrations rejouées (renommées avec `--to-land`), décisions renumérotées, régénération (et `db:client` sous Prisma quand la fusion a changé un schéma), puis `verify-merge` sur le résultat | un *worker* : pour apporter le tronc, jamais `git merge` seul ; le chef d'orchestre : `--to-land --cwd <worktree>` juste avant la fusion en *squash* | un *commit* de fusion avec les *trailers* `Merge-Base:`, `Trunk:` et `Landed:` ; ou une fusion en cours avec chaque bloc laissé, ce que chaque côté y a fait, code de sortie 1 | résoudre chaque bloc, `git add`, `merge-trunk --continue` (`--accept-lost` pour une suppression voulue, `--abort` pour défaire, ce qui restaure les fichiers dérivés qu'il a régénérés ; `--continue` dit quand le tronc a avancé depuis le début de la fusion), puis `npm run verify` |
 | `npx ddd-ts-kit verify-merge` | ce que les fusions de la branche ont perdu, lu dans git seul : une ligne ajoutée par un côté, une tranche terminée, un test, une *spec*, une migration, un marqueur de conflit, et un numéro que le `slices/<code>.md` fusionné donne à deux lignes | merge-trunk la lance avant son *commit* ; après une fusion faite autrement, ou un *squash* avec `--theirs <head>` ; le *hook* de *pre-push* (`--warn`) et `verify-slice` la lancent aussi, en avertissement dans cette version : une version mineure ultérieure bloquera | les constats de chaque fusion, avec `file:line` et le côté qui les portait ; rien sans fusion ; code de sortie 1 sur une erreur, 0 avec `--warn` | rétablir chacun depuis son côté, donner son propre numéro à chaque ligne qui en partage un (aucun *trailer* ne l'accepte), ou consigner une suppression voulue par un *trailer* `Lost-Accepted: <file:line>` (merge-trunk écrit `<file>@<side>#<hash>` pour une ligne que son règlement d'un index de Drizzle retire, et nomme les lignes qu'il y écrit dans `Kit-Written:` ; sur TypeORM, il n'écrit aucun nom) |
 | `npx ddd-ts-kit affected --base origin/main` | les contextes qu'un changement atteint à travers la carte des contextes | dans le *pipeline* ; en local pour voir ce qu'il lancera | des filtres pour les tests et le *linter* | le *pipeline* |
-| `npm run verify:affected` | `verify` sans les *specs* de bout en bout, les *specs* des seuls contextes que la branche et les changements pas encore *commités* atteignent depuis `origin/HEAD` (`affected --run test:coverage`) | après chaque correction d'une revue : un constat, un écart du vérificateur de la *story*, un fil de la *pull request* | une boucle verte | `npm run verify` une fois, avant la *pull request* |
+| `npm run verify:affected` | `verify` sans les *specs* de bout en bout, les *specs* des seuls contextes que la branche et les changements pas encore *commités* atteignent depuis `origin/HEAD` (`affected --uncommitted --run test:coverage`) | après chaque correction d'une revue : un constat, un écart du vérificateur de la *story*, un fil de la *pull request* | une boucle verte | `npm run verify` une fois, avant la *pull request* |
 | agent `architecture-reviewer` | une revue en lecture seule du *diff* au regard des règles | avant de fusionner une tranche | des constats avec fichier et ligne | les corrections, puis la fusion |
 
 ## Publier et déployer
@@ -365,7 +365,7 @@ Usage
   ddd-ts-kit kernel-entries [--dry-run]
   ddd-ts-kit apply-moves --since <version> [--dry-run]
   ddd-ts-kit affected [--base <git-ref>] [--head <git-ref>] [--format text|json|github|env]
-  ddd-ts-kit affected --base <git-ref> --run <script>
+  ddd-ts-kit affected --base <git-ref> [--uncommitted] --run <script>
   ddd-ts-kit check [paths...] [--rule <id>]... [--format text|json|github|gitlab] [--changed-since <git-ref>] [--explain]
   ddd-ts-kit check --baseline write|prune
   ddd-ts-kit check --clean-only <dir>... [--rule <id>]... [--format text|json|github|gitlab] [--explain]
@@ -385,7 +385,9 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    runner and the linter; everything when a shared path changed or without --base;
                    --run <script> runs that script of the project on them (DDD_TS_KIT_AFFECTED set,
                    --passWithNoTests on a partial run) and nothing when nothing that runs changed:
-                   the pre-push hook tests the contexts its branch reaches
+                   the pre-push hook tests the contexts its branch reaches; --uncommitted adds the changes
+                   not committed yet, modified or new and not ignored: verify:affected tests what a
+                   correction reaches before its commit
   tsc              the typecheck and build of a project: the native TypeScript compiler (@typescript/native)
                    wherever it is installed, in the project or hoisted to the root of a workspace
   build-aliases    after the compiler: rewrites the import aliases left in the emitted .js and .d.ts files

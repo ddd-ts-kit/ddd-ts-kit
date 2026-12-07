@@ -1,5 +1,5 @@
 [English](static-analysis-and-pipeline.md) · **Français**
-<!-- translation-of: static-analysis-and-pipeline.md sha256:6ba6f9de0909ae1d -->
+<!-- translation-of: static-analysis-and-pipeline.md sha256:5bf5a25f6496ee6b -->
 
 # L'analyse statique et le pipeline
 
@@ -239,8 +239,7 @@ commit-msg:
 
 Avant un *push*, les *specs* unitaires tournent comme sur une *pull request* :
 `ddd-ts-kit affected --run` met dans `DDD_TS_KIT_AFFECTED` les contextes que la branche atteint
-depuis `origin/HEAD` et ceux qui en dépendent, ainsi que les changements pas encore *commités*
-(les *specs* tournent sur les fichiers du disque), ne lance rien quand seuls des documents ont
+depuis `origin/HEAD` et ceux qui en dépendent, ne lance rien quand seuls des documents ont
 changé, et lance tout quand un chemin partagé a changé ou que git ne sait pas le dire. Un *push*
 ne lance plus toutes les *specs* d'un projet qui grossit ; le *pipeline* le fait, sur le tronc et
 chaque nuit. Hors *pipeline*, le lanceur de tests prend la moitié des cœurs

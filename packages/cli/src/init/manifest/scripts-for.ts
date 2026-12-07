@@ -59,8 +59,8 @@ function scriptsOf(config: Config, tracing: string): Record<string, string> {
 }
 
 /**
- * A gate as the review loop runs it. The specs run for the contexts the branch reaches since the
- * default branch, as the pre-push hook selects them (everything when git cannot tell).
+ * A gate as the review loop runs it. The specs run for the contexts the branch and the changes not
+ * committed yet reach since the default branch (everything when git cannot tell).
  */
 function inTheLoop(gate: BaselineGate): string[] {
   if (gate.affected === 'left') {
@@ -68,7 +68,7 @@ function inTheLoop(gate: BaselineGate): string[] {
   }
 
   return gate.affected === 'reached'
-    ? [`ddd-ts-kit affected --base origin/HEAD --run ${gate.verify}`]
+    ? [`ddd-ts-kit affected --base origin/HEAD --uncommitted --run ${gate.verify}`]
     : [`npm run ${gate.verify}`];
 }
 

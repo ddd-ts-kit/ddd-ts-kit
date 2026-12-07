@@ -232,9 +232,8 @@ commit-msg:
 
 Before a push the unit specs run as on a pull request: `ddd-ts-kit affected --run` sets
 `DDD_TS_KIT_AFFECTED` to the contexts the branch reaches since `origin/HEAD` and the ones
-downstream of them, and the changes not committed yet (the specs run on the files on disk),
-runs nothing when only documents changed, and everything when a shared path changed or git
-cannot tell. A push no longer runs every spec of a project that grows; the
+downstream of them, runs nothing when only documents changed, and everything when a shared
+path changed or git cannot tell. A push no longer runs every spec of a project that grows; the
 pipeline does, on the trunk and every night. Outside a pipeline the test runner takes half of
 the cores ([Sandboxing coding agents](../guides/agent-sandbox.md)).
 

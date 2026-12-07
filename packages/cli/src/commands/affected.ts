@@ -21,21 +21,23 @@ const FORMATS = ['text', 'json', 'github', 'env'] as const;
  * that starts with a dash is refused: no ref does, and git would read it as one of its options.
  * `--run <script>` runs
  * that script of the project on the selection, as the pipeline does: the pre-push hook of a
- * project tests the contexts its branch reaches, not every context, and `verify:affected` the
- * contexts a correction reaches. The script runs on the files on disk, so without `--head` its
- * selection also counts the changes not committed yet.
+ * project tests the contexts its branch reaches, not every context. `--uncommitted` adds the
+ * changes not committed yet, modified or new and not ignored, for a run on the files on disk:
+ * `verify:affected` tests the contexts a correction reaches before it is committed. Without it the
+ * selection is the commits alone, what a push or a pull request sends.
  */
 export const affectedCommand = defineCommand({
   name: 'affected',
   usage: [
     'ddd-ts-kit affected [--base <git-ref>] [--head <git-ref>] [--format text|json|github|env]',
-    'ddd-ts-kit affected --base <git-ref> --run <script>',
+    'ddd-ts-kit affected --base <git-ref> [--uncommitted] --run <script>',
   ],
   options: {
     base: { type: 'string' },
     head: { type: 'string' },
     format: { type: 'string', values: FORMATS },
     run: { type: 'string' },
+    uncommitted: { type: 'boolean' },
   },
   run(args, io) {
     const format = args.format('text');
@@ -55,8 +57,7 @@ export const affectedCommand = defineCommand({
   },
 });
 
-/** A script runs on the files on disk: without `--head`, its selection counts what is not committed yet. */
-function selectionFor(root: string, config: Config, args: Arguments<'base' | 'head' | 'run'>): Selection {
+function selectionFor(root: string, config: Config, args: Arguments<'base' | 'head', 'uncommitted'>): Selection {
   const base = args.text('base');
 
   if (base === undefined || base === '') {
@@ -64,10 +65,17 @@ function selectionFor(root: string, config: Config, args: Arguments<'base' | 'he
   }
 
   const head = args.text('head') ?? 'HEAD';
-  const onDisk = args.text('run') !== undefined && args.text('head') === undefined;
+  const onDisk = args.flag('uncommitted');
 
   refuseOption(root, 'base', base);
   refuseOption(root, 'head', head);
+
+  if (onDisk && head !== 'HEAD') {
+    throw new CliError(
+      `--uncommitted counts the changes on disk, which sit on HEAD, not on ${head}.`,
+      'Drop --head, or drop --uncommitted to compare two commits.',
+    );
+  }
 
   const changed = changedPaths(root, base, head);
   const uncommitted = onDisk ? uncommittedPaths(root) : [];

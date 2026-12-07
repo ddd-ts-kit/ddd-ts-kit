@@ -36,7 +36,7 @@ In a generated project and in the example application, `verify` is that list, in
 {
   "scripts": {
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test:coverage && npm run test:e2e && npm run check:arch && npm run depcruise && npm run deadcode && npm run docs:check",
-    "verify:affected": "npm run typecheck && npm run lint && npm run format:check && ddd-ts-kit affected --base origin/HEAD --run test:coverage && npm run check:arch && npm run depcruise && npm run deadcode && npm run docs:check"
+    "verify:affected": "npm run typecheck && npm run lint && npm run format:check && ddd-ts-kit affected --base origin/HEAD --uncommitted --run test:coverage && npm run check:arch && npm run depcruise && npm run deadcode && npm run docs:check"
   }
 }
 ```
@@ -45,8 +45,8 @@ In a generated project and in the example application, `verify` is that list, in
 `architecture-reviewer` agent, a mismatch of the `story-verifier` agent, a thread of the pull
 request. It is built from the same list, in the same order, with two differences: the end-to-end
 specs are left out, and the specs run, with the coverage thresholds, only for the contexts the
-branch reaches since `origin/HEAD` and the ones downstream of them (`ddd-ts-kit affected --run`,
-which also counts the changes not committed yet, and runs every spec when a shared path changed
+branch reaches since `origin/HEAD` and the ones downstream of them (`ddd-ts-kit affected --uncommitted --run`,
+whose `--uncommitted` also counts the changes not committed yet, and runs every spec when a shared path changed
 or git cannot tell). The gates that read the project as a whole stay whole. `verify` stays the
 gate before the pull request, and the pipeline runs every gate on each push.
 

@@ -118,7 +118,10 @@ describe('the check of a review loop', () => {
     const loop = scriptsOf(initProject('--package-manager', manager))['verify:affected'] ?? '';
 
     expect(loop).toMatch(new RegExp(`^${manager} run typecheck && ${manager} run lint && `));
-    expect(loop).toContain(`ddd-ts-kit affected --base origin/HEAD --run test:coverage && ${manager} run check:arch`);
+
+    expect(loop).toContain(
+      `ddd-ts-kit affected --base origin/HEAD --uncommitted --run test:coverage && ${manager} run check:arch`,
+    );
   });
 
   it('holds the same check in the example application, which calls the kit through its own script', () => {
@@ -283,7 +286,7 @@ function expectLoop(root: string, kit: string): void {
   const expected = verify
     .filter((gate) => !/ run test:e2e$/.test(gate))
     .map((gate) =>
-      / run test:coverage$/.test(gate) ? `${kit} affected --base origin/HEAD --run test:coverage` : gate,
+      / run test:coverage$/.test(gate) ? `${kit} affected --base origin/HEAD --uncommitted --run test:coverage` : gate,
     );
 
   expect(loop).toEqual(expected);
