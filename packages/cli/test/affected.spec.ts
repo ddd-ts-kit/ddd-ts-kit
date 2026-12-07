@@ -266,6 +266,26 @@ describe('ddd-ts-kit affected --run', () => {
     });
   });
 
+  it('reads origin/main, then origin/master, for an origin/HEAD the clone never recorded', () => {
+    const trunk = git(project.root, 'rev-parse', 'HEAD').trim();
+
+    project.commit('src/contexts/billing/domain/tax.ts', 'export const tax = 1;\n');
+
+    expect(probe('--base', 'origin/HEAD')).toMatchObject({ run: { affected: '' } });
+
+    git(project.root, 'update-ref', 'refs/remotes/origin/master', trunk);
+
+    expect(probe('--base', 'origin/HEAD')).toMatchObject({ run: { affected: 'billing,shipping' } });
+
+    git(project.root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+
+    expect(probe('--base', 'origin/HEAD')).toMatchObject({ run: undefined });
+
+    git(project.root, 'update-ref', 'refs/remotes/origin/HEAD', trunk);
+
+    expect(probe('--base', 'origin/HEAD')).toMatchObject({ run: { affected: 'billing,shipping' } });
+  });
+
   it('answers the exit code of the script', () => {
     write(project.root, 'probe.mjs', 'process.exit(3);\n');
 

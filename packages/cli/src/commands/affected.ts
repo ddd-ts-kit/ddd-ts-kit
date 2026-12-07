@@ -7,6 +7,7 @@ import { selectAffected } from '../affected/select-affected';
 import type { Selection } from '../affected/selection';
 import { uncommittedPaths } from '../affected/uncommitted-paths';
 import { CliError } from '../cli-error';
+import { commitOf } from '../commit/commit-of';
 import { readConfig, type Config } from '../config';
 import type { Arguments } from './arguments';
 import { defineCommand } from './command';
@@ -17,7 +18,7 @@ const FORMATS = ['text', 'json', 'github', 'env'] as const;
  * `affected`: what a pull request has to run, read from the context map and the paths that
  * differ between two commits. Without `--base` everything is selected, which is what the
  * default branch runs; so is it whenever git cannot give the difference, a ref that names no
- * commit included (the pre-push hook of a clone without origin/HEAD runs everything). A value
+ * commit included (`origin/HEAD` is read from origin/main, then origin/master, in a clone that never recorded it). A value
  * that starts with a dash is refused: no ref does, and git would read it as one of its options.
  * `--run <script>` runs
  * that script of the project on the selection, as the pipeline does: the pre-push hook of a
@@ -77,12 +78,29 @@ function selectionFor(root: string, config: Config, args: Arguments<'base' | 'he
     );
   }
 
-  const changed = changedPaths(root, base, head);
+  const changed = changedPaths(root, trunkFor(root, base), head);
   const uncommitted = onDisk ? uncommittedPaths(root) : [];
 
   return changed === undefined || uncommitted === undefined
     ? everything(config, `git cannot tell what changed since ${base}`)
     : selectAffected(config, [...changed, ...uncommitted]);
+}
+
+/** What a clone names its trunk when `origin/HEAD` was never set: `git remote set-head origin --auto` sets it. */
+const TRUNKS = ['origin/main', 'origin/master'];
+
+/**
+ * The base to compare with: `origin/HEAD`, which the scripts and the pre-push hook of a project
+ * name, stands for the trunk of origin, and a clone that never recorded it (a `git init` followed
+ * by `git remote add`, a fetch of one branch) still has `origin/main` or `origin/master`. Without
+ * this the selection was everything, and the check of a review loop as long as the whole gate.
+ */
+function trunkFor(root: string, base: string): string {
+  if (base !== 'origin/HEAD' || commitOf(root, base) !== undefined) {
+    return base;
+  }
+
+  return TRUNKS.find((trunk) => commitOf(root, trunk) !== undefined) ?? base;
 }
 
 /** A value git would read as one of its options: `--base=--output=<file>` once wrote the difference into that file. */

@@ -53,8 +53,9 @@ gate before the pull request, and the pipeline runs every gate on each push.
 Measured on the example on 2026-12-07, after a change of one domain file of `notification`, a
 leaf of the context map, each run under `nice` on a machine of 20 cores shared with other work
 (load average about 10 to 12): `verify` took 191 seconds, and `verify:affected`
-55 seconds; with every spec selected, as in a clone without `origin/HEAD`
-(`git remote set-head origin --auto` sets it), it took 147 seconds. On a project whose `verify` takes tens of minutes, the end-to-end specs and the
+55 seconds; with every spec selected, as when an untracked file that git does not ignore sits in the
+repository (the output names it: ignore it, as the generated `.gitignore` does for `.idea/`), it took 147 seconds. A clone that never recorded `origin/HEAD` is read
+from `origin/main`, then `origin/master`. On a project whose `verify` takes tens of minutes, the end-to-end specs and the
 specs of the contexts a correction does not reach are most of it.
 
 ### One file, one question per tool

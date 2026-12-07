@@ -1,5 +1,5 @@
 [English](quality-baseline.md) · **Français**
-<!-- translation-of: quality-baseline.md sha256:9bca88e8c902ca5c -->
+<!-- translation-of: quality-baseline.md sha256:122dc92ca0ceedc5 -->
 
 # Base de qualité
 
@@ -58,8 +58,9 @@ Mesuré sur l'exemple le 7 décembre 2026, après la modification d'un fichier d
 `notification`, une feuille de la carte des contextes, chaque exécution sous `nice` sur une
 machine de 20 cœurs partagée avec d'autres travaux (charge moyenne de 10 à 12 environ) : `verify` a pris
 191 secondes, et `verify:affected` 55 secondes ; avec toutes les *specs*
-sélectionnées, comme dans un clone sans `origin/HEAD` (`git remote set-head origin --auto` le
-pose), il a pris 147 secondes. Sur un projet dont
+sélectionnées, comme quand un fichier non suivi que git n'ignore pas se trouve dans le dépôt (la sortie
+le nomme : ignorez-le, comme le `.gitignore` généré le fait pour `.idea/`), il a pris 147 secondes.
+Un clone qui n'a jamais enregistré `origin/HEAD` est lu depuis `origin/main`, puis `origin/master`. Sur un projet dont
 `verify` prend des dizaines de minutes, les *specs* de bout en bout et celles des contextes qu'une
 correction n'atteint pas en font l'essentiel.
 
