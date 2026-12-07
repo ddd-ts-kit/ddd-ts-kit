@@ -246,7 +246,9 @@ A case is a directory of `plugin/evals/`:
 - `case.yaml` names it and its scaffold script, `fixture.sh`, which sources
   `plugin/evals/lib/scheduling-example.sh` (the scheduling example copied into the empty
   workspace of the run, the `node_modules` of this repository linked so that `npx ddd-ts-kit` is
-  the built CLI, one git commit) and plants what the case needs: a violation, a story, a lock;
+  the built CLI, the Biome settings of the root written into its own `biome.json` and its kit
+  scripts pointed at that CLI, so that it formats and regenerates as a project of its own, one
+  git commit) and plants what the case needs: a violation, a story, a lock;
   the cases of the strategic steps source `plugin/evals/lib/tool-library-drafts.sh` instead (the
   drafts of steps 1 to 4 of a small project, as far as `TOOL_LIBRARY_UP_TO` says, no code, no CLI);
 - `prompt.md` holds the prompt, with `max_turns`, `timeout_seconds` and `allowed_tools` in its
