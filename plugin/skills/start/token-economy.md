@@ -34,8 +34,8 @@ losing correctness; the generators and the checker do the rest.
 
 8. `check-file` runs by itself after every write. While iterating:
    `npx ddd-ts-kit check --changed-since <base>` and the tests of the context
-   (`npm test -- <context>`). `npm run verify` once, before a commit that closes a slice or
-   before a merge.
+   (`npm test -- <context>`); after each correction of a review, `npm run verify:affected`.
+   `npm run verify` once, before a commit that closes a slice or before a merge.
 
 ## Keep conversations small
 

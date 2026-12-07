@@ -8,6 +8,7 @@ allowed-tools:
   - Read
   - Edit
   - Bash(npm run verify)
+  - Bash(npm run verify:affected)
   - Bash(npm run typecheck)
   - Bash(npm run lint *)
   - Bash(npm test *)
@@ -46,16 +47,17 @@ The size and message of the commit are skill `ddd-ts-kit:commit-discipline`.
 | When | Run | Cost |
 |---|---|---|
 | after each write | nothing: the guard runs `check-file` and returns the violations (under the regulated profile it runs no program of the project: `npx ddd-ts-kit check` here, the pipeline and the commit gate hold it) | none |
-| while iterating | `npx ddd-ts-kit verify-slice <context> --since <base>`: regenerate, the rules on the changed files, the specs of the context, the files near the size limit and the paths of the slice to stage (the pages of `docs/behaviour/` and the schema of the ORM the generator changed for the context included), in one run; a path it leaves out is never staged with the slice | seconds |
+| while iterating | `npx ddd-ts-kit verify-slice <context> --since <base>`: regenerate, the rules on the changed files, the specs of the context, the files near the size limit and the paths of the slice to stage (the pages of `docs/behaviour/` and the schema of the ORM the generator changed for the context included), in one run; never stage a path it leaves out | seconds |
 | before the commit that closes a slice | the two above, `npm run typecheck`, `npm run lint`, `npm run format:check` (`npm run format` settles it), `npx ddd-ts-kit todo <context> --brief` (nothing left but `TODO(review)`), `npx ddd-ts-kit check --commit-size` | under a minute |
 | to bring the trunk into the branch | `npx ddd-ts-kit merge-trunk`: one merge commit from the branch's own diff, derived files settled, `verify-merge` on the result before its commit; on a stop, resolve each hunk keeping both sides, `git add`, `merge-trunk --continue` ("Bring the trunk in" below) | seconds |
 | after a merge made otherwise | `npx ddd-ts-kit verify-merge`: each line, row done or test the merge lost, each row id given twice; it exits 1 on one (the pre-push hook and `verify-slice` run it too, and only warn in this version). A migration of the branch that sorts before the trunk's last always fails it, with the command that reorders it | a second |
+| after each correction of a review | `npm run verify:affected`: `verify` but the end-to-end specs, the specs only where the branch or the files on disk reach | minutes |
 | before a merge or a pull request | `npm run verify`, on the branch with the trunk merged in; each non-blocking remark of the review written as a `TODO(review)` or settled | everything |
 | before the code of a story | `npx ddd-ts-kit acceptance <story> --gate written`: every slice row and criterion has a scenario, wrapped in `pending(...)`, locked and committed | seconds |
 | before a story or a milestone is closed | `npx ddd-ts-kit story-check <code>` (`M1` for the rows `M1.*`): every row `done`, no marker of its own left; exits 1 with each blocker, why it is the story's, its `file:line` and its fix; then `npx ddd-ts-kit acceptance <story> --gate passing`: no scenario pending nor drifted from its lock, and each amendment it lists reported to the owner | seconds |
 
 Layout is settled in this order: `npm run format`, then `npm run lint:fix`. Biome wraps a long
-line, and the lint then asks for a blank line around the statement that now spans several lines:
+line, and the lint then asks for a blank line around the wrapped statement:
 that new finding is expected, never a conflict between the two. Never Prettier nor a bare
 `npx biome` (without `--no`, it can fetch an unrelated package of that name); the guard refuses
 both to a worker.
@@ -69,17 +71,14 @@ fails until `npx eslint . --prune-suppressions` removes it; adding one (`--suppr
 (a handler not registered in the module file, an adapter not wired, a use case not declared:
 they sit on one file and are repaired in another, and the `subjects` of the JSON name it) only: a cycle, an unused export or a rule
 broken by the combination with the trunk escapes it, which is why the last run is `verify`, on
-the whole tree, after merging the trunk. `npm run verify` chains types, lint, format, every spec with the coverage thresholds
-(`npm run test:coverage`), end-to-end tests, the architecture rules, the import graph
-(dependency-cruiser), dead code (knip) and documentation drift. Use
+the whole tree, after merging the trunk. `npm run verify` chains every gate of the pipeline. Use
 `npm run typecheck`, never `npx tsc`: the project compiles with the native compiler.
 Upgrading, `npx ddd-ts-kit doctor --since <version>` lists the moves;
 `apply-moves`, same flag, makes the certain ones; `init --diff` shows `--force`'s rewrites. A name the type-check misses at the root of
 `@ddd-ts-kit/kernel` moved to an entry: `npx ddd-ts-kit kernel-entries` rewrites every import,
 never by hand.
-`npx ddd-ts-kit status` counts the `TODO(domain)`, `TODO(platform)`, `it.todo` and
-`TODO(review)` left in each context: a gate is not passed while the slice still has one of the
-first three.
+`npx ddd-ts-kit status` counts the markers left in each context: a gate is not passed while the
+slice has one but a `TODO(review)`.
 
 ## Bring the trunk in
 

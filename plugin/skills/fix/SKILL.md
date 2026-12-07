@@ -98,7 +98,8 @@ fix on its own: `fix(<context>): $0 <what was wrong>`.
 ## 4. Close
 
 As the story skill closes (its section 7): the trunk brought in with `merge-trunk`, the
-`architecture-reviewer` agent on the diff (`--changed-since <base>`), `npm run verify`,
+`architecture-reviewer` agent on the diff (`--changed-since <base>`), `npm run verify:affected`
+after each finding fixed, then `npm run verify` once,
 `npx ddd-ts-kit acceptance $0 --gate passing` (each locked test present, unchanged and no
 longer pending; the runner proves it passes). Then `## Report` in the story file, as the story
 template has it: what the defect was, where the fix lives and what else the spec covers, under
