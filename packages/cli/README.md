@@ -2227,8 +2227,12 @@ Where a story stands, phase by phase, and the next step: its specification and c
 (`docs/architecture/stories/<story>.md`), its rows in `slices/<code>.md`, a design review section per
 row not done (`docs/architecture/reviews/<story>.md`, `## #<id>`), its acceptance written and
 locked, its rows done with no marker of its own left, its acceptance passing, its trunk merged
-in, its `## Origin` (`From:` and `Built with:`), its `## Report` with `### Digest` (what `digest` prints)
-then `### Verification` naming `npm run verify`. In the worktree of a story, the story is its own. `--gate build` exits 1 until
+in, its `## Origin` (`From:` and `Built with:`), a fate for each decision taken without the owner,
+its `## Report` with `### Digest` (what `digest` prints) then `### Verification` naming
+`npm run verify`. A decision is a list item `D<n>` of the story file, under `## Decisions` or
+restated in the report; its fate is a `Fate:` line under it, one of `accepted, in <where it now
+lives>` (a backticked `.md` path there must exist), `reversed by <the commit or the row>`, or
+`open: <why it still waits>; owner: <who settles it>`, which the phase lists with its owner. In the worktree of a story, the story is its own. `--gate build` exits 1 until
 the first four phases are met (the code may start: the guard of the plugin opens the contexts);
 `--gate close` until all are. For a story of kind `fix` (its `story.json`, or a `## Regression`
 section in its file), the rows and their design are optional, the acceptance phase reads the

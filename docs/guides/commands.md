@@ -681,11 +681,12 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    (docs/architecture/stories/<story>.md), its rows in the plan, a design review section
                    per row not done (docs/architecture/reviews/<story>.md, ## #<id>), its acceptance written
                    and locked, its rows done, its acceptance passing, its trunk merged in, its ## Origin
-                   (From: and Built with:), its ## Report with ### Digest (what digest prints) then
-                   ### Verification naming npm run verify; and the next step; in the worktree of a story,
-                   the story is its own; --gate build exits 1
-                   until the first four are met (the code may start: the guard of the plugin opens the
-                   contexts), --gate close until all are
+                   (From: and Built with:), a Fate: line under each D<n> decision (accepted where it now
+                   lives, reversed by what undoes it, or open with why and its owner), its ## Report with
+                   ### Digest (what digest prints) then ### Verification naming npm run verify; and the next
+                   step; in the worktree of a story, the story is its own; --gate build exits 1 until the
+                   first four are met (the code may start: the guard of the plugin opens the contexts),
+                   --gate close until all are
   stories          the stories open in the worktrees of the repository and where two of them meet: the
                    contexts the rows of both name, the files both worktrees change (committed or not), what
                    merging the branch of one into the other leaves to a person and what merge-trunk settles

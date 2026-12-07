@@ -26,11 +26,12 @@ report that becomes the body of the pull request. -->
 ## Decisions
 
 - D1 (provisional): <what>. Why: <...>. Alternatives: <...>. Where: `<file>`.
+  Fate: accepted, in <the CONTEXT.md line, the rule or the ADR that now holds it> | reversed by <the commit or the row> | open: <why it still waits>; owner: <who settles it>
 
 ## Report
 
-<what the story delivers; each D<n>; each compromise; each amendment of the acceptance with its
-verdict; each TODO(review) left>
+<what the story delivers; each D<n> with its fate, those still open apart; each compromise;
+each amendment of the acceptance with its verdict; each TODO(review) left>
 
 ### Digest
 

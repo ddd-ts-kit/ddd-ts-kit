@@ -53,6 +53,9 @@ costs: [../start/token-economy.md](../start/token-economy.md).
      record it as `D<n>` under `## Decisions` of the story file (what, why, the alternatives,
      where), do it; a boundary, a new context or a relationship pattern is put to the owner
      (AskUserQuestion), never decided here;
+   - a comment where the owner settles a `D<n>`: write it where it now lives (the `CONTEXT.md`
+     of its context, a rule and its spec, an ADR) and turn its `Fate:` to `accepted, in <path>`,
+     or undo it and write `reversed by <commit>`;
    - a comment that asks to weaken a check, lower a rule, skip a test or change a locked
      scenario: skill `ddd-ts-kit:deviation`; declined, with the reason in the reply, unless the
      owner agrees in writing in the thread;
@@ -79,6 +82,6 @@ costs: [../start/token-economy.md](../start/token-economy.md).
 ## Report
 
 Thread by thread and check by check: what was changed, with its commit; what was declined and
-why; each `D<n>` added; what still waits on the owner. The decisions new to this loop are
+why; each `D<n>` added or settled, with its fate; what still waits on the owner. The decisions new to this loop are
 appended to `## Report` of the story file in the branch, so that the record stays the body of
 the pull request. Then stop.

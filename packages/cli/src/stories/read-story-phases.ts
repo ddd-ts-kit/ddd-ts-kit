@@ -8,6 +8,7 @@ import { storyPlanOf } from '../progress/plan-files/story-plan-of';
 import type { Slice } from '../progress/slice';
 import type { Workspace } from '../workspace';
 import { readStoryClosing } from '../story/read-story-closing';
+import { decisionsPhase } from './decisions-phase';
 import { originPhase } from './origin-phase';
 import { readStoryPlace } from './read-story-place';
 import { regressionPhase } from './regression-phase';
@@ -34,8 +35,8 @@ interface StoryFacts {
 /**
  * The phases of a story, in order: its specification and criteria, its rows, the design review of
  * each row, its acceptance written and locked (the `build` gate: the code may start), then its rows
- * done, its acceptance passing, its trunk merged in, its origin recorded and its report (the
- * `close` gate).
+ * done, its acceptance passing, its trunk merged in, its origin recorded, a fate for each of its
+ * decisions and its report (the `close` gate).
  */
 export function readStoryPhases(ws: Workspace, story: string, slices: readonly Slice[]): StoryPhase[] {
   const rows = slices.filter((row) => storyOfRow(row.id).toLowerCase() === story.toLowerCase());
@@ -53,6 +54,7 @@ export function readStoryPhases(ws: Workspace, story: string, slices: readonly S
     ...(fix ? [] : [acceptancePhase(facts, 'passing')]),
     trunkPhase(ws, story),
     originPhase(ws, story, specification),
+    decisionsPhase(ws, story, specification),
     reportPhase(facts),
   ];
 }
@@ -224,7 +226,7 @@ function reportPhase({ ws, story, specification }: StoryFacts): StoryPhase {
         : verified
           ? 'written, with its verification'
           : 'written, without `### Verification` naming `npm run verify` and its result',
-    next: `Write \`## Report\` in docs/architecture/stories/${story}.md: each provisional decision, each compromise, each amendment of the acceptance, what is left, then \`### Digest\` with what \`npx ddd-ts-kit digest --base <base>\` prints, then \`### Verification\` with the last lines of \`npm run verify\`, of the acceptance run and of \`story-check\`, and \`not verified:\` for what could not run; it is the body of the pull request.`,
+    next: `Write \`## Report\` in docs/architecture/stories/${story}.md: each provisional decision with its fate, each compromise, each amendment of the acceptance, what is left, then \`### Digest\` with what \`npx ddd-ts-kit digest --base <base>\` prints, then \`### Verification\` with the last lines of \`npm run verify\`, of the acceptance run and of \`story-check\`, and \`not verified:\` for what could not run; it is the body of the pull request.`,
     gate: 'close',
   };
 }

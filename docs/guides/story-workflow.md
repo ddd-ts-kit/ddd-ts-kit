@@ -73,7 +73,27 @@ and gets back, and asks once whether this is what they would observe: the criter
 owner who is not a developer can judge, and the acceptance is locked on them. From then on the session
 does not stop to ask: it takes the option easiest to undo, records it as `D1 (provisional)`
 with its reason, its alternatives and where it lives in the code, and goes on. The report puts
-each one back to the owner. A boundary, a new context or a relationship pattern is never
+each one back to the owner.
+
+Settled at the review, a decision would stay buried in the report of a merged story, so
+`story --gate close` asks each `D<n>` for its fate, a `Fate:` line under it:
+
+```markdown
+- D1 (provisional): an order number is a sequence per shop. Why: readable on the phone.
+  Alternatives: a UUID. Where: `OrderNumber`.
+  Fate: accepted, in `src/contexts/ordering/CONTEXT.md`, the row Order number
+- D2 (provisional): an empty order is kept as a draft.
+  Fate: reversed by #US5.03, which refuses it
+- D3 (provisional): a customer sees the orders of the whole shop.
+  Fate: open: legal answers next week; owner: Ann Ortiz (product)
+```
+
+Accepted names the living document that now holds it, the `CONTEXT.md` line, the rule and its
+spec, or the decision record (a path in backticks must exist); reversed names the commit or the
+row that undoes it; open says why it still waits and who settles it, and the gate lists it with
+its owner. Before the review the usual fate is open, the owner named; the pull-request skill
+turns it to accepted or reversed as the owner answers in the threads, writing the decision where
+it now lives. A boundary, a new context or a relationship pattern is never
 decided this way: asked in phase 1, or, when it appears later and nothing reversible exists, the
 one reason to stop, with a report that says so.
 
@@ -253,7 +273,7 @@ share. The pull requests merge one after the other, each on a green trunk.
 | a session that ends before its report | the guard, which refuses the first stop of each step |
 | a done row that departed from its design review, no compromise listed | `story-check`, which blocks on each name the section cites that the tree lacks; the guard, once at the stop of the session, without blocking |
 | a commit of the story that changes a migration or a container without its `Change: <id>` trailer | `story-check`, which lists it with its files, and blocks on it under `agents.profile: regulated` or with `--strict` |
-| the pull request: every row done, no scenario pending, the trunk merged in, the origin recorded, the report written with its verification | `story --gate close` |
+| the pull request: every row done, no scenario pending, the trunk merged in, the origin recorded, each `D<n>` with its fate, the report written with its verification | `story --gate close` |
 
 ## The optional end state: the specification as a job
 

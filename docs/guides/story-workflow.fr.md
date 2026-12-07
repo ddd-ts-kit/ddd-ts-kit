@@ -1,5 +1,5 @@
 [English](story-workflow.md) · **Français**
-<!-- translation-of: story-workflow.md sha256:733528d9be85f059 -->
+<!-- translation-of: story-workflow.md sha256:daa48636d91aa6e4 -->
 
 # Parcours d'une story : une session par user story
 
@@ -78,7 +78,27 @@ qu'il observerait : les critères sont ce qu'un responsable qui n'est pas dével
 et l'acceptation est verrouillée sur eux. Ensuite la session ne s'arrête plus pour demander : elle prend l'option la plus
 facile à défaire, la consigne comme `D1 (provisional)` avec sa raison, ses alternatives et
 l'endroit du code où elle vit, et continue. Le rapport soumet chacune au responsable du projet.
-Une frontière, un nouveau contexte ou un patron de relation ne se décide jamais ainsi : demandé en
+
+Tranchée à la revue, une décision resterait enfouie dans le rapport d'une *story* fusionnée :
+`story --gate close` demande donc à chaque `D<n>` son sort, une ligne `Fate:` sous elle :
+
+```markdown
+- D1 (provisional): an order number is a sequence per shop. Why: readable on the phone.
+  Alternatives: a UUID. Where: `OrderNumber`.
+  Fate: accepted, in `src/contexts/ordering/CONTEXT.md`, the row Order number
+- D2 (provisional): an empty order is kept as a draft.
+  Fate: reversed by #US5.03, which refuses it
+- D3 (provisional): a customer sees the orders of the whole shop.
+  Fate: open: legal answers next week; owner: Ann Ortiz (product)
+```
+
+Acceptée, elle nomme le document vivant qui la porte désormais : la ligne du `CONTEXT.md`, la
+règle et sa *spec*, ou l'enregistrement de décision (un chemin entre accents graves doit
+exister) ; renversée, le commit ou la ligne qui la défait ; ouverte, pourquoi elle attend encore
+et qui la tranche, et la barrière de clôture la liste avec son responsable. Avant la revue, le sort habituel
+est ouvert, le responsable nommé ; la *skill* `pull-request` le change en accepté ou renversé à
+mesure que le responsable répond dans les fils, en écrivant la décision là où elle vit
+désormais. Une frontière, un nouveau contexte ou un patron de relation ne se décide jamais ainsi : demandé en
 phase 1, ou, quand il apparaît plus tard et que rien de réversible n'existe, la seule raison de
 s'arrêter, avec un rapport qui le dit.
 
@@ -272,7 +292,7 @@ l'autre, chacune sur un tronc vert.
 | une session qui finit avant son rapport | la garde, qui refuse le premier arrêt de chaque étape |
 | une ligne faite qui s'est écartée de sa revue de conception, sans compromis listé | `story-check`, qui bloque sur chaque nom que la section cite et que l'arbre n'a pas ; la garde, une fois à l'arrêt de la session, sans bloquer |
 | un *commit* de la *story* qui change une migration ou un conteneur sans son *trailer* `Change: <id>` | `story-check`, qui le liste avec ses fichiers, et bloque dessus sous `agents.profile: regulated` ou avec `--strict` |
-| la *pull request* : chaque ligne faite, aucun scénario en attente, le tronc fusionné, l'origine consignée, le rapport écrit avec sa vérification | `story --gate close` |
+| la *pull request* : chaque ligne faite, aucun scénario en attente, le tronc fusionné, l'origine consignée, chaque `D<n>` avec son sort, le rapport écrit avec sa vérification | `story --gate close` |
 
 ## L'état final optionnel : la spécification comme un job
 
