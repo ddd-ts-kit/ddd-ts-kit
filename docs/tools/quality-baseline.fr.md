@@ -1,5 +1,5 @@
 [English](quality-baseline.md) · **Français**
-<!-- translation-of: quality-baseline.md sha256:6f0d829e97881143 -->
+<!-- translation-of: quality-baseline.md sha256:03fd8a8b9505d158 -->
 
 # Base de qualité
 
@@ -38,10 +38,30 @@ Dans un projet généré et dans l'application d'exemple, `verify` est cette lis
 ```json
 {
   "scripts": {
-    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test:coverage && npm run test:e2e && npm run check:arch && npm run depcruise && npm run deadcode && npm run docs:check"
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test:coverage && npm run test:e2e && npm run check:arch && npm run depcruise && npm run deadcode && npm run docs:check",
+    "verify:affected": "npm run typecheck && npm run lint && npm run format:check && ddd-ts-kit affected --base origin/HEAD --run test:coverage && npm run check:arch && npm run depcruise && npm run deadcode && npm run docs:check"
   }
 }
 ```
+
+`verify:affected` est la vérification qu'une boucle de revue répète après chaque correction : un
+constat de l'agent `architecture-reviewer`, un écart de l'agent `story-verifier`, un fil de la
+*pull request*. Il est construit à partir de la même liste, dans le même ordre, avec deux
+différences : les *specs* de bout en bout sont laissées de côté, et les *specs* ne s'exécutent,
+avec les seuils de couverture, que pour les contextes que la branche atteint depuis `origin/HEAD`
+et ceux qui en dépendent (`ddd-ts-kit affected --run`, qui compte aussi les changements pas encore
+*commités*, et exécute toutes les *specs* quand un chemin partagé a changé ou que git ne sait pas
+le dire). Les portes qui lisent le projet en entier restent entières. `verify` reste la porte
+avant la *pull request*, et le *pipeline* exécute chaque porte à chaque *push*.
+
+Mesuré sur l'exemple le 7 décembre 2026, après la modification d'un fichier du domaine de
+`notification`, une feuille de la carte des contextes, chaque exécution sous `nice` sur une
+machine de 20 cœurs partagée avec d'autres travaux (charge moyenne de 10 à 12 environ) : `verify` a pris
+191 secondes, et `verify:affected` 55 secondes ; avec toutes les *specs*
+sélectionnées, comme dans un clone sans `origin/HEAD` (`git remote set-head origin --auto` le
+pose), il a pris 147 secondes. Sur un projet dont
+`verify` prend des dizaines de minutes, les *specs* de bout en bout et celles des contextes qu'une
+correction n'atteint pas en font l'essentiel.
 
 ### Un fichier, une question par outil
 

@@ -1,5 +1,5 @@
 [English](token-economy.md) · **Français**
-<!-- translation-of: token-economy.md sha256:02035f48dc010523 -->
+<!-- translation-of: token-economy.md sha256:394296e5ac818ed8 -->
 
 # Économie de tokens : dépenser moins avec les agents de code
 
@@ -231,6 +231,7 @@ modifiés, lance les tests d'un seul contexte et liste ce qu'il faut indexer. La
 
 ```bash
 npx ddd-ts-kit verify-slice ordering --since origin/main   # régénérer, les règles sur les fichiers modifiés, les tests d'ordering
+npm run verify:affected                                    # après chaque correction d'une revue : verify sans les specs de bout en bout, sur les contextes atteints
 npm run verify                                             # toute la porte, une fois, avant la pull request
 ```
 
