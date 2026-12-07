@@ -152,6 +152,7 @@ path). A field of another type, the `readonly string[]` of the products for one,
 | `npx ddd-ts-kit merge-trunk` | brings the trunk into the branch as one merge commit computed from the branch's own diff (from where it landed after a squash): derived files, the package.json of each client (at the higher of both versions), generated regions and registries, `slices/<code>.md` rows, drizzle meta, the lockfile and the stored-events lock settled, migrations replayed (renamed with `--to-land`), decision records renumbered, regenerate (and `db:client` on Prisma when the merge changed a schema), then `verify-merge` on the result | a worker: to bring the trunk in, never `git merge` alone; the conductor: `--to-land --cwd <worktree>` just before the squash merge | one merge commit with `Merge-Base:`, `Trunk:` and `Landed:` trailers; or a merge in progress with each hunk left, what each side did there, exit 1 | resolve each hunk, `git add`, `merge-trunk --continue` (`--accept-lost` for a removal decided on purpose, `--abort` to undo, which restores the derived files it regenerated; `--continue` says when the trunk moved since the merge started), then `npm run verify` |
 | `npx ddd-ts-kit verify-merge` | what the merges of the branch lost, read from git alone: a line one side added, a row done, a test, a spec file, a migration, a conflict marker, and a row id the merged `slices/<code>.md` gives to two rows | merge-trunk runs it before its commit; after a merge made otherwise, or of a squash with `--theirs <head>`; the pre-push hook (`--warn`) and `verify-slice` run it too, as a warning in this version: a later minor version blocks | the findings of each merge, with `file:line` and the side that held them; nothing without a merge; exit 1 on an error, 0 with `--warn` | restore each one from its side, give its own number to each row that shares one (no trailer accepts that), or record a removal decided on purpose with a `Lost-Accepted: <file:line>` trailer (merge-trunk writes `<file>@<side>#<hash>` for a line its settle of a Drizzle index takes out, and names the lines it writes there in `Kit-Written:`; on TypeORM it writes no name) |
 | `npx ddd-ts-kit affected --base origin/main` | the contexts a change reaches through the context map | in the pipeline; locally to see what it will run | filters for the tests and the linter | the pipeline |
+| `npm run verify:affected` | `verify` but the end-to-end specs, the specs only of the contexts the branch and the changes not committed yet reach since `origin/HEAD` (`affected --uncommitted --run test:coverage`) | after each correction of a review: a finding, a mismatch of the story verifier, a thread of the pull request | a green loop | `npm run verify` once, before the pull request |
 | agent `architecture-reviewer` | a read-only review of the diff against the rules | before merging a slice | findings with file and line | fixes, then merge |
 
 ## Release and deploy
@@ -354,7 +355,7 @@ Usage
   ddd-ts-kit kernel-entries [--dry-run]
   ddd-ts-kit apply-moves --since <version> [--dry-run]
   ddd-ts-kit affected [--base <git-ref>] [--head <git-ref>] [--format text|json|github|env]
-  ddd-ts-kit affected --base <git-ref> --run <script>
+  ddd-ts-kit affected --base <git-ref> [--uncommitted] --run <script>
   ddd-ts-kit check [paths...] [--rule <id>]... [--format text|json|github|gitlab] [--changed-since <git-ref>] [--explain]
   ddd-ts-kit check --baseline write|prune
   ddd-ts-kit check --clean-only <dir>... [--rule <id>]... [--format text|json|github|gitlab] [--explain]
@@ -374,7 +375,9 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    runner and the linter; everything when a shared path changed or without --base;
                    --run <script> runs that script of the project on them (DDD_TS_KIT_AFFECTED set,
                    --passWithNoTests on a partial run) and nothing when nothing that runs changed:
-                   the pre-push hook tests the contexts its branch reaches
+                   the pre-push hook tests the contexts its branch reaches; --uncommitted adds the changes
+                   not committed yet, modified or new and not ignored: verify:affected tests what a
+                   correction reaches before its commit
   tsc              the typecheck and build of a project: the native TypeScript compiler (@typescript/native)
                    wherever it is installed, in the project or hoisted to the root of a workspace
   build-aliases    after the compiler: rewrites the import aliases left in the emitted .js and .d.ts files

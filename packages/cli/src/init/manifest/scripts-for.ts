@@ -2,16 +2,17 @@ import type { Config } from '../../config';
 import { auditVars } from '../../stack/audit-vars';
 import { DEPCRUISE_FILE } from '../../depcruise/depcruise-file';
 import { inDialect } from '../../package-manager/in-dialect';
-import { BASELINE } from './baseline';
+import { BASELINE, type BaselineGate } from './baseline';
 import { databaseScripts } from './database-scripts';
 import { documentationScripts } from './documentation-scripts';
 import { pipelineManifest } from './pipeline-manifest';
 import { testScripts } from './test-scripts';
 
 /**
- * The scripts of a project: the `ci:*` ones of the pipeline, then what a developer runs, and
- * `verify`, which chains every gate the stack has. A script that calls another does so through
- * the package manager of the project. `tracing` is where the project keeps the module `dev` preloads.
+ * The scripts of a project: the `ci:*` ones of the pipeline, then what a developer runs,
+ * `verify`, which chains every gate the stack has, and `verify:affected`, the check a review loop
+ * repeats after each correction. A script that calls another does so through the package manager
+ * of the project. `tracing` is where the project keeps the module `dev` preloads.
  */
 export function scriptsFor(
   config: Config,
@@ -48,9 +49,27 @@ function scriptsOf(config: Config, tracing: string): Record<string, string> {
   };
 
   // Without an HTTP boundary a project has no end-to-end script: every other gate exists on every stack.
-  const gates = BASELINE.map((gate) => gate.verify).filter((gate) => gate in scripts);
+  const gates = BASELINE.filter((gate) => gate.verify in scripts);
 
-  return { ...scripts, verify: gates.map((gate) => `npm run ${gate}`).join(' && ') };
+  return {
+    ...scripts,
+    verify: gates.map((gate) => `npm run ${gate.verify}`).join(' && '),
+    'verify:affected': gates.flatMap(inTheLoop).join(' && '),
+  };
+}
+
+/**
+ * A gate as the review loop runs it. The specs run for the contexts the branch and the changes not
+ * committed yet reach since the default branch (everything when git cannot tell).
+ */
+function inTheLoop(gate: BaselineGate): string[] {
+  if (gate.affected === 'left') {
+    return [];
+  }
+
+  return gate.affected === 'reached'
+    ? [`ddd-ts-kit affected --base origin/HEAD --uncommitted --run ${gate.verify}`]
+    : [`npm run ${gate.verify}`];
 }
 
 /**

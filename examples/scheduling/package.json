@@ -52,6 +52,7 @@
     "infra:up": "docker compose up -d --wait",
     "infra:down": "docker compose down",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test:coverage && npm run test:e2e && npm run check:arch && npm run depcruise && npm run deadcode && npm run docs:check",
+    "verify:affected": "npm run typecheck && npm run lint && npm run format:check && node scripts/kit.mjs affected --base origin/HEAD --uncommitted --run test:coverage && npm run check:arch && npm run depcruise && npm run deadcode && npm run docs:check",
     "start:worker": "node dist/src/apps/worker/main.js",
     "sdk:generate": "node scripts/kit.mjs sdk",
     "sdk:build": "node scripts/tsc.mjs -b clients",

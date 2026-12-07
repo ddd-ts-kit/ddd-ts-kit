@@ -222,6 +222,7 @@ tests of one context and lists what to stage. Run `npm run verify` once at the e
 
 ```bash
 npx ddd-ts-kit verify-slice ordering --since origin/main   # regenerate, the rules on the changed files, the tests of ordering
+npm run verify:affected                                    # after each correction of a review: verify but the end-to-end specs, on the contexts reached
 npm run verify                                             # the whole gate, once, before the pull request
 ```
 

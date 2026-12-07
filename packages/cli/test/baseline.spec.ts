@@ -102,6 +102,34 @@ describe('the quality baseline', () => {
 });
 
 /**
+ * The check a review loop repeats after each correction: `verify` but the end-to-end specs, and the
+ * specs of the contexts the branch reaches since the default branch only, as the pre-push hook selects
+ * them. `verify` stays the gate before the pull request, and the pipeline runs it whole.
+ */
+describe('the check of a review loop', () => {
+  it.each(STACKS)(
+    'chains every gate of verify but the end-to-end specs, the specs narrowed to what the branch reaches (%s)',
+    (_name, flags) => {
+      expectLoop(initProject(...flags), 'ddd-ts-kit');
+    },
+  );
+
+  it.each(['npm', 'pnpm'])('runs each gate through the package manager of the project (%s)', (manager) => {
+    const loop = scriptsOf(initProject('--package-manager', manager))['verify:affected'] ?? '';
+
+    expect(loop).toMatch(new RegExp(`^${manager} run typecheck && ${manager} run lint && `));
+
+    expect(loop).toContain(
+      `ddd-ts-kit affected --base origin/HEAD --uncommitted --run test:coverage && ${manager} run check:arch`,
+    );
+  });
+
+  it('holds the same check in the example application, which calls the kit through its own script', () => {
+    expectLoop(EXAMPLE, 'node scripts/kit.mjs');
+  });
+});
+
+/**
  * What runs where. The default branch and the nightly run hold the whole baseline. A pull or
  * merge request narrows three runs to the contexts its change reaches through the context map
  * (unit specs, integration specs, lint) and nothing else: the gates that read the project as a
@@ -247,6 +275,21 @@ function expectBaseline(root: string): void {
     expect(gitlab, `GitLab: ${gate}`).toEqual(expect.arrayContaining([...pipeline]));
     expect(Object.keys(scripts), `pipeline scripts of ${gate}`).toEqual(expect.arrayContaining([...pipeline]));
   }
+}
+
+/** `verify:affected` holds each gate of `verify` in its order: whole, the test gate on the affected contexts, the end-to-end specs left out. */
+function expectLoop(root: string, kit: string): void {
+  const scripts = scriptsOf(root);
+  const verify = (scripts['verify'] ?? '').split(' && ');
+  const loop = (scripts['verify:affected'] ?? '').split(' && ');
+
+  const expected = verify
+    .filter((gate) => !/ run test:e2e$/.test(gate))
+    .map((gate) =>
+      / run test:coverage$/.test(gate) ? `${kit} affected --base origin/HEAD --uncommitted --run test:coverage` : gate,
+    );
+
+  expect(loop).toEqual(expected);
 }
 
 /** One job of a GitHub workflow, from its key to the next job. */

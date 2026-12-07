@@ -11,7 +11,9 @@ export const TOOL_NOTES: readonly Note[] = [
       'runner and the linter; everything when a shared path changed or without --base;',
       '--run <script> runs that script of the project on them (DDD_TS_KIT_AFFECTED set,',
       '--passWithNoTests on a partial run) and nothing when nothing that runs changed:',
-      'the pre-push hook tests the contexts its branch reaches',
+      'the pre-push hook tests the contexts its branch reaches; --uncommitted adds the changes',
+      'not committed yet, modified or new and not ignored: verify:affected tests what a',
+      'correction reaches before its commit',
     ],
   },
   {
