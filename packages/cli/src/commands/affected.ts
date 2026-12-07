@@ -5,6 +5,7 @@ import { formatSelection } from '../affected/format-selection';
 import { runAffected } from '../affected/run-affected';
 import { selectAffected } from '../affected/select-affected';
 import type { Selection } from '../affected/selection';
+import { uncommittedPaths } from '../affected/uncommitted-paths';
 import { CliError } from '../cli-error';
 import { readConfig, type Config } from '../config';
 import type { Arguments } from './arguments';
@@ -20,7 +21,9 @@ const FORMATS = ['text', 'json', 'github', 'env'] as const;
  * that starts with a dash is refused: no ref does, and git would read it as one of its options.
  * `--run <script>` runs
  * that script of the project on the selection, as the pipeline does: the pre-push hook of a
- * project tests the contexts its branch reaches, not every context.
+ * project tests the contexts its branch reaches, not every context, and `verify:affected` the
+ * contexts a correction reaches. The script runs on the files on disk, so without `--head` its
+ * selection also counts the changes not committed yet.
  */
 export const affectedCommand = defineCommand({
   name: 'affected',
@@ -52,7 +55,8 @@ export const affectedCommand = defineCommand({
   },
 });
 
-function selectionFor(root: string, config: Config, args: Arguments<'base' | 'head'>): Selection {
+/** A script runs on the files on disk: without `--head`, its selection counts what is not committed yet. */
+function selectionFor(root: string, config: Config, args: Arguments<'base' | 'head' | 'run'>): Selection {
   const base = args.text('base');
 
   if (base === undefined || base === '') {
@@ -60,15 +64,17 @@ function selectionFor(root: string, config: Config, args: Arguments<'base' | 'he
   }
 
   const head = args.text('head') ?? 'HEAD';
+  const onDisk = args.text('run') !== undefined && args.text('head') === undefined;
 
   refuseOption(root, 'base', base);
   refuseOption(root, 'head', head);
 
   const changed = changedPaths(root, base, head);
+  const uncommitted = onDisk ? uncommittedPaths(root) : [];
 
-  return changed === undefined
+  return changed === undefined || uncommitted === undefined
     ? everything(config, `git cannot tell what changed since ${base}`)
-    : selectAffected(config, changed);
+    : selectAffected(config, [...changed, ...uncommitted]);
 }
 
 /** A value git would read as one of its options: `--base=--output=<file>` once wrote the difference into that file. */
