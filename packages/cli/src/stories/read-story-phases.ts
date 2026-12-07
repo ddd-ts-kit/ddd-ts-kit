@@ -209,8 +209,8 @@ function markersLeft(ws: Workspace, story: string): number {
   }
 }
 
-/** The evidence of the verification, under the report: `### Verification` naming the whole gate, its result pasted. */
-const VERIFICATION = /^###\s+Verification\s*$[^]*?npm run verify(?![^\n]*<[^<>\n]+>)/m;
+/** The evidence of the verification, under the report: `### Verification` naming the whole gate, its result pasted; `verify:affected`, the check of a review loop, is not it. */
+const VERIFICATION = /^###\s+Verification\s*$[^]*?npm run verify(?![\w:-])(?![^\n]*<[^<>\n]+>)/m;
 
 function reportPhase({ ws, story, specification }: StoryFacts): StoryPhase {
   const report = specification === undefined ? undefined : sectionOf(ws.read(specification) ?? '', 'Report');
