@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:0191e66d8b3c055c -->
+<!-- translation-of: commands.md sha256:ebdbc5ccdb897ddf -->
 
 # Quelle commande, quand
 
