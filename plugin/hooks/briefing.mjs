@@ -173,8 +173,10 @@ function storyNotice(project) {
   }
   const done = phases.phases.filter(({ met }) => met).map(({ title }) => title);
   const kind = fixOf(project) === undefined ? ['Story', 'story'] : ['Fix', 'fix'];
+  // The skill of a story or of a fix is the user's to run: a session cannot load it, it asks for it.
+  const procedure = `its procedure loads when the user types /ddd-ts-kit:${kind[1]} ${story}: ask for it when it is not loaded`;
   return [
-    `${kind[0]} ${story} (skill ddd-ts-kit:${kind[1]}): ${done.length === 0 ? 'nothing done yet' : `done: ${done.join(', ')}`}. Next: ${phases.next ? quoted(phases.next) : 'its pull request'}`,
+    `${kind[0]} ${story} (${procedure}): ${done.length === 0 ? 'nothing done yet' : `done: ${done.join(', ')}`}. Next: ${phases.next ? quoted(phases.next) : 'its pull request'}`,
     ...meetingNotice(project),
   ];
 }

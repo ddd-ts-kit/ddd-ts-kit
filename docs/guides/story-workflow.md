@@ -197,7 +197,10 @@ the fix come from [the AI-native SDLC playbook of Anthropic](https://cdn.prod.we
 
 A story crosses contexts, a worker does not. Each slice row is built by one `context-builder`
 agent, briefed with `npx ddd-ts-kit worker-scope <context> --here --rows <id>` in the worktree
-of the story: the guard confines it to that context, and its blocking needs (a contract field,
+of the story. Before the agent starts, the session runs `npx ddd-ts-kit prepare-row <id>` there:
+every `generate` command of the row, those that write shared files included, committed on the
+branch, since the agent runs only the generators that stay in its context. The agent ends on
+`npm run verify:affected`; the whole `npm run verify` runs once, at the close. The guard confines the agent to that context, and its blocking needs (a contract field,
 a dependency, a grant, a migration) come back to the session, which does them on the branch.
 The agents run one after the other in the one worktree: the rows of a story mostly depend on
 each other (contract, producer, consumer), and the parallelism is between stories, one per

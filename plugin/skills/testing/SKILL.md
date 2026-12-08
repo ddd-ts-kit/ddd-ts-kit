@@ -159,7 +159,7 @@ For the acceptance spec of a story, read [acceptance.md](acceptance.md) first: c
 
 ## A fix, before its code
 
-A defect is repaired by skill `ddd-ts-kit:fix` (`/ddd-ts-kit:fix <code>`): the spec that reproduces it is written, run to fail, locked and committed before any code, and never changed to make the fix pass.
+To repair a defect, the user types `/ddd-ts-kit:fix <code>`: the spec that reproduces it is written, run to fail, locked and committed before any code, and never changed to make the fix pass.
 
 ## Shape
 

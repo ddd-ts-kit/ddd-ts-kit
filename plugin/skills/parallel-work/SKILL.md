@@ -30,6 +30,7 @@ allowed-tools:
   - Bash(npm run db:generate *)
   - Bash(npm run docs:generate)
   - Bash(npm run verify)
+  - Bash(npm run verify:affected)
   - Bash(npm ci)
   - Bash(git worktree *)
   - Bash(git status *)
@@ -235,7 +236,8 @@ A worker under the sandbox of the regulated profile cannot reach the database: `
 
 Then one review of the batch (`architecture-reviewer`, `--changed-since <base>`), `npm run
 verify` on the merged branch, then the branch merges or opens its pull request. The blocking
-findings of the review are fixed on the branch; each non-blocking one is settled at once or
+findings of the review are fixed on the branch, `npm run verify:affected` after each correction
+(each worker ran it at its end, never the whole `verify`); each non-blocking one is settled at once or
 written, before the merge, as the `TODO(review)` line the review gives (skill
 `ddd-ts-kit:quality-gate`, `review-remarks.md`). `check --changed-since` sees the files of the
 branch only: a cycle, an unused export or a rule broken by what the trunk

@@ -56,6 +56,10 @@ const storyScopes = new Map();
 
 // The session of a story ends on its report: written once the pull request is open, or with what
 // blocks the story. Refused once for the same step, so that a session that cannot go on still stops.
+// What the refusal asks follows the first phase not met, as the skill does: the owner answers while the
+// specification is not written, and a session run `--headless` stops once the build gate is met. Nothing
+// records that a session is headless (`story.json` holds the story, its base, its kind and its origin),
+// so the refusal says what each kind of session does and leaves the session to know which it is.
 export function unfinishedStoryReason(project, input) {
   const story = storyOf(project);
   if (story === undefined || !project.cli) {
@@ -69,7 +73,22 @@ export function unfinishedStoryReason(project, input) {
   if (typeof input.stop_hook_active !== 'boolean' && saidOnce(project, input, 'story', phases.next)) {
     return undefined;
   }
-  return `ddd-ts-kit: story ${story} is not finished. Next: ${quoted(phases.next)} Go on without asking: a question now is a provisional decision, recorded in docs/architecture/stories/${story}.md. If something truly blocks the story, write its \`## Report\` there with what blocks it and every decision taken so far, then stop.`;
+  const file = `docs/architecture/stories/${story}.md`;
+  const skill = fixOf(project) === undefined ? 'story' : 'fix';
+  return `ddd-ts-kit: story ${story} is not finished. Next: ${quoted(phases.next)} ${goingOn(skill, phases.phases, file)} If something truly blocks the story, write its \`## Report\` there with what blocks it and every decision taken so far, then stop. The procedure is /ddd-ts-kit:${skill} ${story}, the user's to type: a session that has not loaded it asks for it, then stops.`;
+}
+
+// What a session does instead of ending, by the first phase not met; a fix has neither questions for an
+// owner nor a headless run.
+function goingOn(skill, phases, file) {
+  const on = `Go on without asking: a question now is a provisional decision, recorded in ${file}.`;
+  const waiting = skill === 'story' ? phases.find(({ met }) => !met).id : undefined;
+  if (waiting === 'specification') {
+    return `The owner answers at this phase: ask every question in one go, and end the turn only to wait for the answers. In a session run with \`--headless\` nobody answers: write each question under \`## Open questions\` of ${file} with the option taken provisionally, and go on.`;
+  }
+  return waiting === 'built'
+    ? `${on} In a session run with \`--headless\` the build waits for the owner: once the pull request of the specification is open, stop, and build nothing.`
+    : on;
 }
 
 // The story of the worktree, by an id the CLI would take.
@@ -514,7 +533,7 @@ function storyBuildReason(project) {
 function fixBuildReason({ story, locked }) {
   return locked
     ? undefined
-    : `The code of fix ${story} waits for its regression spec, locked: write the spec that reproduces the defect, see it fail on an assertion, list it under \`## Regression\` of docs/architecture/stories/${story}.md next to its \`## Statement\`, then \`npx ddd-ts-kit acceptance ${story} --lock\` (skill ddd-ts-kit:fix).`;
+    : `The code of fix ${story} waits for its regression spec, locked: write the spec that reproduces the defect, see it fail on an assertion, list it under \`## Regression\` of docs/architecture/stories/${story}.md next to its \`## Statement\`, then \`npx ddd-ts-kit acceptance ${story} --lock\` (the procedure is /ddd-ts-kit:fix ${story}, the user's to type).`;
 }
 
 // The size and the time of change of every file the build gate of a story reads.

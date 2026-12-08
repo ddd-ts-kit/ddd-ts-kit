@@ -1,5 +1,5 @@
 [English](story-workflow.md) · **Français**
-<!-- translation-of: story-workflow.md sha256:5a070dd780218d4b -->
+<!-- translation-of: story-workflow.md sha256:79c975d0e79b306b -->
 
 # Parcours d'une story : une session par user story
 
@@ -209,8 +209,12 @@ viennent du [*playbook* du cycle de vie natif à l'IA d'Anthropic](https://cdn.p
 
 Une *story* traverse des contextes, un *worker* non. Chaque ligne `slice` est construite par un
 agent `context-builder`, qui reçoit sa consigne de
-`npx ddd-ts-kit worker-scope <context> --here --rows <id>` dans le *worktree* de la *story* : la
-garde le confine à ce contexte, et ses besoins bloquants (un champ d'un contrat, une dépendance,
+`npx ddd-ts-kit worker-scope <context> --here --rows <id>` dans le *worktree* de la *story*.
+Avant de lancer l'agent, la session y exécute `npx ddd-ts-kit prepare-row <id>` : toutes les
+commandes `generate` de la ligne, y compris celles qui écrivent des fichiers partagés, commitées
+sur la branche, car l'agent ne lance que les générateurs qui restent dans son contexte. L'agent
+termine par `npm run verify:affected` ; le `npm run verify` complet tourne une seule fois, à la
+clôture. La garde confine l'agent à ce contexte, et ses besoins bloquants (un champ d'un contrat, une dépendance,
 un droit, une migration) reviennent à la session, qui les réalise sur la branche. Les agents
 tournent l'un après l'autre dans l'unique *worktree* : les lignes d'une *story* dépendent le plus
 souvent les unes des autres (contrat, producteur, consommateur), et le parallélisme est entre
