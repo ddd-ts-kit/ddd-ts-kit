@@ -6,7 +6,7 @@ Each page lists, in the words of the test titles, the rules a context holds, one
 
 | Page | Rules stated | Planned | Generated, of the titles | Specs |
 |---|---|---|---|---|
-| [analytics](analytics.md) | 66 | 0 | 3 of 66 | 12 |
+| [analytics](analytics.md) | 67 | 0 | 3 of 67 | 12 |
 | [identity](identity.md) | 227 | 0 | 45 of 227 | 68 |
 | [notification](notification.md) | 143 | 0 | 17 of 143 | 31 |
 | [scheduling](scheduling.md) | 633 | 3 | 59 of 636 | 169 |

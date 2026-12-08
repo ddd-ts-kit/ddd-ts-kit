@@ -279,7 +279,12 @@ the spec a generator writes names these cases as `it.todo`, for the developer or
 fills it: a projection, the same event delivered twice, an older one delivered late, the fields
 its event owns and another event arriving first; an integration event handler, the same event
 delivered twice and another fact of the upstream arriving first; a process manager, its end
-arriving before its start.
+arriving before its start. `expectOrderIndependence` of `@ddd-ts-kit/testing` fills the cases of
+order and replay of a projection at once: it delivers the events in every order, then each one
+twice in a row, and fails on the first delivery whose read model differs from the one the order
+given ends on; `everyOrderOf` and `withEachReplayed` give the same deliveries to the spec of a
+handler or of a process manager
+([Events in any order, and delivered twice](../../packages/testing/README.md#events-in-any-order-and-delivered-twice)).
 
 ## When a handler keeps failing
 
