@@ -1,9 +1,8 @@
 import type { Config } from '../config';
-import { declaredModules, wiringTextOf } from '../model-modules';
 import type { ContextFacts } from '../docs/context-facts';
 import type { Workspace } from '../workspace';
 import type { ContextDescription, Contracts, GatewayFact, PortFact } from './context-description';
-import type { ContextSources } from './context-sources';
+import { contextSourcesOf } from './context-sources-of';
 import { readAdapters, type AdapterFact } from './read-adapters';
 import { readConsumedEvents } from './read-consumed-events';
 import { readErrors } from './read-errors';
@@ -21,7 +20,7 @@ const LEGACY_CONTRACT = 'openapi/openapi.json';
  * go through here, so the reference of a CONTEXT.md and the data an agent reads cannot disagree.
  */
 export function describeContext(ws: Workspace, config: Config, facts: ContextFacts): ContextDescription {
-  const sources = sourcesOf(ws, config, facts);
+  const sources = contextSourcesOf(ws, config, facts);
   const { directory } = sources;
 
   const useCases = readUseCases(sources);
@@ -53,21 +52,6 @@ function docHeadOf(ws: Workspace, doc: string): { docHead?: number } {
   const reference = (ws.read(doc) ?? '').split('\n').findIndex((line) => /^## Reference\s*$/.test(line));
 
   return reference > 0 ? { docHead: reference } : {};
-}
-
-/** Where the facts of the context are read from: its directory, its modules, its module file and its declarations. */
-function sourcesOf(ws: Workspace, config: Config, facts: ContextFacts): ContextSources {
-  const directory = `${config.contextsDir}/${facts.name}`;
-
-  return {
-    ws,
-    config,
-    name: facts.name,
-    directory,
-    modules: declaredModules(config, facts.name),
-    module: wiringTextOf(ws, { directory, modules: declaredModules(config, facts.name) }, facts.name),
-    ...(facts.declarations === undefined ? {} : { declarations: facts.declarations }),
-  };
 }
 
 /**

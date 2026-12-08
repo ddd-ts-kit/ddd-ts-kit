@@ -1526,7 +1526,7 @@ each `CONTEXT.md`.
 ## status, todo
 
 ```
-ddd-ts-kit status [--workers | --ready] [--archived]
+ddd-ts-kit status [--workers | --ready | --boundaries] [--archived]
 ddd-ts-kit todo [<context>] [--brief]
 ```
 
@@ -1602,6 +1602,32 @@ current }, agent, phase, next }`, `phase` being `not started`, `mid-row`, `betwe
 `rows committed`, and `next` one of `wait`, `send-message` (with `to`), `new-agent`, `merge`, as
 `worker-scope --resume` decides it (`wait` while the agent called a tool in the last three minutes
 and did not stop since).
+
+`status --boundaries` prints the boundary signals instead: facts read from the project that
+suggest a boundary between contexts deserves a second look, one line each with its numbers and
+the skill to open with the owner of the boundary, or `Boundary signals: none`. It is a prompt to
+look, never a failure: the exit code stays 0. Four facts are read:
+
+- a context that consumes five integration event types or more of another, the versions of one
+  type counted once, read from its integration handlers as `describe` reads them
+  (`billing -> shipping: shipping consumes 5 integration events of billing (5 or more)`, skill
+  `bounded-contexts`): two contexts that exchange that much may be one;
+- contexts that consume events of each other in a cycle, two of them or more
+  (`billing, shipping: integration events consumed in a cycle (billing 1 of shipping, shipping 5
+  of billing)`, skill `context-map`);
+- a shared kernel of ten source files or more that holds more of them than the smallest context
+  that has some (`src/shared-kernel: 12 source files, more than the smallest context (mailing,
+  3)`, skill `bounded-contexts`), a source file being a `.ts` file that is no spec, outside the
+  `test/` folders;
+- a context with ten rows of the plan or more, the archive counted, and at least three times the median
+  of the other contexts that have rows (`billing: 14 rows of the plan, the median of the other
+  contexts is 4.5`, skill `bounded-contexts`): it may be growing two vocabularies.
+
+An event whose publisher is no context of the project counts for nothing, and the thresholds are
+not configurable. `--json` prints `{ signals: [{ kind, subject, contexts, fact, skill }] }`,
+`kind` being `many-events`, `event-cycle`, `shared-kernel` or `plan-rows`. When there is a signal,
+`status` ends with one line, `Boundary signals: 2 (ddd-ts-kit status --boundaries lists them)`,
+`boundarySignals` in its `--json`; without one it prints what it printed before.
 
 `todo` lists those markers as `file:line` with their kind and their text, in the project or in one
 context; `--brief` prints each as `file:line` and its first words (up to its first `:` or `;`,

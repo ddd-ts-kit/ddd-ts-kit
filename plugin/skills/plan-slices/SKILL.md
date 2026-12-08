@@ -11,6 +11,7 @@ allowed-tools:
   - Edit
   - Bash(npx ddd-ts-kit list *)
   - Bash(npx ddd-ts-kit status)
+  - Bash(npx ddd-ts-kit status *)
   - Bash(npx ddd-ts-kit plan-waves)
   - Bash(npx ddd-ts-kit plan-waves *)
   - Bash(npx ddd-ts-kit story-check *)
@@ -24,6 +25,9 @@ Scope: `$ARGUMENTS`
 Inputs: `docs/architecture/discovery.md` (the timeline) and `npx ddd-ts-kit list`
 (what exists). Output: `docs/architecture/slices/<code>.md`, one file per story or milestone
 (`US5.md` for the rows `US5.*`). The order is the owner's decision.
+
+Before planning the next milestone, run `npx ddd-ts-kit status --boundaries` and read each signal
+with the owner: one they take up reopens the skill it names before any row is written.
 
 ## 1. Cut
 

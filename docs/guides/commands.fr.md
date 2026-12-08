@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:5082d02bcf85e56b -->
+<!-- translation-of: commands.md sha256:b44c1b356257bd77 -->
 
 # Quelle commande, quand
 
@@ -337,7 +337,7 @@ Usage
   ddd-ts-kit generate [<kind>] --help [--json]
   ddd-ts-kit list [--context <name>]
   ddd-ts-kit describe <context>
-  ddd-ts-kit status [--workers | --ready] [--archived]
+  ddd-ts-kit status [--workers | --ready | --boundaries] [--archived]
   ddd-ts-kit doctor [--strict] [--since <version>]
   ddd-ts-kit todo [<context>] [--brief]
   ddd-ts-kit drafts-check [--dir <path>]
@@ -555,7 +555,13 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    committed, the row under way, files uncommitted, markers, last verify-slice, and the
                    worker-scope --resume command of a stopped one), then the contexts and the files more than
                    one worker holds; --ready lists instead the rows not started whose dependencies are
-                   done, the others counted in one line
+                   done, the others counted in one line; --boundaries lists instead the boundary signals,
+                   facts that suggest a boundary deserves a second look, each with the skill to open: a
+                   context that consumes 5 integration event types or more of another, contexts that consume
+                   events of each other in a cycle, a shared kernel of 10 source files or more that holds more
+                   than the smallest context, a context with 10 rows of the plan or more (archive included)
+                   and at least three times the median of the others; none when there is none, exit 0 either
+                   way, and status counts them in one last line when there are some
   sdk              the typed client of each document of the contract, a workspace package under
                    clients/<document> without runtime dependency: typed errors keyed by the error codes,
                    credentials per security scheme; records "sdk" in the config the first time, wires the
