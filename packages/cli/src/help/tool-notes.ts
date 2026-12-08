@@ -3,6 +3,20 @@ import type { Note } from './note';
 /** The notes of the commands that set up, migrate or check a project. */
 export const TOOL_NOTES: readonly Note[] = [
   {
+    name: 'init',
+    command: 'init',
+    lines: [
+      'writes a project in the working directory (--cwd <dir>): ddd-ts-kit.config.json, the',
+      'platform, package.json and its scripts, the pipeline, the git hooks and the rules of the',
+      'coding agents; it creates no git repository (git init comes first) and installs nothing:',
+      'a note gives the install command; without a flag it takes the first value of each list',
+      'of its usage: Express, zod, tsyringe, Vitest, Drizzle on PostgreSQL, the outbox, JWT and',
+      'RBAC, the audit trail and the privacy rules on, local file storage, GitHub Actions and',
+      'pnpm; run again, it keeps the stack the config records: a flag that differs from the',
+      'record is noted and kept, and --force changes it',
+    ],
+  },
+  {
     name: 'affected',
     command: 'affected',
     lines: [
