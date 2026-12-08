@@ -1,3 +1,0 @@
-**`ddd-ts-kit affected --base origin/HEAD` reads `origin/main`, then `origin/master`, in a clone that never recorded `origin/HEAD`, and a new project ignores `.idea/`.** `verify:affected` and the pre-push hook name `origin/HEAD`; in a clone without it git could not tell what changed and every spec ran, the short check as long as the whole one, with nothing broken to show it. An untracked file git does not ignore did the same to `verify:affected`, the folder of an IDE first: `init` now writes `.idea/` in `.gitignore`.
-
-To move: in an existing project, add `.idea/` (and any other untracked folder of your tools) to `.gitignore`, so that `npm run verify:affected` keeps to the contexts a correction reaches; its output names the file that made it run everything.
