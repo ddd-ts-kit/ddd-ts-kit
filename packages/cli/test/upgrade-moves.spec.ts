@@ -88,7 +88,12 @@ describe('the moves a version left', () => {
     const root = tempDir('upgrade-moves');
 
     write(root, 'src/billing/domain/invoice.spec.ts', 'expect(invoice.pullEvents()).toEqual([]);\n');
-    write(root, 'package.json', '{ "scripts": { "merge:verify": "ddd-ts-kit verify-merge --base $BASE" } }\n');
+
+    write(
+      root,
+      'package.json',
+      '{ "scripts": { "merge:verify": "ddd-ts-kit verify-merge --base $BASE", "verify:affected": "npm run typecheck" } }\n',
+    );
 
     return root;
   }
@@ -131,6 +136,42 @@ describe('the moves a version left', () => {
       }),
     ]);
   });
+});
+
+describe('the moves read in the files of the project itself', () => {
+  function placesOf(name: string, files: Readonly<Record<string, string>>): string[] {
+    return UPGRADE_MOVES.find((move) => move.name === name)?.places(projectOf({ files })) ?? [name];
+  }
+
+  it('judges the script of the short check only in a manifest that reads', () => {
+    expect(placesOf('verify-affected-script', {})).toEqual([]);
+    expect(placesOf('verify-affected-script', { 'package.json': '{ "scripts": ' })).toEqual([]);
+    expect(placesOf('verify-affected-script', { 'package.json': '[]\n' })).toEqual([]);
+    expect(placesOf('verify-affected-script', { 'package.json': '{ "name": "desk" }\n' })).toEqual(['package.json']);
+
+    expect(placesOf('verify-affected-script', { 'package.json': '{ "scripts": { "verify:affected": 1 } }\n' })).toEqual(
+      ['package.json'],
+    );
+  });
+
+  it('judges the folder of the IDE only where a .gitignore is written', () => {
+    expect(placesOf('ignored-ide-folder', {})).toEqual([]);
+    expect(placesOf('ignored-ide-folder', { '.gitignore': '' })).toEqual(['.gitignore']);
+  });
+
+  it.each(['.idea', '/.idea/', '**/.idea', '.idea/*', '.idea/**', '  .idea/  ', '.*', '*'])(
+    'reads %s as a line that ignores the folder of the IDE',
+    (line) => {
+      expect(placesOf('ignored-ide-folder', { '.gitignore': `node_modules\n${line}\n` })).toEqual([]);
+    },
+  );
+
+  it.each(['# .idea/', '!.idea/', '.idea.bak', 'docs/.idea/', '.idea/workspace.xml'])(
+    'does not read %s as a line that ignores the folder of the IDE',
+    (line) => {
+      expect(placesOf('ignored-ide-folder', { '.gitignore': `node_modules\n${line}\n` })).toEqual(['.gitignore']);
+    },
+  );
 });
 
 describe('the examples of the repository', () => {

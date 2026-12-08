@@ -19,6 +19,11 @@ have French labels, and its code samples are compiled by the pipeline like the E
 also published as a website, with search, in English and in French:
 <https://ddd-ts-kit.github.io/ddd-ts-kit/>. The Markdown files here stay its only source.
 
+**Upgrading the kit.** Start at [Upgrading](versioning.md#upgrading): the packages and the plugin
+together, then `npx ddd-ts-kit doctor --since <the version you leave>`, which lists the `To move:`
+lines of [CHANGELOG.md](../CHANGELOG.md) it finds in the files of your project.
+[Migrate after a kit upgrade](guides/commands.md#migrate-after-a-kit-upgrade) details each command.
+
 ![The normative reference at the top (ARCHITECTURE.md, CONFIG.md, the pipeline README, the package READMEs); under it the concepts that explain it, the tools pages that choose a stack value, the guides that apply it and the proposals that may change it](assets/diagrams/documentation-map.svg)
 
 ## Reference (normative)

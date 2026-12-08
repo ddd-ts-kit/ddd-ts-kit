@@ -1,5 +1,5 @@
 [English](versioning.md) · **Français**
-<!-- translation-of: versioning.md sha256:cbe1bda1418500ce -->
+<!-- translation-of: versioning.md sha256:c2e96f9c57de5ae6 -->
 
 # Versions et stabilité
 
@@ -15,8 +15,7 @@ chaque retrait.
 La CLI (`ddd-ts-kit`), chaque package `@ddd-ts-kit/*` et le plugin pour les agents de code sont
 publiés ensemble, sous une seule version. Un projet les met à jour ensemble : un package du kit
 attend les autres à la même version, et le plugin décrit les commandes de la CLI publiée avec lui.
-Le kit est publié souvent, parfois plusieurs fois par semaine : chaque version est petite, et ses
-notes dans CHANGELOG.md sont courtes.
+Le kit est publié souvent, parfois plusieurs fois par semaine, et chaque version est petite.
 
 ## Ce que dit un numéro de version, avant 1.0
 
@@ -54,11 +53,19 @@ que prend chaque installation entre deux mises à jour.
 
 ## Mettre à jour
 
+Les packages et le plugin passent ensemble à la nouvelle version. Le journal des changements tient
+chaque ligne `To move:` ; `doctor --since` (étape 3) est le chemin le plus court pour le traverser,
+puisqu'elle les lit dans vos propres fichiers.
+
 1. Lisez les sections de [CHANGELOG.md](../CHANGELOG.md) de la version qui suit la vôtre jusqu'à la
    nouvelle. Il est aussi livré dans `node_modules/ddd-ts-kit/CHANGELOG.md`, où un agent de code le
    lit. Chaque ligne `To move:` est une étape.
-2. Changez ensemble chaque version de `ddd-ts-kit` et de `@ddd-ts-kit/*`, installez, et mettez à
-   jour le plugin.
+2. Changez ensemble, pour la même version, chaque version de `ddd-ts-kit` et de `@ddd-ts-kit/*`
+   dans `package.json`, et installez. Mettez ensuite le plugin à jour : dans Claude Code,
+   `claude plugin marketplace update ddd-ts-kit`, puis `claude plugin update ddd-ts-kit@ddd-ts-kit`,
+   et ouvrez une nouvelle session ; Codex et Copilot CLI le mettent à jour depuis la marketplace
+   d'où ils l'ont installé, avec leurs propres commandes de plugin (non vérifié ici). Le démarrage
+   de session du plugin dit quand le plugin et la CLI installée sont à une version mineure d'écart.
 3. Lancez `npx ddd-ts-kit doctor --since <la version que vous quittez>` : elle liste les lignes
    `To move:` qu'elle trouve dans vos fichiers, chacune avec ses endroits, de sorte que plusieurs
    versions franchies d'un coup tiennent en une liste qui est la vôtre. Elle cherche les

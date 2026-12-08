@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:2cbbe6fd0e733a90 -->
+<!-- translation-of: README.md sha256:bb1df7076e6e5e4d -->
 
 # Documentation
 
@@ -22,6 +22,13 @@ compilés par le *pipeline* comme ceux de l'anglais.
 aussi publiés sous la forme d'un site, avec une recherche, en français et en anglais :
 <https://ddd-ts-kit.github.io/ddd-ts-kit/fr/>. Les fichiers Markdown d'ici restent sa seule
 source.
+
+**Mettre le kit à jour.** Commencez par [Mettre à jour](versioning.fr.md#mettre-à-jour) : les
+*packages* et le *plugin* ensemble, puis `npx ddd-ts-kit doctor --since <la version que vous quittez>`,
+qui liste les lignes `To move:` de [CHANGELOG.md](../CHANGELOG.md) qu'elle trouve dans les fichiers
+de votre projet.
+[Migrer après une mise à jour du kit](guides/commands.fr.md#migrer-après-une-mise-à-jour-du-kit)
+détaille chaque commande.
 
 ![La référence normative en haut (ARCHITECTURE.md, CONFIG.md, le README du pipeline, les README des packages) ; en dessous, les concepts qui l'expliquent, les pages d'outils qui choisissent une valeur de la stack, les guides qui l'appliquent et les propositions qui pourraient la changer](assets/diagrams/documentation-map.fr.svg)
 

@@ -1,6 +1,7 @@
 import { concurrencyErrorReason } from './concurrency-error-reason';
 import { contractOptions } from './contract-options';
 import { formerEventConstructor } from './former-event-constructor';
+import { ignoredIdeFolder } from './ignored-ide-folder';
 import { jobClaimsColumn } from './job-claims-column';
 import { planPerStory, rowsOfOneFile } from './plan-per-story';
 import { inCalls } from './in-calls';
@@ -13,6 +14,7 @@ import { testSetupFiles } from './test-setup-files';
 import { unboundAuthorizer } from './unbound-authorizer';
 import type { UpgradeMove } from './upgrade-move';
 import { valueObjectProps } from './value-object-props';
+import { verifyAffectedScript } from './verify-affected-script';
 import { verifyMergeBase } from './verify-merge-base';
 
 /**
@@ -224,5 +226,23 @@ export const UPGRADE_MOVES: readonly UpgradeMove[] = [
       'the rows of each story or milestone move from `docs/architecture/slices.md` to `docs/architecture/slices/<code>.md`, their rule lines with them (`apply-moves` makes the move); a project that keeps one file is read as before',
     places: rowsOfOneFile,
     files: planPerStory,
+  },
+  {
+    name: 'verify-affected-script',
+    version: '0.124.0',
+    line: 'add the script `verify:affected` to `package.json` and `Bash(npm run verify:affected)` to the `allow` rules of `.claude/settings.json`',
+    compiles: true,
+    toMove:
+      'add the script `verify:affected` to `package.json`, and `Bash(npm run verify:affected)` to the `allow` rules of `.claude/settings.json` when the project has one: `doctor` prints both as missing above, with the value to write, and `init --force` writes them',
+    places: verifyAffectedScript,
+  },
+  {
+    name: 'ignored-ide-folder',
+    version: '0.124.0',
+    line: 'in an existing project, add `.idea/` (and any other untracked folder of your tools) to `.gitignore`',
+    compiles: true,
+    toMove:
+      'add `.idea/` (and any other untracked folder of your tools) to `.gitignore`, so that `verify:affected` keeps to the contexts a correction reaches: an untracked file git does not ignore makes it run every spec',
+    places: ignoredIdeFolder,
   },
 ];

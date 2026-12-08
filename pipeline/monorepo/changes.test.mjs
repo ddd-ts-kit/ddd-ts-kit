@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { allowsABreak, asksToMove, breakingChanges, foldChanges, problemsOf } from './changes.mjs';
+import { allowsABreak, asksToMove, breakingChanges, foldChanges, problemsOf, UPGRADE_POINTER } from './changes.mjs';
 
 const MANIFEST = 'plugin/.claude-plugin/plugin.json';
 
@@ -103,9 +103,32 @@ test('the release folds the files in the order they reached the trunk, after wha
     assert.equal(foldChanges(root, '0.28.0'), 2);
     assert.equal(
       fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'),
-      '# Changelog\n\nIntro.\n\n## 0.28.0\n\n**Older.** Written before.\n\n**Second.** It landed after.\n\n**First.** Named first, landed last.\n\n## 0.27.0\n\n**Released.**\n',
+      `# Changelog\n\nIntro.\n\n${UPGRADE_POINTER}\n\n## 0.28.0\n\n**Older.** Written before.\n\n**Second.** It landed after.\n\n**First.** Named first, landed last.\n\n## 0.27.0\n\n**Released.**\n`,
     );
     assert.deepEqual(fs.readdirSync(path.join(root, 'changes')), ['README.md']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the release writes the pointer for someone who upgrades under the introduction once, and keeps a head that holds it', () => {
+  const root = repositoryWithChanges();
+
+  try {
+    foldChanges(root, '0.28.0');
+    fs.writeFileSync(path.join(root, 'changes/third.md'), '**Third.** The release after.\n');
+    assert.equal(foldChanges(root, '0.29.0'), 1);
+
+    const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
+
+    assert.equal(changelog.split(UPGRADE_POINTER).length, 2);
+    assert.ok(
+      changelog.startsWith(
+        `# Changelog\n\nIntro.\n\n${UPGRADE_POINTER}\n\n## 0.29.0\n\n**Third.** The release after.\n\n## 0.28.0\n`,
+      ),
+    );
+    assert.match(UPGRADE_POINTER, /docs\/versioning\.md#upgrading/);
+    assert.ok(fs.existsSync(path.join(import.meta.dirname, '../../docs/versioning.md')));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

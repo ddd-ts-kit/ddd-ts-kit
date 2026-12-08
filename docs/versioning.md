@@ -13,8 +13,7 @@ freeze the API and add a deprecation period to every removal.
 The CLI (`ddd-ts-kit`), every `@ddd-ts-kit/*` package and the plugin for coding agents are released
 together, under one version. A project upgrades them together: a package of the kit expects the
 others at the same version, and the plugin describes the commands of the CLI it was released with.
-The kit is released often, several times a week at times: each release is small, and its notes in
-CHANGELOG.md are short.
+The kit is released often, several times a week at times, and each release is small.
 
 ## What a version number says, before 1.0
 
@@ -48,10 +47,19 @@ repository: it fixes the exact version every install takes between two upgrades.
 
 ## Upgrading
 
+The packages and the plugin go to the new version together. The changelog holds every `To move:`
+line; `doctor --since` (step 3) is the shortest way through it, since it reads them against your
+own files.
+
 1. Read the sections of [CHANGELOG.md](../CHANGELOG.md) from the version after yours to the new
    one. It is also shipped as `node_modules/ddd-ts-kit/CHANGELOG.md`, where a coding agent reads it.
    Each `To move:` line is a step.
-2. Change every `ddd-ts-kit` and `@ddd-ts-kit/*` version together, install, and update the plugin.
+2. Change every `ddd-ts-kit` and `@ddd-ts-kit/*` version of `package.json` together, to the same
+   version, and install. Then update the plugin: in Claude Code,
+   `claude plugin marketplace update ddd-ts-kit`, then `claude plugin update ddd-ts-kit@ddd-ts-kit`,
+   and start a new session; Codex and Copilot CLI update it from the marketplace they installed it
+   from, with their own plugin commands (not verified here). The session start of the plugin
+   says when the plugin and the installed CLI are a minor version apart.
 3. Run `npx ddd-ts-kit doctor --since <the version you leave>`: it lists the `To move:` lines it
    finds in your files, each with its places, so that several versions crossed at once are one
    list of your own. It looks for the moves a pattern finds exactly; the others are in the

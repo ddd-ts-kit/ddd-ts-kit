@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:5e5259d681918924 -->
+<!-- translation-of: README.md sha256:9d660f8b96601f2a -->
 
 # ddd-ts-kit
 
@@ -2208,7 +2208,9 @@ un `Set` ou `unknown`, les options de locataire de `RoleBasedAuthorizer`, un pro
 préparation du kit, des migrations qui créent `background_jobs` sans jamais nommer `claims` quand
 la file est la base de données, les anciens mots de `startFrom`, `ids` donné à `EventSerializer`,
 `rollsBack`, les anciennes options des suites de contrat, `verify-merge --base` dans un script ou
-un pipeline et une `ConcurrencyError` du kit construite, ou atteinte par `super`, sans sa raison.
+un pipeline, une `ConcurrencyError` du kit construite, ou atteinte par `super`, sans sa raison, les
+lignes d'une story encore dans `docs/architecture/slices.md`, un `package.json` sans le script
+`verify:affected` et un `.gitignore` dont aucune ligne n'ignore `.idea/`.
 Ce n'est pas le journal des changements : un déplacement qu'aucun motif ne trouve
 exactement (un comportement sur lequel une spec comptait, une migration de données, une classe à
 vous qui implémente un port) n'est que dans `node_modules/ddd-ts-kit/CHANGELOG.md`, et la sortie le
