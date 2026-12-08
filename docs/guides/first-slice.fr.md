@@ -1,9 +1,9 @@
 [English](first-slice.md) · **Français**
-<!-- translation-of: first-slice.md sha256:5821007082e3f076 -->
+<!-- translation-of: first-slice.md sha256:9f6286a901bd8230 -->
 
 # Une tranche, de bout en bout
 
-Les lignes `generate` des [commandes que l'agent exécute](../../README.fr.md#ce-que-lagent-exécute) construisent une
+Les lignes `generate` des [commandes que l'agent exécute](../../README.fr.md#ce-que-lagent-exécute-et-le-chemin-sans-le-plugin) construisent une
 tranche verticale du contexte `ordering` : la requête HTTP `POST /orders` traverse les quatre
 couches. Le contrôleur, le gestionnaire,
 l'agrégat `Order` et son repository sont des classes que les générateurs ont écrites ; le bus
