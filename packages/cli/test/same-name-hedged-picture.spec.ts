@@ -1,8 +1,7 @@
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { read, write } from './helpers';
+import { read, tempDir, write } from './helpers';
 import { commitAll } from './support/commit-all';
 import { INDEX } from './support/index-invariant';
 import {
@@ -194,7 +193,7 @@ describe('an alias of a binding the file does not build (WW2)', () => {
 describe('a link out of the project, re-exported whole (VV4)', () => {
   it('is not looked into: it may export every name shared', () => {
     const root = project();
-    const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'ddd-ts-kit-outside-'));
+    const outside = tempDir('outside');
 
     fs.writeFileSync(path.join(outside, 'tables.ts'), 'export const kept = 1;\n');
     fs.mkdirSync(path.join(root, 'src/legacy'), { recursive: true });

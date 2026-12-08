@@ -1,12 +1,11 @@
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CliError } from '../../src/cli-error';
 import { resolveStack } from '../../src/init/stack/resolve-stack';
 import type { StackOptions } from '../../src/init/stack/stack-options';
 import { identityRefusal } from '../../src/presets/identity-refusal';
 import type { DeclaredRefusal } from './support-matrix';
+import { tempDir } from './temp-dir';
 
 type Options = Partial<StackOptions>;
 
@@ -18,8 +17,8 @@ const NOT_LISTED = ['force', 'ciExtras', 'importAlias', 'allowNoOutbox', 'sdk', 
 
 const STACK_OPTIONS = fileURLToPath(new URL('../../src/init/stack/stack-options.ts', import.meta.url));
 
-/** An empty directory: `init` resolves the stack of a new project there. */
-const NEW_PROJECT = fs.mkdtempSync(path.join(os.tmpdir(), 'ddd-ts-kit-matrix-'));
+/** An empty directory: `init` resolves the stack of a new project there. Removed with the file that asked for it. */
+const NEW_PROJECT = tempDir('matrix');
 
 export const initRefusal: Refuse = (options) => {
   try {
