@@ -63,7 +63,7 @@ describe('worker-scope --resume', () => {
     expect(resume.stdout).toContain('; do not start #M1.03.\nCommitted: #M1.01. Left modified by you: ');
 
     expect(resume.stdout).toContain(
-      'Next: finish #M1.02, `npx ddd-ts-kit verify-slice billing --since main` until it passes, commit with the command it prints',
+      'Next: finish #M1.02, `pnpm exec ddd-ts-kit verify-slice billing --since main` until it passes, commit with the command it prints',
     );
 
     const briefing = resume.stdout.split('launch a new context-builder with this briefing:\n---\n')[1] ?? '';
@@ -75,7 +75,7 @@ describe('worker-scope --resume', () => {
     expect(briefing).not.toContain('#M1.03 Refund invoice');
     expect(briefing).toContain(`Resume: row #M1.02 was started by an earlier agent.`);
     expect(briefing).toContain(`regenerate, delete or reset them: ${PAY}.`);
-    expect(briefing).toContain('Start with `npx ddd-ts-kit todo billing` and `verify-slice`, not with the generators.');
+    expect(briefing).toContain('Start with `pnpm exec ddd-ts-kit todo billing` and `verify-slice`, not with the gen');
     expect(briefing).toContain('> Not done: #M1.02, started.');
   });
 

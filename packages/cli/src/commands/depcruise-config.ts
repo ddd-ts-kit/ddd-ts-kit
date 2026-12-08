@@ -16,6 +16,7 @@ export const depcruiseConfigCommand = defineCommand({
   },
   exclusive: [['check', 'write']],
   takesTheLock: { onlyWith: 'write' },
+  printsFiles: true,
   run(args, io) {
     const ws = new Workspace(args.projectRoot, false);
     const expected = renderCruiseFile(readConfig(args.projectRoot).config);

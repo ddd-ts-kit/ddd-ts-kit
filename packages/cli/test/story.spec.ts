@@ -235,7 +235,7 @@ describe('story', () => {
     );
 
     expect(cli(story, 'story').stdout).toMatch(
-      /\[ \] rows done +2 of 2 done, \d+ markers? of its own left \(`npx ddd-ts-kit story-check US5`\)/,
+      /\[ \] rows done +2 of 2 done, \d+ markers? of its own left \(`pnpm exec ddd-ts-kit story-check US5`\)/,
     );
 
     settleMarkers(story, 'US5');
@@ -247,7 +247,7 @@ describe('story', () => {
     const unverified = cli(story, 'story', '--gate', 'close');
 
     expect(unverified.code).toBe(1);
-    expect(unverified.stdout).toMatch(/\[ \] report +written, without `### Verification` naming `npm run verify`/);
+    expect(unverified.stdout).toMatch(/\[ \] report +written, without `### Verification` naming `pnpm run verify`/);
 
     write(story, 'docs/architecture/stories/US5.md', `${SPECIFICATION}${REPORT.replace(/^ {2}Fate:.*\n/m, '')}`);
 

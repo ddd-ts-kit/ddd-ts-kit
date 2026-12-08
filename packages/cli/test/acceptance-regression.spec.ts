@@ -200,7 +200,7 @@ describe('the regression specs of a fix, once locked', () => {
     expect(grown.code).toBe(1);
 
     expect(grown.stdout).toContain(
-      `Lock again (\`npx ddd-ts-kit acceptance FIX-412 --lock\`): "#FIX-412 announces nothing" of ${HANDLER_SPEC} is new.`,
+      `Lock again (\`pnpm exec ddd-ts-kit acceptance FIX-412 --lock\`): "#FIX-412 announces nothing" of ${HANDLER_SPEC} is new.`,
     );
 
     expect(cli(root, 'acceptance', 'FIX-412').code).toBe(0);

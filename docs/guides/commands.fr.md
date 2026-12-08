@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:b44c1b356257bd77 -->
+<!-- translation-of: commands.md sha256:0191e66d8b3c055c -->
 
 # Quelle commande, quand
 
@@ -10,7 +10,9 @@ le chemin pris en charge ; cette page dit comment le parcourir. La dernière par
 référence de chaque commande et de chaque option, générée à partir de l'aide de la CLI.
 
 Les commandes sont écrites pour npm. Sous pnpm, `npx ddd-ts-kit` se lit `pnpm exec ddd-ts-kit` et
-`npm run` se lit `pnpm run`. Un *skill* se tape dans Claude Code, le *plugin* installé :
+`npm run` se lit `pnpm run` ; dans un projet pnpm, la CLI les dit ainsi d'elle-même, dans son aide,
+dans ce qu'une commande imprime et dans le correctif d'un refus (la sortie de `--json` reste telle
+qu'écrite). Un *skill* se tape dans Claude Code, le *plugin* installé :
 `/ddd-ts-kit:<skill>` ; l'agent utilise aussi la plupart d'entre eux de lui-même quand la
 situation s'y prête.
 

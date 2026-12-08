@@ -39,7 +39,7 @@ describe('a context still declared in the single file of 0.84', () => {
 
     expect(said).toContain('"billing" still keeps all its declarations in billing.declarations.ts');
     expect(said).toContain('a context declares its role files in the <layer>.declarations.ts of each layer now');
-    expect(said).toContain('Run `npx ddd-ts-kit docs`');
+    expect(said).toContain('Run `pnpm exec ddd-ts-kit docs`');
 
     const docs = cli(root, 'docs', '--check');
 

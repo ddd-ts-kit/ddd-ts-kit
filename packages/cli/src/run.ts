@@ -1,6 +1,7 @@
 import { COMMANDS } from './commands';
 import { Arguments } from './commands/arguments';
 import type { Command } from './commands/command';
+import { COMMAND_DIALECTS } from './package-manager/dialects';
 import { inProjectDialect } from './package-manager/in-project-dialect';
 import type { Io } from './commands/io';
 import { CliError } from './cli-error';
@@ -37,7 +38,9 @@ export function run(asked: readonly string[], io: Io = processIo, options?: RunO
     }
 
     if (asksForHelp(asked, argv)) {
-      io.out(helpFor(argv, line.json));
+      const help = helpFor(argv, line.json);
+
+      io.out(line.json ? help : inProjectDialect(help, line.workingDirectory, COMMAND_DIALECTS));
 
       return 0;
     }

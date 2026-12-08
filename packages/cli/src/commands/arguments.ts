@@ -199,6 +199,11 @@ export class Arguments<in Text extends string = never, in Flag extends string = 
     return this.json ? 'json' : (this.common('format') ?? otherwise);
   }
 
+  /** Whether what it prints is read by a person: neither `--json` nor a `--format` other than text. */
+  get asksForText(): boolean {
+    return !this.json && (this.common('format') ?? 'text') === 'text';
+  }
+
   get workingDirectory(): string {
     return path.resolve(this.common('cwd') ?? process.cwd());
   }

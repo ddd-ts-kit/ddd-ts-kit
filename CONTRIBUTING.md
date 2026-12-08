@@ -157,7 +157,10 @@ restarted a desktop. Two things bound them:
   none when it names none: a word beyond them is refused before `run`, in the words of
   `leftOver` when the command knows what the caller meant (`init my-app`). `exclusive` lists its
   options that exclude each other, group by group, and two of a group are refused the same way.
-  A command that
+  What `run` prints for a person is said in the package manager of the project where it is
+  written, once (`in-project-words.ts`): a sentence names `npx ddd-ts-kit` and `npm run`, never
+  the manager it read. `--json` and any other `--format` are left as written, and so is a command
+  that says `printsFiles`, which prints the text of a file or a diff. A command that
   is one mode of another (`check --baseline`, joined to it by `withModes`) says its `mode`: the
   option that chooses it, which opens its usage line, and `because`, why it takes no option of the
   other modes, the words of the refusal of one (`check --baseline does not take --rule: it judges

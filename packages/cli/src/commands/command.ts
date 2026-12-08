@@ -4,6 +4,7 @@ import { ArgumentsError } from './arguments-error';
 import { calledAs } from './called-as';
 import { holdingTheLock, type Writing } from './holding-the-lock';
 import type { Io } from './io';
+import { inProjectWords } from './in-project-words';
 import { usageLine } from './usage-line';
 
 /**
@@ -60,6 +61,11 @@ export interface CommandSpec<O extends OptionSpecs> {
    * so that the flag stays a flag.
    */
   readonly endsAScript?: true;
+  /**
+   * Said by a command that prints the text of a file or a diff of it: what it prints is left as it
+   * is. Any other command prints for a person in the words of the package manager of the project.
+   */
+  readonly printsFiles?: true;
   /** What it does, its arguments read: it prints through `io` and answers its exit code. */
   run(args: ArgumentsOf<O>, io: Io): number;
 }
@@ -110,7 +116,7 @@ export function defineCommand<const O extends OptionSpecs>(spec: CommandSpec<O>)
   const command = (argv: readonly string[], io: Io): number => {
     try {
       const args = argumentsOf(spec, argv);
-      const run = (): number => spec.run(args, io);
+      const run = (): number => spec.run(args, spec.printsFiles === true ? io : inProjectWords(io, args));
 
       return takesTheLock === undefined
         ? run()

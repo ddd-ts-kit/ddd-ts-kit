@@ -40,7 +40,7 @@ describe('status --workers', () => {
     expect(status.code).toBe(0);
 
     expect(status.stdout.trim().split('\n')).toEqual([
-      'No worker: no worktree of this repository holds .ddd-ts-kit/worker.json (`npx ddd-ts-kit worker-scope <context>` prepares one).',
+      'No worker: no worktree of this repository holds .ddd-ts-kit/worker.json (`pnpm exec ddd-ts-kit worker-scope <context>` prepares one).',
     ]);
 
     expect(cli(root, 'status', '--workers', '--json').json()).toEqual({

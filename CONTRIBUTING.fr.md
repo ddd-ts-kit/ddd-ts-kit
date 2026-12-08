@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:6a19a8be9b1bfe74 -->
+<!-- translation-of: CONTRIBUTING.md sha256:8e9576cf7e74df44 -->
 
 # Contribuer
 
@@ -168,8 +168,12 @@ bout prend 2,5 à 7 Go, et plusieurs à la fois (plusieurs sessions de code, un 
   qu'elle nomme, autant qu'on veut dès que l'un d'eux s'écrit avec `...`, et aucun quand elle
   n'en nomme pas : un mot au-delà est refusé avant `run`, dans les mots de `leftOver` quand la
   commande sait ce que l'appelant voulait dire (`init my-app`). `exclusive` liste ses options qui
-  s'excluent, groupe par groupe, et deux options d'un groupe sont refusées de la même façon.
-  Une commande qui est un mode d'une autre
+  s'excluent, groupe par groupe, et deux options d'un groupe sont refusées de la même façon. Ce
+  que `run` imprime pour une personne est dit dans le gestionnaire de paquets du projet là où
+  c'est écrit, une seule fois (`in-project-words.ts`) : une phrase nomme `npx ddd-ts-kit` et
+  `npm run`, jamais le gestionnaire qu'elle aurait lu. `--json` et tout autre `--format` restent
+  tels qu'écrits, comme une commande qui dit `printsFiles`, qui imprime le texte d'un fichier ou
+  un diff. Une commande qui est un mode d'une autre
   (`check --baseline`, jointe à elle par `withModes`) dit son `mode` : l'option qui le choisit, qui
   ouvre sa ligne d'usage, et `because`, pourquoi elle ne prend aucune option des autres modes, les
   mots du refus de l'une d'elles (`check --baseline does not take --rule: it judges every rule on

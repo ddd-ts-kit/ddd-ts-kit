@@ -162,11 +162,11 @@ describe('plan-waves for a reader', () => {
     expect(text).toContain('Waves (docs/architecture/slices.md): 8 rows not done, 3 waves, 7 batches\nWave 1\n');
 
     expect(text).toContain(
-      `  W1.1 billing (aggregate Invoice)\n    #US1.02 slice "Issue invoice"\n    #US1.03 slice "Cancel invoice"\n    npx ddd-ts-kit worker-scope billing --base origin/main --rows US1.02,US1.03 --worktree .worktrees/billing-w1.1 --branch build/billing-w1.1\n    likely to touch the same files as W1.3\n`,
+      `  W1.1 billing (aggregate Invoice)\n    #US1.02 slice "Issue invoice"\n    #US1.03 slice "Cancel invoice"\n    pnpm exec ddd-ts-kit worker-scope billing --base origin/main --rows US1.02,US1.03 --worktree .worktrees/billing-w1.1 --branch build/billing-w1.1\n    likely to touch the same files as W1.3\n`,
     );
 
     expect(text).toContain(
-      '  W1.2 conductor, billing (aggregate Customer)\n    #US2.01 skeleton "Customer"\n    on the trunk, by the conductor, in the worktree of the plan (`npx ddd-ts-kit worktree <plan>`)\n',
+      '  W1.2 conductor, billing (aggregate Customer)\n    #US2.01 skeleton "Customer"\n    on the trunk, by the conductor, in the worktree of the plan (`pnpm exec ddd-ts-kit worktree <plan>`)\n',
     );
 
     expect(text).toContain('    #US2.04 slice "Credit invoice" (in progress)\n');
@@ -188,7 +188,7 @@ describe('plan-waves for a reader', () => {
     );
 
     expect(text).toContain(
-      'Merge order: W1.1, W1.2, W1.3, W2.1, W2.2, W2.3, W3.1\nBefore each merge: `npx ddd-ts-kit merge-trunk --to-land --cwd <worktree>`, then the squash merge',
+      'Merge order: W1.1, W1.2, W1.3, W2.1, W2.2, W2.3, W3.1\nBefore each merge: `pnpm exec ddd-ts-kit merge-trunk --to-land --cwd <worktree>`, then the squash merge',
     );
   });
 });
@@ -252,7 +252,7 @@ describe('plan-waves <context>', () => {
     expect(text).toContain('    #US2.05 slice "Ship a paid invoice", after #US1.04 (todo, billing, story US1)\n');
 
     expect(text).toContain(
-      'Rows another story waits for, not done\n  #US1.04 billing slice "Pay invoice" (story US1, owner billing, todo): not shown here (npx ddd-ts-kit plan-waves billing), waited for by #US2.05\n',
+      'Rows another story waits for, not done\n  #US1.04 billing slice "Pay invoice" (story US1, owner billing, todo): not shown here (pnpm exec ddd-ts-kit plan-waves billing), waited for by #US2.05\n',
     );
 
     expect(cli(root, 'plan-waves', 'ordering').stderr).toContain('No row of the plan is in the context "ordering"');

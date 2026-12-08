@@ -26,7 +26,10 @@ describe('a context divided into modules whose tests are still at its own level'
 
     expect(earlier).toContain(`${BILLING}/test`);
     expect(new Set(earlier).size).toBe(earlier.length);
-    expect(cli(root, 'check', '--rule', 'module/complete').stdout).toContain('npx ddd-ts-kit context-layout billing');
+
+    expect(cli(root, 'check', '--rule', 'module/complete').stdout).toContain(
+      'pnpm exec ddd-ts-kit context-layout billing',
+    );
   });
 
   it('is still read by describe', () => {

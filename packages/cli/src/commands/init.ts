@@ -100,6 +100,7 @@ export const initCommand = defineCommand({
   options: INIT_OPTIONS,
   leftOver: (word) => new CliError(`Unexpected argument "${word}".`, 'Pass the target directory with --cwd <dir>.'),
   takesTheLock: { at: 'working-directory' },
+  printsFiles: true,
   run(args, io) {
     const root = args.workingDirectory;
     const rerun = rerunOf(args.asWritten);
