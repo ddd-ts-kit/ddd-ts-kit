@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:7f4df5f9658c667d -->
+<!-- translation-of: README.md sha256:aa550b3f68675e55 -->
 
 # ddd-ts-kit
 
@@ -1615,7 +1615,7 @@ dans chaque `CONTEXT.md`.
 ## status, todo
 
 ```
-ddd-ts-kit status [--workers | --ready] [--archived]
+ddd-ts-kit status [--workers | --ready | --boundaries] [--archived]
 ddd-ts-kit todo [<context>] [--brief]
 ```
 
@@ -1697,6 +1697,34 @@ report: { modified, current }, agent, phase, next }`, `phase` valant `not starte
 `between rows` ou `rows committed`, et `next` l'un de `wait`, `send-message` (avec `to`),
 `new-agent`, `merge`, tel que `worker-scope --resume` le décide (`wait` tant que l'agent a appelé
 un outil dans les trois dernières minutes sans s'arrêter depuis).
+
+`status --boundaries` affiche à la place les signaux de frontière : des faits lus dans le projet
+qui suggèrent qu'une frontière entre contextes mérite un second regard, une ligne chacun avec ses
+nombres et le *skill* à ouvrir avec le responsable de la frontière, ou `Boundary signals: none`.
+C'est une invitation à regarder, jamais un échec : le code de sortie reste 0. Quatre faits sont
+lus :
+
+- un contexte qui consomme cinq types d'événements d'intégration ou plus d'un autre, les versions
+  d'un même type comptées une fois, lus dans ses *handlers* d'intégration comme `describe` les lit
+  (`billing -> shipping: shipping consumes 5 integration events of billing (5 or more)`, *skill*
+  `bounded-contexts`) : deux contextes qui échangent autant n'en font peut-être qu'un ;
+- des contextes qui consomment les événements les uns des autres en cycle, à deux ou plus
+  (`billing, shipping: integration events consumed in a cycle (billing 1 of shipping, shipping 5
+  of billing)`, *skill* `context-map`) ;
+- un noyau partagé de dix fichiers source ou plus qui en contient davantage que le plus petit
+  contexte qui en a (`src/shared-kernel: 12 source files, more than the smallest context (mailing,
+  3)`, *skill* `bounded-contexts`), un fichier source étant un fichier `.ts` qui n'est pas une
+  spec, hors des dossiers `test/` ;
+- un contexte qui a dix lignes du plan ou plus, l'archive comprise, et au moins trois fois la
+  médiane des autres contextes qui ont des lignes (`billing: 14 rows of the plan, the median of
+  the other contexts is 4.5`, *skill* `bounded-contexts`) : il développe peut-être deux
+  vocabulaires.
+
+Un événement dont l'émetteur n'est pas un contexte du projet ne compte pour rien, et les seuils ne
+sont pas configurables. `--json` affiche `{ signals: [{ kind, subject, contexts, fact, skill }] }`,
+`kind` valant `many-events`, `event-cycle`, `shared-kernel` ou `plan-rows`. Quand il y a un signal,
+`status` se termine par une ligne, `Boundary signals: 2 (ddd-ts-kit status --boundaries lists them)`,
+`boundarySignals` dans son `--json` ; sans signal, elle affiche ce qu'elle affichait avant.
 
 `todo` liste ces marqueurs en `file:line` avec leur genre et leur texte, dans le projet ou dans
 un contexte ; `--brief` affiche chacun en `file:line` et ses premiers mots (jusqu'à son premier
