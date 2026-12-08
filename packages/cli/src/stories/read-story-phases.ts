@@ -189,7 +189,7 @@ function builtPhase({ ws, story, rows, fix }: StoryFacts): StoryPhase {
       ...BUILT,
       met: false,
       detail: `${done} of ${rows.length} done, next #${next.id} ${next.slice}`,
-      next: 'Build the next row: contracts and skeletons yourself, each slice with `npx ddd-ts-kit worker-scope <context> --here --rows <id>` and one context-builder agent; mark it done once verified and committed.',
+      next: 'Build the next row: contracts and skeletons yourself, each slice with `npx ddd-ts-kit worker-scope <context> --here --rows <id>`, `npx ddd-ts-kit prepare-row <id>` and one context-builder agent; mark it done once verified and committed.',
     };
   }
 

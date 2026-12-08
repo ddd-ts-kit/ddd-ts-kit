@@ -137,7 +137,12 @@ describe('worker-scope', () => {
     expect(briefing).toContain('Format with `npm run format`, then `npm run lint:fix`');
     expect(briefing).toContain('never Prettier nor a bare `npx biome`');
     expect(briefing).toContain('Without node_modules: `pnpm install --frozen-lockfile`');
-    expect(briefing).toContain('(the whole tree:\n`check --changed-since` sees your files only)');
+
+    expect(briefing).toContain(
+      '`npm run verify:affected` (the whole `verify` only where that script\nis missing) is green in the worktree',
+    );
+
+    expect(briefing).not.toContain('`npm run verify`');
     expect(briefing).toContain('each marked blocking (a slice cannot be finished');
   });
 });

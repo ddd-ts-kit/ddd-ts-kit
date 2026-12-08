@@ -83,8 +83,8 @@ function stepLines({ context, trunk }: WorkerPlace): string[] {
     ...BUDGET_LINES,
     'Your report is your final message, in the form of the report below; never write a report file.',
     '',
-    'Done when: every slice is committed, `npm run verify` is green in the worktree (the whole tree:',
-    `\`check --changed-since\` sees your files only), and \`npx ddd-ts-kit todo ${context}\` lists nothing but`,
+    'Done when: every slice is committed, `npm run verify:affected` (the whole `verify` only where that script',
+    `is missing) is green in the worktree, and \`npx ddd-ts-kit todo ${context}\` lists nothing but`,
     '`TODO(review)` lines: those remarks of a review are followed by the conductor, leave them.',
   ];
 }

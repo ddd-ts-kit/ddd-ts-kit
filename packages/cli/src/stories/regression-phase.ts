@@ -22,7 +22,7 @@ export function regressionPhase(ws: Workspace, story: string, specification: str
         : absent !== undefined
           ? `\`## Regression\` lists ${absent}, which does not exist`
           : `\`## Regression\` lists ${specs.length} spec${specs.length === 1 ? '' : 's'}`,
-    next: `List the regression specs of ${story} under \`## Regression\` of docs/architecture/stories/${story}.md, one \`- test/<path>.spec.ts\` per line, each written to fail before the fix (skill ddd-ts-kit:fix), then \`npx ddd-ts-kit acceptance ${story} --lock\`.`,
+    next: `List the regression specs of ${story} under \`## Regression\` of docs/architecture/stories/${story}.md, one \`- test/<path>.spec.ts\` per line, each written to fail before the fix (the procedure is /ddd-ts-kit:fix ${story}, the user's to type), then \`npx ddd-ts-kit acceptance ${story} --lock\`.`,
     gate: 'build',
   };
 }
