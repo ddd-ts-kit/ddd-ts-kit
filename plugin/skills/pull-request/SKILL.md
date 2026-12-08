@@ -30,7 +30,8 @@ allowed-tools:
 Pull request: `$ARGUMENTS`
 
 You work in the worktree of the story the pull request comes from (`.ddd-ts-kit/story.json`
-names it; `npx ddd-ts-kit story` says where it stands), under the rules of the story skill: the
+names it; `npx ddd-ts-kit story` says where it stands), under the rules of the story skill
+([../story/SKILL.md](../story/SKILL.md), "While working"): the
 guard, the locked acceptance, the decisions of the story file. You change the branch only,
 never the trunk, and never with a force-push: the history the reviewers read stays. Reading
 costs: [../start/token-economy.md](../start/token-economy.md).

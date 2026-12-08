@@ -146,7 +146,12 @@ tell the owner when no open story carries it.
 - a `contract` or `skeleton` row: yourself, with its generator commands, then
   `npx ddd-ts-kit verify-slice <context> --since <base>` and its commit;
 - a `slice` row: `npx ddd-ts-kit worker-scope <context> --here --rows <id>` in the worktree, then
-  one `ddd-ts-kit:context-builder` agent with the briefing it prints, the worktree path and
+  `npx ddd-ts-kit prepare-row <id>` there, on a clean worktree: it runs every `generate` command
+  of the row, those that write shared files included (a `--grant`, a policy, a stored read
+  model), and commits them (`chore(<context>): prepare row #<id>, <slice>`). The agent runs its
+  generators with `--local-only` and would stop at the first of those; the guard refuses
+  `prepare-row` to it. A cell `prepare-row` refuses is run by hand and committed. Then
+  one `ddd-ts-kit:context-builder` agent with the briefing `worker-scope` printed, the worktree path and
   this line: "Commit on the current branch; do not merge, do not push." When `commit.agentTrailer`
   of `ddd-ts-kit.config.json` is `true`, add: "End each commit message with the trailer
   `Agent: <host> ddd-ts-kit@<plugin version> context-builder`" (the host as it names itself,
@@ -231,7 +236,8 @@ phase 4; the build gate stays closed: no phase 5, no code. Commit, push, and `gh
 with the criteria, then the list of `## Open questions`, as the body, `## Origin` at its top. The owner answers in
 the review, the pull request merges with the answers written into the story file, and the
 build phase starts from them in a session that runs `/ddd-ts-kit:story $0` again, which finds
-the worktree and the answers. Then stop.
+the worktree and the answers. Then stop: the guard refuses the end of the session once, and
+says that a headless session stops there; stop again, build nothing.
 
 ## While working
 

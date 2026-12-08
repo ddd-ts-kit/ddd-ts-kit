@@ -146,7 +146,10 @@ install of its package manager), never an install that names a package.
    The hooks run; never bypass them.
 
 When all slices are committed: `npx ddd-ts-kit todo <context> --brief` lists nothing but
-`TODO(review)` lines, then `npm run verify` once in the worktree. A `TODO(review)` is a remark
+`TODO(review)` lines, then `npm run verify:affected` once in the worktree: `verify` but the
+end-to-end specs, the specs only of the contexts your branch reaches (`npm run verify` in a
+project without that script, the missing script a note of your report). The whole `verify` is
+the conductor's, once, before the merge or the pull request. A `TODO(review)` is a remark
 of a review that the conductor follows until the story or milestone is closed: it never blocks
 your slices, and you leave it where it is unless your briefing gives it to you. One you write
 names its row first, `TODO(review): #<row id> <remark>`: `npx ddd-ts-kit story-check` holds the
@@ -175,4 +178,4 @@ broke is adapted in your branch, in a commit of its own.
   finished without it: a migration, a contract field, a shared file, a dependency) or
   **note** (the conductor does it at the merge: a permission to grant, a registration);
 - glossary terms added; open business questions;
-- the result of `npm run verify`.
+- the result of `npm run verify:affected` (or of `npm run verify`, said as such).
