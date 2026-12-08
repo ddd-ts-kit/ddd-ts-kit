@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { difference, eslintFindings, oxlintFindings, report, ruleOfEslint, ruleOfOxlint } from './compare-linters.mjs';
 
 test('a rule has one name in both tools', () => {
@@ -58,4 +63,25 @@ test('no difference gives a report without a list', () => {
 
   assert.doesNotMatch(text, /###/);
   assert.match(text, /\| 1 \| 1 \| 1 \| 0 \| 0 \| 0 \|/);
+});
+
+test('the command reports a finding of ESLint alone instead of throwing on it', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'compare-linters-'));
+
+  try {
+    const eslint = [{ filePath: path.join(root, 'a.ts'), messages: [{ ruleId: 'curly', line: 2 }] }];
+
+    fs.writeFileSync(path.join(root, 'eslint.json'), JSON.stringify(eslint));
+    fs.writeFileSync(path.join(root, 'oxlint.json'), JSON.stringify({ diagnostics: [] }));
+
+    const text = execFileSync(
+      process.execPath,
+      [fileURLToPath(new URL('./compare-linters.mjs', import.meta.url)), 'eslint.json', 'oxlint.json', root],
+      { cwd: root, encoding: 'utf8' },
+    );
+
+    assert.match(text, /### ESLint only\n\n```\na.ts:2 curly\n```/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

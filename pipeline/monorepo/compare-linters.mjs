@@ -10,12 +10,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** Rules of ESLint that Oxlint does not implement: their findings are expected on the ESLint side alone. */
+export const NOT_IMPLEMENTED_BY_OXLINT = new Set(['no-unsafe-enum-assignment']);
+
+// Below the constant the report reads: run above it, the command threw on the first finding of ESLint alone.
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   process.exit(main(process.argv.slice(2)));
 }
-
-/** Rules of ESLint that Oxlint does not implement: their findings are expected on the ESLint side alone. */
-export const NOT_IMPLEMENTED_BY_OXLINT = new Set(['no-unsafe-enum-assignment']);
 
 /** `@typescript-eslint/x` of ESLint is `x` in both; the plugins of Oxlint print `scope(rule)` where ESLint prints `scope/rule`. */
 export function ruleOfEslint(ruleId) {

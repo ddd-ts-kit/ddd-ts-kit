@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:8e9576cf7e74df44 -->
+<!-- translation-of: CONTRIBUTING.md sha256:9793603281a09b2c -->
 
 # Contribuer
 
@@ -70,8 +70,11 @@ npm run test:plugin
 
 `npm run lint` est ESLint avec un cache par contenu (`.eslintcache/`, 1 à 2 secondes quand rien n'a changé). Le hook de
 pre-commit et le job Lint d'une pull request lancent Oxlint à la place (`npm run lint:oxlint`, avec les types, les
-règles du kit chargées comme plugin JS, configuré par `.oxlintrc.json`) ; le trunk et la nuit lancent ESLint sur tout
-l'arbre, qui porte aussi `no-unsafe-enum-assignment`, et le job d'essai compare les deux. Un changement de
+règles du kit chargées comme plugin JS, configuré par `.oxlintrc.json`) ; la file de fusion, le trunk et la nuit
+lancent ESLint sur tout l'arbre, qui porte aussi `no-unsafe-enum-assignment`, et le job d'essai compare les deux. Le
+job Lint d'une pull request lance aussi ESLint sur les fichiers qu'elle change, pour que la file n'y signale rien que
+la pull request n'ait signalé ; ce qu'elle peut encore signaler est ce que le trunk a apporté depuis (un fichier qui
+dépasse sa limite d'une ligne une fois les deux changements réunis), ce pour quoi une file existe. Un changement de
 `eslint.config.mjs` atteint `.oxlintrc.json` dans le même commit. Vitest garde les modules transformés des sources dans
 `node_modules/.vitest-cache` (actif par défaut, ignoré par git, non conservé par la pipeline) : il rend une deuxième
 exécution d'un package environ 40 pour cent plus rapide, et `rm -rf node_modules/.vitest-cache` le vide.

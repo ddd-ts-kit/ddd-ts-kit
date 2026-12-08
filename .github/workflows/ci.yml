@@ -144,15 +144,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The commit and its first parent: the files a pull request changes are read from `HEAD^1`.
+          fetch-depth: 2
       - uses: ./.github/actions/setup
-      # A pull request is linted by Oxlint (type-aware by tsgolint, the rules of the kit as a JS plugin): six seconds
-      # without any cache, where ESLint needs 36. The trunk and the night keep ESLint on the whole tree: it holds
-      # typescript-eslint's `no-unsafe-enum-assignment`, which Oxlint lacks, and is the reference the trial job
-      # compares Oxlint with (docs/proposals/build-and-test-velocity.md).
+      # A pull request is linted by Oxlint on the whole tree (type-aware by tsgolint, the rules of the kit as a JS
+      # plugin): 8 to 14 seconds without any cache, where ESLint takes 64 to 96. The merge queue, the trunk and the
+      # night keep ESLint on the whole tree: it holds typescript-eslint's `no-unsafe-enum-assignment`, which Oxlint
+      # lacks, and is the reference the trial job compares Oxlint with (docs/proposals/build-and-test-velocity.md).
+      # So that the queue does not report in a file of the pull request what the pull request never saw, ESLint
+      # also reads the files the pull request changes, which costs the time of those files and not of the tree.
       - run: npm run ci:format
       - name: Oxlint
         if: ${{ github.event_name == 'pull_request' }}
         run: npm run lint:oxlint
+      - name: ESLint, on the files the pull request changes
+        if: ${{ github.event_name == 'pull_request' }}
+        # A file ESLint ignores or has no configuration for (the example, a template) is passed over without a warning.
+        # `bash` by name, for its `pipefail`: a `git diff` that fails is not an empty list of files.
+        shell: bash
+        run: |
+          git diff --name-only --diff-filter=d -z HEAD^1 HEAD -- '*.ts' '*.mts' '*.cts' '*.js' '*.mjs' '*.cjs' \
+            | xargs -0 --no-run-if-empty npx eslint --config eslint.config.mjs --no-warn-ignored
       - name: ESLint
         if: ${{ github.event_name != 'pull_request' }}
         run: npx eslint --config eslint.config.mjs .
