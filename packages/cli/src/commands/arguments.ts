@@ -1,8 +1,9 @@
 import path from 'node:path';
-import { parseArgs, type ParseArgsConfig } from 'node:util';
+import { parseArgs } from 'node:util';
 import { CliError } from '../cli-error';
 import { ArgumentsError } from './arguments-error';
 import { findRoot } from './find-root';
+import { type ParsedOptions, refusedOption } from './refused-option';
 
 /**
  * One option of a command: a switch, or a text. A text may be given several times; it says what
@@ -53,7 +54,7 @@ type Read<O extends OptionSpecs> = Arguments<
 /** The arguments of a command that declares the options `O`: each accessor takes the options of its shape alone. */
 export type ArgumentsOf<O extends OptionSpecs> = HeldTo<ChoicesOf<O>> & Read<O>;
 
-const COMMON: ParseArgsConfig['options'] = {
+const COMMON: ParsedOptions = {
   json: { type: 'boolean' },
   cwd: { type: 'string' },
   help: { type: 'boolean', short: 'h' },
@@ -80,10 +81,11 @@ export class Arguments<in Text extends string = never, in Flag extends string = 
 
   /**
    * The arguments a command accepts, read as it declares them: an option it does not declare is
-   * refused, and so is a value an option does not name.
+   * refused, and so is a value an option does not name. `command` is how the command is called,
+   * which the refusal of an unknown option names.
    */
-  static declared<const O extends OptionSpecs>(args: readonly string[], options: O): ArgumentsOf<O> {
-    const declared: Read<O> = new Arguments(args, ...read(args, options, true));
+  static declared<const O extends OptionSpecs>(args: readonly string[], options: O, command?: string): ArgumentsOf<O> {
+    const declared: Read<O> = new Arguments(args, ...read(args, options, { for: command }));
 
     Arguments.holdToItsValues(declared, options);
 
@@ -111,7 +113,7 @@ export class Arguments<in Text extends string = never, in Flag extends string = 
    * else: what the entry knows of it before its command read it, and once a command refused it.
    */
   static ofEveryCommand(args: readonly string[]): Arguments<never, never, never> {
-    return new Arguments(args, ...read(args, {}, false));
+    return new Arguments(args, ...read(args, {}));
   }
 
   /**
@@ -119,7 +121,7 @@ export class Arguments<in Text extends string = never, in Flag extends string = 
    * known: a flag none of them declares reads as a switch, and nothing is refused.
    */
   static positionalsOf(args: readonly string[], options: OptionSpecs): readonly string[] {
-    return read(args, options, false)[1];
+    return read(args, options)[1];
   }
 
   /**
@@ -179,6 +181,11 @@ export class Arguments<in Text extends string = never, in Flag extends string = 
     return this.values['json'] === true;
   }
 
+  /** Whether the command line gives the option `name`, a switch or a text, whatever the command declares. */
+  gives(name: string): boolean {
+    return this.values[name] !== undefined;
+  }
+
   /**
    * Whether the command line gives the switch `name`, whatever the command declares: false for one
    * it does not declare, which it refused. For what reads a switch of any command, as the lock does.
@@ -190,6 +197,11 @@ export class Arguments<in Text extends string = never, in Flag extends string = 
   /** The output the caller asks for: `--json` is `--format json`; `otherwise` when it asks for none. */
   format(otherwise: string): string {
     return this.json ? 'json' : (this.common('format') ?? otherwise);
+  }
+
+  /** Whether what it prints is read by a person: neither `--json` nor a `--format` other than text. */
+  get asksForText(): boolean {
+    return !this.json && (this.common('format') ?? 'text') === 'text';
   }
 
   get workingDirectory(): string {
@@ -261,31 +273,37 @@ function valuesOf(option: OptionSpec | undefined): readonly string[] | undefined
   return option?.type === 'string' ? option.values : undefined;
 }
 
-/** The values and the positionals of a command line; `strict` refuses an option that is not declared. */
+/**
+ * The values and the positionals of a command line. `refusing` refuses an option that is not
+ * declared, in a sentence that names the command it is read for when there is one.
+ */
 function read(
   args: readonly string[],
   options: OptionSpecs,
-  strict: boolean,
+  refusing?: { readonly for: string | undefined },
 ): [Readonly<Record<string, unknown>>, readonly string[]] {
-  const declared: ParseArgsConfig['options'] = Object.fromEntries(
-    Object.entries(options).map(([name, option]) => [
-      name,
-      { type: option.type, multiple: option.type === 'string' && option.multiple === true },
-    ]),
-  );
+  const declared: ParsedOptions = {
+    ...COMMON,
+    ...Object.fromEntries(
+      Object.entries(options).map(([name, option]) => [
+        name,
+        { type: option.type, multiple: option.type === 'string' && option.multiple === true },
+      ]),
+    ),
+  };
 
   try {
     const { values, positionals } = parseArgs({
       args: [...args],
-      options: { ...COMMON, ...declared },
+      options: declared,
       allowPositionals: true,
-      strict,
+      strict: refusing !== undefined,
     });
 
     return [values, positionals];
   } catch (error) {
     throw new ArgumentsError(
-      error instanceof Error ? error.message : 'Invalid arguments.',
+      refusedOption(args, declared, refusing?.for) ?? (error instanceof Error ? error.message : 'Invalid arguments.'),
       'Run `ddd-ts-kit --help` for the accepted options.',
     );
   }

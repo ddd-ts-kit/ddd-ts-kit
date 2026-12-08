@@ -126,7 +126,7 @@ describe('generate, plans and refusals', () => {
     );
 
     expect(result.code).toBe(2);
-    expect(result.stderr).toContain("Unknown option '--list'");
+    expect(result.stderr).toContain('Unknown option --list for generate.');
     expect(exists(root, 'src/contexts/billing/application/queries/search-invoices')).toBe(false);
   });
 

@@ -1,7 +1,10 @@
+import type { CliError } from '../cli-error';
 import { Arguments, type ArgumentsOf, type FlagOf, type OptionSpecs } from './arguments';
 import { ArgumentsError } from './arguments-error';
+import { calledAs } from './called-as';
 import { holdingTheLock, type Writing } from './holding-the-lock';
 import type { Io } from './io';
+import { inProjectWords } from './in-project-words';
 import { usageLine } from './usage-line';
 
 /**
@@ -14,8 +17,23 @@ export interface CommandSpec<O extends OptionSpecs> {
   readonly name: string;
   /** The other name it answers to: `g` for `generate`. */
   readonly alias?: string;
-  /** Its positional arguments, as the usage writes them: `<context>`, `[paths...]`. */
+  /**
+   * Its positional arguments, as the usage writes them: `<context>`, `[paths...]`. It takes one
+   * word for each it names, any number once one of them is written with `...`, and none when it
+   * names none: a word beyond them is refused, so that a mistaken order is not answered as
+   * another question.
+   */
   readonly positionals?: string;
+  /**
+   * What it says of a word beyond its positional arguments, when it knows what the caller meant
+   * better than its usage tells: `init my-app` is `init --cwd my-app`.
+   */
+  readonly leftOver?: (word: string) => CliError;
+  /**
+   * Its options that exclude each other, group by group: one at most of `--workers`, `--ready`
+   * and `--boundaries`. Two of a group on one command line are refused.
+   */
+  readonly exclusive?: readonly (readonly (keyof O & string)[])[];
   /** Said by a command that is one mode of another (`check --baseline`): what chooses it, and why it stands alone. */
   readonly mode?: Mode<keyof O & string>;
   /** Its own options; `--json`, `--cwd` and `--help` are those of every command. */
@@ -43,6 +61,11 @@ export interface CommandSpec<O extends OptionSpecs> {
    * so that the flag stays a flag.
    */
   readonly endsAScript?: true;
+  /**
+   * Said by a command that prints the text of a file or a diff of it: what it prints is left as it
+   * is. Any other command prints for a person in the words of the package manager of the project.
+   */
+  readonly printsFiles?: true;
   /** What it does, its arguments read: it prints through `io` and answers its exit code. */
   run(args: ArgumentsOf<O>, io: Io): number;
 }
@@ -93,7 +116,7 @@ export function defineCommand<const O extends OptionSpecs>(spec: CommandSpec<O>)
   const command = (argv: readonly string[], io: Io): number => {
     try {
       const args = argumentsOf(spec, argv);
-      const run = (): number => spec.run(args, io);
+      const run = (): number => spec.run(args, spec.printsFiles === true ? io : inProjectWords(io, args));
 
       return takesTheLock === undefined
         ? run()
@@ -109,7 +132,48 @@ export function defineCommand<const O extends OptionSpecs>(spec: CommandSpec<O>)
 function argumentsOf<O extends OptionSpecs>(spec: CommandSpec<O>, argv: readonly string[]): ArgumentsOf<O> {
   const words = spec.endsAScript === true ? argv.filter((word) => word !== '--') : argv;
 
-  return spec.optionsOn === undefined
-    ? Arguments.declared(words, spec.options)
-    : Arguments.declared(words, spec.optionsOn(words));
+  const args =
+    spec.optionsOn === undefined
+      ? Arguments.declared(words, spec.options, calledAs(spec))
+      : Arguments.declared(words, spec.optionsOn(words), calledAs(spec));
+
+  refuseLeftOver(spec, args.positionals);
+  refuseExcluded(spec, args);
+
+  return args;
+}
+
+/** A word beyond the positional arguments the command names: in its own words when it has some. */
+function refuseLeftOver<O extends OptionSpecs>(spec: CommandSpec<O>, positionals: readonly string[]): void {
+  const word = positionals[positionalsTaken(spec.positionals)];
+
+  if (word !== undefined) {
+    throw (
+      spec.leftOver?.(word) ??
+      new ArgumentsError(
+        `"${word}" is not an argument of ${calledAs(spec)}, which takes ${spec.positionals === undefined ? 'none' : `${spec.positionals} alone`}.`,
+        'Run it without that word.',
+      )
+    );
+  }
+}
+
+/** How many positional arguments a declaration takes: one for each it names, any number with `...`. */
+function positionalsTaken(positionals: string | undefined): number {
+  if (positionals === undefined) {
+    return 0;
+  }
+
+  return positionals.includes('...') ? Number.POSITIVE_INFINITY : positionals.trim().split(/\s+/).length;
+}
+
+/** Two options of a group that excludes: the command would answer one of them and say nothing of the other. */
+function refuseExcluded<O extends OptionSpecs>(spec: CommandSpec<O>, args: ArgumentsOf<O>): void {
+  for (const group of spec.exclusive ?? []) {
+    const [first, second] = group.filter((option) => args.gives(option));
+
+    if (first !== undefined && second !== undefined) {
+      throw new ArgumentsError(`--${first} and --${second} exclude each other.`, 'Give one of them.');
+    }
+  }
 }

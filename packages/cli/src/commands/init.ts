@@ -98,15 +98,10 @@ export const initCommand = defineCommand({
     '                [--context <name>:<core|supporting|generic>]... [--preset identity]... [--dry-run] [--force] [--diff [--kept]]',
   ],
   options: INIT_OPTIONS,
+  leftOver: (word) => new CliError(`Unexpected argument "${word}".`, 'Pass the target directory with --cwd <dir>.'),
   takesTheLock: { at: 'working-directory' },
+  printsFiles: true,
   run(args, io) {
-    if (args.positionals.length > 0) {
-      throw new CliError(
-        `Unexpected argument "${args.positionals[0] ?? ''}".`,
-        'Pass the target directory with --cwd <dir>.',
-      );
-    }
-
     const root = args.workingDirectory;
     const rerun = rerunOf(args.asWritten);
 

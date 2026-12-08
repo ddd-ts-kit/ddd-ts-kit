@@ -32,6 +32,7 @@ export const mergeTrunkCommand = defineCommand({
     'accept-lost': { type: 'boolean' },
     abort: { type: 'boolean' },
   },
+  exclusive: [['continue', 'abort']],
   run(args, io) {
     refuseMixed(args);
 
@@ -66,10 +67,6 @@ function refuseMixed(
   );
 
   const going = args.flag('continue') || args.flag('abort');
-
-  if (args.flag('continue') && args.flag('abort')) {
-    throw new CliError('--continue and --abort exclude each other.', 'Go on with the merge, or undo it: not both.');
-  }
 
   if (going && starting.length > 0) {
     throw new CliError(

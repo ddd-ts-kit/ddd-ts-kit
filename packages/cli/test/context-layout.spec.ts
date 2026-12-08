@@ -47,7 +47,7 @@ describe('a project that keeps them where 0.86 and 0.87 wrote them', () => {
       ],
     });
 
-    expect(cli(root, 'check', '--rule', 'tree/closed').stdout).toContain('npx ddd-ts-kit context-layout');
+    expect(cli(root, 'check', '--rule', 'tree/closed').stdout).toContain('pnpm exec ddd-ts-kit context-layout');
   });
 
   it('is generated into where it is: a new permission joins the set of 0.86 and 0.87, and its import names it there', () => {

@@ -14,6 +14,7 @@ import { stdoutJson } from '../json/stdout-json';
  */
 export const workerScopeCommand = defineCommand({
   name: 'worker-scope',
+  positionals: '<context>',
   usage: [
     'ddd-ts-kit worker-scope <context> [--base <ref>] [--rows <id,...>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]',
     'ddd-ts-kit worker-scope <context> --resume [--worktree <path> | --branch <name>] [--fresh]',

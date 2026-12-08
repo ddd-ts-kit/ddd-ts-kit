@@ -12,7 +12,7 @@ import {
 import { namedFolders } from '../orm/migrations/named-folders';
 import { defineCommand } from './command';
 import type { Io } from './io';
-import { refuseSecondName } from './refuse-second-name';
+import { secondName } from './second-name';
 
 /**
  * `db:generate` of a Prisma project: `prisma migrate dev --create-only`, then, with an audit trail,
@@ -24,9 +24,8 @@ export const prismaGenerateCommand = defineCommand({
   usage: ['ddd-ts-kit prisma-generate --name <what-it-does>'],
   options: { name: { type: 'string' } },
   endsAScript: true,
+  leftOver: secondName,
   run(args, io) {
-    refuseSecondName(args);
-
     const root = args.projectRoot;
 
     refuseOtherOrm(root, 'prisma');

@@ -26,6 +26,7 @@ import { keepFlatPlatform } from '../platform-folders';
 /** `generate <kind> ...`: the files of one building block, placed, declared and listed where the project lists them. */
 export const generateCommand = defineCommand({
   name: 'generate',
+  positionals: '<kind> ...',
   alias: 'g',
   usage: [
     `ddd-ts-kit generate <kind> ... ${COMMON_FLAGS.map((flag) => `[--${flag}]`).join(' ')}     (alias: g)`,

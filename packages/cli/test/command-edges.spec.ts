@@ -58,7 +58,7 @@ describe('a command given less than it needs', () => {
     const root = bareProject('depcruise');
     const refused = failure(cli(root, 'depcruise-config', '--check', '--write', '--json'));
 
-    expect(refused.message).toBe('--check and --write cannot be combined.');
+    expect(refused.message).toBe('--check and --write exclude each other.');
     expect(fs.existsSync(path.join(root, '.dependency-cruiser.cjs'))).toBe(false);
   });
 

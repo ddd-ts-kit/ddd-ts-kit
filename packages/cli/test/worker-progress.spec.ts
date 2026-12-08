@@ -78,7 +78,7 @@ describe('status --workers, where a worker stands', () => {
     );
 
     expect(cli(root, 'status', '--workers').stdout).toMatch(
-      /it\.todo\); resume: npx ddd-ts-kit worker-scope billing --resume\n/,
+      /it\.todo\); resume: pnpm exec ddd-ts-kit worker-scope billing --resume\n/,
     );
   });
 

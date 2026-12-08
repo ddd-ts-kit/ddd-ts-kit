@@ -238,7 +238,7 @@ describe('a refused option', () => {
     const refused = cli(tempDir('refused-option'), 'describe', 'billing', '--modul');
 
     expect(refused.code).toBe(2);
-    expect(refused.stderr).toContain("error: Unknown option '--modul'.");
+    expect(refused.stderr).toContain('error: Unknown option --modul for describe.');
     expect(refused.stderr).toContain('  fix: ddd-ts-kit describe <context>');
   });
 
@@ -274,7 +274,7 @@ describe('a refused option', () => {
     const refused = cli(tempDir('refused-kind-option'), 'generate', 'vo', 'billing', 'Money', '--modul', '--json');
 
     expect(jsonAt(refused.json(), 'error')).toEqual({
-      message: expect.stringContaining("Unknown option '--modul'."),
+      message: 'Unknown option --modul for generate.',
       fix: 'ddd-ts-kit generate value-object <context|shared-kernel> <Name> [--term "<Term>=<meaning>"]... [--module <module>]',
     });
   });

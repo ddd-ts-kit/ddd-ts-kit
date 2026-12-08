@@ -9,7 +9,8 @@ supported path; this page says how to walk it. The last part is the reference of
 and flag, generated from the help of the CLI.
 
 Commands are written for npm. On pnpm, `npx ddd-ts-kit` reads `pnpm exec ddd-ts-kit` and
-`npm run` reads `pnpm run`. A skill is typed in Claude Code with the plugin installed:
+`npm run` reads `pnpm run`; in a pnpm project the CLI says them that way itself, in its help, in
+what a command prints and in the fix of a refusal (the output of `--json` stays as written). A skill is typed in Claude Code with the plugin installed:
 `/ddd-ts-kit:<skill>`; the agent also uses most of them on its own when the situation matches.
 
 ![The six moments of a project in order, start, model the domain, build a slice, before a commit, before a pull request, release and deploy, each with its skills and commands; the next slice loops back to build a slice; connecting two contexts and persistence come inside a slice; a refusal or a kit upgrade can come at any moment](../assets/diagrams/commands-moments.svg)

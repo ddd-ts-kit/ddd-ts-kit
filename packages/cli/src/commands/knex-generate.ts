@@ -18,7 +18,7 @@ import { namedScripts } from '../orm/migrations/named-scripts';
 import type { Arguments } from './arguments';
 import { defineCommand } from './command';
 import type { Io } from './io';
-import { refuseSecondName } from './refuse-second-name';
+import { secondName } from './second-name';
 
 const KNEX = 'knex/bin/cli.js';
 const FOLDER = 'migrations';
@@ -36,9 +36,8 @@ export const knexGenerateCommand = defineCommand({
   usage: ['ddd-ts-kit knex-generate --name <what-it-does> [--custom]'],
   options: { name: { type: 'string' }, custom: { type: 'boolean' } },
   endsAScript: true,
+  leftOver: secondName,
   run(args, io) {
-    refuseSecondName(args);
-
     const root = args.projectRoot;
 
     refuseOtherOrm(root, 'knex');

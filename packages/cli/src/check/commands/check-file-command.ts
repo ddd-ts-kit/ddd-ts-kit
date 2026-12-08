@@ -28,9 +28,9 @@ export const checkFileCommand = defineCommand({
     rule: { type: 'string', value: '<id>', multiple: true },
   },
   run(args, io) {
-    const [target, ...extra] = args.positionals;
+    const [target] = args.positionals;
 
-    if (target === undefined || extra.length > 0) {
+    if (target === undefined) {
       throw new CliError(
         'check-file expects exactly one path.',
         'Usage: ddd-ts-kit check-file <path> [--content-from <file>] [--rule <id>]... [--json]',

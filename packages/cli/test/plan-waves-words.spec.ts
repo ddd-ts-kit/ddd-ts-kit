@@ -102,6 +102,6 @@ describe('plan-waves, the names of the planned commands', () => {
       'refused-command',
     ]);
 
-    expect(JSON.stringify(problems)).toContain("Unknown option '--bogus'");
+    expect(JSON.stringify(problems)).toContain('Unknown option --bogus.');
   });
 });

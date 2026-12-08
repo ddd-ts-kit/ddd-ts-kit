@@ -34,6 +34,7 @@ export const statusCommand = defineCommand({
     boundaries: { type: 'boolean' },
     archived: { type: 'boolean' },
   },
+  exclusive: [['workers', 'ready', 'boundaries']],
   run(args, io) {
     const root = args.projectRoot;
 

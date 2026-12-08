@@ -19,8 +19,16 @@ const PNPM: Dialect = [
   [said(`${NPM} ci(?![\\w-])`), 'pnpm install --frozen-lockfile'],
   [said(`${NPM} audit --omit=dev --audit-level=high`), 'pnpm audit --prod --audit-level high'],
   [said(`${NPM} (install(?! (?:--global|-g)\\b)|publish)(?![\\w-])`), 'pnpm $1'],
-  [said(String.raw`package-lock\.json`), 'pnpm-lock.yaml'],
 ];
 
 /** The templates are written for npm: it has nothing to translate. */
-export const DIALECTS: Readonly<Record<Stack['packageManager'], Dialect>> = { npm: [], pnpm: PNPM };
+export const DIALECTS: Readonly<Record<Stack['packageManager'], Dialect>> = {
+  npm: [],
+  pnpm: [...PNPM, [said(String.raw`package-lock\.json`), 'pnpm-lock.yaml']],
+};
+
+/**
+ * The commands alone, for a text that names files of the project beside them: what a command
+ * prints lists paths as they are on disk, and a `package-lock.json` left in a pnpm project is one.
+ */
+export const COMMAND_DIALECTS: Readonly<Record<Stack['packageManager'], Dialect>> = { npm: [], pnpm: PNPM };
