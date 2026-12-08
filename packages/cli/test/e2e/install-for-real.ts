@@ -28,34 +28,73 @@ export function installForReal(root: string, manager: Manager, { frozen = false 
 
   const [install, frozenInstall] = INSTALLS[manager];
   const env = { COREPACK_ENABLE_DOWNLOAD_PROMPT: '0' };
-  const printed = onceTheRegistryServes(() => runIn(root, { command: manager, args: install, env }));
+
+  const printed = onceTheRegistryServes({
+    install: (settled) => runIn(root, { command: manager, args: [...install, ...settled], env }),
+    settled: SETTLED[manager](new Date()),
+  });
 
   return frozen ? runIn(root, { command: manager, args: frozenInstall, env }) : printed;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * What makes an install leave out the versions published in the last day, or nothing when the manager needs none.
+ * npm takes a date, `--before` (`npm help config`): it holds for the packages of the registry, and a package of the
+ * kit, a `file:` tarball packed a minute ago, stays as it is. pnpm 12 leaves those versions out by itself (its
+ * built-in `minimumReleaseAge` of 1440 minutes), and naming the setting would make it refuse where it now falls back.
+ */
+const SETTLED: Readonly<Record<Manager, (now: Date) => readonly string[]>> = {
+  npm: (now) => [`--before=${new Date(now.getTime() - DAY_MS).toISOString()}`],
+  pnpm: () => [],
+};
 
 /** What npm and pnpm print while the registry lists a version whose tarball it does not serve yet: a release in progress. */
 const REGISTRY_LAG = /\b(ETARGET|E404|ERR_PNPM_FETCH_404|ERR_PNPM_NO_MATCHING_VERSION)\b/;
 const WAITS_MS = [30_000, 60_000];
 
+export interface RegistryInstall {
+  /** Runs the install with these arguments added, and answers what it printed. */
+  readonly install: (settled: readonly string[]) => string;
+  /** The arguments that leave out the versions of the last day; none when the manager does so by itself. */
+  readonly settled: readonly string[];
+  readonly waitsMs?: readonly number[];
+}
+
 /**
- * A package published while the install runs is listed before its tarball is served, for a minute
- * or two: the install is tried again then, and only then. Any other failure, and a version that
- * is still missing after the waits, fail the spec with what the manager printed.
+ * A package published while the install runs is listed before its tarball is served, for four minutes
+ * and more in the runs that failed on it: longer than the waits. The install is the one a team runs;
+ * when it fails on such a version, and only then, it is run again at once without the versions of the
+ * last day, among which no release is in progress, then as a team runs it after each wait. Any other
+ * failure, and a version that is still missing after the waits, fail the spec with what the manager printed.
  */
-function onceTheRegistryServes(install: () => string): string {
-  for (const wait of WAITS_MS) {
-    try {
-      return install();
-    } catch (error) {
-      if (!REGISTRY_LAG.test(String(error))) {
-        throw error;
-      }
-
+export function onceTheRegistryServes({ install, settled, waitsMs = WAITS_MS }: RegistryInstall): string {
+  const attempts = [
+    () => install([]),
+    ...(settled.length > 0 ? [() => install(settled)] : []),
+    ...waitsMs.map((wait) => () => {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, wait);
-    }
-  }
 
-  return install();
+      return install([]);
+    }),
+  ];
+
+  return firstServed(attempts);
+}
+
+function firstServed(attempts: readonly (() => string)[]): string {
+  const [attempt = () => '', ...next] = attempts;
+
+  try {
+    return attempt();
+  } catch (error) {
+    if (next.length === 0 || !REGISTRY_LAG.test(String(error))) {
+      throw error;
+    }
+
+    return firstServed(next);
+  }
 }
 
 /** Each manager has its own way to replace a package wherever it is asked for, a dependency of the kit on the kit included. */
