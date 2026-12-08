@@ -42,14 +42,20 @@ export interface StoryRequest {
   readonly kind?: StoryKind;
   /** Where the story comes from: an accepted intent or an incident record of the project. Kept from the file when the story resumes without it. */
   readonly from?: string;
+  /**
+   * The session that asks is attended by nobody: it stops before the build. Never kept from the
+   * file: a run without it writes the file without the mark, and the session that builds is held to its report.
+   */
+  readonly headless: boolean;
   readonly dryRun: boolean;
   readonly install: boolean;
 }
 
-/** What the story is and where it comes from, as `story.json` records them. */
+/** What the story is, where it comes from and whether this run was asked `--headless`, as `story.json` records them. */
 interface StoryIdentity {
   readonly kind: StoryKind;
   readonly from?: string;
+  readonly headless: boolean;
 }
 
 /**
@@ -153,7 +159,8 @@ function storyNamed(story: string): string {
 }
 
 /**
- * The kind and the origin asked, else those the story resumes with, else a plain story; an origin
+ * The kind and the origin asked, else those the story resumes with, else a plain story (the mark of a
+ * headless run is the one asked, never the one the story resumes with); an origin
  * asked is read now, and refused when not an accepted intent nor an incident. `seeds` while the
  * story has an origin and no file yet (read on the trunk before the worktree exists).
  */
@@ -169,6 +176,7 @@ function identityOf(
   return {
     kind: request.kind ?? existing?.kind ?? 'story',
     ...(from === undefined ? {} : { from }),
+    headless: request.headless,
     seeds: from !== undefined && storyFileOf(ws, request.story) === undefined,
   };
 }
@@ -219,7 +227,7 @@ interface PreparedStory extends StoryIdentity {
 
 /** The worktree it creates, the story file, then the clean install of a worktree it created, unless refused. */
 function prepare(root: string, place: PreparedStory): ReturnType<typeof installDependencies> | undefined {
-  const { worktree, inside, created, story, base, target, config, kind, from } = place;
+  const { worktree, inside, created, story, base, target, config, kind, from, headless } = place;
   const { branch } = target;
 
   if (created) {
@@ -236,6 +244,7 @@ function prepare(root: string, place: PreparedStory): ReturnType<typeof installD
     kind,
     ...(from === undefined ? {} : { from }),
     ...(openedWith === undefined ? {} : { openedWith }),
+    ...(headless ? { headless } : {}),
   };
 
   writeInsideProject(inside, STORY_SCOPE_FILE, `${JSON.stringify(written, null, 2)}\n`);

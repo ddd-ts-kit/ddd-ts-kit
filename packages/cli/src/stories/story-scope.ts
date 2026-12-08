@@ -11,6 +11,8 @@ export interface StoryScope {
   readonly from?: string;
   /** True while the story has an origin and no file yet: the story skill seeds its statement from the origin. */
   readonly seeds: boolean;
+  /** True when this run was asked `--headless`: the session stops once the specification is in its pull request. */
+  readonly headless: boolean;
   readonly dryRun: boolean;
   readonly worktree: string;
   readonly branch: string;

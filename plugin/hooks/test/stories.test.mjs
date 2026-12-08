@@ -251,24 +251,15 @@ test('a host that does not say the stop was refused is refused once for an unfin
 test('what the refusal of an unfinished story asks follows its first phase not met, and a fix is asked to go on', () => {
   const root = storyWorktree();
   const stopping = { cwd: root, stop_hook_active: false };
-  const phases = (...met) =>
-    ['specification', 'built', 'report'].map((id, at) => ({ id, title: id, met: met[at] === true }));
   const refusal = (met, next) => {
-    cliAnswering(root, { story: { phases: phases(...met), next } });
+    cliAnswering(root, { story: { phases: storyPhases(...met), next } });
     return run('stop', stopping).output.reason;
   };
   const asking = refusal([], 'Write the statement.');
   assert.match(asking, /Next: "Write the statement\." The owner answers at this phase: ask every question in one go/);
-  assert.match(
-    asking,
-    /In a session run with `--headless` nobody answers: write each question under `## Open questions`/,
-  );
-  assert.doesNotMatch(asking, /Go on without asking/);
+  assert.doesNotMatch(asking, /Go on without asking|--headless/);
   const building = refusal([true], 'Build the next row.');
-  assert.match(
-    building,
-    /Go on without asking: .*US5\.md\. In a session run with `--headless` the build waits for the owner: once the pull request of the specification is open, stop, and build nothing\./,
-  );
+  assert.match(building, /Next: "Build the next row\." Go on without asking: .*US5\.md\. If something truly blocks/);
   const closing = refusal([true, true], 'Write the report.');
   assert.match(closing, /Next: "Write the report\." Go on without asking/);
   assert.doesNotMatch(closing, /--headless/);
@@ -283,6 +274,51 @@ test('what the refusal of an unfinished story asks follows its first phase not m
     );
   }
 });
+
+test('a story opened headless ends once its build gate is met, and is held to it before, as a fix always is', () => {
+  const root = storyWorktree();
+  const stopping = { cwd: root, stop_hook_active: false };
+  const stop = (met, next) => {
+    cliAnswering(root, { story: { headless: true, phases: storyPhases(...met), next } });
+    return run('stop', stopping).output?.reason;
+  };
+  const asking = stop([], 'Write the statement.');
+  assert.match(
+    asking,
+    /The story was opened with `--headless`, nobody answers: write each question under `## Open questions` of docs\/architecture\/stories\/US5\.md with the option taken provisionally, and go on\. The session ends once the acceptance is locked and the pull request of the specification is open, and builds nothing\./,
+  );
+  assert.doesNotMatch(asking, /The owner answers/);
+  const specifying = stop([true], 'Plan the rows.');
+  assert.match(
+    specifying,
+    /Go on without asking: .*US5\.md\. The story was opened with `--headless`\. The session ends once the acceptance is locked/,
+  );
+  assert.equal(stop([true, true], 'Build the next row.'), undefined);
+  assert.match(stop([true, true, true], 'Write the report.'), /Go on without asking/);
+  put(root, '.ddd-ts-kit/story.json', JSON.stringify({ story: 'US5', base: 'main', kind: 'fix' }));
+  const fixing = stop([true, true], 'Build the fix.');
+  assert.match(fixing, /story US5 is not finished/);
+  assert.doesNotMatch(fixing, /--headless/);
+});
+
+test('the mark of a headless run is read from story.json by the CLI, and leaves with the next story-scope without it', () => {
+  const root = storyWorktree();
+  openTheBuildGate(root);
+  const stopping = { cwd: root, stop_hook_active: false };
+  const place = { story: 'US5', base: 'main', branch: 'story/us5' };
+  put(root, '.ddd-ts-kit/story.json', JSON.stringify({ ...place, headless: true }));
+  assert.equal(run('stop', stopping).output, undefined);
+  put(root, '.ddd-ts-kit/story.json', JSON.stringify(place));
+  const refused = run('stop', stopping).output.reason;
+  assert.match(refused, /story US5 is not finished\. Next: "Build the next row/);
+  assert.doesNotMatch(refused, /--headless/);
+});
+
+// The phases `story --json` answers, as far as the stop rule reads them: the specification, the rows
+// (the last phase of the build gate here), the code built, the report.
+function storyPhases(...met) {
+  return ['specification', 'rows', 'built', 'report'].map((id, at) => ({ id, title: id, met: met[at] === true }));
+}
 
 test('session start of a story says when nothing is done yet, and names its pull request once every phase is met', () => {
   const root = storyWorktree();

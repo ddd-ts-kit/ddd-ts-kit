@@ -22,4 +22,11 @@ export interface StoryPlace {
    * without one and lets the story close.
    */
   readonly openedWith?: string;
+  /**
+   * The last `story-scope` of the worktree was run with `--headless`: a session nobody attends
+   * writes the specification, opens its pull request and stops before the build. It is the mark of
+   * that run, not of the story: a `story-scope` without the flag, the first step of the session
+   * that builds, writes the file without it.
+   */
+  readonly headless?: true;
 }

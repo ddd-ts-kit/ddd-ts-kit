@@ -15,6 +15,7 @@ export const storyScopeCommand = defineCommand({
     base: { type: 'string', value: '<ref>' },
     worktree: { type: 'string', value: '<path>' },
     branch: { type: 'string', value: '<name>' },
+    headless: { type: 'boolean' },
     'no-install': { type: 'boolean' },
     'dry-run': { type: 'boolean' },
   },
@@ -27,6 +28,7 @@ export const storyScopeCommand = defineCommand({
       story: args.positionals[0] ?? '',
       ...args.texts(['from', 'worktree', 'branch', 'base']),
       ...(kind === undefined ? {} : { kind }),
+      headless: args.flag('headless'),
       dryRun: args.flag('dry-run'),
       install: !args.flag('no-install'),
     });
@@ -53,6 +55,11 @@ function formatScope(scope: StoryScope): string {
     `worktree ${scope.created ? `${would}created` : 'kept, the story resumes'}: ${scope.worktree} (branch ${scope.branch}, base ${scope.base}${scope.kind === 'fix' ? ', a fix' : ''}${scope.from === undefined ? '' : `, from ${scope.from}`})`,
     ...others,
     ...scope.notes.map((note) => `note: ${note}`),
+    ...(scope.headless
+      ? [
+          'headless: the session ends once the acceptance is locked and the pull request of the specification is open; the build starts after a `story-scope` without --headless.',
+        ]
+      : []),
     `Next: work from the worktree, every command \`cd ${scope.worktree} && ...\`;${seeded} \`npx ddd-ts-kit story ${scope.story}\` says where the story stands.`,
   ].join('\n');
 }
