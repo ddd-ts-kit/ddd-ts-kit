@@ -12,7 +12,7 @@ import { reportsOf } from './demo/glitchtip.mjs';
 import { impersonate, signIn } from './demo/keycloak.mjs';
 import { say, section, show } from './demo/transcript.mjs';
 
-const api = 'http://127.0.0.1:' + (process.env.PORT ?? '54300');
+const api = 'http://127.0.0.1:' + (process.env.PORT ?? '24300');
 const jaeger = 'http://127.0.0.1:' + (process.env.JAEGER_UI_PORT ?? '54686');
 const USERS = [
   'demo-admin',

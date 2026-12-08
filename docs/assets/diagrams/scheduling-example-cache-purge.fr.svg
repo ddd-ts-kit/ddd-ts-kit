@@ -24,7 +24,7 @@
   <line x1="280" y1="110" x2="280" y2="957" stroke="#5f6b73" stroke-width="1.5" stroke-dasharray="4 4"/>
   <rect x="205" y="58" width="150" height="52" rx="10" fill="#f3f4f5" stroke="#5f6b73" stroke-width="2"/>
   <text x="280" y="80" font-size="16" font-weight="700" fill="#5f6b73" text-anchor="middle">Varnish</text>
-  <text x="280" y="99" font-size="13" fill="#1f2328" text-anchor="middle">:54081</text>
+  <text x="280" y="99" font-size="13" fill="#1f2328" text-anchor="middle">:24081</text>
   <line x1="470" y1="110" x2="470" y2="957" stroke="#5f6b73" stroke-width="1.5" stroke-dasharray="4 4"/>
   <rect x="395" y="58" width="150" height="52" rx="10" fill="#e7eef5" stroke="#2b5d8a" stroke-width="2"/>
   <text x="470" y="80" font-size="16" font-weight="700" fill="#2b5d8a" text-anchor="middle">API</text>

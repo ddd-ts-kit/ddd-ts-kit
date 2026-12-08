@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 576" width="960" height="576" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
   <title id="title">The scheduling example when it runs</title>
-  <desc id="desc">The demo script and the end-to-end specs call the API directly, on port 54300. Varnish, on port 54081, is an optional front that caches public reads and passes the others; one spec reads through it, and the outbox relay purges it by tag after a commit. The API process holds the HTTP server, the outbox relay and the catch-up of the projections fed by the event store, around the four bounded contexts: scheduling (core), identity, notification and analytics. A worker process, built from the same image, runs the scheduled jobs with the same contexts. Both processes use Keycloak, PostgreSQL, Dragonfly, Jaeger, GlitchTip and MinIO.</desc>
+  <desc id="desc">The demo script and the end-to-end specs call the API directly, on port 24300. Varnish, on port 24081, is an optional front that caches public reads and passes the others; one spec reads through it, and the outbox relay purges it by tag after a commit. The API process holds the HTTP server, the outbox relay and the catch-up of the projections fed by the event store, around the four bounded contexts: scheduling (core), identity, notification and analytics. A worker process, built from the same image, runs the scheduled jobs with the same contexts. Both processes use Keycloak, PostgreSQL, Dragonfly, Jaeger, GlitchTip and MinIO.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#3d4449"/>
@@ -15,7 +15,7 @@
   <!-- callers and Varnish -->
   <rect x="24" y="92" width="152" height="98" rx="10" fill="#f3f4f5" stroke="#5f6b73" stroke-width="2"/>
   <text x="100" y="116" font-size="16" font-weight="700" fill="#5f6b73" text-anchor="middle">Varnish</text>
-  <text x="100" y="140" font-size="13" fill="#1f2328" text-anchor="middle">optional, :54081,</text>
+  <text x="100" y="140" font-size="13" fill="#1f2328" text-anchor="middle">optional, :24081,</text>
   <text x="100" y="158" font-size="13" fill="#1f2328" text-anchor="middle">caches public reads,</text>
   <text x="100" y="176" font-size="13" fill="#1f2328" text-anchor="middle">passes the others</text>
   <rect x="24" y="244" width="152" height="64" rx="10" fill="#f3f4f5" stroke="#5f6b73" stroke-width="2"/>
@@ -106,7 +106,7 @@
   <text x="478" y="90" font-size="13" fill="#7a4f9a">PURGE by tag</text>
 
   <!-- what docker compose starts -->
-  <text x="32" y="514" font-size="14" fill="#1f2328">The demo script and the specs call the API directly (:54300); one spec reads through Varnish (:54081).</text>
+  <text x="32" y="514" font-size="14" fill="#1f2328">The demo script and the specs call the API directly (:24300); one spec reads through Varnish (:24081).</text>
   <text x="32" y="536" font-size="14" fill="#1f2328">docker compose always starts PostgreSQL, Dragonfly and Varnish; a profile adds each other service: identity</text>
   <text x="32" y="558" font-size="14" fill="#1f2328">(Keycloak), observability (Jaeger), errors (GlitchTip), files (MinIO), services (the worker, in a container).</text>
 </svg>

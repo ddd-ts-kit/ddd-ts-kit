@@ -47,14 +47,14 @@ The first command starts the containers, the second migrates the database and st
 processes of the application, the third plays the scenario of
 [docs/demo-transcript.md](docs/demo-transcript.md) with real tokens of the local Keycloak.
 
-![The two processes of the application and the containers they use: a client calls the API on port 54300, or Varnish on port 54081, which answers public reads from its cache and passes the rest to the API; the API process runs the HTTP server, the use cases of the four contexts, the event consumers, the outbox relay and the catch-up of the event store; the worker process runs the scheduled jobs and the event consumers; both use PostgreSQL, Dragonfly, Keycloak, Jaeger and GlitchTip; the relay purges Varnish by tag after a commit](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/scheduling-example-runtime.svg)
+![The two processes of the application and the containers they use: a client calls the API on port 24300, or Varnish on port 24081, which answers public reads from its cache and passes the rest to the API; the API process runs the HTTP server, the use cases of the four contexts, the event consumers, the outbox relay and the catch-up of the event store; the worker process runs the scheduled jobs and the event consumers; both use PostgreSQL, Dragonfly, Keycloak, Jaeger and GlitchTip; the relay purges Varnish by tag after a commit](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/scheduling-example-runtime.svg)
 
 Everything listens on 127.0.0.1, on ports 54xxx chosen not to meet another stack:
 
 | Open | At | Started by |
 |---|---|---|
-| The API, and its interactive documentation | `http://127.0.0.1:54300`, `http://127.0.0.1:54300/docs` | the second command, `node dist/src/main.js` |
-| The same API behind Varnish | `http://127.0.0.1:54081` | the first command, whatever the profiles |
+| The API, and its interactive documentation | `http://127.0.0.1:24300`, `http://127.0.0.1:24300/docs` | the second command, `node dist/src/main.js` |
+| The same API behind Varnish | `http://127.0.0.1:24081` | the first command, whatever the profiles |
 | Keycloak, and the demo users below | `http://127.0.0.1:54080` | `--profile identity` |
 | Jaeger, the traces | `http://127.0.0.1:54686` | `--profile observability`, with `OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:54318` in `.env` |
 | GlitchTip, the error reports | `http://127.0.0.1:54800` | `--profile errors`, with the DSN that `docker compose logs glitchtip \| grep 'DSN:'` prints in `SENTRY_DSN` |

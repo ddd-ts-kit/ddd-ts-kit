@@ -516,11 +516,11 @@ jobs:
         run: npm run verify --workspace examples/scheduling
       - name: Varnish in front of the example (the VCL of its docker/varnish), and the end-to-end spec that reads the API through it
         env:
-          VARNISH_URL: http://127.0.0.1:54081
-          VARNISH_BACKEND_PORT: '54300'
+          VARNISH_URL: http://127.0.0.1:24081
+          VARNISH_BACKEND_PORT: '24300'
           VARNISH_PURGE_KEY: ci-purge-key
         run: |
-          sh pipeline/github/scripts/start-varnish.sh examples/scheduling/docker/varnish/default.vcl 54300 54081
+          sh pipeline/github/scripts/start-varnish.sh examples/scheduling/docker/varnish/default.vcl 24300 24081
           npm run test:e2e --workspace examples/scheduling -- test/e2e/get-opening-hours.e2e.spec.ts
       - name: PostgreSQL (pulled with retries, from the next registry when one refuses)
         run: sh pipeline/github/scripts/start-postgres.sh

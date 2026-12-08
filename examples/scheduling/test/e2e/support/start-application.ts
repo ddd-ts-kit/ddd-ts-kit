@@ -97,7 +97,7 @@ export interface StartOptions {
   /** Put around the storage before the application is composed on it: where a spec makes the infrastructure fail. */
   readonly storage?: (persistence: Persistence) => Persistence;
   /**
-   * Listens on the port the VCL of docker/varnish names (`VARNISH_BACKEND_PORT`, 54300 by default)
+   * Listens on the port the VCL of docker/varnish names (`VARNISH_BACKEND_PORT`, 24300 by default)
    * and purges the Varnish of `VARNISH_URL` too, for a spec that reads the API through it. Only
    * one application at a time can listen there.
    */
@@ -207,7 +207,7 @@ function observedOf(options: StartOptions): Pick<StartOptions, 'log' | 'errors'>
 
 /** The port of the VCL, when the spec reads the API through Varnish; a free one otherwise. */
 function backendPortOf({ behindVarnish }: StartOptions): { PORT?: string } {
-  return behindVarnish === true ? { PORT: process.env['VARNISH_BACKEND_PORT'] ?? '54300' } : {};
+  return behindVarnish === true ? { PORT: process.env['VARNISH_BACKEND_PORT'] ?? '24300' } : {};
 }
 
 /** The purges are recorded for the spec, and sent to Varnish as well when it reads through one. */

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 652" width="960" height="652" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
   <title id="title">What runs after the three commands</title>
-  <desc id="desc">A client calls the API on port 54300, or Varnish on port 54081, which answers public reads from its cache and passes the rest to the API. The API process runs the HTTP server, the use cases of the four contexts, the event consumers, the outbox relay, the catch-up of the event store and the audit, traces and logs. The worker process runs the scheduled jobs and the event consumers, with no HTTP server and no relay. Both processes use the containers of docker compose: PostgreSQL, Dragonfly, Keycloak, Jaeger and GlitchTip. After a commit, the outbox relay purges the cached answers from Varnish by tag.</desc>
+  <desc id="desc">A client calls the API on port 24300, or Varnish on port 24081, which answers public reads from its cache and passes the rest to the API. The API process runs the HTTP server, the use cases of the four contexts, the event consumers, the outbox relay, the catch-up of the event store and the audit, traces and logs. The worker process runs the scheduled jobs and the event consumers, with no HTTP server and no relay. Both processes use the containers of docker compose: PostgreSQL, Dragonfly, Keycloak, Jaeger and GlitchTip. After a commit, the outbox relay purges the cached answers from Varnish by tag.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#3d4449"/>
@@ -21,13 +21,13 @@
 
   <!-- varnish -->
   <rect x="270" y="58" width="360" height="76" rx="10" fill="#f3f4f5" stroke="#5f6b73" stroke-width="2"/>
-  <text x="450" y="80" font-size="16" font-weight="700" fill="#5f6b73" text-anchor="middle">Varnish  :54081</text>
+  <text x="450" y="80" font-size="16" font-weight="700" fill="#5f6b73" text-anchor="middle">Varnish  :24081</text>
   <text x="450" y="101" font-size="13" fill="#1f2328" text-anchor="middle">public answers kept under their tags</text>
   <text x="450" y="122" font-size="13" font-style="italic" fill="#5f6b73" text-anchor="middle">docker compose, no profile</text>
 
   <!-- API process -->
   <rect x="270" y="170" width="360" height="240" rx="12" fill="#ffffff" stroke="#3d4449" stroke-width="2"/>
-  <text x="286" y="196" font-size="16" font-weight="700" fill="#1f2328">API process  :54300</text>
+  <text x="286" y="196" font-size="16" font-weight="700" fill="#1f2328">API process  :24300</text>
   <text x="614" y="196" font-size="13" fill="#5f6b73" text-anchor="end">dist/src/main.js</text>
   <rect x="286" y="212" width="160" height="38" rx="8" fill="#f6ede6" stroke="#9a5b2b" stroke-width="1.5"/>
   <text x="366" y="236" font-size="13" fill="#9a5b2b" text-anchor="middle" font-weight="600">HTTP server, /docs</text>

@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:8bdd7bd60149f5f8 -->
+<!-- translation-of: README.md sha256:e71f30edf23dbf14 -->
 
 # Scheduling : l'application d'exemple de ddd-ts-kit
 
@@ -50,14 +50,14 @@ La première commande démarre les conteneurs, la deuxième migre la base de don
 deux processus de l'application, la troisième joue le scénario de
 [docs/demo-transcript.fr.md](docs/demo-transcript.fr.md) avec de vrais jetons du Keycloak local.
 
-![Les deux processus de l'application et les conteneurs qu'ils utilisent : un client appelle l'API sur le port 54300, ou Varnish sur le port 54081, qui répond aux lectures publiques depuis son cache et transmet le reste à l'API ; le processus API exécute le serveur HTTP, les cas d'usage des quatre contextes, les consommateurs d'événements, le relais de l'outbox et le rattrapage de l'event store ; le processus worker exécute les jobs planifiés et les consommateurs d'événements ; les deux utilisent PostgreSQL, Dragonfly, Keycloak, Jaeger et GlitchTip ; le relais purge Varnish par tag après une validation](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/scheduling-example-runtime.fr.svg)
+![Les deux processus de l'application et les conteneurs qu'ils utilisent : un client appelle l'API sur le port 24300, ou Varnish sur le port 24081, qui répond aux lectures publiques depuis son cache et transmet le reste à l'API ; le processus API exécute le serveur HTTP, les cas d'usage des quatre contextes, les consommateurs d'événements, le relais de l'outbox et le rattrapage de l'event store ; le processus worker exécute les jobs planifiés et les consommateurs d'événements ; les deux utilisent PostgreSQL, Dragonfly, Keycloak, Jaeger et GlitchTip ; le relais purge Varnish par tag après une validation](https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/docs/assets/diagrams/scheduling-example-runtime.fr.svg)
 
 Tout écoute sur 127.0.0.1, sur des ports 54xxx choisis pour ne croiser aucune autre *stack* :
 
 | Ouvrir | À | Démarré par |
 |---|---|---|
-| L'API, et sa documentation interactive | `http://127.0.0.1:54300`, `http://127.0.0.1:54300/docs` | la deuxième commande, `node dist/src/main.js` |
-| La même API derrière Varnish | `http://127.0.0.1:54081` | la première commande, quels que soient les profils |
+| L'API, et sa documentation interactive | `http://127.0.0.1:24300`, `http://127.0.0.1:24300/docs` | la deuxième commande, `node dist/src/main.js` |
+| La même API derrière Varnish | `http://127.0.0.1:24081` | la première commande, quels que soient les profils |
 | Keycloak, et les utilisateurs de démonstration ci-dessous | `http://127.0.0.1:54080` | `--profile identity` |
 | Jaeger, les traces | `http://127.0.0.1:54686` | `--profile observability`, avec `OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:54318` dans `.env` |
 | GlitchTip, les rapports d'erreur | `http://127.0.0.1:54800` | `--profile errors`, avec dans `SENTRY_DSN` le DSN qu'affiche `docker compose logs glitchtip \| grep 'DSN:'` |
