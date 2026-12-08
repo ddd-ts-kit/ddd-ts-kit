@@ -109,7 +109,11 @@ describe('crypto-shredding', () => {
   it('stores a personal value sealed with the key of its subject and reads it back in clear', async () => {
     const written = await serializer.serialize(ranked(new AccountOpened('a7', AT, 'Ada Lovelace'), 1));
 
-    expect(JSON.stringify(written.data)).not.toContain('Ada');
+    expect(written.data).toEqual({
+      holder: { $sealed: { key: expect.any(String), iv: expect.any(String), data: expect.any(String) } },
+    });
+
+    expect(JSON.stringify(written.data)).not.toContain('Ada Lovelace');
     expect(await serializer.deserialize(stored(written))).toEqual(new AccountOpened('a7', AT, 'Ada Lovelace'));
   });
 

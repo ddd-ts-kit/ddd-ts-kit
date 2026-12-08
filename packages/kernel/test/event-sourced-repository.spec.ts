@@ -15,6 +15,12 @@ import { accountEvents } from './support/bank/account-events';
 
 const cipher = new PersonalDataCipher(new InMemorySubjectKeyStore());
 
+/**
+ * A personal value as it is stored: the id of the key of its subject, and base64 that differs at each run. The name
+ * sought in what is stored holds a space, which base64 never does.
+ */
+const SEALED = { $sealed: { key: expect.any(String), iv: expect.any(String), data: expect.any(String) } };
+
 function bank(snapshots?: SnapshotPolicy<Account, AccountState>, store = new InMemoryEventStore()) {
   const accounts = new EventSourcedRepository<Account, AccountEvent, AccountState>({
     store,
@@ -95,7 +101,7 @@ describe('EventSourcedRepository', () => {
   it('takes a snapshot when a save crosses its interval, and loads from it with the events after it', async () => {
     const snapshots = new InMemorySnapshotStore();
     const { accounts } = bank(everyThree(snapshots));
-    const account = Account.open('a1', 'Ada').deposit(1);
+    const account = Account.open('a1', 'Ada Lovelace').deposit(1);
 
     await accounts.save(account);
     expect(await snapshots.find('bank.account-a1')).toBeUndefined();
@@ -107,8 +113,9 @@ describe('EventSourcedRepository', () => {
     const loaded = await accounts.findById('a1');
 
     expect(snapshot?.version).toBe(4);
-    expect(JSON.stringify(snapshot?.data)).not.toContain('Ada');
-    expect(loaded?.toState()).toEqual({ holder: 'Ada', balance: 5, movements: 4 });
+    expect(snapshot?.data).toEqual({ holder: SEALED, balance: 6, movements: 3 });
+    expect(JSON.stringify(snapshot?.data)).not.toContain('Ada Lovelace');
+    expect(loaded?.toState()).toEqual({ holder: 'Ada Lovelace', balance: 5, movements: 4 });
     expect(loaded?.version).toBe(5);
   });
 
