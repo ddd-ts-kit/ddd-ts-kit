@@ -65,8 +65,11 @@ npm run test:plugin
 
 `npm run lint` is ESLint with a content cache (`.eslintcache/`, 1 to 2 seconds when nothing changed). The
 pre-commit hook and the Lint job of a pull request run Oxlint instead (`npm run lint:oxlint`, type-aware, with the rules
-of the kit as a JS plugin, configured by `.oxlintrc.json`); the trunk and the night run ESLint on the whole tree, which
-also holds `no-unsafe-enum-assignment`, and the trial job compares the two. A change of `eslint.config.mjs` reaches
+of the kit as a JS plugin, configured by `.oxlintrc.json`); the merge queue, the trunk and the night run ESLint on the
+whole tree, which also holds `no-unsafe-enum-assignment`, and the trial job compares the two. The Lint job of a pull
+request also runs ESLint on the files it changes, so that the queue reports nothing in them that the pull request did
+not; what it can still report is what the trunk brought since (a file one line over its limit once both changes are
+in), which is what a queue is for. A change of `eslint.config.mjs` reaches
 `.oxlintrc.json` in the same commit. Vitest keeps the transformed modules of the sources in `node_modules/.vitest-cache`
 (on by default, ignored by git, not kept by the pipeline): it makes a second run of one package about 40 percent
 faster, and `rm -rf node_modules/.vitest-cache` empties it.
