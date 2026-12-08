@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { run } from '../src/run';
 import { cli, exists, tempDir, write } from './helpers';
 
 /** The ORM whose tool is at `node_modules/<package>/...`. */
@@ -80,10 +81,16 @@ describe('ddd-ts-kit typeorm-generate <folder>/<name>', () => {
   ])('refuses %s before TypeORM reads it, as an option or a place outside the project', (target, message) => {
     const root = projectWithTool('node_modules/typeorm/cli.js');
 
-    const refused = cli(root, 'typeorm-generate', '--', target);
+    const said: string[] = [];
 
-    expect(refused.code).toBe(2);
-    expect(refused.stderr).toContain(`error: ${message}`);
+    // `--cwd` comes before the `--`: after it, every word is an argument of the command.
+    const code = run(['typeorm-generate', '--cwd', root, '--', target], {
+      out: () => undefined,
+      err: (text) => said.push(text),
+    });
+
+    expect(code).toBe(2);
+    expect(said.join('\n')).toContain(`error: ${message}`);
     expect(exists(root, 'tool-ran')).toBe(false);
   });
 });

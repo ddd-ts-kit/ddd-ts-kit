@@ -19,7 +19,7 @@ import {
 import type { Arguments } from './arguments';
 import { defineCommand } from './command';
 import type { Io } from './io';
-import { refuseSecondName } from './refuse-second-name';
+import { secondName } from './second-name';
 
 /** The trunk a branch merged, when `--replay` is not given another. */
 const DEFAULT_BASE = 'origin/main';
@@ -44,10 +44,9 @@ export const drizzleGenerateCommand = defineCommand({
     base: { type: 'string' },
   },
   endsAScript: true,
+  leftOver: secondName,
   takesTheLock: true,
   run(args, io) {
-    refuseSecondName(args);
-
     return generateMigration(args, io);
   },
 });

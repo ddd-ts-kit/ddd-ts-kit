@@ -1,4 +1,3 @@
-import { CliError } from '../cli-error';
 import { readConfig } from '../config';
 import { DEPCRUISE_FILE } from '../depcruise/depcruise-file';
 import { renderCruiseFile } from '../depcruise/render-cruise-file';
@@ -15,15 +14,9 @@ export const depcruiseConfigCommand = defineCommand({
     check: { type: 'boolean' },
     write: { type: 'boolean' },
   },
+  exclusive: [['check', 'write']],
   takesTheLock: { onlyWith: 'write' },
   run(args, io) {
-    if (args.flag('check') && args.flag('write')) {
-      throw new CliError(
-        '--check and --write cannot be combined.',
-        'Use `depcruise-config --check` to verify the file, or `depcruise-config --write` to write it.',
-      );
-    }
-
     const ws = new Workspace(args.projectRoot, false);
     const expected = renderCruiseFile(readConfig(args.projectRoot).config);
 

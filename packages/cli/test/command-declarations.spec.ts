@@ -210,9 +210,9 @@ describe('the modes of check', () => {
     const ofTheMode = cli(root, 'check', '--baseline', 'write', '--nope').stderr.split('\n');
     const ofThemAll = cli(root, 'check', '--nope').stderr.split('\n');
 
-    expect(ofTheMode[0]).toContain("error: Unknown option '--nope'.");
+    expect(ofTheMode[0]).toBe('error: Unknown option --nope for check --baseline.');
     expect(ofTheMode.slice(1)).toEqual(['  fix: ddd-ts-kit check --baseline write|prune']);
-    expect(ofThemAll[0]).toContain("error: Unknown option '--nope'.");
+    expect(ofThemAll[0]).toBe('error: Unknown option --nope for check.');
     expect(ofThemAll).toHaveLength(6);
     expect(ofThemAll.at(-1)).toBe('       ddd-ts-kit check --self');
   });

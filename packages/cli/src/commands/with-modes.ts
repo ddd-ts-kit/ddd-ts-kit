@@ -1,4 +1,5 @@
 import { ArgumentsError } from './arguments-error';
+import { calledAs } from './called-as';
 import type { Command, Declaration } from './command';
 import type { Io } from './io';
 
@@ -58,11 +59,6 @@ function refuseOptionOfAnother(written: readonly string[], asked: Declaration, a
       );
     }
   }
-}
-
-/** How a command line asks for it: `check`, or `check --baseline` for a mode. */
-function calledAs({ name, mode }: Declaration): string {
-  return mode === undefined ? name : `${name} --${mode.chosenBy}`;
 }
 
 /** The options written on a command line, without their dashes nor their value, up to a `--`. */

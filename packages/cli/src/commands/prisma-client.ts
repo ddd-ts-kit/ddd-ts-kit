@@ -11,16 +11,12 @@ import { defineCommand } from './command';
 export const prismaClientCommand = defineCommand({
   name: 'prisma-client',
   options: { schema: { type: 'string', value: '<path>' } },
+  leftOver: (word) =>
+    new ArgumentsError(
+      `"${word}" is not an argument of prisma-client, which takes --schema alone.`,
+      `Name the Prisma schema with --schema: \`ddd-ts-kit prisma-client --schema ${PRISMA_SCHEMA_FOLDER}\`.`,
+    ),
   run(args, io) {
-    const [extra] = args.positionals;
-
-    if (extra !== undefined) {
-      throw new ArgumentsError(
-        `"${extra}" is not an argument of prisma-client, which takes --schema alone.`,
-        `Name the Prisma schema with --schema: \`ddd-ts-kit prisma-client --schema ${PRISMA_SCHEMA_FOLDER}\`.`,
-      );
-    }
-
     return prismaClientInTurn({
       root: args.projectRoot,
       schema: args.text('schema') ?? PRISMA_SCHEMA_FOLDER,

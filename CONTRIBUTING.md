@@ -152,7 +152,12 @@ restarted a desktop. Two things bound them:
   `options` (a switch or a text; a text says the word that stands for its `value`, or the `values`
   it is one of, which the parser then holds it to), and `run(args, io)`, whose `args` read only
   the options declared. Its usage is written from the options; `usage` is written by hand only
-  when they cannot say it (forms that exclude each other, an option it requires). A command that
+  when they cannot say it (forms that exclude each other, an option it requires). The command
+  takes one word for each positional it names, any number once one is written with `...`, and
+  none when it names none: a word beyond them is refused before `run`, in the words of
+  `leftOver` when the command knows what the caller meant (`init my-app`). `exclusive` lists its
+  options that exclude each other, group by group, and two of a group are refused the same way.
+  A command that
   is one mode of another (`check --baseline`, joined to it by `withModes`) says its `mode`: the
   option that chooses it, which opens its usage line, and `because`, why it takes no option of the
   other modes, the words of the refusal of one (`check --baseline does not take --rule: it judges

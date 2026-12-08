@@ -20,12 +20,10 @@ export const baselineCommand = defineCommand({
   name: 'check',
   mode: BASELINE,
   options: { baseline: { type: 'string', values: ['write', 'prune'] } },
+  leftOver: () =>
+    new ArgumentsError(`check --baseline does not take a path: ${BASELINE.because}.`, 'Run it without a path.'),
   run(args, io) {
     const mode = args.text('baseline') ?? 'write';
-
-    if (args.positionals.length > 0) {
-      throw new ArgumentsError(`check --baseline does not take a path: ${BASELINE.because}.`, 'Run it without a path.');
-    }
 
     return rewriteBaseline(args.projectRoot, mode, io);
   },

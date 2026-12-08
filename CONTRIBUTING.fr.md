@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:c1258e6032a66146 -->
+<!-- translation-of: CONTRIBUTING.md sha256:6a19a8be9b1bfe74 -->
 
 # Contribuer
 
@@ -164,7 +164,12 @@ bout prend 2,5 à 7 Go, et plusieurs à la fois (plusieurs sessions de code, un 
   `value`, ou les `values` parmi lesquelles il se trouve, auxquelles le parseur le tient alors), et
   `run(args, io)`, dont les `args` ne lisent que les options déclarées. Son usage est écrit depuis
   les options ; `usage` n'est écrit à la main que lorsqu'elles ne peuvent pas le dire (des formes
-  qui s'excluent, une option obligatoire). Une commande qui est un mode d'une autre
+  qui s'excluent, une option obligatoire). La commande prend un mot pour chaque positionnel
+  qu'elle nomme, autant qu'on veut dès que l'un d'eux s'écrit avec `...`, et aucun quand elle
+  n'en nomme pas : un mot au-delà est refusé avant `run`, dans les mots de `leftOver` quand la
+  commande sait ce que l'appelant voulait dire (`init my-app`). `exclusive` liste ses options qui
+  s'excluent, groupe par groupe, et deux options d'un groupe sont refusées de la même façon.
+  Une commande qui est un mode d'une autre
   (`check --baseline`, jointe à elle par `withModes`) dit son `mode` : l'option qui le choisit, qui
   ouvre sa ligne d'usage, et `because`, pourquoi elle ne prend aucune option des autres modes, les
   mots du refus de l'une d'elles (`check --baseline does not take --rule: it judges every rule on
