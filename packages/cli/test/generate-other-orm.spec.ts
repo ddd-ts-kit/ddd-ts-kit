@@ -37,6 +37,13 @@ describe('a generate command of another ORM refuses before it writes anything', 
     );
   });
 
+  it('says nothing of another ORM where no config names one: the command goes on to its own refusal', () => {
+    const result = cli(tempDir('other-orm'), 'typeorm-generate', 'billing/add-invoices');
+
+    expect(result.code).not.toBe(0);
+    expect(result.stderr).not.toContain('this project uses');
+  });
+
   it('names the script and the command of a Knex project', () => {
     const result = cli(project('--orm', 'knex'), 'prisma-generate', '--name', 'x');
 
