@@ -133,12 +133,18 @@ const DEPENDENCY_RULES = [
   'context/published-language-only',
 ];
 
+// `as any` as a type assertion: after an expression (a name, a closing bracket, a literal, `!`), and not
+// followed on its line by a plain word, as in the prose of a test title or a comment ("a guest as any other
+// customer"); a word that goes on with the expression (`as`, `satisfies`, `in`, `instanceof`) still counts.
+// Read on the text, not on a parse: prose that ends on "as any" is still asked about, and is reworded.
+const ANY_ASSERTION = /[\w$)\]}'"`!]\s+as\s+any\b(?![ \t]+(?!(?:as|satisfies|in|instanceof)\b)[A-Za-z_$])/g;
+
 const ESCAPES = [
   [/ddd-ts-kit-disable/g, 'an architecture rule suppression'],
   [/eslint-disable/g, 'a lint suppression'],
   [/@ts-(ignore|nocheck|expect-error)/g, 'a compiler diagnostic suppression'],
   [/\b(it|test|describe)\.(skip|only)\b/g, 'a skipped or focused test'],
-  [/\bas any\b/g, 'an `any` assertion'],
+  [ANY_ASSERTION, 'an `any` assertion'],
 ];
 
 // The roles of the shared kernel a generator writes, at its root: `generate <kind> shared-kernel ...`.
@@ -436,7 +442,7 @@ function changedScripts(before, after) {
 export function escapeReason(written, replaced) {
   const added = ESCAPES.find(([pattern]) => count(written, pattern) > count(replaced, pattern));
   return added
-    ? `This change adds ${added[1]}. Fix the cause instead; if the deviation is deliberate, the project owner confirms it and it carries a reason pointing to a decision record in docs/adr/.`
+    ? `This change adds ${added[1]}. Fix the cause instead; if the deviation is deliberate, the project owner confirms it and it carries a reason pointing to a decision record in docs/adr/ (skill ddd-ts-kit:deviation).`
     : undefined;
 }
 
