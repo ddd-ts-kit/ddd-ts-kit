@@ -5,6 +5,7 @@ import { generateArguments } from '../generate/generate-arguments';
 import { COMMON_FLAGS, GENERATE_FLAGS, GENERATE_OPTIONS } from '../generate/generate-options';
 import { generateOptionsOn } from '../generate/generate-options-on';
 import type { Kind } from '../generate/kind';
+import { kindIn } from '../generate/kind-in';
 import type { GeneratorProbe } from '../generate/generator-probe';
 import { KINDS } from '../generate/kinds';
 import { placeGeneratedFiles } from '../generate/place-generated-files';
@@ -34,9 +35,17 @@ export const generateCommand = defineCommand({
   ],
   options: GENERATE_OPTIONS,
   optionsOn: generateOptionsOn,
+  usageOn: usageOfTheKindIn,
   takesTheLock: true,
   run: (args, io) => generateAsked(args, io),
 });
+
+/** The usage line of the kind a command line names, which a refused argument is answered with; none while it names no kind. */
+function usageOfTheKindIn(argv: readonly string[]): readonly string[] | undefined {
+  const kind = kindIn(argv);
+
+  return kind === undefined ? undefined : [`ddd-ts-kit generate ${usageOf(kind)}`];
+}
 
 /**
  * `generate`, and with a probe, the same command hearing its names instead of judging them, and

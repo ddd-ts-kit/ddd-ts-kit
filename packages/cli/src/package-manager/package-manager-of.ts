@@ -1,4 +1,5 @@
-import { isOneOf, PACKAGE_MANAGERS, type Stack } from '../config';
+import { isOneOf } from '../config/is-one-of';
+import { PACKAGE_MANAGERS, type Stack } from '../config/stack';
 import { isRecord } from '../config/values/is-record';
 
 /** The package manager a config file names, read from its text alone; npm when it names none or cannot be read. */

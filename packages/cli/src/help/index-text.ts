@@ -1,5 +1,6 @@
 import { COMMAND_INDEX } from '../command-index/command-index';
 import { VERSION } from '../version';
+import { EVERY_COMMAND } from './every-command';
 import { GUIDE_URL } from './guide-url';
 import { noteLines } from './note-lines';
 
@@ -22,7 +23,7 @@ export function indexText(): string {
     [
       'ddd-ts-kit <command> --help prints the usage, the flags and the notes of one command,',
       'generate <kind> --help one kind of generate; --json gives either, and this index, as data.',
-      'Every command accepts --json (machine-readable output, on one line) and --cwd <dir> (project root).',
+      EVERY_COMMAND,
       `Which command at which moment, and the reference of them all: ${GUIDE_URL}`,
     ].join('\n'),
   ].join('\n\n');

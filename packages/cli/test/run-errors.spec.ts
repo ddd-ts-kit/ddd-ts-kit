@@ -36,7 +36,7 @@ describe('the commands of ddd-ts-kit', () => {
 
       expect(unknown.code).toBe(2);
       expect(unknown.stderr).toContain(`error: Unknown command "${name}".`);
-      expect(unknown.stderr).toContain('fix: Use one of: init, generate, list');
+      expect(unknown.stderr).toContain('fix: Use one of: init, drafts-check, generate');
     },
   );
 

@@ -1,6 +1,5 @@
-import { indexed } from '../command-index/indexed';
+import type { Declaration } from '../commands/command';
 import { NOTES } from './notes';
-import { usageLinesOf } from './usage-lines-of';
 
 /** The help of one command as `<command> --help --json` prints it. */
 export interface CommandHelpData {
@@ -13,20 +12,12 @@ export interface CommandHelpData {
   readonly notes: readonly { readonly name: string; readonly text: string }[];
 }
 
-/** The help of a command as data; undefined for a name no command has. */
-export function commandHelpData(command: string): CommandHelpData | undefined {
-  const entry = indexed(command);
-
-  if (entry === undefined) {
-    return undefined;
-  }
-
-  const usage = usageLinesOf(entry.name).map((line) => line.trim());
-
-  const notes = NOTES.filter((note) => note.command === entry.name).map(({ name, lines }) => ({
+/** The help of a command as data: what it is for, the usage it declares and its notes. */
+export function commandHelpData({ name: command, usage }: Declaration, purpose: string): CommandHelpData {
+  const notes = NOTES.filter((note) => note.command === command).map(({ name, lines }) => ({
     name,
     text: lines.join(' '),
   }));
 
-  return { command: entry.name, purpose: entry.purpose, usage, notes };
+  return { command, purpose, usage: usage.map((line) => line.trim()), notes };
 }

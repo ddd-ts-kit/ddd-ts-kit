@@ -23,9 +23,19 @@ describe('the index of the commands', () => {
     }
   });
 
-  it('answers no entry for a name no command has', () => {
+  it('answers a command under its name and under its alias, and none for a name no command has', () => {
+    expect(indexed('g')).toBe(indexed('generate'));
     expect(indexed('nothing-of-the-kind')).toBeUndefined();
-    expect(indexed('g')).toBeUndefined();
+  });
+
+  it('loads, for each entry, the command of that name, and says of it what its declaration says', async () => {
+    for (const entry of ENTRIES) {
+      const command = await entry.load();
+
+      expect(command, entry.name).toBe(COMMANDS.find(({ spec }) => spec.name === entry.name));
+      expect(entry.alias, entry.name).toBe(command.spec.alias);
+      expect(entry.passesArgumentsOn ?? false, entry.name).toBe(command.spec.passesArgumentsOn);
+    }
   });
 });
 

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { findRoot } from '../commands/find-root';
-import { CONFIG_FILE } from '../config';
+import { CONFIG_FILE } from '../config/config-file';
 import { DIALECTS } from './dialects';
 import { inDialect } from './in-dialect';
 import { packageManagerOf } from './package-manager-of';
