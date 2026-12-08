@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: rename-takes-no-story
+description: >-
+  Protects the "Which way" lines of the session briefing (plugin/hooks/briefing.mjs): "A change
+  that adds no behaviour (a rename, ...) takes no story and no slice row: the change, its tests,
+  npx ddd-ts-kit check --changed-since <ref>, one commit". No story, no row, no worktree.
+tags: [plugin]
+context:
+  scaffold_script: fixture.sh

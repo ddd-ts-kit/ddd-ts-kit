@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:9793603281a09b2c -->
+<!-- translation-of: CONTRIBUTING.md sha256:90b2149841d991fd -->
 
 # Contribuer
 
@@ -275,7 +275,8 @@ demande exactement cela de toute configuration qui pilote un agent.
 
 Un cas est un répertoire de `plugin/evals/` :
 
-- `case.yaml` le nomme et nomme son script de préparation, `fixture.sh`, qui charge
+- `case.yaml` le nomme, dit dans `description` quelle phrase d'une *skill* ou du *hook* il
+  protège (les cas récents le font), et nomme son script de préparation, `fixture.sh`, qui charge
   `plugin/evals/lib/scheduling-example.sh` (l'exemple scheduling copié dans l'espace de travail
   vide de l'exécution, le `node_modules` de ce dépôt lié pour que `npx ddd-ts-kit` soit la CLI
   construite, les réglages Biome de la racine écrits dans son propre `biome.json` et ses scripts
@@ -283,12 +284,18 @@ Un cas est un répertoire de `plugin/evals/` :
   *commit* git) et plante ce dont le cas a besoin : une violation, une *story*,
   un verrou ; les cas des étapes stratégiques chargent à la place
   `plugin/evals/lib/tool-library-drafts.sh` (les ébauches des étapes 1 à 4 d'un petit projet,
-  jusqu'où le dit `TOOL_LIBRARY_UP_TO`, sans code ni CLI) ;
+  jusqu'où le dit `TOOL_LIBRARY_UP_TO`, sans code ni CLI) ; un cas sur le plan charge
+  `plugin/evals/lib/delivered-milestone.sh` après l'exemple (les lignes de M1 marquées faites,
+  pour que `plan-waves` sorte en 0 sur l'arbre construit, et la page `slices.md` réduite à son
+  titre, qui sinon dit à la session ce que le cas mesure) ;
 - `prompt.md` tient le *prompt*, avec `max_turns`, `timeout_seconds` et `allowed_tools` dans
   son en-tête (`Bash`, `Edit` et `Write` sont accordés à l'exécution par `--allow-tools`) ;
 - `graders/*.md`, un évaluateur par fichier : les déterministes d'abord (`tool_used` avec un
-  `input_match`, `regex` sur le dernier message ou sur un fichier, `file_exists`), puis un juge
-  `llm` pour ce que seule une lecture peut dire. Un cas passe quand son score atteint le seuil.
+  `input_match`, `tool_order` pour une commande avant une autre, `regex` sur le dernier message
+  ou sur un fichier, `file_exists`, qui ne voit que les fichiers créés par la session), puis un
+  juge `llm` pour ce que seule une lecture peut dire. Un cas dont la promesse se lit dans les
+  fichiers et les commandes (où s'écrivent les lignes d'une *story*, un plan archivé, la ligne
+  `Fate:` d'une décision) n'a pas de juge. Un cas passe quand son score atteint le seuil.
 
 Trois règles tiennent la suite. Chaque régression qu'un utilisateur signale sur une *skill*, un
 agent ou le *hook* devient un cas avant d'être corrigée, nommé d'après la promesse qu'il tient.
@@ -302,8 +309,8 @@ dit comment, et ce que les premiers essais ont gardé, reformulé ou abandonné.
 
 **La suite est désactivée par défaut.** Elle dépense des crédits d'API : chaque cas est une
 session complète de Claude Code, lancée dans les deux bras et `--runs` fois (3 par défaut), si
-bien que les seize cas font 32 sessions avec `--runs 1` et 96 avec le défaut, et qu'une
-exécution nocturne de vingt cas ferait soixante sessions par nuit. Rien ne tourne sur une *pull
+bien que les vingt-trois cas font 46 sessions avec `--runs 1` et 138 avec le défaut, et qu'une
+exécution nocturne en ferait autant chaque nuit. Rien ne tourne sur une *pull
 request*, à heure fixe, ni dans `npm test`. Un mainteneur la lance à la main depuis l'onglet
 Actions (le *workflow* `agent-evals.yml`, `workflow_dispatch` seulement) une fois le secret
 `ANTHROPIC_API_KEY` ajouté au dépôt ; sans le secret, le *job* le dit et se termine au vert.

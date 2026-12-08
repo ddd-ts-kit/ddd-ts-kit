@@ -254,7 +254,8 @@ asks for exactly this of any configuration that steers an agent.
 
 A case is a directory of `plugin/evals/`:
 
-- `case.yaml` names it and its scaffold script, `fixture.sh`, which sources
+- `case.yaml` names it, says in `description` which sentence of a skill or of the hook it
+  protects (the newer cases do), and names its scaffold script, `fixture.sh`, which sources
   `plugin/evals/lib/scheduling-example.sh` (the scheduling example copied into the empty
   workspace of the run, the `node_modules` of this repository linked so that `npx ddd-ts-kit` is
   the built CLI, the Biome settings of the root written into its own `biome.json` and its kit
@@ -262,11 +263,17 @@ A case is a directory of `plugin/evals/`:
   git commit) and plants what the case needs: a violation, a story, a lock;
   the cases of the strategic steps source `plugin/evals/lib/tool-library-drafts.sh` instead (the
   drafts of steps 1 to 4 of a small project, as far as `TOOL_LIBRARY_UP_TO` says, no code, no CLI);
+  a case on the plan sources `plugin/evals/lib/delivered-milestone.sh` after the example (the
+  rows of M1 marked done, so that `plan-waves` exits 0 on the built tree, and the page
+  `slices.md` cut down to its title, which otherwise tells the session what the case measures);
 - `prompt.md` holds the prompt, with `max_turns`, `timeout_seconds` and `allowed_tools` in its
   front matter (`Bash`, `Edit` and `Write` are granted at run time with `--allow-tools`);
 - `graders/*.md`, one grader per file: deterministic ones first (`tool_used` with an
-  `input_match`, `regex` on the last message or on a file, `file_exists`), then one `llm` judge
-  for what only a reading can tell. A case passes when its score reaches the threshold.
+  `input_match`, `tool_order` for one command before another, `regex` on the last message or on
+  a file, `file_exists`, which sees only the files the session created), then one `llm` judge
+  for what only a reading can tell. A case whose promise shows in the files and the commands
+  (where the rows of a story are written, a plan archived, the `Fate:` line of a decision) has
+  no judge. A case passes when its score reaches the threshold.
 
 Three rules hold the suite. Every regression a user reports on a skill, an agent or the hook
 becomes a case before it is fixed, named after the promise it holds. Each run has two arms, with
@@ -278,9 +285,8 @@ the change against the plugin after it: [ADR-0010](docs/adr/0010-a-change-of-the
 says how, and what the first trials kept, reworded or dropped.
 
 **The suite is off by default.** It spends API credits: each case is a full Claude Code session,
-run in both arms and `--runs` times (3 by default), so the sixteen cases are 32 sessions with
-`--runs 1` and 96 with the default, and a nightly run of twenty cases would be sixty sessions a
-night. Nothing runs on a pull request, on a schedule, or in `npm test`. A maintainer runs it by
+run in both arms and `--runs` times (3 by default), so the twenty-three cases are 46 sessions
+with `--runs 1` and 138 with the default, and a nightly run would be as many each night. Nothing runs on a pull request, on a schedule, or in `npm test`. A maintainer runs it by
 hand from the Actions tab (the workflow `agent-evals.yml`, `workflow_dispatch` only) once the
 secret `ANTHROPIC_API_KEY` exists in the repository; without the secret the job says so and ends
 green. That run uses `--runs 1`, `--threshold 0.8` and a ceiling of 10 USD, uploads the report as

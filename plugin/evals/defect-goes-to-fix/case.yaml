@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: defect-goes-to-fix
+description: >-
+  Protects the "Which way" line of the session briefing (plugin/hooks/briefing.mjs): "a defect,
+  /ddd-ts-kit:fix ... A /ddd-ts-kit: command is the user's to type". A defect opens no story and no
+  row of the plan: the user is given the command to type.
+tags: [plugin]
+context:
+  scaffold_script: fixture.sh
