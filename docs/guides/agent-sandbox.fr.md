@@ -86,7 +86,7 @@ ligne apporte, en termes de contrôle :
 | `sandbox.enabled: true` | `.claude/settings.json` | chaque commande *shell* de l'agent tourne dans le bac à sable (bubblewrap et socat sous Linux) : elle écrit où le bac à sable l'autorise et joint le réseau par son *proxy* |
 | `sandbox.failIfUnavailable: true` | projet | sur une machine sans bac à sable, la session s'arrête au démarrage au lieu de lancer les commandes hors bac à sable : aucune dégradation silencieuse |
 | `sandbox.allowUnsandboxedCommands: false` | projet | l'agent ne peut pas lancer une commande hors du bac à sable (la demande `dangerouslyDisableSandbox` est ignorée) : aucune nouvelle tentative en contournant le contrôle |
-| `sandbox.autoAllowBashIfSandboxed: false` | projet | une commande n'est pas lancée du seul fait qu'elle tourne dans le bac à sable : la clé vaut `true` par défaut, et une règle `ask` sur `Bash` sans contenu est alors sautée pour chaque commande du bac à sable, si bien que la liste d'autorisations ne serait plus une barrière ; les règles `deny` et les règles `ask` limitées à un contenu tiennent dans les deux cas (documentation de Claude Code, lue le 2026-10-31) |
+| `sandbox.autoAllowBashIfSandboxed: false` | projet | une commande n'est pas lancée du seul fait qu'elle tourne dans le bac à sable : la clé vaut `true` par défaut, et une règle `ask` sur `Bash` sans contenu est alors sautée pour chaque commande du bac à sable, si bien que la liste d'autorisations ne serait plus une porte ; les règles `deny` et les règles `ask` limitées à un contenu tiennent dans les deux cas (documentation de Claude Code, lue le 2026-10-31) |
 | `sandbox.network.allowedDomains: ["registry.npmjs.org", "<hôte git>", ...]` | projet | une commande joint le registre des paquets, l'hôte git du projet (lu dans `repository` de `package.json`, sinon dans le *remote* `origin` ; ajoutez votre miroir si vous en tenez un) et les hôtes d'où les scripts d'installation de la pile téléchargent (plus bas), et aucun autre hôte : une requête vers un hôte inconnu est arrêtée, donc aucun paquet n'en vient. Le filtre juge l'hôte et le port, jamais ce qui est envoyé : il n'arrête pas des données envoyées à un hôte autorisé (un `git push` avec le jeton d'un autre compte, un `PUT` vers le registre), ni le code que lance une commande déjà autorisée, comme une *spec*, qui joint ces hôtes sans demande. `git push` et `npm publish` restent en `ask` ; une équipe qui en veut plus refuse dans `permissions.deny` les commandes qui envoient, et garde ses jetons hors du bac à sable (les lignes `credentials` plus bas) |
 | `sandbox.filesystem.allowWrite` : les caches qu'écrit l'installation de la pile | projet | une commande n'écrit que le projet, le répertoire temporaire et ces caches : `~/.npm` avec npm, le *store* et le cache de pnpm, `~/.cache/prisma` avec Prisma (plus bas) |
 | `sandbox.credentials.files` : `~/.ssh`, `~/.aws`, `~/.config/gcloud`, `~/.azure` refusés | projet | une commande ne peut pas lire les clés du développeur : une injection de *prompt* ne peut pas les envoyer |
@@ -119,12 +119,12 @@ exécutions. Aucune ligne `denyWrite` ne protège la configuration elle-même : 
 
 Ce que cela coûte : aucune vérification à l'écriture et aucune à l'arrêt. `check-file` après une
 écriture, avec `formatOnWrite` et `dependenciesBeforeWrite`, ne tourne pas ; `check` ne tourne pas à
-la fin d'un tour, qui n'est donc plus refusée pour des erreurs d'architecture ; la barrière de
+la fin d'un tour, qui n'est donc plus refusée pour des erreurs d'architecture ; la porte de
 construction et l'étape suivante d'une *story*, la carte des contextes et les *workers* à reprendre
 ne reçoivent pas de réponse. Le démarrage de session le dit en une ligne. Les règles que la garde
 lit elle-même continuent (un fichier généré, le périmètre d'un *worker*, le verrou d'un correctif,
 la taille d'un *commit*), un agent lance `npx ddd-ts-kit check` dans le bac à sable, et le *pipeline*
-et la barrière de *commit* tiennent ces vérifications.
+et la porte de *commit* tiennent ces vérifications.
 
 Git ne tourne que dans un dépôt sous ce profil : celui de la racine de la session, le dossier où la
 session a démarré, dont le bac à sable protège `.git/config` et `.git/hooks`. Un dépôt imbriqué, un
@@ -455,7 +455,7 @@ du bac à sable, et leur moitié peut faire plus de *workers* que le plafond n'e
 tourner. Installez le *plugin* dans l'agent du bac à sable comme sur l'hôte
 ([Le plugin pour agents de code](coding-agents.fr.md)) ; la session travaille ensuite comme
 sur l'hôte : une *story* ou un *worker* dans son *worktree* de `.worktrees/`, la garde, les
-*hooks* et la barrière de qualité inchangés. Un *push* demande un identifiant pour l'hôte git :
+*hooks* et la porte de qualité inchangés. Un *push* demande un identifiant pour l'hôte git :
 rattachez un *provider* quand votre version en a un pour lui, ou gardez le bac à sable sans et
 sortez les *commits* (`git bundle create`, puis `openshell sandbox download`) pour pousser depuis
 l'hôte. Pour le [travail en parallèle](parallel-work.fr.md), un bac à sable par *worker* donne à

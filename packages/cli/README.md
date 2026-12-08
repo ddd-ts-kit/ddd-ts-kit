@@ -66,12 +66,12 @@ ddd-ts-kit init [--http express|fastify|hono|nest|none]
                 [--di tsyringe|inversify|awilix|nest|manual] [--tests vitest|jest]
                 [--orm drizzle|knex|prisma|typeorm|custom|none]
                 [--database postgres|mysql|sqlite|none]
-                [--events in-memory|outbox] [--docs-ui swagger|scalar|redoc|none]
-                [--ci github|gitlab|both|none] [--ci-extras <extra>,...|none]
+                [--events outbox|in-memory] [--docs-ui swagger|scalar|redoc|none]
+                [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...]
                 [--authn jwt|keycloak|passport|none] [--authz rbac|abac|rebac|custom]
                 [--broker none|rabbitmq|kafka|nats|redis|custom] [--cache none|redis]
                 [--http-cache none|varnish] [--storage local|s3|none] [--audit on|off]
-                [--search none|opensearch] [--event-sourcing on|off] [--privacy on|off]
+                [--search none|opensearch] [--event-sourcing off|on] [--privacy on|off]
                 [--errors none|sentry] [--logger stdout|pino|winston]
                 [--style declared|explicit] [--assembly barrel|discovery]
                 [--dependencies signature|listed] [--refusals named|factories|classes]
@@ -79,9 +79,9 @@ ddd-ts-kit init [--http express|fastify|hono|nest|none]
                 [--literals named|free] [--values classes|free] [--tenancy none|shared-table]
                 [--queue database|redis|memory]
                 [--schemas shared|per-route]
-                [--package-manager npm|pnpm]
+                [--package-manager pnpm|npm]
                 [--allow-no-outbox "<reason>"] [--import-alias '$<name>/']
-                [--import-extension none|js] [--sdk] [--agent-profile regulated|none]
+                [--import-extension none|js] [--sdk] [--agent-profile none|regulated]
                 [--context <name>:<core|supporting|generic>]...
                 [--preset identity]...
                 [--dry-run] [--force] [--diff [--kept]]
@@ -2071,8 +2071,10 @@ or `unknown`, the tenant options of `RoleBasedAuthorizer`, a project of `shared-
 `TenantBoundAuthorizer`, a test config without the setup file of the kit, migrations that create
 `background_jobs` and never name `claims` when the queue is the database, the former words of
 `startFrom`, `ids` given to `EventSerializer`, `rollsBack`, the former options of the contract
-suites, `verify-merge --base` in a script or a pipeline and a `ConcurrencyError` of the kit built,
-or reached through `super`, without its reason. It is not the changelog: a move no
+suites, `verify-merge --base` in a script or a pipeline, a `ConcurrencyError` of the kit built,
+or reached through `super`, without its reason, the rows of a story still in
+`docs/architecture/slices.md`, a `package.json` without the script `verify:affected` and a
+`.gitignore` no line of which ignores `.idea/`. It is not the changelog: a move no
 pattern finds exactly (a behaviour a spec relied on, a migration of data, a class of your own
 that implements a port) is in `node_modules/ddd-ts-kit/CHANGELOG.md` alone, and the output says so
 each time. Both kinds of move fail `--strict`: the list was asked for, and each line is a place

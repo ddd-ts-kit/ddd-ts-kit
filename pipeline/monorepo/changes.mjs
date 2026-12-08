@@ -179,7 +179,8 @@ function isFragment(file) {
 /**
  * The files of changes/ become the section of `version` at the top of CHANGELOG.md, in the order
  * they reached the trunk (the commit that added each one), and are deleted. What a section
- * `## Unreleased` holds, written before this folder existed, comes first. Answers how many it folded.
+ * `## Unreleased` holds, written before this folder existed, comes first. The head gains the pointer
+ * for someone who upgrades when it lacks it. Answers how many it folded.
  */
 /**
  * The files of changes/ that ask a project to act: a `To move:` line other than one that says
@@ -213,6 +214,19 @@ export function allowsABreak(current, next) {
   return major === 0 ? nextMajor > 0 || nextMinor > minor : nextMajor > major;
 }
 
+/**
+ * What the head of CHANGELOG.md says to someone who upgrades: where the steps are, and the two
+ * commands that read the `To move:` lines for a project. The release writes it under the
+ * introduction when the head does not hold it yet; nobody edits CHANGELOG.md by hand.
+ */
+export const UPGRADE_POINTER = [
+  'To upgrade, follow [Upgrading](docs/versioning.md#upgrading). Once the new version is installed,',
+  '`npx ddd-ts-kit doctor --since <the version you leave>` lists the `To move:` lines below that it',
+  'finds in the files of your project, and `npx ddd-ts-kit apply-moves --since <the version you leave>`',
+  'makes those whose new form is certain. It looks for the moves a pattern finds exactly: the others',
+  'are here alone.',
+].join('\n');
+
 export function foldChanges(root, version) {
   const directory = path.join(root, CHANGES);
   const files = fs.existsSync(directory)
@@ -231,7 +245,10 @@ export function foldChanges(root, version) {
   const body = [...unreleased, ...entries.map((entry) => entry.text)];
 
   if (body.length > 0) {
-    fs.writeFileSync(changelog, `${[head, `## ${version}`, ...body, released].join('\n\n').trimEnd()}\n`);
+    fs.writeFileSync(
+      changelog,
+      `${[withUpgradePointer(head), `## ${version}`, ...body, released].join('\n\n').trimEnd()}\n`,
+    );
   }
 
   for (const { file } of entries) {
@@ -239,6 +256,11 @@ export function foldChanges(root, version) {
   }
 
   return entries.length;
+}
+
+/** The head with the pointer for someone who upgrades, written once. */
+function withUpgradePointer(head) {
+  return head.includes(UPGRADE_POINTER) ? head : `${head}\n\n${UPGRADE_POINTER}`;
 }
 
 /** When the commit that added the file was committed, the squash merge of its pull request on the trunk; last for a file not committed yet. */

@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:ed9a64fc362dd724 -->
+<!-- translation-of: README.md sha256:084d3cf005b8261f -->
 
 # Consignes des *workers*
 
@@ -19,8 +19,8 @@ au lieu d'avoir chacun un *worktree*, et l'exemple mesure l'outillage.
   erreurs de vos propres fichiers, ne corrigez ni ne rétablissez jamais un fichier hors de votre
   périmètre, et relisez un fichier partagé juste avant de le modifier.
 - Lisez d'abord, et seulement : les règles d'agent que `init` a générées à la racine du projet (le fichier d'instructions et son dossier `rules/`), le `CONTEXT.md` de
-  votre contexte, vos lignes et vos règles dans `docs/architecture/slices.md` (avec son tableau
-  « Permissions and the element they bear on »), puis `node scripts/kit.mjs list --json` une fois.
+  votre contexte, vos lignes et vos règles dans `docs/architecture/slices/M1.md`, le tableau
+  « Permissions and the element they bear on » de `docs/architecture/slices.md`, puis `node scripts/kit.mjs list --json` une fois.
   Votre procédure, ce sont les *skills* du kit, à lire quand vous arrivez au sujet :
   `/home/ddd-ts-kit/ddd-ts-kit/plugin/skills/` `use-case`, `scaffold` (avec `kinds.md`), `testing`,
   `persistence`, `integration-event`, `access-control`, `cross-cutting`. Détails d'API : le README
@@ -50,7 +50,7 @@ au lieu d'avoir chacun un *worktree*, et l'exemple mesure l'outillage.
   pour être faits sans vous redemander. Le *worker* de la plateforme ajoute, en parallèle : un
   `RelationTupleStore` persistant (la classe de port de `@ddd-ts-kit/auth/rebac`, liée par la
   plateforme, en mémoire dans les *specs* de gestionnaires), le schéma des relations et
-  l'autorisateur combiné décrits dans `slices.md`.
+  l'autorisateur combiné décrits dans la ligne M1.10 de `slices/M1.md`.
 
 ## Rapport (la dernière chose que vous écrivez, moins de 400 mots, sans code)
 

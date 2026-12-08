@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:aa550b3f68675e55 -->
+<!-- translation-of: README.md sha256:9d660f8b96601f2a -->
 
 # ddd-ts-kit
 
@@ -72,12 +72,12 @@ ddd-ts-kit init [--http express|fastify|hono|nest|none]
                 [--di tsyringe|inversify|awilix|nest|manual] [--tests vitest|jest]
                 [--orm drizzle|knex|prisma|typeorm|custom|none]
                 [--database postgres|mysql|sqlite|none]
-                [--events in-memory|outbox] [--docs-ui swagger|scalar|redoc|none]
-                [--ci github|gitlab|both|none] [--ci-extras <extra>,...|none]
+                [--events outbox|in-memory] [--docs-ui swagger|scalar|redoc|none]
+                [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...]
                 [--authn jwt|keycloak|passport|none] [--authz rbac|abac|rebac|custom]
                 [--broker none|rabbitmq|kafka|nats|redis|custom] [--cache none|redis]
                 [--http-cache none|varnish] [--storage local|s3|none] [--audit on|off]
-                [--search none|opensearch] [--event-sourcing on|off] [--privacy on|off]
+                [--search none|opensearch] [--event-sourcing off|on] [--privacy on|off]
                 [--errors none|sentry] [--logger stdout|pino|winston]
                 [--style declared|explicit] [--assembly barrel|discovery]
                 [--dependencies signature|listed] [--refusals named|factories|classes]
@@ -85,9 +85,9 @@ ddd-ts-kit init [--http express|fastify|hono|nest|none]
                 [--literals named|free] [--values classes|free] [--tenancy none|shared-table]
                 [--queue database|redis|memory]
                 [--schemas shared|per-route]
-                [--package-manager npm|pnpm]
+                [--package-manager pnpm|npm]
                 [--allow-no-outbox "<reason>"] [--import-alias '$<name>/']
-                [--import-extension none|js] [--sdk] [--agent-profile regulated|none]
+                [--import-extension none|js] [--sdk] [--agent-profile none|regulated]
                 [--context <name>:<core|supporting|generic>]...
                 [--preset identity]...
                 [--dry-run] [--force] [--diff [--kept]]
@@ -775,7 +775,7 @@ choix sont enregistrés sous `stack` dans la configuration, `docsUi`, `ci` et `l
 | `REVIEW.md` | la politique de revue du projet : les passes d'une revue (bugs, sécurité, conformité face à la revue de conception de la ligne, l'acceptation de la *story*, les enregistrements de `docs/adr/` et les règles), ce qu'Important veut dire, au plus cinq *nits* (un *nit* récurrent devient une ligne de `AGENTS.md` sous `## Mistakes seen here` ou une règle de la configuration), ce qui n'est pas signalé (les fichiers générés, ce que `npm run verify` refuse). Lu par l'agent `architecture-reviewer` par-dessus sa méthode, par un relecteur humain et par tout robot de revue. Écrit une fois, pour que l'équipe le modifie : `--force` le laisse tel quel, `doctor` dit quand il manque |
 | `.github/copilot/settings.json` | le *plugin* du kit, déclaré pour GitHub Copilot (`extraKnownMarketplaces`, `enabledPlugins`) : son agent cloud l'installe, la CLI Copilot et VS Code le recommandent ; un fichier existant garde ce qu'il contient et reçoit les deux entrées |
 | `.claude/hooks/production-gate.mjs`, `.claude/hooks/change-reference.mjs` | avec `--agent-profile regulated` : les deux *hooks* du profil, enregistrés sous `hooks.PreToolUse` de `.claude/settings.json`, écrits une fois pour que l'équipe les modifie (`--force` les réécrit). La porte bloque une commande qui nomme l'environnement de production avec une action de mise en production sauf si `RELEASE_APPROVAL` nomme un approbateur et un changement ; la référence demande avant une modification d'une migration ou des conteneurs, pour le *trailer* `Change: <id>` du *commit* ([Mettre les agents de code en bac à sable](../../docs/guides/agent-sandbox.fr.md#le-profil-réglementé)) |
-| `.claude/settings.json` | des permissions (et, avec `--agent-profile regulated`, le bloc de bac à sable ci-dessous) : les vérifications et les générateurs s'exécutent sans demander, les fichiers `.env` sont illisibles (`.env.example` reste lisible), `generate` et `init` avec `--force`, `git push`, `npm publish` et toute modification des fichiers qui portent les règles et le *pipeline* (`ddd-ts-kit.config.json`, `REVIEW.md`, `eslint.config.mjs`, `biome.json`, `.dependency-cruiser.cjs`, `knip.json`, `lefthook.yml`, `.gitlab-ci.yml`, `.github/workflows/**`, `.claude/settings.json`, `.github/copilot/settings.json`) demandent d'abord, comme une modification des contrats générés et du verrou d'une acceptation (`openapi/**`, `docs/integration/asyncapi.*`, `docs/integration/event-catalog.md`, `test/acceptance/*.acceptance.lock.json` : une règle `ask`, puisque le bac à sable de Claude Code mettrait un chemin refusé en lecture seule pour `docs:generate` et `acceptance --lock` aussi ; la garde du plugin en refuse la modification à la main) et de ce qui atteint la production autrement que par le code : les migrations de l'ORM (`migrations/**` avec drizzle, knex et typeorm, `prisma/migrations/**` avec prisma, rien avec une persistance *custom* ou sans ORM), `Dockerfile`, `docker-compose.yml` et `docker/**`. Le fichier compose lit `.env` à la racine, que la liste de refus couvre déjà ; rien sous `docker/` ne porte de secret. `package.json` n'a pas de règle, car on le modifie pour ses dépendances à longueur de journée : le garde du *plugin* demande quand une modification change ses `scripts`, que les barrières exécutent |
+| `.claude/settings.json` | des permissions (et, avec `--agent-profile regulated`, le bloc de bac à sable ci-dessous) : les vérifications et les générateurs s'exécutent sans demander, les fichiers `.env` sont illisibles (`.env.example` reste lisible), `generate` et `init` avec `--force`, `git push`, `npm publish` et toute modification des fichiers qui portent les règles et le *pipeline* (`ddd-ts-kit.config.json`, `REVIEW.md`, `eslint.config.mjs`, `biome.json`, `.dependency-cruiser.cjs`, `knip.json`, `lefthook.yml`, `.gitlab-ci.yml`, `.github/workflows/**`, `.claude/settings.json`, `.github/copilot/settings.json`) demandent d'abord, comme une modification des contrats générés et du verrou d'une acceptation (`openapi/**`, `docs/integration/asyncapi.*`, `docs/integration/event-catalog.md`, `test/acceptance/*.acceptance.lock.json` : une règle `ask`, puisque le bac à sable de Claude Code mettrait un chemin refusé en lecture seule pour `docs:generate` et `acceptance --lock` aussi ; la garde du plugin en refuse la modification à la main) et de ce qui atteint la production autrement que par le code : les migrations de l'ORM (`migrations/**` avec drizzle, knex et typeorm, `prisma/migrations/**` avec prisma, rien avec une persistance *custom* ou sans ORM), `Dockerfile`, `docker-compose.yml` et `docker/**`. Le fichier compose lit `.env` à la racine, que la liste de refus couvre déjà ; rien sous `docker/` ne porte de secret. `package.json` n'a pas de règle, car on le modifie pour ses dépendances à longueur de journée : le garde du *plugin* demande quand une modification change ses `scripts`, que les portes exécutent |
 | `.gitignore` | `node_modules`, `dist`, `coverage`, `.env` et chaque `.env.*` sauf `.env.example` (de même dans `.dockerignore`), `*.tsbuildinfo`, `.ddd-ts-kit/`, où écrit `worker-scope`, et `.worktrees/`, où vivent les *worktrees* |
 
 `--ci both` écrit les deux *pipelines*, `--ci none` aucun (et pas de `renovate.json`). Les
@@ -809,7 +809,7 @@ versions relues (`npm install-scripts approve <package>...`, ou `'<package>@<ver
 `permissions.disableBypassPermissionsMode`, `strictKnownMarketplaces` avec la *marketplace* du
 kit, `requiredMinimumVersion`), pour que l'équipe plateforme le colle, et écrit les deux *hooks*
 du profil sous `.claude/hooks/`. Sous ce profil, la garde du *plugin* ne lance aucun programme du
-projet, donc aucune vérification à l'écriture ni à l'arrêt : le *pipeline* et la barrière de
+projet, donc aucune vérification à l'écriture ni à l'arrêt : le *pipeline* et la porte de
 *commit* les tiennent
 ([Mettre les agents de code en bac à sable](../../docs/guides/agent-sandbox.fr.md#le-profil-réglementé)).
 
@@ -2208,7 +2208,9 @@ un `Set` ou `unknown`, les options de locataire de `RoleBasedAuthorizer`, un pro
 préparation du kit, des migrations qui créent `background_jobs` sans jamais nommer `claims` quand
 la file est la base de données, les anciens mots de `startFrom`, `ids` donné à `EventSerializer`,
 `rollsBack`, les anciennes options des suites de contrat, `verify-merge --base` dans un script ou
-un pipeline et une `ConcurrencyError` du kit construite, ou atteinte par `super`, sans sa raison.
+un pipeline, une `ConcurrencyError` du kit construite, ou atteinte par `super`, sans sa raison, les
+lignes d'une story encore dans `docs/architecture/slices.md`, un `package.json` sans le script
+`verify:affected` et un `.gitignore` dont aucune ligne n'ignore `.idea/`.
 Ce n'est pas le journal des changements : un déplacement qu'aucun motif ne trouve
 exactement (un comportement sur lequel une spec comptait, une migration de données, une classe à
 vous qui implémente un port) n'est que dans `node_modules/ddd-ts-kit/CHANGELOG.md`, et la sortie le

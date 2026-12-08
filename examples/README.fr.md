@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:899d44d2433123e0 -->
+<!-- translation-of: README.md sha256:ef687236347b2ab1 -->
 
 # Exemples
 
@@ -53,7 +53,7 @@ dans l'ordre.
 | 3 | [contexts.fr.md](scheduling/docs/architecture/contexts.fr.md) | les quatre contextes, leur classification, et les découpages rejetés |
 | 4 | [before-bootstrap/](scheduling/docs/architecture/before-bootstrap/README.fr.md) | le glossaire et l'ébauche de carte des contextes que l'amorçage a consommés |
 | 5 | [plan.fr.md](scheduling/docs/architecture/plan.fr.md) | les décisions prises avec le propriétaire, et la commande `init`, mot pour mot |
-| 6 | [slices.fr.md](scheduling/docs/architecture/slices.fr.md) | le *backlog* : les contrats et les squelettes d'abord, puis une ligne par cas d'usage |
+| 6 | [slices/M1.fr.md](scheduling/docs/architecture/slices/M1.fr.md) | le *backlog* : les contrats et les squelettes d'abord, puis une ligne par cas d'usage ; [slices.fr.md](scheduling/docs/architecture/slices.fr.md) garde ce que les jalons partagent |
 | 7 | [briefings/](scheduling/docs/architecture/briefings/README.fr.md) | ce qu'a reçu chacun des cinq *workers* en parallèle |
 | 8 | [demo-transcript.fr.md](scheduling/docs/demo-transcript.fr.md) | après une porte verte, une exécution réelle contre les services de l'exemple |
 

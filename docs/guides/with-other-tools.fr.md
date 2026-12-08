@@ -94,7 +94,7 @@ devant le script du même nom. Ce qu'il a fallu :
 6. **Les *hooks* git.** `init` écrit `lefthook.yml` quoi que dise `--ci`, et lefthook ne le lit
    qu'en haut du dépôt git : dans `packages/api`, aucun *hook* de *pre-commit*, de *commit-msg*
    ou de *pre-push* du kit ne tourne. Reporter ses commandes dans une configuration de *hooks* à
-   la racine du *workspace*, lancées depuis `packages/api`, sinon la CI est la seule barrière.
+   la racine du *workspace*, lancées depuis `packages/api`, sinon la CI est la seule porte.
 
 Avec cela, `nx run api:verify` est passé, puis de nouveau dans le *worktree* après les deux
 tranches.

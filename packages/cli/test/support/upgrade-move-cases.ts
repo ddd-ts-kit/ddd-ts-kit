@@ -1,4 +1,5 @@
 import { PLAN_PER_STORY } from './plan-per-story-case';
+import { PROJECT_FILE_CASES } from './project-file-cases';
 
 /** A project as one move reads it: what its config says of the stack, and its files. */
 export interface Project {
@@ -343,4 +344,5 @@ export const UPGRADE_MOVE_CASES: Readonly<Record<string, Case>> = {
     },
   },
   'plan-per-story': PLAN_PER_STORY,
+  ...PROJECT_FILE_CASES,
 };

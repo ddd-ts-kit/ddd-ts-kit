@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:d5182981c2f166d7 -->
+<!-- translation-of: README.md sha256:aa0f6df570edadbf -->
 
 <div align="center">
 
@@ -105,8 +105,21 @@ et leurs glossaires sous `docs/architecture/` pour que vous les relisiez, puis v
 les tranches et les construit un commit à la fois, vert sur toute la porte à chaque étape. Une
 session ultérieure reprend depuis `docs/architecture/plan.md` : la même skill, sans argument.
 
-La machine a besoin de Node 22.12 ou ultérieur : l'agent lance la CLI par `npx`. Sans le plugin,
-l'`AGENTS.md` et les règles par couche qu'écrit l'amorçage guident tout de même chaque agent.
+**Il vous faut** Node 22.12 ou ultérieur (l'agent lance la CLI par `npx`) ; git, et `git init`
+lancé dans le répertoire avant l'amorçage, qui ne crée pas de dépôt ; sous Windows, WSL 2 : hors de
+lui, les commandes qui lancent un script du projet refusent ; Docker seulement pour lancer
+l'application (`infra:up` démarre sa base de données), les tests de la stack par défaut tournant
+sur un PostgreSQL en processus.
+
+**Il est fait pour** des backends en TypeScript, **et pas pour** un prototype jetable ou un outil
+CRUD de trois tables, où les quatre premières étapes coûtent plus qu'elles ne rapportent
+([limites](docs/guides/methodology.fr.md#limites-et-quand-ne-pas-sen-servir)).
+
+Les sections qui suivent sont du détail : les neuf étapes, le
+[chemin de tous les jours](#après-les-premières-tranches) une fois le projet debout, et
+[le chemin sans le plugin](#ce-que-lagent-exécute-et-le-chemin-sans-le-plugin), où vous tapez les
+commandes vous-même et où l'`AGENTS.md` et les règles par couche qu'écrit l'amorçage guident tout
+de même chaque agent.
 
 ## Démarrer un projet
 
@@ -134,10 +147,28 @@ La [méthodologie](docs/guides/methodology.fr.md) est la référence de chaque �
 coûte d'en sauter une ; [quelle commande, quand](docs/guides/commands.fr.md) donne la commande
 de chaque moment d'un projet.
 
-## Ce que l'agent exécute
+## Après les premières tranches
 
-Derrière chaque étape, l'agent tape les commandes de la CLI : vous les voyez dans sa session,
-vous pouvez les taper vous-même, et le pipeline lance les mêmes. `init` ne crée pas de dépôt : dans un
+Les neuf étapes n'arrivent qu'une fois ; les changements arrivent chaque jour, et le cérémonial
+suit ce qu'un changement ajoute. Le début de session du plugin le dit en deux lignes.
+
+| Le changement | La voie |
+|---|---|
+| un défaut | `/ddd-ts-kit:fix <code>` : sa spec de régression verrouillée avant le code |
+| un nouveau comportement dans un contexte | la skill `use-case` : une tranche, le test d'abord |
+| plusieurs comportements, ou une demande du propriétaire avec des critères d'acceptation | `/ddd-ts-kit:story <code>` |
+| une idée pas encore acceptée | `/ddd-ts-kit:intent` |
+| aucune nouvelle règle, route, permission, aucun événement ni table | le changement et ses tests, `npx ddd-ts-kit check --changed-since <ref>`, un commit : ni story, ni ligne de tranche |
+
+[Quelle voie pour un changement](docs/guides/commands.fr.md#quelle-voie-pour-un-changement) donne
+le tableau entier, et le [parcours d'une story](docs/guides/story-workflow.fr.md) suit une story de
+la demande à sa clôture.
+
+## Ce que l'agent exécute, et le chemin sans le plugin
+
+Derrière chaque étape, l'agent tape les commandes de la CLI : vous les voyez dans sa session, et
+le pipeline lance les mêmes. Sans le plugin, ou sans agent, vous les tapez vous-même : cette
+section est votre chemin. `init` ne crée pas de dépôt : dans un
 nouveau répertoire, lancez d'abord `git init`, sinon les hooks git du bootstrap n'ont nulle part où aller.
 Un nouveau projet commence par :
 
@@ -248,8 +279,7 @@ Ce dépôt est la marketplace du plugin pour Claude Code, Codex et GitHub Copilo
 fonctionnent, sept agents contestent le découpage en contextes, explorent, construisent un contexte dans son propre worktree,
 écrivent les specs, relisent, jugent un changement d'un test d'acceptation verrouillé et
 vérifient une story à sa clôture dans un contexte neuf, et le hook refuse un fichier écrit à la main là où un générateur
-existe et vérifie chaque fichier écrit. Même sans plugin, l'`AGENTS.md` et les règles par couche
-qu'écrit `init` guident chaque agent. [Le plugin pour agents de code](docs/guides/coding-agents.fr.md)
+existe et vérifie chaque fichier écrit. [Le plugin pour agents de code](docs/guides/coding-agents.fr.md)
 liste les skills et dit ce que chaque hôte exécute.
 
 ## Packages
@@ -317,7 +347,8 @@ transactionnelle, Keycloak et une autorisation par relations.
 
 ## Prérequis
 
-Node 22.12 ou ultérieur. Les projets générés vérifient leurs types avec le compilateur
+Node 22.12 ou ultérieur, git, WSL 2 sous Windows, et Docker pour lancer l'application : le
+[démarrage rapide](#démarrage-rapide) dit à quoi sert chacun. Les projets générés vérifient leurs types avec le compilateur
 TypeScript 7 natif et gardent TypeScript 6 pour les outils qui ont encore besoin de son API.
 
 ## État du projet
@@ -339,7 +370,7 @@ ce dépôt :
 
 - **Testé comme il vous demande de tester.** Chaque pull request tient chaque package à son
   plancher de couverture, et la suite de bout en bout génère de vrais projets, les installe avec
-  npm et avec pnpm et lance toute leur barrière. Chaque nuit, le score de mutation de
+  npm et avec pnpm et lance toute leur porte. Chaque nuit, le score de mutation de
   l'application d'exemple est tenu à son plancher.
 - **Un seul chemin vers `main`.** Un changement est une pull request ; la file de fusion relance
   son pipeline par-dessus le tronc avant qu'elle n'arrive, si bien que `main` n'est jamais une

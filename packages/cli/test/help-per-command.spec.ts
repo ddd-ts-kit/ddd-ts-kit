@@ -7,7 +7,7 @@ import { NOTES } from '../src/help/notes';
 import { referenceText } from '../src/help/reference-text';
 import { USAGE } from '../src/help/usage';
 import { run } from '../src/run';
-import { cli, tempDir } from './helpers';
+import { cli, read, tempDir } from './helpers';
 import { jsonAt } from './support/json-at';
 
 /** Every command the usage names, once. */
@@ -70,6 +70,29 @@ describe('<command> --help', () => {
 
       expect(printed, command).toEqual(NOTES.filter((note) => note.command === command).map((note) => note.name));
     }
+  });
+
+  it('opens each list of values of init with what init takes without a flag, and says so', () => {
+    const root = tempDir('help-init');
+    const help = cli(root, 'init', '--help').stdout;
+
+    cli(root, 'init');
+
+    const config: unknown = JSON.parse(read(root, 'ddd-ts-kit.config.json'));
+    const camel = (flag: string): string => flag.replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+
+    /** What the config leaves out when nothing was asked for. */
+    const leftOut: Readonly<Record<string, string>> = { 'ci-extras': 'none', 'agent-profile': 'none', tenancy: 'none' };
+
+    const taken = (flag: string): unknown =>
+      jsonAt(config, 'stack', camel(flag)) ?? jsonAt(config, camel(flag)) ?? leftOut[flag];
+
+    const lists = [...help.matchAll(/\[--([a-z-]+) ([\w-]+)\|[^\]]+\]/g)].map(([, flag = '', first]) => [flag, first]);
+
+    expect(lists.length).toBeGreaterThan(35);
+    expect(lists.filter(([flag = '', first]) => taken(flag) !== first)).toEqual([]);
+    expect(help).toContain('  init             writes a project in the working directory (--cwd <dir>)');
+    expect(help).toContain('without a flag it takes the first value of each list');
   });
 
   it('gives the help of a command as data under --json, on one line', () => {

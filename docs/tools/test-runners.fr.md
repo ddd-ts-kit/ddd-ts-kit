@@ -569,8 +569,8 @@ export default {
 - Tests de mutation : Stryker sous Jest n'a pas terminé le *preset* identity sur un poste de 31 Go,
   à 19 ou 8 processus, chaque processus Jest atteignant environ 2,5 Go dans la première minute
   (mesuré plus haut) ; sous Vitest, il prend moins de deux minutes.
-- Un import sans terminaison peut nommer un dossier : chaque alias vise la source, puis la
-  barrière du dossier (`['<rootDir>/src/$1.ts', '<rootDir>/src/$1/index.ts']`). Sur Prisma, le
+- Un import sans terminaison peut nommer un dossier : chaque alias vise la source, puis le
+  *barrel* du dossier (`['<rootDir>/src/$1.ts', '<rootDir>/src/$1/index.ts']`). Sur Prisma, le
   client qu'écrit `prisma generate` nomme ses propres modules en `.js`, ramenés à leurs sources
   (`'^(\\.{1,2}/.*)\\.js$': '$1'`).
 

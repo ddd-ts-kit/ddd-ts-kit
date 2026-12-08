@@ -98,8 +98,20 @@ glossaries under `docs/architecture/` for you to review, then has you run `/ddd-
 plans the slices and builds them one commit at a time, green on the whole gate at every step. A later session resumes from
 `docs/architecture/plan.md`: the same skill, with no argument.
 
-The machine needs Node 22.12 or later: the agent runs the CLI through `npx`. Without the plugin,
-the `AGENTS.md` and the rules by layer that the bootstrap writes still guide any agent.
+**You need** Node 22.12 or later (the agent runs the CLI through `npx`); git, and `git init` run in
+the directory before the bootstrap, which creates no repository; on Windows, WSL 2: outside it the
+commands that run a script of the project refuse; Docker only to run the application
+(`infra:up` starts its database), the tests of the default stack running on an in-process
+PostgreSQL.
+
+**It is for** backends in TypeScript, **and not for** a throwaway prototype or a three-table CRUD
+tool, where the first four steps cost more than they return
+([limits](docs/guides/methodology.md#limits-and-when-not-to-use-it)).
+
+The sections below are detail: the nine steps, the [daily path](#after-the-first-slices) once the
+project stands, and [the path without the plugin](#what-the-agent-runs-and-the-path-without-the-plugin),
+where you type the commands yourself and the `AGENTS.md` and the rules by layer that the bootstrap
+writes still guide any agent.
 
 ## Start a project
 
@@ -127,10 +139,27 @@ The [methodology](docs/guides/methodology.md) is the reference for each step and
 skipping one costs; [which command, when](docs/guides/commands.md) gives the command for each
 moment of a project.
 
-## What the agent runs
+## After the first slices
 
-Behind each step, the agent types the commands of the CLI: you see them in its session, you may
-type them yourself, and the pipeline runs the same ones. `init` creates no repository: in a new
+The nine steps happen once; changes come every day, and the ceremony follows what a change adds.
+The session start of the plugin says it in two lines.
+
+| The change | The way |
+|---|---|
+| a defect | `/ddd-ts-kit:fix <code>`: its regression spec locked before the code |
+| one new behaviour in one context | the `use-case` skill: one slice, test first |
+| several behaviours, or an owner's request with acceptance criteria | `/ddd-ts-kit:story <code>` |
+| an idea not agreed yet | `/ddd-ts-kit:intent` |
+| no new rule, route, permission, event or table | the change and its tests, `npx ddd-ts-kit check --changed-since <ref>`, one commit: no story, no slice row |
+
+[Which way for a change](docs/guides/commands.md#which-way-for-a-change) has the whole table, and
+the [story workflow](docs/guides/story-workflow.md) follows a story from the request to its close.
+
+## What the agent runs, and the path without the plugin
+
+Behind each step, the agent types the commands of the CLI: you see them in its session, and the
+pipeline runs the same ones. Without the plugin, or without an agent, you type them yourself: this
+section is your path. `init` creates no repository: in a new
 directory, run `git init` first, or the git hooks of the bootstrap have nowhere to go. A new project
 starts with:
 
@@ -237,8 +266,7 @@ This repository is the marketplace of the plugin for Claude Code, Codex and GitH
 [quick start](#quick-start) says how each agent installs it. Twenty-six skills conduct a project from a statement of needs to working contexts, seven agents
 challenge the cut into contexts, explore, build one context in its own worktree, write the specs, review, judge a change to a
 locked acceptance test and verify a story at its close in a fresh context, and the hook refuses
-a hand-written file where a generator exists and checks every file written. Without any plugin,
-the `AGENTS.md` and the rules by layer that `init` writes still guide every agent.
+a hand-written file where a generator exists and checks every file written.
 [The plugin for coding agents](docs/guides/coding-agents.md) lists the skills and says what each
 host runs.
 
@@ -303,7 +331,8 @@ PostgreSQL, the transactional outbox, Keycloak and relationship-based authorizat
 
 ## Requirements
 
-Node 22.12 or later. The generated projects type-check with the native TypeScript 7 compiler and
+Node 22.12 or later, git, WSL 2 on Windows, and Docker to run the application: the
+[quick start](#quick-start) says what each is for. The generated projects type-check with the native TypeScript 7 compiler and
 keep TypeScript 6 for the tools that still need its API.
 
 ## Project status

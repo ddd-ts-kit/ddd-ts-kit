@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:0191e66d8b3c055c -->
+<!-- translation-of: commands.md sha256:ebdbc5ccdb897ddf -->
 
 # Quelle commande, quand
 
@@ -9,7 +9,8 @@ d'habitude ensuite. L'ordre des moments est celui de la [méthodologie](methodol
 le chemin pris en charge ; cette page dit comment le parcourir. La dernière partie est la
 référence de chaque commande et de chaque option, générée à partir de l'aide de la CLI.
 
-Les commandes sont écrites pour npm. Sous pnpm, `npx ddd-ts-kit` se lit `pnpm exec ddd-ts-kit` et
+Les commandes sont écrites pour npm. Sous pnpm, que `init` prend sauf si `--package-manager npm`
+est donné, `npx ddd-ts-kit` se lit `pnpm exec ddd-ts-kit`, `npm install` se lit `pnpm install` et
 `npm run` se lit `pnpm run` ; dans un projet pnpm, la CLI les dit ainsi d'elle-même, dans son aide,
 dans ce qu'une commande imprime et dans le correctif d'un refus (la sortie de `--json` reste telle
 qu'écrite). Un *skill* se tape dans Claude Code, le *plugin* installé :
@@ -33,7 +34,7 @@ deux lignes.
 | un nouveau comportement dans un contexte | skill `use-case` : une tranche, le test d'abord |
 | plusieurs comportements, ou une demande du propriétaire avec des critères d'acceptation | `/ddd-ts-kit:story <code>` ([parcours d'une story](story-workflow.fr.md)) |
 | une idée pas encore acceptée | `/ddd-ts-kit:intent` |
-| un nouveau projet, ou un nouveau domaine d'un projet | `/ddd-ts-kit:start` |
+| un nouveau projet, ou une nouvelle partie d'un projet | `/ddd-ts-kit:start` |
 | plusieurs contextes construits en même temps | skill `parallel-work` |
 | aucune nouvelle règle, route, permission, aucun événement ni table : un renommage, une refactorisation dans un contexte, un message, une montée de version d'une dépendance | le changement et les tests qu'il touche, `npx ddd-ts-kit check --changed-since <ref>`, un commit ; ni ligne de tranche, ni *story* |
 
@@ -45,7 +46,7 @@ tape :
 | # | Commande | Laisse |
 |---|---|---|
 | 1 | `/ddd-ts-kit:start We take orders from shops and bill them monthly` | `docs/architecture/plan.md`, puis `discovery.md`, `contexts.md`, le glossaire et la carte des contextes, une étape par tour, chacune close sur votre oui |
-| 2 | `/ddd-ts-kit:bootstrap` (ou `npx ddd-ts-kit init`, `npm install`, `npm run verify`) | le projet, vert avant tout code métier |
+| 2 | `/ddd-ts-kit:bootstrap` (ou `npx ddd-ts-kit init`, `pnpm install`, `pnpm run verify` : `init` sans option prend pnpm) | le projet, vert avant tout code métier |
 | 3 | `npx ddd-ts-kit generate context ordering --classification core --term "Order=A shop's request to buy products" --term "Place=To submit an order"` | `src/contexts/ordering/` et son `CONTEXT.md` avec le glossaire |
 | 4 | `/ddd-ts-kit:plan-slices` | `docs/architecture/slices/<code>.md` : `PlaceOrder` d'abord |
 | 5 | `/ddd-ts-kit:use-case PlaceOrder`, qui lance `generate aggregate ordering Order`, `generate repository ordering Order`, `generate command ordering PlaceOrder --permission order.place --aggregate Order --creates`, `generate route ordering PlaceOrder --method POST --path /orders`, `generate e2e ordering PlaceOrder` | les fichiers, leurs *specs* et leurs *fakes*, et les endroits `TODO(domain)` à remplir |
@@ -123,12 +124,12 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 | `npx ddd-ts-kit story-scope <code>` | le *worktree* d'une *story* sur `story/<code>`, son `.ddd-ts-kit/story.json` et son installation ; les autres *stories* ouvertes et leurs contextes | la première étape de la *skill* story | `.worktrees/<code>` | `npx ddd-ts-kit story <code>` |
 | `npx ddd-ts-kit stories` | les *stories* ouvertes dans les *worktrees* du dépôt et où deux d'entre elles se croisent : les contextes que les deux nomment, les fichiers que les deux changent, ce que la fusion de l'une dans l'autre laisse à régler à la main, le retard de chacune sur son tronc | avant de découper les lignes d'une *story* et avant chaque ligne, après `git fetch` | un texte court, `--json` pour des données ; code de sortie 0 | se tenir à l'écart de ce qu'une autre *story* change, ou consigner laquelle arrive la première |
 | `npx ddd-ts-kit worktree <name>` | le *worktree* de tout travail qui n'est ni une *story* ni un *worker* : `.worktrees/<name>` sur `work/<name>` coupé de `origin/main`, installé | avant d'écrire le code d'un contexte depuis le *checkout* principal du tronc, que la garde refuse dans un projet créé par `init` | le *worktree*, sa branche et son installation | y travailler, *commiter*, ouvrir sa *pull request* |
-| `npx ddd-ts-kit story [<code>] [--gate build\|close]` | les phases d'une *story* et l'étape suivante ; `build` ouvre son code, `close` sa *pull request* | à tout moment dans le *worktree* d'une *story* | un texte court, `--json` pour des données ; code de sortie 1 tant que la barrière n'est pas franchie | faire l'étape suivante |
+| `npx ddd-ts-kit story [<code>] [--gate build\|close]` | les phases d'une *story* et l'étape suivante ; `build` ouvre son code, `close` sa *pull request* | à tout moment dans le *worktree* d'une *story* | un texte court, `--json` pour des données ; code de sortie 1 tant que la porte n'est pas franchie | faire l'étape suivante |
 | `npx ddd-ts-kit digest --base <ref>` | ce que change la branche, pour qui la relit : par contexte, les cas d'usage, les permissions et les rôles qui les détiennent, les routes et leurs codes d'erreur, les événements et les ports ajoutés, modifiés ou retirés depuis la base de fusion ; les nouveaux titres de spec ; les fichiers à relire dans l'ordre de lecture, les fichiers générés à part | à la clôture d'une *story*, dans `## Report` ; en tête de sa *pull request* | une trentaine de lignes de Markdown, `--json` pour des données ; code de sortie 2 hors de git ou sur une référence inconnue | la relecture le lit avant le *diff* |
 | `/ddd-ts-kit:plan-slices` | le travail en tranches verticales, ordonnées, avec leurs commandes de générateur | étape 6, après l'amorçage | `docs/architecture/slices/<code>.md` | `/ddd-ts-kit:use-case` |
 | `npx ddd-ts-kit cited --rows <id> --base origin/main` | les noms que la conception d'une ligne cite comme du code et que le tronc n'a pas : retirés par son historique (avec le commit et ce qui les remplace), refusés par l'arborescence canonique, ou proches d'un nom qu'il a gagné depuis que la ligne a été écrite ; un nom prévu reste muet | avant de construire seul une ligne, avant de committer une revue de conception | une ligne par nom, `--json` pour les données ; code de sortie 0 | construire sur ce que le tronc a, et corriger le document sur le tronc |
 | `npx ddd-ts-kit generate acceptance <story>`, puis `npx ddd-ts-kit acceptance <story> --lock` | la *spec* d'acceptation d'une *story*, un `it.todo` par critère de `docs/architecture/stories/<story>.md`, à écrire en scénarios enveloppés dans `pending(...)` ; le verrou les enregistre, après quoi un scénario ne change qu'avec son critère, et un critère ou un scénario dont les critères n'ont pas changé seulement avec un verdict de l'agent `acceptance-judge` | avant la première ligne de code d'une *story* | `test/acceptance/<story>.acceptance.spec.ts` et son `.lock.json` | `npx ddd-ts-kit acceptance <story> --gate written`, puis les lignes |
-| `npx ddd-ts-kit acceptance [<story>] [--gate written\|passing]` | les scénarios de chaque *story* face à ses lignes et à ses critères : à écrire, en attente, dérivés du verrou, incohérents, et les amendements à valider | avant le code d'une *story* (`written`), avant de la clore (`passing`) | un texte court, `--json` pour des données ; code de sortie 1 tant que la barrière demandée n'est pas franchie | écrire, verrouiller, construire, ou signaler les amendements |
+| `npx ddd-ts-kit acceptance [<story>] [--gate written\|passing]` | les scénarios de chaque *story* face à ses lignes et à ses critères : à écrire, en attente, dérivés du verrou, incohérents, et les amendements à valider | avant le code d'une *story* (`written`), avant de la clore (`passing`) | un texte court, `--json` pour des données ; code de sortie 1 tant que la porte demandée n'est pas franchie | écrire, verrouiller, construire, ou signaler les amendements |
 | `/ddd-ts-kit:use-case <UseCase>` | une tranche de bout en bout, test d'abord | pour chaque ligne des tranches | domaine, gestionnaire, route et *specs*, remplis | `npm run verify` |
 | `npx ddd-ts-kit generate <kind> ...` | un fichier d'un rôle avec sa *spec*, son *fake* et son enregistrement (liste ci-dessous) ; `--module <module>` écrit dans un module du modèle, et est requis dans un contexte qui déclare des modules | chaque fois qu'il faut un fichier d'un rôle, jamais à la main | le fichier et les endroits `TODO(domain)`, `--json` pour la liste | remplir les endroits, puis `todo` |
 | `npx ddd-ts-kit todo [<context>]` | chaque `TODO(domain)`, `TODO(platform)`, `it.todo` et `TODO(review)` restant, dans le code, les pages, les fichiers de `prisma/schema/` (sous le contexte du fichier ou du modèle), les migrations et la configuration à la racine | avant de clore une tranche, une story ou un jalon | des entrées `file:line`, avec leurs seuls premiers mots sous `--brief` | les écrire, puis `npm test` ; régler chaque `TODO(review)` ou l'écarter par `generate adr` avant de clore la story ou le jalon |
@@ -320,20 +321,20 @@ Usage
                   [--validation zod|class-validator|typebox|standard-schema|none]
                   [--di tsyringe|inversify|awilix|nest|manual] [--tests vitest|jest]
                   [--orm drizzle|knex|prisma|typeorm|custom|none] [--database postgres|mysql|sqlite|none]
-                  [--events in-memory|outbox] [--docs-ui swagger|scalar|redoc|none]
-                  [--ci github|gitlab|both|none] [--ci-extras <extra>,...|none]
+                  [--events outbox|in-memory] [--docs-ui swagger|scalar|redoc|none]
+                  [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...]
                   [--authn jwt|keycloak|passport|none] [--authz rbac|abac|rebac|custom]
                   [--broker none|rabbitmq|kafka|nats|redis|custom] [--cache none|redis] [--http-cache none|varnish]
                   [--rpc none|orpc|trpc]
                   [--storage local|s3|none] [--search none|opensearch]
-                  [--audit on|off] [--event-sourcing on|off] [--privacy on|off]
+                  [--audit on|off] [--event-sourcing off|on] [--privacy on|off]
                   [--errors none|sentry] [--logger stdout|pino|winston] [--style declared|explicit] [--assembly barrel|discovery]
                   [--dependencies signature|listed] [--refusals named|factories|classes]
                   [--routes controllers|functions|nest] [--representations negotiated|json] [--forms on|off]
                   [--value-objects throwing|result] [--literals named|free] [--values classes|free] [--tenancy none|shared-table] [--queue database|redis|memory]
                   [--schemas shared|per-route]
-                  [--package-manager npm|pnpm] [--allow-no-outbox "<reason>"] [--import-alias '$<name>/']
-                  [--import-extension none|js] [--sdk] [--agent-profile regulated|none]
+                  [--package-manager pnpm|npm] [--allow-no-outbox "<reason>"] [--import-alias '$<name>/']
+                  [--import-extension none|js] [--sdk] [--agent-profile none|regulated]
                   [--context <name>:<core|supporting|generic>]... [--preset identity]... [--dry-run] [--force] [--diff [--kept]]
   ddd-ts-kit generate <kind> ... [--allow-name] [--local-only] [--dry-run] [--force]     (alias: g)
   ddd-ts-kit generate [<kind>] --help [--json]
@@ -397,6 +398,14 @@ Every command accepts --json (machine-readable output, on one line) and --cwd <d
 ddd-ts-kit <command> --help prints the usage and the notes of that command alone, generate <kind> --help one kind;
 --json gives either as data.
 
+  init             writes a project in the working directory (--cwd <dir>): ddd-ts-kit.config.json, the
+                   platform, package.json and its scripts, the pipeline, the git hooks and the rules of the
+                   coding agents; it creates no git repository (git init comes first) and installs nothing:
+                   a note gives the install command; without a flag it takes the first value of each list
+                   of its usage: Express, zod, tsyringe, Vitest, Drizzle on PostgreSQL, the outbox, JWT and
+                   RBAC, the audit trail and the privacy rules on, local file storage, GitHub Actions and
+                   pnpm; run again, it keeps the stack the config records: a flag that differs from the
+                   record is noted and kept, and --force changes it
   affected         what a pull request has to run: the contexts a change set reaches through the context
                    map (a changed context and the contexts downstream of it), as filters for the test
                    runner and the linter; everything when a shared path changed or without --base;

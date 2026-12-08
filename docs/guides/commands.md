@@ -8,9 +8,11 @@ The order of the moments is the order of the [methodology](methodology.md), whic
 supported path; this page says how to walk it. The last part is the reference of every command
 and flag, generated from the help of the CLI.
 
-Commands are written for npm. On pnpm, `npx ddd-ts-kit` reads `pnpm exec ddd-ts-kit` and
-`npm run` reads `pnpm run`; in a pnpm project the CLI says them that way itself, in its help, in
-what a command prints and in the fix of a refusal (the output of `--json` stays as written). A skill is typed in Claude Code with the plugin installed:
+Commands are written for npm. On pnpm, which `init` takes unless `--package-manager npm` is given,
+`npx ddd-ts-kit` reads `pnpm exec ddd-ts-kit`, `npm install` reads `pnpm install` and `npm run`
+reads `pnpm run`; in a pnpm project the CLI says them that way itself, in its help, in what a
+command prints and in the fix of a refusal (the output of `--json` stays as written). A skill is
+typed in Claude Code with the plugin installed:
 `/ddd-ts-kit:<skill>`; the agent also uses most of them on its own when the situation matches.
 
 ![The six moments of a project in order, start, model the domain, build a slice, before a commit, before a pull request, release and deploy, each with its skills and commands; the next slice loops back to build a slice; connecting two contexts and persistence come inside a slice; a refusal or a kit upgrade can come at any moment](../assets/diagrams/commands-moments.svg)
@@ -41,7 +43,7 @@ The realistic sequence for an order-taking service, each line in the order it is
 | # | Command | Leaves |
 |---|---|---|
 | 1 | `/ddd-ts-kit:start We take orders from shops and bill them monthly` | `docs/architecture/plan.md`, then `discovery.md`, `contexts.md`, the glossary and the context map, one step per turn, each closed on your yes |
-| 2 | `/ddd-ts-kit:bootstrap` (or `npx ddd-ts-kit init`, `npm install`, `npm run verify`) | the project, green before any business code |
+| 2 | `/ddd-ts-kit:bootstrap` (or `npx ddd-ts-kit init`, `pnpm install`, `pnpm run verify`: `init` without a flag takes pnpm) | the project, green before any business code |
 | 3 | `npx ddd-ts-kit generate context ordering --classification core --term "Order=A shop's request to buy products" --term "Place=To submit an order"` | `src/contexts/ordering/` and its `CONTEXT.md` with the glossary |
 | 4 | `/ddd-ts-kit:plan-slices` | `docs/architecture/slices/<code>.md`: `PlaceOrder` first |
 | 5 | `/ddd-ts-kit:use-case PlaceOrder`, which runs `generate aggregate ordering Order`, `generate repository ordering Order`, `generate command ordering PlaceOrder --permission order.place --aggregate Order --creates`, `generate route ordering PlaceOrder --method POST --path /orders`, `generate e2e ordering PlaceOrder` | the files, their specs and fakes, and the `TODO(domain)` places to fill |
@@ -309,20 +311,20 @@ Usage
                   [--validation zod|class-validator|typebox|standard-schema|none]
                   [--di tsyringe|inversify|awilix|nest|manual] [--tests vitest|jest]
                   [--orm drizzle|knex|prisma|typeorm|custom|none] [--database postgres|mysql|sqlite|none]
-                  [--events in-memory|outbox] [--docs-ui swagger|scalar|redoc|none]
-                  [--ci github|gitlab|both|none] [--ci-extras <extra>,...|none]
+                  [--events outbox|in-memory] [--docs-ui swagger|scalar|redoc|none]
+                  [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...]
                   [--authn jwt|keycloak|passport|none] [--authz rbac|abac|rebac|custom]
                   [--broker none|rabbitmq|kafka|nats|redis|custom] [--cache none|redis] [--http-cache none|varnish]
                   [--rpc none|orpc|trpc]
                   [--storage local|s3|none] [--search none|opensearch]
-                  [--audit on|off] [--event-sourcing on|off] [--privacy on|off]
+                  [--audit on|off] [--event-sourcing off|on] [--privacy on|off]
                   [--errors none|sentry] [--logger stdout|pino|winston] [--style declared|explicit] [--assembly barrel|discovery]
                   [--dependencies signature|listed] [--refusals named|factories|classes]
                   [--routes controllers|functions|nest] [--representations negotiated|json] [--forms on|off]
                   [--value-objects throwing|result] [--literals named|free] [--values classes|free] [--tenancy none|shared-table] [--queue database|redis|memory]
                   [--schemas shared|per-route]
-                  [--package-manager npm|pnpm] [--allow-no-outbox "<reason>"] [--import-alias '$<name>/']
-                  [--import-extension none|js] [--sdk] [--agent-profile regulated|none]
+                  [--package-manager pnpm|npm] [--allow-no-outbox "<reason>"] [--import-alias '$<name>/']
+                  [--import-extension none|js] [--sdk] [--agent-profile none|regulated]
                   [--context <name>:<core|supporting|generic>]... [--preset identity]... [--dry-run] [--force] [--diff [--kept]]
   ddd-ts-kit generate <kind> ... [--allow-name] [--local-only] [--dry-run] [--force]     (alias: g)
   ddd-ts-kit generate [<kind>] --help [--json]
@@ -386,6 +388,14 @@ Every command accepts --json (machine-readable output, on one line) and --cwd <d
 ddd-ts-kit <command> --help prints the usage and the notes of that command alone, generate <kind> --help one kind;
 --json gives either as data.
 
+  init             writes a project in the working directory (--cwd <dir>): ddd-ts-kit.config.json, the
+                   platform, package.json and its scripts, the pipeline, the git hooks and the rules of the
+                   coding agents; it creates no git repository (git init comes first) and installs nothing:
+                   a note gives the install command; without a flag it takes the first value of each list
+                   of its usage: Express, zod, tsyringe, Vitest, Drizzle on PostgreSQL, the outbox, JWT and
+                   RBAC, the audit trail and the privacy rules on, local file storage, GitHub Actions and
+                   pnpm; run again, it keeps the stack the config records: a flag that differs from the
+                   record is noted and kept, and --force changes it
   affected         what a pull request has to run: the contexts a change set reaches through the context
                    map (a changed context and the contexts downstream of it), as filters for the test
                    runner and the linter; everything when a shared path changed or without --base;

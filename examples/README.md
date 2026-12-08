@@ -49,7 +49,7 @@ Every step of the method left a document, so the build can be read, and replayed
 | 3 | [contexts.md](scheduling/docs/architecture/contexts.md) | the four contexts, their classification, and the cuts that were rejected |
 | 4 | [before-bootstrap/](scheduling/docs/architecture/before-bootstrap/README.md) | the glossary and the draft context map that the bootstrap consumed |
 | 5 | [plan.md](scheduling/docs/architecture/plan.md) | the decisions taken with the owner, and the `init` command, verbatim |
-| 6 | [slices.md](scheduling/docs/architecture/slices.md) | the backlog: contracts and skeletons first, then one row per use case |
+| 6 | [slices/M1.md](scheduling/docs/architecture/slices/M1.md) | the backlog: contracts and skeletons first, then one row per use case; [slices.md](scheduling/docs/architecture/slices.md) keeps what the milestones share |
 | 7 | [briefings/](scheduling/docs/architecture/briefings/README.md) | what each of the five parallel workers was given |
 | 8 | [demo-transcript.md](scheduling/docs/demo-transcript.md) | after a green gate, a real run against the services of the example |
 

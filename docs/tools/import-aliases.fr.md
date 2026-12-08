@@ -163,7 +163,7 @@ d'un *scope*), `name/` ou `~/` (des noms de *package* possibles), et `$test/`, `
 | `node` (production, `npm start`, l'image Docker) | rien : la sortie ne contient que des chemins relatifs | rien |
 | tsx (`npm run dev`) | `paths`, de lui-même, aussi pour un fichier chargé avec `--import` | rien : le script n'a besoin d'aucune option pour cela |
 | vitest | `paths`, une fois qu'on le lui dit | `resolve: { tsconfigPaths: true }` dans ses configurations (natif dans vite 8, sans *plugin*) |
-| jest | rien de tsconfig | `moduleNameMapper`, les mêmes entrées, chaque motif se terminant comme les imports : `'^@/(.*)$': ['<rootDir>/src/$1.ts', '<rootDir>/src/$1/index.ts']` sous `none` (la source, puis la barrière d'un dossier), `'^@/(.*)\\.js$': '<rootDir>/src/$1.ts'` sous `js`. La cible est toujours la source TypeScript |
+| jest | rien de tsconfig | `moduleNameMapper`, les mêmes entrées, chaque motif se terminant comme les imports : `'^@/(.*)$': ['<rootDir>/src/$1.ts', '<rootDir>/src/$1/index.ts']` sous `none` (la source, puis le *barrel* d'un dossier), `'^@/(.*)\\.js$': '<rootDir>/src/$1.ts'` sous `js`. La cible est toujours la source TypeScript |
 | dependency-cruiser | `paths`, une fois qu'on le lui dit | `tsConfig: { fileName: 'tsconfig.json' }` dans le `.dependency-cruiser.cjs` généré |
 | knip | `paths`, de lui-même | rien |
 | drizzle-kit (`npm run db:generate <what-it-does>`) | `paths`, de lui-même, quand il charge le schéma TypeScript | rien : le script est `ddd-ts-kit drizzle-generate --name`, qui lance `drizzle-kit generate --name` à la racine du projet |
