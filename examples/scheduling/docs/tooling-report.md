@@ -1421,7 +1421,7 @@ read revalidated with an `ETag`, and a write conditioned by `If-Match`.
 | Changed routes | `GET /calendars/:calendarId/days/:day`: `private, max-age=0, must-revalidate` and a strong `ETag`; `PUT /calendars/:calendarId/opening-hours`: `If-Match` optional, 412 `PRECONDITION_FAILED` on a stale version |
 | Every other authenticated route | answers `Cache-Control: no-store` (refusals included), documented in the contract |
 | Purge | `CalendarOpeningHoursSetEventHandler`, before the commit, asks `CacheInvalidation` for `calendar:<id>`; the relay of `main.ts` publishes through `PurgingPublisher` and `VarnishCachePurger` |
-| Infrastructure | a `varnish` service (Varnish 9.1.0) in `docker-compose.yml`, its VCL in `docker/varnish/default.vcl` (the one `init --http-cache varnish` writes, backend port 54300), `VARNISH_URL` and `VARNISH_PORT` in `.env.example` |
+| Infrastructure | a `varnish` service (Varnish 9.1.0) in `docker-compose.yml`, its VCL in `docker/varnish/default.vcl` (the one `init --http-cache varnish` writes, backend port 24300), `VARNISH_URL` and `VARNISH_PORT` in `.env.example` |
 | End to end | `test/e2e/get-opening-hours.e2e.spec.ts`: five specs in process (headers, 304, a purge after the committed command and none for the refused one, 412, 404 kept by nobody), a sixth through Varnish when `VARNISH_URL` is set (a `HIT`, then the new hours after the purge); CI starts Varnish for it |
 
 What the generators left by hand: the query generator wrote a reader port, its in-memory

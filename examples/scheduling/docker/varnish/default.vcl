@@ -12,7 +12,7 @@ import xkey;
 
 backend api {
     .host = "host.docker.internal";
-    .port = "54300";
+    .port = "24300";
 }
 
 # Who may purge without the key: this machine only. Any other address sends the key Varnish was started with

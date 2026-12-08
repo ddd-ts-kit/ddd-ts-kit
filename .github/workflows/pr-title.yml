@@ -27,6 +27,16 @@ jobs:
         with:
           build: 'false'
       - name: The title is a conventional commit subject
+        # The queue squashes a pull request under `<title> (#<number>)`, and that subject is what the
+        # length limit of commitlint.config.mjs is held against there. The pull request is checked
+        # with the same suffix, so a title too long by those few characters fails here, where its
+        # author can shorten it, and not in the queue, which ejects it.
         env:
           TITLE: ${{ github.event.pull_request.title || github.event.merge_group.head_commit.message }}
-        run: printf '%s\n' "${TITLE%%$'\n'*}" | npx --no -- commitlint --verbose
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          subject="${TITLE%%$'\n'*}"
+          if [ -n "$NUMBER" ]; then
+            subject="$subject (#$NUMBER)"
+          fi
+          printf '%s\n' "$subject" | npx --no -- commitlint --verbose

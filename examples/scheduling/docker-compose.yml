@@ -48,7 +48,7 @@ services:
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     ports:
-      - '127.0.0.1:${VARNISH_PORT:-54081}:80'
+      - '127.0.0.1:${VARNISH_PORT:-24081}:80'
     environment:
       # The purges of the API reach it through the published port, from another address: they send this key.
       VARNISH_PURGE_KEY: ${VARNISH_PURGE_KEY:-}

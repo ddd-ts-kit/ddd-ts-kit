@@ -55,12 +55,46 @@ updates:
         patterns:
           - 'typescript'
           - '@typescript/native'
+      # A dependency two groups hold goes to the one Dependabot scores the most specific, not to the
+      # first: a name written in full wins, then a group without patterns, then a pattern with a
+      # wildcard (`pattern_specificity_calculator.rb` of dependabot-core). So the two groups below
+      # took `@vitest/coverage-v8` and `@electric-sql/pglite-socket` out of the groups above, and a
+      # pull request moved one half of a pair whose peers are exact. They leave out what a group
+      # above holds: a pattern added there is added to both lists.
       production-minor:
         dependency-type: production
         update-types: [minor, patch]
+        exclude-patterns:
+          - 'eslint*'
+          - '@eslint/*'
+          - 'typescript-eslint'
+          - '@typescript-eslint/*'
+          - 'knip'
+          - 'dependency-cruiser'
+          - '@electric-sql/pglite'
+          - '@electric-sql/pglite-*'
+          - 'vitest'
+          - '@vitest/*'
+          - '@faker-js/faker'
+          - 'typescript'
+          - '@typescript/native'
       development-minor:
         dependency-type: development
         update-types: [minor, patch]
+        exclude-patterns:
+          - 'eslint*'
+          - '@eslint/*'
+          - 'typescript-eslint'
+          - '@typescript-eslint/*'
+          - 'knip'
+          - 'dependency-cruiser'
+          - '@electric-sql/pglite'
+          - '@electric-sql/pglite-*'
+          - 'vitest'
+          - '@vitest/*'
+          - '@faker-js/faker'
+          - 'typescript'
+          - '@typescript/native'
   - package-ecosystem: github-actions
     directory: /
     schedule:

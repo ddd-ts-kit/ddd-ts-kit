@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 576" width="960" height="576" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
   <title id="title">L'exemple scheduling à l'exécution</title>
-  <desc id="desc">Le script de démo et les specs de bout en bout appellent l'API directement, sur le port 54300. Varnish, sur le port 54081, est une façade facultative qui met en cache les lectures publiques et laisse passer les autres ; une spec lit à travers lui, et le relais de l'outbox le purge par tag après un commit. Le processus API porte le serveur HTTP, le relais de l'outbox et le rattrapage des projections alimentées par l'event store, autour des quatre contextes délimités : scheduling (cœur), identity, notification et analytics. Un processus worker, construit à partir de la même image, exécute les jobs planifiés avec les mêmes contextes. Les deux processus utilisent Keycloak, PostgreSQL, Dragonfly, Jaeger, GlitchTip et MinIO.</desc>
+  <desc id="desc">Le script de démo et les specs de bout en bout appellent l'API directement, sur le port 24300. Varnish, sur le port 24081, est une façade facultative qui met en cache les lectures publiques et laisse passer les autres ; une spec lit à travers lui, et le relais de l'outbox le purge par tag après un commit. Le processus API porte le serveur HTTP, le relais de l'outbox et le rattrapage des projections alimentées par l'event store, autour des quatre contextes délimités : scheduling (cœur), identity, notification et analytics. Un processus worker, construit à partir de la même image, exécute les jobs planifiés avec les mêmes contextes. Les deux processus utilisent Keycloak, PostgreSQL, Dragonfly, Jaeger, GlitchTip et MinIO.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#3d4449"/>
@@ -15,7 +15,7 @@
   <!-- callers and Varnish -->
   <rect x="24" y="92" width="152" height="116" rx="10" fill="#f3f4f5" stroke="#5f6b73" stroke-width="2"/>
   <text x="100" y="116" font-size="16" font-weight="700" fill="#5f6b73" text-anchor="middle">Varnish</text>
-  <text x="100" y="140" font-size="13" fill="#1f2328" text-anchor="middle">facultatif, :54081,</text>
+  <text x="100" y="140" font-size="13" fill="#1f2328" text-anchor="middle">facultatif, :24081,</text>
   <text x="100" y="158" font-size="13" fill="#1f2328" text-anchor="middle">met en cache les</text>
   <text x="100" y="176" font-size="13" fill="#1f2328" text-anchor="middle">lectures publiques,</text>
   <text x="100" y="194" font-size="13" fill="#1f2328" text-anchor="middle">laisse passer les autres</text>
@@ -107,7 +107,7 @@
   <text x="478" y="90" font-size="13" fill="#7a4f9a">PURGE par tag</text>
 
   <!-- what docker compose starts -->
-  <text x="32" y="514" font-size="14" fill="#1f2328">Le script de démo et les specs appellent l'API directement (:54300) ; une spec lit à travers Varnish (:54081).</text>
+  <text x="32" y="514" font-size="14" fill="#1f2328">Le script de démo et les specs appellent l'API directement (:24300) ; une spec lit à travers Varnish (:24081).</text>
   <text x="32" y="536" font-size="14" fill="#1f2328">docker compose démarre toujours PostgreSQL, Dragonfly et Varnish ; un profil ajoute chaque autre service : identity</text>
   <text x="32" y="558" font-size="14" fill="#1f2328">(Keycloak), observability (Jaeger), errors (GlitchTip), files (MinIO), services (le worker, en conteneur).</text>
 </svg>

@@ -1,5 +1,5 @@
 [English](tooling-report.md) · **Français**
-<!-- translation-of: tooling-report.md sha256:caaff98913a0778f -->
+<!-- translation-of: tooling-report.md sha256:e7a1fcb7cfe970f7 -->
 
 # Rapport sur l'outillage
 
@@ -1547,7 +1547,7 @@ privée revalidée avec un `ETag`, et une écriture conditionnée par `If-Match`
 | Routes modifiées | `GET /calendars/:calendarId/days/:day` : `private, max-age=0, must-revalidate` et un `ETag` fort ; `PUT /calendars/:calendarId/opening-hours` : `If-Match` facultatif, 412 `PRECONDITION_FAILED` sur une version périmée |
 | Toutes les autres routes authentifiées | répondent `Cache-Control: no-store` (refus compris), documenté dans le contrat |
 | Purge | `CalendarOpeningHoursSetEventHandler`, avant la validation, demande à `CacheInvalidation` de purger `calendar:<id>` ; le relais de `main.ts` publie à travers `PurgingPublisher` et `VarnishCachePurger` |
-| Infrastructure | un service `varnish` (Varnish 9.1.0) dans `docker-compose.yml`, son VCL dans `docker/varnish/default.vcl` (celui qu'écrit `init --http-cache varnish`, port du backend 54300), `VARNISH_URL` et `VARNISH_PORT` dans `.env.example` |
+| Infrastructure | un service `varnish` (Varnish 9.1.0) dans `docker-compose.yml`, son VCL dans `docker/varnish/default.vcl` (celui qu'écrit `init --http-cache varnish`, port du backend 24300), `VARNISH_URL` et `VARNISH_PORT` dans `.env.example` |
 | Bout en bout | `test/e2e/get-opening-hours.e2e.spec.ts` : cinq *specs* dans le processus (en-têtes, 304, une purge après la commande validée et aucune pour la commande refusée, 412, un 404 qu'aucun cache ne garde), une sixième à travers Varnish quand `VARNISH_URL` est positionnée (un `HIT`, puis les nouvelles heures après la purge) ; la CI démarre Varnish pour elle |
 
 Ce que les générateurs ont laissé à la main : le générateur de requête a écrit un port de lecteur,
