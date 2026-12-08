@@ -40,12 +40,47 @@ updates:
         patterns:
           - 'ddd-ts-kit'
           - '@ddd-ts-kit/*'
+      # Dependabot gives a dependency two groups hold to the one it scores the most specific, and a
+      # group without patterns wins over a pattern with a wildcard: the two groups below would take
+      # `@vitest/coverage-v8` or `@ddd-ts-kit/kernel` out of the groups above and move one half of a
+      # set that moves together. They leave out what a group above holds: a pattern added there is
+      # added to both lists.
       production-minor:
         dependency-type: production
         update-types: [minor, patch]
+        exclude-patterns:
+          - 'eslint*'
+          - '@eslint/*'
+          - 'typescript-eslint'
+          - '@typescript-eslint/*'
+          - '@ddd-ts-kit/eslint-plugin'
+          - 'knip'
+          - 'dependency-cruiser'
+          - '@electric-sql/pglite'
+          - '@electric-sql/pglite-*'
+          - 'vitest'
+          - '@vitest/*'
+          - '@faker-js/faker'
+          - 'ddd-ts-kit'
+          - '@ddd-ts-kit/*'
       development-minor:
         dependency-type: development
         update-types: [minor, patch]
+        exclude-patterns:
+          - 'eslint*'
+          - '@eslint/*'
+          - 'typescript-eslint'
+          - '@typescript-eslint/*'
+          - '@ddd-ts-kit/eslint-plugin'
+          - 'knip'
+          - 'dependency-cruiser'
+          - '@electric-sql/pglite'
+          - '@electric-sql/pglite-*'
+          - 'vitest'
+          - '@vitest/*'
+          - '@faker-js/faker'
+          - 'ddd-ts-kit'
+          - '@ddd-ts-kit/*'
   - package-ecosystem: github-actions
     directory: /
     schedule:
