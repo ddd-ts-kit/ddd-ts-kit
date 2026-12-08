@@ -57,7 +57,7 @@ endroits où un voisin va plus loin :
 - **Le moment du refus.** ai-craftsman-superpowers refuse une violation de couches dans un *hook*
   qui s'exécute avant l'écriture ; les *hooks* Pre Tool Use de Kiro peuvent bloquer un outil, une
   fois que quelqu'un les a écrits. La garde du kit refuse quatre cas précis avant l'écriture (un
-  fichier d'un rôle généré écrit à la main, le code d'une *story* avant sa barrière, une écriture
+  fichier d'un rôle généré écrit à la main, le code d'une *story* avant sa porte, une écriture
   d'un *worker* hors de son contexte, une *spec* verrouillée), et vérifie chaque fichier
   TypeScript et chaque `CONTEXT.md` juste après son écriture, avec les règles qui jugent un
   fichier, puis refuse une fois de s'arrêter tant qu'une erreur demeure.
@@ -84,7 +84,7 @@ breaks a rule », ce que fait ai-craftsman-superpowers et non ce que fait la gar
 retard sur le code : 36 sortes de briques (le générateur en a 42), vingt-deux *skills* et cinq
 agents (le *plugin* a 26 *skills* et 6 agents ; l'index de la documentation dit vingt-cinq), et
 « les neuf étapes » là où `/ddd-ts-kit:start` en conduit sept (la méthodologie en a neuf ; la
-barrière et les documents reviennent à chaque tranche).
+porte et les documents reviennent à chaque tranche).
 
 **La proposition.** Une *pull request* de documentation : la phrase sur la garde réécrite selon
 ce qu'elle fait (elle refuse quatre cas avant l'écriture, vérifie le fichier écrit juste après et

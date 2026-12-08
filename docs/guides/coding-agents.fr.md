@@ -92,7 +92,7 @@ write`, quelle que soit la façon de lancer le kit, script de paquet compris, ou
 de `ddd-ts-kit-baseline.json` : le propriétaire du projet l'écrit,
 dans un terminal), refuse une commande git qui saute les hooks du projet (`--no-verify`, `-n` sur un
 commit, `-c` ou `--config-env` de `core.hooksPath` ou son réglage dans l'environnement,
-`LEFTHOOK=0`, `HUSKY=0`, `LEFTHOOK_EXCLUDE`, `git commit-tree` : les hooks sont la barrière locale du
+`LEFTHOOK=0`, `HUSKY=0`, `LEFTHOOK_EXCLUDE`, `git commit-tree` : les hooks sont la porte locale du
 pipeline ; les mots d'une commande sont lus tels que le *shell* les donne, guillemets ôtés) et, à un sous-agent, un `git config` qui fixe une valeur ou un `git -c` d'une clé qui
 lance une commande dans chaque *checkout* (`core.fsmonitor`, `core.pager`, `core.editor`,
 `core.sshCommand`, un `alias.*`, un pilote *diff*, *merge* ou *filter*, `diff.external`, un
@@ -222,7 +222,7 @@ crée aucune étiquette, et n'extrait ni ne bascule vers une autre branche, ni n
 `-c`, `--orphan`, `--detach`). La même lecture
 du *shell* tient le `domain-test-writer` aux chemins d'un test (une *spec*, le `test/` de la racine
 ou les dossiers de test d'un contexte, et un fichier qu'il nomme : un endroit que seul le *shell*
-connaît lui est refusé), le code d'une *story* à sa barrière
+connaît lui est refusé), le code d'une *story* à sa porte
 de construction, et toute écriture à la main d'un fichier généré ou de la *baseline* par n'importe
 quelle session, chacune par les endroits qu'une commande écrit plutôt que par son texte, dans le
 projet qui possède l'endroit, quel que soit le *checkout* où se tient la session. Ce qu'une

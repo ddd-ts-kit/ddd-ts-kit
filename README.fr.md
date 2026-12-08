@@ -339,7 +339,7 @@ ce dépôt :
 
 - **Testé comme il vous demande de tester.** Chaque pull request tient chaque package à son
   plancher de couverture, et la suite de bout en bout génère de vrais projets, les installe avec
-  npm et avec pnpm et lance toute leur barrière. Chaque nuit, le score de mutation de
+  npm et avec pnpm et lance toute leur porte. Chaque nuit, le score de mutation de
   l'application d'exemple est tenu à son plancher.
 - **Un seul chemin vers `main`.** Un changement est une pull request ; la file de fusion relance
   son pipeline par-dessus le tronc avant qu'elle n'arrive, si bien que `main` n'est jamais une

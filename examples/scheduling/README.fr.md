@@ -530,7 +530,7 @@ ensuite.
    puis les endroits `TODO(domain)` qu'il liste (`npx ddd-ts-kit todo <context>`) ; des *builders*
    et des *fakes*, pas de *mocks*. Ici : cinq *workers* parallèles, munis des
    [briefings](docs/architecture/briefings/README.fr.md).
-8. **Passer la barrière de qualité** (`/ddd-ts-kit:quality-gate`) : `npm run verify` avant chaque
+8. **Passer la porte de qualité** (`/ddd-ts-kit:quality-gate`) : `npm run verify` avant chaque
    fusion.
 9. **Documenter** (`/ddd-ts-kit:document`) : `npm run docs:generate`, commité avec le code. Ici :
    `openapi/`, les [notes d'intégration](docs/integration/README.fr.md) et

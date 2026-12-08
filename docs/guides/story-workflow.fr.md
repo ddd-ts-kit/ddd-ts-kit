@@ -61,7 +61,7 @@ l'intention et le chemin dans le ticket, et `## Origin` porte les deux.
 | 2 | spécification et lignes | `## Acceptance criteria` (`- AC1: ...`), les lignes `US5.01`, ... de `slices/<code>.md` | la session |
 | 3 | une revue de conception de chaque ligne | `docs/architecture/reviews/US5.md`, une section `## #US5.02 ...` par ligne, lue par `architecture-reviewer` | la session |
 | 4 | l'acceptation, avant tout code | `test/acceptance/us5.acceptance.spec.ts` et son verrou | la session |
-| 5 | la barrière de construction : `npx ddd-ts-kit story US5 --gate build` | la garde ouvre le code des contextes | |
+| 5 | la porte de construction : `npx ddd-ts-kit story US5 --gate build` | la garde ouvre le code des contextes | |
 | 6 | construire, ligne par ligne | un commit par ligne, un agent `context-builder` par ligne `slice` | la session |
 | 7 | clore : tronc fusionné dans la branche, revue, `npm run verify`, `acceptance US5 --gate passing` | une branche verte | |
 | 8 | le rapport, puis la *pull request* | `## Report` avec `### Digest` et `### Verification`, le corps de la *pull request* | le responsable du projet, à la revue |
@@ -97,11 +97,11 @@ Tranchée à la revue, une décision resterait enfouie dans le rapport d'une *st
 Acceptée, elle nomme le document vivant qui la porte désormais : la ligne du `CONTEXT.md`, la
 règle et sa *spec*, ou l'enregistrement de décision (un chemin entre accents graves doit
 exister) ; renversée, le commit ou la ligne qui la défait ; ouverte, pourquoi elle attend encore
-et qui la tranche, et la barrière de clôture la liste avec son responsable. Avant la revue, le sort habituel
+et qui la tranche, et la porte de clôture la liste avec son responsable. Avant la revue, le sort habituel
 est ouvert, le responsable nommé ; la *skill* `pull-request` le change en accepté ou renversé à
 mesure que le responsable répond dans les fils, en écrivant la décision là où elle vit
 désormais. Une story dont le *worktree* a été ouvert avant la 0.124.0 (son
-`.ddd-ts-kit/story.json` ne nomme pas `openedWith`) n'est pas retenue : la barrière nomme ses
+`.ddd-ts-kit/story.json` ne nomme pas `openedWith`) n'est pas retenue : la porte nomme ses
 décisions sans sort et la laisse se clore. Une frontière, un nouveau contexte ou un patron de relation ne se décide jamais ainsi : demandé en
 phase 1, ou, quand il apparaît plus tard et que rien de réversible n'existe, la seule raison de
 s'arrêter, avec un rapport qui le dit.
@@ -118,7 +118,7 @@ chargées en phase 3. `story --gate close` refuse une *story* sans ses lignes `F
 l'origine de la *story*. Le rapport clôt la trace par `### Verification` : les dernières lignes
 de `npm run verify`, de l'exécution de l'acceptation et de `story-check`, collées telles que
 l'outillage les a imprimées, et `not verified:` pour ce qui n'a pas pu tourner (un *broker*, un
-fournisseur, une plateforme) ; la barrière de clôture le lit aussi. Le bloc est ce que le
+fournisseur, une plateforme) ; la porte de clôture le lit aussi. Le bloc est ce que le
 [playbook du cycle de vie natif de l'IA d'Anthropic](https://cdn.prod.website-files.com/6889473510b50328dbb70ae6/6aba736348bdf4f08183f463_AI%20Native%20SDLC%20Playbook_designv2%20(1).pdf)
 demande comme preuve de gouvernance : la spécification, ce qui l'a produite et les politiques
 en vigueur, consignées avec elle.
@@ -309,7 +309,7 @@ L'état final du playbook déclenche la passe de conception à la fusion de l'in
 `/ddd-ts-kit:story <code> --headless <intention>` : les phases 1 à 4 sans responsable, chaque
 question dont la réponse change un artefact écrite sous `## Open questions` du fichier de la
 *story* avec son option recommandée prise provisoirement et marquée `(provisional, headless)`,
-les lignes, la revue de conception et l'acceptation écrites et verrouillées, la barrière de
+les lignes, la revue de conception et l'acceptation écrites et verrouillées, la porte de
 construction laissée fermée, et une *pull request* dont le corps est la liste des questions. Le
 responsable du projet répond à la revue ; la *pull request* fusionne avec les réponses écrites
 dans le fichier de la *story*, et la phase de construction part d'elles dans une session qui
