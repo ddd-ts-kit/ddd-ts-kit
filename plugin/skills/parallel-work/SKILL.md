@@ -12,7 +12,10 @@ allowed-tools:
   - Agent
   - SendMessage
   - Bash(npx ddd-ts-kit status)
-  - Bash(npx ddd-ts-kit status --workers)
+  - Bash(npx ddd-ts-kit stories)
+  - Bash(npx ddd-ts-kit worktree *)
+  - Bash(npx ddd-ts-kit doctor --strict)
+  - Bash(npx ddd-ts-kit status *)
   - Bash(npx ddd-ts-kit plan-waves)
   - Bash(npx ddd-ts-kit plan-waves *)
   - Bash(npx ddd-ts-kit story-check *)
@@ -31,9 +34,11 @@ allowed-tools:
   - Bash(npm run docs:generate)
   - Bash(npm run verify)
   - Bash(npm run verify:affected)
+  - Bash(npm run build)
   - Bash(npm ci)
   - Bash(git worktree *)
   - Bash(git status *)
+  - Bash(git push origin work/*)
 ---
 
 # Work in parallel without collisions

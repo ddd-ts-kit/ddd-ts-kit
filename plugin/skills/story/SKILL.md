@@ -14,6 +14,10 @@ allowed-tools:
   - Agent
   - AskUserQuestion
   - Bash(npx ddd-ts-kit *)
+  - Bash(npm run *)
+  - Bash(npm test *)
+  - Bash(git fetch *)
+  - Bash(git log *)
   - Bash(cd * && npx ddd-ts-kit *)
   - Bash(cd * && npm run *)
   - Bash(cd * && npm test *)

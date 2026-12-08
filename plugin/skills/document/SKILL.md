@@ -11,6 +11,7 @@ allowed-tools:
   - Bash(npx ddd-ts-kit docs)
   - Bash(npx ddd-ts-kit docs --check)
   - Bash(npx ddd-ts-kit generate adr *)
+  - Bash(npx ddd-ts-kit depcruise-config --write)
   - Bash(npm run regenerate)
   - Bash(npm run docs:generate)
   - Bash(npm run docs:check)

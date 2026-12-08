@@ -9,7 +9,10 @@ allowed-tools:
   - Edit
   - Bash(npx ddd-ts-kit check *)
   - Bash(npx ddd-ts-kit explain *)
+  - Bash(npx ddd-ts-kit generate *)
   - Bash(npm run lint *)
+  - Bash(npm run lint:fix)
+  - Bash(npm run format)
 ---
 
 # Clean code

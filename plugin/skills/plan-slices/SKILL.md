@@ -16,6 +16,9 @@ allowed-tools:
   - Bash(npx ddd-ts-kit plan-waves *)
   - Bash(npx ddd-ts-kit story-check *)
   - Bash(npx ddd-ts-kit cited *)
+  - Bash(npx ddd-ts-kit generate --help --json)
+  - Bash(npx ddd-ts-kit apply-moves)
+  - Bash(npx ddd-ts-kit acceptance * --gate written)
 ---
 
 # Plan the slices

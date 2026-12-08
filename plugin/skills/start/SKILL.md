@@ -14,6 +14,7 @@ allowed-tools:
   - Agent
   - AskUserQuestion
   - Bash(npx ddd-ts-kit status)
+  - Bash(npx ddd-ts-kit status *)
   - Bash(npx ddd-ts-kit@* drafts-check)
   - Bash(npx ddd-ts-kit@* drafts-check *)
   - Bash(npx ddd-ts-kit list *)
