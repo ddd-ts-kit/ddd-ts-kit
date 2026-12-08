@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:02c62ef3abab8dc0 -->
+<!-- translation-of: CONTRIBUTING.md sha256:c1258e6032a66146 -->
 
 # Contribuer
 
@@ -324,7 +324,10 @@ comparez avec le modèle qu'écrit `claude plugin eval init --bare <name>`.
 changement arrive par une pull request dont le titre est un sujet de commit conventionnel, est
 réduit à un seul commit (squash), et fusionne une fois que le job `gate` de la CI, la
 vérification du titre et l'analyse CodeQL sont passés et que chaque conversation de revue est
-résolue. Activez la fusion automatique et passez à autre chose :
+résolue. Le commit du squash se nomme `<titre> (#<numéro>)` et la limite de 140 caractères vaut
+pour l'ensemble : la vérification du titre compte le suffixe sur la pull request comme le fait la
+file de fusion, ce qui laisse 132 caractères à un titre tant que les pull requests portent quatre
+chiffres. Activez la fusion automatique et passez à autre chose :
 
 ```bash
 gh pr create --fill

@@ -298,7 +298,10 @@ parser, and compare with the template `claude plugin eval init --bare <name>` wr
 `main` is protected: no direct push, no force push, a linear history. A change arrives through
 a pull request whose title is a conventional commit subject, is squashed into one commit, and
 merges once the `gate` job of the CI, the title check and the CodeQL analysis have passed and
-every review conversation is resolved. Enable auto-merge and move on:
+every review conversation is resolved. The squash commit is named `<title> (#<number>)` and the
+limit of 140 characters holds for the whole of it: the title check counts the suffix on the pull
+request as the merge queue does, which leaves 132 characters to a title while pull requests carry
+four digits. Enable auto-merge and move on:
 
 ```bash
 gh pr create --fill
