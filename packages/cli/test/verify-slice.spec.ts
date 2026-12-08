@@ -135,7 +135,7 @@ describe('verify-slice', () => {
     write(root, SERVICE, "export const pricing = 'priced';\n");
     write(root, SPEC, "import { it } from 'vitest';\n\nit('prices', () => undefined);\n");
     write(root, 'Synthèse privée.md', '# Not for the repository\n');
-    write(root, '.idea/workspace.xml', '<project />\n');
+    write(root, '.vscode/settings.json', '{}\n');
 
     const result = cli(root, 'verify-slice', 'billing', '--since', 'main');
     const verification = cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json();
@@ -143,7 +143,7 @@ describe('verify-slice', () => {
     expect(jsonAt(verification, 'toStage')).toEqual([SERVICE, SPEC]);
 
     expect(jsonAt(verification, 'leftOut')).toEqual(
-      expect.arrayContaining(['Synthèse privée.md', '.idea/workspace.xml']),
+      expect.arrayContaining(['Synthèse privée.md', '.vscode/settings.json']),
     );
 
     expect(result.stdout).toContain('left out: changed or new, but not part of the slice; never stage them with it');
