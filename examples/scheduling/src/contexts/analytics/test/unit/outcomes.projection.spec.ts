@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { contextModule, fake } from '@ddd-ts-kit/di';
 import { createTestApplication } from '@ddd-ts-kit/di/tsyringe';
 import type { IntegrationEvent } from '@ddd-ts-kit/kernel/application';
+import { expectOrderIndependence } from '@ddd-ts-kit/testing';
 import { platformTestModule } from '@/platform/composition/platform-test.module';
 import {
   appointmentBookedV1,
@@ -19,6 +20,7 @@ import { FakeOutcomeRegister } from '@/contexts/analytics/test/fakes/outcome-reg
 
 const fact = anAppointmentFact();
 const booked = appointmentBookedV1.create({ ...fact, status: 'booked' }, at('00'));
+const confirmed = appointmentConfirmedV1.create(fact, at('05'));
 const completed = appointmentCompletedV1.create(fact, at('30'));
 
 const FACTS: readonly (readonly [string, IntegrationEvent, string])[] = [
@@ -28,7 +30,7 @@ const FACTS: readonly (readonly [string, IntegrationEvent, string])[] = [
     appointmentBookedV1.create({ ...fact, status: 'requested', confirmBefore: '2026-10-02T10:00:00.000Z' }, at('00')),
     'held',
   ],
-  ['confirmed', appointmentConfirmedV1.create(fact, at('05')), 'held'],
+  ['confirmed', confirmed, 'held'],
   [
     'cancelled by the patient',
     appointmentCancelledV1.create({ ...fact, cancelledBy: 'patient' }, at('10')),
@@ -110,6 +112,19 @@ describe('The outcomes of appointments', () => {
     await application.eventBus.publish([completed, booked]);
 
     expect(await outcomes.get('appointment-1')).toMatchObject({ state: 'completed' });
+  });
+
+  it('end on the same line in every order of the facts, each delivered twice in turn', async () => {
+    await expectOrderIndependence({
+      events: [booked, confirmed, completed],
+      project: async (events) => {
+        const { application, outcomes } = await arrange();
+
+        await application.eventBus.publish(events);
+
+        return outcomes.get('appointment-1');
+      },
+    });
   });
 });
 

@@ -14,7 +14,7 @@ npm i -D @ddd-ts-kit/testing
 
 | Entry | Holds | Imports |
 |---|---|---|
-| `@ddd-ts-kit/testing` | builders, scenarios, `createTestBuses`, `InMemoryRepository`, `earlierVersionOf` | no runner, no library |
+| `@ddd-ts-kit/testing` | builders, scenarios, `createTestBuses`, `InMemoryRepository`, `earlierVersionOf`, `expectOrderIndependence` | no runner, no library |
 | `@ddd-ts-kit/testing/faker` | generated data for builders | `@faker-js/faker` (optional peer) |
 | `@ddd-ts-kit/testing/e2e` | HTTP client, `settled`, `eventually`, `collectEvents`, `pending` | Node only: no HTTP framework, no container |
 | `@ddd-ts-kit/testing/contracts` | contract suites of the kernel ports, `ContractSuite` to write another | the runner you pass |
@@ -416,6 +416,50 @@ class or by the properties that matter), `thenTimeouts([...])`, `thenCancelled([
 `thenEnded()` chain; a failure is an `AssertionError` that reads as the one of a scenario does: a
 sentence, then the commands or the timeouts expected and decided side by side, and where they
 differ, positions counted from 1 (`command 1.invoiceId: expected 'invoice-2', decided 'invoice-1'`).
+
+## Events in any order, and delivered twice
+
+A broker delivers at least once and promises no order across aggregates, so a projection ends on
+the same read model however its events arrive. `expectOrderIndependence` proves it without naming
+each order by hand:
+
+```ts
+import { expectOrderIndependence } from '@ddd-ts-kit/testing';
+
+it('ends on the same line in every order of the facts, each delivered twice in turn', async () => {
+  await expectOrderIndependence({
+    events: [booked, confirmed, completed],
+    project: async (events) => {
+      const { application, outcomes } = await arrange();
+
+      await application.eventBus.publish(events);
+
+      return outcomes.get('appointment-1');
+    },
+  });
+});
+```
+
+`events` are the facts that write the same lines, in the order they happened. `project` delivers
+the list it receives to a new projection over an empty read model and answers what the read model
+keeps, one line or several: here `arrange` starts a test application that holds the projection
+and the fake of its port, an `InMemoryReadModelStore`, as the other tests of the spec do. It is
+called for the order given, then for every order, then for every order with each event delivered
+twice in a row, and what it answers must equal, each time, what it answered for the order given.
+The first delivery that differs fails with an `AssertionError` that names it, each event by its
+place in the order given and its type, and holds both read models as `actual` and `expected`:
+`Delivered as #2 shipping.parcel.sent, #1 shipping.parcel.packed, the events end on another read model than in the order given.`
+Three events are 24 deliveries, four are 120. The law says the orders agree, not on what: a test
+of the order given still asserts the line.
+
+| Helper | Gives |
+|---|---|
+| `everyOrderOf(events)` | every order of the list, the given one first; a `RangeError` over `MOST_EVENTS_IN_EVERY_ORDER`, six events (720 orders, a seventh would make 5040) |
+| `withEachReplayed(events)` | one delivery per event, that event arriving twice in a row, the order kept |
+
+Both serve a reaction that keeps no read model, an integration event handler or a process
+manager: `for (const delivery of everyOrderOf([booked, cancelled]))` delivers each order to new
+fakes, and the test asserts the outcome it expects of all.
 
 ## Refusals
 

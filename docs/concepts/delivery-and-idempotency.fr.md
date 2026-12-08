@@ -1,5 +1,5 @@
 [English](delivery-and-idempotency.md) · **Français**
-<!-- translation-of: delivery-and-idempotency.md sha256:35171dfe0923f118 -->
+<!-- translation-of: delivery-and-idempotency.md sha256:bcd64d73be6632ef -->
 
 # Garanties de livraison et consommateurs idempotents
 
@@ -300,6 +300,12 @@ projection, le même événement livré deux fois, un plus ancien livré en reta
 possède son événement et un autre événement arrivé en premier ; pour un gestionnaire
 d'événement d'intégration, le même événement livré deux fois et un autre fait de l'amont arrivé
 en premier ; pour un gestionnaire de processus, sa fin arrivée avant son début.
+`expectOrderIndependence` de `@ddd-ts-kit/testing` remplit d'un coup les cas d'ordre et de rejeu
+d'une projection : il livre les événements dans chaque ordre, puis chacun deux fois de suite, et
+échoue à la première livraison dont le modèle de lecture diffère de celui sur lequel finit l'ordre
+donné ; `everyOrderOf` et `withEachReplayed` donnent les mêmes livraisons à la *spec* d'un
+gestionnaire ou d'un gestionnaire de processus
+([Des événements dans n'importe quel ordre, et livrés deux fois](../../packages/testing/README.fr.md#des-événements-dans-nimporte-quel-ordre-et-livrés-deux-fois)).
 
 ## Quand un gestionnaire échoue sans cesse
 

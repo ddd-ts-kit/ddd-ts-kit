@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:2e8e04ef67d0c29c -->
+<!-- translation-of: README.md sha256:f3faca44de1a5199 -->
 
 # @ddd-ts-kit/testing
 
@@ -421,6 +421,51 @@ décision sans stockage, sans file d'attente ni bus. `thenIgnored()`, `thenState
 celle d'un scénario : une phrase, puis les commandes ou les échéances attendues et décidées côte à côte,
 et ce qui diffère, les positions comptées à partir de 1
 (`command 1.invoiceId: expected 'invoice-2', decided 'invoice-1'`).
+
+## Des événements dans n'importe quel ordre, et livrés deux fois
+
+Un *broker* livre au moins une fois et ne promet aucun ordre entre agrégats : une projection finit
+donc sur le même modèle de lecture, quelle que soit la façon dont ses événements arrivent.
+`expectOrderIndependence` le prouve sans nommer chaque ordre à la main :
+
+```ts
+import { expectOrderIndependence } from '@ddd-ts-kit/testing';
+
+it('ends on the same line in every order of the facts, each delivered twice in turn', async () => {
+  await expectOrderIndependence({
+    events: [booked, confirmed, completed],
+    project: async (events) => {
+      const { application, outcomes } = await arrange();
+
+      await application.eventBus.publish(events);
+
+      return outcomes.get('appointment-1');
+    },
+  });
+});
+```
+
+`events` sont les faits qui écrivent les mêmes lignes, dans l'ordre où ils se sont produits.
+`project` livre la liste qu'il reçoit à une projection neuve sur un modèle de lecture vide et
+répond ce que le modèle de lecture garde, une ligne ou plusieurs : ici `arrange` démarre une
+application de test qui tient la projection et le *fake* de son port, un `InMemoryReadModelStore`,
+comme le font les autres tests de la *spec*. Il est appelé pour l'ordre donné, puis pour chaque ordre, puis pour chaque
+ordre avec chaque événement livré deux fois de suite, et ce qu'il répond doit être égal, à chaque
+fois, à ce qu'il a répondu pour l'ordre donné. La première livraison qui diffère échoue avec une
+`AssertionError` qui la nomme, chaque événement par sa place dans l'ordre donné et son type, et
+qui porte les deux modèles de lecture dans `actual` et `expected` :
+`Delivered as #2 shipping.parcel.sent, #1 shipping.parcel.packed, the events end on another read model than in the order given.`
+Trois événements font 24 livraisons, quatre en font 120. La loi dit que les ordres s'accordent,
+pas sur quoi : un test de l'ordre donné vérifie toujours la ligne.
+
+| Aide | Donne |
+|---|---|
+| `everyOrderOf(events)` | chaque ordre de la liste, l'ordre donné en premier ; une `RangeError` au-delà de `MOST_EVENTS_IN_EVERY_ORDER`, six événements (720 ordres, un septième en ferait 5040) |
+| `withEachReplayed(events)` | une livraison par événement, cet événement arrivant deux fois de suite, l'ordre gardé |
+
+Les deux servent une réaction qui ne garde aucun modèle de lecture, un gestionnaire d'événement
+d'intégration ou un gestionnaire de processus : `for (const delivery of everyOrderOf([booked, cancelled]))`
+livre chaque ordre à des *fakes* neufs, et le test vérifie le résultat qu'il attend de tous.
 
 ## Refus
 
