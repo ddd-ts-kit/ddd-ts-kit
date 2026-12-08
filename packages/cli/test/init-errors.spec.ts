@@ -19,7 +19,7 @@ describe('init --errors', () => {
   it('records the choice, none unless asked', () => {
     expect(jsonAt(readJson(initProject(), 'ddd-ts-kit.config.json'), 'stack', 'errors')).toBe('none');
     expect(jsonAt(readJson(reported(), 'ddd-ts-kit.config.json'), 'stack', 'errors')).toBe('sentry');
-    expect(cli(initProject(), '--help').stdout).toContain('[--errors none|sentry]');
+    expect(cli(initProject(), 'init', '--help').stdout).toContain('[--errors none|sentry]');
   });
 
   it('refuses a reporter it does not know, and names the ones it does', () => {

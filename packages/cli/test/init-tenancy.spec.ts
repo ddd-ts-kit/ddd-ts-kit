@@ -12,7 +12,7 @@ describe('init --tenancy', () => {
   it('records shared tables, and says nothing of tenancy for a project of one customer', () => {
     expect(jsonAt(readJson(initProject('--tenancy', 'shared-table'), CONFIG), 'stack', 'tenancy')).toBe('shared-table');
     expect(jsonAt(readJson(initProject(), CONFIG), 'stack')).not.toHaveProperty('tenancy');
-    expect(cli(initProject(), '--help').stdout).toContain('[--tenancy none|shared-table]');
+    expect(cli(initProject(), 'init', '--help').stdout).toContain('[--tenancy none|shared-table]');
   });
 
   it('keeps the tenant of each event in the outbox', () => {

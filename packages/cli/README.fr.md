@@ -1,5 +1,9 @@
 [English](README.md) · **Français**
+<<<<<<< HEAD
 <!-- translation-of: README.md sha256:ebb39153eb8658f4 -->
+=======
+<!-- translation-of: README.md sha256:64ff6ba74d6086c8 -->
+>>>>>>> 914de005d (feat(cli): ddd-ts-kit --help prints an index of the commands, each with what it is for, and every command help opens with that line)
 
 # ddd-ts-kit
 
@@ -70,9 +74,9 @@ Chaque commande dans le détail, dans l'ordre de cette page : [init](#init), [ge
 Chaque commande accepte `--json` (sortie lisible par une machine, erreurs comprises, affichée
 sur une ligne sans indentation ; les fichiers JSON que la CLI écrit gardent la mise en page du
 formateur) et `--cwd <dir>`. Les commandes autres que `init` cherchent `ddd-ts-kit.config.json` dans le
-répertoire et ses parents. `ddd-ts-kit --help` affiche toute la référence,
-`ddd-ts-kit <command> --help` (ou `help <command>`) l'usage et les notes de cette seule commande
-(avec `--json`, `{ command, usage, notes }`),
+répertoire et ses parents. `ddd-ts-kit --help` affiche un index, chaque commande avec ce à quoi elle sert en une ligne,
+`ddd-ts-kit <command> --help` (ou `help <command>`) ce à quoi sert cette commande, son usage et ses notes
+(avec `--json`, `{ command, purpose, usage, notes }`),
 et une option qu'une commande ne connaît pas est refusée avec sa ligne d'usage pour correction.
 Codes de sortie : `0` succès, `1` violations, documentation périmée
 ou, sous `--strict`, un *commit* au-delà de ses limites, `2` mauvais usage (le message dit quoi

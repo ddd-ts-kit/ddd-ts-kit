@@ -5,8 +5,8 @@ export const EVERY_COMMAND =
   'Every command accepts --json (machine-readable output, on one line) and --cwd <dir> (project root).';
 
 /**
- * Every command of the CLI and its flags, as `--help` prints them and docs/guides/commands.md shows
- * them: the usage each command declares, in the order of `COMMANDS`.
+ * Every command of the CLI and its flags, as docs/guides/commands.md shows them: the usage each
+ * command declares and its own `--help` prints, in the order of `COMMANDS`.
  */
 export const USAGE = `Usage
 ${COMMANDS.flatMap(({ spec }) => spec.usage)

@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:1c971f4f522c2ae1 -->
+<!-- translation-of: commands.md sha256:359fa885c6d12184 -->
 
 # Quelle commande, quand
 
@@ -274,10 +274,12 @@ tableau ci-dessus).
 
 ## Référence
 
-Chaque commande et chaque option, telles que `npx ddd-ts-kit --help` les affiche. Un test de la
+Chaque commande et chaque option, sur une seule page. Un test de la
 CLI échoue quand une commande ou une option est ajoutée sans que cette partie soit régénérée.
-`npx ddd-ts-kit <command> --help` affiche la partie d'une commande (ses lignes d'usage, sa note et
-les notes de ses options), et `npx ddd-ts-kit generate <kind> --help` un seul genre.
+`npx ddd-ts-kit --help` affiche un index, chaque commande avec ce à quoi elle sert en une ligne,
+moment par moment (environ 5 Ko) ;
+`npx ddd-ts-kit <command> --help` affiche la partie d'une commande (ce à quoi elle sert, ses lignes
+d'usage, sa note et les notes de ses options), et `npx ddd-ts-kit generate <kind> --help` un seul genre.
 
 Codes de sortie : `0` succès ; `1` des violations, une porte non franchie, une documentation
 périmée ; `2` un mauvais usage ou un refus (le message dit quoi faire) ; `3` une commande qui écrit

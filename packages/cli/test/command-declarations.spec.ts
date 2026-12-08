@@ -128,7 +128,7 @@ describe('the usage of a command that does not write it by hand', () => {
     const root = tempDir('declared-usage');
     const usage = 'ddd-ts-kit worktree <name> [--base <ref>] [--branch <name>] [--no-install] [--dry-run]';
 
-    expect(cli(root, 'worktree', '--help').stdout.split('\n')[1]).toBe(`  ${usage}`);
+    expect(cli(root, 'worktree', '--help').stdout.split('\n')[3]).toBe(`  ${usage}`);
     expect(cli(root, 'worktree', '--nope').stderr).toContain(`fix: ${usage}`);
   });
 });

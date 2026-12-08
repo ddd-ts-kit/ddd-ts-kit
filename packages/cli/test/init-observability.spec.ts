@@ -16,7 +16,7 @@ describe('init --logger', () => {
   it('is an option of init, recorded as stack.logger, JSON lines on the standard output unless asked otherwise', () => {
     const root = initProject();
 
-    expect(cli(root, '--help').stdout).toContain('[--logger stdout|pino|winston]');
+    expect(cli(root, 'init', '--help').stdout).toContain('[--logger stdout|pino|winston]');
     expect(jsonAt(readJson(root, 'ddd-ts-kit.config.json'), 'stack', 'logger')).toBe('stdout');
     expect(jsonAt(readJson(initProject('--logger', 'pino'), 'ddd-ts-kit.config.json'), 'stack', 'logger')).toBe('pino');
     expect(initFailure('--logger', 'bunyan').message).toBe('Unknown value "bunyan" for --logger.');

@@ -304,7 +304,7 @@ function read(
   } catch (error) {
     throw new ArgumentsError(
       refusedOption(args, declared, refusing?.for) ?? (error instanceof Error ? error.message : 'Invalid arguments.'),
-      'Run `ddd-ts-kit --help` for the accepted options.',
+      'Run `ddd-ts-kit <command> --help` for the options it accepts.',
     );
   }
 }

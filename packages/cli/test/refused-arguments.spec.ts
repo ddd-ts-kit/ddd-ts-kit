@@ -55,7 +55,7 @@ describe('an option the parser refuses', () => {
   it('names no command when the arguments are read for none', () => {
     expect(refusalOf(() => Arguments.declared(['--bogus'], OPTIONS))).toEqual({
       message: 'Unknown option --bogus.',
-      fix: 'Run `ddd-ts-kit --help` for the accepted options.',
+      fix: 'Run `ddd-ts-kit <command> --help` for the options it accepts.',
       usage: undefined,
     });
   });

@@ -16,7 +16,7 @@ describe('init --http-cache', () => {
       jsonAt(readJson(initProject('--http-cache', 'varnish'), 'ddd-ts-kit.config.json'), 'stack', 'httpCache'),
     ).toBe('varnish');
 
-    expect(cli(initProject(), '--help').stdout).toContain('[--http-cache none|varnish]');
+    expect(cli(initProject(), 'init', '--help').stdout).toContain('[--http-cache none|varnish]');
   });
 
   it('puts Varnish in front of the API: its service, its VCL, its address, the tags of the answers and the purges of the relay', () => {
