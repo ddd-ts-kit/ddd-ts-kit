@@ -1,5 +1,5 @@
 [English](analytics.md) · **Français**
-<!-- translation-of: analytics.md sha256:15d839309da060ee -->
+<!-- translation-of: analytics.md sha256:10c4efc1d76addeb -->
 
 # Consigne : analytics
 
@@ -15,7 +15,7 @@ Périmètre
 - Générateurs que vous pouvez lancer : value-object, entity, domain-event, error, domain-service,
   command, query, route, port, adapter, event-handler, integration-handler, builder, e2e.
 
-Tranches, dans cet ordre (lignes de `docs/architecture/slices.md`, règles sous son tableau) : M1.35,
+Tranches, dans cet ordre (lignes de `docs/architecture/slices/M1.md`, règles sous son tableau) : M1.35,
 M1.36, M1.37. `VerifyOccupancy` et son *job* existent, non remplis ; la *gateway*
 `AppointmentExportGateway` existe, non remplie, sur le contrat de lecture
 `src/contexts/scheduling/published-language/appointment-export.contract.ts`.

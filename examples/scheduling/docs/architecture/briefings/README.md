@@ -17,8 +17,8 @@ worktree each, and the example measures the tooling.
   red because of someone else's unfinished file: look only at errors in your own files, never fix
   or revert a file outside your scope, and read a shared file again right before you edit it.
 - Read first, and only: the agent rules `init` generated at the root of the project (the instruction file and its `rules/` folder), the `CONTEXT.md` of
-  your context, your rows and rules in `docs/architecture/slices.md` (with its table "Permissions
-  and the element they bear on"), then `node scripts/kit.mjs list --json` once. Your procedure is
+  your context, your rows and rules in `docs/architecture/slices/M1.md`, the table "Permissions
+  and the element they bear on" of `docs/architecture/slices.md`, then `node scripts/kit.mjs list --json` once. Your procedure is
   the kit's skills, to read when you reach the matter: `/home/ddd-ts-kit/ddd-ts-kit/plugin/skills/`
   `use-case`, `scaffold` (with `kinds.md`), `testing`, `persistence`, `integration-event`,
   `access-control`, `cross-cutting`. API details: the README of the package concerned under
@@ -43,7 +43,7 @@ worktree each, and the example measures the tooling.
   what does not depend on them and put them in your report, precise enough to be done without
   asking you again. The platform worker is adding, in parallel: a persistent `RelationTupleStore`
   (the port class of `@ddd-ts-kit/auth/rebac`, bound by the platform, in-memory in handler specs),
-  the relationship schema and the combined authorizer described in `slices.md`.
+  the relationship schema and the combined authorizer described in row M1.10 of `slices/M1.md`.
 
 ## Report (the last thing you write, under 400 words, no code)
 

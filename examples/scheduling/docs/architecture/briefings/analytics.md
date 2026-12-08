@@ -13,7 +13,7 @@ Scope
 - Generators you may run: value-object, entity, domain-event, error, domain-service,
   command, query, route, port, adapter, event-handler, integration-handler, builder, e2e.
 
-Slices, in this order (rows of `docs/architecture/slices.md`, rules below its table): M1.35, M1.36,
+Slices, in this order (rows of `docs/architecture/slices/M1.md`, rules below its table): M1.35, M1.36,
 M1.37.
 `VerifyOccupancy` and its job exist, unfilled; the gateway `AppointmentExportGateway` exists,
 unfilled, over the read contract `src/contexts/scheduling/published-language/appointment-export.contract.ts`.

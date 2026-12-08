@@ -1,5 +1,5 @@
 [English](notification.md) · **Français**
-<!-- translation-of: notification.md sha256:a57a4e823e50e9d4 -->
+<!-- translation-of: notification.md sha256:1cd3028838abf319 -->
 
 # Consigne : notification
 
@@ -10,7 +10,7 @@ Périmètre
 - Générateurs que vous pouvez lancer : value-object, entity, domain-event, error, domain-service,
   command, query, route, port, adapter, event-handler, integration-handler, builder, e2e.
 
-Tranches, dans cet ordre (lignes de `docs/architecture/slices.md`, règles sous son tableau) : M1.31,
+Tranches, dans cet ordre (lignes de `docs/architecture/slices/M1.md`, règles sous son tableau) : M1.31,
 M1.32, M1.33, M1.34. Les agrégats `Notification` et `Reminder` existent avec leurs *repositories* ;
 `SendDueReminders` et son *job* existent, non remplis.
 
