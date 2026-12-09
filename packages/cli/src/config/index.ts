@@ -6,7 +6,7 @@ export { KNOWN_STACK_KEYS } from './known-stack-keys';
 export { AGENT_PROFILES } from './agent-profiles';
 export { CI_EXTRAS } from './ci-extras';
 export { ciExtraProblems } from './ci-extra-problems';
-export { CI_UPDATES, type CiUpdates } from './ci-updates';
+export { CI_UPDATES } from './ci-updates';
 export { UPDATE_ROBOT_FILES } from './update-robot-files';
 export { updateRobotOf } from './update-robot-of';
 export { CLASSIFICATIONS } from './classifications';

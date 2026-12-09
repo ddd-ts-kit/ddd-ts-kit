@@ -1,7 +1,7 @@
 import type { Places } from './places';
 
 /** The scripts that only ran another one, each with the script that stays. */
-export const ALIAS_SCRIPTS: Readonly<Record<string, string>> = {
+const ALIAS_SCRIPTS: Readonly<Record<string, string>> = {
   'ci:typecheck': 'typecheck',
   'ci:lint': 'lint',
   'ci:format': 'format:check',
