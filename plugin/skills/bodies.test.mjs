@@ -3,8 +3,11 @@
 // which the body names in one line, "under `stack.<key>: <value>`, read `<file>.md` first", and a session reads on
 // that stack only. What only one situation of the work needs (`quality-gate/merge-trunk.md`, `testing/acceptance.md`...)
 // is kept the same way, named in one line "read `<file>.md` first". These ceilings hold the bodies of the six skills that
-// moved their references out (#557, #669) a little above their size then, counted as `wc -w` counts. Run with
-// `node --test`.
+// moved their references out (#557, #669) a little above their size then, counted as `wc -w` counts, and the three
+// largest bodies, the ones a conductor loads (`parallel-work`, `plan-slices`, `story`), at their size once what one
+// situation needs had moved out (`parallel-work/unattended.md`, `plan-slices/rows-reference.md`, `story/headless.md`,
+// `quality-gate/merge-trunk.md`), rounded up to the next fifty (ADR-0013). A reference file has no ceiling: it is
+// read in its situation only. Run with `node --test`.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,6 +23,9 @@ const CEILINGS = {
   'use-case': 2200,
   'quality-gate': 1600,
   testing: 2150,
+  'parallel-work': 3450,
+  'plan-slices': 1850,
+  story: 2750,
 };
 
 test('the bodies of the skills that keep references beside them stay under their word ceilings', () => {
@@ -31,7 +37,7 @@ test('the bodies of the skills that keep references beside them stay under their
   assert.deepEqual(
     over,
     [],
-    'a body over its ceiling: put what one stack option needs in a reference file beside the skill, named in one line "under `stack.<key>: <value>`, read `<file>.md` first"',
+    'a body over its ceiling: put what one stack option or one situation needs in a reference file beside the skill, named in one line "under `stack.<key>: <value>`, read `<file>.md` first"',
   );
 });
 

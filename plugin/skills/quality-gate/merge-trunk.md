@@ -1,6 +1,6 @@
 # Bring the trunk in
 
-Read when a branch has its rows committed and the trunk moved, before its review and its merge, or when `merge-trunk` stopped.
+Read when a branch has its rows committed and the trunk moved, before its review and its merge, or when `merge-trunk` stopped. Its last sections: a conflict in a registry, a stacked branch, and an exit 3 of `merge-trunk`, of a generator or of a migration, during the build too.
 
 When the rows of a branch are committed, before its review and its merge: bring the trunk into
 the branch with `npx ddd-ts-kit merge-trunk` (`--cwd <worktree>` from outside it), never
@@ -38,3 +38,50 @@ Under the sandbox, a trunk that changes the settings of the project (`.claude/se
 another path the session cannot write is the owner's merge: `merge-trunk` stops with nothing
 changed and exit 3, naming the paths; hand the owner the same command to run from a terminal
 outside the sandbox, and do not merge by hand or reset the worktree.
+
+## Registries the generators fill
+
+The registries between markers (composition root, database schema index, read model tables,
+audited events, job settings, access policies): `merge-trunk` keeps both sides' lines, reads them
+back, and merges the region declaration by declaration where the lines would leave a table, a
+model or a function open or would mix the two sides: a column of one side in a table of the other,
+a table one side removed, a declaration above one it reads. A region the kit merges neither way is
+left as git wrote it, and the report says why.
+
+On Drizzle, a table whose name the trunk exports for another context is listed under its context
+in the schema index (`shippingOrders`), whatever the order of the index and the layout of the
+context on either side (each side read as its commit lays it out), and the report says so, at
+`--continue` when the merge stopped on a conflict. A line naming a tables file the other side moved
+is said, not written again, and the kit then writes no name in that merge. A context left with two
+tables files, one per layout, that declare a name in common gets no line and one sentence saying
+which of the two files keeps each name (the one the trunk's index exports it from, under that name
+or another) and what must hold once they are one file. What the kit does not repair (a table a
+line by hand or a module that is no tables file hides, a name that names another table after the
+merge) the report names, in the dry run too; when a file is not read with certainty it says once
+which names may be shared and who keeps them, with no line to copy, and it gives the lines to
+write by hand when the index cannot be written.
+
+On TypeORM the merge and `init --force` write no name of the index: each name imported twice is
+said once, with its files, and you write the alias, or take out the extra import, by hand.
+
+## Stacked branches
+
+A branch cut from another branch (a second batch of one context, started before the first merged)
+is stacked: when the first merges by squash, its commits are rewritten into one, and a plain merge
+of the trunk into the second replays them as conflicts. `merge-trunk` finds where the first branch
+landed (by patch id, on the branch recorded as its base or any local branch sharing commits) and
+merges from there; when the first branch is gone and nothing proves it, it falls back to an older
+base (more conflicts, never a silent loss) and names the `--since <commit>` to confirm. Without
+`--trunk` it brings in the base of the worker, here the first branch: once that one landed, run it
+with `--trunk origin/main`. `npx ddd-ts-kit status --workers` shows, per worker, where it landed,
+what is ahead and behind, and what `merge-trunk` would leave conflicted now.
+
+## Exit 3: the owner's step
+
+Beside the merge the sandbox cannot write (above), two more commands exit 3 and wait for a person:
+
+- a migration to generate (Prisma, TypeORM) or a spec against a real database, under the sandbox
+  (no setting reaches the database): the owner or the CI runs it;
+- a `generate` or an `init --force` that exits 3 with the schema index under `left` left that
+  index as it stood, to keep a table or a name; its note says what to write, move or restore by
+  hand: hand them to a person with the note, the slice waits for them.

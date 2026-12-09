@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:af5f016c59040ef1 -->
+<!-- translation-of: parallel-work.md sha256:0a3ba535cd4b633f -->
 
 # Travailler en parallèle sans collisions
 
@@ -955,7 +955,7 @@ reste.
 
 Un conducteur lancé par `claude -p` (tâche planifiée, script) n'a personne pour répondre. Le
 brief le dit, nomme la vague à construire et indique si le projet a un dépôt distant ; Claude Code
-n'expose rien d'autre. Le [skill](../../plugin/skills/parallel-work/SKILL.md) tient alors le
+n'expose rien d'autre. Le [skill](../../plugin/skills/parallel-work/unattended.md) tient alors le
 conducteur à cinq règles :
 
 - garder le tour tant qu'un worker tourne. `claude -p` n'attend les agents en arrière-plan que

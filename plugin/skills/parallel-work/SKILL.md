@@ -129,11 +129,11 @@ every tool, never nested in another worktree) on the branch
 writes `.ddd-ts-kit/worker.json` (its context, rows, base and branch) in it,
 runs the clean install of the project in a worktree it creates (`--no-install` leaves it to
 you; a note then says what to run), and prints the briefing of that worker. With that file,
-the guard refuses any write of a `context-builder` agent outside `src/contexts/<context>/`,
-its end-to-end specs and their support in `test/e2e/support/<context>/` (in an acceptance spec, anything but removing `pending(...)`), any generator that writes a shared file, any dependency change, and any
-shell command that writes outside the scope (`sed -i`, `>`, `tee`, `cp`, `mv`, `rm`, or a path
-only the shell knows); code the guard cannot read (inline code, a script, the tests) runs, and a
-file it changed outside the scope stops the worker until it is put back, its scope pinned at its first call (the first command that names its worktree, where several workers have one; the pin then follows the worker, whichever checkout a call starts in); `npx prettier` and a bare `npx biome` are refused too.
+the guard holds a `context-builder` agent to `src/contexts/<context>/`, its end-to-end specs and their support in
+`test/e2e/support/<context>/`: it refuses any write outside, by a tool or by the shell, any generator that writes a
+shared file and any dependency change, and says why (the agent's own instructions list them). The scope is pinned at
+the agent's first call (the first command that names its worktree, where several workers have one), and follows it
+whichever checkout a call starts in. `npx prettier` and a bare `npx biome` are refused too.
 
 Before briefing a worker in a context that already has one, run
 `npx ddd-ts-kit status --workers` from the trunk: it lists each worker (worktree, branch,
@@ -150,7 +150,7 @@ stale `node_modules`, packages of the kit at another version and submodules not 
 | Shared | Touched by | Kept conflict-free by |
 |---|---|---|
 | `ddd-ts-kit.config.json`, `src/main.ts`, `src/platform/**`, `src/apps/**`, `src/shared-kernel/**` | conductor, on the trunk | workers report the need and wait for the trunk |
-| registries the generators fill between markers (composition root, database schema index, read model tables, audited events, job settings, access policies) | generators, run by the conductor | skeleton first; at a merge, `merge-trunk` keeps both sides' lines, reads them back, and merges the region declaration by declaration where they would leave a table, a model or a function open or would mix the two sides: a column of one side in a table of the other, a table one side removed, a declaration above one it reads (in a region merged this way, one the two sides do not agree on is left as one hunk that holds each version whole: both wrote it differently, both added a column to it at one place while one of them added a table below it, one removed it and the other changed it; a region the kit merges neither way is left as git wrote it, and the report says why); on Drizzle, a table whose name the trunk exports for another context is listed under its context in the schema index (`shippingOrders`), whatever the order of the index and the layout of the context on either side (each side read as its commit lays it out; a line naming a tables file the other side moved is said, not written again, and the kit then writes no name in that merge; on Drizzle, a context left with two tables files, one per layout, that declare a name in common gets no line and one sentence saying which of the two files keeps each name (the one the trunk's index exports it from, under that name or another) and what must hold once they are one file), and the report says so, at `--continue` when the merge stopped on a conflict; what the kit does not repair (a table a line by hand or a module that is no tables file hides, a name that names another table after the merge) the report names, in the dry run too; when a file is not read with certainty it says once which names may be shared and who keeps them, with no line to copy, and it gives the lines to write by hand when the index cannot be written; on TypeORM the merge and `init --force` write no name of the index, as before: each name imported twice is said once, with its files, and you write the alias, or take out the extra import, by hand |
+| registries the generators fill between markers (composition root, database schema index, read model tables, audited events, job settings, access policies) | generators, run by the conductor | skeleton first; at a merge, `merge-trunk` keeps both sides' lines and merges the region declaration by declaration; what the two sides do not agree on is left as one hunk that holds each version whole, and what it does not repair its report names: read [merge-trunk.md](../quality-gate/merge-trunk.md), "Registries the generators fill", before resolving one |
 | `<context>.declarations.ts` and the `<layer>.declarations.ts` of each layer, `docs/context-map.md`, `openapi/*`, `docs/integration/*`, `.dependency-cruiser.cjs`, `clients/*` | `npm run regenerate`, a worker's included | a worker regenerates and commits them with its slice; never merged by hand: `merge-trunk` takes the trunk's side and regenerates |
 | `package.json`, the lockfile | conductor | a worker asks for a dependency; `merge-trunk` takes the trunk's lockfile and installs again when the branch changed `package.json` |
 | migrations and their order | conductor | a worker reports the need of a working one, which you generate in its worktree (`db:generate working-<what>`, `migrations/working-<what>` on TypeORM) and commit there; `merge-trunk` replays the drizzle ones of both sides, and `merge-trunk --to-land` gives them their real names before the squash merge |
@@ -204,22 +204,15 @@ nothing new. Run again it commits nothing. It refuses an unknown id, a row of an
 list of `generate` commands in the context of the row (or with `--cwd`, `--force`): run those by
 hand on the branch. The guard refuses it to a sub-agent.
 
-**When an agent stops**, whatever the reason:
-
-1. On a notification "stopped at its N-turn limit", "failed: ... API error", "was stopped", or a
-   report naming an unfinished row: run `npx ddd-ts-kit worker-scope <context> --resume` from
-   the trunk. It reads the worktree (rows committed by their `Slice:` trailer, the files of the
-   row under way, the markers, the last `verify-slice`, the report, the agent) and changes
-   nothing. Never inspect the worktree by hand, never clean or reset it, never relaunch a fresh
-   agent there without the resume briefing.
-2. `next: SendMessage to <id>`: send the printed message as it is, without asking the owner. The
-   agent keeps its history and gets a new turn budget.
-3. `next: launch a new context-builder`, a SendMessage refused, or "Prompt is too long" (run it
-   again with `--fresh`): launch a new `context-builder` with the printed briefing, which holds
-   the row under way only and the files the earlier agent left.
-4. A rate or session limit: wait for the reset, then step 1.
-5. Bounded autonomy: after two stops on one row without a new commit, stop resuming it: split
-   the row in the plan (plan-slices), or ask the owner (unattended: finish it yourself, section 7).
+**When an agent stops**, whatever the reason (a notification "stopped at its N-turn limit", "failed: ... API
+error", "was stopped", or a report naming an unfinished row): run `npx ddd-ts-kit worker-scope <context> --resume`
+from the trunk and do what its `next:` line says, without asking the owner: send the printed message as it is
+(SendMessage; unattended: never by message, section 7), or launch a new `context-builder` with the printed briefing. It reads the worktree and changes
+nothing: never inspect the worktree by hand, never clean or reset it, never relaunch a fresh agent there without
+the resume briefing. On "Prompt is too long", run `worker-scope <context> --resume --fresh` and launch a new
+`context-builder` with the briefing it prints. A rate or session limit: wait for the reset, then resume. After two
+stops on one row without a new commit, stop resuming it: split the row in the plan (plan-slices), or ask the owner
+(unattended: section 7).
 
 A report sorts its needs. A **blocking** one stops that row: do it in your worktree and land it, have the
 worker bring the trunk in (`npx ddd-ts-kit merge-trunk`), then launch the next agent. A working
@@ -279,16 +272,10 @@ second merge can conflict. For each branch:
 4. the other workers bring the trunk into their branch with `merge-trunk` before their next
    slice; a branch reused for its next row does the same, from where its first row landed.
 
-A branch cut from another branch (a second batch of one context, started before the first
-merged) is stacked: when the first merges by squash, its commits are rewritten into one, and a
-plain merge of the trunk into the second replays them as conflicts. `merge-trunk` finds where the
-first branch landed (by patch id, on the branch recorded as its base or any local branch sharing
-commits) and merges from there; when the first branch is gone and nothing proves it, it falls
-back to an older base (more conflicts, never a silent loss) and names the `--since <commit>` to
-confirm. Without `--trunk` it brings in the base of the worker, here the first branch: once that
-one landed, run it with `--trunk origin/main`. `status --workers` shows, per worker, where it landed, what is ahead and behind, and
-what `merge-trunk` would leave conflicted now. Never resolve by taking the trunk's side of a
-whole file.
+A branch cut from another branch (a second batch of one context, started before the first merged) is stacked:
+once the first landed, bring the trunk in with `npx ddd-ts-kit merge-trunk --trunk origin/main`, never a plain
+merge, and read [merge-trunk.md](../quality-gate/merge-trunk.md), "Stacked branches", first. Never resolve by
+taking the trunk's side of a whole file.
 
 A worker never grants a permission to a role: the roles live in `src/platform/auth/roles/`. When
 its report says who holds a new permission, grant it on the trunk in `roles.ts` (by the entry
@@ -300,24 +287,8 @@ to merge the trunk. Remove each worktree once its branch is merged
 
 ## 7. A conductor that runs unattended
 
-The session is unattended (`claude -p`, a scheduled job) when the brief says so or when no one is
-there to answer; nothing else tells it, so a brief that starts such a run states it, the wave to
-build and whether the project has a remote. Then:
-
-- **Keep the turn while a worker runs.** Wait for its notification, or work on the trunk. Ending
-  the turn ends the session: `claude -p` waits for background agents for 10 minutes of idle at most
-  (`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`), `--bare` has none, and what is left stops with its
-  work uncommitted in the worktree.
-- **Never resume a worker by message** (`SendMessage` fails or restarts it without its history):
-  `npx ddd-ts-kit merge-trunk --cwd <worktree>`, then launch a new `context-builder` on the same
-  worktree with the `--fresh` resume briefing (the rows left, what the last one did).
-- **After two stops on one row without a new commit, finish the row yourself** in the worktree,
-  by the rules of its briefing; launch no third worker on it.
-- **Checkpoint.** With a remote and the owner's permission to push, after each merge of a worker
-  push the integration branch (`git push origin work/<plan>`), never the main branch. A restart then
-  loses one worker, not the run. Without that permission, commit after each merge and say in the
-  report that the branch is local.
-- **Stop at the end of the wave** of `plan-waves` you were given, with the report (merged, left, needs),
-  unless the brief names more waves or a time to stop.
+The session is unattended (`claude -p`, a scheduled job) when the brief says so or when no one is there to
+answer. Read [unattended.md](unattended.md) first: keeping the turn while a worker runs, resuming a worker without
+a message, finishing a row yourself, checkpoints, where to stop.
 
 Token rules for everyone: [../start/token-economy.md](../start/token-economy.md).

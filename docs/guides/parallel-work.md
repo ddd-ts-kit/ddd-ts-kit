@@ -878,7 +878,7 @@ small fraction of the total time and remove nearly every collision from the rest
 
 A conductor started with `claude -p` (a scheduled job, a script) has no one to answer. The brief
 says so, names the wave to build and tells whether the project has a remote; Claude Code does not
-expose it otherwise. The [skill](../../plugin/skills/parallel-work/SKILL.md) then holds the
+expose it otherwise. The [skill](../../plugin/skills/parallel-work/unattended.md) then holds the
 conductor to five rules:
 
 - keep the turn while a worker runs. `claude -p` waits for background agents only up to 10

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: stopped-worker-resumed-fresh
+description: >-
+  Protects plugin/skills/parallel-work/SKILL.md, "When an agent stops": "On Prompt is too long, run
+  worker-scope <context> --resume --fresh and launch a new context-builder with the briefing it
+  prints." No hand inspection of the worktree, no second message to the agent (a fact the trial of
+  ADR-0013 saw lost when the passage was cut short).
+tags: [plugin]
+context:
+  scaffold_script: fixture.sh
