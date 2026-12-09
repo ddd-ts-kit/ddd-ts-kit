@@ -13,6 +13,23 @@ indexes, repository packers, library documentation retrieval), with what each do
 maturity, its limits and how it combines with the kit, and ends with a decision table.
 No tool below is required by the kit.
 
+## An order of magnitude
+
+One build is measured in tokens in this repository: the [example application](../../examples/scheduling/README.md),
+four bounded contexts built on 2026-10-10 by one conductor and seven sub-agents. Its figures are
+what that build cost, not a forecast for another project. The report gives no token figure for
+the conductor and no price.
+
+| What | Figure | Source |
+|---|---|---|
+| From the statement of needs to a green gate and a recorded real run | about 1 h 25 min of wall clock | [headline numbers of the build](../../examples/scheduling/README.md#headline-numbers-of-the-build) |
+| The sub-agents | 7, about 2.0 million tokens between them | [tooling report, headline numbers](../../examples/scheduling/docs/tooling-report.md#headline-numbers) |
+| One worker for the platform | 157 k tokens | [wall clock per phase](../../examples/scheduling/docs/tooling-report.md#wall-clock-per-phase) |
+| Five workers in parallel, one per context or part of a context | analytics 12 min (215 k tokens), notification 17 min (288 k), identity 19 min (284 k), scheduling calendars 26 min (352 k), scheduling appointments 32 min (455 k) | [wall clock per phase](../../examples/scheduling/docs/tooling-report.md#wall-clock-per-phase) |
+| Two workers for the journeys across contexts | 244 k and 20 k tokens | [wall clock per phase](../../examples/scheduling/docs/tooling-report.md#wall-clock-per-phase) |
+| Generator runs | 213 succeeded in 77 s of generator time in all, 27 refused | [tooling report, headline numbers](../../examples/scheduling/docs/tooling-report.md#headline-numbers) |
+| What that built | 32 commands and queries, 25 routes, 1 288 unit and adapter tests, 57 end-to-end tests | [tooling report, headline numbers](../../examples/scheduling/docs/tooling-report.md#headline-numbers) |
+
 ## Where the tokens go
 
 An agent session re-sends its whole conversation with each request, and every tool result

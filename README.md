@@ -96,7 +96,9 @@ The agent conducts the first seven of the [nine steps](#start-a-project) one at 
 your decision at each strategic choice. It writes the discovery, the bounded contexts and their
 glossaries under `docs/architecture/` for you to review, then has you run `/ddd-ts-kit:bootstrap`,
 plans the slices and builds them one commit at a time, green on the whole gate at every step. A later session resumes from
-`docs/architecture/plan.md`: the same skill, with no argument.
+`docs/architecture/plan.md`: the same skill, with no argument. An owner who is not a developer reads
+[For the owner](docs/guides/for-the-owner.md): what the agent asks, what a yes closes, and what is
+never asked.
 
 **You need** Node 22.12 or later (the agent runs the CLI through `npx`); git, and `git init` run in
 the directory before the bootstrap, which creates no repository; on Windows, WSL 2: outside it the
@@ -107,6 +109,10 @@ PostgreSQL.
 **It is for** backends in TypeScript, **and not for** a throwaway prototype or a three-table CRUD
 tool, where the first four steps cost more than they return
 ([limits](docs/guides/methodology.md#limits-and-when-not-to-use-it)).
+
+**When something stops you** in that first hour (the hooks, git, WSL, Node, pnpm, Docker, the
+sandbox of the agent): [Troubleshooting](docs/guides/troubleshooting.md) gives the symptom, its
+cause and the command.
 
 The sections below are detail: the nine steps, the [daily path](#after-the-first-slices) once the
 project stands, and [the path without the plugin](#what-the-agent-runs-and-the-path-without-the-plugin),

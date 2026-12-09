@@ -1,5 +1,5 @@
 [English](story-workflow.md) · **Français**
-<!-- translation-of: story-workflow.md sha256:ec3a6f5fff31ecaf -->
+<!-- translation-of: story-workflow.md sha256:abf80f264b2d75c9 -->
 
 # Parcours d'une story : une session par user story
 
@@ -341,6 +341,9 @@ revue, et la vérification par un contexte neuf est sautée, ce que dit le rappo
 
 ## Limites
 
+- Aucun coût d'une *story* n'est mesuré ici. Les chiffres que le dépôt contient, ceux de la
+  construction de l'exemple par un chef d'orchestre et sept sous-agents, sont dans
+  [Un ordre de grandeur](token-economy.fr.md#un-ordre-de-grandeur).
 - La session demande une fois. Une réponse qui se révèle fausse revient par le rapport et la revue
   de la *pull request*, pas au milieu de la *story*.
 - Le juge est un agent, pas le responsable du projet : son verdict est une seconde lecture avant le

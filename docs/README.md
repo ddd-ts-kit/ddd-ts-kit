@@ -127,7 +127,9 @@ limits, and a recommendation by situation.
 | Page | For |
 |---|---|
 | [Methodology](guides/methodology.md) | the end-to-end path from a statement of needs to running code, step by step: the supported path |
+| [For the owner](guides/for-the-owner.md) | the owner who is not a developer: what the agent asks, the yes that closes each step, the criteria to read before they are locked, the decisions `D<n>` and their fate, what is never asked |
 | [Which command, when](guides/commands.md) | the command or skill for each moment of a project, a first feature from zero, and the reference of every command and flag |
+| [Troubleshooting](guides/troubleshooting.md) | symptom, cause, command: what stops a first hour (the hooks of the plugin, git, WSL 2, Node, pnpm, Docker, the sandbox of the agent), each row from a refusal of the kit or a fix of the changelog |
 | [One slice, end to end](guides/first-slice.md) | the request `POST /orders` through the four layers of a generated slice, and its domain and application code once filled |
 | [The plugin for coding agents](guides/coding-agents.md) | installing the plugin in Claude Code, Codex and Copilot, its twenty-six skills, seven agents and hook, and what each host runs |
 | [Composing the kit with other tools](guides/with-other-tools.md) | the kit inside an Nx workspace and beside Superpowers, from real sessions: one Nx project for the kit project, what to work around, which tool reports which import, two sets of agent instructions; which plugin conducts a feature, a plan, a test and a bug, and the section of AGENTS.md that decides it; Spec Kit and BMAD from a whole flow each, and the documents each writes beside those of the kit |
@@ -165,6 +167,8 @@ limits, and a recommendation by situation.
 |---|---|
 | Where does this file go, and what may it import? | the [architecture reference](ARCHITECTURE.md), [2. Canonical tree](ARCHITECTURE.md#2-canonical-tree) and [3. Dependency rules](ARCHITECTURE.md#3-dependency-rules) |
 | Why was this reported, and how do I fix it? | `npx ddd-ts-kit explain <rule-id>`, then [When something is refused](guides/commands.md#when-something-is-refused) |
+| I own the project and I am not a developer: what will I be asked? | [For the owner](guides/for-the-owner.md) |
+| The install, the hooks, git, Docker or the sandbox stops me | [Troubleshooting](guides/troubleshooting.md) |
 | Which command, or which skill, now? | [Which command, when](guides/commands.md) |
 | Does this rule belong in the aggregate, the handler or the schema? | [Invariants, permissions, validation](concepts/invariants-permissions-validation.md) |
 | Why does the generator refuse my name? | [Ubiquitous language](concepts/ubiquitous-language.md): a name comes from the glossary of its context |

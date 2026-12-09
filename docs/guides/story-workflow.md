@@ -317,6 +317,9 @@ review, and the verification by a fresh context is skipped, which the report say
 
 ## Limits
 
+- No cost of a story is measured here. The figures the repository holds, those of the build of
+  the example by one conductor and seven sub-agents, are in
+  [An order of magnitude](token-economy.md#an-order-of-magnitude).
 - The session asks once. An answer that turns out wrong comes back through the report and the
   review of the pull request, not mid-story.
 - The judge is an agent, not the owner: its verdict is a second reading before the lock, and the

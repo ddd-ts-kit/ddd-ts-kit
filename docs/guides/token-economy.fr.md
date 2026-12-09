@@ -1,5 +1,5 @@
 [English](token-economy.md) · **Français**
-<!-- translation-of: token-economy.md sha256:cf135f5a4b300776 -->
+<!-- translation-of: token-economy.md sha256:f74fbe214e19caf9 -->
 
 # Économie de tokens : dépenser moins avec les agents de code
 
@@ -14,6 +14,23 @@ travers un serveur de langage, recherche structurelle et textuelle, index de sym
 empaqueteurs de dépôt, récupération de la documentation des bibliothèques), avec ce que fait
 chacun, sa maturité, ses limites et la façon dont il se combine avec le kit, et se termine par un
 tableau de décision. Aucun outil ci-dessous n'est exigé par le kit.
+
+## Un ordre de grandeur
+
+Une seule construction est mesurée en tokens dans ce dépôt : l'[application d'exemple](../../examples/scheduling/README.fr.md),
+quatre contextes délimités construits le 2026-10-10 par un chef d'orchestre et sept sous-agents.
+Ses chiffres sont ce que cette construction a coûté, pas une prévision pour un autre projet. Le
+rapport ne donne aucun chiffre de tokens pour le chef d'orchestre, et aucun prix.
+
+| Quoi | Chiffre | Source |
+|---|---|---|
+| De l'expression des besoins à une porte verte et une exécution réelle enregistrée | environ 1 h 25 min de durée réelle | [les chiffres clés de la construction](../../examples/scheduling/README.fr.md#les-chiffres-clés-de-la-construction) |
+| Les sous-agents | 7, environ 2,0 millions de tokens à eux tous | [rapport d'outillage, chiffres clés](../../examples/scheduling/docs/tooling-report.fr.md#chiffres-clés) |
+| Un *worker* pour la plateforme | 157 k tokens | [durée réelle par phase](../../examples/scheduling/docs/tooling-report.fr.md#durée-réelle-par-phase) |
+| Cinq *workers* en parallèle, un par contexte ou partie de contexte | analytics 12 min (215 k tokens), notification 17 min (288 k), identity 19 min (284 k), scheduling calendars 26 min (352 k), scheduling appointments 32 min (455 k) | [durée réelle par phase](../../examples/scheduling/docs/tooling-report.fr.md#durée-réelle-par-phase) |
+| Deux *workers* pour les parcours entre contextes | 244 k et 20 k tokens | [durée réelle par phase](../../examples/scheduling/docs/tooling-report.fr.md#durée-réelle-par-phase) |
+| Exécutions des générateurs | 213 réussies en 77 s de temps de générateur au total, 27 refusées | [rapport d'outillage, chiffres clés](../../examples/scheduling/docs/tooling-report.fr.md#chiffres-clés) |
+| Ce que cela a construit | 32 commandes et requêtes, 25 routes, 1 288 tests unitaires et d'adaptateurs, 57 tests de bout en bout | [rapport d'outillage, chiffres clés](../../examples/scheduling/docs/tooling-report.fr.md#chiffres-clés) |
 
 ## Où partent les tokens
 

@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:aa0f6df570edadbf -->
+<!-- translation-of: README.md sha256:5d01dd0503e8bc5a -->
 
 <div align="center">
 
@@ -103,7 +103,10 @@ pour votre décision à chaque choix stratégique. Il écrit la découverte, les
 et leurs glossaires sous `docs/architecture/` pour que vous les relisiez, puis vous fait lancer
 `/ddd-ts-kit:bootstrap`, planifie
 les tranches et les construit un commit à la fois, vert sur toute la porte à chaque étape. Une
-session ultérieure reprend depuis `docs/architecture/plan.md` : la même skill, sans argument.
+session ultérieure reprend depuis `docs/architecture/plan.md` : la même skill, sans argument. Un
+responsable du projet qui n'est pas développeur lit
+[Pour le responsable du projet](docs/guides/for-the-owner.fr.md) : ce que l'agent demande, ce qu'un
+oui clôt, et ce qui n'est jamais demandé.
 
 **Il vous faut** Node 22.12 ou ultérieur (l'agent lance la CLI par `npx`) ; git, et `git init`
 lancé dans le répertoire avant l'amorçage, qui ne crée pas de dépôt ; sous Windows, WSL 2 : hors de
@@ -114,6 +117,10 @@ sur un PostgreSQL en processus.
 **Il est fait pour** des backends en TypeScript, **et pas pour** un prototype jetable ou un outil
 CRUD de trois tables, où les quatre premières étapes coûtent plus qu'elles ne rapportent
 ([limites](docs/guides/methodology.fr.md#limites-et-quand-ne-pas-sen-servir)).
+
+**Quand quelque chose vous arrête** dans cette première heure (les hooks, git, WSL, Node, pnpm,
+Docker, le bac à sable de l'agent) : le [dépannage](docs/guides/troubleshooting.fr.md) donne le
+symptôme, sa cause et la commande.
 
 Les sections qui suivent sont du détail : les neuf étapes, le
 [chemin de tous les jours](#après-les-premières-tranches) une fois le projet debout, et
