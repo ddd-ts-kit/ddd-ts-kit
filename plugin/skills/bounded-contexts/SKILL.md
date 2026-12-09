@@ -16,6 +16,7 @@ allowed-tools:
   - Bash(npx ddd-ts-kit generate module *)
   - Bash(npx ddd-ts-kit move-to-module *)
   - Bash(npx ddd-ts-kit context-layout)
+  - Bash(npx ddd-ts-kit status --boundaries)
 ---
 
 # Find and classify the bounded contexts
@@ -84,6 +85,18 @@ is in one `shared/` folder, never a module name; no layer folder stays at the ro
 
 Once the owner agreed, `npx ddd-ts-kit generate module <context> <module> --purpose "..."` and
 `npx ddd-ts-kit move-to-module <context> <module> <path>...` (a path may be a spec, a fake or a builder; a move that would close a cycle between modules is refused with the file to move along: follow it, `--allow-cycle` is the owner's call; `npx ddd-ts-kit context-layout` moves a project laid out before) (skill `ddd-ts-kit:scaffold`).
+
+## Arriving from a boundary signal
+
+`npx ddd-ts-kit status --boundaries` names this skill on three signals, each a fact to read with
+the owner of the boundary, never a failure. Put the question, wait for the answer, and record it
+in one line under `## Why these boundaries` or `## Rejected cuts` (step 4).
+
+| Signal | The fact | Ask the owner | Outcomes |
+|---|---|---|---|
+| `many-events` | a context consumes five or more integration events of another | do the two speak one language and change together? | one context divided into modules; or two, the events fewer and coarser; or kept, with the reason |
+| `shared-kernel` | the shared kernel holds more source files than the smallest context | which of its concepts has one owner, and is it a context nobody named? | concepts moved to their context; a new context; or kept, each concept co-owned on purpose |
+| `plan-rows` | a context holds three times the rows the others plan | is it one vocabulary, or two growing side by side? | split along the language seam; modules of the model; or kept: a core plans more |
 
 ## 4. Write the artefact
 

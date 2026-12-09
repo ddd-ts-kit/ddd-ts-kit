@@ -42,7 +42,10 @@ the arrangement several specs share (`npx ddd-ts-kit generate test-world <contex
 - Reactions: an integration event handler handled twice changes state once; a job run with
   `application.jobs.runNow` sends its command. The order and replay `it.todo` of a projection,
   a handler or a process are each proven by delivering the events in that order: a field
-  another event set survives, a replay counts once.
+  another event set survives, a replay counts once. A projection proves them all at once:
+  `import { expectOrderIndependence } from '@ddd-ts-kit/testing'`, then
+  `await expectOrderIndependence({ events: [booked, confirmed], project: async (events) => <deliver them to a new world, return the lines kept> })`
+  (`node_modules/@ddd-ts-kit/testing/README.md`, "Events in any order, and delivered twice").
 - No `vi.mock`, `vi.fn`, `vi.spyOn`, no mocking library, no snapshot of whole objects, no
   test of generated boilerplate. `it.each` for the boundaries of a value object.
 - Builder methods are named in the ubiquitous language and go through the aggregate's
