@@ -1,5 +1,5 @@
 [English](story-workflow.md) · **Français**
-<!-- translation-of: story-workflow.md sha256:79c975d0e79b306b -->
+<!-- translation-of: story-workflow.md sha256:ec3a6f5fff31ecaf -->
 
 # Parcours d'une story : une session par user story
 
@@ -297,7 +297,7 @@ l'autre, chacune sur un tronc vert.
 | un agent hors de son contexte | la garde, d'après `.ddd-ts-kit/worker.json` |
 | la même *story* dans deux sessions | `story-scope` |
 | deux *stories* qui changent le même fichier | `stories` ; la garde, au démarrage de la session et à la première écriture d'un tel fichier |
-| une session qui finit avant son rapport | la garde, qui refuse le premier arrêt de chaque étape |
+| une session qui finit avant son rapport | la garde, qui refuse le premier arrêt de chaque étape ; une *story* ouverte avec `story-scope --headless` s'arrête dès que sa barrière de construction est tenue |
 | une ligne faite qui s'est écartée de sa revue de conception, sans compromis listé | `story-check`, qui bloque sur chaque nom que la section cite et que l'arbre n'a pas ; la garde, une fois à l'arrêt de la session, sans bloquer |
 | un *commit* de la *story* qui change une migration ou un conteneur sans son *trailer* `Change: <id>` | `story-check`, qui le liste avec ses fichiers, et bloque dessus sous `agents.profile: regulated` ou avec `--strict` |
 | la *pull request* : chaque ligne faite, aucun scénario en attente, le tronc fusionné, l'origine consignée, chaque `D<n>` avec son sort, le rapport écrit avec sa vérification | `story --gate close` |
@@ -313,7 +313,13 @@ les lignes, la revue de conception et l'acceptation écrites et verrouillées, l
 construction laissée fermée, et une *pull request* dont le corps est la liste des questions. Le
 responsable du projet répond à la revue ; la *pull request* fusionne avec les réponses écrites
 dans le fichier de la *story*, et la phase de construction part d'elles dans une session qui
-relance la *story*. Une frontière, un nouveau contexte ou un patron de relation est écrit comme
+relance la *story*. La session ouvre son *worktree* avec
+`npx ddd-ts-kit story-scope <code> --headless`, qui écrit `"headless": true` dans
+`.ddd-ts-kit/story.json` (`headless` de `story --json`) : la garde laisse cette session
+s'arrêter dès que la barrière de construction est tenue, là où une session suivie est refusée
+jusqu'à son rapport, et refuse toujours son arrêt avant. La marque appartient à l'exécution, pas
+à la *story* : le prochain `story-scope` sans l'option, première étape de la session qui
+construit, écrit le fichier sans elle, et cette session est tenue à son rapport. Une frontière, un nouveau contexte ou un patron de relation est écrit comme
 une question sans option prise : les lignes qui en dépendent attendent le responsable.
 
 `pipeline/github/workflows/intent-to-spec.yml` est le *template* de *workflow* qui l'exécute :

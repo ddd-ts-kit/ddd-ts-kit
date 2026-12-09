@@ -57,9 +57,10 @@ const storyScopes = new Map();
 // The session of a story ends on its report: written once the pull request is open, or with what
 // blocks the story. Refused once for the same step, so that a session that cannot go on still stops.
 // What the refusal asks follows the first phase not met, as the skill does: the owner answers while the
-// specification is not written, and a session run `--headless` stops once the build gate is met. Nothing
-// records that a session is headless (`story.json` holds the story, its base, its kind and its origin),
-// so the refusal says what each kind of session does and leaves the session to know which it is.
+// specification is not written. A story opened with `story-scope --headless` (`headless` of `story --json`,
+// read from `story.json`) is taken by a session nobody attends: it ends once its build gate is met, the
+// pull request of the specification its last step, and is not refused then. The mark goes with the next
+// `story-scope` run without the flag, the first step of the session that builds, which is held to the report.
 export function unfinishedStoryReason(project, input) {
   const story = storyOf(project);
   if (story === undefined || !project.cli) {
@@ -70,25 +71,31 @@ export function unfinishedStoryReason(project, input) {
   if (!report || report.met) {
     return undefined;
   }
+  const skill = fixOf(project) === undefined ? 'story' : 'fix';
+  // A fix has neither questions for an owner nor a headless run.
+  const waiting = skill === 'story' ? phases.phases.find(({ met }) => !met).id : undefined;
+  const headless = skill === 'story' && phases.headless === true;
+  if (headless && waiting === 'built') {
+    return undefined;
+  }
   if (typeof input.stop_hook_active !== 'boolean' && saidOnce(project, input, 'story', phases.next)) {
     return undefined;
   }
   const file = `docs/architecture/stories/${story}.md`;
-  const skill = fixOf(project) === undefined ? 'story' : 'fix';
-  return `ddd-ts-kit: story ${story} is not finished. Next: ${quoted(phases.next)} ${goingOn(skill, phases.phases, file)} If something truly blocks the story, write its \`## Report\` there with what blocks it and every decision taken so far, then stop. The procedure is /ddd-ts-kit:${skill} ${story}, the user's to type: a session that has not loaded it asks for it, then stops.`;
+  return `ddd-ts-kit: story ${story} is not finished. Next: ${quoted(phases.next)} ${goingOn(waiting, headless, file)} If something truly blocks the story, write its \`## Report\` there with what blocks it and every decision taken so far, then stop. The procedure is /ddd-ts-kit:${skill} ${story}, the user's to type: a session that has not loaded it asks for it, then stops.`;
 }
 
-// What a session does instead of ending, by the first phase not met; a fix has neither questions for an
-// owner nor a headless run.
-function goingOn(skill, phases, file) {
+// What a session does instead of ending, by the first phase not met and by who attends it.
+function goingOn(waiting, headless, file) {
   const on = `Go on without asking: a question now is a provisional decision, recorded in ${file}.`;
-  const waiting = skill === 'story' ? phases.find(({ met }) => !met).id : undefined;
-  if (waiting === 'specification') {
-    return `The owner answers at this phase: ask every question in one go, and end the turn only to wait for the answers. In a session run with \`--headless\` nobody answers: write each question under \`## Open questions\` of ${file} with the option taken provisionally, and go on.`;
+  const ends =
+    'The session ends once the acceptance is locked and the pull request of the specification is open, and builds nothing.';
+  if (waiting !== 'specification') {
+    return headless ? `${on} The story was opened with \`--headless\`. ${ends}` : on;
   }
-  return waiting === 'built'
-    ? `${on} In a session run with \`--headless\` the build waits for the owner: once the pull request of the specification is open, stop, and build nothing.`
-    : on;
+  return headless
+    ? `The story was opened with \`--headless\`, nobody answers: write each question under \`## Open questions\` of ${file} with the option taken provisionally, and go on. ${ends}`
+    : 'The owner answers at this phase: ask every question in one go, and end the turn only to wait for the answers.';
 }
 
 // The story of the worktree, by an id the CLI would take.

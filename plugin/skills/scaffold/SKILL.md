@@ -13,6 +13,8 @@ allowed-tools:
   - Bash(npx ddd-ts-kit move-to-module *)
   - Bash(npx ddd-ts-kit check *)
   - Bash(npx ddd-ts-kit list *)
+  - Bash(npx ddd-ts-kit docs)
+  - Bash(npx ddd-ts-kit explain *)
 ---
 
 # Scaffold one file

@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:ebdbc5ccdb897ddf -->
+<!-- translation-of: commands.md sha256:1c971f4f522c2ae1 -->
 
 # Quelle commande, quand
 
@@ -351,7 +351,7 @@ Usage
   ddd-ts-kit worker-scope <context> --resume [--worktree <path> | --branch <name>] [--fresh]
   ddd-ts-kit worker-scope <context> --here [--rows <id,...>] [--base <ref>] [--dry-run]
   ddd-ts-kit prepare-row <id> [--worktree <path>]
-  ddd-ts-kit story-scope <story> [--from <file>] [--kind story|fix] [--base <ref>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
+  ddd-ts-kit story-scope <story> [--from <file>] [--kind story|fix] [--base <ref>] [--worktree <path>] [--branch <name>] [--headless] [--no-install] [--dry-run]
   ddd-ts-kit story [<story>] [--gate build|close]
   ddd-ts-kit stories
   ddd-ts-kit digest --base <ref> [--json]
@@ -700,19 +700,21 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    changes, and a cell that is not a list of generate commands between backquotes in the
                    context of the row (or with --cwd or --force)
   story-scope      the worktree of one story, .worktrees/<story> on story/<story> cut from --base (by default
-                   origin/main from the trunk, else the current branch, refused from the worktree of a
-                   story), its .ddd-ts-kit/story.json ({ story, base, baseCommit, branch, kind, from }) and
+                   origin/main from the trunk, else the current branch, refused from the worktree of a story),
+                   its .ddd-ts-kit/story.json ({ story, base, baseCommit, branch, kind, from, headless }) and
                    its clean install; an existing one is kept and the story resumes there; refused when the
-                   story is open in another worktree, and when a branch of origin, story/<story> in any case
-                   as the last fetch left it, uses the code while the story has no worktree nor local branch
-                   here: take the next free code, or name that branch with --branch when it is yours (a
-                   branch only origin has is cut from its remote copy); names the other open stories and the
-                   contexts their rows change; --kind story (the default) or fix (a story built behind locked
-                   regression specs, listed under ## Regression of its file); --from <file> records where the
-                   story comes from, an intent of docs/architecture/intents/ (refused unless its header says
-                   Status: accepted) or an incident record of docs/architecture/incidents/, and the Next:
-                   line says that the story skill seeds the statement from it while the story file does not
-                   exist
+                   story is open in another worktree, and when a branch of origin, story/<story> in any case as
+                   the last fetch left it, uses the code while the story has no worktree nor local branch here:
+                   take the next free code, or name that branch with --branch when it is yours (a branch only
+                   origin has is cut from its remote copy); names the other open stories and the contexts their
+                   rows change; --kind story (the default) or fix (a story built behind locked regression
+                   specs, listed under ## Regression of its file); --from <file> records where the story comes
+                   from, an intent of docs/architecture/intents/ (refused unless its header says Status:
+                   accepted) or an incident record of docs/architecture/incidents/, and the Next: line says
+                   that the story skill seeds the statement from it while the story file does not exist;
+                   --headless records that nobody attends the session: the guard of the plugin then lets it end
+                   once the acceptance is locked, before the build, and the next story-scope without the flag,
+                   the first step of the session that builds, removes the mark
   worktree         the worktree of any other piece of work, .worktrees/<name> on work/<name> cut from --base
                    (by default origin/main from the trunk, else the current branch), and its clean install
                    unless --no-install; an existing one is kept; .worktrees/ lies in the main checkout,

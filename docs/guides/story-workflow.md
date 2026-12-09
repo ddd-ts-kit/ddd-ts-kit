@@ -276,7 +276,7 @@ share. The pull requests merge one after the other, each on a green trunk.
 | an agent outside its context | the guard, from `.ddd-ts-kit/worker.json` |
 | the same story in two sessions | `story-scope` |
 | two stories that change the same file | `stories`; the guard, at session start and on the first write of such a file |
-| a session that ends before its report | the guard, which refuses the first stop of each step |
+| a session that ends before its report | the guard, which refuses the first stop of each step; a story opened with `story-scope --headless` ends once its build gate is met |
 | a done row that departed from its design review, no compromise listed | `story-check`, which blocks on each name the section cites that the tree lacks; the guard, once at the stop of the session, without blocking |
 | a commit of the story that changes a migration or a container without its `Change: <id>` trailer | `story-check`, which lists it with its files, and blocks on it under `agents.profile: regulated` or with `--strict` |
 | the pull request: every row done, no scenario pending, the trunk merged in, the origin recorded, each `D<n>` with its fate, the report written with its verification | `story --gate close` |
@@ -291,7 +291,12 @@ provisionally and marked `(provisional, headless)`, the rows, the design review 
 acceptance written and locked, the build gate left closed, and a pull request whose body is the
 list of questions. The owner answers in the review; the pull request merges with the answers
 written into the story file, and the build phase starts from them in a session that runs the
-story again. A boundary, a new context or a relationship pattern is written as a question with
+story again. The session opens its worktree with `npx ddd-ts-kit story-scope <code> --headless`,
+which writes `"headless": true` in `.ddd-ts-kit/story.json` (`headless` of `story --json`): the
+guard lets that session end once the build gate is met, where an attended session is refused
+until its report, and still refuses its end before. The mark belongs to the run, not to the
+story: the next `story-scope` without the flag, the first step of the session that builds,
+writes the file without it, and that session is held to its report. A boundary, a new context or a relationship pattern is written as a question with
 no option taken: the rows that depend on it wait for the owner.
 
 `pipeline/github/workflows/intent-to-spec.yml` is the workflow template that runs it: on a pull

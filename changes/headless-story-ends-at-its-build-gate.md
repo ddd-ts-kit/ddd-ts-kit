@@ -1,0 +1,7 @@
+**A story opened with `ddd-ts-kit story-scope <code> --headless` ends where its skill stops: the guard no longer refuses the end of that session once the build gate is met.** Nothing recorded that a session of a story ran with `--headless`, so the guard refused its end once at the moment the `story` skill tells it to stop, before the build, with a sentence for both kinds of session.
+
+- `story-scope --headless` writes `"headless": true` in `.ddd-ts-kit/story.json`, `ddd-ts-kit story <code> --json` answers it as `headless`, and `ddd-ts-kit story` prints a `headless:` line. The `story` skill passes the flag at its phase 0 when it is run with `--headless`.
+- The guard lets a story opened that way end once its specification, rows, design review and locked acceptance are there, the pull request of the specification being its last step. Before that it refuses the end as for any story, and says what a session nobody attends does: the questions go under `## Open questions`, and the session builds nothing. An attended session keeps the refusal it had, without the sentence about `--headless`. A fix has no headless run: the mark changes nothing for it.
+- The mark belongs to the run, not to the story: it is never kept from the file. The next `story-scope` without the flag, which is phase 0 of the session that runs `/ddd-ts-kit:story <code>` again to build, writes `story.json` without it, and that session is held to its report.
+
+The plugin and the CLI go together: a CLI before this version refuses `--headless` on `story-scope`.

@@ -138,6 +138,40 @@ test('a document that names a suppression suppresses nothing, and is not put to 
   }
 });
 
+test('an `any` assertion is put to the owner with the skill to load, prose that says "as any" before a word is not', () => {
+  const root = project();
+  const writing = (content) => ({
+    tool_name: 'Write',
+    tool_input: { file_path: join(root, 'src/contexts/ordering/test/unit/order.spec.ts'), content },
+  });
+  const assertions = [
+    'const order = raw as any;',
+    'const order = (raw) as any',
+    'place(load() as any);',
+    'const order = <Order>raw as any)',
+    'const lines = (raw as any).lines;',
+    'const lines = rows[0] as any[];',
+    'const order = raw! as any as Order;',
+    'const order = {} as any satisfies Order;',
+    'const order = raw\n  as any;',
+    "const order = 'raw' as any, other = 1;",
+  ];
+  for (const content of assertions) {
+    const asked = run('pre-write', writing(content));
+    assert.equal(decision(asked), 'ask', content);
+    assert.match(reason(asked), /adds an `any` assertion\. .*docs\/adr\/ \(skill ddd-ts-kit:deviation\)\./, content);
+  }
+  const prose = [
+    "it('treats a guest as any other customer', () => {});",
+    '// A guest is priced as any customer is.',
+    '// as any reader would expect, the total is rounded once.',
+    "const title = 'counts the same as any of its lines';",
+  ];
+  for (const content of prose) {
+    assert.equal(run('pre-write', writing(content)).output, undefined, content);
+  }
+});
+
 test('a MultiEdit that adds a suppression in one of its edits is put to the project owner', () => {
   const root = project();
   const file = join(root, 'src/contexts/ordering/ordering.module.ts');

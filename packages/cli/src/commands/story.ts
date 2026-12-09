@@ -29,17 +29,33 @@ export const storyCommand = defineCommand({
       readSlices(new Workspace(root, false), { archived: true }) ?? [],
     );
 
+    const headless = openedHeadless(root, story);
+
     const met = phases.filter((phase) => gate === 'close' || phase.gate === 'build').every((phase) => phase.met);
 
     io.out(
       args.json
-        ? stdoutJson({ story, gate: gate ?? null, met, next: phases.find((phase) => !phase.met)?.next ?? null, phases })
-        : formatStoryPhases(story, phases, gate),
+        ? stdoutJson({
+            story,
+            gate: gate ?? null,
+            met,
+            headless,
+            next: phases.find((phase) => !phase.met)?.next ?? null,
+            phases,
+          })
+        : formatStoryPhases(story, phases, { gate, headless }),
     );
 
     return gate !== undefined && !met ? 1 : 0;
   },
 });
+
+/** The worktree is the one of the story, and its last `story-scope` was run with `--headless`. */
+function openedHeadless(root: string, story: string): boolean {
+  const place = readStoryPlace(root);
+
+  return place?.headless === true && place.story.toLowerCase() === story.toLowerCase();
+}
 
 /** The story named, or the one of the worktree. */
 function storyAsked(root: string, named: string | undefined): string {

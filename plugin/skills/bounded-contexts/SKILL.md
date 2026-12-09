@@ -12,6 +12,10 @@ allowed-tools:
   - Edit
   - Agent
   - Bash(npx ddd-ts-kit list *)
+  - Bash(npx ddd-ts-kit generate context *)
+  - Bash(npx ddd-ts-kit generate module *)
+  - Bash(npx ddd-ts-kit move-to-module *)
+  - Bash(npx ddd-ts-kit context-layout)
 ---
 
 # Find and classify the bounded contexts

@@ -21,8 +21,14 @@ export function readStoryPlace(root: string): StoryPlace | undefined {
       kind: raw['kind'] === 'fix' ? 'fix' : 'story',
       ...(typeof raw['from'] === 'string' ? { from: raw['from'] } : {}),
       ...(typeof raw['openedWith'] === 'string' ? { openedWith: raw['openedWith'] } : {}),
+      ...headlessMark(raw),
     };
   } catch {
     return undefined;
   }
+}
+
+/** The mark of a run asked `--headless`, absent from a file that does not hold it as `true`. */
+function headlessMark(raw: Record<string, unknown>): Pick<StoryPlace, 'headless'> {
+  return raw['headless'] === true ? { headless: true } : {};
 }

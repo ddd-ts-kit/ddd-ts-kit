@@ -131,6 +131,31 @@ describe('story-scope', () => {
     expect(installers.calls()).toHaveLength(calls);
   });
 
+  it('records a run asked --headless, says it in `story`, and forgets it at the next run without the flag', () => {
+    const place = (): unknown => JSON.parse(fs.readFileSync(path.join(story, '.ddd-ts-kit/story.json'), 'utf8'));
+
+    expect(cli(root, 'story-scope', 'US5', '--headless', '--dry-run', '--json').json()).toMatchObject({
+      headless: true,
+    });
+
+    expect(place()).not.toHaveProperty('headless');
+
+    const headless = cli(root, 'story-scope', 'US5', '--headless');
+
+    expect(headless.stdout).toContain('headless: the session ends once the acceptance is locked');
+    expect(place()).toMatchObject({ story: 'US5', headless: true });
+    expect(cli(story, 'story', '--json').json()).toMatchObject({ story: 'US5', headless: true });
+    expect(cli(story, 'story', 'US6', '--json').json()).toMatchObject({ story: 'US6', headless: false });
+    expect(cli(story, 'story').stdout).toContain('headless: the session ends once the acceptance is locked');
+
+    const attended = cli(root, 'story-scope', 'US5');
+
+    expect(attended.stdout).not.toContain('headless');
+    expect(place()).not.toHaveProperty('headless');
+    expect(cli(story, 'story', '--json').json()).toMatchObject({ headless: false });
+    expect(cli(story, 'story').stdout).not.toContain('headless');
+  });
+
   it('refuses the same story in a second worktree, and a story cut from the branch of another', () => {
     const elsewhere = cli(root, 'story-scope', 'US5', '--worktree', '../shop-us5-again');
 
