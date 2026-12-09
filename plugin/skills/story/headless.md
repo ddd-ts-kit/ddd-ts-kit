@@ -1,8 +1,8 @@
 # `--headless`: the specification without an owner
 
-Read before phase 0 when `$ARGUMENTS` of the story skill holds `--headless`.
+Read before phase 0 when the story was started with `--headless`.
 
-With `--headless` in `$ARGUMENTS` (a job on the merge of an accepted intent, or a session
+With `--headless` among the arguments of the skill (a job on the merge of an accepted intent, or a session
 nobody attends), nobody answers at phase 1. Run phases 0 to 4 of the skill, with these
 differences: phase 0 is `npx ddd-ts-kit story-scope <code> --headless`, which records in
 `.ddd-ts-kit/story.json` that nobody attends this session; every question that changes an artefact is written under `## Open questions` of

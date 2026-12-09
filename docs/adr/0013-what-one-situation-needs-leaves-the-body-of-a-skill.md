@@ -28,9 +28,9 @@ only.
 
 | Body | Words before | Words after | Ceiling |
 | --- | --- | --- | --- |
-| `parallel-work` | 4,182 | 3,441 | 3,450 |
-| `plan-slices` | 2,416 | 1,849 | 1,850 |
-| `story` | 3,001 | 2,728 | 2,750 |
+| `parallel-work` | 4,182 | 3,447 | 3,450 |
+| `plan-slices` | 2,416 | 1,848 | 1,850 |
+| `story` | 3,001 | 2,741 | 2,750 |
 
 The `fix` skill still reads sections 0, 8 and "While working" of the `story` body. A
 `story/shared.md` holding the three was not written: the story needs them at every run, so its
@@ -39,8 +39,10 @@ words in a session of `fix`.
 
 ## Why
 
-Trialled as [ADR-0010](0010-a-change-of-the-plugin-is-trialled-before-it-is-kept.md) asks, the
-plugin before the change against the plugin after it. Twelve situations a conductor meets were
+Trialled before against after, the plugin before the change against the plugin after it, but
+short of what [ADR-0010](0010-a-change-of-the-plugin-is-trialled-before-it-is-kept.md) asks: it
+wants two runs per arm at least, and nine of the twelve situations below had one run per arm;
+only the three where the arms differed had three. Twelve situations a conductor meets were
 written with the facts a right answer states, before any edit: ten whose answer lives in a
 passage that moved or was cut short (a registry two workers changed, a hunk `merge-trunk` left,
 a refusal of the guard, a stopped agent, a stacked branch, a run nobody attends, a refusal of
@@ -61,10 +63,15 @@ against the facts, strictly; a situation where the arms differed was run twice m
 The first wording lost two facts, both in passages cut short, none in a passage that moved to a
 file: that the guard refuses `npx prettier` and a bare `npx biome` to a worker, and that after
 "Prompt is too long" a new `context-builder` is launched with the briefing `--fresh` prints.
-Both sentences went back into the body (twenty words), and the two situations, run until each
+Both sentences went back into the body (twenty words; a review after the trial added a few more to the three bodies, untrialled, and the counts above are the final ones), and the two situations, run until each
 arm had three runs, stated every fact in every run of the wording kept. The one fact the plugin before the
 change missed (never resolve a stacked branch by taking the trunk's side of a whole file) was
 missed in one run of three, and in none of three after.
+
+The two facts the first wording lost are held by two cases of the eval suite, so that a later
+wording cannot lose them silently: `plugin/evals/worker-formatter-refusal-stands` and
+`plugin/evals/stopped-worker-resumed-fresh`. Each grants no shell, and each run once in both arms
+of `claude plugin eval` scored 1.0 with the plugin, 0 and 0.33 without it.
 
 In every situation whose passage moved, the session read the file the body names, on the first
 run. The whole trial was 42 sessions and 4.14 USD.
@@ -74,13 +81,13 @@ run. The whole trial was 42 sessions and 4.14 USD.
 - A session that meets one of these situations pays one more turn to read the file: over the
   twelve sessions the input tokens rose by 29 percent (the turn reads the conversation again,
   from the cache) and the cost by two cents. The saving is on the other
-  path, the one every run takes: 741, 567 and 273 words fewer each time the body loads.
-- `merge-trunk.md` grows from 672 to 1,291 words, read when a merge stops.
+  path, the one every run takes: 735, 568 and 260 words fewer each time the body loads.
+- `merge-trunk.md` grows from 672 to 1,305 words, read when a merge stops.
 - A pointer that does not say when to read its file is a passage lost: the trial held each
   pointer on one run or three of one model. It does not show that a long session, with the
   body far behind it, still follows them.
 - A body at its ceiling refuses the next sentence until another one leaves: `parallel-work` is
-  nine words under its own.
+  three words under its own.
 
 ## What would reverse it
 

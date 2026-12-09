@@ -5,7 +5,7 @@ name: Agent evals
 # on request only (the Actions tab, "Run workflow"), and only once the secret ANTHROPIC_API_KEY
 # exists; without it the job says so and ends green. Each case is a full Claude Code session, run
 # twice (with the plugin and without, the baseline arm) and `--runs` times (3 by default, 1 here):
-# the twenty-three cases of the suite are 46 sessions per run, 138 with the default runs, and a
+# the twenty-five cases of the suite are 50 sessions per run, 150 with the default runs, and a
 # nightly run would be as many each night. CONTRIBUTING.md says how to write a case and
 # how a maintainer runs one locally on their own credential.
 on:

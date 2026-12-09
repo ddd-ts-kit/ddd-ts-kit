@@ -207,7 +207,7 @@ hand on the branch. The guard refuses it to a sub-agent.
 **When an agent stops**, whatever the reason (a notification "stopped at its N-turn limit", "failed: ... API
 error", "was stopped", or a report naming an unfinished row): run `npx ddd-ts-kit worker-scope <context> --resume`
 from the trunk and do what its `next:` line says, without asking the owner: send the printed message as it is
-(SendMessage), or launch a new `context-builder` with the printed briefing. It reads the worktree and changes
+(SendMessage; unattended: never by message, section 7), or launch a new `context-builder` with the printed briefing. It reads the worktree and changes
 nothing: never inspect the worktree by hand, never clean or reset it, never relaunch a fresh agent there without
 the resume briefing. On "Prompt is too long", run `worker-scope <context> --resume --fresh` and launch a new
 `context-builder` with the briefing it prints. A rate or session limit: wait for the reset, then resume. After two

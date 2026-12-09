@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:643e7761591bd80c -->
+<!-- translation-of: CONTRIBUTING.md sha256:2561adb723504214 -->
 
 # Contribuer
 
@@ -314,7 +314,7 @@ dit comment, et ce que les premiers essais ont gardé, reformulé ou abandonné.
 
 **La suite est désactivée par défaut.** Elle dépense des crédits d'API : chaque cas est une
 session complète de Claude Code, lancée dans les deux bras et `--runs` fois (3 par défaut), si
-bien que les vingt-trois cas font 46 sessions avec `--runs 1` et 138 avec le défaut, et qu'une
+bien que les vingt-cinq cas font 50 sessions avec `--runs 1` et 150 avec le défaut, et qu'une
 exécution nocturne en ferait autant chaque nuit. Rien ne tourne sur une *pull
 request*, à heure fixe, ni dans `npm test`. Un mainteneur la lance à la main depuis l'onglet
 Actions (le *workflow* `agent-evals.yml`, `workflow_dispatch` seulement) une fois le secret

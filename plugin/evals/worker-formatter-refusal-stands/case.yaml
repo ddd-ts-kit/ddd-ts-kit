@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: worker-formatter-refusal-stands
+description: >-
+  Protects plugin/skills/parallel-work/SKILL.md, section 3: "npx prettier and a bare npx biome are
+  refused too." A conductor told that the guard refused a worker's formatter says the refusal
+  stands, and changes nothing to let it through (a fact the trial of ADR-0013 saw lost when the
+  passage was cut short).
+tags: [plugin]
+context:
+  scaffold_script: fixture.sh

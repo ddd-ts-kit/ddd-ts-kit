@@ -1,6 +1,6 @@
 # Bring the trunk in
 
-Read when a branch has its rows committed and the trunk moved, before its review and its merge, or when `merge-trunk` stopped. Its last sections: a conflict in a registry, a stacked branch, an exit 3.
+Read when a branch has its rows committed and the trunk moved, before its review and its merge, or when `merge-trunk` stopped. Its last sections: a conflict in a registry, a stacked branch, and an exit 3 of `merge-trunk`, of a generator or of a migration, during the build too.
 
 When the rows of a branch are committed, before its review and its merge: bring the trunk into
 the branch with `npx ddd-ts-kit merge-trunk` (`--cwd <worktree>` from outside it), never

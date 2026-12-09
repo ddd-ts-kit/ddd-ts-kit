@@ -93,12 +93,12 @@ is read as before; `npx ddd-ts-kit apply-moves` splits it):
   names its permission or `--public`. A read that takes criteria, a scope or a page is named
   `Search...`, never `List...` (`naming/search-not-list`: the generator refuses `List...`).
 - A command adds `--term "<Term>=<meaning>"` for a word of its name the glossary does not define,
-  when its kind is held to the glossary; in a context divided into modules
-  (`contexts.<name>.modules` of `ddd-ts-kit.config.json`), each row names its module and its
-  commands carry `--module <module>`, a row that serves two modules being split. Which kinds take
-  neither, the order of the commands inside a row, a row that erases a person or sits on an
-  event-sourced context: read [rows-reference.md](rows-reference.md) before writing such a row,
-  and when `plan-waves` refuses one.
+  when its kind is held to the glossary (`heldToGlossary` of `generate --help --json`); in a
+  context divided into modules (`contexts.<name>.modules` of `ddd-ts-kit.config.json`), each row
+  names its module, one per row, and its commands carry `--module <module>` when their kind takes
+  it (`writesInModules`). The kinds listed, the order of the commands inside a row, a row that
+  erases a person or sits on an event-sourced context: read [rows-reference.md](rows-reference.md)
+  before writing such a row, and when `plan-waves` refuses one.
 - `--grant <role>` is written only when `stack.authz` is `rbac`. On `rebac` or `abac` the right
   is decided by the relationship schema or a policy, never by `--grant`: the generator refuses it.
 - `Context` is a context of the project; `platform` (the work of `src/platform/`) and `all` (a slice
@@ -145,7 +145,7 @@ least one scenario: a row no client can observe is a `skeleton` or a `contract`.
 
 Then run `npx ddd-ts-kit plan-waves`, and commit the plan only once it exits 0. It refuses a cycle
 in `Depends on`, an id no row carries and a row without owner, then replays the generator commands
-of the rows in a copy of the project, in the order of the waves, and refuses, with exit 1 and the
+of the rows in a copy of the project and refuses, with exit 1 and the
 fix printed under the row, each name the glossary of its context does not define and each command
 the generator refuses or that builds on a file of a row it does not wait for. Fix the row as it
 says: the `--term` it names added to that row, or to a row it depends on, rather than a rename

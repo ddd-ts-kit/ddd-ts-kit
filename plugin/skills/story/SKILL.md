@@ -179,8 +179,10 @@ plugin builds each row itself with skill `ddd-ts-kit:use-case`.
 
 1. Bring the trunk in: commit, `git fetch`, then `npx ddd-ts-kit merge-trunk --trunk <base>`,
    resolve what it stops on keeping both sides, `--continue` (skill `ddd-ts-kit:quality-gate`,
-   `merge-trunk.md`); on exit 3, here or from a `generate` or a migration, hand the owner the command it
-   prints and wait (`merge-trunk.md`, "Exit 3: the owner's step").
+   [merge-trunk.md](../quality-gate/merge-trunk.md)). On exit 3, wait for a person (same file,
+   "Exit 3: the owner's step"): the owner runs the merge it prints; the owner or the CI, a
+   migration or a spec on a real database; a `generate` or an `init --force` with the schema index
+   under `left` prints what to write by hand.
 2. The `architecture-reviewer` agent on the branch (`--changed-since <base>`): blocking findings
    fixed, the others settled or written as the `TODO(review)` line the reviewer gives, and each
    line it gives for `## Mistakes seen here` of `AGENTS.md` (the rule of two) committed in this
@@ -228,9 +230,9 @@ the failing checks under the rules of this story, and never force-pushes.
 
 ## `--headless`: the specification without an owner
 
-With `--headless` in `$ARGUMENTS` (a job on the merge of an accepted intent, or a session nobody
-attends), nobody answers at phase 1: read [headless.md](headless.md) before phase 0. Phases 0 to 4
-only, each question written as open with its option taken provisionally, no code.
+With `--headless` in `$ARGUMENTS`, nobody answers at phase 1: read [headless.md](headless.md)
+before phase 0. Phases 0 to 4 only, each question written as open with its option taken
+provisionally, no code.
 
 ## While working
 

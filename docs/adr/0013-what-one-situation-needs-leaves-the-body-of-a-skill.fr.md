@@ -1,5 +1,5 @@
 [English](0013-what-one-situation-needs-leaves-the-body-of-a-skill.md) · **Français**
-<!-- translation-of: 0013-what-one-situation-needs-leaves-the-body-of-a-skill.md sha256:bc31a18919d8ff7b -->
+<!-- translation-of: 0013-what-one-situation-needs-leaves-the-body-of-a-skill.md sha256:25eef02544b8b0ee -->
 
 # ADR-0013 : ce dont une seule situation a besoin sort du corps d'une *skill*, et les trois plus gros corps reçoivent un plafond
 
@@ -31,9 +31,9 @@ il n'est lu que dans sa situation.
 
 | Corps | Mots avant | Mots après | Plafond |
 | --- | --- | --- | --- |
-| `parallel-work` | 4 182 | 3 441 | 3 450 |
-| `plan-slices` | 2 416 | 1 849 | 1 850 |
-| `story` | 3 001 | 2 728 | 2 750 |
+| `parallel-work` | 4 182 | 3 447 | 3 450 |
+| `plan-slices` | 2 416 | 1 848 | 1 850 |
+| `story` | 3 001 | 2 741 | 2 750 |
 
 La *skill* `fix` lit toujours les sections 0, 8 et « While working » du corps de `story`. Un
 `story/shared.md` qui tiendrait les trois n'a pas été écrit : la story en a besoin à chaque
@@ -42,11 +42,13 @@ paierait une lecture de plus pour épargner des mots à une session de `fix`.
 
 ## Pourquoi
 
-Essayé comme le demande l'[ADR-0010](0010-a-change-of-the-plugin-is-trialled-before-it-is-kept.fr.md),
-le *plugin* d'avant le changement contre celui d'après. Douze situations que rencontre un chef
+Essayé avant contre après, le *plugin* d'avant le changement contre celui d'après, mais en deçà
+de ce que demande l'[ADR-0010](0010-a-change-of-the-plugin-is-trialled-before-it-is-kept.fr.md) :
+elle veut au moins deux exécutions par bras, et neuf des douze situations ci-dessous n'en ont eu
+qu'une par bras ; seules les trois où les bras différaient en ont eu trois. Douze situations que rencontre un chef
 d'orchestre ont été écrites avec les faits qu'énonce une bonne réponse, avant toute
 modification : dix dont la réponse se trouve dans un passage déplacé ou raccourci (un registre
-changé des deux côtés d'une fusion, un bloc que `merge-trunk` a laissé, un refus de la garde, un agent
+que deux *workers* ont changé, un bloc que `merge-trunk` a laissé, un refus de la garde, un agent
 arrêté, une branche empilée, une exécution que personne ne suit, un refus de `plan-waves`, une
 ligne dans un contexte à modules, une sortie 3, une story sous `--headless`), et deux témoins
 dont la réponse reste dans un corps. Chacune a été posée aux deux *plugins* dans un dépôt vide
@@ -66,11 +68,17 @@ ont été notées à la main contre les faits, strictement ; une situation où l
 La première rédaction a perdu deux faits, tous deux dans des passages raccourcis, aucun dans un
 passage déplacé vers un fichier : que la garde refuse `npx prettier` et un `npx biome` nu à un
 agent, et qu'après « Prompt is too long » un nouveau `context-builder` est lancé avec la consigne
-qu'affiche `--fresh`. Les deux phrases sont revenues dans le corps (vingt mots), et les deux
+qu'affiche `--fresh`. Les deux phrases sont revenues dans le corps (vingt mots ; une relecture après l'essai en a ajouté quelques autres aux trois corps, non essayés, et les comptes ci-dessus sont les comptes finaux), et les deux
 situations, rejouées jusqu'à trois exécutions par bras, ont énoncé chaque fait à chaque exécution
 de la rédaction gardée. Le seul fait que le *plugin* d'avant le changement a manqué (ne jamais
 résoudre une branche empilée en prenant le côté du tronc d'un fichier entier) l'a été dans une
 exécution sur trois, et dans aucune des trois après.
+
+Les deux faits que la première rédaction a perdus sont tenus par deux cas de la suite d'évaluation,
+pour qu'une rédaction ultérieure ne puisse pas les perdre en silence :
+`plugin/evals/worker-formatter-refusal-stands` et `plugin/evals/stopped-worker-resumed-fresh`.
+Aucun n'accorde de *shell*, et chacun, exécuté une fois dans les deux bras de
+`claude plugin eval`, a obtenu 1,0 avec le *plugin*, 0 et 0,33 sans lui.
 
 Dans chaque situation dont le passage a été déplacé, la session a lu le fichier que nomme le
 corps, dès la première exécution. L'essai entier a compté 42 sessions et coûté 4,14 USD.
@@ -80,13 +88,13 @@ corps, dès la première exécution. L'essai entier a compté 42 sessions et co�
 - Une session qui rencontre l'une de ces situations paie un tour de plus pour lire le fichier :
   sur les douze sessions, les jetons d'entrée ont augmenté de 29 pour cent (le tour relit la
   conversation, depuis le cache) et le coût de deux centimes. L'économie est sur l'autre chemin,
-  celui que prend chaque exécution : 741, 567 et 273 mots de moins à chaque chargement du corps.
-- `merge-trunk.md` passe de 672 à 1 291 mots, lus quand une fusion s'arrête.
+  celui que prend chaque exécution : 735, 568 et 260 mots de moins à chaque chargement du corps.
+- `merge-trunk.md` passe de 672 à 1 305 mots, lus quand une fusion s'arrête.
 - Un renvoi qui ne dit pas quand lire son fichier est un passage perdu : l'essai a tenu chaque
   renvoi sur une exécution ou trois d'un seul modèle. Il ne montre pas qu'une longue session, le
   corps loin derrière elle, les suit encore.
 - Un corps à son plafond refuse la phrase suivante tant qu'une autre n'en sort pas :
-  `parallel-work` est à neuf mots du sien.
+  `parallel-work` est à trois mots du sien.
 
 ## Ce qui le renverserait
 
