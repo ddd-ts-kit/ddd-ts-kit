@@ -174,6 +174,37 @@ describe('the moves read in the files of the project itself', () => {
   );
 });
 
+describe('the two robots that update the dependencies', () => {
+  const BOTH = { 'renovate.json': '{}\n', '.github/dependabot.yml': 'version: 2\n' };
+
+  function placesWith(raw: Record<string, unknown>, files: Record<string, string>): string[] {
+    const root = tempDir('upgrade-moves');
+
+    for (const [file, content] of Object.entries(files)) {
+      write(root, file, content);
+    }
+
+    const move = UPGRADE_MOVES.find(({ name }) => name === 'two-update-robots');
+
+    return move?.places(new ProjectFiles(root, parseConfig(raw))) ?? [];
+  }
+
+  it('names the file of the robot init no longer writes for the pipeline of the project', () => {
+    expect(placesWith({ stack: { ci: 'github' } }, BOTH)).toEqual(['renovate.json']);
+
+    expect(placesWith({ stack: { ci: 'github' }, ci: { updates: 'renovate' } }, BOTH)).toEqual([
+      '.github/dependabot.yml',
+    ]);
+
+    expect(placesWith({ stack: { ci: 'both' } }, BOTH)).toEqual(['.github/dependabot.yml']);
+  });
+
+  it('says nothing of a project that keeps one robot, whichever it is', () => {
+    expect(placesWith({ stack: { ci: 'github' } }, { 'renovate.json': '{}\n' })).toEqual([]);
+    expect(placesWith({ stack: { ci: 'both' } }, { '.github/dependabot.yml': 'version: 2\n' })).toEqual([]);
+  });
+});
+
 describe('the examples of the repository', () => {
   const examples = fs
     .readdirSync(path.join(REPO_ROOT, 'examples'), { withFileTypes: true })

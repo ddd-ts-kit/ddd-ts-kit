@@ -11,6 +11,8 @@ export interface StackOptions {
   readonly ci?: string;
   /** The extra jobs of the pipeline, comma-separated, or `none`. */
   readonly ciExtras?: string;
+  /** `platform` or `renovate`: what opens the requests that update the dependencies. */
+  readonly ciUpdates?: string;
   readonly authn?: string;
   readonly authz?: string;
   readonly broker?: string;

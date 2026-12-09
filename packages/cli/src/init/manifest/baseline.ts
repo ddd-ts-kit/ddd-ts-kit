@@ -18,9 +18,9 @@ export interface BaselineGate {
  * starts the application, and `verify` and the pipeline run them whole.
  */
 export const BASELINE: readonly BaselineGate[] = [
-  { gate: 'type check, sources and tests', verify: 'typecheck', pipeline: ['ci:typecheck'], affected: 'whole' },
-  { gate: 'lint', verify: 'lint', pipeline: ['ci:lint'], affected: 'whole' },
-  { gate: 'format', verify: 'format:check', pipeline: ['ci:format'], affected: 'whole' },
+  { gate: 'type check, sources and tests', verify: 'typecheck', pipeline: ['typecheck'], affected: 'whole' },
+  { gate: 'lint', verify: 'lint', pipeline: ['lint'], affected: 'whole' },
+  { gate: 'format', verify: 'format:check', pipeline: ['format:check'], affected: 'whole' },
   {
     gate: 'unit and integration tests, coverage thresholds',
     verify: 'test:coverage',
@@ -28,8 +28,8 @@ export const BASELINE: readonly BaselineGate[] = [
     affected: 'reached',
   },
   { gate: 'end-to-end tests', verify: 'test:e2e', pipeline: ['ci:test:e2e'], affected: 'left' },
-  { gate: 'architecture', verify: 'check:arch', pipeline: ['ci:arch:check'], affected: 'whole' },
-  { gate: 'dependency graph', verify: 'depcruise', pipeline: ['ci:arch:graph'], affected: 'whole' },
-  { gate: 'dead code', verify: 'deadcode', pipeline: ['ci:deadcode'], affected: 'whole' },
+  { gate: 'architecture', verify: 'check:arch', pipeline: ['check:arch'], affected: 'whole' },
+  { gate: 'dependency graph', verify: 'depcruise', pipeline: ['depcruise'], affected: 'whole' },
+  { gate: 'dead code', verify: 'deadcode', pipeline: ['deadcode'], affected: 'whole' },
   { gate: 'generated documents', verify: 'docs:check', pipeline: ['ci:docs'], affected: 'whole' },
 ];

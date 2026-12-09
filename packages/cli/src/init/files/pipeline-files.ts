@@ -1,4 +1,4 @@
-import type { Config } from '../../config';
+import { updateRobotOf, type Config } from '../../config';
 import type { InitFile } from './init-file';
 import { when } from './when';
 
@@ -9,7 +9,6 @@ const GITHUB: readonly InitFile[] = [
   // The database of the specs, started in a step that retries the pull instead of a service container.
   ['.github/scripts/start-postgres.sh', 'pipeline/github/scripts/start-postgres.sh'],
   ['.github/workflows/pr-title.yml', 'pipeline/github/workflows/pr-title.yml'],
-  ['.github/dependabot.yml', 'pipeline/github/dependabot.yml'],
   ['.github/branch-protection.md', 'pipeline/github/branch-protection.md'],
   // The environment of the Copilot cloud agent: Node and the dependencies, before it starts.
   ['.github/workflows/copilot-setup-steps.yml', 'pipeline/github/workflows/copilot-setup-steps.yml'],
@@ -43,7 +42,13 @@ const CLAUDE_GITLAB: readonly InitFile[] = [
   ['.gitlab/claude-review.gitlab-ci.yml', 'pipeline/gitlab/claude-review.gitlab-ci.yml.tpl'],
 ];
 
-/** The pipeline of the chosen platform. Renovate serves both; Dependabot is the GitHub-native alternative. */
+/** One robot updates the dependencies: Dependabot, native to GitHub, or Renovate, which serves both platforms. */
+const UPDATE_ROBOTS: Readonly<Record<ReturnType<typeof updateRobotOf>, InitFile>> = {
+  dependabot: ['.github/dependabot.yml', 'pipeline/github/dependabot.yml'],
+  renovate: ['renovate.json', 'pipeline/renovate.json'],
+};
+
+/** The pipeline of the chosen platform, and the robot that updates its dependencies (`--ci-updates`). */
 export function pipelineFiles(config: Config): InitFile[] {
   const { ci } = config.stack;
 
@@ -52,7 +57,7 @@ export function pipelineFiles(config: Config): InitFile[] {
   }
 
   return [
-    ['renovate.json', 'pipeline/renovate.json'],
+    UPDATE_ROBOTS[updateRobotOf(ci, config.ci.updates)],
     ...when(ci !== 'gitlab', GITHUB),
     ...when(ci !== 'gitlab' && config.ci.extras.includes('codeql'), CODEQL),
     ...when(ci !== 'gitlab' && config.ci.extras.includes('claude-review'), CLAUDE_REVIEW),

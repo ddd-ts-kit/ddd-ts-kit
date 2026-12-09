@@ -74,5 +74,7 @@ Expected: `{"checks":["gate","Conventional title"],"strict":true,"admins":true}`
 - Secret scanning in `ci.yml` runs the gitleaks container, which needs no licence. The
   `gitleaks/gitleaks-action` wrapper is not used: it asks organization accounts for a licence
   key (free, by its README) and is no longer MIT.
-- Dependabot (`dependabot.yml`) is GitHub only. `renovate.json` works on both platforms; keep one
-  of the two, not both.
+- One robot updates the dependencies, never two. `init` writes `dependabot.yml` (Dependabot, GitHub
+  only) when the pipeline is GitHub alone, and `renovate.json` (Renovate, which works on both
+  platforms) with `--ci-updates renovate` or when the project also has a GitLab pipeline. A project
+  that holds both files, written before `init` chose, keeps one and deletes the other.

@@ -86,7 +86,7 @@ ddd-ts-kit init [--http express|fastify|hono|nest|none]
                 [--orm drizzle|knex|prisma|typeorm|custom|none]
                 [--database postgres|mysql|sqlite|none]
                 [--events outbox|in-memory] [--docs-ui swagger|scalar|redoc|none]
-                [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...]
+                [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...] [--ci-updates platform|renovate]
                 [--authn jwt|keycloak|passport|none] [--authz rbac|abac|rebac|custom]
                 [--broker none|rabbitmq|kafka|nats|redis|custom] [--cache none|redis]
                 [--http-cache none|varnish] [--storage local|s3|none] [--audit on|off]
@@ -754,7 +754,7 @@ config, `docsUi`, `ci` and `logger` included.
 | `knip.json` | dead code: entry points are `main.ts` and `apps/*/main.ts`, the scripts, the specs and the fakes, the module files in the explicit style, the role files under discovery (jobs and publishers included) |
 | `vitest.config.ts` | unit and integration projects, the coverage thresholds read from `ddd-ts-kit.config.json` (`governedCoverage`), per context and layer, in the standard decorator mode `decorators()` of `@ddd-ts-kit/testing/vitest`, which compiles the files holding a decorator with the compiler of the project (Vitest does not lower standard decorators; it lowers legacy ones itself, so a project with `experimentalDecorators` gets no plugin), and under `--assembly discovery` `server.deps.inline: ['@ddd-ts-kit/di']` |
 | `lefthook.yml`, `commitlint.config.mjs` | pre-commit (ESLint, the format check and `check` on the staged files, `check --commit-size --staged`, which never blocks, and `secrets`: gitleaks on the staged changes when its binary is on the path, one line and no refusal otherwise, the pipeline scanning the whole history anyway), pre-push (types, unit tests) and commit-msg hooks (`npm run hooks:install`), each run by the lefthook of the checkout it fires in (`lefthook: node_modules/.bin/lefthook`: a worktree without its dependencies fails the commit instead of skipping the checks), conventional commits |
-| `--ci github` | `.github/workflows/ci.yml`, `pr-title.yml`, `copilot-setup-steps.yml` (Node and the dependencies, installed before the Copilot cloud agent starts), `.github/dependabot.yml`, `.github/branch-protection.md`, `renovate.json`; `codeql.yml` with `--ci-extras codeql`, `claude-review.yml` and `claude-triage.yml` with `--ci-extras claude-review,claude-triage`; `intent-to-spec.yml` with `--ci-extras intent-to-spec` |
+| `--ci github` | `.github/workflows/ci.yml`, `pr-title.yml`, `copilot-setup-steps.yml` (Node and the dependencies, installed before the Copilot cloud agent starts), `.github/dependabot.yml` (or `renovate.json` with `--ci-updates renovate`), `.github/branch-protection.md`; `codeql.yml` with `--ci-extras codeql`, `claude-review.yml` and `claude-triage.yml` with `--ci-extras claude-review,claude-triage`; `intent-to-spec.yml` with `--ci-extras intent-to-spec` |
 | `--ci gitlab` | `.gitlab-ci.yml` (architecture findings as a Code Quality report through `check --format gitlab`), `.gitlab/merge-request-settings.md`, `renovate.json`; `.gitlab/claude-review.gitlab-ci.yml` with `--ci-extras claude-review,claude-triage` |
 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/rules/*.md`, `.github/instructions/*.instructions.md` | how to run it; a slim guide in `AGENTS.md`, which Codex, Copilot and most coding agents read and `CLAUDE.md` imports (commands, how to read less, the map of the rules, generated files, the verification commands with the lines each prints when it passes, to run before reporting done, the mistakes seen here, a section the team owns under the rule of two, compiler note, the skills of the plugin: `/ddd-ts-kit:start`, `glossary`, `use-case`, `document`, `quality-gate`) and the invariants in seven rule files, `domain.md`, `application.md`, `published-language.md`, `infrastructure.md`, `presentation.md`, `platform.md` and `tests.md`, each scoped by a `paths` frontmatter, and the same seven for GitHub Copilot, each scoped by `applyTo` |
 | `REVIEW.md` | the review policy of the project: the passes of a review (bugs, security, compliance against the design review of the row, the acceptance of the story, the records of `docs/adr/` and the rules), what Important means, at most five nits (a recurring one becomes a line of `AGENTS.md` under `## Mistakes seen here` or a rule of the config), what is not reported (generated files, what `npm run verify` refuses). Read by the `architecture-reviewer` agent on top of its method, by a human reviewer and by any review bot. Written once, for the team to edit: `--force` leaves it alone, `doctor` says when it is missing |
@@ -763,7 +763,10 @@ config, `docsUi`, `ci` and `logger` included.
 | `.claude/settings.json` | permissions (and, with `--agent-profile regulated`, the sandbox block below): the checks and generators run without asking, `.env` files are unreadable (`.env.example` stays readable), `generate` and `init` with `--force`, `git push`, `npm publish` and any edit of the files that hold the rules and the pipeline (`ddd-ts-kit.config.json`, `REVIEW.md`, `eslint.config.mjs`, `biome.json`, `.dependency-cruiser.cjs`, `knip.json`, `lefthook.yml`, `.gitlab-ci.yml`, `.github/workflows/**`, `.claude/settings.json`, `.github/copilot/settings.json`) ask first, and so does an edit of the generated contracts and of the lock of an acceptance (`openapi/**`, `docs/integration/asyncapi.*`, `docs/integration/event-catalog.md`, `test/acceptance/*.acceptance.lock.json`: an ask rule, since the sandbox of Claude Code would make a denied path read-only to `docs:generate` and `acceptance --lock` too; the guard of the plugin refuses a hand edit of them) and of what reaches production otherwise than through the code: the migrations of the ORM (`migrations/**` with drizzle, knex and typeorm, `prisma/migrations/**` with prisma, nothing with a custom persistence or none), `Dockerfile`, `docker-compose.yml` and `docker/**`. The compose file reads `.env` at the root, which the deny list already covers; nothing under `docker/` holds a secret. `package.json` has no rule, since it is edited for its dependencies all day: the guard of the plugin asks when an edit changes its `scripts`, which the gates run |
 | `.gitignore` | `node_modules`, `dist`, `coverage`, `.env` and every `.env.*` but `.env.example` (the same in `.dockerignore`), `*.tsbuildinfo`, `.ddd-ts-kit/`, where `worker-scope` writes, and `.worktrees/`, where the worktrees live |
 
-`--ci both` writes the two pipelines, `--ci none` neither (and no `renovate.json`). The pipeline
+`--ci both` writes the two pipelines and `renovate.json`, `--ci none` neither and no robot. One
+robot updates the dependencies of a project, never two: Dependabot, native to GitHub, when the
+pipeline is GitHub alone; Renovate, which serves both platforms, as soon as the project has a
+GitLab pipeline, or with `--ci-updates renovate`, recorded as `ci.updates` in the config. The pipeline
 files are copies of the assets of the repository's `pipeline/` directory, shipped in
 `templates/pipeline/`; a test fails when a copy differs from its source by more than its
 documented placeholders.
@@ -771,8 +774,8 @@ documented placeholders.
 Every `uses:` of the generated GitHub workflows names the digest of a commit with its tag in a comment
 (`actions/checkout@<40 hex digits> # v7.0.1`), since a tag can move and a digest cannot; the
 `renovate.json` extends `helpers:pinGitHubActionDigests` (the preset matches no file in a project
-without GitHub workflows, `--ci gitlab` for one, and is inert there) and Dependabot keeps the digests
-current too.
+without GitHub workflows, `--ci gitlab` for one, and is inert there) and Dependabot, in a project
+that has it instead, keeps the digests current too.
 
 `--agent-profile regulated` records `agents.profile` in the config, with or without `--force`
 (`--agent-profile none` removes it), and writes the `sandbox` block of Claude Code next to the
@@ -809,8 +812,9 @@ with `.env` loaded by `--env-file-if-exists` and tracing preloaded),
 `build` (the compiler, then `ddd-ts-kit build-aliases`), `start` (plain `node` on `dist/`), `typecheck`, `lint`, `lint:fix`, `test`, `test:e2e`, `check:arch`, `depcruise`,
 `deadcode`, `quality`, `openapi:generate|check`, `events:generate|check`, `docs:generate|check`,
 `db:generate`, `db:migrate`, `infra:up`, `infra:down`, `hooks:install`, `start:<context>` and
-`start:worker` once `generate service` and `generate worker` wrote their entry, the `ci:*` scripts the
-pipelines call, `test:coverage` (every spec once, each context and layer held to the thresholds of
+`start:worker` once `generate service` and `generate worker` wrote their entry, the `ci:*` scripts of
+the gates whose command differs in a pipeline (`ci:test:unit`, `ci:test:integration`, `ci:test:e2e`,
+`ci:docs`, `ci:build`, `ci:audit`), `test:coverage` (every spec once, each context and layer held to the thresholds of
 `ddd-ts-kit.config.json`) and `verify`, which chains the whole baseline: typecheck, lint,
 `format:check`, `test:coverage`, end-to-end tests, `check:arch`, `depcruise`, `deadcode`,
 `docs:check`.
@@ -3048,7 +3052,7 @@ applies as for a file on disk.
 ddd-ts-kit lint [paths...] [--format <eslint formatter>] [--fix] [--no-cache] [--ignore-pattern <pattern>]...
 ```
 
-What `lint` and `ci:lint` of a generated project run: the ESLint of the project, through its API,
+What `lint` of a generated project runs: the ESLint of the project, through its API,
 on the paths given (the project otherwise), its report in the format asked (`--format gitlab`
 writes the Code Quality report as `eslint-formatter-gitlab` does), `--fix` as ESLint takes it.
 It exits 1 on an error, and on a warning as on an error, a rule new in this version included.

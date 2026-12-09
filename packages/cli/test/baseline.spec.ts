@@ -77,7 +77,7 @@ describe('the quality baseline', () => {
     expect(beforeCommit).toContain('biome format --no-errors-on-unmatched {staged_files}');
     expect(beforeCommit).toContain('ddd-ts-kit check {staged_files}');
     expect(beforeCommit).not.toMatch(/coverage|vitest|jest|(npm|pnpm) run/);
-    expect(beforePush).toMatch(/(npm|pnpm) run ci:typecheck/);
+    expect(beforePush).toMatch(/(npm|pnpm) run typecheck/);
     expect(beforePush).toMatch(/(npx --no --|pnpm exec) ddd-ts-kit affected --base origin\/HEAD --run ci:test:unit/);
   });
 
@@ -88,7 +88,8 @@ describe('the quality baseline', () => {
 
       // A new project has no warning: the first one fails `lint`, `verify` and the pipeline, and is fixed or recorded.
       expect(scripts['lint']).toBe('ddd-ts-kit lint');
-      expect(scripts['ci:lint']).toBe('ddd-ts-kit lint');
+      // One script for both: the pipeline calls the one `verify` chains.
+      expect(scripts).not.toHaveProperty('ci:lint');
     },
   );
 
@@ -142,11 +143,11 @@ describe('what a pull request runs, against the default branch', () => {
 
   /** The gates no selection may narrow: the project is one type program, one import graph, one set of exports, one application. */
   const WHOLE = [
-    ['typecheck', 'ci:typecheck'],
-    ['lint', 'ci:format'],
-    ['architecture', 'ci:arch:check'],
-    ['architecture', 'ci:arch:graph'],
-    ['deadcode', 'ci:deadcode'],
+    ['typecheck', 'typecheck'],
+    ['lint', 'format:check'],
+    ['architecture', 'check:arch'],
+    ['architecture', 'depcruise'],
+    ['deadcode', 'deadcode'],
     ['e2e', 'ci:test:e2e'],
     ['build', 'ci:build'],
     ['build', 'ci:docs'],
@@ -156,7 +157,7 @@ describe('what a pull request runs, against the default branch', () => {
   const NARROWED = [
     ['unit', 'ci:test:unit', 'DDD_TS_KIT_AFFECTED'],
     ['integration', 'ci:test:integration', 'DDD_TS_KIT_AFFECTED'],
-    ['lint', 'ci:lint', 'LINT'],
+    ['lint', 'lint', 'LINT'],
   ] as const;
 
   it('computes the selection once, from the difference with the base on a pull request and from nothing anywhere else: the default branch and the schedule get everything', () => {

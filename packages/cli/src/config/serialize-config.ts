@@ -3,6 +3,7 @@ import { DEFAULT_COMMIT_LIMITS } from './default-commit-limits';
 import { isReferenceBudget } from './is-reference-budget';
 import { isReferenceCoverage } from './is-reference-coverage';
 import { isReferenceMutation } from './is-reference-mutation';
+import { writtenCi } from './written-ci';
 import { writtenStack } from './written-stack';
 import { formatJson } from '../json/format-json';
 
@@ -134,7 +135,7 @@ function writtenPrivacy({ vocabulary, allow }: Config['privacy']): Record<string
 /** The extra jobs of the pipeline, the form of the contracts when they are not the defaults, and their clients once asked for. */
 function pipelineKeys({ ci, openapi, sdk }: Config): Record<string, unknown> {
   return {
-    ...(ci.extras.length > 0 ? { ci } : {}),
+    ...writtenCi(ci),
     ...(openapi.format !== 'yaml' || openapi.documents.length > 0 ? { openapi } : {}),
     ...(sdk === undefined
       ? {}

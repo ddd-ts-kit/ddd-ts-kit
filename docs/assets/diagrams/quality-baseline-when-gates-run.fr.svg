@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
   <title id="title">Quand chaque porte s'exécute, dans un projet généré</title>
-  <desc id="desc">Cinq moments de gauche à droite, chacun plus large et plus lent que le précédent. À chaque écriture, le hook d'éditeur du plugin lance ddd-ts-kit check sur le fichier. À un commit, lefthook lance ESLint, le formateur et ddd-ts-kit check sur les fichiers indexés, la taille du commit, et commitlint sur le message. À un push, la vérification des types et les specs unitaires avec leur couverture. npm run verify enchaîne dans l'ordre les neuf portes de la base : typecheck, lint, format:check, test:coverage, test:e2e, check:arch, depcruise, deadcode, docs:check. Le pipeline, sur GitHub Actions ou GitLab CI, lance les mêmes portes sous leurs noms ci, plus le build de production.</desc>
+  <desc id="desc">Cinq moments de gauche à droite, chacun plus large et plus lent que le précédent. À chaque écriture, le hook d'éditeur du plugin lance ddd-ts-kit check sur le fichier. À un commit, lefthook lance ESLint, le formateur et ddd-ts-kit check sur les fichiers indexés, la taille du commit, et commitlint sur le message. À un push, la vérification des types et les specs unitaires avec leur couverture. npm run verify enchaîne dans l'ordre les neuf portes de la base : typecheck, lint, format:check, test:coverage, test:e2e, check:arch, depcruise, deadcode, docs:check. Le pipeline, sur GitHub Actions ou GitLab CI, lance les mêmes portes par les mêmes scripts, les tests et les documents sous leurs noms ci, plus le build de production.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#3d4449"/>
@@ -70,7 +70,7 @@
     <text x="294" y="261">check, fichiers indexés</text>
     <text x="294" y="297">check --commit-size</text>
     <text x="294" y="333">commitlint, message</text>
-    <text x="480" y="189">ci:typecheck</text>
+    <text x="480" y="189">typecheck</text>
     <text x="480" y="225">ci:test:unit, couverture</text>
     <text x="666" y="189">1 typecheck</text>
     <text x="666" y="225">2 lint</text>
@@ -81,14 +81,14 @@
     <text x="666" y="405">7 depcruise</text>
     <text x="666" y="441">8 deadcode</text>
     <text x="666" y="477">9 docs:check</text>
-    <text x="852" y="189">ci:typecheck</text>
-    <text x="852" y="225">ci:lint, ci:format</text>
+    <text x="852" y="189">typecheck</text>
+    <text x="852" y="225">lint, format:check</text>
     <text x="852" y="261">ci:test:unit</text>
     <text x="852" y="297">ci:test:integration</text>
     <text x="852" y="333">ci:test:e2e</text>
-    <text x="852" y="369">ci:arch:check</text>
-    <text x="852" y="405">ci:arch:graph</text>
-    <text x="852" y="441">ci:deadcode, ci:docs</text>
+    <text x="852" y="369">check:arch</text>
+    <text x="852" y="405">depcruise</text>
+    <text x="852" y="441">deadcode, ci:docs</text>
     <text x="852" y="477">ci:build</text>
   </g>
   <!-- footer -->

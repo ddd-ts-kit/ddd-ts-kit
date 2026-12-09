@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:037a164fff67f0e0 -->
+<!-- translation-of: README.md sha256:55fdbc018e1fc5ed -->
 
 # ddd-ts-kit
 
@@ -93,7 +93,7 @@ ddd-ts-kit init [--http express|fastify|hono|nest|none]
                 [--orm drizzle|knex|prisma|typeorm|custom|none]
                 [--database postgres|mysql|sqlite|none]
                 [--events outbox|in-memory] [--docs-ui swagger|scalar|redoc|none]
-                [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...]
+                [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...] [--ci-updates platform|renovate]
                 [--authn jwt|keycloak|passport|none] [--authz rbac|abac|rebac|custom]
                 [--broker none|rabbitmq|kafka|nats|redis|custom] [--cache none|redis]
                 [--http-cache none|varnish] [--storage local|s3|none] [--audit on|off]
@@ -789,7 +789,7 @@ choix sont enregistrés sous `stack` dans la configuration, `docsUi`, `ci` et `l
 | `knip.json` | code mort : les points d'entrée sont `main.ts` et `apps/*/main.ts`, les scripts, les *specs* et les *fakes*, les fichiers de module dans le style explicite, les fichiers de rôle sous discovery (*jobs* et *publishers* compris) |
 | `vitest.config.ts` | projets unitaires et d'intégration, les seuils de couverture lus dans `ddd-ts-kit.config.json` (`governedCoverage`), par contexte et par couche, dans le mode des décorateurs standard `decorators()` de `@ddd-ts-kit/testing/vitest`, qui compile les fichiers contenant un décorateur avec le compilateur du projet (Vitest ne transforme pas les décorateurs standard ; il transforme lui-même les anciens, si bien qu'un projet avec `experimentalDecorators` ne reçoit pas de *plugin*), et sous `--assembly discovery` `server.deps.inline: ['@ddd-ts-kit/di']` |
 | `lefthook.yml`, `commitlint.config.mjs` | *hooks* pre-commit (ESLint, la vérification du format et `check` sur les fichiers indexés, `check --commit-size --staged`, qui ne bloque jamais, et `secrets` : gitleaks sur les changements indexés quand son binaire est sur le chemin, une ligne et aucun refus sinon, le pipeline balayant tout l'historique de toute façon), pre-push (types, tests unitaires) et commit-msg (`npm run hooks:install`), chacun lancé par le lefthook du *checkout* où il se déclenche (`lefthook: node_modules/.bin/lefthook` : un *worktree* sans ses dépendances fait échouer le *commit* au lieu de sauter les vérifications), *commits* conventionnels |
-| `--ci github` | `.github/workflows/ci.yml`, `pr-title.yml`, `copilot-setup-steps.yml` (Node et les dépendances, installés avant le démarrage de l'agent cloud de Copilot), `.github/dependabot.yml`, `.github/branch-protection.md`, `renovate.json` ; `codeql.yml` avec `--ci-extras codeql`, `claude-review.yml` et `claude-triage.yml` avec `--ci-extras claude-review,claude-triage` ; `intent-to-spec.yml` avec `--ci-extras intent-to-spec` |
+| `--ci github` | `.github/workflows/ci.yml`, `pr-title.yml`, `copilot-setup-steps.yml` (Node et les dépendances, installés avant le démarrage de l'agent cloud de Copilot), `.github/dependabot.yml` (ou `renovate.json` avec `--ci-updates renovate`), `.github/branch-protection.md` ; `codeql.yml` avec `--ci-extras codeql`, `claude-review.yml` et `claude-triage.yml` avec `--ci-extras claude-review,claude-triage` ; `intent-to-spec.yml` avec `--ci-extras intent-to-spec` |
 | `--ci gitlab` | `.gitlab-ci.yml` (les constats d'architecture comme rapport Code Quality au moyen de `check --format gitlab`), `.gitlab/merge-request-settings.md`, `renovate.json` ; `.gitlab/claude-review.gitlab-ci.yml` avec `--ci-extras claude-review,claude-triage` |
 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/rules/*.md`, `.github/instructions/*.instructions.md` | comment le lancer ; un guide léger dans `AGENTS.md`, que lisent Codex, Copilot et la plupart des agents de code et qu'importe `CLAUDE.md` (commandes, comment lire moins, la carte des règles, fichiers générés, les commandes de vérification avec les lignes que chacune affiche quand elle passe, à lancer avant de se dire fini, les erreurs vues ici, une section que l'équipe possède sous la règle de deux, note sur le compilateur, les *skills* du *plugin* : `/ddd-ts-kit:start`, `glossary`, `use-case`, `document`, `quality-gate`) et les invariants dans sept fichiers de règles, `domain.md`, `application.md`, `published-language.md`, `infrastructure.md`, `presentation.md`, `platform.md` et `tests.md`, chacun délimité par un frontmatter `paths`, et les mêmes sept pour GitHub Copilot, chacun délimité par `applyTo` |
 | `REVIEW.md` | la politique de revue du projet : les passes d'une revue (bugs, sécurité, conformité face à la revue de conception de la ligne, l'acceptation de la *story*, les enregistrements de `docs/adr/` et les règles), ce qu'Important veut dire, au plus cinq *nits* (un *nit* récurrent devient une ligne de `AGENTS.md` sous `## Mistakes seen here` ou une règle de la configuration), ce qui n'est pas signalé (les fichiers générés, ce que `npm run verify` refuse). Lu par l'agent `architecture-reviewer` par-dessus sa méthode, par un relecteur humain et par tout robot de revue. Écrit une fois, pour que l'équipe le modifie : `--force` le laisse tel quel, `doctor` dit quand il manque |
@@ -798,7 +798,11 @@ choix sont enregistrés sous `stack` dans la configuration, `docsUi`, `ci` et `l
 | `.claude/settings.json` | des permissions (et, avec `--agent-profile regulated`, le bloc de bac à sable ci-dessous) : les vérifications et les générateurs s'exécutent sans demander, les fichiers `.env` sont illisibles (`.env.example` reste lisible), `generate` et `init` avec `--force`, `git push`, `npm publish` et toute modification des fichiers qui portent les règles et le *pipeline* (`ddd-ts-kit.config.json`, `REVIEW.md`, `eslint.config.mjs`, `biome.json`, `.dependency-cruiser.cjs`, `knip.json`, `lefthook.yml`, `.gitlab-ci.yml`, `.github/workflows/**`, `.claude/settings.json`, `.github/copilot/settings.json`) demandent d'abord, comme une modification des contrats générés et du verrou d'une acceptation (`openapi/**`, `docs/integration/asyncapi.*`, `docs/integration/event-catalog.md`, `test/acceptance/*.acceptance.lock.json` : une règle `ask`, puisque le bac à sable de Claude Code mettrait un chemin refusé en lecture seule pour `docs:generate` et `acceptance --lock` aussi ; la garde du plugin en refuse la modification à la main) et de ce qui atteint la production autrement que par le code : les migrations de l'ORM (`migrations/**` avec drizzle, knex et typeorm, `prisma/migrations/**` avec prisma, rien avec une persistance *custom* ou sans ORM), `Dockerfile`, `docker-compose.yml` et `docker/**`. Le fichier compose lit `.env` à la racine, que la liste de refus couvre déjà ; rien sous `docker/` ne porte de secret. `package.json` n'a pas de règle, car on le modifie pour ses dépendances à longueur de journée : le garde du *plugin* demande quand une modification change ses `scripts`, que les portes exécutent |
 | `.gitignore` | `node_modules`, `dist`, `coverage`, `.env` et chaque `.env.*` sauf `.env.example` (de même dans `.dockerignore`), `*.tsbuildinfo`, `.ddd-ts-kit/`, où écrit `worker-scope`, et `.worktrees/`, où vivent les *worktrees* |
 
-`--ci both` écrit les deux *pipelines*, `--ci none` aucun (et pas de `renovate.json`). Les
+`--ci both` écrit les deux *pipelines* et `renovate.json`, `--ci none` aucun et pas de robot. Un
+seul robot met à jour les dépendances d'un projet, jamais deux : Dependabot, natif de GitHub,
+quand le *pipeline* est celui de GitHub seul ; Renovate, qui sert les deux plateformes, dès que
+le projet a un *pipeline* GitLab, ou avec `--ci-updates renovate`, enregistré comme `ci.updates`
+dans la config. Les
 fichiers de *pipeline* sont des copies des fichiers du répertoire `pipeline/` du dépôt, livrées
 dans `templates/pipeline/` ; un test échoue quand une copie diffère de sa source au-delà de ses
 emplacements à remplacer documentés.
@@ -807,7 +811,7 @@ Chaque `uses:` des workflows GitHub générés nomme l'empreinte d'un commit, av
 commentaire (`actions/checkout@<40 chiffres hexadécimaux> # v7.0.1`), car une étiquette peut
 bouger et une empreinte non ; le `renovate.json` étend `helpers:pinGitHubActionDigests` (le préréglage ne correspond à aucun
 fichier dans un projet sans workflows GitHub, `--ci gitlab` par exemple, et y est inerte) et
-Dependabot tient aussi les empreintes à jour.
+Dependabot, dans un projet qui l'a à la place, tient aussi les empreintes à jour.
 
 `--agent-profile regulated` enregistre `agents.profile` dans la configuration, avec ou sans
 `--force` (`--agent-profile none` le retire), et écrit le bloc `sandbox` de Claude Code à côté des
@@ -848,7 +852,8 @@ Scripts : `dev` (`tsx watch`, qui résout un alias depuis les `paths` de `tsconf
 `deadcode`, `quality`, `openapi:generate|check`, `events:generate|check`, `docs:generate|check`,
 `db:generate`, `db:migrate`, `infra:up`, `infra:down`, `hooks:install`, `start:<context>` et
 `start:worker` une fois que `generate service` et `generate worker` ont écrit leur point d'entrée,
-les scripts `ci:*` qu'appellent les *pipelines*, `test:coverage` (chaque *spec* une fois, chaque
+les scripts `ci:*` des portes dont la commande diffère dans un *pipeline* (`ci:test:unit`,
+`ci:test:integration`, `ci:test:e2e`, `ci:docs`, `ci:build`, `ci:audit`), `test:coverage` (chaque *spec* une fois, chaque
 contexte et chaque couche tenus aux seuils de `ddd-ts-kit.config.json`) et `verify`, qui enchaîne
 toute la base : typecheck, lint, `format:check`, `test:coverage`, tests de bout en bout,
 `check:arch`, `depcruise`, `deadcode`, `docs:check`.
@@ -3270,7 +3275,7 @@ restreint les règles ; la *baseline* du projet s'applique comme pour un fichier
 ddd-ts-kit lint [paths...] [--format <eslint formatter>] [--fix] [--no-cache] [--ignore-pattern <pattern>]...
 ```
 
-Ce que lancent `lint` et `ci:lint` d'un projet généré : l'ESLint du projet, par son API, sur les
+Ce que lance `lint` d'un projet généré : l'ESLint du projet, par son API, sur les
 chemins donnés (le projet sinon), son rapport dans le format demandé (`--format gitlab` écrit le
 rapport Code Quality comme le fait `eslint-formatter-gitlab`), `--fix` comme ESLint le prend. Il
 sort en 1 sur une erreur, et sur un avertissement comme sur une erreur, une règle nouvelle dans

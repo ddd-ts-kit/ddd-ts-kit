@@ -47,6 +47,7 @@ const OTHER_TEXT_FLAGS = [
   'http-cache',
   'event-sourcing',
   'ci-extras',
+  'ci-updates',
   'allow-no-outbox',
   'import-alias',
   'import-extension',
@@ -82,7 +83,7 @@ export const initCommand = defineCommand({
     '                [--di tsyringe|inversify|awilix|nest|manual] [--tests vitest|jest]',
     '                [--orm drizzle|knex|prisma|typeorm|custom|none] [--database postgres|mysql|sqlite|none]',
     '                [--events outbox|in-memory] [--docs-ui swagger|scalar|redoc|none]',
-    '                [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...]',
+    '                [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...] [--ci-updates platform|renovate]',
     '                [--authn jwt|keycloak|passport|none] [--authz rbac|abac|rebac|custom]',
     '                [--broker none|rabbitmq|kafka|nats|redis|custom] [--cache none|redis] [--http-cache none|varnish]',
     '                [--rpc none|orpc|trpc]',
@@ -159,7 +160,6 @@ function stackOptions(args: InitArguments) {
   const docsUi = args.text('docs-ui');
   const httpCache = args.text('http-cache');
   const eventSourcing = args.text('event-sourcing');
-  const ciExtras = args.text('ci-extras');
   const allowNoOutbox = args.text('allow-no-outbox');
   const importAlias = args.text('import-alias');
   const importExtension = args.text('import-extension');
@@ -171,13 +171,24 @@ function stackOptions(args: InitArguments) {
     ...(docsUi === undefined ? {} : { docsUi }),
     ...(httpCache === undefined ? {} : { httpCache }),
     ...(eventSourcing === undefined ? {} : { eventSourcing }),
-    ...(ciExtras === undefined ? {} : { ciExtras }),
+    ...pipelineOptions(args),
     ...(allowNoOutbox === undefined ? {} : { allowNoOutbox }),
     ...(importAlias === undefined ? {} : { importAlias }),
     ...(importExtension === undefined ? {} : { importExtension }),
     ...(packageManager === undefined ? {} : { packageManager }),
     ...(valueObjects === undefined ? {} : { valueObjects }),
     ...agentOptions(args),
+  };
+}
+
+/** What `init` adds to the pipeline of the platform: its extra jobs, the robot that updates the dependencies. */
+function pipelineOptions(args: InitArguments): Pick<InitOptions, 'ciExtras' | 'ciUpdates'> {
+  const ciExtras = args.text('ci-extras');
+  const ciUpdates = args.text('ci-updates');
+
+  return {
+    ...(ciExtras === undefined ? {} : { ciExtras }),
+    ...(ciUpdates === undefined ? {} : { ciUpdates }),
   };
 }
 

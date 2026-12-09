@@ -1,4 +1,4 @@
-import type { Config } from '../config';
+import { updateRobotOf, type Config } from '../config';
 import { stackVars } from '../stack/stack-vars';
 import { WITH_DATABASE } from '../stack/with-database';
 import { AGENT_INSTRUCTION } from '../sdk/agent-instruction';
@@ -19,6 +19,7 @@ export function templateVars(config: Config, projectName: string): RenderContext
     knip: knipVars(config),
     ci: { github: ci === 'github' || ci === 'both', gitlab: ci === 'gitlab' || ci === 'both', any: ci !== 'none' },
     extras: extrasVars(config.ci.extras),
+    updates: updatesVars(config),
     needs: { url: readsUrl(config), text: readsText(config) },
     keycloak: { version: KEYCLOAK_VERSION },
     sdk: { on: config.sdk !== undefined, instruction: AGENT_INSTRUCTION },
@@ -39,6 +40,13 @@ export function templateVars(config: Config, projectName: string): RenderContext
       server: database === 'postgres' || database === 'mysql',
     },
   };
+}
+
+/** The robot that updates the dependencies of a project with a pipeline, by its name. */
+function updatesVars(config: Config): RenderContext {
+  const robot = config.stack.ci === 'none' ? undefined : updateRobotOf(config.stack.ci, config.ci.updates);
+
+  return { dependabot: robot === 'dependabot', renovate: robot === 'renovate' };
 }
 
 /** The extra jobs of the pipeline, by the name a template asks for. */

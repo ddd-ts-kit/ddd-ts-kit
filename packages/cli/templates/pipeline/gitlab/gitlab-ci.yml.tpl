@@ -137,7 +137,7 @@ typecheck:
   stage: test
   needs: [install]
   script:
-    - npm run ci:typecheck
+    - npm run typecheck
 
 lint:
   extends: .node
@@ -165,9 +165,9 @@ lint:
     ESLINT_CODE_QUALITY_REPORT: reports/gl-code-quality-eslint.json
   script:
     - mkdir -p reports
-    - npm run ci:format
+    - npm run format:check
     # The contexts a merge request does not reach are left to the default branch.
-    - npm run ci:lint -- --format gitlab $AFFECTED_LINT
+    - npm run lint -- --format gitlab $AFFECTED_LINT
   artifacts:
     when: always
     expire_in: 14 days
@@ -180,8 +180,8 @@ architecture:
   needs: [install]
   script:
     - mkdir -p reports
-    - npm run --silent ci:arch:check -- --format gitlab > reports/gl-code-quality-arch.json
-    - npm run ci:arch:graph
+    - npm run --silent check:arch -- --format gitlab > reports/gl-code-quality-arch.json
+    - npm run depcruise
   artifacts:
     when: always
     expire_in: 14 days
@@ -193,7 +193,7 @@ deadcode:
   stage: test
   needs: [install]
   script:
-    - npm run ci:deadcode
+    - npm run deadcode
 
 unit:
   extends: [.node, .junit]

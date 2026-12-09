@@ -42,4 +42,11 @@ describe('the config text of a project after init --force', () => {
 
     expect(restacked('{\n  "ci": { "extras": ["mutation"] }\n}\n', {})).not.toHaveProperty('ci');
   });
+
+  it('writes the robot of the run when it is not the one of the platform, and drops the one the run left', () => {
+    const text = '{\n  "ci": { "node": 22, "extras": ["mutation"], "updates": "renovate" }\n}\n';
+
+    expect(restacked(text, { ci: { updates: 'renovate' } })['ci']).toEqual({ node: 22, updates: 'renovate' });
+    expect(restacked(text, { ci: { extras: ['mutation'] } })['ci']).toEqual({ node: 22, extras: ['mutation'] });
+  });
 });

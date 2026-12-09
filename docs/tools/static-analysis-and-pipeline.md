@@ -171,12 +171,12 @@ What every project gets, tool by tool, is on the [quality baseline](quality-base
 - **What must be judged project-wide.** A missing spec, a stale barrel, a name absent from the
   glossary or a cycle in the context map are not facts of one file.
 - **Cost of a false positive.** A heuristic rule (noise comments, commented-out code) defaults
-  to a warning; structural rules default to errors. The `lint` and `ci:lint` scripts fail on
+  to a warning; structural rules default to errors. The `lint` script fails on
   both (`ddd-ts-kit lint`): a warning says what kind of finding it is, not that it may stay.
 
 Put together, a generated project runs each analyzer at the moment its cost allows:
 
-![From a file write to the merge: check-file after each write of an agent, ESLint, Biome and the checker on staged files before a commit, the type check and the unit tests before a push, every ci script on the pull request, and one required check at the merge](../assets/diagrams/static-analysis-and-pipeline-when-each-runs.svg)
+![From a file write to the merge: check-file after each write of an agent, ESLint, Biome and the checker on staged files before a commit, the type check and the unit tests before a push, every gate on the pull request, and one required check at the merge](../assets/diagrams/static-analysis-and-pipeline-when-each-runs.svg)
 
 The hooks of the laptop are in the `lefthook.yml` that `init` writes. Its `lefthook:` line makes
 the hook run the lefthook of the checkout it fires in: the hooks of a repository are shared by
@@ -216,7 +216,7 @@ pre-commit:
 pre-push:
   jobs:
     - name: typecheck
-      run: npm run ci:typecheck
+      run: npm run typecheck
     - name: unit tests
       # The contexts the branch reaches and the ones downstream of them, as on a pull request; everything when git
       # cannot tell (no origin/HEAD, origin/main nor origin/master). The pipeline runs everything on the trunk.
@@ -286,7 +286,7 @@ dependency-cruiser configuration falls back to `@swc/core` when it is installed 
 follows type-only imports without telling them apart) and fails loudly otherwise.
 
 The cost is two compilers to keep compatible: a syntax accepted by 7 and not by 6 would
-type-check and then fail to lint. Renovate or Dependabot will propose bumping `typescript`
+type-check and then fail to lint. Renovate or Dependabot, whichever the project has, will propose bumping `typescript`
 itself to 7; refuse it until the lint tools accept it.
 
 ## GitHub Actions and GitLab CI
@@ -298,9 +298,9 @@ the two files `init` writes:
 ```yaml
 # .github/workflows/ci.yml: the steps of the Architecture job
 - name: Architecture rules
-  run: npm run ci:arch:check -- --format github
+  run: npm run check:arch -- --format github
 - name: Dependency graph
-  run: npm run ci:arch:graph
+  run: npm run depcruise
 ```
 
 ```yaml
@@ -311,8 +311,8 @@ architecture:
   needs: [install]
   script:
     - mkdir -p reports
-    - npm run --silent ci:arch:check -- --format gitlab > reports/gl-code-quality-arch.json
-    - npm run ci:arch:graph
+    - npm run --silent check:arch -- --format gitlab > reports/gl-code-quality-arch.json
+    - npm run depcruise
 ```
 
 and on a laptop, `npm run ci:arch`, which runs both.
@@ -323,16 +323,16 @@ and on a laptop, `npm run ci:arch`, which runs both.
 | Runner | `ubuntu-26.04`, pinned: a new image of GitHub reaches the project when the team changes the label, not when `ubuntu-latest` moves | the image each job names (`node:24-bookworm-slim` by default) |
 | Node | the newest patch of the release line (`check-latest` of `setup-node`), not the older one the runner image may hold: a security release of Node reaches the next run | the image tag, which follows the newest patch of its release line |
 | Redundant runs | cancelled by concurrency groups | cancelled by interruptible jobs |
-| Gates | the same `ci:*` scripts | the same `ci:*` scripts |
+| Gates | the scripts `verify` chains, and a `ci:*` one where the command of the pipeline differs | the same scripts |
 | Lint and architecture findings | annotations on the pull request (`check --format github`) | Code Quality reports (`check --format gitlab` writes the report directly; ESLint through its GitLab formatter) |
-| A lint warning | fails the lint job (`ci:lint` runs `ddd-ts-kit lint`) | fails the lint job, and is in the Code Quality report |
+| A lint warning | fails the lint job (`lint` runs `ddd-ts-kit lint`) | fails the lint job, and is in the Code Quality report |
 | The reason of a rule, for the reviewer | `check --format github --explain`: each annotation ends with it | `check --format gitlab --explain`: each issue ends with it, the fingerprints unchanged |
 | Test reports | the Vitest reporter for Actions, coverage as an artifact | JUnit and Cobertura reports in the merge request |
 | Secrets scan | gitleaks | gitleaks |
 | Image build without push | the Docker build action | BuildKit rootless |
 | Title check | commitlint on the pull request title | commitlint on the merge request title |
 | What makes it binding | one `gate` job as the required check | "pipelines must succeed" |
-| Dependency updates | Renovate or Dependabot | Renovate |
+| Dependency updates | Dependabot when the pipeline is GitHub alone, Renovate with `--ci-updates renovate` or `--ci both`: one robot, never two | Renovate |
 
 The pipelines `init` writes use free tools only. What depends on a plan, or spends API tokens,
 is opt-in (`init --ci-extras`, `ci.extras` in the config): CodeQL and dependency review, free on
