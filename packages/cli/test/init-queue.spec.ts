@@ -24,7 +24,7 @@ describe('init --queue', () => {
     expect(queueOf(initProject('--di', 'nest', '--http', 'nest'))).toBe('database');
     expect(queueOf(initProject('--orm', 'custom'))).toBe('memory');
     expect(queueOf(initProject('--orm', 'none'))).toBe('memory');
-    expect(cli(initProject(), '--help').stdout).toContain('[--queue database|redis|memory]');
+    expect(cli(initProject(), 'init', '--help').stdout).toContain('[--queue database|redis|memory]');
   });
 
   it('builds the queue, its worker and the runner of the processes on the stores of the persistence where the platform is wired by hand', () => {

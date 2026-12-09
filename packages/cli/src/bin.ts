@@ -1,4 +1,4 @@
 #!/usr/bin/env node
-import { run } from './run';
+import { runOnDemand } from './run-on-demand';
 
-process.exitCode = run(process.argv.slice(2));
+process.exitCode = await runOnDemand(process.argv.slice(2));

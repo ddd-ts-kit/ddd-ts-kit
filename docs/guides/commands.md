@@ -267,9 +267,11 @@ owner's agreement and a decision record (the last row of the table above).
 
 ## Reference
 
-Every command and flag, as `npx ddd-ts-kit --help` prints them. A test of the CLI fails when a
-command or a flag is added without this part being regenerated. `npx ddd-ts-kit <command> --help`
-prints the part of one command (its usage lines, its note and the notes of its flags), and
+Every command and flag, on one page. A test of the CLI fails when a
+command or a flag is added without this part being regenerated. `npx ddd-ts-kit --help` prints an
+index, each command with what it is for in one line, moment by moment (about 5 kB);
+`npx ddd-ts-kit <command> --help`
+prints the part of one command (what it is for, its usage lines, its note and the notes of its flags), and
 `npx ddd-ts-kit generate <kind> --help` one kind.
 
 Exit codes: `0` success; `1` violations, a gate not met, stale documentation; `2` wrong usage or a

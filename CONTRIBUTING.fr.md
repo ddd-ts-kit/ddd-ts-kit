@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:a9909e75fec35f3c -->
+<!-- translation-of: CONTRIBUTING.md sha256:643e7761591bd80c -->
 
 # Contribuer
 
@@ -182,7 +182,12 @@ bout prend 2,5 à 7 Go, et plusieurs à la fois (plusieurs sessions de code, un 
   mots du refus de l'une d'elles (`check --baseline does not take --rule: it judges every rule on
   every file.`). Une commande qui lit les fichiers partagés d'un projet et les réécrit dit
   `takesTheLock` et ne prend jamais le verrou elle-même. Une nouvelle commande
-  s'ajoute à la liste de `packages/cli/src/commands.ts`, là où la référence la liste : `--help`,
+  s'ajoute à la liste de `packages/cli/src/commands.ts`, là où la référence la liste, et à l'index de
+  `packages/cli/src/command-index/command-index.ts`, avec ce à quoi elle sert en une ligne et
+  l'`import()` qui la charge : l'exécutable lit l'index seul pour répondre à `--version`, à `--help`
+  et à un nom inconnu, et charge la seule commande que nomme une ligne ; rien de ce qu'importe
+  l'entrée ne doit donc importer une commande (un test échoue quand une commande manque à l'index ou
+  quand l'entrée en atteint une).
   `<command> --help`, l'usage qui répond à un argument refusé et la référence de
   `docs/guides/commands.md` (`node pipeline/monorepo/commands-guide.mjs`) se lisent dans les
   déclarations. Ce qu'une ligne de l'usage ne peut pas dire va dans une note de

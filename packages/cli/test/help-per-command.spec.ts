@@ -1,24 +1,31 @@
 import { describe, expect, it } from 'vitest';
+import { indexed } from '../src/command-index/indexed';
+import { COMMANDS } from '../src/commands';
 import { COMMON_FLAGS } from '../src/generate/generate-options';
 import { findKind } from '../src/generate/find-kind';
 import { KINDS } from '../src/generate/kinds';
 import { commandHelp } from '../src/help/command-help';
+import { commandHelpData } from '../src/help/command-help-data';
 import { NOTES } from '../src/help/notes';
 import { referenceText } from '../src/help/reference-text';
-import { USAGE } from '../src/help/usage';
-import { run } from '../src/run';
 import { cli, read, tempDir } from './helpers';
 import { jsonAt } from './support/json-at';
 
-/** Every command the usage names, once. */
-const COMMANDS = [...new Set([...USAGE.matchAll(/^ {2}ddd-ts-kit ([a-z-]+)/gm)].map((match) => match[1] ?? ''))];
+/** The help of each command, as text and as data, under its name. */
+const HELPS = COMMANDS.map(({ spec }) => {
+  const purpose = indexed(spec.name)?.purpose ?? '';
+
+  return { command: spec.name, help: commandHelp(spec, purpose), data: commandHelpData(spec, purpose) };
+});
 
 describe('<command> --help', () => {
-  it('prints the usage and the note of that command alone', () => {
+  it('prints what that command is for, then its usage and its note alone', () => {
     const help = cli(tempDir('help-describe'), 'describe', '--help').stdout;
 
     expect(help).toBe(
       [
+        'ddd-ts-kit describe: one context as facts',
+        '',
         'Usage',
         '  ddd-ts-kit describe <context>',
         '',
@@ -51,9 +58,12 @@ describe('<command> --help', () => {
   });
 
   it('prints, over all the commands, every note of the reference', () => {
-    const helps = COMMANDS.map((command) => commandHelp(command) ?? '').join('\n');
+    const helps = HELPS.map(({ help }) => help).join('\n');
 
-    expect(COMMANDS).toEqual(expect.arrayContaining(['init', 'generate', 'check', 'worker-scope', 'explain']));
+    expect(HELPS.map(({ command }) => command)).toEqual(
+      expect.arrayContaining(['init', 'generate', 'check', 'worker-scope', 'explain']),
+    );
+
     const lines = referenceText().split('\n\nKinds')[0]?.split('\n\n').at(-1)?.split('\n') ?? [];
 
     expect(lines.length).toBeGreaterThan(300);
@@ -61,11 +71,11 @@ describe('<command> --help', () => {
   });
 
   it('prints for each command exactly the notes that name it as theirs', () => {
-    for (const command of COMMANDS) {
-      const [, second = ''] = (commandHelp(command) ?? '').split('\n\n');
+    for (const { command, help } of HELPS) {
+      const [, , third = ''] = help.split('\n\n');
 
-      const printed = second.startsWith('  ')
-        ? second.split('\n').flatMap((line) => /^ {2}(\S+)/.exec(line)?.[1] ?? [])
+      const printed = third.startsWith('  ')
+        ? third.split('\n').flatMap((line) => /^ {2}(\S+)/.exec(line)?.[1] ?? [])
         : [];
 
       expect(printed, command).toEqual(NOTES.filter((note) => note.command === command).map((note) => note.name));
@@ -103,12 +113,14 @@ describe('<command> --help', () => {
 
     expect(JSON.parse(describeHelp)).toEqual({
       command: 'describe',
+      purpose: 'one context as facts',
       usage: ['ddd-ts-kit describe <context>'],
       notes: [{ name: 'describe', text: expect.stringMatching(/^one context as facts: use cases, routes/) }],
     });
 
     expect(cli(root, 'check', '--help', '--json').json()).toEqual({
       command: 'check',
+      purpose: expect.stringMatching(/^checks the project/),
       usage: expect.arrayContaining(['ddd-ts-kit check --baseline write|prune']),
       notes: [
         { name: '--commit-size', text: expect.stringContaining('600 lines by default, generated files not counted') },
@@ -124,17 +136,14 @@ describe('<command> --help', () => {
     expect(cli(root, 'worker-scope', '--help').stdout).toContain('  --resume         worker-scope reads');
   });
 
-  it.each([['--help'], ['help'], ['nothing-of-the-kind', '--help']])('keeps the whole reference for %s', (...argv) => {
-    expect(cli(tempDir('help-whole'), ...argv).stdout).toContain(referenceText());
-  });
+  it('opens with what the command is for, whatever the command, in one line that is in its data too', () => {
+    for (const { command, help, data } of HELPS) {
+      const [first = '', second] = help.split('\n');
 
-  it('keeps the whole reference without any argument, and under --json for a command the usage does not name', () => {
-    const out: string[] = [];
-
-    expect(run([], { out: (text) => out.push(text), err: () => undefined })).toBe(0);
-    expect(out.join('\n')).toContain(referenceText());
-
-    expect(cli(tempDir('help-whole'), 'nothing-of-the-kind', '--help', '--json').stdout).toContain(referenceText());
+      expect(first, command).toMatch(new RegExp(`^ddd-ts-kit ${command}: \\S.{10,}$`));
+      expect(second, command).toBe('');
+      expect(data.purpose, command).toBe(first.slice(`ddd-ts-kit ${command}: `.length));
+    }
   });
 });
 
@@ -289,7 +298,7 @@ describe('a refused option', () => {
 
   it('names the alias g among the commands when the command is unknown', () => {
     expect(cli(tempDir('unknown-command'), 'nothing-of-the-kind').stderr).toMatch(
-      /fix: Use one of: init, generate, list, .*explain\. g is generate\./,
+      /fix: Use one of: init, drafts-check, generate, .*kernel-entries\. g is generate\./,
     );
   });
 

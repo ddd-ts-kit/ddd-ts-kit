@@ -130,8 +130,8 @@ describe('generate, plans and refusals', () => {
     expect(exists(root, 'src/contexts/billing/application/queries/search-invoices')).toBe(false);
   });
 
-  it('describes the kinds in --help', () => {
-    const help = cli(root, '--help').stdout;
+  it('describes the kinds in generate --help', () => {
+    const help = cli(root, 'generate', '--help').stdout;
 
     for (const kind of KINDS) {
       expect(help).toContain(usageOf(kind));
@@ -188,7 +188,7 @@ describe('generate, the flags every kind takes', () => {
   });
 
   it('states them once, on the generate line of the help', () => {
-    expect(cli(root, '--help').stdout).toContain(
+    expect(cli(root, 'generate', '--help').stdout).toContain(
       `ddd-ts-kit generate <kind> ... ${COMMON_FLAGS.map((flag) => `[--${flag}]`).join(' ')}     (alias: g)`,
     );
   });

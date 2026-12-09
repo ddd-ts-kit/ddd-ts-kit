@@ -1,4 +1,4 @@
-import type { Stack } from '../config';
+import type { Stack } from '../config/stack';
 import type { Dialect } from './dialect';
 
 /** `npm` and `npx` as words of their own: `pnpm run` is not `npm run`. */

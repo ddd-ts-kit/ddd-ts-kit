@@ -1,9 +1,9 @@
+import { COMMON_FLAGS } from '../generate/generate-options';
 import type { Kind } from '../generate/kind';
 import { kindHelp, type KindHelp } from '../generate/kind-help';
 import { MODULE_OPTION } from '../generate/usage-of';
 import { kindLine } from './kind-line';
-import { EVERY_COMMAND } from './usage';
-import { usageLinesOf } from './usage-lines-of';
+import { EVERY_COMMAND } from './every-command';
 
 /** What `ddd-ts-kit generate <kind> --help` prints: that kind alone, with the flags every kind takes. */
 export function kindHelpText(kind: Kind): string {
@@ -45,9 +45,7 @@ function glossaryLine({ heldToGlossary }: KindHelp): string {
     : 'Refuses --term: its names are not held to the glossary, they are read from the concept they serve or named by an earlier command.';
 }
 
-/** The flags the usage of `generate` gives every kind: what follows `<kind> ...` on its first line. */
+/** The flags every kind takes, as the usage of `generate` writes them after `<kind> ...`. */
 function everyKindFlags(): string {
-  const [first = ''] = usageLinesOf('generate');
-
-  return /<kind> \.\.\. (.*?)\s+\(alias/.exec(first)?.[1] ?? '';
+  return COMMON_FLAGS.map((flag) => `[--${flag}]`).join(' ');
 }

@@ -47,9 +47,10 @@ import { checkFileCommand, explainCommand, rulesCommand } from './commands/check
 import { lintCommand } from './commands/lint';
 
 /**
- * Every command of the CLI, in the order the reference lists them: the one list of the commands.
- * What is said of a command (its name, what it takes, its usage, the lock it takes) is in its
- * declaration, which the entry, the help and the reference read from here.
+ * Every command of the CLI, loaded together, in the order the reference lists them. What is said
+ * of a command (its name, what it takes, its usage, the lock it takes) is in its declaration, which
+ * the reference, the specs and a program that imports the package read from here. The executable
+ * never imports this list: it loads the one command its line names, from the index of the commands.
  */
 export const COMMANDS: readonly Command[] = [
   initCommand,

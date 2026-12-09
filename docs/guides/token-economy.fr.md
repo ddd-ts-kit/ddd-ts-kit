@@ -1,5 +1,5 @@
 [English](token-economy.md) · **Français**
-<!-- translation-of: token-economy.md sha256:f74fbe214e19caf9 -->
+<!-- translation-of: token-economy.md sha256:f7a6f8c479f45120 -->
 
 # Économie de tokens : dépenser moins avec les agents de code
 
@@ -214,7 +214,8 @@ src/contexts/ordering/test/unit/place-order.handler.spec.ts:37  applies the busi
 
 **Demander l'aide d'une seule commande.** `npx ddd-ts-kit <command> --help` affiche les lignes
 d'usage et les notes de cette seule commande (`--json` les donne en données), et `npx ddd-ts-kit generate <kind> --help --json`
-un seul genre, en un objet ; `npx ddd-ts-kit --help` affiche toute la référence, environ 40 Ko.
+un seul genre, en un objet ; `npx ddd-ts-kit --help` affiche un index, une ligne par commande,
+environ 5 Ko.
 Une option qu'une commande ne connaît pas est refusée avec la ligne d'usage de cette commande, ou
 du genre sous `generate`.
 

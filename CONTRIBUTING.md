@@ -169,7 +169,11 @@ restarted a desktop. Two things bound them:
   other modes, the words of the refusal of one (`check --baseline does not take --rule: it judges
   every rule on every file.`). A command that reads the shared files of a project and writes them
   back says `takesTheLock` and never takes the lock itself. A new command is added to the list of `packages/cli/src/commands.ts`, where
-  the reference lists it: `--help`, `<command> --help`, the usage a refused argument is answered
+  the reference lists it, and to the index of `packages/cli/src/command-index/command-index.ts`, with what it is for
+  in one line and the `import()` that loads it: the executable reads the index alone to answer `--version`,
+  `--help` and an unknown name, and loads the one command a line names, so nothing the entry imports
+  may import a command (a spec fails when a command is missing from the index or the entry reaches one).
+  `<command> --help`, the usage a refused argument is answered
   with and the reference of `docs/guides/commands.md` (`node pipeline/monorepo/commands-guide.mjs`)
   are read from the declarations. What a line of the usage cannot say goes in a note of
   `packages/cli/src/help/`.

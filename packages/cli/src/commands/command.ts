@@ -56,6 +56,11 @@ export interface CommandSpec<O extends OptionSpecs> {
    */
   readonly optionsOn?: (argv: readonly string[]) => OptionSpecs;
   /**
+   * Its usage on one command line, when it depends on it: under `generate <kind>`, the line of the
+   * kind. A refused argument is answered with it; left out, or answering none, with its usage.
+   */
+  readonly usageOn?: (argv: readonly string[]) => readonly string[] | undefined;
+  /**
    * Said by a command a script of the project ends with (`db:generate`): pnpm forwards the `--` of
    * `pnpm run db:generate fill -- --custom`, after which every word is a positional. It is dropped,
    * so that the flag stays a flag.
@@ -122,7 +127,9 @@ export function defineCommand<const O extends OptionSpecs>(spec: CommandSpec<O>)
         ? run()
         : holdingTheLock({ name, args }, takesTheLock === true ? {} : takesTheLock, run);
     } catch (error) {
-      throw error instanceof ArgumentsError && error.usage === undefined ? error.answeredWith(usage) : error;
+      throw error instanceof ArgumentsError && error.usage === undefined
+        ? error.answeredWith(spec.usageOn?.(argv) ?? usage)
+        : error;
     }
   };
 
