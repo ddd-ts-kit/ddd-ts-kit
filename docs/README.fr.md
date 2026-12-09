@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:bb1df7076e6e5e4d -->
+<!-- translation-of: README.md sha256:6339d1cb6c1d046b -->
 
 # Documentation
 
@@ -133,6 +133,7 @@ a vérifié, les limites, et une recommandation selon la situation.
 | Page | Pour |
 |---|---|
 | [Méthodologie](guides/methodology.fr.md) | le chemin complet d'une expression des besoins jusqu'au code qui tourne, étape par étape : le chemin pris en charge |
+| [Pour le responsable du projet](guides/for-the-owner.fr.md) | le responsable du projet qui n'est pas développeur : ce que l'agent demande, le oui qui clôt chaque étape, les critères à lire avant qu'ils soient verrouillés, les décisions `D<n>` et leur sort, ce qui n'est jamais demandé |
 | [Quelle commande, quand](guides/commands.fr.md) | la commande ou la *skill* de chaque moment d'un projet, une première fonctionnalité en partant de zéro, et la référence de chaque commande et de chaque option |
 | [Une tranche, de bout en bout](guides/first-slice.fr.md) | la requête HTTP `POST /orders` à travers les quatre couches d'une tranche générée, et son code de domaine et d'application une fois rempli |
 | [Le plugin pour agents de code](guides/coding-agents.fr.md) | installer le plugin dans Claude Code, Codex et Copilot, ses vingt-six *skills*, ses sept agents et son *hook*, et ce que chaque hôte exécute |
@@ -171,6 +172,7 @@ a vérifié, les limites, et une recommandation selon la situation.
 |---|---|
 | Où va ce fichier, et que peut-il importer ? | la [référence d'architecture](ARCHITECTURE.fr.md), [2. Arborescence canonique](ARCHITECTURE.fr.md#2-arborescence-canonique) et [3. Règles de dépendance](ARCHITECTURE.fr.md#3-règles-de-dépendance) |
 | Pourquoi ceci a-t-il été signalé, et comment le corriger ? | `npx ddd-ts-kit explain <rule-id>`, puis [Quand quelque chose est refusé](guides/commands.fr.md#quand-quelque-chose-est-refusé) |
+| Je suis responsable du projet et je ne suis pas développeur : que va-t-on me demander ? | [Pour le responsable du projet](guides/for-the-owner.fr.md) |
 | Quelle commande, ou quelle *skill*, maintenant ? | [Quelle commande, quand](guides/commands.fr.md) |
 | Cette règle va-t-elle dans l'agrégat, le gestionnaire ou le schéma ? | [Invariants, permissions, validation](concepts/invariants-permissions-validation.fr.md) |
 | Pourquoi le générateur refuse-t-il mon nom ? | [Langage omniprésent](concepts/ubiquitous-language.fr.md) : un nom vient du glossaire de son contexte |

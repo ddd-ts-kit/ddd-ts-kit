@@ -96,7 +96,9 @@ The agent conducts the first seven of the [nine steps](#start-a-project) one at 
 your decision at each strategic choice. It writes the discovery, the bounded contexts and their
 glossaries under `docs/architecture/` for you to review, then has you run `/ddd-ts-kit:bootstrap`,
 plans the slices and builds them one commit at a time, green on the whole gate at every step. A later session resumes from
-`docs/architecture/plan.md`: the same skill, with no argument.
+`docs/architecture/plan.md`: the same skill, with no argument. An owner who is not a developer reads
+[For the owner](docs/guides/for-the-owner.md): what the agent asks, what a yes closes, and what is
+never asked.
 
 **You need** Node 22.12 or later (the agent runs the CLI through `npx`); git, and `git init` run in
 the directory before the bootstrap, which creates no repository; on Windows, WSL 2: outside it the
