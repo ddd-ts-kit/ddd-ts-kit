@@ -41,14 +41,14 @@
     "dist"
   ],
   "dependencies": {
-    "@ddd-ts-kit/kernel": "0.126.0",
-    "@ddd-ts-kit/events": "0.126.0"
+    "@ddd-ts-kit/events": "0.126.0",
+    "@ddd-ts-kit/kernel": "0.126.0"
   },
   "peerDependencies": {
     "amqplib": ">=0.10.0"
   },
   "devDependencies": {
-    "amqplib": "latest",
-    "@ddd-ts-kit/testing": "0.126.0"
+    "@ddd-ts-kit/testing": "0.126.0",
+    "amqplib": "^2.4.3"
   }
 }

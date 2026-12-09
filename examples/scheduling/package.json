@@ -89,8 +89,8 @@
     "tsyringe": "^4.10.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@commitlint/cli": "^21.2.4",
+    "@biomejs/biome": "2.6.9",
+    "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.2.3",
     "@ddd-ts-kit/eslint-plugin": "^0.126.0",
     "@ddd-ts-kit/testing": "^0.126.0",
@@ -103,7 +103,7 @@
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/express": "^5.0.6",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "@types/pg": "^8.23.1",
     "@typescript/native": "npm:typescript@~7.0.2",
     "@vitest/coverage-v8": "5.1.2",
@@ -113,7 +113,7 @@
     "eslint-formatter-gitlab": "^7.2.0",
     "fast-check": "^4.11.0",
     "knip": "^6.50.0",
-    "lefthook": "^2.2.2",
+    "lefthook": "^2.2.4",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
