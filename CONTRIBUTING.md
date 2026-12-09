@@ -366,11 +366,34 @@ breaks: `--set` refuses one while a file of `changes/` holds a `To move:` line t
 act, and names the minor version to set instead ([Versions and stability](docs/versioning.md)).
 
 ```bash
-node pipeline/monorepo/release-version.mjs --set 0.2.0   # every manifest and the versions the CLI writes
-npm install --package-lock-only
-# pull request, merge, then on main:
-git tag v0.2.0 && git push origin v0.2.0
+# in a clean checkout of origin/main, its dependencies installed:
+npm run release:prepare -- 0.2.0     # the version everywhere, the lockfile, the build, the SDK client of the example, the checks
+git switch -c release/0.2.0
+git add -A && git commit -m "chore(release): 0.2.0"
+git push -u origin release/0.2.0
+gh pr create --title "chore(release): 0.2.0" --body ""
+# once the pull request is merged:
+npm run release:check-tag -- 0.2.0   # prints the commit to tag and the two commands below, and creates no tag
+git tag v0.2.0 <commit> && git push origin v0.2.0
 ```
+
+`release:prepare` (`pipeline/monorepo/release-branch.mjs`) refuses a tree that is not clean, then
+runs, each step announced on one line: `node pipeline/monorepo/release-version.mjs --set 0.2.0`
+(every manifest and the versions the CLI writes; a version it refuses stops the release before
+anything is written), `npm install --package-lock-only`, `npm run build`, `npm run sdk:generate
+--workspace examples/scheduling` (the client of the example states the version and is written by
+the CLI just built: the `docs:check` of the example fails on a client left behind), then the
+checks: one version everywhere (`release-version.mjs --expect 0.2.0`), the translations, the dashes
+and the three `claude plugin validate ... --strict`, each skipped with a line that says so on a
+machine without `claude`. It stops at the first step that fails, and before the commit: it
+commits, pushes, opens and publishes nothing, and prints the commands above. `--dry-run` prints
+the steps without running one. `release:check-tag` fetches `origin/main`, finds on it the commit
+whose subject starts with `chore(release): 0.2.0`, the squash commit of the pull request, checks
+that it is an ancestor of `origin/main` and that the tree at that commit states the version, as
+`--expect` of the `Release` workflow does on the tag, and prints the tag commands with that commit:
+the tag goes on that commit of `main`, never on the commit of the branch. It creates no tag. For a
+release fixed on `main` after its commit, name the commit to check: `npm run release:check-tag --
+0.2.0 <commit>`.
 
 The pull request of a release (its title starts with `chore(release)`) runs the generated
 projects on Prisma and TypeORM installed for real, as the night does (`npm run

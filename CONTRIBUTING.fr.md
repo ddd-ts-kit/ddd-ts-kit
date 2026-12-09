@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:90b2149841d991fd -->
+<!-- translation-of: CONTRIBUTING.md sha256:a9909e75fec35f3c -->
 
 # Contribuer
 
@@ -398,11 +398,35 @@ ligne `To move:` qui demande à un projet d'agir, et nomme la version mineure à
 ([Versions et stabilité](docs/versioning.fr.md)).
 
 ```bash
-node pipeline/monorepo/release-version.mjs --set 0.2.0   # chaque manifeste et les versions qu'écrit la CLI
-npm install --package-lock-only
-# pull request, fusion, puis sur main :
-git tag v0.2.0 && git push origin v0.2.0
+# dans un checkout propre de origin/main, ses dépendances installées :
+npm run release:prepare -- 0.2.0     # la version partout, le lockfile, la construction, le client SDK de l'exemple, les vérifications
+git switch -c release/0.2.0
+git add -A && git commit -m "chore(release): 0.2.0"
+git push -u origin release/0.2.0
+gh pr create --title "chore(release): 0.2.0" --body ""
+# une fois la pull request fusionnée :
+npm run release:check-tag -- 0.2.0   # affiche le commit à étiqueter et les deux commandes ci-dessous, et ne pose aucune étiquette
+git tag v0.2.0 <commit> && git push origin v0.2.0
 ```
+
+`release:prepare` (`pipeline/monorepo/release-branch.mjs`) refuse un arbre qui n'est pas propre,
+puis lance, chaque étape annoncée sur une ligne : `node pipeline/monorepo/release-version.mjs --set
+0.2.0` (chaque manifeste et les versions qu'écrit la CLI ; une version qu'il refuse arrête la
+release avant toute écriture), `npm install --package-lock-only`, `npm run build`, `npm run
+sdk:generate --workspace examples/scheduling` (le client de l'exemple annonce la version et il est
+écrit par la CLI qui vient d'être construite : le `docs:check` de l'exemple échoue sur un client
+resté en arrière), puis les vérifications : une seule version partout (`release-version.mjs
+--expect 0.2.0`), les traductions, les tirets et les trois `claude plugin validate ... --strict`,
+chacune sautée avec une ligne qui le dit sur une machine sans `claude`. Il s'arrête à la première
+étape qui échoue, et avant le commit : il ne committe, ne pousse, n'ouvre et ne publie rien, et
+affiche les commandes ci-dessus. `--dry-run` affiche les étapes sans en lancer une.
+`release:check-tag` récupère `origin/main`, y trouve le commit dont le sujet commence par
+`chore(release): 0.2.0`, le commit de squash de la pull request, vérifie qu'il est un ancêtre de
+`origin/main` et que l'arbre à ce commit annonce la version, comme le fait `--expect` du workflow
+`Release` sur l'étiquette, et affiche les commandes d'étiquetage avec ce commit : l'étiquette va
+sur ce commit de `main`, jamais sur le commit de la branche. Il ne pose aucune étiquette. Pour une
+release corrigée sur `main` après son commit, nommez le commit à vérifier : `npm run
+release:check-tag -- 0.2.0 <commit>`.
 
 La pull request d'une release (son titre commence par `chore(release)`) fait tourner les projets
 générés sur Prisma et TypeORM installés pour de vrai, comme la nuit (`npm run
