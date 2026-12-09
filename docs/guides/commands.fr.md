@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:359fa885c6d12184 -->
+<!-- translation-of: commands.md sha256:26cd8560505a7f28 -->
 
 # Quelle commande, quand
 
@@ -133,7 +133,7 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 | `/ddd-ts-kit:use-case <UseCase>` | une tranche de bout en bout, test d'abord | pour chaque ligne des tranches | domaine, gestionnaire, route et *specs*, remplis | `npm run verify` |
 | `npx ddd-ts-kit generate <kind> ...` | un fichier d'un rôle avec sa *spec*, son *fake* et son enregistrement (liste ci-dessous) ; `--module <module>` écrit dans un module du modèle, et est requis dans un contexte qui déclare des modules | chaque fois qu'il faut un fichier d'un rôle, jamais à la main | le fichier et les endroits `TODO(domain)`, `--json` pour la liste | remplir les endroits, puis `todo` |
 | `npx ddd-ts-kit todo [<context>]` | chaque `TODO(domain)`, `TODO(platform)`, `it.todo` et `TODO(review)` restant, dans le code, les pages, les fichiers de `prisma/schema/` (sous le contexte du fichier ou du modèle), les migrations et la configuration à la racine | avant de clore une tranche, une story ou un jalon | des entrées `file:line`, avec leurs seuls premiers mots sous `--brief` | les écrire, puis `npm test` ; régler chaque `TODO(review)` ou l'écarter par `generate adr` avant de clore la story ou le jalon |
-| `npx ddd-ts-kit story-check <code> [--strict] [--archive]` | si une story ou un jalon (`M1` pour les lignes `M1.*`) peut être clos : chaque ligne `done`, aucun marqueur qui lui appartient, un marqueur lui appartenant quand son texte, le *commit* qui l'a écrit ou le *worker* qui le porte nomme une de ses lignes, ou quand il n'appartient à aucune ligne dans un contexte où aucune autre story ouverte ne travaille | avant de déclarer clos une story ou un jalon ; `status` nomme celui dont les lignes sont faites mais que des marqueurs gardent ouvert | une ligne quand il peut être clos, puis, avec `--archive`, le déplacement de son plan dans `docs/architecture/slices/archive/` (`git mv`, pour votre *commit*) ; sinon chaque marqueur bloquant avec la raison pour laquelle il est à lui, son `file:line` et sa correction, puis les marqueurs non attribués listés sans bloquer ; sort avec 0, 1, ou 2 sur un code inconnu | traiter chaque marqueur bloquant ou l'écarter par `generate adr`, puis supprimer le marqueur ; nommer la ligne dans un marqueur non attribué (`TODO(review): #M1.03 ...`) |
+| `npx ddd-ts-kit story-check <code> [--strict] [--archive] [--brief]` | si une story ou un jalon (`M1` pour les lignes `M1.*`) peut être clos : chaque ligne `done`, aucun marqueur qui lui appartient, un marqueur lui appartenant quand son texte, le *commit* qui l'a écrit ou le *worker* qui le porte nomme une de ses lignes, ou quand il n'appartient à aucune ligne dans un contexte où aucune autre story ouverte ne travaille | avant de déclarer clos une story ou un jalon ; `status` nomme celui dont les lignes sont faites mais que des marqueurs gardent ouvert | une ligne quand il peut être clos, puis, avec `--archive`, le déplacement de son plan dans `docs/architecture/slices/archive/` (`git mv`, pour votre *commit*) ; sinon les marqueurs bloquants par nature avec leur correction, puis sous la raison pour laquelle ils sont à lui, chacun avec son `file:line` (`--brief` : les premiers mots de chacun, comme `todo --brief`), puis les marqueurs non attribués listés sans bloquer ; sort avec 0, 1, ou 2 sur un code inconnu | traiter chaque marqueur bloquant ou l'écarter par `generate adr`, puis supprimer le marqueur ; nommer la ligne dans un marqueur non attribué (`TODO(review): #M1.03 ...`) |
 | `npx ddd-ts-kit measures [--since <date>] [--story <code>]` | ce que la boucle de chaque *story* a coûté et laissé, depuis git et `docs/architecture/` : temps de conception, de construction et de livraison, les exigences changées après le début de la construction, les décisions provisoires, les compromis, les marqueurs de revue réglés et les constats répétés d'une *story* à l'autre, la vérification, les *stories* construites en même temps, l'origine, les incidents répétés ; puis les médianes de la période ; `--by-author` seulement quand l'équipe en a convenu | une fois par mois, par qui règle l'installation ; avant une rétrospective | une ligne par *story* et les médianes, `--json` pour un tableau de bord ; sort avec 0 | une remarque répétée devient une ligne d'`AGENTS.md` ou une règle de la config ; un long temps de conception, une question posée plus tôt |
 | `/ddd-ts-kit:parallel-work` | répartit les tranches entre des *workers*, un contexte chacun | quand plusieurs agents ou personnes construisent en même temps | une consigne par *worker*, des *worktrees* `npx ddd-ts-kit worker-scope <context>`, avec les documents de la conception de chaque ligne et les noms qu'ils citent que le tronc n'a pas | le `use-case` de chaque *worker* |
 | `npx ddd-ts-kit prepare-row <id> --worktree <path>` | chaque commande `generate` de la cellule `Start with` d'une ligne `slice`, y compris les générateurs qu'un *worker* ne peut pas lancer (fichiers partagés), lancée dans le *worktree* du *worker* et commitée sur sa branche en un commit, `chore(<context>): prepare row #<id>, <slice>` | par le chef d'orchestre, après `worker-scope` et avant de lancer le *worker* sur cette ligne | le commit et ses fichiers ; relancée, « nothing left to generate » ; `--json` pour des données | lancer le *worker* ; quand il signale un changement de l'état stocké, générer sa migration de travail dans son *worktree* (`db:generate working-<what>`, `migrations/working-<what>` sous TypeORM) et la commiter |
@@ -347,7 +347,7 @@ Usage
   ddd-ts-kit todo [<context>] [--brief]
   ddd-ts-kit drafts-check [--dir <path>]
   ddd-ts-kit plan-waves [<context>] [--ready]
-  ddd-ts-kit story-check <code> [--strict] [--archive]
+  ddd-ts-kit story-check <code> [--strict] [--archive] [--brief]
   ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
   ddd-ts-kit worker-scope <context> [--base <ref>] [--rows <id,...>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
   ddd-ts-kit worker-scope <context> --resume [--worktree <path> | --branch <name>] [--fresh]
@@ -645,9 +645,13 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    wherever it is; a marker of a context of its rows that belongs to no row is its own
                    when no other open story has a row in that context, and is listed without blocking
                    otherwise (settle it or name its row in it); a marker of other stories' rows does not
-                   block. --strict: every marker of its contexts blocks. Each blocker comes with why it
-                   is its own, its file:line and its fix: handle it, or dismiss it by a decision record
-                   (generate adr), then delete the marker. A done row also holds to its design: every
+                   block. --strict: every marker of its contexts blocks. The blockers come by kind, with
+                   the fix (handle it, or dismiss it by a decision record, generate adr, then delete the
+                   marker), then by why they are its own, said once for those that share it, each with its
+                   file:line and its text; --brief prints each as file:line and its first words, as todo
+                   --brief cuts them, the file holding the rest, and a row not done without its title, and
+                   with --json gives the markers in those groups, where --json alone keeps every marker
+                   whole. A done row also holds to its design: every
                    name the ## #<id> section of docs/architecture/reviews/<code>.md cites (a path, a
                    PascalCase name, a Class.member, as cited reads them) exists in the tree, or is
                    listed under ### Compromises of ## Report in the story file; a name that is neither

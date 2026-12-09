@@ -112,7 +112,7 @@ describe('whether a story can close', () => {
     expect(formatStoryClosing(open)).toContain('M1 cannot close: every row done, 4 markers of its own left.');
 
     expect(formatStoryClosing(open)).toContain(
-      '  src/contexts/billing/domain/invoice.aggregate.ts:3  a domain marker  (written by 2443af2 Slice: M1.01)',
+      '  written by 2443af2 Slice: M1.01:\n    src/contexts/billing/domain/invoice.aggregate.ts:3  a domain marker\n',
     );
 
     expect(formatStoryClosing(open)).toContain('it.todo (1): write the test, or dismiss it by a decision record');
@@ -134,7 +134,7 @@ describe('whether a story can close', () => {
     expect(closed.others).toHaveLength(1);
 
     expect(formatStoryClosing(closed)).toContain(
-      '  src/contexts/billing/domain/invoice.aggregate.ts:3  TODO(review)  a review marker  (unattributed, may belong to open US2',
+      '  may belong to open US2:\n    src/contexts/billing/domain/invoice.aggregate.ts:3  TODO(review)  a review marker\n',
     );
 
     expect(formatStoryClosing(closed)).toContain('Not blocking: 1 marker of these contexts belongs to rows of US2.');
@@ -146,6 +146,27 @@ describe('whether a story can close', () => {
     expect(open.markers.map((left) => [left.file, left.why])).toEqual([
       ['src/contexts/payments/domain/payment.aggregate.ts', 'no other open story in payments'],
     ]);
+  });
+
+  it('says once why the markers of a kind are its own when they share the reason, and each other reason apart', () => {
+    const open = closing('M1', [
+      marker('platform', PAYMENT),
+      marker('platform', INVOICE, BY_COMMIT),
+      { ...marker('platform', PAYMENT), line: 9, text: 'choose the provider, then the retries: three at most' },
+    ]);
+
+    const payment = 'src/contexts/payments/domain/payment.aggregate.ts';
+
+    expect(formatStoryClosing(open, true).split('\n').slice(2, 8)).toEqual([
+      expect.stringMatching(/^TODO\(platform\) \(3\): make the technical choice/),
+      '  no other open story in payments:',
+      `    ${payment}:3  a platform marker`,
+      `    ${payment}:9  choose the provider, then the retries`,
+      '  written by 2443af2 Slice: M1.01:',
+      '    src/contexts/billing/domain/invoice.aggregate.ts:3  a platform marker',
+    ]);
+
+    expect(formatStoryClosing(open)).toContain(`${payment}:9  choose the provider, then the retries: three at most\n`);
   });
 
   it('is kept open by every marker of its contexts with strict', () => {
