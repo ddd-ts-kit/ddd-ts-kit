@@ -181,6 +181,17 @@ test('a link to another file leads to GitHub, a diagram to its copy on the site,
   assert.equal(rewritten('README.md', '[site](https://example.com/a.md)'), '[site](https://example.com/a.md)');
 });
 
+test('a page named by its address on GitHub, as npm needs it, leads to its page on the site', () => {
+  const relative = rewritten('README.md', '[aggregates](docs/concepts/aggregates.md#sizing)');
+
+  assert.equal(rewritten('README.md', `[aggregates](${BLOB}docs/concepts/aggregates.md#sizing)`), relative);
+  assert.doesNotMatch(relative, /github\.com/);
+  assert.equal(
+    rewritten('README.md', `[code](${BLOB}packages/kernel/src/index.ts)`),
+    `[code](${BLOB}packages/kernel/src/index.ts)`,
+  );
+});
+
 test('a link that leads nowhere fails, and so does a page in scope without a route', () => {
   assert.throws(() => rewritten('README.md', '[gone](docs/gone.md)'), /links to docs\/gone\.md, which does not exist/);
   assert.throws(

@@ -36,6 +36,7 @@ const REPOSITORY_ROOT = path.resolve(SITE_ROOT, '..');
 const DIAGRAMS = 'docs/assets/diagrams/';
 const LOGO = 'docs/assets/logo.svg';
 const RAW = 'https://raw.githubusercontent.com/ddd-ts-kit/ddd-ts-kit/main/';
+const BLOB = githubBlob('');
 const ENGLISH_SWITCHER = /^\*\*English\*\* · \[Français\]\(.*\)$/;
 const FRENCH_SWITCHER = /^\[English\]\(.*\) · \*\*Français\*\*$/;
 const TRANSLATION_OF = /^<!-- translation-of: .* -->$/;
@@ -235,6 +236,10 @@ function linkTarget(repository, page, target) {
     return file.startsWith(DIAGRAMS) ? `${BASE}/diagrams/${file.slice(DIAGRAMS.length)}` : target;
   }
 
+  if (bare.startsWith(BLOB)) {
+    return pageOnMain(repository, bare.slice(BLOB.length)) ?? target;
+  }
+
   if (/^[a-z][a-z0-9+.-]*:/i.test(bare) || bare.startsWith('//')) {
     return target;
   }
@@ -256,6 +261,19 @@ function linkTarget(repository, page, target) {
   }
 
   return `${repositoryFile(repository.root, page, file)}${anchor ? `#${anchor}` : ''}`;
+}
+
+/**
+ * A page a README names by its address on GitHub, so that npm renders the link too: on the site it
+ * leads to the page of the site. `undefined` for a file that is no page.
+ */
+function pageOnMain(repository, file) {
+  const [pathPart = '', anchor] = file.split('#');
+  const linked = repository.pages.get(decodeURIComponent(pathPart));
+
+  return linked === undefined
+    ? undefined
+    : `${hrefOf(linked.route, linked.locale)}${anchor ? `#${siteAnchor(anchor, linked)}` : ''}`;
 }
 
 function rewriteProse(prose, rewrite) {

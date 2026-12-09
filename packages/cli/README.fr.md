@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:9d660f8b96601f2a -->
+<!-- translation-of: README.md sha256:ebb39153eb8658f4 -->
 
 # ddd-ts-kit
 
@@ -7,9 +7,24 @@ Amorcez, générez, documentez et vérifiez des projets en Domain-Driven Design 
 Architecture, en TypeScript. Un seul binaire : `init` crée le projet, `generate` écrit chaque
 morceau de code répétitif à sa place canonique, `docs` tient à jour la documentation
 d'architecture, `describe`, `status` et `todo` relisent le projet sous forme de faits, `check`
-prouve que le code suit toujours [docs/ARCHITECTURE.fr.md](../../docs/ARCHITECTURE.fr.md).
+prouve que le code suit toujours [docs/ARCHITECTURE.fr.md](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/ARCHITECTURE.fr.md).
 `init` installe aussi le *pipeline* de qualité : ESLint avec `@ddd-ts-kit/eslint-plugin`,
 dependency-cruiser, knip, des seuils de couverture, des *hooks* git et la CI de GitHub ou de GitLab.
+
+**Le chemin habituel est le *plugin*.** Vous tapez rarement ces commandes : un agent de code
+(Claude Code, Codex ou GitHub Copilot) les lance, conduit par les *skills* du *plugin* ddd-ts-kit,
+dont le *hook* vérifie chaque fichier TypeScript que l'agent écrit. Le
+[démarrage rapide](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/README.fr.md#démarrage-rapide) donne la ligne
+d'installation de chaque agent ; ensuite, dans un dossier vide, `/ddd-ts-kit:start` suivi de vos
+besoins en mots simples.
+
+**Sans le *plugin***, ou sans agent, vous tapez les commandes vous-même :
+[le chemin sans le plugin](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/README.fr.md#ce-que-lagent-exécute-et-le-chemin-sans-le-plugin)
+les suit d'`init` à une première route, et
+[quelle commande, quand](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/commands.fr.md) donne la
+commande de chaque moment d'un projet.
+
+## Les commandes en un coup d'œil
 
 Le générateur et le *checker* partagent une seule définition de l'arbre canonique, et un test
 génère chaque genre de pièce pour chaque *stack* en exigeant zéro violation : ils ne peuvent pas
@@ -39,13 +54,18 @@ npx ddd-ts-kit check
 
 `init` se termine en disant quoi lancer ensuite : `pnpm install`, puis `pnpm run verify`
 (`npm install`, puis `npm run verify` avec `--package-manager npm`), puis les étapes recommandées
-de la méthode, dans l'ordre ([méthodologie](../../docs/guides/methodology.fr.md)) ;
-[quelle commande, quand](../../docs/guides/commands.fr.md) donne la commande de chaque moment d'un
+de la méthode, dans l'ordre ([méthodologie](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/methodology.fr.md)) ;
+[quelle commande, quand](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/commands.fr.md) donne la commande de chaque moment d'un
 projet et la référence de chaque option. Un nouveau projet passe toute cette porte avant que quoi
 que ce soit soit généré, sans contexte, avec un et avec plusieurs : la suite de bout en bout
 l'installe pour de vrai et l'exécute, avec les deux gestionnaires de paquets et sur chaque *stack*
 éprouvée. Après l'installation, la CLI est celle que le projet épingle :
 `pnpm exec ddd-ts-kit <command>`, ou `npx ddd-ts-kit <command>`.
+
+## Référence
+
+Chaque commande dans le détail, dans l'ordre de cette page : [init](#init), [generate (alias g)](#generate-alias-g), [docs](#docs), [sdk](#sdk), [depcruise-config](#depcruise-config), [value-objects](#value-objects), [kernel-entries](#kernel-entries), [apply-moves](#apply-moves), [controllers](#controllers), [error-factories](#error-factories), [build-aliases](#build-aliases), [list](#list), [describe](#describe), [status, todo](#status-todo), [drafts-check](#drafts-check), [plan-waves](#plan-waves), [acceptance](#acceptance), [story-check](#story-check), [measures](#measures), [doctor](#doctor), [worker-scope](#worker-scope), [prepare-row](#prepare-row), [story-scope](#story-scope), [story](#story), [digest](#digest), [cited](#cited), [verify-merge](#verify-merge), [merge-trunk](#merge-trunk), [affected](#affected), [check](#check), [check-file](#check-file), [lint](#lint), [rules, explain](#rules-explain).
+[Quelle commande, quand](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/commands.fr.md) les range par moment d'un projet.
 
 Chaque commande accepte `--json` (sortie lisible par une machine, erreurs comprises, affichée
 sur une ligne sans indentation ; les fichiers JSON que la CLI écrit gardent la mise en page du
@@ -64,7 +84,7 @@ quand `DDD_TS_KIT_DEBUG` est défini ; sous `--json` une `error` avec sa `stack`
 `"internal": true`) : signalez-la sur https://github.com/ddd-ts-kit/ddd-ts-kit/issues avec la
 commande et la pile d'appels.
 
-## init
+### init
 
 ```
 ddd-ts-kit init [--http express|fastify|hono|nest|none]
@@ -271,13 +291,13 @@ responsable sur chaque intention qu'une fusion accepte, sa spécification ouvert
 La liste est enregistrée comme `ci.extras` dans la
 configuration ; un nom inconnu, ou un *job* d'une plateforme que `--ci` ne couvre pas, est
 refusé. Le tableau de chaque outil, de son coût et de ses conditions :
-[pipeline/README.md](../../pipeline/README.md#free-by-default-paid-on-request).
+[pipeline/README.md](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/pipeline/README.md#free-by-default-paid-on-request).
 
 Un import d'un fichier du projet s'écrit sans extension
 (`@/contexts/billing/domain/aggregates/invoice.aggregate`) : `init` enregistre
 `"importExtension": "none"`, et `--import-extension js` demande à la place le `.js` du fichier
 émis. Une configuration sans cette clé se lit comme `js`, si bien qu'un projet généré avant
-l'existence de la clé garde son écriture. Voir [docs/CONFIG.fr.md](../../docs/CONFIG.fr.md).
+l'existence de la clé garde son écriture. Voir [docs/CONFIG.fr.md](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/CONFIG.fr.md).
 
 Valeurs par défaut : `express`, `zod` (`class-validator` avec `--http nest`, comme Nest valide),
 `tsyringe` (`nest` avec `--http nest`, et seulement alors), des routes écrites en contrôleurs du
@@ -731,7 +751,7 @@ choix sont enregistrés sous `stack` dans la configuration, `docsUi`, `ci` et `l
 
 | Écrit | Contenu |
 |---|---|
-| `ddd-ts-kit.config.json` | *stack*, contextes, sévérités des règles ([docs/CONFIG.fr.md](../../docs/CONFIG.fr.md)) |
+| `ddd-ts-kit.config.json` | *stack*, contextes, sévérités des règles ([docs/CONFIG.fr.md](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/CONFIG.fr.md)) |
 | `package.json` | scripts et dépendances de la *stack* (ci-dessous) ; `build` est le compilateur, puis `ddd-ts-kit build-aliases` |
 | `tsconfig.json`, `tsconfig.build.json` | strict, NodeNext, `rootDir` `.` et `outDir` `dist`, et `paths` : l'unique déclaration de l'alias d'import (`@/*` vers `./src/*`, `$test/*`, `$scripts/*`, et `$generated/*` avec Prisma), dérivée de `importAlias` (`--import-alias '$<name>/'`, `@/` par défaut ; `#<name>/` et `@<name>/` sont refusés avec la raison) ; la configuration de build étend l'autre et ne déclare pas de `paths` ; `experimentalDecorators` (et `emitDecoratorMetadata`) seulement pour nest ou class-validator, dont les décorateurs sont de l'ancienne forme (legacy) : les déclarations et les aspects servent les deux modes |
 | `src/main.ts` | racine de composition : le traçage d'abord (la remontée des erreurs en second avec `--errors sentry`), la configuration, la persistance, l'application (`log`, `traceConsumers: config.tracing.consumers`, `resilience`, `jobs: { start: config.runJobs, settings: jobSettings(process.env) }`), le relais de l'outbox, le serveur HTTP ; sur `SIGTERM` ou `SIGINT`, il ferme le serveur, arrête le relais, arrête l'application, ferme la persistance et éteint le traçage |
@@ -742,18 +762,18 @@ choix sont enregistrés sous `stack` dans la configuration, `docsUi`, `ci` et `l
 | `src/platform/auth/authentication/` | `create-authenticator.ts` (`--authn jwt` : `JwtAuthenticator` sur `AUTH_ISSUER`, `AUTH_AUDIENCE`, `AUTH_JWKS_URI` ; `--authn keycloak` : `keycloakAuthenticator` sur `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_AUDIENCE` et l'optionnel `KEYCLOAK_CLIENT_ID` ; `--authn passport` : `passportAuthenticator` de `@ddd-ts-kit/auth/passport` sur `bearer-strategy.ts`, la stratégie de `passport-jwt` sur le jeu de clés que publie `AUTH_JWKS_URI` (`jwks-rsa`), `AUTH_ISSUER` et `AUTH_AUDIENCE`, qui refuse un jeton sans `exp` sauf si on lui donne `requireExpiry: false` et accepte RS256, PS256 et ES256, les `DEFAULT_JWT_ALGORITHMS` de `JwtAuthenticator` sauf EdDSA, que `jsonwebtoken` ne sait pas vérifier (un émetteur qui signe en EdDSA a besoin de `--authn jwt`), et `actor-of-token.ts`, qui lit sa charge utile avec `actorOfClaims` ; `--authn none` : `development-header-authenticator.ts` et `development-actor-header.ts`, qui lisent `x-development-actor` et lèvent une erreur en production), `principal-of.ts`, `security-schemes.ts`, `offline-authenticator.ts`, `http-boundary.ts` (`resolvePrincipal` qui répond une `Session`, `executionScope`, `errorMapper` et `onError`, étalés dans les options de montage : chaque requête HTTP s'exécute dans la portée d'exécution, avec son identifiant de corrélation). Sans *stack* HTTP, il n'y a ni authentificateur ni frontière, ni dossier |
 | `src/platform/auth/authorization/` | `create-authorizer.ts`, `authorization.ts` (`authorizationModule` avec tsyringe) ou `use-case-protection.ts` (la garde des bus câblés à la main), `access-policies.ts`, `role.ts` (les rôles que porte un identifiant, avec des rôles ou des attributs, ou dès qu'une garde en nomme un), `permissions.ts` (le registre de toutes les permissions, avec des relations ou un authorizer à vous), `signed-in-grants.ts` dès qu'un *preset* de contexte accorde à toute personne connectée, et avec `--audit off` `log-decisions.ts` (une entrée de journal par décision, identifiants et codes seulement) |
 | `src/platform/auth/<modèle>/` | `roles/roles.ts` (avec le rôle `system` que détient chaque acteur système) ; `attributes/attribute-policies.ts` ; `relationships/` : `relationship-schema.ts`, `create-tuple-store.ts` et sa *spec* de contrat, `relation-tuples.ts`, `relate-system-actors.ts` ; `custom/` : `custom-authorizer.ts` et sa *spec* `authorizerContract` |
-| `--representations negotiated`, `--forms on` | `src/platform/http/presentation-of.ts` (`Representations.standard()` avec `negotiated`, et `fieldDeciderOf` sur l'`Access` de l'application), décomposé dans la frontière HTTP et donné au script du contrat ; avec `--forms on`, `src/platform/http/with-forms.ts` ajoute `formRoutes` aux routes et `scripts/openapi.ts` écrit `openapi/forms/<operationId>.json`. Les deux sont la valeur par défaut avec une *stack* HTTP ; `json` et `off` les laissent de côté ([docs/CONFIG.fr.md](../../docs/CONFIG.fr.md)) |
+| `--representations negotiated`, `--forms on` | `src/platform/http/presentation-of.ts` (`Representations.standard()` avec `negotiated`, et `fieldDeciderOf` sur l'`Access` de l'application), décomposé dans la frontière HTTP et donné au script du contrat ; avec `--forms on`, `src/platform/http/with-forms.ts` ajoute `formRoutes` aux routes et `scripts/openapi.ts` écrit `openapi/forms/<operationId>.json`. Les deux sont la valeur par défaut avec une *stack* HTTP ; `json` et `off` les laissent de côté ([docs/CONFIG.fr.md](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/CONFIG.fr.md)) |
 | `--audit on` | `src/platform/audit/` : `create-audit.ts` (le journal, le `onDecision` de l'autorisation, les refus des gardes à la frontière remis à la frontière HTTP comme `onGuardRefusal`, le *middleware* avant l'unité de travail, les événements d'intégration abonnés sous le nom de consommateur `audit`), `audited-events.ts` (le registre auquel `generate integration-event` ajoute), `audit.module.ts`, et avec une *stack* HTTP le côté lecture : `audit.permissions.ts` (`audit:trail.read`), puis dans `search-audit-entries/` : `search-audit-entries.query.ts`, son gestionnaire, `search-audit-entries.route.ts` ou `.controller.ts` (`GET /audit/entries` : pages par curseur, filtres `actorId`, `action`, `outcome`, `correlationId`), qui commence par le point d'entrée et prend ce qu'il reçoit et répond dans `audit-entries-parameters.ts`, `audit-entries-filter-of.ts`, `audit-entry-view.ts`, `audit-entry-view-of.ts` et `audit-outcomes.ts`. C'est une capacité de la plateforme, pas un contexte délimité : pas de modèle, une requête protégée sur le port `AuditReader`, bornée par le *tenant* de l'acteur (avec `--tenancy shared-table`, par le *tenant* du travail au moyen de `TenantAuditReader` : le personnel de la plateforme ne lit à travers les *tenants* qu'à l'intérieur de `acrossTenants`). Les refus d'un appelant sans identifiant de connexion ne sont pas enregistrés. Un *job* planifié est audité comme une requête HTTP : origine `schedule`, acteur `system:<context>.<job>`. Avec knex, les deux tables et leurs déclencheurs en ajout seul sont créés par la première migration ; avec drizzle, les tables sont dans `schema.ts` et `npm run db:generate` ajoute les instructions des déclencheurs à la migration qui crée les tables (`npm run db:audit-guard` les affiche pour une migration écrite à la main) ; avec prisma et typeorm, les tables sont des modèles de `prisma/schema/schema.prisma` ou des entités de `schema.ts` (`auditPrismaModels`, `auditEntities` de `@ddd-ts-kit/audit`), écrites par `PrismaAuditTrail` et `TypeOrmAuditTrail`, et `npm run db:generate` (par `ddd-ts-kit prisma-generate` ou `typeorm-generate`) ajoute les instructions des déclencheurs à la migration qui crée les tables, `npm run db:audit-guard` les affichant pour une migration écrite à la main ; les bases de test installent ce garde ; avec `custom` ou sans ORM, le journal est un `InMemoryAuditTrail` derrière un `TODO(platform)`. Les bases de test laissent le schéma d'audit hors de `reset()`. Avec le journal en base et `--storage local` ou `s3`, `audit.module.ts` (ou la composition câblée à la main) enregistre `audit.archive` le premier jour de chaque mois à 04:00 UTC : les entrées de plus de douze mois entiers partent dans le stockage sous `audit-archives/`, vérifiées, relues et ancrées (`ArchiveAuditEntries`) ; avec `s3` il tourne sauf `JOB_AUDIT_ARCHIVE_ENABLED=false`, avec `local` seulement avec `JOB_AUDIT_ARCHIVE_ENABLED=true`, puisque l'archive supprime les entrées de la base et que le disque du serveur peut ne pas durer |
 | `--event-sourcing on` | enregistré comme `stack.eventSourcing`, `off` sauf demande : `Persistence` gagne `eventSourcing` (`create<Orm>EventSourcing` dans le schéma `event_store`, dont le fichier de schéma déclare les cinq tables ; les stores en mémoire avec `--orm none`), et `src/platform/event-sourcing/` : `create-event-sourcing.ts` (`EventSourcing` : les stores, le `SubjectKeyStore` enveloppé par `auditedSubjectKeys` avec `--audit on`, et le `PersonalDataCipher` par-dessus) et, avec tsyringe, `event-sourcing.module.ts` (lie `EventStore`, `SnapshotStore`, `CheckpointStore`, `SubjectKeyStore` et `PersonalDataCipher`, pour qu'un adaptateur de *repository* *event-sourced* les nomme dans son constructeur ; la `Platform` câblée à la main les porte comme `platform.eventSourcing`) ; `platform-test.module.ts` lie les stores en mémoire, pour qu'une *spec* de gestionnaire d'un agrégat *event-sourced* n'ait besoin d'aucun *fake*. `generate aggregate --event-sourced` est refusé sans lui, avec le `init --force --event-sourcing on` à lancer. Refusé avec `--orm custom` : l'event store du kit tourne sur PostgreSQL par les quatre paquets d'ORM |
 | `--privacy on` | enregistré comme `stack.privacy`, `on` quand il y a un ORM : `src/platform/privacy/`, avec `data-subject-copies.ts` et `data-subject-exports.ts` (les ports, ou les adaptateurs à la main, des contextes qui étendent `PersonalDataErasure` et `PersonalDataExport`, entre marqueurs ; `generate repository --personal` y liste l'effacement et l'export d'un contexte), `personal-events.ts` (les événements qui portent des données personnelles, écrits par `docs` depuis leur option `personal`), `run-erasure.ts` (`runErasure(subject, { operator, correlationId, rerun?, tenants? })` : un contexte d'exécution d'origine `cli` avec l'opérateur pour acteur, la clé de la personne quand le projet a un event store, puis `eraseDataSubject` du kernel sur les copies, chacune enveloppée par `auditedPersonalDataErasure` avec `--audit on`, `inEachTenant` avec `--tenancy shared-table`, puis une fois les enregistrements de l'outbox et les *jobs* de la personne, puis `privacy.data-subject.erased` publié par l'outbox, une fois par *tenant*, sauf si rien n'a été atteint) et `run-export.ts` (`runExport(subject, { operator, correlationId, tenants? })` : `exportDataSubject` du kernel sur les exports, chacun enveloppé par `auditedPersonalDataExport` avec `--audit on`, `recordsInEachTenant` avec `--tenancy shared-table`, un `PersonalDataExportDocument` daté), et les deux scripts ci-dessous. `docs/privacy/register.md`, le registre des données personnelles que `ddd-ts-kit docs` tient (voir `docs` plus bas). Un projet sans donnée personnelle prend `--privacy off` et ne paie rien. Aucune commande HTTP n'efface encore : les deux scripts sont les points d'entrée |
-| `--tenancy shared-table` | enregistré comme `stack.tenancy` ; les quatre ORM. Chaque `generate repository` est cloisonné par *tenant* (comme `--tenant-scoped`), au moyen de `tenantTable` et `ownTenantTable` (Knex), de `tenantCondition` et `ownTenantCondition` (Drizzle), de `tenantWhere` et `ownTenantWhere` (Prisma, TypeORM), et sauvegarde avec `saveTenantAggregate` ; l'outbox garde le *tenant* de chaque événement (`createOutboxTables(knex, { tenant: true })` et le `tenant: true` de `KnexOutboxStore`, `tenantOutboxTable`, le champ `tenantId` du modèle Prisma et le `tenant: true` de `PrismaOutboxStore`, `outboxEntity({ tenant: true })`), si bien que les consommateurs s'exécutent dans ce *tenant* ; `tenancy/scoped-statement` juge les adaptateurs ; l'autorisateur est tenu aux *tenants* de l'acteur, quel que soit `--authz` (`new TenantBoundAuthorizer({ model: createAuthorizer(), rowsConfinedBy: 'stores' })` dans `auth/authorization/authorization.ts`, dans `composition/create-platform.ts` sous `--di manual`). La sécurité au niveau des lignes, un schéma par *tenant* et une base par *tenant* sont refusés, avec ce qu'il faut câbler à la main ([Multitenance](../../docs/concepts/multitenancy.fr.md)) |
+| `--tenancy shared-table` | enregistré comme `stack.tenancy` ; les quatre ORM. Chaque `generate repository` est cloisonné par *tenant* (comme `--tenant-scoped`), au moyen de `tenantTable` et `ownTenantTable` (Knex), de `tenantCondition` et `ownTenantCondition` (Drizzle), de `tenantWhere` et `ownTenantWhere` (Prisma, TypeORM), et sauvegarde avec `saveTenantAggregate` ; l'outbox garde le *tenant* de chaque événement (`createOutboxTables(knex, { tenant: true })` et le `tenant: true` de `KnexOutboxStore`, `tenantOutboxTable`, le champ `tenantId` du modèle Prisma et le `tenant: true` de `PrismaOutboxStore`, `outboxEntity({ tenant: true })`), si bien que les consommateurs s'exécutent dans ce *tenant* ; `tenancy/scoped-statement` juge les adaptateurs ; l'autorisateur est tenu aux *tenants* de l'acteur, quel que soit `--authz` (`new TenantBoundAuthorizer({ model: createAuthorizer(), rowsConfinedBy: 'stores' })` dans `auth/authorization/authorization.ts`, dans `composition/create-platform.ts` sous `--di manual`). La sécurité au niveau des lignes, un schéma par *tenant* et une base par *tenant* sont refusés, avec ce qu'il faut câbler à la main ([Multitenance](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/concepts/multitenancy.fr.md)) |
 | `--queue database\|redis\|memory` | enregistré comme `stack.queue`. `database` (par défaut sur Knex, Drizzle, Prisma et TypeORM, quel que soit le conteneur) : les tables du *package* de l'ORM (`createJobTable` et `createProcessTable`, `jobsTable` et `processesTable`, les modèles `BackgroundJob` et `ProcessInstance`, `jobEntity` et `processEntity`) dans le schéma `messaging`, `Persistence` gagne `jobs` et `processes`, et la plateforme relie `JobStore` et `ProcessStore` à eux (le module de la plateforme sur tsyringe, `jobs/create-background-work.ts` là où la plateforme est câblée à la main ou sous Nest), si bien qu'un *job* mis en file par une commande est écrit dans sa transaction ; `redis` (avec `--cache redis`) : `RedisJobStore` sur la connexion du cache, les processus dans la base de données ; `memory` (par défaut avec une persistance sur mesure ou sans persistance) : rien n'est écrit, les deux restent dans le processus. Refusé : `database` avec un autre ORM, `redis` sans le cache |
 | `--cache redis` | `src/platform/redis/open-redis.ts` (`RedisServices` : le cache lié au `Cache` du kernel, le limiteur à `RateLimiter`, le verrou à `Lock`, qui réserve un *job* planifié à une seule instance, le signal du relais comme `wakeOn` du relais de l'outbox avec `relayWakeUpMiddleware` sur le bus de commandes), `http/too-many-requests-for.ts` (une fenêtre glissante par adresse d'appelant, 429 `application/problem+json` avec `retry-after` ; `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS` ; l'adresse est celle du socket sauf si `TRUST_PROXY` nomme les proxys placés devant, par sauts ou par adresse, par sauts seulement sur Hono), `GET /health/ready` sur le serveur HTTP, `REDIS_URL` validée, un service compose `cache` qui exécute Dragonfly avec un contrôle de santé. Sans serveur (outils, tests sans `REDIS_URL`), les mêmes ports restent dans la mémoire du processus |
 | `--http-cache varnish` | un service compose `varnish` (Varnish 9.1.0, qui joint l'API sur `host.docker.internal`) avec son VCL dans `docker/varnish/default.vcl` (seules les réponses dont le `Cache-Control` les autorise par `max-age` ou `s-maxage` sont gardées, rangées sous leurs étiquettes `xkey`, purgées par `PURGE` depuis la machine de Varnish ou avec `VARNISH_PURGE_KEY`, `x-cache: HIT\|MISS`), `VARNISH_URL` et `VARNISH_PURGE_KEY` validées, `cacheTags: { header: CacheTagHeader.xkey }` dans la frontière HTTP, et le relais de l'outbox de `main.ts` et de chaque point d'entrée de `generate service` qui publie au moyen de `PurgingPublisher` avec `VarnishCachePurger` (l'application de bout en bout enregistre les purges dans `purges`) ; sur `--di manual` et `nest`, la plateforme gagne `cacheInvalidation` ; avec `--tenancy`, les étiquettes des réponses et les purges sont rangées sous le *tenant* (`perTenant`) et le *tenant* d'une requête HTTP est lu dans `x-tenant-id`. Demande un framework HTTP et `--events outbox` : une purge est une ligne de l'outbox |
 | `--errors sentry` | les échecs inattendus remontés à Sentry ou à GlitchTip (un seul protocole, seul le DSN diffère) au moyen de l'`ErrorReporter` du kernel, lié à `@ddd-ts-kit/sentry`. `src/platform/observability/errors.ts` (`initSentry` sur la configuration validée, puis `reportProcessFailures`), le deuxième import de `main.ts`, de `apps/<context>/main.ts` et de `apps/worker/main.ts`, juste après `tracing.ts` ; `errors` remis à `composeApplication`, qui le donne au module du kernel sur tsyringe (`errorReporter`, vidé par `container.stop()` avant le *logger*, `errorReportingMiddleware` en premier sur les deux bus, le planificateur par défaut qui observe avec `reportFailedRuns`) ou à `createPlatform` à la main (le même *middleware*, `onRun: reportFailedRuns(errors)`, `platform.errors`, vidé en deux secondes au plus quand l'application s'arrête) ; `reportHttpErrors` dans `auth/authentication/http-boundary.ts` pour chaque requête HTTP qui reçoit une réponse 5xx ; `DeadLetterReports` sur le *hook* `onFailure` d'un *broker* fourni (`createEventProvider(config, errors)`, avec `observing` autour de chaque consommateur) et du relais de l'outbox. `SENTRY_DSN`, `SENTRY_ENVIRONMENT` (par défaut : `NODE_ENV`), `SENTRY_RELEASE` et `SENTRY_SCRUB_MESSAGES` validées dans `config/load-config.ts` comme `errorReporting` : sans DSN, l'application démarre et ne remonte rien ; un DSN qui n'est pas une URL refuse le démarrage. Dépendances `@ddd-ts-kit/sentry` et `@sentry/node`. Un profil compose `errors` qui exécute GlitchTip 6.2.6 avec son propre PostgreSQL et son propre Valkey (`GLITCHTIP_PORT`, sur la boucle locale seulement, amorçage de développement), et une section du README généré qui dit comment lire son DSN. Les outils et les tests composent l'application sans *reporter*. Il va avec tous les autres choix de la *stack* ; avec `--errors none`, rien de tout cela n'est écrit |
 | `--authn keycloak` | un service compose `keycloak` (Keycloak 26.8.0, `start-dev --import-realm`, profil `identity`) et `docker/keycloak/<project>-realm.json` : le client de l'API, un client public `<project>-local` avec l'octroi direct, ses *mappers* d'audience et de `tenant_id`, le rôle de realm `admin`, et les utilisateurs de démonstration `demo-admin` et `demo-user`, pour le développement local seulement |
-| `--storage local\|s3` | enregistré comme `stack.storage` : où vit le contenu des fichiers, jamais dans la base de données. `src/platform/config/read-files.ts` et `src/platform/files/open-files.ts`, un par choix : `local`, un répertoire en développement (`FILES_DIRECTORY`, `.data/files`) et les liens signés servis par l'application sous `/files` (`FILES_PUBLIC_URL` et `FILES_SIGNING_SECRET` requises en production) ; `s3`, un bucket de n'importe quel fournisseur du protocole S3 au moyen de `@ddd-ts-kit/s3` (les variables `S3_*`, MinIO dans la stack compose) ; la mémoire du processus dans les tests et les outils, dans les deux cas. Avec `--di tsyringe` : `files/bind-files.ts`, `files/files.module.ts` et `files/staging-uploads.ts` ; en câblage manuel, `files/create-files.ts` ; avec une *stack* HTTP, `files/file-routes.ts`. Ils lient `FileStorage`, `FileKeys`, `FileScanner` et `FileStaging`, enregistrent la purge horaire des fichiers en attente et mettent en attente le fichier que porte une commande avant sa transaction ; `generate file-upload` en a besoin. `--storage none` n'écrit rien de tout cela ([Stockage de fichiers](../../docs/concepts/file-storage.fr.md)) |
-| `--search opensearch\|none` | enregistré comme `stack.search`, `none` par défaut : où vivent les modèles de lecture qu'un contexte tient pour la recherche. `opensearch` : `@ddd-ts-kit/opensearch`, `src/platform/search/search-indexes.ts` (`SearchIndexes`, la classe abstraite que reçoit l'adaptateur d'un port de modèle de lecture : `super(search.options('billing_invoices', criteria))`) et `search/open-search.ts` (`fetchTransport` sur `OPENSEARCH_URL`, l'utilisateur d'`OPENSEARCH_USERNAME` et `OPENSEARCH_PASSWORD` les deux ou aucune, la stratégie `attribute` sous `--tenancy shared-table`, `none` sinon), lié par `search/search.module.ts` sur un conteneur du kit, `platform.search` câblé à la main et sous Nest ; l'index de chaque store construit à partir de lui provisionné avant une requête, sous tables partagées pour le locataire du travail une fois que l'annuaire des locataires de la plateforme le liste (un locataire non listé ne crée aucun index), au mieux au démarrage, qui n'échoue jamais sur la recherche, rien d'appelé sans store ; les scripts de confidentialité reçoivent le nœud ; un service compose `opensearch` (un nœud, extension de sécurité coupée). Aucun générateur n'écrit de store, et le pipeline ne démarre aucun nœud ; un contexte construit ses stores depuis `SearchIndexes` seulement (`search/store-from-platform`). [Modèles de lecture de recherche](../../docs/tools/search-read-models.fr.md) |
+| `--storage local\|s3` | enregistré comme `stack.storage` : où vit le contenu des fichiers, jamais dans la base de données. `src/platform/config/read-files.ts` et `src/platform/files/open-files.ts`, un par choix : `local`, un répertoire en développement (`FILES_DIRECTORY`, `.data/files`) et les liens signés servis par l'application sous `/files` (`FILES_PUBLIC_URL` et `FILES_SIGNING_SECRET` requises en production) ; `s3`, un bucket de n'importe quel fournisseur du protocole S3 au moyen de `@ddd-ts-kit/s3` (les variables `S3_*`, MinIO dans la stack compose) ; la mémoire du processus dans les tests et les outils, dans les deux cas. Avec `--di tsyringe` : `files/bind-files.ts`, `files/files.module.ts` et `files/staging-uploads.ts` ; en câblage manuel, `files/create-files.ts` ; avec une *stack* HTTP, `files/file-routes.ts`. Ils lient `FileStorage`, `FileKeys`, `FileScanner` et `FileStaging`, enregistrent la purge horaire des fichiers en attente et mettent en attente le fichier que porte une commande avant sa transaction ; `generate file-upload` en a besoin. `--storage none` n'écrit rien de tout cela ([Stockage de fichiers](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/concepts/file-storage.fr.md)) |
+| `--search opensearch\|none` | enregistré comme `stack.search`, `none` par défaut : où vivent les modèles de lecture qu'un contexte tient pour la recherche. `opensearch` : `@ddd-ts-kit/opensearch`, `src/platform/search/search-indexes.ts` (`SearchIndexes`, la classe abstraite que reçoit l'adaptateur d'un port de modèle de lecture : `super(search.options('billing_invoices', criteria))`) et `search/open-search.ts` (`fetchTransport` sur `OPENSEARCH_URL`, l'utilisateur d'`OPENSEARCH_USERNAME` et `OPENSEARCH_PASSWORD` les deux ou aucune, la stratégie `attribute` sous `--tenancy shared-table`, `none` sinon), lié par `search/search.module.ts` sur un conteneur du kit, `platform.search` câblé à la main et sous Nest ; l'index de chaque store construit à partir de lui provisionné avant une requête, sous tables partagées pour le locataire du travail une fois que l'annuaire des locataires de la plateforme le liste (un locataire non listé ne crée aucun index), au mieux au démarrage, qui n'échoue jamais sur la recherche, rien d'appelé sans store ; les scripts de confidentialité reçoivent le nœud ; un service compose `opensearch` (un nœud, extension de sécurité coupée). Aucun générateur n'écrit de store, et le pipeline ne démarre aucun nœud ; un contexte construit ses stores depuis `SearchIndexes` seulement (`search/store-from-platform`). [Modèles de lecture de recherche](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/tools/search-read-models.fr.md) |
 | `src/platform/events/` | `event-provider.ts` (`bus`, `forConsumer(name)`, `start()`, `close()`), `in-process-events.ts`, et pour `--broker` `create-event-provider.ts` : `RabbitMqEventBus` (`AMQP_URL`), `KafkaEventBus` (`KAFKA_BROKERS`, avec `aggregate-key-of.ts` pour l'ordre par agrégat), `NatsEventBus` (`NATS_URL`) ou `RedisStreamsEventBus` de `@ddd-ts-kit/redis/event-bus` (`REDIS_URL` : Redis, Dragonfly ou Valkey), chacun avec un abonné par contexte consommateur (`forConsumer`), `assertTopology` au démarrage, son adresse validée et un service compose avec un contrôle de santé ; ou `custom-event-bus.ts` avec sa *spec* `eventBusContract`. `start-outbox-relay.ts` avec l'outbox. `--broker redis` avec `--cache redis` fait un seul serveur et un seul service compose, `cache` ; seul, le service s'appelle `streams` |
 | `src/platform/database/` | `persistence.ts` (`interface Persistence` : unité de travail, magasins de l'outbox et des événements traités du *package* de l'ORM, la poignée de stockage), `open-persistence.ts`, `persistence-over.ts`, `inert-persistence.ts`, la connexion (`connect-to-database.ts`, `create-client.ts` ou `create-data-source.ts`), `schema.ts` (`MESSAGING_SCHEMA`, le schéma de ce que le kit stocke pour l'application), `open-test-database.ts` (PostgreSQL dans le processus, ou le serveur nommé par une URL, chaque appel alors sur une copie de la base migrée, créée et supprimée par `test/support/test-database-clone.ts` ; avec Vitest chaque *spec* ouvre une copie du cluster que `test/support/test-database-template.ts`, la mise en place globale de l'exécution, initialise une fois, et y crée ses tables ; avec drizzle depuis `table-statements.ts`, le SQL des tables de `schema.ts`, puisque drizzle-kit écrit des migrations, pas des tables, ses index uniques compris), `persistence.contract.spec.ts` (les stores de l'outbox, des événements traités, des *jobs* et des processus tels que la plateforme les branche, tenus aux contrats de `@ddd-ts-kit/testing` avec ce que la pile active : le *tenant* sous `--tenancy`, l'unité de travail), `read-model-tables.ts` (la liste des modèles de lecture gardés dans une table, entre des marqueurs que `generate read-model` remplit, qu'`init` remplit d'après les stores de l'arbre et que `init --force` garde, chaque entrée étant le contexte d'un modèle de lecture et la classe de son store ; `readModelTables(persistence, contexts)` fait lire chaque table de ces contextes par son propre store, donc avec le verdict de ce store ; une application l'appelle à son démarrage, pour les contextes qu'elle héberge (un contexte exécuté en service vérifie ses propres tables, sur sa base), et refuse de démarrer sur une table listée qui ne peut pas contenir la trace d'une ligne supprimée, nommée avec sa migration, ou qu'elle n'a pas pu lire, sauf si `composeApplication` reçoit `readModelTables: 'reported'` ; `scripts/read-model-tables.ts`, `npm run db:read-models`, la demande à la base que nomme `DATABASE_URL` avant un déploiement, pour tous les contextes ou pour ceux que nomme `-- --context <nom>`, sans autre variable, affiche la base qu'il a lue, et sort avec le code 1 quand une table n'est pas prête, 2 sans base à lire, 3 quand aucune table n'a pu être lue, 4 quand `--context` nomme un contexte auquel aucun modèle de lecture listé n'appartient ; une entrée nomme un contexte de `Contexts`, que `generate context` remplit, ou ne compile pas, et un store laissé de côté exprès est un commentaire de la liste qui porte `<contexte>: <Store>`). La classe de stockage qu'un adaptateur de *repository* nomme dans sa liste de dépendances : `database.ts` avec drizzle et prisma (`abstract class Database extends` le type de contexte du *package* de l'ORM), `KnexContext` de `@ddd-ts-kit/knex`, `TypeOrmContext` de `@ddd-ts-kit/typeorm` |
 | outillage des migrations | `drizzle.config.ts`, `knexfile.js` et le dossier `migrations/`, `prisma/schema/schema.prisma` (le client, la datasource et les tables de la plateforme ; `generate repository` ajoute le fichier de chaque contexte, `prisma/schema/<context>.prisma`) et `prisma.config.ts`, ou `data-source.ts`. Un projet qui garde le seul `prisma/schema.prisma` des versions antérieures à 0.95 le garde avec son `prisma.config.ts` et son `db:client`, même sous `--force` : `init` n'écrit rien sous `prisma/schema/`, ses notes donnent les étapes du déplacement en nommant les contextes du projet, et `generate repository` refuse jusqu'au déplacement |
@@ -774,7 +794,7 @@ choix sont enregistrés sous `stack` dans la configuration, `docsUi`, `ci` et `l
 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/rules/*.md`, `.github/instructions/*.instructions.md` | comment le lancer ; un guide léger dans `AGENTS.md`, que lisent Codex, Copilot et la plupart des agents de code et qu'importe `CLAUDE.md` (commandes, comment lire moins, la carte des règles, fichiers générés, les commandes de vérification avec les lignes que chacune affiche quand elle passe, à lancer avant de se dire fini, les erreurs vues ici, une section que l'équipe possède sous la règle de deux, note sur le compilateur, les *skills* du *plugin* : `/ddd-ts-kit:start`, `glossary`, `use-case`, `document`, `quality-gate`) et les invariants dans sept fichiers de règles, `domain.md`, `application.md`, `published-language.md`, `infrastructure.md`, `presentation.md`, `platform.md` et `tests.md`, chacun délimité par un frontmatter `paths`, et les mêmes sept pour GitHub Copilot, chacun délimité par `applyTo` |
 | `REVIEW.md` | la politique de revue du projet : les passes d'une revue (bugs, sécurité, conformité face à la revue de conception de la ligne, l'acceptation de la *story*, les enregistrements de `docs/adr/` et les règles), ce qu'Important veut dire, au plus cinq *nits* (un *nit* récurrent devient une ligne de `AGENTS.md` sous `## Mistakes seen here` ou une règle de la configuration), ce qui n'est pas signalé (les fichiers générés, ce que `npm run verify` refuse). Lu par l'agent `architecture-reviewer` par-dessus sa méthode, par un relecteur humain et par tout robot de revue. Écrit une fois, pour que l'équipe le modifie : `--force` le laisse tel quel, `doctor` dit quand il manque |
 | `.github/copilot/settings.json` | le *plugin* du kit, déclaré pour GitHub Copilot (`extraKnownMarketplaces`, `enabledPlugins`) : son agent cloud l'installe, la CLI Copilot et VS Code le recommandent ; un fichier existant garde ce qu'il contient et reçoit les deux entrées |
-| `.claude/hooks/production-gate.mjs`, `.claude/hooks/change-reference.mjs` | avec `--agent-profile regulated` : les deux *hooks* du profil, enregistrés sous `hooks.PreToolUse` de `.claude/settings.json`, écrits une fois pour que l'équipe les modifie (`--force` les réécrit). La porte bloque une commande qui nomme l'environnement de production avec une action de mise en production sauf si `RELEASE_APPROVAL` nomme un approbateur et un changement ; la référence demande avant une modification d'une migration ou des conteneurs, pour le *trailer* `Change: <id>` du *commit* ([Mettre les agents de code en bac à sable](../../docs/guides/agent-sandbox.fr.md#le-profil-réglementé)) |
+| `.claude/hooks/production-gate.mjs`, `.claude/hooks/change-reference.mjs` | avec `--agent-profile regulated` : les deux *hooks* du profil, enregistrés sous `hooks.PreToolUse` de `.claude/settings.json`, écrits une fois pour que l'équipe les modifie (`--force` les réécrit). La porte bloque une commande qui nomme l'environnement de production avec une action de mise en production sauf si `RELEASE_APPROVAL` nomme un approbateur et un changement ; la référence demande avant une modification d'une migration ou des conteneurs, pour le *trailer* `Change: <id>` du *commit* ([Mettre les agents de code en bac à sable](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/agent-sandbox.fr.md#le-profil-réglementé)) |
 | `.claude/settings.json` | des permissions (et, avec `--agent-profile regulated`, le bloc de bac à sable ci-dessous) : les vérifications et les générateurs s'exécutent sans demander, les fichiers `.env` sont illisibles (`.env.example` reste lisible), `generate` et `init` avec `--force`, `git push`, `npm publish` et toute modification des fichiers qui portent les règles et le *pipeline* (`ddd-ts-kit.config.json`, `REVIEW.md`, `eslint.config.mjs`, `biome.json`, `.dependency-cruiser.cjs`, `knip.json`, `lefthook.yml`, `.gitlab-ci.yml`, `.github/workflows/**`, `.claude/settings.json`, `.github/copilot/settings.json`) demandent d'abord, comme une modification des contrats générés et du verrou d'une acceptation (`openapi/**`, `docs/integration/asyncapi.*`, `docs/integration/event-catalog.md`, `test/acceptance/*.acceptance.lock.json` : une règle `ask`, puisque le bac à sable de Claude Code mettrait un chemin refusé en lecture seule pour `docs:generate` et `acceptance --lock` aussi ; la garde du plugin en refuse la modification à la main) et de ce qui atteint la production autrement que par le code : les migrations de l'ORM (`migrations/**` avec drizzle, knex et typeorm, `prisma/migrations/**` avec prisma, rien avec une persistance *custom* ou sans ORM), `Dockerfile`, `docker-compose.yml` et `docker/**`. Le fichier compose lit `.env` à la racine, que la liste de refus couvre déjà ; rien sous `docker/` ne porte de secret. `package.json` n'a pas de règle, car on le modifie pour ses dépendances à longueur de journée : le garde du *plugin* demande quand une modification change ses `scripts`, que les portes exécutent |
 | `.gitignore` | `node_modules`, `dist`, `coverage`, `.env` et chaque `.env.*` sauf `.env.example` (de même dans `.dockerignore`), `*.tsbuildinfo`, `.ddd-ts-kit/`, où écrit `worker-scope`, et `.worktrees/`, où vivent les *worktrees* |
 
@@ -811,7 +831,7 @@ kit, `requiredMinimumVersion`), pour que l'équipe plateforme le colle, et écri
 du profil sous `.claude/hooks/`. Sous ce profil, la garde du *plugin* ne lance aucun programme du
 projet, donc aucune vérification à l'écriture ni à l'arrêt : le *pipeline* et la porte de
 *commit* les tiennent
-([Mettre les agents de code en bac à sable](../../docs/guides/agent-sandbox.fr.md#le-profil-réglementé)).
+([Mettre les agents de code en bac à sable](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/agent-sandbox.fr.md#le-profil-réglementé)).
 
 Un `.claude/settings.json` existant n'est jamais écrasé : les permissions manquantes sont ajoutées
 à ses listes, tout le reste est gardé, et les notes de la commande listent ce qui a été ajouté. La
@@ -867,7 +887,7 @@ des espaces entre ses mots (`OrderFulfilment`, `order_fulfilment`) ; chaque comm
 dont elle devrait laisser tomber une partie pour le lire, comme `../billing` ou `Évil`, et dit ce
 qu'elle aurait lu (`billing`, `vil`).
 
-### Presets
+#### Presets
 
 `--preset identity` (sur `init`, ou sur `generate context` ; une fois par projet) écrit un
 contexte délimité entier au lieu d'un contexte vide : qui sont les personnes de l'application, les
@@ -895,9 +915,9 @@ quoi faire correspondre). Le *preset* est écrit pour `declared` avec les dépen
 class-validator, Express ou Fastify, et un vérificateur de jeton (`jwt` ou `keycloak`) ; une
 autre *stack* est refusée avec ce qu'il faut changer, de même qu'un second contexte écrit depuis
 le même *preset*. Pourquoi, et quels autres contextes en méritent un :
-[Démarrer avec des contextes bien conçus](../../docs/guides/bootstrap-with-well-designed-contexts.fr.md).
+[Démarrer avec des contextes bien conçus](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/bootstrap-with-well-designed-contexts.fr.md).
 
-## generate (alias g)
+### generate (alias g)
 
 ```
 ddd-ts-kit generate <kind> ... [--term "<Term>=<meaning>"]... [--allow-name] [--local-only] [--dry-run] [--force]
@@ -1173,7 +1193,7 @@ Les *templates* sont des fichiers ordinaires dans `templates/<kind>/`, avec des 
 `{{name.pascal}}`, `{{name.camel}}`, `{{name.kebab}}`, `{{name.constant}}`, `{{context.kebab}}`
 et des blocs `{{#if x}}` / `{{#unless x}}`. Un emplacement inconnu est une erreur.
 
-## docs
+### docs
 
 ```
 ddd-ts-kit docs [--check] [--dry-run] [--stored-events] [--behaviour]
@@ -1237,7 +1257,7 @@ des événements et le document AsyncAPI ont besoin d'exécuter le code du proje
 ils sont produits par `scripts/events.ts` (`npm run events:generate`, qui fait partie de
 `npm run docs:generate`).
 
-## sdk
+### sdk
 
 ```
 ddd-ts-kit sdk [--check] [--dry-run]
@@ -1257,9 +1277,9 @@ package.json d'un client garde sa version et les clés qu'une équipe ajoute. So
 le lockfile, ce que `npm ci` refuserait. `--check` n'écrit rien, nomme chaque fichier périmé (et
 un client que le lockfile ne connaît pas) et sort avec le code 1. La comparaison avec
 openapi-typescript, hey-api et orval, et comment publier un client :
-[docs/tools/client-sdk.fr.md](../../docs/tools/client-sdk.fr.md).
+[docs/tools/client-sdk.fr.md](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/tools/client-sdk.fr.md).
 
-## depcruise-config
+### depcruise-config
 
 ```
 ddd-ts-kit depcruise-config [--check | --write]
@@ -1272,7 +1292,7 @@ manque ou est périmé, ce que `npm run depcruise` exécute en premier. Modifiez
 pas le fichier. Avec `--json`, l'affichage est `{ file, config }` et `--write` répond
 `{ file, written }`.
 
-## value-objects
+### value-objects
 
 ```sh
 ddd-ts-kit value-objects [--dry-run]
@@ -1280,9 +1300,9 @@ ddd-ts-kit value-objects [--dry-run]
 
 Fait passer les objets-valeurs d'un projet d'un `Result` à des fabriques qui renvoient la valeur
 ou lèvent une erreur (`"stack.valueObjects": "throwing"`). Ce qu'il réécrit, et ce qu'il laisse à
-une personne, est dans [CONFIG.fr.md](../../docs/CONFIG.fr.md#stack).
+une personne, est dans [CONFIG.fr.md](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/CONFIG.fr.md#stack).
 
-## kernel-entries
+### kernel-entries
 
 ```sh
 ddd-ts-kit kernel-entries [--dry-run]
@@ -1329,7 +1349,7 @@ nommé seulement comme type prend `import type`), puis les vérifications : `lay
 et `layer/application-inward` tiennent `domain/` à la racine et `application/` à la racine, à
 `/application` et à `/declarations`.
 
-## apply-moves
+### apply-moves
 
 ```sh
 ddd-ts-kit apply-moves --since <version> [--dry-run]
@@ -1405,7 +1425,7 @@ Relancée, la commande ne réécrit rien. `--since` est obligatoire, et une vale
 une version est refusée avec le code de sortie 2, comme `doctor` la refuse. Lancez ensuite le
 formateur et le linter avec ses corrections, la vérification des types et les tests.
 
-## controllers
+### controllers
 
 ```sh
 ddd-ts-kit controllers [<context>] [--dry-run]
@@ -1441,7 +1461,7 @@ personne : lancer le formateur et `ddd-ts-kit docs`, déplacer les fonctions uti
 contrôleur a gardées vers un *mapper* de requête HTTP ou un sérialiseur, donner leurs gardes aux
 groupes, tenir les gardes dans les *specs*.
 
-## error-factories
+### error-factories
 
 ```
 ddd-ts-kit error-factories --plan [--to named|factories]
@@ -1516,7 +1536,7 @@ lieu de valeur qu'il ne sait pas traduire ; une propriété de l'erreur devenue 
 (`error.personId` est désormais `error.facts.personId`) ; une fabrique de plus de trois
 paramètres ; les fabriques qui prennent encore une phrase comme seul paramètre.
 
-## build-aliases
+### build-aliases
 
 ```
 ddd-ts-kit build-aliases [--project <tsconfig>]
@@ -1559,9 +1579,9 @@ Elle lit `importAlias` et `importExtension` de la configuration : `@/platform/ob
 
 `--json` répond `{ outDir, files, changed, specifiers }`. `ddd-ts-kit check` signale un script
 qui compile sans cette étape (`imports/alias-declared`). Tout le mécanisme :
-[docs/tools/import-aliases.fr.md](../../docs/tools/import-aliases.fr.md).
+[docs/tools/import-aliases.fr.md](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/tools/import-aliases.fr.md).
 
-## list
+### list
 
 ```
 ddd-ts-kit list [--context <name>]
@@ -1580,7 +1600,7 @@ lignes `builder.job(...)` et `platform.jobs.register(...)` du fichier de module.
 genres dont un contexte n'a aucun élément, et les *specs* de bout en bout quand il n'y en a pas ;
 `--json` garde chaque clé, liste vide comprise.
 
-## describe
+### describe
 
 ```
 ddd-ts-kit describe <context>
@@ -1612,7 +1632,7 @@ dans chaque `CONTEXT.md`.
 | `jobs` | `{ name, schedule, command }` |
 | `contracts` | `{ openapi, eventCatalog }` : où sont les listes de champs |
 
-## status, todo
+### status, todo
 
 ```
 ddd-ts-kit status [--workers | --ready | --boundaries] [--archived]
@@ -1732,7 +1752,7 @@ un contexte ; `--brief` affiche chacun en `file:line` et ses premiers mots (jusq
 tranche ; `--json` affiche `{ count, remaining: [{ kind, context, file, line, text }] }`, chaque
 texte entier.
 
-## drafts-check
+### drafts-check
 
 ```
 ddd-ts-kit drafts-check [--dir <path>]
@@ -1769,7 +1789,7 @@ Lecture seule. Code de sortie 1 sur une erreur, 0 avec des avertissements seuls,
 ne contient aucun des brouillons. Le chef d'orchestre de `/ddd-ts-kit:start` le lance avant la
 question de clôture des étapes 1 à 4.
 
-## plan-waves
+### plan-waves
 
 ```
 ddd-ts-kit plan-waves [<context>] [--ready]
@@ -1869,7 +1889,7 @@ sont ceux d'un `refused-command`, `fix`, `prerequisite` et `nextRefusal` (`{ ref
 il n'y en a pas, `command` et `builtOn` ceux d'une `missing-dependency` ; `message` tient un problème
 sur une ligne.
 
-## acceptance
+### acceptance
 
 ```
 ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
@@ -1900,7 +1920,7 @@ verrou ne dit rien. Elle ne lance jamais de test. Sort en 1 tant qu'une porte n'
 franchie, ou, sans porte, sur une incohérence ou une dérive depuis le verrou. `--json` affiche
 `{ gate, met, stories: [{ story, file?, specification?, rows, criteria, scenarios, regression?, lock?, amendments, problems }] }`.
 
-### Les specs de régression d'un correctif
+#### Les specs de régression d'un correctif
 
 Un correctif est un fichier de story dont la section `## Regression` liste les fichiers de spec
 qui le prouvent, un chemin par élément, relatif à la racine du projet, avec ou sans accents
@@ -1939,7 +1959,7 @@ inchangé et plus enveloppé dans `pending(...)` ; c'est le lanceur de tests, pa
 qui prouve qu'il passe. La garde du plugin lit le même verrou dans le *worktree* d'un correctif
 (`"kind": "fix"` dans `.ddd-ts-kit/story.json`) : elle ouvre le code dès que le verrou existe
 et refuse toute modification d'une spec verrouillée par un sous-agent, la session en écrivant une nouvelle version sur laquelle le juge se prononce (skill `fix`,
-[parcours d'une story](../../docs/guides/story-workflow.fr.md)).
+[parcours d'une story](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/story-workflow.fr.md)).
 
 ```
 $ npx ddd-ts-kit acceptance FIX-412 --gate written
@@ -1950,7 +1970,7 @@ FIX-412  fix, 2 regression specs, locked
   gate written: met
 ```
 
-## story-check
+### story-check
 
 ```
 ddd-ts-kit story-check <code> [--strict] [--archive]
@@ -2095,7 +2115,7 @@ Not blocking, unattributed (1): settle each, or name its row in the marker (`TOD
 Not blocking: 1 marker of these contexts belongs to rows of US2.
 ```
 
-## measures
+### measures
 
 ```
 ddd-ts-kit measures [--since <date>] [--story <code>] [--by-author] [--format text|json]
@@ -2159,7 +2179,7 @@ Verification: 1 of 2 report(s) name `npm run verify`. Origin: 2 of 2 name an int
 Not computed: time to first review and first-run CI status come from the platform (its API is not read).
 ```
 
-## doctor
+### doctor
 
 ```
 ddd-ts-kit doctor [--strict] [--since <version>]
@@ -2265,7 +2285,7 @@ paquet autrement) sont signalés sans le faire échouer ; un script d'installati
 expected, found }] }`, `area` valant `script`, `package`, `permission`, `hook`, `guidance`,
 `folder`, `import`, `node`, `install`, `submodule`, `override` ou `install-script`.
 
-## worker-scope
+### worker-scope
 
 ```
 ddd-ts-kit worker-scope <context> [--base <ref>] [--rows <id,...>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
@@ -2329,7 +2349,7 @@ que rien ne reste. Elle refuse un contexte qu'aucun *worktree* ne construit, et 
 `--branch`. `--json` affiche `{ context, worktree, root, branch, base, progress, next,
 sendMessage, briefing, notes }`.
 
-## prepare-row
+### prepare-row
 
 ```
 ddd-ts-kit prepare-row <id> [--worktree <path>]
@@ -2356,7 +2376,7 @@ virgules, des points-virgules, `then` ou `and`, dans le contexte de la ligne ou 
 `--json` affiche `{ row, context, slice, worktree, branch, commands, files, commit, message,
 next }`, `commit` à null quand il ne restait rien. La garde du plugin la refuse à un sous-agent.
 
-## story-scope
+### story-scope
 
 ```
 ddd-ts-kit story-scope <story> [--from <file>] [--kind story|fix] [--base <ref>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
@@ -2392,7 +2412,7 @@ sans eux. Tant que `docs/architecture/stories/<story>.md` n'existe pas, la ligne
 *skill* story amorce son énoncé depuis l'origine. `--json` imprime `{ story, kind, from, seeds,
 dryRun, worktree, branch, base, created, install, others, notes }`.
 
-## story
+### story
 
 ```
 ddd-ts-kit story [<story>] [--gate build|close]
@@ -2418,7 +2438,7 @@ son fichier), les lignes et leur conception sont facultatives, la phase d'accept
 aucune phase « passe » n'est lue : les *specs* de régression tournent avec les tests du projet.
 `--json` imprime `{ story, gate, met, next, phases }`.
 
-## digest
+### digest
 
 ```
 ddd-ts-kit digest --base <ref> [--json]
@@ -2458,7 +2478,7 @@ partage aucun historique avec HEAD, il refuse avec le code de sortie 2. `--json`
 entrée avec son `change` ; chaque *spec* `{ file, titles: [{ title, state }], generated }` ;
 chaque fichier à relire `{ path, part, change }`.
 
-## cited
+### cited
 
 ```
 ddd-ts-kit cited [<context>] [--rows <id,...>] [--base <ref>] [--removed-since <ref>]
@@ -2514,7 +2534,7 @@ Names of the design of #M1.37 that HEAD does not have (checked at d2bb88de):
 Also cited: 4 present, 3 planned (silent).
 ```
 
-## verify-merge
+### verify-merge
 
 ```
 ddd-ts-kit verify-merge [<commit>] [--since <ref>] [--theirs <ref>] [--merge-base <commit>] [--warn]
@@ -2608,7 +2628,7 @@ sortie 1. Une migration de travail (`working-<what-it-does>`) est laissée de c�
 `before-trunk` ou `not-in-journal`, comptées dans `errorCount`.
 
 
-## merge-trunk
+### merge-trunk
 
 ```
 ddd-ts-kit merge-trunk [--trunk <ref>] [--since <commit>] [--to-land] [--dry-run]
@@ -2735,7 +2755,7 @@ next: resolve each hunk, `git add <file>`, then `npx ddd-ts-kit merge-trunk --co
 `landed`, `recorded` ou `merge-base`. La garde du *plugin* refuse `--to-land` à un sous-agent :
 poser une branche est l'étape du chef d'orchestre, juste avant sa fusion en *squash*.
 
-## affected
+### affected
 
 ```
 ddd-ts-kit affected [--base <git-ref>] [--head <git-ref>] [--format text|json|github|env]
@@ -2785,7 +2805,7 @@ sous forme de données (`{ scope, reason, contexts, specs, leftOut }`). `context
 l'exécuteur des tests lit comme `DDD_TS_KIT_AFFECTED`, `args` ce qu'une exécution partielle y
 ajoute, `lint` ce qu'elle ajoute à ESLint ; les *pipelines* générés câblent les trois.
 
-## check
+### check
 
 ```
 ddd-ts-kit check [paths...] [--rule <id>]... [--format text|json|github|gitlab]
@@ -3054,7 +3074,7 @@ le montrent comme « checked by Biome », et `check --rule` sur lui répond avec
 comment réagir à une violation après une écriture : la refuser, seulement la signaler, ou rester
 silencieux. `check` l'ignore, en dehors de la validation de sa valeur.
 
-### Taille des commits
+#### Taille des commits
 
 `check --commit-size [--staged] [--strict]` compte les fichiers et les lignes sur le point d'être
 commités (les changements suivis depuis HEAD et les fichiers non suivis ; l'index seulement avec
@@ -3067,7 +3087,7 @@ plateforme. Indicatif : code de sortie 0, sauf avec `--strict` au-delà des limi
 dépôt git, il le dit et sort avec le code 0. Le `lefthook.yml` généré l'exécute sur l'index à
 chaque *commit*, sans bloquer.
 
-### Limites
+#### Limites
 
 Le *checker* lit les sources avec un petit analyseur lexical et une lecture superficielle des
 déclarations, pas avec un compilateur. Il suit les spécificateurs relatifs, les alias du projet
@@ -3187,7 +3207,7 @@ exactement comme le chemin relatif vers le même fichier.
   sous le nom qu'exporte le fichier du port.
 - Rien ne contraint ce qu'importent `shared-kernel/`, `platform/` et `main.ts`.
 
-## check-file
+### check-file
 
 ```
 ddd-ts-kit check-file <path> [--content-from <file>] [--rule <id>]...
@@ -3201,7 +3221,7 @@ projet est ignoré ; un chemin qui n'existe nulle part est refusé (code 2), com
 garde du *plugin* le lit avant l'écriture sous `"dependenciesBeforeWrite": true`. `--rule`
 restreint les règles ; la *baseline* du projet s'applique comme pour un fichier sur le disque.
 
-## lint
+### lint
 
 ```
 ddd-ts-kit lint [paths...] [--format <eslint formatter>] [--fix] [--no-cache] [--ignore-pattern <pattern>]...
@@ -3212,7 +3232,7 @@ chemins donnés (le projet sinon), son rapport dans le format demandé (`--forma
 rapport Code Quality comme le fait `eslint-formatter-gitlab`), `--fix` comme ESLint le prend. Il
 sort en 1 sur une erreur, et sur un avertissement comme sur une erreur, une règle nouvelle dans
 cette version comprise. Sans ESLint installé, il sort en 2 et nomme l'installation. Voir
-[Base de qualité](../../docs/tools/quality-baseline.fr.md#un-avertissement-fait-échouer-le-lint).
+[Base de qualité](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/tools/quality-baseline.fr.md#un-avertissement-fait-échouer-le-lint).
 Avec `--json`, ESLint rapporte dans son format JSON et la commande répond, sur une ligne,
 `{ errors, warnings, report }` (`report` est le rapport JSON d'ESLint), avec le même
 code de sortie et rien sur stderr.
@@ -3228,7 +3248,7 @@ nuit lintent tout, ce qui voit aussi un type changé dans un autre fichier, et l
 `--no-cache` relinte chaque fichier, comme avant une *pull request* quand un type a changé : le
 cache est laissé tel quel.
 
-## rules, explain
+### rules, explain
 
 ```
 ddd-ts-kit rules
