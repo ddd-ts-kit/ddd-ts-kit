@@ -56,7 +56,10 @@ describe('the skills, on what generate prints', () => {
   });
 
   it('name in plan-slices every kind that takes no --term, as generate --help --json says it', () => {
-    const listed = /whose `heldToGlossary` is false \(([^)]*)\)/.exec(read('plugin/skills/plan-slices/SKILL.md'))?.[1];
+    const listed = /whose `heldToGlossary` is false \(([^)]*)\)/.exec(
+      read('plugin/skills/plan-slices/rows-reference.md'),
+    )?.[1];
+
     const named = [...(listed ?? '').matchAll(/`([a-z0-9-]+)`/g)].map((match) => match[1]);
 
     expect(named).toEqual(KINDS.filter((kind) => !heldToGlossary(kind)).map((kind) => kind.name));

@@ -179,9 +179,8 @@ plugin builds each row itself with skill `ddd-ts-kit:use-case`.
 
 1. Bring the trunk in: commit, `git fetch`, then `npx ddd-ts-kit merge-trunk --trunk <base>`,
    resolve what it stops on keeping both sides, `--continue` (skill `ddd-ts-kit:quality-gate`,
-   `merge-trunk.md`); on exit 3, hand the owner the command it prints and wait.
-   A migration to generate (Prisma, TypeORM) or a spec against a real database exits 3 under the sandbox too (no setting reaches the database): the owner or the CI runs it.
-   A `generate` or an `init --force` that exits 3 with the schema index under `left` left that index as it stood, to keep a table or a name; its note says what to write, move or restore by hand: hand them to a person with the note, the slice waits for them.
+   `merge-trunk.md`); on exit 3, here or from a `generate` or a migration, hand the owner the command it
+   prints and wait (`merge-trunk.md`, "Exit 3: the owner's step").
 2. The `architecture-reviewer` agent on the branch (`--changed-since <base>`): blocking findings
    fixed, the others settled or written as the `TODO(review)` line the reviewer gives, and each
    line it gives for `## Mistakes seen here` of `AGENTS.md` (the rule of two) committed in this
@@ -229,22 +228,9 @@ the failing checks under the rules of this story, and never force-pushes.
 
 ## `--headless`: the specification without an owner
 
-With `--headless` in `$ARGUMENTS` (a job on the merge of an accepted intent, or a session
-nobody attends), nobody answers at phase 1. Run phases 0 to 4 as above, with these
-differences: phase 0 is `npx ddd-ts-kit story-scope $0 --headless`, which records in
-`.ddd-ts-kit/story.json` that nobody attends this session; every question that changes an artefact is written under `## Open questions` of
-the story file, each with its recommended option, taken provisionally and marked
-`(provisional, headless)` where it lands (a criterion, a row, a line of the design, a decision
-`D<n>`); a boundary, a new context or a relationship pattern is written there too, with no
-option taken, and the rows that depend on it wait. The acceptance is written and locked as at
-phase 4; the build gate stays closed: no phase 5, no code. Commit, push, and `gh pr create`
-with the criteria, then the list of `## Open questions`, as the body, `## Origin` at its top. The owner answers in
-the review, the pull request merges with the answers written into the story file, and the
-build phase starts from them in a session that runs `/ddd-ts-kit:story $0` again, which finds
-the worktree and the answers: its `story-scope` of phase 0, run without `--headless`, removes
-the mark, and the guard holds that session to its report. Then stop, build nothing: the guard
-lets a story opened with `--headless` end once its build gate is met, and refuses the end
-before, as for any story.
+With `--headless` in `$ARGUMENTS` (a job on the merge of an accepted intent, or a session nobody
+attends), nobody answers at phase 1: read [headless.md](headless.md) before phase 0. Phases 0 to 4
+only, each question written as open with its option taken provisionally, no code.
 
 ## While working
 
