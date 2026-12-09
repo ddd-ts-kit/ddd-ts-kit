@@ -248,7 +248,7 @@ export const TOOL_NOTES: readonly Note[] = [
     name: 'lint',
     command: 'lint',
     lines: [
-      'the ESLint of the project (lint and ci:lint run it): fails on an error, and on a warning',
+      'the ESLint of the project (the script lint runs it): fails on an error, and on a warning',
       'as on an error; --format and --fix as ESLint',
     ],
   },

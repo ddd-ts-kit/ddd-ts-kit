@@ -89,7 +89,7 @@ describe('a project init writes', () => {
 
     expect(read(root, 'biome.json')).toBe(kitFormatter());
     expect(scripts).toMatchObject({ format: 'biome format --write .', 'format:check': 'biome format .' });
-    expect(scripts['ci:format']).toBe('npm run format:check');
+    expect(scripts).not.toHaveProperty('ci:format');
     expect(scripts['verify']).toContain(FORMAT_GATE);
     expect(read(root, 'lefthook.yml')).toContain('biome format --no-errors-on-unmatched {staged_files}');
   });
@@ -144,7 +144,7 @@ describe('a project init writes', () => {
 
   it.each(['.github/workflows/ci.yml', '.gitlab-ci.yml'])('checks the format in the lint job of %s', (file) => {
     expect(read(initProject('--ci', 'both', '--package-manager', 'npm'), file)).toMatch(
-      /npm run ci:format\n(\s+(- name|env|LINT|#).*\n)*\s+(- )?(run: )?npm run ci:lint/,
+      /npm run format:check\n(\s+(- name|env|LINT|#).*\n)*\s+(- )?(run: )?npm run lint/,
     );
   });
 

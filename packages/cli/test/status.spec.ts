@@ -34,6 +34,9 @@ describe('status', () => {
     expect(status.code).toBe(0);
     expect(status.stdout).toContain('Next: no docs/architecture/plan.md');
     expect(status.stdout).toContain('The recommended path starts with step 1, discover the domain, before any code');
+    // The page is one of the kit: the project holds no copy of it, so the line gives its address.
+    expect(status.stdout).toContain('(https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/methodology.md)');
+    expect(status.stdout).not.toContain('methodology.md of ddd-ts-kit');
     expect(status.stdout).toContain('Slices: no docs/architecture/slices/<code>.md nor docs/architecture/slices.md');
     expect(cli(root, 'status', '--json').json()).toMatchObject({ next: null, slices: null });
   });

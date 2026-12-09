@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
   <title id="title">When each gate runs, in a generated project</title>
-  <desc id="desc">Five moments from left to right, each wider and slower than the one before. At every write, the editor hook of the plugin runs ddd-ts-kit check on the file. At a commit, lefthook runs ESLint, the formatter and ddd-ts-kit check on the staged files, the commit size, and commitlint on the message. At a push, the type check and the unit specs with their coverage. npm run verify chains the nine gates of the baseline in order: typecheck, lint, format:check, test:coverage, test:e2e, check:arch, depcruise, deadcode, docs:check. The pipeline, on GitHub Actions or GitLab CI, runs the same gates under their ci names, plus the production build.</desc>
+  <desc id="desc">Five moments from left to right, each wider and slower than the one before. At every write, the editor hook of the plugin runs ddd-ts-kit check on the file. At a commit, lefthook runs ESLint, the formatter and ddd-ts-kit check on the staged files, the commit size, and commitlint on the message. At a push, the type check and the unit specs with their coverage. npm run verify chains the nine gates of the baseline in order: typecheck, lint, format:check, test:coverage, test:e2e, check:arch, depcruise, deadcode, docs:check. The pipeline, on GitHub Actions or GitLab CI, runs the same gates by the same scripts, the tests and the documents under their ci names, plus the production build.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#3d4449"/>
@@ -70,7 +70,7 @@
     <text x="294" y="261">check, staged files</text>
     <text x="294" y="297">check --commit-size</text>
     <text x="294" y="333">commitlint, message</text>
-    <text x="480" y="189">ci:typecheck</text>
+    <text x="480" y="189">typecheck</text>
     <text x="480" y="225">ci:test:unit, coverage</text>
     <text x="666" y="189">1 typecheck</text>
     <text x="666" y="225">2 lint</text>
@@ -81,14 +81,14 @@
     <text x="666" y="405">7 depcruise</text>
     <text x="666" y="441">8 deadcode</text>
     <text x="666" y="477">9 docs:check</text>
-    <text x="852" y="189">ci:typecheck</text>
-    <text x="852" y="225">ci:lint, ci:format</text>
+    <text x="852" y="189">typecheck</text>
+    <text x="852" y="225">lint, format:check</text>
     <text x="852" y="261">ci:test:unit</text>
     <text x="852" y="297">ci:test:integration</text>
     <text x="852" y="333">ci:test:e2e</text>
-    <text x="852" y="369">ci:arch:check</text>
-    <text x="852" y="405">ci:arch:graph</text>
-    <text x="852" y="441">ci:deadcode, ci:docs</text>
+    <text x="852" y="369">check:arch</text>
+    <text x="852" y="405">depcruise</text>
+    <text x="852" y="441">deadcode, ci:docs</text>
     <text x="852" y="477">ci:build</text>
   </g>
   <!-- footer -->

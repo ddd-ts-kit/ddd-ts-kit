@@ -3,6 +3,7 @@ import type {
   ContextConfig as ArchitectureContextConfig,
   SdkConfig as ArchitectureSdkConfig,
 } from '@ddd-ts-kit/architecture';
+import type { CiUpdates } from './ci-updates';
 import type { CommitConfig } from './commit-config';
 import type { Budget } from './budget';
 import type { Coverage } from './coverage';
@@ -51,9 +52,10 @@ export interface PrivacyConfig {
   readonly allow: readonly string[];
 }
 
-/** What the pipeline adds over the free gates: the jobs of `CI_EXTRAS` the team asked for. */
+/** What the pipeline adds over the free gates, the jobs of `CI_EXTRAS` the team asked for, and the robot that updates the dependencies. */
 export interface CiConfig {
   readonly extras: readonly string[];
+  readonly updates: CiUpdates;
 }
 
 /** One document of the contract: the routes of the route groups, contexts and tags it names (any of them). */

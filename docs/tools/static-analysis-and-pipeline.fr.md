@@ -1,5 +1,5 @@
 [English](static-analysis-and-pipeline.md) · **Français**
-<!-- translation-of: static-analysis-and-pipeline.md sha256:60126f015e3149ef -->
+<!-- translation-of: static-analysis-and-pipeline.md sha256:6828b84fc2c664fe -->
 
 # L'analyse statique et le pipeline
 
@@ -177,13 +177,13 @@ Ce que reçoit chaque projet, outil par outil, est sur la page du
   nom absent du glossaire ou un cycle dans la carte des contextes ne sont pas des faits d'un seul
   fichier.
 - **Le coût d'un faux positif.** Une règle heuristique (commentaires de bruit, code commenté) est
-  par défaut un avertissement ; les règles structurelles sont par défaut des erreurs. Les scripts
-  `lint` et `ci:lint` échouent sur les deux (`ddd-ts-kit lint`) : un avertissement dit de quelle
+  par défaut un avertissement ; les règles structurelles sont par défaut des erreurs. Le script
+  `lint` échoue sur les deux (`ddd-ts-kit lint`) : un avertissement dit de quelle
   sorte est le constat, pas qu'il peut rester.
 
 Mis bout à bout, un projet généré fait tourner chaque analyseur au moment que son coût permet :
 
-![De l'écriture d'un fichier à la fusion : check-file après chaque écriture d'un agent, ESLint, Biome et le checker sur les fichiers indexés avant un commit, la vérification de types et les tests unitaires avant un push, chaque script ci sur la pull request, et un seul contrôle obligatoire à la fusion](../assets/diagrams/static-analysis-and-pipeline-when-each-runs.fr.svg)
+![De l'écriture d'un fichier à la fusion : check-file après chaque écriture d'un agent, ESLint, Biome et le checker sur les fichiers indexés avant un commit, la vérification de types et les tests unitaires avant un push, chaque porte sur la pull request, et un seul contrôle obligatoire à la fusion](../assets/diagrams/static-analysis-and-pipeline-when-each-runs.fr.svg)
 
 Les *hooks* du poste de travail sont dans le `lefthook.yml` qu'écrit `init`. Sa ligne
 `lefthook:` fait lancer au *hook* le lefthook du *checkout* où il se déclenche : les *hooks* d'un
@@ -223,7 +223,7 @@ pre-commit:
 pre-push:
   jobs:
     - name: typecheck
-      run: npm run ci:typecheck
+      run: npm run typecheck
     - name: unit tests
       # The contexts the branch reaches and the ones downstream of them, as on a pull request; everything when git
       # cannot tell (no origin/HEAD, origin/main nor origin/master). The pipeline runs everything on the trunk.
@@ -296,8 +296,8 @@ dependency-cruiser se replie sur `@swc/core` quand il est installé (elle suit a
 de types seuls sans les distinguer) et échoue bruyamment sinon.
 
 Le coût, ce sont deux compilateurs à garder compatibles : une syntaxe acceptée par la 7 et pas
-par la 6 passerait la vérification de types puis échouerait au lint. Renovate ou Dependabot
-proposeront de faire passer `typescript` lui-même en 7 ; refusez-le tant que les outils de lint
+par la 6 passerait la vérification de types puis échouerait au lint. Renovate ou Dependabot,
+celui que le projet a, proposera de faire passer `typescript` lui-même en 7 ; refusez-le tant que les outils de lint
 ne l'acceptent pas.
 
 ## GitHub Actions et GitLab CI
@@ -309,9 +309,9 @@ avec la même commande. La même porte, dans les deux fichiers qu'écrit `init` 
 ```yaml
 # .github/workflows/ci.yml : les étapes du job Architecture
 - name: Architecture rules
-  run: npm run ci:arch:check -- --format github
+  run: npm run check:arch -- --format github
 - name: Dependency graph
-  run: npm run ci:arch:graph
+  run: npm run depcruise
 ```
 
 ```yaml
@@ -322,8 +322,8 @@ architecture:
   needs: [install]
   script:
     - mkdir -p reports
-    - npm run --silent ci:arch:check -- --format gitlab > reports/gl-code-quality-arch.json
-    - npm run ci:arch:graph
+    - npm run --silent check:arch -- --format gitlab > reports/gl-code-quality-arch.json
+    - npm run depcruise
 ```
 
 et sur un poste de travail, `npm run ci:arch`, qui lance les deux.
@@ -334,16 +334,16 @@ et sur un poste de travail, `npm run ci:arch`, qui lance les deux.
 | Machine d'exécution | `ubuntu-26.04`, épinglée : une nouvelle image de GitHub atteint le projet quand l'équipe change le libellé, pas quand `ubuntu-latest` bouge | l'image que nomme chaque job (`node:24-bookworm-slim` par défaut) |
 | Node | le dernier correctif de la version majeure (`check-latest` de `setup-node`), pas la version plus ancienne que peut contenir l'image de la machine : une version de sécurité de Node atteint l'exécution suivante | l'étiquette de l'image, qui suit le dernier correctif de sa version majeure |
 | Exécutions redondantes | annulées par des groupes de concurrence | annulées par des *jobs* interruptibles |
-| Portes | les mêmes scripts `ci:*` | les mêmes scripts `ci:*` |
+| Portes | les scripts que `verify` enchaîne, et un script `ci:*` là où la commande du *pipeline* diffère | les mêmes scripts |
 | Constats de lint et d'architecture | des annotations sur la *pull request* (`check --format github`) | des rapports Code Quality (`check --format gitlab` écrit directement le rapport ; ESLint par son formateur GitLab) |
-| Un avertissement de lint | fait échouer le *job* de lint (`ci:lint` lance `ddd-ts-kit lint`) | fait échouer le *job* de lint, et figure dans le rapport Code Quality |
+| Un avertissement de lint | fait échouer le *job* de lint (`lint` lance `ddd-ts-kit lint`) | fait échouer le *job* de lint, et figure dans le rapport Code Quality |
 | La raison d'une règle, pour qui relit | `check --format github --explain` : chaque annotation se termine par elle | `check --format gitlab --explain` : chaque problème se termine par elle, les empreintes inchangées |
 | Rapports de tests | le *reporter* Vitest pour Actions, la couverture comme artefact | des rapports JUnit et Cobertura dans la *merge request* |
 | Recherche de secrets | gitleaks | gitleaks |
 | Construction d'image sans *push* | l'action Docker de *build* | BuildKit sans privilèges (rootless) |
 | Vérification du titre | commitlint sur le titre de la *pull request* | commitlint sur le titre de la *merge request* |
 | Ce qui la rend obligatoire | un *job* `gate` comme contrôle obligatoire | « pipelines must succeed » |
-| Mises à jour des dépendances | Renovate ou Dependabot | Renovate |
+| Mises à jour des dépendances | Dependabot quand le *pipeline* est celui de GitHub seul, Renovate avec `--ci-updates renovate` ou `--ci both` : un seul robot, jamais deux | Renovate |
 
 Les *pipelines* qu'écrit `init` n'utilisent que des outils gratuits. Ce qui dépend d'une offre,
 ou dépense des jetons d'API, est à activer (`init --ci-extras`, `ci.extras` dans la config) :

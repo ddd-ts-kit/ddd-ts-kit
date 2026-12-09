@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { REPO_ROOT, walk } from './helpers';
+import { read, REPO_ROOT, walk } from './helpers';
 import { initProject } from './support/init-project';
 import { readJson } from './support/read-json';
 
@@ -170,8 +170,10 @@ describe('the actions of the GitHub workflows', () => {
     expect(stale).toEqual([]);
   });
 
-  it('are kept current by Renovate, which pins what it updates', () => {
-    expect(readJson(root, 'renovate.json')).toMatchObject({
+  it('are kept current by the robot of the project: Dependabot on its own ecosystem, Renovate pinning what it updates', () => {
+    expect(read(root, '.github/dependabot.yml')).toContain('package-ecosystem: github-actions');
+
+    expect(readJson(initProject('--ci', 'github', '--ci-updates', 'renovate'), 'renovate.json')).toMatchObject({
       extends: expect.arrayContaining(['helpers:pinGitHubActionDigests']),
     });
   });

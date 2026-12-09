@@ -29,7 +29,7 @@ pre-commit:
 pre-push:
   jobs:
     - name: typecheck
-      run: npm run ci:typecheck
+      run: npm run typecheck
     - name: unit tests
       # The contexts the branch reaches and the ones downstream of them, as on a pull request; everything when git
       # cannot tell (no origin/HEAD, origin/main nor origin/master). The pipeline runs everything on the trunk.

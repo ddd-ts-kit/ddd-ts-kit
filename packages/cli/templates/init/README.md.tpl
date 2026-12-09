@@ -415,9 +415,20 @@ declaration that no longer follows `importAlias` and `importExtension` of
 (lefthook: lint and architecture on staged files, the pages of what the tests state regenerated when a
 spec, a source or the config is staged, conventional commit messages).
 {{#if ci.any}}
-The pipeline calls the same `ci:*` scripts; what makes it binding is described in
+The pipeline calls these scripts, and a `ci:*` one where its command differs from the one a
+developer runs (the tests split by level, the documents compared from the build of the job); what
+makes it binding is described in
 {{#if ci.github}}
 `.github/branch-protection.md`{{/if}}{{#if ci.gitlab}} `.gitlab/merge-request-settings.md`{{/if}}.
+{{#if updates.dependabot}}
+Dependabot opens the updates of the dependencies (`.github/dependabot.yml`). To move to Renovate,
+run `npx ddd-ts-kit init --force --ci-updates renovate`, which writes `renovate.json`, then delete
+`.github/dependabot.yml`: `init` deletes nothing, and a project keeps one robot.
+{{/if}}
+{{#if updates.renovate}}
+Renovate opens the updates of the dependencies (`renovate.json`), once its application is installed
+on the repository.
+{{/if}}
 {{/if}}
 
 `ddd-ts-kit.config.json` also takes `"guard": "enforce" | "advise" | "off"` (default `enforce`):

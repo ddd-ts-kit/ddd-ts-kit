@@ -184,6 +184,29 @@ describe('what init says to do next', () => {
     expect(notes.indexOf(next)).toBe(notes.indexOf('Run `pnpm install`, then `pnpm run verify`.') + 1);
   });
 
+  it('ends with what is on that no flag asked for, each with the flag that leaves it out', () => {
+    const last = (...flags: string[]): string =>
+      stringsAt(cli(tempDir('note'), 'init', ...flags, '--json').json(), 'notes').at(-1) ?? '';
+
+    expect(last()).toBe(
+      'On by default, each with the flag of `init` that leaves it out: the audit trail (--audit off), the requests of a data subject and their `privacy:*` scripts (--privacy off), the forms served at /forms (--forms off), file storage in a local directory (--storage none). Written with no flag of their own: the nightly purges of the platform (housekeeping), mutation testing with Stryker (`pnpm run test:mutation`, run by the pipeline at night).',
+    );
+
+    // What a flag chose is not a default, and what is off is not said.
+    expect(last('--audit', 'on', '--privacy', 'off', '--forms', 'off', '--package-manager', 'npm')).toBe(
+      'On by default, each with the flag of `init` that leaves it out: file storage in a local directory (--storage none). Written with no flag of their own: the nightly purges of the platform (housekeeping), mutation testing with Stryker (`npm run test:mutation`, run by the pipeline at night).',
+    );
+
+    expect(last('--http', 'none', '--orm', 'none', '--events', 'in-memory', '--storage', 'none')).toBe(
+      'Written with no flag of their own: mutation testing with Stryker (`pnpm run test:mutation`, run by the pipeline at night).',
+    );
+
+    // Without a pipeline nothing runs it at night.
+    expect(last('--http', 'none', '--orm', 'none', '--events', 'in-memory', '--storage', 'none', '--ci', 'none')).toBe(
+      'Written with no flag of their own: mutation testing with Stryker (`pnpm run test:mutation`).',
+    );
+  });
+
   it('says git init comes first in a directory that is no repository, and says nothing in one that is', () => {
     const said = (root: string): boolean =>
       stringsAt(cli(root, 'init', '--json').json(), 'notes').some((note) =>

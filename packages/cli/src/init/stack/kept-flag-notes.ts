@@ -14,7 +14,9 @@ export function keptFlagNotes(root: string, options: StackOptions): string[] {
     return [];
   }
 
-  const recorded: Record<string, unknown> = { ...readConfig(root).config.stack };
+  const { stack, ci } = readConfig(root).config;
+  // The robot is recorded beside the stack; without a pipeline there is none to keep, and another note says so.
+  const recorded: Record<string, unknown> = { ...stack, ...(stack.ci === 'none' ? {} : { ciUpdates: ci.updates }) };
 
   return Object.entries(options).flatMap(([key, value]) => {
     if (typeof value !== 'string' || !(key in recorded) || recorded[key] === value) {

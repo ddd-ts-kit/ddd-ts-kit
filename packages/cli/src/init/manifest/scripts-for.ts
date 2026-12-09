@@ -9,7 +9,8 @@ import { pipelineManifest } from './pipeline-manifest';
 import { testScripts } from './test-scripts';
 
 /**
- * The scripts of a project: the `ci:*` ones of the pipeline, then what a developer runs,
+ * The scripts of a project: the gates the pipeline and a developer run by one name, the `ci:*`
+ * ones where the command of the pipeline differs, then what a developer runs,
  * `verify`, which chains every gate the stack has, and `verify:affected`, the check a review loop
  * repeats after each correction. A script that calls another does so through the package manager
  * of the project. `tracing` is where the project keeps the module `dev` preloads.
@@ -32,10 +33,7 @@ function scriptsOf(config: Config, tracing: string): Record<string, string> {
     ...runScripts(config, tracing),
     'lint:fix': 'eslint . --fix',
     'hooks:install': 'lefthook install',
-    'check:arch': 'ddd-ts-kit check',
     depcruise: `ddd-ts-kit depcruise-config --check && depcruise ${config.sourceRoot} --config ${DEPCRUISE_FILE}`,
-    'ci:arch:graph': 'npm run depcruise',
-    deadcode: 'knip',
     quality: 'npm run format:check && npm run lint && npm run check:arch && npm run depcruise && npm run deadcode',
     ...testScripts(config),
     ...documentationScripts(config),

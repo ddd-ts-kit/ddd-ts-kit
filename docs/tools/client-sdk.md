@@ -396,7 +396,7 @@ job runs `docs:check`, which ends with `ddd-ts-kit sdk --check`: a route added w
 `docs:generate` fails it on `openapi/openapi.yaml` first, then on the client. The build job runs
 `ci:build`, which compiles every client with its own compiler options (`npm run sdk:build`):
 what ships to a consumer is type-checked in GitHub Actions and in GitLab CI alike. The end-to-end
-specs that import a client type-check it with the project in `ci:typecheck`.
+specs that import a client type-check it with the project in `typecheck`.
 
 ## Publish
 

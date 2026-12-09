@@ -49,7 +49,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: npm run ci:typecheck
+      - run: npm run typecheck
 
   lint:
     name: Lint
@@ -71,11 +71,11 @@ jobs:
           path: .eslintcache/
           key: eslint-${{ runner.os }}-${{ hashFiles('package-lock.json', 'eslint.config.mjs', 'ddd-ts-kit.config.json') }}-${{ github.sha }}
           restore-keys: eslint-${{ runner.os }}-${{ hashFiles('package-lock.json', 'eslint.config.mjs', 'ddd-ts-kit.config.json') }}-
-      - run: npm run ci:format
+      - run: npm run format:check
       - name: Lint (the contexts a pull request does not reach are left to the default branch)
         env:
           LINT: ${{ needs.install.outputs.lint }}
-        run: npm run ci:lint -- $LINT
+        run: npm run lint -- $LINT
       - name: The cache of ESLint, for the pull requests that follow
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -94,9 +94,9 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Architecture rules
-        run: npm run ci:arch:check -- --format github
+        run: npm run check:arch -- --format github
       - name: Dependency graph
-        run: npm run ci:arch:graph
+        run: npm run depcruise
 
   deadcode:
     name: Dead code
@@ -108,7 +108,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: npm run ci:deadcode
+      - run: npm run deadcode
 
   unit:
     name: Unit tests

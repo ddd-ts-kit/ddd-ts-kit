@@ -1,5 +1,5 @@
 [English](client-sdk.md) · **Français**
-<!-- translation-of: client-sdk.md sha256:583b870dc2f8b8f6 -->
+<!-- translation-of: client-sdk.md sha256:38e43ccc018a7813 -->
 
 # SDK client : un client typé à partir du contrat OpenAPI
 
@@ -415,7 +415,7 @@ ajoutée sans `docs:generate` le fait échouer d'abord sur `openapi/openapi.yaml
 client. Le *job* de *build* lance `ci:build`, qui compile chaque client avec ses propres options
 de compilation (`npm run sdk:build`) : ce qui est livré à un consommateur est vérifié par le typage
 dans GitHub Actions comme dans GitLab CI. Les *specs* de bout en bout qui importent un client le
-vérifient avec le projet dans `ci:typecheck`.
+vérifient avec le projet dans `typecheck`.
 
 ## Publier
 

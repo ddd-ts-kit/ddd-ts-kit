@@ -18,8 +18,8 @@ describe('inDialect(), a text written for npm as another package manager says it
     ['npm run verify', 'pnpm run verify'],
     ['npm run build && knex migrate:latest', 'pnpm run build && knex migrate:latest'],
     // pnpm hands `--` over to the script: what follows the script name is already its arguments.
-    ['npm run ci:lint -- --format gitlab', 'pnpm run ci:lint --format gitlab'],
-    ['npm run --silent ci:arch:check -- --format gitlab', 'pnpm --silent run ci:arch:check --format gitlab'],
+    ['npm run lint -- --format gitlab', 'pnpm run lint --format gitlab'],
+    ['npm run --silent check:arch -- --format gitlab', 'pnpm --silent run check:arch --format gitlab'],
     ['npm test -- billing', 'pnpm test billing'],
     ['npm test', 'pnpm test'],
     ['`npm start`', '`pnpm start`'],
@@ -104,8 +104,8 @@ describe('init --package-manager', () => {
       ].map((file) => read(root, file));
 
       expect(scripts['verify']).toContain(`${run} typecheck && ${run} lint`);
-      expect(scripts['ci:typecheck']).toBe(`${run} typecheck`);
-      expect(read(root, '.github/workflows/ci.yml')).toContain(`run: ${run} ci:typecheck`);
+      expect(scripts['ci:arch']).toBe(`${run} check:arch && ${run} depcruise`);
+      expect(read(root, '.github/workflows/ci.yml')).toContain(`run: ${run} typecheck`);
       expect(read(root, '.github/actions/setup/action.yml')).toContain(`run: ${install}`);
       expect(read(root, '.github/actions/setup/action.yml')).toContain(`hashFiles('${lockfile}', 'package.json')`);
       expect(read(root, '.gitlab-ci.yml')).toContain(`test -d node_modules || ${install}`);
