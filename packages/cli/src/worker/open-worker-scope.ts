@@ -58,12 +58,13 @@ export function openWorkerScope(root: string, config: Config, request: WorkerReq
   const { context, dryRun } = request;
   const place = placeOf(root, config, request);
   const { project, worktree, branch, trunk, created, inside, placeNote } = place;
-  const { slices, notes, checkout } = rowsOfWorker(root, place, request);
+  const { slices, plans, notes, checkout } = rowsOfWorker(root, place, request);
   const rows = slices.map((row) => row.id);
   const citations = staleNamesAt(checkout, config, { ref: trunk, commit: place.baseCommit, rows });
   const install = prepareWorktree(root, request, { ...place, rows, manager: config.stack.packageManager });
   const generators = workerGenerators(KINDS);
-  const briefing = briefingOf({ config, context, project, root: inside, branch, trunk, generators, slices, citations });
+  const worker = { config, context, project, root: inside, branch, trunk };
+  const briefing = briefingOf({ ...worker, generators, slices, plans, citations });
 
   return {
     dryRun,

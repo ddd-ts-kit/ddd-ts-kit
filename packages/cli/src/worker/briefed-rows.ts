@@ -3,7 +3,7 @@ import { rowDocuments } from '../citations/row-documents';
 import { CliError } from '../cli-error';
 import { planWaves } from '../plan/plan-waves';
 import { readSliceRules } from '../progress/read-slice-rules';
-import { readSlices } from '../progress/read-slices';
+import { readFiledSlices } from '../progress/read-filed-slices';
 import type { Slice } from '../progress/slice';
 import type { BriefedSlice } from './briefed-slice';
 import type { RowsSource } from './rows-source';
@@ -11,6 +11,8 @@ import type { RowsSource } from './rows-source';
 /** The rows a worker is briefed on, with their rules, and what the conductor should know about them. */
 export interface BriefedRows {
   readonly slices: readonly BriefedSlice[];
+  /** The files of the plan that hold these rows, each once, by their path from the root of the project. */
+  readonly plans: readonly string[];
   readonly notes: readonly string[];
   /** The root of the checkout the rows were read in. */
   readonly checkout: string;
@@ -27,7 +29,8 @@ const ROWS_PER_AGENT = 2;
  */
 export function briefedRows(source: RowsSource, context: string, ids: readonly string[] | undefined): BriefedRows {
   const { workspace: ws, file } = source;
-  const rows = readSlices(ws, { archived: true }) ?? [];
+  const filed = readFiledSlices(ws, { archived: true }) ?? [];
+  const rows = filed.map(({ row }) => row);
   const rules = readSliceRules(ws, { archived: true });
 
   const batch =
@@ -38,7 +41,10 @@ export function briefedRows(source: RowsSource, context: string, ids: readonly s
 
   const notes = [...source.notes, ...batch.notes, ...doneNotes(slices, ids), ...sizeNotes(slices, context)];
 
-  return { slices, notes, checkout: ws.root };
+  const briefed = new Set(slices.map((row) => row.id));
+  const plans = [...new Set(filed.filter(({ row }) => briefed.has(row.id)).map(({ file }) => file))];
+
+  return { slices, plans, notes, checkout: ws.root };
 }
 
 /** The rows of the first batch of the context still to do; every row still to do when the plan cannot be ordered. */

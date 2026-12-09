@@ -3,8 +3,7 @@ import path from 'node:path';
 import { staleNamesAt } from '../citations/stale-names-at';
 import type { Config } from '../config';
 import { KINDS } from '../generate/kinds';
-import { briefedRows } from './briefed-rows';
-import type { BriefedSlice } from './briefed-slice';
+import { type BriefedRows, briefedRows } from './briefed-rows';
 import { briefingOf } from './briefing-of';
 import type { FoundWorker } from './find-worker';
 import { namedPaths } from './named-paths';
@@ -38,7 +37,7 @@ export function resumeBriefing(progress: WorkerProgress, resumed: ResumedWorker)
   }
 
   const trunk = worker.scope.base ?? 'origin/main';
-  const slices = briefedRow(worker, row.id);
+  const { slices, plans } = briefedRow(worker, row.id);
 
   const briefing = briefingOf({
     config,
@@ -49,6 +48,7 @@ export function resumeBriefing(progress: WorkerProgress, resumed: ResumedWorker)
     trunk,
     generators: workerGenerators(KINDS),
     slices,
+    plans,
     citations: staleNamesAt(worker.project, config, { ref: trunk, rows: slices.map((slice) => slice.id) }),
   });
 
@@ -56,11 +56,11 @@ export function resumeBriefing(progress: WorkerProgress, resumed: ResumedWorker)
 }
 
 /** The row with its rules; none when the slices file of the worktree no longer holds it. */
-function briefedRow(worker: FoundWorker, id: string): readonly BriefedSlice[] {
+function briefedRow(worker: FoundWorker, id: string): Pick<BriefedRows, 'slices' | 'plans'> {
   try {
-    return briefedRows(rowsOf(worker.project), worker.scope.context, [id]).slices;
+    return briefedRows(rowsOf(worker.project), worker.scope.context, [id]);
   } catch {
-    return [];
+    return { slices: [], plans: [] };
   }
 }
 

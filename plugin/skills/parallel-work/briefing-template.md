@@ -4,14 +4,16 @@
 the paths, the branch, the contracts, the rows and their rules filled in. Written by hand,
 complete the brackets, delete what does not apply (the `design:` line and the block of names
 when `npx ddd-ts-kit cited --rows <n> --base <main>` reports nothing), send it as the prompt of
-a `context-builder` agent or hand it to a developer. Keep it under 300 words: the worker reads
-the rest itself.
+a `context-builder` agent or hand it to a developer. Add nothing to it: printed for one
+row it holds close to 750 words, the ceiling a test of the CLI keeps it under, and the worker
+reads the rest itself. Its sentences are those of the CLI, line for line (the same test suite
+holds the two together): change one here and in `briefingOf` at once.
 
 ```text
 You build the bounded context <context> of <project>.
 
 Worktree: <absolute path>   Branch: build/<context>   Trunk: <main>
-Run every command from the worktree (`cd <path> && ...` or `--cwd <path>`).
+Run every command from the worktree (`cd <absolute path> && ...` or `--cwd <absolute path>`).
 Without node_modules: `npm ci`, never an install that names a package.
 
 Scope
@@ -23,16 +25,21 @@ Scope
 - You may not write anything else. Shared files (config, src/platform, src/main.ts,
   package.json, lockfile, migrations, docs/) and other contexts are refused by the guard:
   report the need, do not work around it. The shell writes inside your scope only, as the editor tools do:
-  a write outside it is refused, and the code you run that the guard cannot read (inline code, a script, your tests) is checked after it ran: a shared file it changed stops you until you put it back as the guard says. Never `db:generate`: a changed stored state is
+  inline code, a script or a test that wrote outside it stops you. Never `db:generate`: a changed stored state is
   a blocking need, and the conductor generates its working migration here. A decision taken in a slice is
   recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated
   documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.
-- Generators you may run: aggregate, builder, entity, value-object, domain-event,
-  error, domain-service, command (on an aggregate that has its repository), query,
-  port, route, integration-handler, event-handler, acl, e2e, adapter, adr (without --deviation).
+- Generators you may run: aggregate, builder, test-world, entity, value-object (in its own context),
+  property (once fast-check is installed), vocabulary, state-machine, domain-event, error (in its own context),
+  domain-error (in its own context), domain-service, command (on an aggregate that has its repository,
+  without --grant), query (without --grant), port, route, controller, file-upload (without --grant),
+  route-group (without --role, or with a role the vocabulary already holds), guard, representation, form,
+  schema (in its own context: generate schema <context> <Name>), integration-handler, erasure-handler,
+  event-handler, projection, background-job, process, acl, e2e, adapter (once the project has its first adapter),
+  adr (without --deviation: a decision of its slices).
   The others the conductor ran on your branch (`prepare-row`).
 
-Slices, in this order (rows of the plan, docs/architecture/slices/<code>.md, one or two per agent)
+Slices, in this order (rows of docs/architecture/slices/<code>.md)
 - #<n> <slice>: <generator commands of the row> ; rules: <invariants and failures by name>
   design: <docs/architecture/reviews/<topic>.md (section "#<n> <slice>"), when a document holds part of it>
 Names of the design that <main> does not have (checked at <commit>): build on what <main> has,
@@ -67,9 +74,7 @@ Your report is your final message, in the form of the report below; never write 
 
 Done when: every slice is committed, `npm run verify:affected` (the whole `verify` only where that script
 is missing) is green in the worktree, and `npx ddd-ts-kit todo <context> --brief` lists nothing but
-`TODO(review)` lines: those remarks of a review are followed by the conductor, leave them. A
-`TODO(review)` you write names its row first, `TODO(review): #<row id> <remark>`: `story-check`
-holds the story of that row open on it, and no other.
+`TODO(review)` lines: those remarks of a review are followed by the conductor, leave them.
 
 Report, always, even when you stop early, in under 200 words: slices done (commit hashes),
 slices not done and why, with the files left modified by an unfinished one, needs on shared

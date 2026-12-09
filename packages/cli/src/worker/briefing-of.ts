@@ -50,7 +50,7 @@ export function briefingOf(place: WorkerPlace): string {
     '',
     ...scopeLines(place, directory),
     '',
-    'Slices, in this order (rows of docs/architecture/slices/<code>.md)',
+    `Slices, in this order (rows of ${plansOf(place)})`,
     ...sliceLines(place.slices),
     ...staleNamesBlock(place.citations),
     '',
@@ -84,7 +84,7 @@ function stepLines({ context, trunk }: WorkerPlace): string[] {
     'Your report is your final message, in the form of the report below; never write a report file.',
     '',
     'Done when: every slice is committed, `npm run verify:affected` (the whole `verify` only where that script',
-    `is missing) is green in the worktree, and \`npx ddd-ts-kit todo ${context}\` lists nothing but`,
+    `is missing) is green in the worktree, and \`npx ddd-ts-kit todo ${context} --brief\` lists nothing but`,
     '`TODO(review)` lines: those remarks of a review are followed by the conductor, leave them.',
   ];
 }
@@ -104,13 +104,18 @@ function scopeLines({ config, context, generators }: WorkerPlace, directory: str
     `- You may not write anything else. Shared files (config, ${config.platformDir}, ${config.sourceRoot}/main.ts,`,
     '  package.json, lockfile, migrations, docs/) and other contexts are refused by the guard:',
     '  report the need, do not work around it. The shell writes inside your scope only, as the editor tools do:',
-    '  inline code (`node -e`, a heredoc) that wrote outside it stops you. Never `db:generate`: a changed stored state is',
+    '  inline code, a script or a test that wrote outside it stops you. Never `db:generate`: a changed stored state is',
     '  a blocking need, and the conductor generates its working migration here. A decision taken in a slice is',
     '  recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated',
     '  documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.',
     `- Generators you may run: ${generators.join(', ')}.`,
     '  The others the conductor ran on your branch (`prepare-row`).',
   ];
+}
+
+/** The files that hold the rows briefed; the form of their path while the conductor has yet to name the rows. */
+function plansOf({ plans }: WorkerPlace): string {
+  return plans.length === 0 ? 'docs/architecture/slices/<code>.md' : plans.join(', ');
 }
 
 function sliceLines(slices: readonly BriefedSlice[]): string[] {

@@ -1,7 +1,7 @@
 import { citationLine } from '../citations/citation-line';
 import type { CitationsAtRef } from '../citations/stale-names-at';
 
-/** Past this many lines, the briefing points to the JSON: it stays under 300 words. */
+/** Past this many lines, the briefing points to the JSON: the names stay a short block of it. */
 const MOST = 8;
 
 /** The names of the design the trunk does not have, as a worker reads them in its briefing; nothing when there is none. */
