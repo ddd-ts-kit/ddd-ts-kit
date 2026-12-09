@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:2561adb723504214 -->
+<!-- translation-of: CONTRIBUTING.md sha256:d8cf04a9a63d9e2f -->
 
 # Contribuer
 
@@ -361,7 +361,7 @@ gh pr merge --auto --squash
 Une fois ces vérifications passées, la fusion automatique confie la pull request à la file de
 fusion (merge queue) de `main`. La file la réduit en un commit posé sur le tronc et sur les pull
 requests entrées avant elle, et relance les mêmes vérifications sur ce commit (l'événement
-`merge_group`) : une pull request verte seule mais qui casse avec une autre n'atteint jamais
+`merge_group`), sauf les specs unitaires sur Node 22 : une pull request verte seule mais qui casse avec une autre n'atteint jamais
 `main`, et personne ne met à jour une branche seulement parce que `main` a avancé. Un échec dans
 la file l'en retire, avec le run qui a échoué.
 
@@ -382,6 +382,21 @@ Le tronc génère toutes les stacks, installe sur npm et exécute l'alias sur No
 pull request d'une release (titre `chore(release)` ou branche `release/*`) ajoutent pnpm, Node 22 et 24,
 les états intermédiaires de la première minute, la porte de couverture sur dix stacks, les paires et
 les migrations.
+
+Un changement est vérifié trois fois, et chaque fois prouve quelque chose qui lui est propre :
+
+| Run | Périmètre | Ce que lui seul exécute ou laisse de côté |
+|---|---|---|
+| La pull request | les paquets que le changement atteint, un ensemble couvrant de stacks | Oxlint, la revue des dépendances, le score de mutation du changement |
+| La file de fusion | le même, sur la pull request réduite en un commit posé sur le tronc | ESLint sur tout l'arbre, comme le tronc ; pas de specs unitaires sur Node 22 (`unit-oldest`) |
+| Le tronc, après la fusion | tous les paquets, toutes les stacks | les specs unitaires sur Node 22 de nouveau, la couverture envoyée à Codecov |
+
+La file laisse les specs unitaires sur Node 22 aux deux autres runs : elle garde celles sur Node 26 avec leurs
+planchers de couverture et tous les autres jobs. Le job `gate` accepte `unit-oldest` sauté dans la file et nulle
+part ailleurs. Les specs de bout en bout des stacks générées s'exécutent sur cinq runners, chaque fichier placé
+selon les secondes qu'il a prises sur le tronc (`pipeline/monorepo/e2e-shards.mjs`, où s'ajoute un nouveau fichier
+de spec) : le plus long est le balayage de la première minute sur deux contextes, seul sur son runner, environ
+13 minutes sur le tronc et 10 minutes pour le plus long runner d'une pull request.
 
 Les workflows épinglent chaque action à un commit, avec sa version en commentaire ; Dependabot
 propose les mises à jour. Le job Security échoue sur un avis de gravité high ou critical dans une
