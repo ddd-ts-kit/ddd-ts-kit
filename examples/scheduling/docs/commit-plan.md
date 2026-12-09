@@ -202,7 +202,8 @@ examples/scheduling/src/platform/buses/read-only-impersonation.ts
 
 ### 6. `docs(example): plan the slices and brief the workers`
 
-8 files, 8 counted, 389 lines counted.
+8 files, 8 counted, 389 lines counted, when the plan was one file; the rows of M1 have since
+moved to `slices/M1.md`, which goes in this commit with `slices.md`.
 
 ```text
 examples/scheduling/docs/architecture/briefings/README.md
@@ -213,6 +214,7 @@ examples/scheduling/docs/architecture/briefings/scheduling-appointment.md
 examples/scheduling/docs/architecture/briefings/scheduling-calendar.md
 examples/scheduling/docs/architecture/plan.md
 examples/scheduling/docs/architecture/slices.md
+examples/scheduling/docs/architecture/slices/M1.md
 ```
 
 ### 7. `feat(example): share the stamp read models can store`
