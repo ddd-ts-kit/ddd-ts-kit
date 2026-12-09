@@ -185,7 +185,7 @@ test('a page named by its address on GitHub, as npm needs it, leads to its page 
   const relative = rewritten('README.md', '[aggregates](docs/concepts/aggregates.md#sizing)');
 
   assert.equal(rewritten('README.md', `[aggregates](${BLOB}docs/concepts/aggregates.md#sizing)`), relative);
-  assert.doesNotMatch(relative, /github\.com/);
+  assert.ok(relative.startsWith('[aggregates](/'), relative);
   assert.equal(
     rewritten('README.md', `[code](${BLOB}packages/kernel/src/index.ts)`),
     `[code](${BLOB}packages/kernel/src/index.ts)`,
