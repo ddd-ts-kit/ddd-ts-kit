@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:7fb76cae110dceb7 -->
+<!-- translation-of: README.md sha256:5d01dd0503e8bc5a -->
 
 <div align="center">
 
@@ -117,6 +117,10 @@ sur un PostgreSQL en processus.
 **Il est fait pour** des backends en TypeScript, **et pas pour** un prototype jetable ou un outil
 CRUD de trois tables, où les quatre premières étapes coûtent plus qu'elles ne rapportent
 ([limites](docs/guides/methodology.fr.md#limites-et-quand-ne-pas-sen-servir)).
+
+**Quand quelque chose vous arrête** dans cette première heure (les hooks, git, WSL, Node, pnpm,
+Docker, le bac à sable de l'agent) : le [dépannage](docs/guides/troubleshooting.fr.md) donne le
+symptôme, sa cause et la commande.
 
 Les sections qui suivent sont du détail : les neuf étapes, le
 [chemin de tous les jours](#après-les-premières-tranches) une fois le projet debout, et

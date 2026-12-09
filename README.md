@@ -110,6 +110,10 @@ PostgreSQL.
 tool, where the first four steps cost more than they return
 ([limits](docs/guides/methodology.md#limits-and-when-not-to-use-it)).
 
+**When something stops you** in that first hour (the hooks, git, WSL, Node, pnpm, Docker, the
+sandbox of the agent): [Troubleshooting](docs/guides/troubleshooting.md) gives the symptom, its
+cause and the command.
+
 The sections below are detail: the nine steps, the [daily path](#after-the-first-slices) once the
 project stands, and [the path without the plugin](#what-the-agent-runs-and-the-path-without-the-plugin),
 where you type the commands yourself and the `AGENTS.md` and the rules by layer that the bootstrap
