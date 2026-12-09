@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:55fdbc018e1fc5ed -->
+<!-- translation-of: README.md sha256:6a589d13619b724a -->
 
 # ddd-ts-kit
 
@@ -798,7 +798,8 @@ choix sont enregistrés sous `stack` dans la configuration, `docsUi`, `ci` et `l
 | `.claude/settings.json` | des permissions (et, avec `--agent-profile regulated`, le bloc de bac à sable ci-dessous) : les vérifications et les générateurs s'exécutent sans demander, les fichiers `.env` sont illisibles (`.env.example` reste lisible), `generate` et `init` avec `--force`, `git push`, `npm publish` et toute modification des fichiers qui portent les règles et le *pipeline* (`ddd-ts-kit.config.json`, `REVIEW.md`, `eslint.config.mjs`, `biome.json`, `.dependency-cruiser.cjs`, `knip.json`, `lefthook.yml`, `.gitlab-ci.yml`, `.github/workflows/**`, `.claude/settings.json`, `.github/copilot/settings.json`) demandent d'abord, comme une modification des contrats générés et du verrou d'une acceptation (`openapi/**`, `docs/integration/asyncapi.*`, `docs/integration/event-catalog.md`, `test/acceptance/*.acceptance.lock.json` : une règle `ask`, puisque le bac à sable de Claude Code mettrait un chemin refusé en lecture seule pour `docs:generate` et `acceptance --lock` aussi ; la garde du plugin en refuse la modification à la main) et de ce qui atteint la production autrement que par le code : les migrations de l'ORM (`migrations/**` avec drizzle, knex et typeorm, `prisma/migrations/**` avec prisma, rien avec une persistance *custom* ou sans ORM), `Dockerfile`, `docker-compose.yml` et `docker/**`. Le fichier compose lit `.env` à la racine, que la liste de refus couvre déjà ; rien sous `docker/` ne porte de secret. `package.json` n'a pas de règle, car on le modifie pour ses dépendances à longueur de journée : le garde du *plugin* demande quand une modification change ses `scripts`, que les portes exécutent |
 | `.gitignore` | `node_modules`, `dist`, `coverage`, `.env` et chaque `.env.*` sauf `.env.example` (de même dans `.dockerignore`), `*.tsbuildinfo`, `.ddd-ts-kit/`, où écrit `worker-scope`, et `.worktrees/`, où vivent les *worktrees* |
 
-`--ci both` écrit les deux *pipelines* et `renovate.json`, `--ci none` aucun et pas de robot. Un
+`--ci both` écrit les deux *pipelines* et `renovate.json`, `--ci none` aucun et pas de robot
+(`--ci-updates renovate` est alors dit dans une note et n'est pas enregistré). Un
 seul robot met à jour les dépendances d'un projet, jamais deux : Dependabot, natif de GitHub,
 quand le *pipeline* est celui de GitHub seul ; Renovate, qui sert les deux plateformes, dès que
 le projet a un *pipeline* GitLab, ou avec `--ci-updates renovate`, enregistré comme `ci.updates`
@@ -853,7 +854,7 @@ Scripts : `dev` (`tsx watch`, qui résout un alias depuis les `paths` de `tsconf
 `db:generate`, `db:migrate`, `infra:up`, `infra:down`, `hooks:install`, `start:<context>` et
 `start:worker` une fois que `generate service` et `generate worker` ont écrit leur point d'entrée,
 les scripts `ci:*` des portes dont la commande diffère dans un *pipeline* (`ci:test:unit`,
-`ci:test:integration`, `ci:test:e2e`, `ci:docs`, `ci:build`, `ci:audit`), `test:coverage` (chaque *spec* une fois, chaque
+`ci:test:integration`, `ci:test:e2e`, `ci:docs`, `ci:build`, `ci:audit`) et `ci:arch`, le composé de `check:arch` et `depcruise`, `test:coverage` (chaque *spec* une fois, chaque
 contexte et chaque couche tenus aux seuils de `ddd-ts-kit.config.json`) et `verify`, qui enchaîne
 toute la base : typecheck, lint, `format:check`, `test:coverage`, tests de bout en bout,
 `check:arch`, `depcruise`, `deadcode`, `docs:check`.

@@ -203,6 +203,10 @@ describe('the two robots that update the dependencies', () => {
     expect(placesWith({ stack: { ci: 'github' } }, { 'renovate.json': '{}\n' })).toEqual([]);
     expect(placesWith({ stack: { ci: 'both' } }, { '.github/dependabot.yml': 'version: 2\n' })).toEqual([]);
   });
+
+  it('does not judge a project without a pipeline: init writes neither file there', () => {
+    expect(placesWith({ stack: { ci: 'none' } }, BOTH)).toEqual([]);
+  });
 });
 
 describe('the examples of the repository', () => {

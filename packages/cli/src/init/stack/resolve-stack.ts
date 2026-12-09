@@ -6,7 +6,6 @@ import {
   AUTHZ_STACKS,
   BROKER_STACKS,
   CI_PLATFORMS,
-  CI_UPDATES,
   CONFIG_FILE,
   DEFAULT_IMPORT_ALIAS,
   DEFAULT_IMPORT_EXTENSION,
@@ -40,6 +39,7 @@ import { choose } from './choose';
 import { refuseUnusedNoOutbox } from './refuse-unused-no-outbox';
 import { recordedOptions } from './recorded-options';
 import { resolveCiExtras } from './resolve-ci-extras';
+import { resolveCiUpdates } from './resolve-ci-updates';
 import { resolvePersistence } from './resolve-persistence';
 import { resolveOperations } from './resolve-operations';
 import { resolvePersonalData } from './resolve-personal-data';
@@ -59,8 +59,9 @@ export type { StackOptions } from './stack-options';
  */
 export function resolveStack(root: string, options: StackOptions): Config {
   const recorded = recordedConfig(root, options.force);
+
   // Read before anything is kept or written: a robot no choice names is refused, as a value of the stack is.
-  const updates = updatesOf(options, recorded);
+  resolveCiUpdates(options.ciUpdates, recorded);
 
   if (recorded !== undefined && !options.force) {
     refuseUnknownChoices(recorded, options);
@@ -78,7 +79,12 @@ export function resolveStack(root: string, options: StackOptions): Config {
   const stack = { ...fresh.stack, events };
 
   refuseUnusedNoOutbox(options.allowNoOutbox, stack);
-  const ci = { extras: resolveCiExtras(options.ciExtras, recorded, stack.ci), updates };
+
+  const ci = {
+    extras: resolveCiExtras(options.ciExtras, recorded, stack.ci),
+    updates: resolveCiUpdates(options.ciUpdates, recorded, stack.ci),
+  };
+
   const config = supportedAlias({ ...(recorded ?? fresh), importAlias, importExtension, stack, ci });
 
   return {
@@ -87,11 +93,6 @@ export function resolveStack(root: string, options: StackOptions): Config {
     sdk: sdkOf(options, config),
     agents: agentsOf(options, config),
   };
-}
-
-/** The robot `--ci-updates` names, else the one the config records, else the one of the platform. */
-function updatesOf(options: StackOptions, recorded: Config | undefined): Config['ci']['updates'] {
-  return choose(CI_UPDATES, options.ciUpdates, 'ci-updates') ?? recorded?.ci.updates ?? 'platform';
 }
 
 /** The recorded stack is kept, but a flag is still read as a new project reads it: a value no choice accepts is refused, not dropped. */

@@ -8,6 +8,7 @@ import { keptCombinationNotes } from './kept-combination-notes';
 import { onByDefaultNote } from './on-by-default-note';
 import type { PlannedInit } from './planned-init';
 import { subfolderOf } from './subfolder-of';
+import { updateRobotNotes } from './update-robot-notes';
 import { subfolderSentence } from './subfolder-sentence';
 import { workspaceImageNote } from './workspace-image-note';
 import { workspaceManagerNote } from './workspace-manager-note';
@@ -25,13 +26,14 @@ const NO_REPOSITORY =
  * `forced` says what --force did, where it did.
  */
 export function closingNotes(planned: PlannedInit, report: WorkspaceReport, forced: readonly string[]): string[] {
-  const { root, options, config, keptFlags, flat } = planned;
+  const { root, options, config, keptFlags, flat, ws } = planned;
   const unwritable = report.unwritable.length > 0 ? [unwritableNote(report.unwritable, options)] : [];
   const created = !options.dryRun && report.created.includes('package.json');
 
   return [
     ...keptFlags,
     ...keptCombinationNotes(config, flat),
+    ...updateRobotNotes(config, options, (file) => ws.exists(file)),
     ...unwritable,
     ...subfolderNote(root, config),
     ...(created ? workspaceManagerNote(root, options, config) : []),

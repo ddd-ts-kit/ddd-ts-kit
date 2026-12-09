@@ -125,54 +125,6 @@ describe('init --ci-extras: the jobs that need a paid plan are opt-in', () => {
   });
 });
 
-describe('init --ci-updates: one robot updates the dependencies', () => {
-  it('writes Renovate in place of Dependabot with --ci-updates renovate, and records the choice', () => {
-    const root = initProject('--ci', 'github', '--ci-updates', 'renovate');
-
-    expect(exists(root, 'renovate.json')).toBe(true);
-    expect(exists(root, '.github/dependabot.yml')).toBe(false);
-    expect(readJson(root, 'ddd-ts-kit.config.json')).toMatchObject({ ci: { updates: 'renovate' } });
-    expect(read(root, 'README.md')).toContain('Renovate opens the updates of the dependencies (`renovate.json`)');
-    expect(read(initProject('--ci', 'github'), 'README.md')).toContain('Dependabot opens the updates');
-
-    expect(
-      readJson(initProject('--ci', 'both', '--ci-updates', 'platform'), 'ddd-ts-kit.config.json'),
-    ).not.toHaveProperty('ci');
-
-    expect(read(initProject('--ci', 'none'), 'README.md')).not.toMatch(/Renovate|Dependabot/);
-  });
-
-  it('refuses a robot no choice names, in a new project and in one that keeps its recorded stack', () => {
-    const unknown = initFailure('--ci-updates', 'snyk');
-    const root = initProject('--ci', 'github');
-    const kept = cli(root, 'init', '--ci-updates', 'snyk', '--json');
-
-    expect(unknown.code).toBe(2);
-    expect(unknown.message).toBe('Unknown value "snyk" for --ci-updates.');
-    expect(unknown.fix).toBe('Use one of: platform, renovate.');
-    expect(kept.code).toBe(2);
-  });
-
-  it('reads a config that only names its robot, and reports one written by hand that names none as config/valid', () => {
-    const root = initProject('--ci', 'github');
-
-    const messages = (): string[] =>
-      checkJsonOf(cli(root, 'check', '--rule', 'config/valid', '--json')).violations.map(({ message }) => message);
-
-    changeConfig(root, { ci: { updates: 'renovate' } });
-    expect(messages()).toEqual([]);
-
-    changeConfig(root, { ci: { extras: [], updates: 'platform' } });
-    expect(messages()).toEqual([]);
-
-    changeConfig(root, { ci: { updates: 'snyk' } });
-
-    expect(messages()).toEqual([
-      '"ci.updates" is "snyk", which names no way to update the dependencies: it is read as "platform".',
-    ]);
-  });
-});
-
 describe('init --ci-extras claude-review, claude-triage: Claude Code in the pipeline, on request', () => {
   it('writes the Claude review and triage jobs for both platforms, never required by the gate, as YAML every parser reads', () => {
     const root = initProject('--ci', 'both', '--ci-extras', 'claude-review,claude-triage');

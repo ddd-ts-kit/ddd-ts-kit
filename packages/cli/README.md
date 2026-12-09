@@ -763,7 +763,8 @@ config, `docsUi`, `ci` and `logger` included.
 | `.claude/settings.json` | permissions (and, with `--agent-profile regulated`, the sandbox block below): the checks and generators run without asking, `.env` files are unreadable (`.env.example` stays readable), `generate` and `init` with `--force`, `git push`, `npm publish` and any edit of the files that hold the rules and the pipeline (`ddd-ts-kit.config.json`, `REVIEW.md`, `eslint.config.mjs`, `biome.json`, `.dependency-cruiser.cjs`, `knip.json`, `lefthook.yml`, `.gitlab-ci.yml`, `.github/workflows/**`, `.claude/settings.json`, `.github/copilot/settings.json`) ask first, and so does an edit of the generated contracts and of the lock of an acceptance (`openapi/**`, `docs/integration/asyncapi.*`, `docs/integration/event-catalog.md`, `test/acceptance/*.acceptance.lock.json`: an ask rule, since the sandbox of Claude Code would make a denied path read-only to `docs:generate` and `acceptance --lock` too; the guard of the plugin refuses a hand edit of them) and of what reaches production otherwise than through the code: the migrations of the ORM (`migrations/**` with drizzle, knex and typeorm, `prisma/migrations/**` with prisma, nothing with a custom persistence or none), `Dockerfile`, `docker-compose.yml` and `docker/**`. The compose file reads `.env` at the root, which the deny list already covers; nothing under `docker/` holds a secret. `package.json` has no rule, since it is edited for its dependencies all day: the guard of the plugin asks when an edit changes its `scripts`, which the gates run |
 | `.gitignore` | `node_modules`, `dist`, `coverage`, `.env` and every `.env.*` but `.env.example` (the same in `.dockerignore`), `*.tsbuildinfo`, `.ddd-ts-kit/`, where `worker-scope` writes, and `.worktrees/`, where the worktrees live |
 
-`--ci both` writes the two pipelines and `renovate.json`, `--ci none` neither and no robot. One
+`--ci both` writes the two pipelines and `renovate.json`, `--ci none` neither and no robot
+(`--ci-updates renovate` is then said in a note and not recorded). One
 robot updates the dependencies of a project, never two: Dependabot, native to GitHub, when the
 pipeline is GitHub alone; Renovate, which serves both platforms, as soon as the project has a
 GitLab pipeline, or with `--ci-updates renovate`, recorded as `ci.updates` in the config. The pipeline
@@ -814,7 +815,7 @@ with `.env` loaded by `--env-file-if-exists` and tracing preloaded),
 `db:generate`, `db:migrate`, `infra:up`, `infra:down`, `hooks:install`, `start:<context>` and
 `start:worker` once `generate service` and `generate worker` wrote their entry, the `ci:*` scripts of
 the gates whose command differs in a pipeline (`ci:test:unit`, `ci:test:integration`, `ci:test:e2e`,
-`ci:docs`, `ci:build`, `ci:audit`), `test:coverage` (every spec once, each context and layer held to the thresholds of
+`ci:docs`, `ci:build`, `ci:audit`) and `ci:arch`, the composite of `check:arch` and `depcruise`, `test:coverage` (every spec once, each context and layer held to the thresholds of
 `ddd-ts-kit.config.json`) and `verify`, which chains the whole baseline: typecheck, lint,
 `format:check`, `test:coverage`, end-to-end tests, `check:arch`, `depcruise`, `deadcode`,
 `docs:check`.

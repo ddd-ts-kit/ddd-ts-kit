@@ -43,10 +43,11 @@ const OPT_OUTS: readonly OptOut[] = [
  * that has a flag was chosen on the command line and the stack keeps no work of its own.
  */
 export function onByDefaultNote(config: Config, options: StackOptions): string[] {
-  const { events, queue } = config.stack;
+  const { events, queue, ci } = config.stack;
   const optOuts = OPT_OUTS.filter(({ isOn, asked }) => isOn(config.stack) && asked(options) === undefined);
   const purges = events === 'outbox' || queue !== 'memory' ? ['the nightly purges of the platform (housekeeping)'] : [];
-  const always = [...purges, 'mutation testing with Stryker (`npm run test:mutation`, run by the pipeline at night)'];
+  const atNight = ci === 'none' ? '' : ', run by the pipeline at night';
+  const always = [...purges, `mutation testing with Stryker (\`npm run test:mutation\`${atNight})`];
   const written = `Written with no flag of their own: ${always.join(', ')}.`;
 
   const withFlag =

@@ -262,7 +262,7 @@ export const UPGRADE_MOVES: readonly UpgradeMove[] = [
     line: 'a project that holds both `renovate.json` and `.github/dependabot.yml` keeps one and deletes the other',
     compiles: true,
     toMove:
-      'a project that holds both `renovate.json` and `.github/dependabot.yml` keeps one and deletes the other: two robots open the same updates twice. The file named is the one `init` no longer writes for this pipeline; keep it instead when it is the one the team follows, and record `"ci": { "updates": "renovate" }` in `ddd-ts-kit.config.json` when the pipeline is GitHub alone and Renovate stays',
+      'a project that holds both `renovate.json` and `.github/dependabot.yml` keeps one and deletes the other: two robots open the same updates twice. The file named is the one `init` no longer writes for this pipeline. With a GitHub pipeline alone, a team that follows Renovate deletes `.github/dependabot.yml` instead and records `"ci": { "updates": "renovate" }` in `ddd-ts-kit.config.json`; with a GitLab pipeline (`gitlab`, `both`) Renovate is the one to keep, since `init --force` writes `renovate.json` again',
     places: twoUpdateRobots,
   },
 ];

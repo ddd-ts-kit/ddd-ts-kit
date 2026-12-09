@@ -1,4 +1,4 @@
-import { updateRobotOf, type Config } from '../../config';
+import { UPDATE_ROBOT_FILES, updateRobotOf, type Config } from '../../config';
 import type { InitFile } from './init-file';
 import { when } from './when';
 
@@ -44,8 +44,8 @@ const CLAUDE_GITLAB: readonly InitFile[] = [
 
 /** One robot updates the dependencies: Dependabot, native to GitHub, or Renovate, which serves both platforms. */
 const UPDATE_ROBOTS: Readonly<Record<ReturnType<typeof updateRobotOf>, InitFile>> = {
-  dependabot: ['.github/dependabot.yml', 'pipeline/github/dependabot.yml'],
-  renovate: ['renovate.json', 'pipeline/renovate.json'],
+  dependabot: [UPDATE_ROBOT_FILES.dependabot, 'pipeline/github/dependabot.yml'],
+  renovate: [UPDATE_ROBOT_FILES.renovate, 'pipeline/renovate.json'],
 };
 
 /** The pipeline of the chosen platform, and the robot that updates its dependencies (`--ci-updates`). */

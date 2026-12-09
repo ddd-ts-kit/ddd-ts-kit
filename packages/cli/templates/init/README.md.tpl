@@ -421,8 +421,9 @@ makes it binding is described in
 {{#if ci.github}}
 `.github/branch-protection.md`{{/if}}{{#if ci.gitlab}} `.gitlab/merge-request-settings.md`{{/if}}.
 {{#if updates.dependabot}}
-Dependabot opens the updates of the dependencies (`.github/dependabot.yml`); `init --ci-updates renovate`
-writes `renovate.json` instead.
+Dependabot opens the updates of the dependencies (`.github/dependabot.yml`). To move to Renovate,
+run `npx ddd-ts-kit init --force --ci-updates renovate`, which writes `renovate.json`, then delete
+`.github/dependabot.yml`: `init` deletes nothing, and a project keeps one robot.
 {{/if}}
 {{#if updates.renovate}}
 Renovate opens the updates of the dependencies (`renovate.json`), once its application is installed

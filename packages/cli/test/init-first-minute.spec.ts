@@ -200,6 +200,11 @@ describe('what init says to do next', () => {
     expect(last('--http', 'none', '--orm', 'none', '--events', 'in-memory', '--storage', 'none')).toBe(
       'Written with no flag of their own: mutation testing with Stryker (`pnpm run test:mutation`, run by the pipeline at night).',
     );
+
+    // Without a pipeline nothing runs it at night.
+    expect(last('--http', 'none', '--orm', 'none', '--events', 'in-memory', '--storage', 'none', '--ci', 'none')).toBe(
+      'Written with no flag of their own: mutation testing with Stryker (`pnpm run test:mutation`).',
+    );
   });
 
   it('says git init comes first in a directory that is no repository, and says nothing in one that is', () => {
