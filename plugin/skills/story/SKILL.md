@@ -44,7 +44,7 @@ written by the `intent` skill and accepted by the owner: `story-scope` refuses o
 is not `Status: accepted`) or an incident record (`docs/architecture/incidents/<id>.md`). It
 refuses a code a branch of origin already uses, read from that fetch: take the next free code,
 or `--branch <name>` when that branch is yours. It opens
-`.worktrees/<story>` on `story/<story>`, cut from the branch the trunk follows (`origin/main`)
+`.worktrees/<code>` on `story/<code>`, cut from the branch the trunk follows (`origin/main`)
 when it has one (or finds it again: the story resumes where it was left), installs it, records
 the origin in `.ddd-ts-kit/story.json`, and names the other stories open in the repository with
 the contexts they change. From now on every

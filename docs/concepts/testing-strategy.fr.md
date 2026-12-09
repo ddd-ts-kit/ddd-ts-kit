@@ -1,5 +1,5 @@
 [English](testing-strategy.md) · **Français**
-<!-- translation-of: testing-strategy.md sha256:8760833db1bace39 -->
+<!-- translation-of: testing-strategy.md sha256:8360594e4b3ae61c -->
 
 # Stratégie de test
 
@@ -692,16 +692,16 @@ qu'une route atteint : sa *spec* est écrite à côté de celle de la route, dan
 `test/e2e/<use-case>-<job>.e2e.spec.ts`.
 
 L'acceptation d'une *story* est une *spec* de bout en bout écrite avant son code, à partir des
-critères de la *story* (`docs/architecture/stories/<story>.md`) :
-`test/acceptance/<story>.acceptance.spec.ts`, un scénario par critère, par l'API seulement. Chaque
+critères de la *story* (`docs/architecture/stories/<code>.md`) :
+`test/acceptance/<code>.acceptance.spec.ts`, un scénario par critère, par l'API seulement. Chaque
 scénario s'exécute enveloppé dans `pending(...)` de `@ddd-ts-kit/testing/e2e`, qui passe tant
 qu'une assertion échoue et échoue dès que le scénario passe, ou s'arrête sur autre chose, si bien
 qu'un scénario qui attend son code ne cache jamais un scénario cassé.
-`ddd-ts-kit acceptance <story> --lock` enregistre ensuite une empreinte de chaque critère et de
+`ddd-ts-kit acceptance <code> --lock` enregistre ensuite une empreinte de chaque critère et de
 chaque scénario : un scénario changé alors que son critère ne l'est pas, ou un critère changé, est
 signalé et n'est verrouillé à nouveau qu'une fois que l'agent `acceptance-judge`, qui n'a pas fait
 le changement, a laissé passer cette version précise ; jamais rendu plus facile à passer en silence. La *slice* qui satisfait un scénario retire son enveloppe ; la
-*story* se clôt quand il n'en reste aucune (`ddd-ts-kit acceptance <story> --gate passing`).
+*story* se clôt quand il n'en reste aucune (`ddd-ts-kit acceptance <code> --gate passing`).
 
 ## Quoi tester où
 

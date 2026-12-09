@@ -227,7 +227,7 @@ rule on a file a command of the kit writes: the contracts (`openapi/**`,
 `docs/integration/asyncapi.*`, `docs/integration/event-catalog.md`) and the lock of an acceptance
 (`test/acceptance/*.acceptance.lock.json`) are `ask` rules, and the guard of the plugin refuses an
 edit of one by the `Write` or `Edit` tool outright. `npm run docs:generate`, a merge of a branch
-that regenerated them and `ddd-ts-kit acceptance <story> --lock` write them inside the sandbox.
+that regenerated them and `ddd-ts-kit acceptance <code> --lock` write them inside the sandbox.
 
 Earlier versions denied them: in a sandboxed session `docs:generate` then stopped on `EROFS` at the
 first contract. `init` run again takes the four rules out of `permissions.deny`, asks for them

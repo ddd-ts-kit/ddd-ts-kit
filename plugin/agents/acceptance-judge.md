@@ -17,19 +17,19 @@ refuse.
 
 ## What you are given
 
-The story (`US5`), the subject exactly as `npx ddd-ts-kit acceptance <story>` names it
+The story (`US5`), the subject exactly as `npx ddd-ts-kit acceptance <code>` names it
 (`scenario "<title>"` or `criterion AC1`), and its fingerprint. If one is missing, run
-`npx ddd-ts-kit acceptance <story>` and take them from the line that reports the change.
+`npx ddd-ts-kit acceptance <code>` and take them from the line that reports the change.
 
 ## Read
 
-1. `docs/architecture/stories/<story>.md`: the statement, the questions and the owner's
+1. `docs/architecture/stories/<code>.md`: the statement, the questions and the owner's
    answers, the acceptance criteria now.
-2. The version locked: `git log -1 --format=%H -- test/acceptance/<story>.acceptance.lock.json`
-   gives the commit of the lock; `git show <commit>:test/acceptance/<story>.acceptance.spec.ts`
-   and `git show <commit>:docs/architecture/stories/<story>.md` give the scenario and the
+2. The version locked: `git log -1 --format=%H -- test/acceptance/<code>.acceptance.lock.json`
+   gives the commit of the lock; `git show <commit>:test/acceptance/<code>.acceptance.spec.ts`
+   and `git show <commit>:docs/architecture/stories/<code>.md` give the scenario and the
    criteria as they were locked.
-3. The version now: the scenario in `test/acceptance/<story>.acceptance.spec.ts`, or the
+3. The version now: the scenario in `test/acceptance/<code>.acceptance.spec.ts`, or the
    criterion in the story file.
 4. Nothing else is needed; the code of the application is not what you judge.
 
@@ -49,8 +49,8 @@ statement, a word the owner gave); a criterion made easier with no such source i
 
 ## Write
 
-One file, `test/acceptance/verdicts/<story>-<fingerprint>.md` in lower case (for a removed
-scenario, `<story>-removed-<a word of its title>.md`), and nothing else:
+One file, `test/acceptance/verdicts/<code>-<fingerprint>.md` in lower case (for a removed
+scenario, `<code>-removed-<a word of its title>.md`), and nothing else:
 
 ```markdown
 # Verdict on <subject>

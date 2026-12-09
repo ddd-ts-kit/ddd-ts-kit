@@ -24,7 +24,7 @@ import { stdoutJson } from '../json/stdout-json';
  */
 export const acceptanceCommand = defineCommand({
   name: 'acceptance',
-  positionals: '[<story>]',
+  positionals: '[<code>]',
   options: {
     gate: { type: 'string', values: ACCEPTANCE_GATES },
     lock: { type: 'boolean' },

@@ -168,10 +168,10 @@ is read as before; `npx ddd-ts-kit apply-moves` splits it):
   their place. Write the name the trunk has.
 
 A story states what its client observes once it is built, before any row is built: its
-acceptance criteria in `docs/architecture/stories/<story>.md`, under `## Acceptance criteria`,
-`- AC1: ...` each. Its acceptance spec (`generate acceptance <story>`, skill `ddd-ts-kit:testing`)
+acceptance criteria in `docs/architecture/stories/<code>.md`, under `## Acceptance criteria`,
+`- AC1: ...` each. Its acceptance spec (`generate acceptance <code>`, skill `ddd-ts-kit:testing`)
 is written, wrapped in `pending(...)`, locked and committed before the first row of code;
-`npx ddd-ts-kit acceptance <story> --gate written` says when. Each `slice` row is named by at
+`npx ddd-ts-kit acceptance <code> --gate written` says when. Each `slice` row is named by at
 least one scenario: a row no client can observe is a `skeleton` or a `contract`.
 
 Then run `npx ddd-ts-kit plan-waves`, and commit the plan only once it exits 0. It refuses a cycle

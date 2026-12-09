@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:5cf25aa20a1dbc6a -->
+<!-- translation-of: README.md sha256:90e896ba18c881f4 -->
 
 # ddd-ts-kit
 
@@ -997,7 +997,7 @@ Next, in this order: the language of the context first, then the business decisi
 | `process` (`process-manager`) | `<context> <Name> [--module <module>]` | `application/processes/<name>.process.ts` (son état, `processName`, `timeoutJob`, `isState`, une première étape qui arme une échéance, une étape qui y met fin à temps, l'étape de l'échéance), `application/background/<name>-timeout.background-job.ts`, qui livre ses expirations au moyen de `ProcessRunner`, et les *specs* des deux (`givenProcess`, la file de l'application de test sur tsyringe, une file et un *runner* en mémoire sur les bus de test sinon) ; la *spec* du processus prévoit, en `it.todo`, sa fin arrivée avant son début, que les étapes telles que générées laissent attendre l'échéance |
 | `acl` | `<context> <upstreamOrSystemName> [--module <module>]` | traducteur dans `infrastructure/anti-corruption/`, qui refuse tout enregistrement (`undecided`) tant que sa correspondance n'est pas écrite, *spec* |
 | `e2e` | `<context> <UseCaseName> [--event <eventType> \| --job <JobName>]` | `test/e2e/<use-case>.e2e.spec.ts` qui pilote la route du cas d'usage : 401 sans identifiant de connexion, 403 sans la permission, le statut documenté avec elle (tant que le cas d'usage refuse encore, tel que généré, les scénarios qui l'atteignent sont tenus par `pending(...)` de `@ddd-ts-kit/testing/e2e`, qui les fait échouer une fois le cas d'usage écrit : on le retire alors) ; pour une commande, un test de plus vérifie la trace de la requête HTTP, exacte sur les noms et la structure, avec `installTestTracing()` et `expectSpanTree(storyOf(trace), [...])` de `@ddd-ts-kit/tracing/testing` (`POST /invoices`, puis `command IssueInvoiceCommand`, puis `repository InvoiceRepository.save`, et après lui, pour une commande qui donne naissance à un agrégat né avec `--birth`, `unit-of-work before-commit` et `domain-event <name>` de son événement de naissance, une note nommant ce qui y réagit déjà). Un cas d'usage qu'aucune route n'atteint, lancé par un gestionnaire d'événement d'intégration du contexte, reçoit une spec qui publie l'événement de l'amont, construit depuis sa déclaration, avec `application.publish([event])`, attend `application.settled()` et laisse des `it.todo` pour ce qu'un client observe (les routes `GET` du contexte, ou les événements qu'il publie, avec `collectEvents`) ; le gestionnaire qui envoie `<UseCase>Command` est cherché dans `application/integration/handlers/`, et `--event billing.invoice.issued` nomme l'événement quand des gestionnaires de plusieurs l'envoient, ou quand le gestionnaire ne l'envoie pas encore. Un cas d'usage dont seul un *job* envoie la commande reçoit un test par *job* : `await application.runJob('<context>.<job>')` pour un *job* planifié (`application/scheduling/`), et, pour un *job* en arrière-plan (`application/background/`), la requête qui le met en file laissée à écrire, `const ran = await application.runDueJobs()`, qui exécute ce qui est échu dans les files comme le ferait le *worker*, et la vérification que le *job* est parmi `ran` ; chacun attend ensuite `application.settled()`. `--job VoidInvoice` nomme un seul *job*, par sa classe ou par le nom sous lequel il s'exécute (`billing.void-invoice`), y compris pour un cas d'usage qu'une route atteint, et écrit `test/e2e/<use-case>-<job>.e2e.spec.ts`. Demande la route, ce gestionnaire, ou un *job* qui envoie la commande |
-| `acceptance` | `<story> ["<title>"]` | `test/acceptance/<story>.acceptance.spec.ts`, écrit avant le code : un `it.todo` par critère d'acceptation de `docs/architecture/stories/<story>.md`, ou par ligne de tranche de l'histoire dans `docs/architecture/slices/<code>.md` quand elle n'en énonce aucun |
+| `acceptance` | `<code> ["<title>"]` | `test/acceptance/<code>.acceptance.spec.ts`, écrit avant le code : un `it.todo` par critère d'acceptation de `docs/architecture/stories/<code>.md`, ou par ligne de tranche de l'histoire dans `docs/architecture/slices/<code>.md` quand elle n'en énonce aucun |
 | `policy` | `<context> <Name> --permission <aggregate>.<action> [--module <module>]` | `application/authorization/<name>.policy.ts`, qui refuse tout le monde tant que sa règle n'est pas écrite, *spec* ; les cas d'usage générés de sa permission sont réécrits pour l'interroger, la naissance d'un agrégat sur l'agrégat qu'elle construit, une requête sur ce qu'elle a lu, un gestionnaire qui refuse encore par un `TODO(domain)` là où il l'interrogera ; déclaré : la classe porte `@Policy(permission, { name })` et rien d'autre n'est écrit ; explicite : l'enregistrement dans `platform/auth/authorization/access-policies.ts` |
 | `gateway` | `<context> <upstreamContext> <Name> [--module <module>]` | le contrat de lecture dans le langage publié de l'amont (`<name>.contract.ts`, une classe abstraite et le jeton de la valeur de l'amont), le port `application/ports/<name>-gateway.port.ts`, un adaptateur dans le processus dans `infrastructure/external/` lié `.as('gateway')`, un *fake*, une suite de contrat ; le contrat est lié à un refus (`undecided`, sous un `TODO(platform)` que `todo` liste) tant que l'implémentation de l'amont n'est pas liée ; refusé sauf si l'amont est déclaré |
 | `adapter` | `<context> <Port> [--kind external\|gateway\|simulated] [--decorators] [--module <module>]` | `infrastructure/external/remote-<port>.adapter.ts` pour un port existant, sa *spec*, et sur tsyringe sa liaison `builder.bind(<Port>).toClass(Remote<Port>).as(<kind>).with(ownPolicy(retry(...), timeout(...)))` ; avec `--decorators`, sur toute *stack*, la classe porte `@Retry` et `@Timeout` de `@ddd-ts-kit/aspects/decorators` sur son unique méthode sortante et est liée `.with(ownPolicy())`. Explicite : un port déjà lié, ou le câblage manuel, reçoit une note au lieu d'une liaison. Déclaré : la classe porte `@Adapter(<Port>, { kind, aspects })`, ou `@Gateway(<Port>, { aspects })` dans `remote-<port>.gateway.ts` avec `--kind gateway`, et un port qui a déjà un adaptateur déclaré est refusé. Avec `--kind simulated` : `infrastructure/external/simulated-<port>.adapter.ts` et sa *spec*, une classe du code de production qui répond dans la mémoire du processus comme le système extérieur répondrait, pour un environnement dont le fournisseur est simulé ; elle ne porte aucune politique (`--decorators` est refusé), est déclarée `@Adapter(<Port>, { kind: 'external' })` ou liée `.toClass(Simulated<Port>).as('external')`, et alterne avec l'adaptateur distant, un par port |
@@ -1892,18 +1892,18 @@ sur une ligne.
 ### acceptance
 
 ```
-ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
+ddd-ts-kit acceptance [<code>] [--gate written|passing] [--lock]
 ```
 
-Les scénarios d'acceptation de chaque story (`test/acceptance/<story>.acceptance.spec.ts`, écrits
-par `generate acceptance <story>`) face à ses lignes de `docs/architecture/slices/<code>.md` et aux
-critères de `docs/architecture/stories/<story>.md` : les lignes et les critères que chaque
+Les scénarios d'acceptation de chaque story (`test/acceptance/<code>.acceptance.spec.ts`, écrits
+par `generate acceptance <code>`) face à ses lignes de `docs/architecture/slices/<code>.md` et aux
+critères de `docs/architecture/stories/<code>.md` : les lignes et les critères que chaque
 scénario nomme dans son titre (`#US5.02 AC1 ...`), les scénarios restant à écrire (`it.todo`),
 ceux enveloppés dans `pending(...)` jusqu'à ce que leur code soit construit, et ce qui est
 incohérent. `--gate written` tient une story avant le code de ses lignes : chaque ligne `slice`
 et chaque critère a un scénario écrit, et l'acceptation est verrouillée ; `--gate passing` avant
 sa clôture : aucun n'est plus en attente. `--lock` écrit
-`test/acceptance/<story>.acceptance.lock.json`, l'empreinte de chaque critère et de chaque
+`test/acceptance/<code>.acceptance.lock.json`, l'empreinte de chaque critère et de chaque
 scénario (`pending(...)`, mise en page et commentaires mis à part) ; ensuite un scénario ne
 change qu'avec son critère, et un critère, ou un scénario dont les critères n'ont pas bougé,
 seulement avec un `Verdict: amend` de l'agent `acceptance-judge` sur cette version précise
@@ -1919,7 +1919,7 @@ plausible (un fichier de verrou qui ne contient rien, ou un verdict sur la story
 verrou ne dit rien. Elle ne lance jamais de test. Sort en 1 tant qu'une porte n'est pas
 franchie, ou, sans porte, sur une incohérence ou une dérive depuis le verrou. Une story sans
 *spec* d'acceptation n'est pas une incohérence : sans porte, elle sort en 0, et une ligne `Next:`
-sous la story nomme ce qui écrit la *spec* (`npx ddd-ts-kit generate acceptance <story>`) ; avec
+sous la story nomme ce qui écrit la *spec* (`npx ddd-ts-kit generate acceptance <code>`) ; avec
 une porte, le problème listé le dit. `--json` affiche
 `{ gate, met, stories: [{ story, file?, specification?, rows, criteria, scenarios, regression?, lock?, amendments, problems }] }`.
 
@@ -2398,12 +2398,12 @@ next }`, `commit` à null quand il ne restait rien. La garde du plugin la refuse
 ### story-scope
 
 ```
-ddd-ts-kit story-scope <story> [--from <file>] [--kind story|fix] [--base <ref>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
+ddd-ts-kit story-scope <code> [--from <file>] [--kind story|fix] [--base <ref>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
 ```
 
 Ouvre le *worktree* d'une story, où une session la mène de ses questions à sa *pull request*
-pendant que d'autres sessions mènent d'autres stories : `.worktrees/<story>` du *checkout*
-principal sur la branche `story/<story>`, coupée de `--base` (par défaut la branche que suit la
+pendant que d'autres sessions mènent d'autres stories : `.worktrees/<code>` du *checkout*
+principal sur la branche `story/<code>`, coupée de `--base` (par défaut la branche que suit la
 branche courante, `origin/main` depuis le tronc ; refusé depuis le *worktree* d'une autre story,
 dont la branche deviendrait la base), son installation propre sauf `--no-install`, et
 `.ddd-ts-kit/story.json` (`{ story, base, baseCommit, branch, kind, from }`). Un *worktree*
@@ -2413,7 +2413,7 @@ avec les contextes que changent leurs lignes. `--dry-run` ne crée, n'écrit et 
 
 Un code qu'une branche d'origin utilise déjà est refusé aussi, code de sortie 2, `--dry-run`
 compris : deux personnes qui commencent `US5` sur deux machines numéroteraient chacune des lignes
-`US5.01` et se rencontreraient à la fusion. La branche est `story/<story>` en toute casse, parmi
+`US5.01` et se rencontreraient à la fusion. La branche est `story/<code>` en toute casse, parmi
 les branches distantes telles que le dernier *fetch* les a laissées (la commande ne *fetch* rien :
 *fetch* d'abord) ; une story dont le *worktree* ou la branche locale existe ici est la même
 personne qui reprend, jamais refusée. Prenez le code libre suivant du plan, ou, quand
@@ -2427,19 +2427,19 @@ la *skill* `fix` les écrit. `--from <file>` consigne d'où vient la story : une
 `docs/architecture/intents/<slug>.md`, refusée sauf si son en-tête dit `Status: accepted`, ou un
 compte rendu d'incident, `docs/architecture/incidents/<id>.md`, accepté tel quel. Les deux sont
 écrits dans `story.json`, relativement à la racine du projet, et gardés quand la story reprend
-sans eux. Tant que `docs/architecture/stories/<story>.md` n'existe pas, la ligne `Next:` dit que la
+sans eux. Tant que `docs/architecture/stories/<code>.md` n'existe pas, la ligne `Next:` dit que la
 *skill* story amorce son énoncé depuis l'origine. `--json` imprime `{ story, kind, from, seeds,
 dryRun, worktree, branch, base, created, install, others, notes }`.
 
 ### story
 
 ```
-ddd-ts-kit story [<story>] [--gate build|close]
+ddd-ts-kit story [<code>] [--gate build|close]
 ```
 
 Où en est une story, phase par phase, et l'étape suivante : sa spécification et ses critères
-(`docs/architecture/stories/<story>.md`), ses lignes dans `slices/<code>.md`, une section de revue de
-conception par ligne non faite (`docs/architecture/reviews/<story>.md`, `## #<id>`), son
+(`docs/architecture/stories/<code>.md`), ses lignes dans `slices/<code>.md`, une section de revue de
+conception par ligne non faite (`docs/architecture/reviews/<code>.md`, `## #<id>`), son
 acceptation écrite et verrouillée, ses lignes faites sans marqueur à elle, son acceptation qui
 passe, son tronc fusionné, son `## Origin` (`From:` et `Built with:`), un sort pour chaque décision
 prise sans le responsable, son `## Report` avec `### Digest` (ce qu'imprime `digest`) puis

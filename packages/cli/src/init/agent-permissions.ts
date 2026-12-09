@@ -80,7 +80,7 @@ const DENY: readonly string[] = [
 
 /**
  * The generated contracts and the lock of an acceptance, which `docs:generate` and
- * `ddd-ts-kit acceptance <story> --lock` write. Earlier versions denied them, and under the sandbox
+ * `ddd-ts-kit acceptance <code> --lock` write. Earlier versions denied them, and under the sandbox
  * those commands then failed on a read-only path: `init` takes them out of the deny rules of a
  * project and asks for them instead.
  */

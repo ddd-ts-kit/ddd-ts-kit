@@ -52,8 +52,8 @@ The size and message of the commit are skill `ddd-ts-kit:commit-discipline`.
 | after a merge made otherwise | `npx ddd-ts-kit verify-merge`: each line, row done or test the merge lost, each row id given twice; it exits 1 on one (the pre-push hook and `verify-slice` run it too, and only warn in this version). A migration of the branch that sorts before the trunk's last always fails it, with the command that reorders it | a second |
 | after each correction of a review | `npm run verify:affected`: `verify` but the end-to-end specs, the specs only where the branch or the files on disk reach | minutes |
 | before a merge or a pull request | `npm run verify`, on the branch with the trunk merged in; each non-blocking remark of the review written as a `TODO(review)` or settled | everything |
-| before the code of a story | `npx ddd-ts-kit acceptance <story> --gate written`: every slice row and criterion has a scenario, wrapped in `pending(...)`, locked and committed | seconds |
-| before a story or a milestone is closed | `npx ddd-ts-kit story-check <code> --brief` (`M1` for the rows `M1.*`): every row `done`, no marker of its own left; exits 1 with each blocker, why it is the story's, its `file:line` and fix; then `npx ddd-ts-kit acceptance <story> --gate passing`: no scenario pending nor drifted from its lock, and each amendment it lists reported to the owner | seconds |
+| before the code of a story | `npx ddd-ts-kit acceptance <code> --gate written`: every slice row and criterion has a scenario, wrapped in `pending(...)`, locked and committed | seconds |
+| before a story or a milestone is closed | `npx ddd-ts-kit story-check <code> --brief` (`M1` for the rows `M1.*`): every row `done`, no marker of its own left; exits 1 with each blocker, why it is the story's, its `file:line` and fix; then `npx ddd-ts-kit acceptance <code> --gate passing`: no scenario pending nor drifted from its lock, and each amendment it lists reported to the owner | seconds |
 
 Layout is settled in this order: `npm run format`, then `npm run lint:fix`. Biome wraps a long
 line, and the lint then asks for a blank line around the wrapped statement:

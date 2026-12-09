@@ -67,7 +67,7 @@ costs: [../start/token-economy.md](../start/token-economy.md).
      go on with the rest.
    Reply to each thread with what was done (the commit) or why not. Resolve a thread only when
    its request was done as asked; otherwise leave it to its author. A comment that changed the
-   code is a finding: append it to `## Findings` of `docs/architecture/reviews/<story>.md` with
+   code is a finding: append it to `## Findings` of `docs/architecture/reviews/<code>.md` with
    its outcome, as the close of the story does.
 3. The checks of the story: `npm run verify:affected` once the corrections of the round are
    made (the pipeline runs the whole of `verify` on the push), and

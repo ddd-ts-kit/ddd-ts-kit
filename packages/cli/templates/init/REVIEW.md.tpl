@@ -8,7 +8,7 @@ Tag each finding with its pass.
 
 - Bugs: a wrong business rule, a state the aggregate can reach that it should not, an idempotent replay that is not, a failure path without a test.
 - Security: a search not narrowed by the access scope, a field reserved to a permission that leaks in a representation, personal data in a log or an error, an error code not declared on its route, a tenant read outside the scope.
-- Compliance: the diff against the design review of its row (`docs/architecture/reviews/<story>.md`), the acceptance scenarios of its story (`test/acceptance/`), the records of `docs/adr/`, and the rules (`npx ddd-ts-kit check --changed-since <base> --explain`).
+- Compliance: the diff against the design review of its row (`docs/architecture/reviews/<code>.md`), the acceptance scenarios of its story (`test/acceptance/`), the records of `docs/adr/`, and the rules (`npx ddd-ts-kit check --changed-since <base> --explain`).
 
 ## What Important means here
 

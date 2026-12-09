@@ -18,7 +18,7 @@ import { stdoutJson } from '../json/stdout-json';
  */
 export const storyCommand = defineCommand({
   name: 'story',
-  positionals: '[<story>]',
+  positionals: '[<code>]',
   options: { gate: { type: 'string', values: STORY_GATES } },
   run(args, io) {
     const root = args.projectRoot;

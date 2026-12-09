@@ -125,7 +125,7 @@ export function acceptanceReason(project, input, { file, written, replaced }) {
     return held;
   }
   if (ACCEPTANCE_LOCK.test(path)) {
-    return `${path} is the lock of a story's acceptance: \`npx ddd-ts-kit acceptance <story> --lock\` writes it, and refuses a change since the lock that no verdict of the acceptance-judge agent lets through.`;
+    return `${path} is the lock of a story's acceptance: \`npx ddd-ts-kit acceptance <code> --lock\` writes it, and refuses a change since the lock that no verdict of the acceptance-judge agent lets through.`;
   }
   if (!ACCEPTANCE_SPEC.test(path) || !isSubAgent(input)) {
     return undefined;
@@ -150,7 +150,7 @@ export function fixOf(project) {
 
 // The regression spec of a fix, once locked, is the proof of the fix: a sub-agent never rewrites it. The
 // main session of the fix may write a new version, as the main session of a story writes its acceptance:
-// `acceptance <fix>` then reports the change since the lock, `--lock` refuses it until the acceptance-judge
+// `acceptance <code>` then reports the change since the lock, `--lock` refuses it until the acceptance-judge
 // agent has ruled on that very version, and a change of layout alone (the fingerprint ignores white space)
 // needs no verdict.
 export function lockedRegressionReason(project, path, input) {
@@ -162,8 +162,8 @@ export function lockedRegressionReason(project, path, input) {
 
 function verdictReason(judging, path) {
   return judging
-    ? `The acceptance judge writes its verdict and nothing else: test/acceptance/verdicts/<story>-<fingerprint>.md, not ${path}.`
-    : `${path} is a verdict on a locked acceptance: the acceptance-judge agent alone writes it, so that a session never lets its own change through. Launch that agent with the subject and the fingerprint \`npx ddd-ts-kit acceptance <story>\` prints.`;
+    ? `The acceptance judge writes its verdict and nothing else: test/acceptance/verdicts/<code>-<fingerprint>.md, not ${path}.`
+    : `${path} is a verdict on a locked acceptance: the acceptance-judge agent alone writes it, so that a session never lets its own change through. Launch that agent with the subject and the fingerprint \`npx ddd-ts-kit acceptance <code>\` prints.`;
 }
 
 // Outside the judge, a command that names the lock or a verdict only reads it, versions it or runs the kit;
@@ -201,7 +201,7 @@ export function acceptanceFilesShellReason(project, input, { command, commands }
   }
   const [spec] = held;
   return spec === undefined
-    ? 'The lock of an acceptance and its verdicts are written by `npx ddd-ts-kit acceptance <story> --lock` and by the acceptance-judge agent only; a command may read them, version them or run the kit.'
+    ? 'The lock of an acceptance and its verdicts are written by `npx ddd-ts-kit acceptance <code> --lock` and by the acceptance-judge agent only; a command may read them, version them or run the kit.'
     : `${unnamed ? 'This command writes places only the shell knows: name each file. ' : ''}${lockedRegressionReason(project, spec, input)} A command may read it, version it or run it (\`npm test -- ${spec}\`).`;
 }
 

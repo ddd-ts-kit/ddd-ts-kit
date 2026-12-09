@@ -1,5 +1,5 @@
 [English](ARCHITECTURE.md) · **Français**
-<!-- translation-of: ARCHITECTURE.md sha256:37bea897bc6f4e54 -->
+<!-- translation-of: ARCHITECTURE.md sha256:c99750e9961b9712 -->
 
 # Référence de l'architecture
 
@@ -393,7 +393,7 @@ et la plateforme le lie au démarrage. Pourquoi, et ce que contient chaque couch
 | `test/no-mocks` | Aucun `vi.mock`, `jest.mock`, `vi.fn`, `jest.fn`, `vi.spyOn`, `jest.spyOn` ni aucune bibliothèque de *mocks* dans le `test/` d'un contexte. Utiliser le *fake* du port. Le lanceur est lu sous un alias d'import aussi (`import { vi as mocks }`). Sévérité par défaut `warn`. |
 | `test/builder-required` | Un agrégat a un *builder* dans `test/builders/`. Sévérité par défaut `warn`. |
 | `test/helper-placed` | Un fichier du `test/unit/` ou du `test/integration/` d'un contexte est une *spec* (`*.spec.ts`, `*.test.ts`). Une aide écrite parmi elles va à la place de son genre : une mise en place que partagent plusieurs *specs* dans `test/worlds/*.world.ts`, des données de test dans `test/builders/`, un port en mémoire dans `test/fakes/`. Sévérité par défaut `warn`. |
-| `test/acceptance-black-box` | Une *spec* d'acceptation (`test/acceptance/<story>.acceptance.spec.ts`) pilote l'application comme le fait un client : elle n'importe rien de la racine des sources, sauf les *builders* d'un contexte (`test/builders/`) et son `published-language/`. Ses scénarios sont écrits avant le code de la *story* et vérifient ce qu'observe un client. Sévérité par défaut `warn`. |
+| `test/acceptance-black-box` | Une *spec* d'acceptation (`test/acceptance/<code>.acceptance.spec.ts`) pilote l'application comme le fait un client : elle n'importe rien de la racine des sources, sauf les *builders* d'un contexte (`test/builders/`) et son `published-language/`. Ses scénarios sont écrits avant le code de la *story* et vérifient ce qu'observe un client. Sévérité par défaut `warn`. |
 | `test/coverage-governed` | La couverture ne se truque pas par exclusion. La config du lanceur de tests lit ce qu'elle mesure et ses seuils dans la clé `coverage` de `ddd-ts-kit.config.json`, par `governedCoverage` (`governedJestCoverage` sous jest) de `@ddd-ts-kit/testing/coverage` : les quatre couches de chaque contexte, y compris les fichiers qu'aucune *spec* ne charge, les ports mis à part (membres abstraits seulement, `ports/abstract-class` : rien ne s'y exécute, et un fichier de module qui câble à la main ne les charge jamais), chaque contexte et chaque couche tenus à leur plancher dès leur premier fichier source, et chaque couche d'un module du modèle (`<module>/domain/`) seule au même plancher. Refusés : `include`, `exclude`, `thresholds` ou `ignoreClassMethods` écrits à la main dans un bloc `coverage` (`collectCoverageFrom`, `coveragePathIgnorePatterns`, `coverageThreshold` sous jest), les mêmes fixés par une option dans un script de `package.json`, et un commentaire `v8 ignore`, `c8 ignore` ou `istanbul ignore` dans une source de production qui ne se termine pas par `-- ADR-NNNN: <reason>` nommant un enregistrement de décision existant. |
 | `test/no-only-no-skip` | Aucun `.only` ni `.skip` sur un test ou un groupe, aucun `fit`, `xit` ni `xdescribe`, aucun `.skipIf` ni `.runIf` sur une constante, dans chaque fichier de test du projet, le lanceur lu sous un alias d'import aussi (`import { it as scenario }`) : chaque test s'exécute, ou s'exécute partout où sa condition tient (`describe.runIf(process.env['VARNISH_URL'])`). Un comportement pas encore prouvé est un `it.todo` nommé d'après lui, que `ddd-ts-kit todo` liste et que `story --gate close` refuse tant qu'il appartient à la *story*. |
 | `test/title-states-a-rule` | Le titre d'un `it` énonce la règle qu'il prouve : en minuscules, ce que fait le sujet (`refuses to pay an invoice twice`), après les *rows* et le critère qu'il cite (`#US5.02 AC1 ...`) ; jamais `should`, `test`, `works`, `correctly`, ni le nom d'une méthode ou d'une classe (`execute()`, `issueInvoice`). Le premier mot d'un titre piloté par une table peut être son paramètre (`%s`, `$kind`) ; un titre tenu dans une variable n'est pas jugé. Un `describe` nomme l'unité sous test, jamais `tests`, `spec` ni `suite`. |
@@ -1765,14 +1765,14 @@ règle (`test/title-states-a-rule`), donc la page se lit comme le métier l'écr
 pre-commit la régénère quand une *spec* est commitée et `docs --check` la tient à jour : le test est
 la preuve, la page sa lecture, et aucune seconde langue n'est tenue en phase avec le code.
 
-Une *spec* d'acceptation (`test/acceptance/<story>.acceptance.spec.ts`) est le contrat d'une
-*story*, écrit à partir des critères de `docs/architecture/stories/<story>.md` avant tout son
+Une *spec* d'acceptation (`test/acceptance/<code>.acceptance.spec.ts`) est le contrat d'une
+*story*, écrit à partir des critères de `docs/architecture/stories/<code>.md` avant tout son
 code. Chaque scénario nomme les lignes qui le font passer et le critère qu'il prouve
 (`#US5.02 AC1 ...`), et s'exécute enveloppé dans `pending(...)` de `@ddd-ts-kit/testing/e2e`, qui
 le tient tant qu'il échoue sur une assertion, jusqu'à ce que la *slice* qui le satisfait retire
-l'enveloppe. `ddd-ts-kit acceptance <story> --lock` enregistre l'empreinte de chaque critère et de
+l'enveloppe. `ddd-ts-kit acceptance <code> --lock` enregistre l'empreinte de chaque critère et de
 chaque scénario : un scénario verrouillé ne change ensuite qu'avec son critère ; un critère changé,
 ou un scénario changé alors que ses critères ne l'étaient pas, seulement avec un verdict `amend`
 de l'agent `acceptance-judge` sur cette version précise, que le verrou garde pour que le
 responsable du projet le valide ; `ddd-ts-kit acceptance` signale tout autre changement. Une *story* commence son code une fois que
-`acceptance <story> --gate written` passe, et se clôt une fois que `--gate passing` passe.
+`acceptance <code> --gate written` passe, et se clôt une fois que `--gate passing` passe.

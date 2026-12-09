@@ -52,14 +52,14 @@ test('the conductor edits an acceptance scenario, which the lock then judges; a 
   assert.equal(run('pre-write', edit(file, { from: SCENARIO, to: SCENARIO.replace('201', '200') })).output, undefined);
   const created = run('pre-write', write(join(root, 'test/acceptance/us6.acceptance.spec.ts')));
   assert.equal(decision(created), 'deny');
-  assert.match(reason(created), /npx ddd-ts-kit generate acceptance <story> --json/);
+  assert.match(reason(created), /npx ddd-ts-kit generate acceptance <code> --json/);
 });
 
 test('the lock of an acceptance is written by the CLI only, and locking is refused to a sub-agent', () => {
   const root = project();
   const lock = run('pre-write', write(join(root, 'test/acceptance/us5.acceptance.lock.json')));
   assert.equal(decision(lock), 'deny');
-  assert.match(reason(lock), /npx ddd-ts-kit acceptance <story> --lock` writes it/);
+  assert.match(reason(lock), /npx ddd-ts-kit acceptance <code> --lock` writes it/);
   const agent = worker(root);
   for (const command of [
     'npx ddd-ts-kit acceptance US5 --lock',

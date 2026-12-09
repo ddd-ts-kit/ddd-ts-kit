@@ -24,7 +24,7 @@ describe('the verification section of the guide', () => {
       '`npm run test:e2e`: `Test Files N passed (N)` (before the first spec, `No test files found, exiting with code 0`)',
     );
 
-    expect(verifying).toContain('`npx ddd-ts-kit acceptance <story> --gate passing` ends with `gate passing: met`.');
+    expect(verifying).toContain('`npx ddd-ts-kit acceptance <code> --gate passing` ends with `gate passing: met`.');
     expect(verifying).toContain('A failing check is fixed in the code, never in the check, the threshold or the test.');
     expect(verifying).not.toContain('Test Suites:');
   });

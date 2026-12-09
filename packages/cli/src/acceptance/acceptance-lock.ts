@@ -27,8 +27,8 @@ export interface Amendment {
 }
 
 /**
- * The acceptance of a story once agreed, `test/acceptance/<story>.acceptance.lock.json`, written by
- * `ddd-ts-kit acceptance <story> --lock` only: the fingerprint of each criterion and of each
+ * The acceptance of a story once agreed, `test/acceptance/<code>.acceptance.lock.json`, written by
+ * `ddd-ts-kit acceptance <code> --lock` only: the fingerprint of each criterion and of each
  * scenario. A scenario may then change only with its criterion; a criterion, or a scenario whose
  * criteria stayed, only with a verdict of the acceptance-judge agent, which the lock keeps. The
  * lock of a fix records its regression tests the same way, under `regression`.

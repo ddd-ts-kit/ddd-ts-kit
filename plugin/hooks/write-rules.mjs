@@ -79,7 +79,7 @@ const GENERATORS = [
   [/\.route\.ts$/, 'route <context> <UseCase> --method <M> --path <p>'],
   [/\.builder\.ts$/, 'builder <context> <Aggregate>'],
   [/\.e2e\.spec\.ts$/, 'e2e <context> <UseCase>'],
-  [/\.acceptance\.spec\.ts$/, 'acceptance <story>'],
+  [/\.acceptance\.spec\.ts$/, 'acceptance <code>'],
 ];
 
 // A policy file decides on one element. The requires(...) of the use cases are not policies: the
