@@ -107,6 +107,10 @@ describe('the plan in a file per story, slices.md beside them, the archive apart
     expect(jsonAt(scope.json(), 'slices')).toEqual([
       expect.objectContaining({ id: 'US2.01', rules: 'refuses a paid invoice.' }),
     ]);
+
+    expect(String(jsonAt(scope.json(), 'briefing'))).toContain(
+      'Slices, in this order (rows of docs/architecture/slices/US2.md)',
+    );
   });
 
   it('cited resolves an archived row, and refuses an id no file has', () => {

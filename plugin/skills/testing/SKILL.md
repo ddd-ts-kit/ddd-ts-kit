@@ -21,7 +21,7 @@ allowed-tools:
 # Tests
 
 A test reads as a business rule: what was true, what was asked, what happened. Examples use
-Vitest, the default; with Jest the same rules hold. Every generated spec holds one passing
+Vitest, the default; Jest follows the same rules. Every generated spec holds one passing
 test and `it.todo` entries naming the behaviours to prove: replace each, never delete one. The
 passing test of what is left to decide says that it refuses (`NOT_IMPLEMENTED`, or everybody for
 a policy): the first real test replaces it.
@@ -99,7 +99,7 @@ through `application.commandBus` or `queryBus` with an actor built by `anActor()
 happy path, each failure by its error code, nothing saved or published on failure, and the
 refusal of an actor without the permission (generated). Reactions: dispatch the event and
 assert the command's effect; events replayed or reordered leave a reaction or projection
-as delivered once, in order (`expectOrderIndependence` proves projections).
+as delivered once, in order (`expectOrderIndependence`: read [delivery.md](delivery.md) first).
 A reaction or a controller alone is given a `RecordingCommandBus` (or `RecordingQueryBus`) of
 `@ddd-ts-kit/kernel/testing` and asserts `executed`; a controller or a route is sent its
 request by `routeOf(controller).send(...)` of `@ddd-ts-kit/http/testing`, guards included, as
