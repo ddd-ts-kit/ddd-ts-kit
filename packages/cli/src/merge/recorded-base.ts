@@ -7,7 +7,7 @@ import { verifyMerge } from './lost/verify-merge';
  * The base worker-scope recorded for the worker of this worktree, when it is a commit of this
  * branch the trunk does not hold (a branch stacked on another, whose parent is gone): proven when
  * every line it added since the trunk is on the trunk, as if the trunk had merged it. Otherwise
- * the lines missing are answered, for a person to confirm the base with `--since`. Undefined
+ * the lines missing are answered, for a person to confirm the base with `--merge-base`. Undefined
  * without such a record.
  */
 export function recordedBase(query: BaseQuery, fork: string): BasePoint | undefined {

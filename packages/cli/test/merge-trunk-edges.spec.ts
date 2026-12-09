@@ -200,10 +200,10 @@ describe('merge-trunk: a deleted file, a drizzle refusal, and the refusals to st
     expect(merging(root)).toBe(false);
   });
 
-  it('refuses a --since that is not a commit of the branch', () => {
-    const root = conflicting();
+  it('refuses a --merge-base that is not a commit of the branch', () => {
+    const refused = mergeTrunk(conflicting(), '--merge-base', 'main');
 
-    expect(mergeTrunk(root, '--since', 'main').stderr).toContain('--since main is not a commit of this branch.');
+    expect(refused.stderr).toContain('--merge-base main is not a commit of this branch.');
   });
 
   it('refuses to start when an untracked file stands where the trunk adds one, and changes nothing', () => {

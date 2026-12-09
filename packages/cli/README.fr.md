@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:6a589d13619b724a -->
+<!-- translation-of: README.md sha256:3bc6b1b45f94ffe6 -->
 
 # ddd-ts-kit
 
@@ -2636,7 +2636,7 @@ le côté apporté, une ligne de `slices/<code>.md` est lue aussi là où les c�
 trouvée sur la branche après un *squash* peut porter une ligne, ou un `done`, que le tronc n'a
 jamais pris, et une ligne que le tronc n'a jamais portée n'est pas une ligne qu'il a supprimée ou
 rouverte. Le fichier ajouté ci-dessus est lu de là aussi : une base nommée trop récente
-(`--since`, `--merge-base`, un *trailer* `Merge-Base:`) ne le cache pas. Une ligne de la branche dans un fichier
+(`--merge-base`, un *trailer* `Merge-Base:`) ne le cache pas. Une ligne de la branche dans un fichier
 que la branche n'a pas touché depuis sa bifurcation de la branche principale (le fichier est le même sur
 la branche et à `git merge-base`) ne l'est pas non plus : ce que la branche principale y a supprimé ou
 remplacé depuis est son propre changement, quelle que soit la base du calcul de la fusion. Une
@@ -2680,7 +2680,7 @@ sortie 1. Une migration de travail (`working-<what-it-does>`) est laissée de c�
 ### merge-trunk
 
 ```
-ddd-ts-kit merge-trunk [--trunk <ref>] [--since <commit>] [--to-land] [--dry-run]
+ddd-ts-kit merge-trunk [--trunk <ref>] [--merge-base <commit>] [--to-land] [--dry-run]
 ddd-ts-kit merge-trunk --continue [--accept-lost] | --abort
 ```
 
@@ -2694,9 +2694,9 @@ qui n'est pas propre (hors `.ddd-ts-kit/`), une fusion, un *rebase*, un *cherry-
 *revert* en cours, un dépôt où git ne connaît aucun auteur de *commit* (la fusion se termine
 par un *commit*), un tronc inconnu.
 
-1. **La base** : le *commit* le plus récent de la branche que le tronc porte déjà. `--since
+1. **La base** : le *commit* le plus récent de la branche que le tronc porte déjà. `--merge-base
    <commit>` (un *commit* de la branche, refusé quand c'est sa tête : le résultat serait le tronc
-   seul) ; sinon le point d'arrivée : le *commit* le plus récent
+   seul ; `--since`, son ancien nom, est encore lu) ; sinon le point d'arrivée : le *commit* le plus récent
    dont le changement entier depuis le tronc est un *commit* du tronc, comparé par *patch id*
    stable sans lignes de contexte, sans les fichiers dérivés, les migrations, `slices/<code>.md`,
    `plan.md` ni les fichiers de verrouillage, cherché sur cette branche, sur la branche que
@@ -2707,10 +2707,10 @@ par un *commit*), un tronc inconnu.
    changé (à travers une fusion du tronc faite par la branche, ce que cette fusion a changé en
    propre : les fichiers qu'elle a apportés sont ceux du tronc) ; sinon le `baseCommit` enregistré par worker-scope, quand c'est un *commit* de la
    branche et que ses propres lignes sont toutes sur le tronc (sinon il s'arrête, rien de changé,
-   et les liste pour qu'une personne confirme par `--since`) ; sinon `git merge-base`, et le
+   et les liste pour qu'une personne confirme par `--merge-base`) ; sinon `git merge-base`, et le
    rapport nomme chaque branche qui partage des *commits* sans être trouvée sur le tronc, avec son
-   `--since`. Trop ancienne, la base se voit en conflits de plus, jamais en perte silencieuse ;
-   trop récente, ce que seul `--since` peut nommer, elle fait perdre ce que la branche a ajouté
+   `--merge-base`. Trop ancienne, la base se voit en conflits de plus, jamais en perte silencieuse ;
+   trop récente, ce que seul `--merge-base` peut nommer, elle fait perdre ce que la branche a ajouté
    avant elle, et `verify-merge` s'arrête sur chaque fichier disparu ainsi.
 2. **L'aperçu** : `git merge-tree --write-tree --merge-base=<base> HEAD <trunk>`, marqueurs diff3 ;
    le même sans la base donne ce sur quoi un simple `git merge` entrerait en conflit. `--dry-run`
@@ -2768,7 +2768,7 @@ par un *commit*), un tronc inconnu.
 `--abort` défait la fusion en cours comme `git merge --abort` et oublie son état ; les fichiers dérivés que le kit a régénérés (`docs/behaviour/`, `CONTEXT.md`, la carte des contextes, ...) et modifiés après leur indexation par la fusion sont restaurés et nommés. `--continue` conclut le *commit* du tronc avec lequel la fusion a commencé : si la référence du tronc en nomme un autre maintenant, le rapport le dit (`trunkMoved: { merged, now }` en `--json`) et dit de relancer `merge-trunk` une fois la fusion validée. Chaque arrêt
 dit quoi faire ensuite et garde la fusion en cours pour le `--continue` suivant. git 2.40 est
 nécessaire pour une base que git ne calculerait pas ; un git plus ancien fusionne avec
-`git merge` lui-même depuis `git merge-base` (`--since <merge base>`), et refuse `--dry-run`.
+`git merge` lui-même depuis `git merge-base` (`--merge-base <merge base>`), et refuse `--dry-run`.
 Sortie 0 une fois commité, à jour ou en aperçu, 1 sur un arrêt, 2 quand il ne peut pas démarrer.
 
 Sur une branche qui contient déjà le tronc, il n'y a rien à fusionner. `--to-land` fait quand

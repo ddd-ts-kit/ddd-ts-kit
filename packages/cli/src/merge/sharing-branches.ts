@@ -5,7 +5,7 @@ import { commitOf } from '../commit/commit-of';
 export interface SharingBranch {
   readonly name: string;
   readonly tip: string;
-  /** The newest commit both branches hold: the `--since` to pass when that branch landed. */
+  /** The newest commit both branches hold: the `--merge-base` to pass when that branch landed. */
   readonly since: string;
 }
 

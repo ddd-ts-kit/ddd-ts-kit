@@ -4,7 +4,7 @@ export const NEXT_STEPS = {
   dryRun: 'run the same command without --dry-run to start the merge',
   resolve: 'resolve each hunk, `git add <file>`, then `npx ddd-ts-kit merge-trunk --continue`',
   confirmBase:
-    'nothing was changed. Confirm the base: `npx ddd-ts-kit merge-trunk --since <commit>`, the newest commit of this branch the trunk holds, once the lines above are found on the trunk or are decided',
+    'nothing was changed. Confirm the base: `npx ddd-ts-kit merge-trunk --merge-base <commit>`, the newest commit of this branch the trunk holds, once the lines above are found on the trunk or are decided',
   migrations: 'do what the migrations step says, then `npx ddd-ts-kit merge-trunk --continue` (or `--abort`)',
   install: 'fix the install (its output above), then `npx ddd-ts-kit merge-trunk --continue`',
   regenerate:

@@ -45,7 +45,7 @@ describe('merge-trunk: what the trunk itself removed since the base is no loss',
       [INVOICE]: invoice('issue() { return 1; }', 'cancel() { return 0; }'),
     });
 
-    const result = mergeTrunk(root, '--since', since, '--json');
+    const result = mergeTrunk(root, '--merge-base', since, '--json');
 
     expect(result.code).toBe(1);
     write(root, TEAM_SPEC, spec(...REAL));
@@ -63,7 +63,7 @@ describe('merge-trunk: what the trunk itself removed since the base is no loss',
       [INVOICE]: invoice('issue() { return 1; }', 'cancel() { return 0; }'),
     });
 
-    mergeTrunk(root, '--since', since);
+    mergeTrunk(root, '--merge-base', since);
     write(root, TEAM_SPEC, spec(...REAL));
     write(root, INVOICE, invoice('issue() { return 1; }'));
     git(root, 'add', TEAM_SPEC, INVOICE);

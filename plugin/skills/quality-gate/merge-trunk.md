@@ -71,7 +71,7 @@ is stacked: when the first merges by squash, its commits are rewritten into one,
 of the trunk into the second replays them as conflicts. `merge-trunk` finds where the first branch
 landed (by patch id, on the branch recorded as its base or any local branch sharing commits) and
 merges from there; when the first branch is gone and nothing proves it, it falls back to an older
-base (more conflicts, never a silent loss) and names the `--since <commit>` to confirm. Without
+base (more conflicts, never a silent loss) and names the `--merge-base <commit>` to confirm. Without
 `--trunk` it brings in the base of the worker, here the first branch: once that one landed, run it
 with `--trunk origin/main`. `npx ddd-ts-kit status --workers` shows, per worker, where it landed,
 what is ahead and behind, and what `merge-trunk` would leave conflicted now.

@@ -61,7 +61,7 @@ function baseLines(base: BasePoint): string[] {
   }
 
   if (base.evidence === 'option') {
-    return [`base ${short}: given by --since`];
+    return [`base ${short}: given by --merge-base`];
   }
 
   if (base.evidence === 'recorded') {
@@ -74,7 +74,7 @@ function baseLines(base: BasePoint): string[] {
     `base ${short}: git merge-base (no commit of this branch found landed on the trunk)`,
     ...(base.unlanded ?? []).map(
       ({ branch, since }) =>
-        `  ${branch} shares commits with this branch and was not found on the trunk: if it landed, pass --since ${since.slice(0, 7)}`,
+        `  ${branch} shares commits with this branch and was not found on the trunk: if it landed, pass --merge-base ${since.slice(0, 7)}`,
     ),
   ];
 }

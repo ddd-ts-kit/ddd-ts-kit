@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:0a3ba535cd4b633f -->
+<!-- translation-of: parallel-work.md sha256:ea1afb88f1b1f34a -->
 
 # Travailler en parallèle sans collisions
 
@@ -234,7 +234,7 @@ base. Une fusion terminée à la main par `git commit` garde ces *trailers*.
 être propre (les fichiers de périphérique que le *sandbox* monte sur les chemins qu'il interdit ne comptent pas) et aucune autre fusion, aucun *rebase* ni *cherry-pick* en cours (sortie 2 sinon) ;
 le tronc n'est jamais récupéré, le *commit* qu'il nomme est affiché. Sans `--trunk`, le tronc est la `base` de `.ddd-ts-kit/worker.json` dans le *worktree* d'un *worker* (la référence d'où `worker-scope` a coupé sa branche), puis `origin/HEAD`, puis `origin/main`. `merge-trunk` demande
 git 2.40 ; un git plus ancien ne fusionne qu'à partir de la base que git calcule
-(`--since <merge base>`), avec `git merge` lui-même.
+(`--merge-base <merge base>`), avec `git merge` lui-même.
 
 Sous le *sandbox* de Claude Code, la fusion d'un tronc qui change un chemin que la session ne peut
 pas écrire (`.claude/settings.json`, que le *sandbox* monte toujours en lecture seule, un dossier
@@ -859,9 +859,9 @@ conflicts: plain git merge 3, own diff since base 1, automatic 1, for you 0
 
 Une base trouvée trop ancienne se voit en conflits de plus, jamais en perte silencieuse : quand la
 première branche a été supprimée et que rien ne prouve où elle est arrivée, le rapport nomme
-chaque branche qui partage des *commits* et n'a pas été trouvée, avec le `--since <commit>` à
-passer une fois qu'une personne a vérifié. Un `--since` trop récent est la seule façon de perdre
-du travail : la fusion laisse tomber ce que la branche a ajouté avant lui. `--since` à la tête de
+chaque branche qui partage des *commits* et n'a pas été trouvée, avec le `--merge-base <commit>` à
+passer une fois qu'une personne a vérifié. Un `--merge-base` trop récent est la seule façon de perdre
+du travail : la fusion laisse tomber ce que la branche a ajouté avant lui. `--merge-base` à la tête de
 la branche est refusé, et `verify-merge` arrête la fusion sur chaque fichier ajouté par la branche
 que le résultat n'a pas alors que le tronc n'a jamais touché son chemin. Le *worker* d'une branche
 empilée a cette autre branche pour base : une fois celle-ci arrivée, nommez le tronc,

@@ -149,7 +149,7 @@ describe('merge-trunk: the base a merge is computed from', () => {
     });
   });
 
-  it('stops before any change when lines of the recorded base are not on the trunk, then merges from the --since a person confirms', () => {
+  it('stops before any change when lines of the recorded base are not on the trunk, then merges from the --merge-base a person confirms', () => {
     const { root, a2 } = stacked({ reviewFix: true });
     const head = git(root, 'rev-parse', 'HEAD').trim();
 
@@ -161,11 +161,11 @@ describe('merge-trunk: the base a merge is computed from', () => {
     expect(stopped.code).toBe(1);
     expect(stopped.stdout).toContain(`base ${a2.slice(0, 7)}: the base recorded for this worker, not proven`);
     expect(stopped.stdout).toContain(`${INVOICE}:3 (ours)  issue() { return 1; }`);
-    expect(stopped.stdout).toContain('npx ddd-ts-kit merge-trunk --since <commit>');
+    expect(stopped.stdout).toContain('npx ddd-ts-kit merge-trunk --merge-base <commit>');
     expect(merging(root)).toBe(false);
     expect(git(root, 'rev-parse', 'HEAD').trim()).toBe(head);
 
-    const confirmed = mergeTrunk(root, '--since', a2, '--json');
+    const confirmed = mergeTrunk(root, '--merge-base', a2, '--json');
 
     expect(confirmed.json()).toMatchObject({ status: 'committed', base: { commit: a2, evidence: 'option' } });
   });
@@ -189,7 +189,7 @@ describe('merge-trunk: the base when nothing proves a landing', () => {
     });
   });
 
-  it('names a branch sharing commits that was not found on the trunk, with the --since to pass', () => {
+  it('names a branch sharing commits that was not found on the trunk, with the --merge-base to pass', () => {
     const root = trunkRepository({ [INVOICE]: invoice() });
 
     onBranch(root, 'build/billing-1');
@@ -204,7 +204,7 @@ describe('merge-trunk: the base when nothing proves a landing', () => {
     const result = mergeTrunk(root, '--dry-run');
 
     expect(result.stdout).toContain(
-      `  build/billing-1 shares commits with this branch and was not found on the trunk: if it landed, pass --since ${shared.slice(0, 7)}`,
+      `  build/billing-1 shares commits with this branch and was not found on the trunk: if it landed, pass --merge-base ${shared.slice(0, 7)}`,
     );
   });
 });
@@ -330,7 +330,7 @@ describe('merge-trunk: an older git', () => {
     expect(() => mergeTrunkIn(old)).toThrow(/git 2\.39\.2 cannot compute a merge from the landed point/);
 
     const fork = git(root, 'merge-base', 'HEAD', 'main').trim();
-    const report = mergeTrunkIn({ ...old, since: fork });
+    const report = mergeTrunkIn({ ...old, mergeBase: fork });
 
     expect(report).toMatchObject({
       status: 'stopped',

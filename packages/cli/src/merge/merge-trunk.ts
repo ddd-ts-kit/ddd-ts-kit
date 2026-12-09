@@ -30,7 +30,8 @@ import { ensureWritable } from './ensure-writable';
 export interface MergeTrunkRequest {
   readonly root: string;
   readonly trunk?: string;
-  readonly since?: string;
+  /** The commit `--merge-base` names: the base the merge is computed from, in place of the one looked for. */
+  readonly mergeBase?: string;
   readonly toLand: boolean;
   readonly dryRun: boolean;
   /** What `git version` prints, when a test pretends another git; probed otherwise. */
@@ -93,7 +94,7 @@ export function mergeTrunk(request: MergeTrunkRequest): MergeReport {
     repo: context.repo,
     head,
     trunk: trunk.commit,
-    ...since(request),
+    ...mergeBase(request),
     ...worker(context),
   });
 
@@ -195,7 +196,7 @@ function withOldGit(opening: Opening, { version, fork }: { version: string; fork
   if (report.base.commit !== fork || request.dryRun) {
     throw new CliError(
       `git ${version} cannot compute a merge from ${request.dryRun ? 'a preview' : `the landed point ${report.base.commit.slice(0, 7)}`}: merge-trunk needs git 2.40 for that.`,
-      `Upgrade git; or merge from the base git computes, with more conflicts: \`npx ddd-ts-kit merge-trunk --since ${fork.slice(0, 7)}\`.`,
+      `Upgrade git; or merge from the base git computes, with more conflicts: \`npx ddd-ts-kit merge-trunk --merge-base ${fork.slice(0, 7)}\`.`,
     );
   }
 
@@ -275,8 +276,8 @@ function needsInstall(context: MergeContext, report: MergeReport, resolutions: r
   return runGit(context.root, ['diff', '--quiet', report.base.commit, 'HEAD', '--', 'package.json']) === undefined;
 }
 
-function since({ since: commit }: MergeTrunkRequest): { since?: string } {
-  return commit === undefined ? {} : { since: commit };
+function mergeBase({ mergeBase: commit }: MergeTrunkRequest): { mergeBase?: string } {
+  return commit === undefined ? {} : { mergeBase: commit };
 }
 
 function worker({ worker: scope }: MergeContext): { worker?: NonNullable<MergeContext['worker']> } {

@@ -35,16 +35,16 @@ function reusedAfterItsFirstRow(): { root: string; afterTheLanding: string } {
   return { root, afterTheLanding };
 }
 
-describe('merge-trunk: a --since the trunk does not hold', () => {
-  it('refuses a --since that names the head of the branch, which would leave the trunk alone in the result', () => {
+describe('merge-trunk: a --merge-base the trunk does not hold', () => {
+  it('refuses a --merge-base that names the head of the branch, which would leave the trunk alone in the result', () => {
     const { root } = reusedAfterItsFirstRow();
     const head = git(root, 'rev-parse', 'HEAD').trim();
 
-    for (const since of ['HEAD', head]) {
-      const refused = mergeTrunk(root, '--since', since);
+    for (const given of ['HEAD', head]) {
+      const refused = mergeTrunk(root, '--merge-base', given);
 
       expect(refused.code).toBe(2);
-      expect(refused.stderr).toContain(`--since ${since} is the head of this branch`);
+      expect(refused.stderr).toContain(`--merge-base ${given} is the head of this branch`);
       expect(refused.stderr).toContain('the result would be the trunk alone');
     }
 
@@ -52,9 +52,9 @@ describe('merge-trunk: a --since the trunk does not hold', () => {
     expect(git(root, 'rev-parse', 'HEAD').trim()).toBe(head);
   });
 
-  it('stops on the file of the branch the merge dropped, when --since names a commit made after the landing', () => {
+  it('stops on the file of the branch the merge dropped, when --merge-base names a commit made after the landing', () => {
     const { root, afterTheLanding } = reusedAfterItsFirstRow();
-    const stopped = mergeTrunk(root, '--since', afterTheLanding, '--json');
+    const stopped = mergeTrunk(root, '--merge-base', afterTheLanding, '--json');
 
     expect(stopped.code).toBe(1);
 

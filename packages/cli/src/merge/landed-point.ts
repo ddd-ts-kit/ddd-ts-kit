@@ -10,15 +10,15 @@ import { recordedBase } from './recorded-base';
 import { type SharingBranch, sharingBranches } from './sharing-branches';
 
 /**
- * The landed point: `--since`; else the newest commit of the branch, or of a branch it shares
+ * The landed point: `--merge-base`; else the newest commit of the branch, or of a branch it shares
  * commits with, whose patch is one commit of the trunk; else the base recorded for the worker
  * when its lines are on the trunk; else `git merge-base`.
  */
 export function landedPoint(query: BaseQuery): BasePoint {
   const { root, head, trunk } = query;
 
-  if (query.since !== undefined) {
-    return { commit: sinceCommit(root, query.since, head), evidence: 'option' };
+  if (query.mergeBase !== undefined) {
+    return { commit: givenCommit(root, query.mergeBase, head), evidence: 'option' };
   }
 
   const fork = runGit(root, ['merge-base', head, trunk])?.trim() ?? '';
@@ -44,20 +44,20 @@ export function landedPoint(query: BaseQuery): BasePoint {
   );
 }
 
-function sinceCommit(root: string, since: string, head: string): string {
-  const commit = commitOf(root, since);
+function givenCommit(root: string, given: string, head: string): string {
+  const commit = commitOf(root, given);
 
   if (commit === undefined || runGit(root, ['merge-base', '--is-ancestor', commit, head]) === undefined) {
     throw new CliError(
-      `--since ${since} is not a commit of this branch.`,
-      'Pass the newest commit of this branch the trunk already holds: `--since <commit>` (`git log --oneline` lists them).',
+      `--merge-base ${given} is not a commit of this branch.`,
+      'Pass the newest commit of this branch the trunk already holds: `--merge-base <commit>` (`git log --oneline` lists them).',
     );
   }
 
   if (commit === head) {
     throw new CliError(
-      `--since ${since} is the head of this branch: merged from there, the result would be the trunk alone, without what this branch holds.`,
-      'Pass the newest commit of this branch the trunk already holds, or no --since: merge-trunk then looks for it.',
+      `--merge-base ${given} is the head of this branch: merged from there, the result would be the trunk alone, without what this branch holds.`,
+      'Pass the newest commit of this branch the trunk already holds, or no --merge-base: merge-trunk then looks for it.',
     );
   }
 

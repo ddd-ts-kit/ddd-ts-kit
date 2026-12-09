@@ -9,7 +9,7 @@ import { defineCommand } from './command';
 import { stdoutJson } from '../json/stdout-json';
 
 /** The options that start a merge, refused with `--continue` or `--abort`. */
-const STARTING = ['trunk', 'since', 'to-land', 'dry-run'] as const;
+const STARTING = ['trunk', 'merge-base', 'to-land', 'dry-run'] as const;
 
 /**
  * Brings the trunk into the branch as one merge commit computed from the branch's own diff, or
@@ -20,12 +20,12 @@ const STARTING = ['trunk', 'since', 'to-land', 'dry-run'] as const;
 export const mergeTrunkCommand = defineCommand({
   name: 'merge-trunk',
   usage: [
-    'ddd-ts-kit merge-trunk [--trunk <git-ref>] [--since <commit>] [--to-land] [--dry-run]',
+    'ddd-ts-kit merge-trunk [--trunk <git-ref>] [--merge-base <commit>] [--to-land] [--dry-run]',
     'ddd-ts-kit merge-trunk --continue [--accept-lost] | --abort',
   ],
   options: {
     trunk: { type: 'string' },
-    since: { type: 'string' },
+    'merge-base': { type: 'string', formerly: 'since' },
     'to-land': { type: 'boolean' },
     'dry-run': { type: 'boolean' },
     continue: { type: 'boolean' },
@@ -50,7 +50,8 @@ export const mergeTrunkCommand = defineCommand({
           root: args.projectRoot,
           toLand: args.flag('to-land'),
           dryRun: args.flag('dry-run'),
-          ...args.texts(['trunk', 'since']),
+          ...args.texts(['trunk']),
+          ...mergeBaseOf(args.text('merge-base')),
         });
 
     io.out(args.json ? stdoutJson(report) : formatMergeReport(report));
@@ -60,10 +61,10 @@ export const mergeTrunkCommand = defineCommand({
 });
 
 function refuseMixed(
-  args: Arguments<'trunk' | 'since', 'to-land' | 'dry-run' | 'continue' | 'abort' | 'accept-lost'>,
+  args: Arguments<'trunk' | 'merge-base', 'to-land' | 'dry-run' | 'continue' | 'abort' | 'accept-lost'>,
 ): void {
   const starting = STARTING.filter((option) =>
-    option === 'trunk' || option === 'since' ? args.text(option) !== undefined : args.flag(option),
+    option === 'trunk' || option === 'merge-base' ? args.text(option) !== undefined : args.flag(option),
   );
 
   const going = args.flag('continue') || args.flag('abort');
@@ -81,6 +82,11 @@ function refuseMixed(
       'Run `npx ddd-ts-kit merge-trunk --continue --accept-lost` after the stop.',
     );
   }
+}
+
+/** The commit `--merge-base` names, the base the merge is computed from, when it is given. */
+function mergeBaseOf(commit: string | undefined): { mergeBase?: string } {
+  return commit === undefined ? {} : { mergeBase: commit };
 }
 
 function exitCodeOf(report: MergeReport): number {

@@ -2465,7 +2465,7 @@ competed with (an edit with a new method under it). What one side deleted, or re
 reported. For the side brought in, a row of `slices/<code>.md` is read where the sides parted too: a base
 found on the branch after a squash may hold a row, or a `done`, the trunk never took, and a row
 the trunk never held is not a row the trunk deleted or reopened. The added file above is read
-from there as well, so a base named too new (`--since`, `--merge-base`, a `Merge-Base:` trailer) does
+from there as well, so a base named too new (`--merge-base`, a `Merge-Base:` trailer) does
 not hide it. Nor is a line of the branch in a file the branch did not touch since its fork from the trunk
 (the file is the same on the branch and at `git merge-base`): what the trunk removed or replaced
 there since is the trunk's change, whatever base the merge is computed from. A removal decided on purpose is recorded in the merge commit as a trailer
@@ -2504,7 +2504,7 @@ counted in `errorCount`.
 ### merge-trunk
 
 ```
-ddd-ts-kit merge-trunk [--trunk <ref>] [--since <commit>] [--to-land] [--dry-run]
+ddd-ts-kit merge-trunk [--trunk <ref>] [--merge-base <commit>] [--to-land] [--dry-run]
 ddd-ts-kit merge-trunk --continue [--accept-lost] | --abort
 ```
 
@@ -2516,8 +2516,8 @@ itself, `--trunk origin/main`, once that branch landed). Refused, exit 2: a work
 rebase, cherry-pick or revert in progress, a repository where git knows no committer (the merge
 ends with a commit), an unknown trunk.
 
-1. **The base**: the newest commit of the branch the trunk already holds. `--since <commit>` (a
-   commit of the branch, refused when it is its head: the result would be the trunk alone); else the landed point: the newest commit whose whole change since the
+1. **The base**: the newest commit of the branch the trunk already holds. `--merge-base <commit>` (a
+   commit of the branch, refused when it is its head: the result would be the trunk alone; `--since`, its former name, is still read); else the landed point: the newest commit whose whole change since the
    trunk is one commit of the trunk, compared by stable patch id without context lines, the
    derived files, migrations, `slices/<code>.md`, `plan.md` and lockfiles left out, looked for on this
    branch, on the branch `.ddd-ts-kit/worker.json` records as its base, and on the local branches
@@ -2526,9 +2526,9 @@ ends with a commit), an unknown trunk.
    the trunk holds what it changed (across a merge of the trunk the branch made, what that merge
    changed of its own: the files it brought are the trunk's); else the `baseCommit` worker-scope recorded, when it is a
    commit of the branch and its own lines are all on the trunk (otherwise it stops, nothing
-   changed, and lists them for a person to confirm with `--since`); else `git merge-base`, and
-   the report names each branch sharing commits not found on the trunk, with its `--since`. Too
-   old shows as more conflicts, never as a silent loss; too new, which only `--since` can name,
+   changed, and lists them for a person to confirm with `--merge-base`); else `git merge-base`, and
+   the report names each branch sharing commits not found on the trunk, with its `--merge-base`. Too
+   old shows as more conflicts, never as a silent loss; too new, which only `--merge-base` can name,
    drops what the branch added before it, and `verify-merge` stops on each file gone that way.
 2. **The preview**: `git merge-tree --write-tree --merge-base=<base> HEAD <trunk>`, diff3 markers;
    the same without the base gives what a plain `git merge` would conflict on. `--dry-run` stops
@@ -2580,7 +2580,7 @@ ends with a commit), an unknown trunk.
 `--abort` undoes the merge in progress as `git merge --abort` does and forgets its state; the derived files the kit regenerated (`docs/behaviour/`, `CONTEXT.md`, the context map, ...) and modified after the merge staged them are restored and named. `--continue` concludes the trunk commit the merge started from: when the trunk ref names another commit now, the report says so (`trunkMoved: { merged, now }` in `--json`) and tells to run `merge-trunk` again once the merge is committed. Each stop
 says what to do next and keeps the merge in progress for the next `--continue`. git 2.40 is needed
 for a base git would not compute; an older git merges with `git merge` itself from
-`git merge-base` (`--since <merge base>`), and refuses `--dry-run`. Exit 0 once committed, up to
+`git merge-base` (`--merge-base <merge base>`), and refuses `--dry-run`. Exit 0 once committed, up to
 date or previewed, 1 on a stop, 2 when it cannot start.
 
 On a branch that already holds the trunk there is nothing to merge. `--to-land` still lands its
