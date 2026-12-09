@@ -238,9 +238,9 @@ e2e:
   extends: [.built, .junit]
   stage: test
   timeout: 30 minutes
-  parallel: 4
+  parallel: 5
   script:
-    # Every stack generated and held to its own pipeline, a quarter of the spec files on each runner.
+    # Every stack generated and held to its own pipeline, one of the five lists of spec files on each runner (pipeline/monorepo/e2e-shards.mjs).
     - npm run ci:test:e2e:stacks -- --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml
 
 managers:

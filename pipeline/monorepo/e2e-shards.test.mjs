@@ -33,11 +33,11 @@ test('reports a file no runner has, one two runners have, and one that is gone',
 });
 
 test('answers the files of one runner, every file without the flag, and nothing for a runner that does not exist', () => {
-  assert.deepEqual(selected(['--shard=1/4']), Object.keys(SHARDS[0]));
-  assert.deepEqual(selected(['--reporter=dot', '--shard=4/4']), Object.keys(SHARDS[3]));
+  assert.deepEqual(selected(['--shard=1/5']), Object.keys(SHARDS[0]));
+  assert.deepEqual(selected(['--reporter=dot', '--shard=5/5']), Object.keys(SHARDS[4]));
   assert.equal(selected([]).length, specFiles().length);
-  assert.equal(selected(['--shard=5/4']), undefined);
-  assert.equal(selected(['--shard=1/3']), undefined);
+  assert.equal(selected(['--shard=6/5']), undefined);
+  assert.equal(selected(['--shard=1/4']), undefined);
 });
 
 test('is balanced: the longest runner is within a fifth of the mean, and no move of one file would shorten it', () => {
@@ -45,7 +45,7 @@ test('is balanced: the longest runner is within a fifth of the mean, and no move
   const mean = seconds.reduce((sum, duration) => sum + duration, 0) / seconds.length;
   const from = seconds.indexOf(longest);
 
-  assert.equal(SHARDS.length, 4);
+  assert.equal(SHARDS.length, 5);
   assert.ok(longest <= mean * 1.2, `${seconds.join(', ')} seconds`);
 
   for (const duration of Object.values(SHARDS[from])) {
