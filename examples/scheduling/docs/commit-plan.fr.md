@@ -1,5 +1,5 @@
 [English](commit-plan.md) · **Français**
-<!-- translation-of: commit-plan.md sha256:c05686b32e4d0e04 -->
+<!-- translation-of: commit-plan.md sha256:7b0d1a9f45fb4f37 -->
 
 # Plan des *commits*
 
@@ -205,7 +205,8 @@ examples/scheduling/src/platform/buses/read-only-impersonation.ts
 
 ### 6. `docs(example): plan the slices and brief the workers`
 
-8 fichiers, 8 comptés, 389 lignes comptées.
+8 fichiers, 8 comptés, 389 lignes comptées, quand le plan tenait en un seul fichier ; les lignes
+de M1 sont depuis dans `slices/M1.md`, qui va dans ce *commit* avec `slices.md`.
 
 ```text
 examples/scheduling/docs/architecture/briefings/README.md
@@ -216,6 +217,7 @@ examples/scheduling/docs/architecture/briefings/scheduling-appointment.md
 examples/scheduling/docs/architecture/briefings/scheduling-calendar.md
 examples/scheduling/docs/architecture/plan.md
 examples/scheduling/docs/architecture/slices.md
+examples/scheduling/docs/architecture/slices/M1.md
 ```
 
 ### 7. `feat(example): share the stamp read models can store`

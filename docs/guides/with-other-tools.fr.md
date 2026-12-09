@@ -1,5 +1,5 @@
 [English](with-other-tools.md) · **Français**
-<!-- translation-of: with-other-tools.md sha256:128c602a3ecac100 -->
+<!-- translation-of: with-other-tools.md sha256:cbd0d3ad4ccb2825 -->
 
 # Composer le kit avec d'autres outils
 
@@ -242,6 +242,11 @@ du *workspace* avec son propre `node_modules` (521 Mo ici). Nx ne l'a pas pris p
 
 ## Superpowers
 
+> Écrit à partir de sessions sur `ddd-ts-kit` 0.114.1, quand le plan tenait en un seul fichier,
+> `docs/architecture/slices.md` : cette section le nomme tel que les sessions l'ont écrit. Aujourd'hui,
+> les lignes d'une *story* sont dans `docs/architecture/slices/<code>.md`, et `slices.md` garde ce
+> que les *stories* partagent.
+
 Superpowers est une bibliothèque de *skills* pour un agent de code qui conduit lui-même le
 travail : un *hook* au démarrage de la session dit à l'agent d'invoquer une *skill* dès qu'il y a
 « ne serait-ce qu'1 % de chances » qu'elle s'applique, et ses *skills* fixent le processus
@@ -386,6 +391,11 @@ alors le code, pas la méthode.
 
 ## Spec Kit et BMAD : les sessions
 
+> Écrit à partir de sessions sur `ddd-ts-kit` 0.114.1, quand le plan tenait en un seul fichier,
+> `docs/architecture/slices.md` : cette section et les trois suivantes le nomment tel que les sessions l'ont écrit. Aujourd'hui,
+> les lignes d'une *story* sont dans `docs/architecture/slices/<code>.md`, et `slices.md` garde ce
+> que les *stories* partagent.
+
 Spec Kit et BMAD organisent le travail d'un agent du besoin jusqu'au code, chacun avec ses propres
 documents : une spécification, une architecture ou un plan, une liste de tâches ou de *stories*.
 Le kit a ses propres étapes sur le même terrain (`discover-domain`, `glossary`, `plan-slices`, les
@@ -471,7 +481,7 @@ grandeur, pas un prix.
 
 The glossary is `CONTEXT.md` of each context; BMAD writes no glossary of its own. A story is
 built through `ddd-ts-kit story-scope <story key>`, and its record is
-`docs/architecture/stories/<story key>.md`; the slices of `docs/architecture/slices.md` are the
+`docs/architecture/stories/<story key>.md`; the slices of `docs/architecture/slices/` are the
 plan of the code, the epics of BMAD the plan of the product.
 ```
 

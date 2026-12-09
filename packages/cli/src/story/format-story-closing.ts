@@ -1,6 +1,8 @@
 import type { Remaining } from '../progress/remaining';
-import { storyOf } from './story-of';
+import { gistOf } from '../workspace/gist-of';
 import type { StoryArchive } from './archive-story';
+import { ownersOf } from './owners-of';
+import { type MarkerGroup, markerGroups } from './marker-groups';
 import type { StoryClosing, StoryMarker } from './story-closing';
 
 const MARK: Readonly<Record<Remaining['kind'], string>> = {
@@ -10,22 +12,22 @@ const MARK: Readonly<Record<Remaining['kind'], string>> = {
   test: 'it.todo',
 };
 
-const ORDER: readonly Remaining['kind'][] = ['review', 'domain', 'platform', 'test'];
-
 /**
  * `story-check` for a reader: a first line that says whether the story can close; then the rows
- * and the markers of its own that keep it open, each with why it is its own and the fix; then the
- * names of its design the code lacks; then its commits without a change reference, blocking under
- * the regulated profile or `--strict`; then the markers that may be its own, listed without blocking.
+ * and the markers of its own that keep it open, by kind with the fix, then by why they are its own,
+ * said once for those that share it; then the names of its design the code lacks; then its commits
+ * without a change reference, blocking under the regulated profile or `--strict`; then the markers
+ * that may be its own, listed without blocking. With `brief`, a marker is its `file:line` and the
+ * first words of its text, as `todo --brief` cuts them, and a row not done its id, context and status.
  */
-export function formatStoryClosing(closing: StoryClosing): string {
+export function formatStoryClosing(closing: StoryClosing, brief = false): string {
   return [
     verdictLine(closing),
-    ...openLines(closing),
-    ...ownLines(closing),
+    ...openLines(closing, brief),
+    ...ownLines(closing, brief),
     ...designLines(closing),
     ...unreferencedLines(closing),
-    ...notBlocking(closing),
+    ...notBlocking(closing, brief),
     ...notes(closing),
   ].join('\n');
 }
@@ -94,7 +96,7 @@ function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? '' : 's'}`;
 }
 
-function openLines({ open }: StoryClosing): string[] {
+function openLines({ open }: StoryClosing, brief: boolean): string[] {
   if (open.length === 0) {
     return [];
   }
@@ -102,48 +104,63 @@ function openLines({ open }: StoryClosing): string[] {
   return [
     '',
     'Rows not done (the conductor marks a row done when its branch merges)',
-    ...open.map((row) => `  #${row.id} ${row.context} "${row.slice}": ${row.status}`),
+    ...open.map((row) => `  #${row.id} ${row.context}${brief ? '' : ` "${row.slice}"`}: ${row.status}`),
   ];
 }
 
-function ownLines({ markers }: StoryClosing): string[] {
-  return ORDER.flatMap((kind) => {
-    const ofKind = markers.filter((marker) => marker.kind === kind);
-    const [first] = ofKind;
+function ownLines({ markers }: StoryClosing, brief: boolean): string[] {
+  const groups = markerGroups(markers);
 
-    return first === undefined
-      ? []
-      : ['', `${MARK[kind]} (${ofKind.length}): ${first.fix}`, ...ofKind.map((marker) => markerLine(marker, ''))];
+  return groups.flatMap((group, index) => {
+    const ofKind = groups.filter(({ kind }) => kind === group.kind);
+    const count = ofKind.reduce((sum, { markers: held }) => sum + held.length, 0);
+    const opensKind = groups[index - 1]?.kind !== group.kind;
+
+    return [
+      ...(opensKind ? ['', `${MARK[group.kind]} (${count}): ${group.fix}`] : []),
+      `  ${group.why}:`,
+      ...group.markers.map((marker) => markerLine(marker, '', brief)),
+    ];
   });
 }
 
-function markerLine(marker: StoryMarker, mark: string): string {
-  return `  ${marker.file}:${marker.line}  ${mark}${marker.text}  (${marker.why})`;
+function markerLine(marker: StoryMarker, mark: string, brief: boolean): string {
+  return `    ${marker.file}:${marker.line}  ${mark}${brief ? gistOf(marker.text) : marker.text}`;
 }
 
-function notBlocking({ unattributed, others }: StoryClosing): string[] {
+function notBlocking(closing: StoryClosing, brief: boolean): string[] {
+  const { unattributed, others } = closing;
+
   const listed =
     unattributed.length === 0
       ? []
       : [
           '',
           `Not blocking, unattributed (${unattributed.length}): settle each, or name its row in the marker (\`TODO(review): #<row> <remark>\`)`,
-          ...unattributed.map((marker) => markerLine(marker, `${MARK[marker.kind]}  `)),
+          ...unattributedLines(markerGroups(unattributed), brief),
         ];
-
-  const owners = [
-    ...new Set(others.flatMap((marker) => marker.attribution.rows.map((id) => storyOf(id) ?? id))),
-  ].sort();
 
   const counted =
     others.length === 0
       ? []
       : [
           '',
-          `Not blocking: ${plural(others.length, 'marker')} of these contexts ${others.length === 1 ? 'belongs' : 'belong'} to rows of ${owners.join(', ')}.`,
+          `Not blocking: ${plural(others.length, 'marker')} of these contexts ${others.length === 1 ? 'belongs' : 'belong'} to rows of ${ownersOf(closing).join(', ')}.`,
         ];
 
   return [...listed, ...counted];
+}
+
+/** The markers that may belong to another open story, under the stories they may belong to, said once. */
+function unattributedLines(groups: readonly MarkerGroup[], brief: boolean): string[] {
+  const owners = [...new Set(groups.map(({ sharedWith }) => sharedWith.join(', ')))];
+
+  return owners.flatMap((stories) => [
+    `  may belong to open ${stories}:`,
+    ...groups
+      .filter(({ sharedWith }) => sharedWith.join(', ') === stories)
+      .flatMap((group) => group.markers.map((marker) => markerLine(marker, `${MARK[group.kind]}  `, brief))),
+  ]);
 }
 
 function notes({ story, canClose, strict, unread, archive }: StoryClosing): string[] {

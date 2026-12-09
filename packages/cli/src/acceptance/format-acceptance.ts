@@ -1,9 +1,10 @@
 import type { AcceptanceGate } from './acceptance-gate';
+import type { AcceptanceProblem } from './acceptance-problem';
 import { countsFor } from './counts-for';
 import type { RegressionSpec } from './regression-spec';
 import type { RowAcceptance, StoryAcceptance } from './story-acceptance';
 
-/** The acceptance of each story as text: its spec, each row with its scenarios, then what keeps it from the gate. */
+/** The acceptance of each story as text: its spec, each row with its scenarios, then what keeps it from the gate, and what to run for a story without spec. */
 export function formatAcceptance(stories: readonly StoryAcceptance[], gate: AcceptanceGate | undefined): string {
   if (stories.length === 0) {
     return 'No story: the plan (docs/architecture/slices/) has no row and test/acceptance/ no spec.';
@@ -30,8 +31,20 @@ function formatStory(story: StoryAcceptance, gate: AcceptanceGate | undefined): 
         `  amended on ${amendment.on}, for the owner to validate: ${amendment.subject} (${amendment.verdict}): ${amendment.reason}`,
     ),
     ...problems.map((problem) => `  ${problem.at}  ${problem.message}`),
+    ...nextOf(story, problems),
     ...verdict,
   ].join('\n');
+}
+
+/** What to run for a story without acceptance spec, unless a problem listed for the gate asked says it already. */
+function nextOf(story: StoryAcceptance, listed: readonly AcceptanceProblem[]): string[] {
+  const missing = story.problems.find(({ kind }) => kind === 'no-file');
+
+  return missing === undefined || listed.includes(missing)
+    ? []
+    : [
+        `  Next: \`npx ddd-ts-kit generate acceptance ${story.story}\`, then one scenario per acceptance criterion; \`npx ddd-ts-kit acceptance ${story.story} --gate written\` lists what is left before its code.`,
+      ];
 }
 
 /** The acceptance spec of a story; a fix is named by its regression specs instead. */

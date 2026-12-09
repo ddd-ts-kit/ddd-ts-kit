@@ -164,7 +164,7 @@ describe('the trunk phase of a story', () => {
 
     expect(trunkPhase(new Workspace(root, false), 'US5')).toMatchObject({
       met: true,
-      detail: 'read in the worktree of the story',
+      detail: 'not read here: it is read in the worktree of the story',
     });
 
     git(worktrees['us7'] ?? '', 'merge', '--quiet', '--no-edit', 'main');
@@ -190,7 +190,7 @@ describe('the trunk phase of a story', () => {
 
     expect(trunkPhase(new Workspace(us6, false), 'US6')).toMatchObject({
       met: true,
-      detail: 'read in the worktree of the story',
+      detail: 'not read here: it is read in the worktree of the story',
     });
   });
 });

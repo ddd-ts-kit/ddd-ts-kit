@@ -128,7 +128,7 @@ path). A field of another type, the `readonly string[]` of the products for one,
 | `/ddd-ts-kit:use-case <UseCase>` | one slice end to end, test first | for each row of the slices | domain, handler, route and specs, filled | `npm run verify` |
 | `npx ddd-ts-kit generate <kind> ...` | one file of a role with its spec, fake and registration (list below); `--module <module>` writes into a module of the model, and is required in a context that declares modules | whenever a file of a role is needed, never by hand | the file and the `TODO(domain)` places, `--json` for the list | fill the places, then `todo` |
 | `npx ddd-ts-kit todo [<context>]` | each `TODO(domain)`, `TODO(platform)`, `it.todo` and `TODO(review)` left, in the code, the pages, the files of `prisma/schema/` (under the context of the file or of the model), the migrations and the configuration at the root | before closing a slice, a story or a milestone | `file:line` entries, with their first words only under `--brief` | write them, then `npm test`; settle each `TODO(review)` or dismiss it with `generate adr` before the story or milestone is closed |
-| `npx ddd-ts-kit story-check <code> [--strict] [--archive]` | whether a story or a milestone (`M1` for the rows `M1.*`) can close: every row `done`, no marker of its own left, a marker being its own when its text, the commit that wrote it or the worker holding it names one of its rows, or when it belongs to no row in a context no other open story works in | before a story or a milestone is declared closed; `status` names one whose rows are done while markers keep it open | one line when it can close, then, with `--archive`, the move of its plan to `docs/architecture/slices/archive/` (`git mv`, for your commit); else each blocker with why it is the story's, its `file:line` and its fix, then the unattributed markers it lists without blocking; exits 0, 1, or 2 on an unknown code | handle each blocker or dismiss it with `generate adr`, then delete the marker; name the row in an unattributed one (`TODO(review): #M1.03 ...`) |
+| `npx ddd-ts-kit story-check <code> [--strict] [--archive] [--brief]` | whether a story or a milestone (`M1` for the rows `M1.*`) can close: every row `done`, no marker of its own left, a marker being its own when its text, the commit that wrote it or the worker holding it names one of its rows, or when it belongs to no row in a context no other open story works in | before a story or a milestone is declared closed; `status` names one whose rows are done while markers keep it open | one line when it can close, then, with `--archive`, the move of its plan to `docs/architecture/slices/archive/` (`git mv`, for your commit); else the blockers by kind with their fix, then under why they are the story's, each with its `file:line` (`--brief`: the first words of each, as `todo --brief`), then the unattributed markers it lists without blocking; exits 0, 1, or 2 on an unknown code | handle each blocker or dismiss it with `generate adr`, then delete the marker; name the row in an unattributed one (`TODO(review): #M1.03 ...`) |
 | `npx ddd-ts-kit measures [--since <date>] [--story <code>]` | what the loop of each story cost and left, from git and `docs/architecture/`: design, build and lead time, the requirements changed after the build started, the provisional decisions, the compromises, the review markers settled and the findings repeated across stories, the verification, the stories built at the same time, the origin, the incidents repeated; then the medians of the period; `--by-author` only when the team agreed on it | once a month, by whoever tunes the setup; before a retrospective | one line per story and the medians, `--json` for a dashboard; exits 0 | a repeated remark becomes a line of `AGENTS.md` or a rule of the config; a long design time, a question asked earlier |
 | `/ddd-ts-kit:parallel-work` | splits the slices between workers, one context each | when several agents or people build at once | a briefing per worker, `npx ddd-ts-kit worker-scope <context>` worktrees, with the documents of each row's design and the names they cite the trunk does not have | each worker's `use-case` |
 | `npx ddd-ts-kit prepare-row <id> --worktree <path>` | every `generate` command of the `Start with` cell of a slice row, the generators a worker may not run (shared files) included, run in the worker's worktree and committed on its branch in one commit, `chore(<context>): prepare row #<id>, <slice>` | by the conductor, after `worker-scope` and before launching the worker on that row | the commit and its files; run again, "nothing left to generate"; `--json` for data | launch the worker; when it reports a change of the stored state, generate its working migration in its worktree (`db:generate working-<what>`, `migrations/working-<what>` on TypeORM) and commit it |
@@ -337,7 +337,7 @@ Usage
   ddd-ts-kit todo [<context>] [--brief]
   ddd-ts-kit drafts-check [--dir <path>]
   ddd-ts-kit plan-waves [<context>] [--ready]
-  ddd-ts-kit story-check <code> [--strict] [--archive]
+  ddd-ts-kit story-check <code> [--strict] [--archive] [--brief]
   ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
   ddd-ts-kit worker-scope <context> [--base <ref>] [--rows <id,...>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
   ddd-ts-kit worker-scope <context> --resume [--worktree <path> | --branch <name>] [--fresh]
@@ -635,9 +635,13 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    wherever it is; a marker of a context of its rows that belongs to no row is its own
                    when no other open story has a row in that context, and is listed without blocking
                    otherwise (settle it or name its row in it); a marker of other stories' rows does not
-                   block. --strict: every marker of its contexts blocks. Each blocker comes with why it
-                   is its own, its file:line and its fix: handle it, or dismiss it by a decision record
-                   (generate adr), then delete the marker. A done row also holds to its design: every
+                   block. --strict: every marker of its contexts blocks. The blockers come by kind, with
+                   the fix (handle it, or dismiss it by a decision record, generate adr, then delete the
+                   marker), then by why they are its own, said once for those that share it, each with its
+                   file:line and its text; --brief prints each as file:line and its first words, as todo
+                   --brief cuts them, the file holding the rest, and a row not done without its title, and
+                   with --json gives the markers in those groups, where --json alone keeps every marker
+                   whole. A done row also holds to its design: every
                    name the ## #<id> section of docs/architecture/reviews/<code>.md cites (a path, a
                    PascalCase name, a Class.member, as cited reads them) exists in the tree, or is
                    listed under ### Compromises of ## Report in the story file; a name that is neither
@@ -658,7 +662,8 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    --gate written: every slice row and criterion has a written scenario, none is left to
                    write, the acceptance is locked (before the code of the story); --gate passing: none is
                    pending either (before the story closes); exits 1 while a gate is not met, or, without
-                   one, on an inconsistency. Never runs a test. --lock writes
+                   one, on an inconsistency; a story without acceptance spec gets a Next: line with the
+                   command that writes it. Never runs a test. --lock writes
                    test/acceptance/<story>.acceptance.lock.json, the fingerprint of each criterion and of
                    each scenario (pending(...), layout and comments aside), refused while a scenario is
                    left to write, or while a criterion changed, or a locked scenario changed while its
@@ -725,7 +730,9 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    ### Digest (what digest prints) then ### Verification naming npm run verify; and the next
                    step; in the worktree of a story, the story is its own; --gate build exits 1 until the
                    first four are met (the code may start: the guard of the plugin opens the contexts),
-                   --gate close until all are
+                   --gate close until all are; a phase this checkout cannot read (the trunk merged in, outside
+                   the worktree of the story) is marked [-], "not read" in --json, never ticked: it holds no
+                   gate, and the gate line names it
   stories          the stories open in the worktrees of the repository and where two of them meet: the
                    contexts the rows of both name, the files both worktrees change (committed or not), what
                    merging the branch of one into the other leaves to a person and what merge-trunk settles

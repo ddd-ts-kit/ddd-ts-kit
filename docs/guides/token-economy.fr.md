@@ -1,5 +1,5 @@
 [English](token-economy.md) · **Français**
-<!-- translation-of: token-economy.md sha256:f7a6f8c479f45120 -->
+<!-- translation-of: token-economy.md sha256:fa9b9bb477d838e8 -->
 
 # Économie de tokens : dépenser moins avec les agents de code
 
@@ -298,7 +298,8 @@ Remaining
 Savoir si une story ou un jalon peut être clos coûte un appel de plus,
 `npx ddd-ts-kit story-check <code>` : une ligne quand il le peut, sinon seulement les marqueurs qui
 lui appartiennent, chacun avec son `file:line`, au lieu de toute la liste de `todo` à trier à la
-main.
+main. `--brief` coupe chaque marqueur à ses premiers mots, comme `todo --brief`, et dit une fois
+pourquoi un groupe de marqueurs est à la story.
 
 **Ne pas coller ce qu'un chemin peut dire.** Renvoyez à `docs/ARCHITECTURE.md` par identifiant de
 règle plutôt que de le citer ; les *skills* du *plugin* font de même, à dessein.

@@ -110,15 +110,15 @@ describe('story-check', () => {
     expect(check.stdout).toContain('M1 cannot close: every row done, 3 markers of its own left.');
 
     expect(check.stdout).toMatch(
-      / {2}src\/contexts\/billing\/.*issue-invoice\.handler\.ts:2 {2}the rounding of a total\. {2}\(written by [0-9a-f]{7} Slice: M1\.02\)/,
+      / {2}written by [0-9a-f]{7} Slice: M1\.02:\n {4}src\/contexts\/billing\/.*issue-invoice\.handler\.ts:2 {2}the rounding of a total\.\n/,
     );
 
-    expect(check.stdout).toContain(`  ${REVIEW}:3  #M1.01 name the total after its term.  (names #M1.01)`);
-    expect(check.stdout).toContain(`  ${PAYMENT}:2  the provider of a refund.  (no other open story in payments)`);
+    expect(check.stdout).toContain(`  names #M1.01:\n    ${REVIEW}:3  #M1.01 name the total after its term.\n`);
+    expect(check.stdout).toContain(`  no other open story in payments:\n    ${PAYMENT}:2  the provider of a refund.\n`);
     expect(check.stdout).not.toContain('M1.015');
 
     expect(check.stdout).toContain(
-      `  ${SPEC}:1  it.todo  refuses an invoice without lines  (unattributed, may belong to open US2`,
+      `  may belong to open US2:\n    ${SPEC}:1  it.todo  refuses an invoice without lines\n`,
     );
 
     expect(check.stdout).toContain('Not blocking: 1 marker of these contexts belongs to rows of US2.');
@@ -153,7 +153,7 @@ describe('story-check', () => {
     write(root, `${BILLING}/domain/aggregates/invoice.aggregate.ts`, '// TODO(review): split the total.\n');
 
     expect(cli(root, 'story-check', 'M1').stdout).toContain(
-      'split the total.  (not committed, in the worktree of #M1.02)',
+      `  not committed, in the worktree of #M1.02:\n    ${BILLING}/domain/aggregates/invoice.aggregate.ts:1  split the total.`,
     );
 
     fs.rmSync(path.join(root, '.ddd-ts-kit'), { recursive: true });
@@ -187,7 +187,7 @@ describe('story-check', () => {
 
     expect(strict.code).toBe(1);
     expect(strict.stdout).toContain('M1 cannot close: every row done, 2 markers of its own left.');
-    expect(strict.stdout).toContain('(in billing, --strict)');
+    expect(strict.stdout).toContain('  in billing, --strict:\n');
 
     const open = cli(root, 'story-check', 'US2');
 
@@ -198,7 +198,9 @@ describe('story-check', () => {
       '  #US2.01 billing "Cancel invoice": in progress\n  #US2.02 catalog "List products": todo',
     );
 
-    expect(open.stdout).toContain('log the reason of a cancellation.  (written by');
+    expect(open.stdout).toMatch(
+      / {2}written by [0-9a-f]{7}, whose message names #US2\.01:\n {4}.*log the reason of a cancellation\.\n/,
+    );
   });
 });
 

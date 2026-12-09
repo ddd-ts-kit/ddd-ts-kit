@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:9e6c9c2ccbbdd5ba -->
+<!-- translation-of: README.md sha256:5cf25aa20a1dbc6a -->
 
 # ddd-ts-kit
 
@@ -1917,7 +1917,10 @@ nouveau, avec une ligne qui le dit. Sans réponse de git (pas de dépôt, ou git
 verrouille, et ne dit que le verrou précédent n'a pas pu être vérifié que lorsqu'un retrait est
 plausible (un fichier de verrou qui ne contient rien, ou un verdict sur la story) : un premier
 verrou ne dit rien. Elle ne lance jamais de test. Sort en 1 tant qu'une porte n'est pas
-franchie, ou, sans porte, sur une incohérence ou une dérive depuis le verrou. `--json` affiche
+franchie, ou, sans porte, sur une incohérence ou une dérive depuis le verrou. Une story sans
+*spec* d'acceptation n'est pas une incohérence : sans porte, elle sort en 0, et une ligne `Next:`
+sous la story nomme ce qui écrit la *spec* (`npx ddd-ts-kit generate acceptance <story>`) ; avec
+une porte, le problème listé le dit. `--json` affiche
 `{ gate, met, stories: [{ story, file?, specification?, rows, criteria, scenarios, regression?, lock?, amendments, problems }] }`.
 
 #### Les specs de régression d'un correctif
@@ -1973,7 +1976,7 @@ FIX-412  fix, 2 regression specs, locked
 ### story-check
 
 ```
-ddd-ts-kit story-check <code> [--strict] [--archive]
+ddd-ts-kit story-check <code> [--strict] [--archive] [--brief]
 ```
 
 Dit si une story ou un jalon peut être clos : chacune de ses lignes du
@@ -2042,11 +2045,12 @@ un fichier avec une autre story, ses lignes et leurs lignes de règle sorties ve
 l'archive ; chaque lien relatif est réécrit depuis sa nouvelle place, et la sortie dit le
 déplacement (`Archived: moved ...`) ; un fichier qui ne garde que son titre est supprimé. Une story
 déjà archivée est lue là, et ne déplace rien. Sans `--archive`, elle ne lit que les fichiers et git. Elle sort avec 0 quand la story peut être close (une ligne,
-puis les marqueurs listés sans bloquer, s'il y en a), 1 quand quelque chose la garde ouverte,
-chaque marqueur bloquant avec la raison pour laquelle il est à elle (`names #M1.01`,
-`written by a782a19 Slice: M1.02`, `no other open story in payments`), son `file:line` et sa
-correction (le traiter, ou l'écarter par un enregistrement de décision,
-`npx ddd-ts-kit generate adr "<title>"`, puis supprimer le marqueur), chaque nom de sa conception
+puis les marqueurs listés sans bloquer, s'il y en a), 1 quand quelque chose la garde ouverte :
+les marqueurs bloquants par nature, avec la correction (le traiter, ou l'écarter par un
+enregistrement de décision, `npx ddd-ts-kit generate adr "<title>"`, puis supprimer le marqueur),
+puis sous la raison pour laquelle ils sont à elle (`names #M1.01`,
+`written by a782a19 Slice: M1.02`, `no other open story in payments`), dite une fois pour les
+marqueurs qui la partagent, chacun avec son `file:line` et son texte, chaque nom de sa conception
 que le code n'a pas avec son `fichier:ligne` dans la revue, chaque *commit* sans sa référence de
 changement, et 2 sur un code qu'aucune ligne ne porte, l'archive comptée, ou sans tableau des tranches.
 `--json` affiche
@@ -2058,21 +2062,35 @@ avec `why`, `sharedWith` et `fix` dans `markers` et `unattributed` ; `by` vaut `
 chaque *commit* de `unreferenced` valant `{ sha, subject, files, rows, fix }`, et `regulated`
 vrai sous le profil réglementé.
 
+`--brief` est la même réponse en moins de mots, pour un lecteur qui ouvre le fichier de toute
+façon : chaque marqueur est son `file:line` et les premiers mots de son texte, coupés comme
+[`todo --brief`](#status-todo) les coupe, et une ligne non terminée est son identifiant, son
+contexte et son statut, sans son titre. Avec `--json`, elle affiche `brief: true`, `open` sous la
+forme `[{ id, context, status }]`, `markers` et `unattributed` en groupes
+`[{ kind, why, sharedWith, fix, markers: [{ file, line, gist }] }]`, un par nature et par raison
+(`sharedWith` valant les autres stories ouvertes des contextes du groupe), et `others` sous la
+forme `{ count, stories }` ; les autres clés sont celles de `--json` seul, qui garde chaque
+marqueur entier.
+
 ```
 $ npx ddd-ts-kit story-check M1
 M1 cannot close: every row done, 3 markers of its own left.
 
 TODO(review) (1): handle it in a slice, or dismiss it by a decision record (`npx ddd-ts-kit generate adr "<title>"`, quoting the remark without its marker), then delete the marker in the same commit
-  docs/architecture/reviews/invoices.md:3  #M1.01 name the total after its term.  (names #M1.01)
+  names #M1.01:
+    docs/architecture/reviews/invoices.md:3  #M1.01 name the total after its term.
 
 TODO(domain) (1): write the business decision it asks for, or dismiss it by a decision record (`npx ddd-ts-kit generate adr "<title>"`), then delete the marker
-  src/contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts:2  the rounding of a total.  (written by a782a19 Slice: M1.02)
+  written by a782a19 Slice: M1.02:
+    src/contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts:2  the rounding of a total.
 
 TODO(platform) (1): make the technical choice it asks for, or dismiss it by a decision record (`npx ddd-ts-kit generate adr "<title>"`), then delete the marker
-  src/contexts/payments/domain/aggregates/payment.aggregate.ts:2  the provider of a refund.  (no other open story in payments)
+  no other open story in payments:
+    src/contexts/payments/domain/aggregates/payment.aggregate.ts:2  the provider of a refund.
 
 Not blocking, unattributed (1): settle each, or name its row in the marker (`TODO(review): #<row> <remark>`)
-  src/contexts/billing/test/unit/invoice.aggregate.spec.ts:1  it.todo  refuses an invoice without lines  (unattributed, may belong to open US2: settle it or name the row in the marker)
+  may belong to open US2:
+    src/contexts/billing/test/unit/invoice.aggregate.spec.ts:1  it.todo  refuses an invoice without lines
 
 Not blocking: 1 marker of these contexts belongs to rows of US2.
 
@@ -2110,7 +2128,8 @@ $ npx ddd-ts-kit story-check M1
 M1 can close: its 3 rows done, no marker of its own left in billing, payments.
 
 Not blocking, unattributed (1): settle each, or name its row in the marker (`TODO(review): #<row> <remark>`)
-  src/contexts/billing/test/unit/invoice.aggregate.spec.ts:1  it.todo  refuses an invoice without lines  (unattributed, may belong to open US2: settle it or name the row in the marker)
+  may belong to open US2:
+    src/contexts/billing/test/unit/invoice.aggregate.spec.ts:1  it.todo  refuses an invoice without lines
 
 Not blocking: 1 marker of these contexts belongs to rows of US2.
 ```
@@ -2436,7 +2455,17 @@ le sont pas. Pour une story de type `fix` (son `story.json`, ou une section `## 
 son fichier), les lignes et leur conception sont facultatives, la phase d'acceptation lit les
 *specs* listées sous `## Regression` au lieu de `test/acceptance/`, chacune devant exister, et
 aucune phase « passe » n'est lue : les *specs* de régression tournent avec les tests du projet.
-`--json` imprime `{ story, gate, met, next, phases }`.
+
+Une phase est marquée `[x]` quand elle est franchie, `[ ]` quand elle ne l'est pas, et `[-]` quand
+ce *checkout* ne peut pas la lire : le tronc fusionné n'est lu que dans le *worktree* de la story,
+et partout ailleurs sa ligne dit `not read here` au lieu d'une coche. Une phase non lue ne retient
+aucune porte, donc `--gate close` répond comme avant, et sa ligne nomme ce qu'elle n'a pas lu
+(`gate close: met (trunk merged in not read here)`) ; quand il ne reste rien d'autre, `Next:` dit
+de lancer `story` dans le *worktree* de la story avant sa *pull request*. `--json` imprime
+`{ story, gate, met, headless, next, unread, phases }` : chaque phase
+`{ id, title, met, state, detail, next, gate }`, `state` valant `met`, `not met` ou `not read`
+(`met` est alors vrai : la phase ne retient aucune porte), et `unread` les identifiants des phases
+non lues.
 
 ### digest
 

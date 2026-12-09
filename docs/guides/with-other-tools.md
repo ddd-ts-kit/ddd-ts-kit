@@ -228,6 +228,10 @@ matches one level). Run Nx from the root of the worktree.
 
 ## Superpowers
 
+> Written from sessions on `ddd-ts-kit` 0.114.1, when the plan was one file,
+> `docs/architecture/slices.md`: this section names it as the sessions wrote it. Today the rows of
+> a story are in `docs/architecture/slices/<code>.md`, and `slices.md` keeps what the stories share.
+
 Superpowers is a library of skills for a coding agent that conducts the work itself: a hook at
 session start tells the agent to invoke a skill when there is "even a 1% chance" it applies, and
 its skills set the process (`brainstorming` before any feature, `writing-plans`,
@@ -363,6 +367,10 @@ stories of the kit; the kit then checks the code, not the method.
 
 ## Spec Kit and BMAD: the sessions
 
+> Written from sessions on `ddd-ts-kit` 0.114.1, when the plan was one file,
+> `docs/architecture/slices.md`: this section and the three after it name it as the sessions wrote it. Today the rows of
+> a story are in `docs/architecture/slices/<code>.md`, and `slices.md` keeps what the stories share.
+
 Spec Kit and BMAD organise the work of an agent from the need to the code, each with its own
 documents: a specification, an architecture or a plan, a list of tasks or stories. The kit has
 its own steps for the same ground (`discover-domain`, `glossary`, `plan-slices`, the stories of
@@ -445,7 +453,7 @@ implementation. One run each, on one model: an order of magnitude, not a price.
 
 The glossary is `CONTEXT.md` of each context; BMAD writes no glossary of its own. A story is
 built through `ddd-ts-kit story-scope <story key>`, and its record is
-`docs/architecture/stories/<story key>.md`; the slices of `docs/architecture/slices.md` are the
+`docs/architecture/stories/<story key>.md`; the slices of `docs/architecture/slices/` are the
 plan of the code, the epics of BMAD the plan of the product.
 ```
 

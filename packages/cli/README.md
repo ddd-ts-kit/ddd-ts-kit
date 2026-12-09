@@ -1803,7 +1803,10 @@ deletion a commit holds is a removal decided: locked again, with one line saying
 from git (no repository, or git not installed) it locks, and says the previous lock could not be
 checked only when a removal is plausible (a lock file that holds nothing, or a verdict on the story):
 a first lock says nothing. It never runs a test. Exits 1 while a gate is not
-met, or, without one, on an inconsistency or a drift from the lock. `--json` prints
+met, or, without one, on an inconsistency or a drift from the lock. A story without acceptance
+spec is not an inconsistency: without a gate it exits 0, and a `Next:` line under the story names
+what writes the spec (`npx ddd-ts-kit generate acceptance <story>`); with a gate, the problem
+listed says it. `--json` prints
 `{ gate, met, stories: [{ story, file?, specification?, rows, criteria, scenarios, regression?, lock?, amendments, problems }] }`.
 
 #### The regression specs of a fix
@@ -1855,7 +1858,7 @@ FIX-412  fix, 2 regression specs, locked
 ### story-check
 
 ```
-ddd-ts-kit story-check <code> [--strict] [--archive]
+ddd-ts-kit story-check <code> [--strict] [--archive] [--brief]
 ```
 
 Says whether a story or a milestone can close: every row of it in the plan
@@ -1916,10 +1919,11 @@ story, its rows and their rule lines taken out to that file of the archive; each
 written again from its new place, a file left with its title alone is removed, and the output
 says the move (`Archived: moved ...`). A story archived already is read there, and moves nothing.
 Without `--archive` it reads the files and git only. It exits 0 when the story can close (one line, then the markers
-listed without blocking, if any), 1 when something keeps it open, each blocker with why it is its
-own (`names #M1.01`, `written by a782a19 Slice: M1.02`, `no other open story in payments`), its
-`file:line` and its fix (handle it, or dismiss it by a decision record,
-`npx ddd-ts-kit generate adr "<title>"`, then delete the marker), each name of its design the
+listed without blocking, if any), 1 when something keeps it open: the blockers by kind, with the
+fix (handle it, or dismiss it by a decision record, `npx ddd-ts-kit generate adr "<title>"`, then
+delete the marker), then under why they are its own (`names #M1.01`,
+`written by a782a19 Slice: M1.02`, `no other open story in payments`), said once for the markers
+that share it, each with its `file:line` and its text, each name of its design the
 code lacks with its `file:line` in the review, each commit without its change reference, and 2
 on a code no row carries, the archive counted, or without a slices table. `--json` prints
 `{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose, archive? }`,
@@ -1930,21 +1934,33 @@ or `none`; each name of `design` being `{ row, document, line, cited, kind, why,
 commit of `unreferenced` being `{ sha, subject, files, rows, fix }`, and `regulated` true under
 the regulated profile.
 
+`--brief` is the same answer in fewer words, for a reader that opens the file anyway: each marker
+is its `file:line` and the first words of its text, cut as [`todo --brief`](#status-todo) cuts them, and
+a row not done is its id, its context and its status, without its title. With `--json` it prints
+`brief: true`, `open` as `[{ id, context, status }]`, `markers` and `unattributed` as groups
+`[{ kind, why, sharedWith, fix, markers: [{ file, line, gist }] }]`, one per kind and reason
+(`sharedWith` being the other open stories of the contexts of the group), and `others` as
+`{ count, stories }`; the other keys are those of `--json` alone, which keeps every marker whole.
+
 ```
 $ npx ddd-ts-kit story-check M1
 M1 cannot close: every row done, 3 markers of its own left.
 
 TODO(review) (1): handle it in a slice, or dismiss it by a decision record (`npx ddd-ts-kit generate adr "<title>"`, quoting the remark without its marker), then delete the marker in the same commit
-  docs/architecture/reviews/invoices.md:3  #M1.01 name the total after its term.  (names #M1.01)
+  names #M1.01:
+    docs/architecture/reviews/invoices.md:3  #M1.01 name the total after its term.
 
 TODO(domain) (1): write the business decision it asks for, or dismiss it by a decision record (`npx ddd-ts-kit generate adr "<title>"`), then delete the marker
-  src/contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts:2  the rounding of a total.  (written by a782a19 Slice: M1.02)
+  written by a782a19 Slice: M1.02:
+    src/contexts/billing/application/commands/issue-invoice/issue-invoice.handler.ts:2  the rounding of a total.
 
 TODO(platform) (1): make the technical choice it asks for, or dismiss it by a decision record (`npx ddd-ts-kit generate adr "<title>"`), then delete the marker
-  src/contexts/payments/domain/aggregates/payment.aggregate.ts:2  the provider of a refund.  (no other open story in payments)
+  no other open story in payments:
+    src/contexts/payments/domain/aggregates/payment.aggregate.ts:2  the provider of a refund.
 
 Not blocking, unattributed (1): settle each, or name its row in the marker (`TODO(review): #<row> <remark>`)
-  src/contexts/billing/test/unit/invoice.aggregate.spec.ts:1  it.todo  refuses an invoice without lines  (unattributed, may belong to open US2: settle it or name the row in the marker)
+  may belong to open US2:
+    src/contexts/billing/test/unit/invoice.aggregate.spec.ts:1  it.todo  refuses an invoice without lines
 
 Not blocking: 1 marker of these contexts belongs to rows of US2.
 
@@ -1982,7 +1998,8 @@ $ npx ddd-ts-kit story-check M1
 M1 can close: its 3 rows done, no marker of its own left in billing, payments.
 
 Not blocking, unattributed (1): settle each, or name its row in the marker (`TODO(review): #<row> <remark>`)
-  src/contexts/billing/test/unit/invoice.aggregate.spec.ts:1  it.todo  refuses an invoice without lines  (unattributed, may belong to open US2: settle it or name the row in the marker)
+  may belong to open US2:
+    src/contexts/billing/test/unit/invoice.aggregate.spec.ts:1  it.todo  refuses an invoice without lines
 
 Not blocking: 1 marker of these contexts belongs to rows of US2.
 ```
@@ -2285,8 +2302,17 @@ the first four phases are met (the code may start: the guard of the plugin opens
 `--gate close` until all are. For a story of kind `fix` (its `story.json`, or a `## Regression`
 section in its file), the rows and their design are optional, the acceptance phase reads the
 specs listed under `## Regression` instead of `test/acceptance/`, each of which must exist, and
-no passing phase is read: the regression specs run with the tests of the project. `--json`
-prints `{ story, gate, met, next, phases }`.
+no passing phase is read: the regression specs run with the tests of the project.
+
+A phase is marked `[x]` when met, `[ ]` when not, and `[-]` when this checkout cannot read it:
+the trunk merged in is read in the worktree of the story only, and anywhere else its line says
+`not read here` instead of a tick. A phase not read holds no gate, so `--gate close` answers as
+before, and its line names what it did not read (`gate close: met (trunk merged in not read
+here)`); with nothing else left, `Next:` says to run `story` in the worktree of the story before
+its pull request. `--json` prints `{ story, gate, met, headless, next, unread, phases }`: each
+phase `{ id, title, met, state, detail, next, gate }`, `state` being `met`, `not met` or
+`not read` (`met` is then true: the phase holds no gate), and `unread` the ids of the phases not
+read.
 
 ### digest
 
