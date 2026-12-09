@@ -44,10 +44,10 @@ const STOPPED: MergeReport = {
 };
 
 describe('merge-trunk: the report in words', () => {
-  it('names a base given by --since, the commits of the trunk past three, the migrations, a failed regenerate and the paths left out', () => {
+  it('names a base given by --merge-base, the commits of the trunk past three, the migrations, a failed regenerate and the paths left out', () => {
     const text = formatMergeReport(STOPPED);
 
-    expect(text).toContain(`base ${BASE.slice(0, 7)}: given by --since`);
+    expect(text).toContain(`base ${BASE.slice(0, 7)}: given by --merge-base`);
     expect(text).toContain('settled by you: src/contexts/billing/invoice.ts');
     expect(text).toContain('migrations:\n  20261015101500_working-add-invoices renamed');
     expect(text).toContain('regenerate: failed\n  line one\n  line two');

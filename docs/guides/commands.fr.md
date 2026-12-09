@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:c8040b6b919ed16e -->
+<!-- translation-of: commands.md sha256:5140ee159ef72d54 -->
 
 # Quelle commande, quand
 
@@ -363,7 +363,7 @@ Usage
   ddd-ts-kit verify-slice <context> --base <git-ref>
   ddd-ts-kit cited [<context>] [--rows <id,...>] [--base <ref>] [--removed-since <ref>]
   ddd-ts-kit verify-merge [<commit>] [--base <git-ref>] [--theirs <git-ref>] [--merge-base <commit>] [--warn]
-  ddd-ts-kit merge-trunk [--trunk <git-ref>] [--since <commit>] [--to-land] [--dry-run]
+  ddd-ts-kit merge-trunk [--trunk <git-ref>] [--merge-base <commit>] [--to-land] [--dry-run]
   ddd-ts-kit merge-trunk --continue [--accept-lost] | --abort
   ddd-ts-kit docs [--check] [--dry-run] [--stored-events] [--behaviour]
   ddd-ts-kit sdk [--check] [--dry-run]
@@ -822,7 +822,8 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
   merge-trunk      brings the trunk (--trunk; by default the base of .ddd-ts-kit/worker.json in the worktree of
                    a worker, then origin/HEAD, then origin/main; nothing is fetched) into the
                    branch as one merge commit computed from the branch's own diff: from the newest commit of
-                   the branch the trunk holds (--since; else the commit whose patch, derived files,
+                   the branch the trunk holds (--merge-base, the commit the merge is computed from; --since, its
+                   former name, is still read; else the commit whose patch, derived files,
                    migrations, the files of the slices, plan.md and lockfiles left out, is one commit of the trunk, on this
                    branch or a branch it shares commits with; else the base recorded for the worker when its
                    lines are on the trunk; else git merge-base). Settles derived files and drizzle-kit meta
@@ -845,7 +846,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    On a branch that already holds the trunk, --to-land still lands the migrations (replayed
                    or renamed after the last of the trunk) and leaves them to commit.
                    --dry-run previews, --abort undoes; refused (exit 2) on a dirty tree, another operation in
-                   progress, no committer known to git, an unknown trunk, a --since at the head of the branch,
+                   progress, no committer known to git, an unknown trunk, a --merge-base at the head of the branch,
                    or a git older than 2.40 with a base git would not compute
   --commit-size    the files and lines about to be committed against "commit" in the config (20 files and
                    600 lines by default, generated files not counted); --staged reads the index only;

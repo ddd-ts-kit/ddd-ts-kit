@@ -6,6 +6,7 @@ import { committedProject } from './support/committed-project';
 import { git } from './support/git';
 import { BOTH_KEPT, PAY_AND_CANCEL } from './support/invoicing-merge';
 import { mergeRepository, mergeWith } from './support/merge-repository';
+import { commitFiles, mergeTrunk, merging, onBranch, trunkRepository } from './support/trunk-history';
 
 /** An option that was renamed: `--base`, which was `--since`. */
 const RENAMED = {
@@ -76,5 +77,50 @@ describe('--since, the former name of --base', () => {
     expect(former.stderr).toContain('name the trunk of your briefing: `--base ');
     expect(cli(root, 'verify-slice', '--help').stdout).toContain('ddd-ts-kit verify-slice <context> --base <git-ref>');
     expect(cli(root, 'verify-slice', '--help').stdout).toContain('--since, its former name, is still read');
+  });
+});
+
+describe('--since, the former name of --merge-base', () => {
+  it('still names the commit merge-trunk merges from, and is refused beside --merge-base with the usage', () => {
+    const root = trunkRepository({ 'src/invoice.ts': 'export const invoice = 0;\n' });
+
+    onBranch(root, 'build/billing');
+
+    const first = commitFiles(root, { 'src/issue.ts': 'export const issue = 1;\n' }, 'feat(billing): issue');
+
+    commitFiles(root, { 'src/pay.ts': 'export const pay = 2;\n' }, 'feat(billing): pay');
+    onBranch(root, 'main');
+    commitFiles(root, { 'docs/notes.md': 'Unrelated.\n' }, 'docs: notes');
+    onBranch(root, 'build/billing');
+
+    const former = mergeTrunk(root, '--since', first, '--dry-run', '--json');
+    const both = mergeTrunk(root, '--since', first, '--merge-base', first);
+
+    expect(former.code).toBe(0);
+    expect(former.json()).toEqual(mergeTrunk(root, '--merge-base', first, '--dry-run', '--json').json());
+    expect(former.json()).toMatchObject({ base: { commit: first, evidence: 'option' } });
+    expect(mergeTrunk(root, '--since', first, '--dry-run').stdout).toContain(': given by --merge-base');
+    expect(both.code).toBe(2);
+    expect(both.stderr).toContain('--since is the former name of --merge-base.');
+    expect(both.stderr).toContain('ddd-ts-kit merge-trunk [--trunk <git-ref>] [--merge-base <commit>]');
+    expect(merging(root)).toBe(false);
+  });
+
+  it('is refused under the name of today where merge-trunk refuses it, and said in its help', () => {
+    const root = trunkRepository({ 'src/invoice.ts': 'export const invoice = 0;\n' });
+
+    onBranch(root, 'build/billing');
+    commitFiles(root, { 'src/issue.ts': 'export const issue = 1;\n' }, 'feat(billing): issue');
+    onBranch(root, 'main');
+    commitFiles(root, { 'docs/notes.md': 'Unrelated.\n' }, 'docs: notes');
+    onBranch(root, 'build/billing');
+
+    expect(mergeTrunk(root, '--since', 'main').stderr).toContain('--merge-base main is not a commit of this branch.');
+
+    expect(cli(root, 'merge-trunk', '--since', 'HEAD', '--continue').stderr).toContain(
+      '--merge-base starts a merge; --continue and --abort act on the one in progress.',
+    );
+
+    expect(mergeTrunk(root, '--help').stdout).toContain('--since, its');
   });
 });

@@ -9,6 +9,7 @@ export interface BaseQuery {
   readonly head: string;
   /** The commit of the trunk. */
   readonly trunk: string;
-  readonly since?: string;
+  /** The commit `--merge-base` names, when a person gives the base. */
+  readonly mergeBase?: string;
   readonly worker?: WorkerFile;
 }
