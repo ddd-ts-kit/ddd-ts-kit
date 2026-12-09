@@ -1,9 +1,5 @@
 [English](token-economy.md) · **Français**
-<<<<<<< HEAD
-<!-- translation-of: token-economy.md sha256:f74fbe214e19caf9 -->
-=======
-<!-- translation-of: token-economy.md sha256:38ae4b51ab6bc634 -->
->>>>>>> 914de005d (feat(cli): ddd-ts-kit --help prints an index of the commands, each with what it is for, and every command help opens with that line)
+<!-- translation-of: token-economy.md sha256:f7a6f8c479f45120 -->
 
 # Économie de tokens : dépenser moins avec les agents de code
 

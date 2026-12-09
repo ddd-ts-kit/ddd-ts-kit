@@ -1,9 +1,5 @@
 [English](README.md) · **Français**
-<<<<<<< HEAD
-<!-- translation-of: README.md sha256:ebb39153eb8658f4 -->
-=======
-<!-- translation-of: README.md sha256:64ff6ba74d6086c8 -->
->>>>>>> 914de005d (feat(cli): ddd-ts-kit --help prints an index of the commands, each with what it is for, and every command help opens with that line)
+<!-- translation-of: README.md sha256:9e6c9c2ccbbdd5ba -->
 
 # ddd-ts-kit
 
