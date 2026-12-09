@@ -1,4 +1,3 @@
-import type { OptionSpecs } from './arguments';
 import { ArgumentsError } from './arguments-error';
 import type { ParsedOptions } from './refused-option';
 
@@ -17,10 +16,13 @@ interface FormerNames {
 
 type Values = Readonly<Record<string, unknown>>;
 
+/** What is read of the options of a command: a text may say the name it had. */
+type Renamable = Readonly<Record<string, { readonly type?: string; readonly formerly?: string }>>;
+
 /** The names the options of a command had before they were renamed: still read, each as the option it became. */
-export function formerNames(options: OptionSpecs): FormerNames {
+export function formerNames(options: Renamable): FormerNames {
   const renamed = Object.entries(options).flatMap(([name, option]) =>
-    option.type === 'string' && option.formerly !== undefined ? [[option.formerly, name] as const] : [],
+    option.formerly !== undefined ? [[option.formerly, name] as const] : [],
   );
 
   return {
