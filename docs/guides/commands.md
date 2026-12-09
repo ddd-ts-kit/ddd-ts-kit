@@ -662,7 +662,8 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    --gate written: every slice row and criterion has a written scenario, none is left to
                    write, the acceptance is locked (before the code of the story); --gate passing: none is
                    pending either (before the story closes); exits 1 while a gate is not met, or, without
-                   one, on an inconsistency. Never runs a test. --lock writes
+                   one, on an inconsistency; a story without acceptance spec gets a Next: line with the
+                   command that writes it. Never runs a test. --lock writes
                    test/acceptance/<story>.acceptance.lock.json, the fingerprint of each criterion and of
                    each scenario (pending(...), layout and comments aside), refused while a scenario is
                    left to write, or while a criterion changed, or a locked scenario changed while its
@@ -729,7 +730,9 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    ### Digest (what digest prints) then ### Verification naming npm run verify; and the next
                    step; in the worktree of a story, the story is its own; --gate build exits 1 until the
                    first four are met (the code may start: the guard of the plugin opens the contexts),
-                   --gate close until all are
+                   --gate close until all are; a phase this checkout cannot read (the trunk merged in, outside
+                   the worktree of the story) is marked [-], "not read" in --json, never ticked: it holds no
+                   gate, and the gate line names it
   stories          the stories open in the worktrees of the repository and where two of them meet: the
                    contexts the rows of both name, the files both worktrees change (committed or not), what
                    merging the branch of one into the other leaves to a person and what merge-trunk settles

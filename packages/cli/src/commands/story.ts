@@ -12,7 +12,9 @@ import { stdoutJson } from '../json/stdout-json';
  * Where a story stands, phase by phase: specification, rows, design review, acceptance written and
  * locked, rows done, acceptance passing, report; and the next step. In the worktree of a story,
  * the story is the one it takes. `--gate build` exits 1 until the code of the story may start,
- * `--gate close` until it may go to its pull request. Reads, never writes.
+ * `--gate close` until it may go to its pull request. A phase this checkout cannot read (the trunk
+ * merged in, outside the worktree of the story) is marked `[-]`, `not read` in `--json`, and holds
+ * no gate. Reads, never writes.
  */
 export const storyCommand = defineCommand({
   name: 'story',
@@ -41,6 +43,7 @@ export const storyCommand = defineCommand({
             met,
             headless,
             next: phases.find((phase) => !phase.met)?.next ?? null,
+            unread: phases.filter((phase) => phase.state === 'not read').map((phase) => phase.id),
             phases,
           })
         : formatStoryPhases(story, phases, { gate, headless }),

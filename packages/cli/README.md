@@ -1803,7 +1803,10 @@ deletion a commit holds is a removal decided: locked again, with one line saying
 from git (no repository, or git not installed) it locks, and says the previous lock could not be
 checked only when a removal is plausible (a lock file that holds nothing, or a verdict on the story):
 a first lock says nothing. It never runs a test. Exits 1 while a gate is not
-met, or, without one, on an inconsistency or a drift from the lock. `--json` prints
+met, or, without one, on an inconsistency or a drift from the lock. A story without acceptance
+spec is not an inconsistency: without a gate it exits 0, and a `Next:` line under the story names
+what writes the spec (`npx ddd-ts-kit generate acceptance <story>`); with a gate, the problem
+listed says it. `--json` prints
 `{ gate, met, stories: [{ story, file?, specification?, rows, criteria, scenarios, regression?, lock?, amendments, problems }] }`.
 
 #### The regression specs of a fix
@@ -2299,8 +2302,17 @@ the first four phases are met (the code may start: the guard of the plugin opens
 `--gate close` until all are. For a story of kind `fix` (its `story.json`, or a `## Regression`
 section in its file), the rows and their design are optional, the acceptance phase reads the
 specs listed under `## Regression` instead of `test/acceptance/`, each of which must exist, and
-no passing phase is read: the regression specs run with the tests of the project. `--json`
-prints `{ story, gate, met, next, phases }`.
+no passing phase is read: the regression specs run with the tests of the project.
+
+A phase is marked `[x]` when met, `[ ]` when not, and `[-]` when this checkout cannot read it:
+the trunk merged in is read in the worktree of the story only, and anywhere else its line says
+`not read here` instead of a tick. A phase not read holds no gate, so `--gate close` answers as
+before, and its line names what it did not read (`gate close: met (trunk merged in not read
+here)`); with nothing else left, `Next:` says to run `story` in the worktree of the story before
+its pull request. `--json` prints `{ story, gate, met, headless, next, unread, phases }`: each
+phase `{ id, title, met, state, detail, next, gate }`, `state` being `met`, `not met` or
+`not read` (`met` is then true: the phase holds no gate), and `unread` the ids of the phases not
+read.
 
 ### digest
 

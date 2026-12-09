@@ -16,6 +16,7 @@ import { regressionSpecsIn } from './regression-specs-in';
 import { reviewFileOf } from './review-file-of';
 import { sectionOf } from './section-of';
 import { trunkPhase } from './trunk-phase';
+import type { PhaseReading } from './phase-reading';
 import type { StoryPhase } from './story-phase';
 
 /** A design review section of a row: `## #US5.02 Place order`. */
@@ -36,7 +37,7 @@ interface StoryFacts {
  * The phases of a story, in order: its specification and criteria, its rows, the design review of
  * each row, its acceptance written and locked (the `build` gate: the code may start), then its rows
  * done, its acceptance passing, its trunk merged in, its origin recorded, a fate for each of its
- * decisions and its report (the `close` gate).
+ * decisions and its report (the `close` gate). A phase this checkout cannot read says `not read`.
  */
 export function readStoryPhases(ws: Workspace, story: string, slices: readonly Slice[]): StoryPhase[] {
   const rows = slices.filter((row) => storyOfRow(row.id).toLowerCase() === story.toLowerCase());
@@ -45,7 +46,7 @@ export function readStoryPhases(ws: Workspace, story: string, slices: readonly S
   const fix = isFix(ws, story, specification);
   const facts: StoryFacts = { ws, story, rows, specification, acceptance, fix };
 
-  return [
+  const readings: PhaseReading[] = [
     specificationPhase(facts),
     rowsPhase(facts),
     designPhase(facts),
@@ -57,6 +58,13 @@ export function readStoryPhases(ws: Workspace, story: string, slices: readonly S
     decisionsPhase(ws, story, { specification, required: !openedBeforeDecisions(ws, story) }),
     reportPhase(facts),
   ];
+
+  return readings.map(stated);
+}
+
+/** The phase with its state said: not read when this checkout could not tell, else met or not. */
+function stated({ unread, ...phase }: PhaseReading): StoryPhase {
+  return { ...phase, state: unread === true ? 'not read' : phase.met ? 'met' : 'not met' };
 }
 
 /**
@@ -80,7 +88,7 @@ function isFix(ws: Workspace, story: string, specification: string | undefined):
   return specification !== undefined && regressionSpecsIn(ws.read(specification) ?? '') !== undefined;
 }
 
-function specificationPhase({ ws, story, specification, fix }: StoryFacts): StoryPhase {
+function specificationPhase({ ws, story, specification, fix }: StoryFacts): PhaseReading {
   const criteria = specification === undefined ? [] : criteriaIn(ws.read(specification) ?? '');
 
   return {
@@ -96,7 +104,7 @@ function specificationPhase({ ws, story, specification, fix }: StoryFacts): Stor
   };
 }
 
-function rowsPhase({ story, rows, fix }: StoryFacts): StoryPhase {
+function rowsPhase({ story, rows, fix }: StoryFacts): PhaseReading {
   return {
     id: 'rows',
     title: 'rows',
@@ -110,7 +118,7 @@ function rowsPhase({ story, rows, fix }: StoryFacts): StoryPhase {
   };
 }
 
-function designPhase({ ws, story, rows, fix }: StoryFacts): StoryPhase {
+function designPhase({ ws, story, rows, fix }: StoryFacts): PhaseReading {
   const file = reviewFileOf(ws, story);
   const reviewed = new Set([...(ws.read(file ?? '') ?? '').matchAll(ROW_HEADING)].map(([, id]) => id));
   const missing = rows.filter((row) => row.status !== 'done' && !reviewed.has(row.id)).map((row) => `#${row.id}`);
@@ -150,7 +158,7 @@ const ACCEPTANCE_PHASES = {
   },
 } as const;
 
-function acceptancePhase({ story, acceptance }: StoryFacts, gate: 'written' | 'passing'): StoryPhase {
+function acceptancePhase({ story, acceptance }: StoryFacts, gate: 'written' | 'passing'): PhaseReading {
   const left = acceptance?.problems.filter((problem) => countsFor(problem, gate)) ?? [];
   const { id, title, next, gate: storyGate } = ACCEPTANCE_PHASES[gate];
 
@@ -170,7 +178,7 @@ function acceptancePhase({ story, acceptance }: StoryFacts, gate: 'written' | 'p
 }
 
 /** Its rows done and no marker of its own left, as `story-check` says. */
-function builtPhase({ ws, story, rows, fix }: StoryFacts): StoryPhase {
+function builtPhase({ ws, story, rows, fix }: StoryFacts): PhaseReading {
   const [next] = rows.filter((row) => row.status !== 'done');
 
   if (fix && rows.length === 0) {
@@ -222,7 +230,7 @@ function markersLeft(ws: Workspace, story: string): number {
 /** The evidence of the verification, under the report: `### Verification` naming the whole gate, its result pasted; `verify:affected`, the check of a review loop, is not it. */
 const VERIFICATION = /^###\s+Verification\s*$[^]*?npm run verify(?![\w-]|:\w)(?![^\n]*<[^<>\n]+>)/m;
 
-function reportPhase({ ws, story, specification }: StoryFacts): StoryPhase {
+function reportPhase({ ws, story, specification }: StoryFacts): PhaseReading {
   const report = specification === undefined ? undefined : sectionOf(ws.read(specification) ?? '', 'Report');
   const verified = report !== undefined && VERIFICATION.test(report);
 

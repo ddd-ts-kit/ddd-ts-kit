@@ -1,5 +1,5 @@
 import type { Workspace } from '../workspace';
-import type { StoryPhase } from './story-phase';
+import type { PhaseReading } from './phase-reading';
 
 /** An item of a list that opens on a decision taken without the owner, `- D3 (provisional): ...`; not the one of the template, whose what is `<what>`. */
 const DECISION = /^\s*[-*]\s+\**(D\d+)\b(?![^:\n]*:\s*<[^<>\n]+>)/;
@@ -37,7 +37,7 @@ export function decisionsPhase(
   ws: Workspace,
   story: string,
   { specification, required }: { specification: string | undefined; required: boolean },
-): StoryPhase {
+): PhaseReading {
   const verdicts = decisionsIn(specification === undefined ? '' : (ws.read(specification) ?? '')).map((decision) =>
     verdictOf(ws, decision),
   );

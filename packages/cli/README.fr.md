@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:f2c6104e6b8996e5 -->
+<!-- translation-of: README.md sha256:5cf25aa20a1dbc6a -->
 
 # ddd-ts-kit
 
@@ -1917,7 +1917,10 @@ nouveau, avec une ligne qui le dit. Sans réponse de git (pas de dépôt, ou git
 verrouille, et ne dit que le verrou précédent n'a pas pu être vérifié que lorsqu'un retrait est
 plausible (un fichier de verrou qui ne contient rien, ou un verdict sur la story) : un premier
 verrou ne dit rien. Elle ne lance jamais de test. Sort en 1 tant qu'une porte n'est pas
-franchie, ou, sans porte, sur une incohérence ou une dérive depuis le verrou. `--json` affiche
+franchie, ou, sans porte, sur une incohérence ou une dérive depuis le verrou. Une story sans
+*spec* d'acceptation n'est pas une incohérence : sans porte, elle sort en 0, et une ligne `Next:`
+sous la story nomme ce qui écrit la *spec* (`npx ddd-ts-kit generate acceptance <story>`) ; avec
+une porte, le problème listé le dit. `--json` affiche
 `{ gate, met, stories: [{ story, file?, specification?, rows, criteria, scenarios, regression?, lock?, amendments, problems }] }`.
 
 #### Les specs de régression d'un correctif
@@ -2452,7 +2455,17 @@ le sont pas. Pour une story de type `fix` (son `story.json`, ou une section `## 
 son fichier), les lignes et leur conception sont facultatives, la phase d'acceptation lit les
 *specs* listées sous `## Regression` au lieu de `test/acceptance/`, chacune devant exister, et
 aucune phase « passe » n'est lue : les *specs* de régression tournent avec les tests du projet.
-`--json` imprime `{ story, gate, met, next, phases }`.
+
+Une phase est marquée `[x]` quand elle est franchie, `[ ]` quand elle ne l'est pas, et `[-]` quand
+ce *checkout* ne peut pas la lire : le tronc fusionné n'est lu que dans le *worktree* de la story,
+et partout ailleurs sa ligne dit `not read here` au lieu d'une coche. Une phase non lue ne retient
+aucune porte, donc `--gate close` répond comme avant, et sa ligne nomme ce qu'elle n'a pas lu
+(`gate close: met (trunk merged in not read here)`) ; quand il ne reste rien d'autre, `Next:` dit
+de lancer `story` dans le *worktree* de la story avant sa *pull request*. `--json` imprime
+`{ story, gate, met, headless, next, unread, phases }` : chaque phase
+`{ id, title, met, state, detail, next, gate }`, `state` valant `met`, `not met` ou `not read`
+(`met` est alors vrai : la phase ne retient aucune porte), et `unread` les identifiants des phases
+non lues.
 
 ### digest
 

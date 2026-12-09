@@ -92,7 +92,9 @@ export const WORK_NOTES: readonly Note[] = [
       '### Digest (what digest prints) then ### Verification naming npm run verify; and the next',
       'step; in the worktree of a story, the story is its own; --gate build exits 1 until the',
       'first four are met (the code may start: the guard of the plugin opens the contexts),',
-      '--gate close until all are',
+      '--gate close until all are; a phase this checkout cannot read (the trunk merged in, outside',
+      'the worktree of the story) is marked [-], "not read" in --json, never ticked: it holds no',
+      'gate, and the gate line names it',
     ],
   },
   {
