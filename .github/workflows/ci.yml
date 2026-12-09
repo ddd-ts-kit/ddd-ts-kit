@@ -425,7 +425,7 @@ jobs:
           retention-days: 14
 
   e2e:
-    name: End-to-end tests (${{ matrix.shard }}/4)
+    name: End-to-end tests (${{ matrix.shard }}/5)
     needs: install
     # Left out of a draft, when nothing but documents they do not read changed, and when the change touches nothing a generated project runs.
     if: ${{ needs.install.outputs.generates == 'true' }}
@@ -434,18 +434,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - name: Every stack generated and held to its own pipeline, a quarter of the spec files on each runner (the two sweeps of `init` alone, on a pull request, on a cover of the stacks)
+      - name: Every stack generated and held to its own pipeline, one of the five lists of spec files on each runner (the two sweeps of `init` alone, on a pull request, on a cover of the stacks)
         env:
           KIT_STACKS: ${{ needs.install.outputs.stacks }}
           # The coverage gate of the generated projects on its ten stacks at night and on a release, on one stack otherwise.
           DDD_TS_KIT_NIGHT: ${{ needs.install.outputs.deep == 'true' && '1' || '' }}
-        run: npm run ci:test:e2e:stacks -- --shard=${{ matrix.shard }}/4
+        run: npm run ci:test:e2e:stacks -- --shard=${{ matrix.shard }}/5
 
   pairwise:
     name: Every pair of capability values, generated and type-checked
@@ -638,7 +638,7 @@ jobs:
         run: npm test
 
   e2e-arm:
-    name: Trial, end-to-end tests (3/4) on arm64
+    name: Trial, end-to-end tests (3/5) on arm64
     needs: install
     if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-26.04-arm
@@ -649,10 +649,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - name: The third shard, the longest, as the x64 job runs it at night
+      - name: The third shard, the sweep of the first minute on two contexts, as the x64 job runs it at night
         env:
           DDD_TS_KIT_NIGHT: '1'
-        run: npm run ci:test:e2e:stacks -- --shard=3/4
+        run: npm run ci:test:e2e:stacks -- --shard=3/5
 
   mutation:
     name: Mutation score of the example, every night
