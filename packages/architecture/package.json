@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/architecture",
-  "version": "0.126.0",
+  "version": "0.127.0",
   "description": "The architecture of a ddd-ts-kit project as data and pure functions: its config, where a file sits (context, layer, module, test), what an import reaches, and the facts of the rules. Read by the CLI checker and by the ESLint plugin.",
   "keywords": [
     "ddd",
