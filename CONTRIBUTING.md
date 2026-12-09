@@ -289,8 +289,8 @@ the change against the plugin after it: [ADR-0010](docs/adr/0010-a-change-of-the
 says how, and what the first trials kept, reworded or dropped.
 
 **The suite is off by default.** It spends API credits: each case is a full Claude Code session,
-run in both arms and `--runs` times (3 by default), so the twenty-three cases are 46 sessions
-with `--runs 1` and 138 with the default, and a nightly run would be as many each night. Nothing runs on a pull request, on a schedule, or in `npm test`. A maintainer runs it by
+run in both arms and `--runs` times (3 by default), so the twenty-five cases are 50 sessions
+with `--runs 1` and 150 with the default, and a nightly run would be as many each night. Nothing runs on a pull request, on a schedule, or in `npm test`. A maintainer runs it by
 hand from the Actions tab (the workflow `agent-evals.yml`, `workflow_dispatch` only) once the
 secret `ANTHROPIC_API_KEY` exists in the repository; without the secret the job says so and ends
 green. That run uses `--runs 1`, `--threshold 0.8` and a ceiling of 10 USD, uploads the report as

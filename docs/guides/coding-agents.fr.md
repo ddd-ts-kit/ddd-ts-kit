@@ -1,5 +1,5 @@
 [English](coding-agents.md) · **Français**
-<!-- translation-of: coding-agents.md sha256:8556821ce041bdab -->
+<!-- translation-of: coding-agents.md sha256:43471817b9962967 -->
 
 # Le plugin pour agents de code : Claude Code, Codex, GitHub Copilot
 
@@ -83,6 +83,15 @@ seulement, s'ouvre sur le moment où on le lit et renvoie à la page de `docs/` 
 (`node --test plugin/skills/bodies.test.mjs`) tient ces quatre corps sous un plafond de mots,
 comptés comme `wc -w` les compte : `wiring` 1 200, `access-control` 1 900, `persistence` 1 200,
 `use-case` 2 200.
+
+Ce dont une seule situation du travail a besoin est gardé de la même façon, nommé en une ligne
+qui dit quand le lire. Les trois corps que charge un chef d'orchestre gardent ce dont chaque
+exécution a besoin : `parallel-work` lit `unattended.md` dans une session que personne ne suit,
+`plan-slices` lit `rows-reference.md` quand `plan-waves` refuse une ligne ou qu'un contexte a des
+modules, `story` lit `headless.md` sous `--headless`, et `parallel-work` et `story` lisent
+`quality-gate/merge-trunk.md` quand une fusion s'arrête. Le même test les tient : `parallel-work`
+3 450, `plan-slices` 1 850, `story` 2 750
+([ADR-0013](../adr/0013-what-one-situation-needs-leaves-the-body-of-a-skill.fr.md)).
 
 Le hook est la partie qui rend le reste contraignant. Dans un projet qui a un
 `ddd-ts-kit.config.json`, il rappelle la démarche, [la voie que prend un changement](commands.fr.md#quelle-voie-pour-un-changement) et la carte des contextes au début de la

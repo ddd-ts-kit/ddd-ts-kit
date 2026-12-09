@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:3a72b0c9ff9753bf -->
+<!-- translation-of: commands.md sha256:c8040b6b919ed16e -->
 
 # Quelle commande, quand
 
@@ -324,7 +324,7 @@ Usage
                   [--di tsyringe|inversify|awilix|nest|manual] [--tests vitest|jest]
                   [--orm drizzle|knex|prisma|typeorm|custom|none] [--database postgres|mysql|sqlite|none]
                   [--events outbox|in-memory] [--docs-ui swagger|scalar|redoc|none]
-                  [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...]
+                  [--ci github|gitlab|both|none] [--ci-extras none|<extra>,...] [--ci-updates platform|renovate]
                   [--authn jwt|keycloak|passport|none] [--authz rbac|abac|rebac|custom]
                   [--broker none|rabbitmq|kafka|nats|redis|custom] [--cache none|redis] [--http-cache none|varnish]
                   [--rpc none|orpc|trpc]
@@ -546,7 +546,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    run the project, never for a hook this clone has not installed, a Node .nvmrc does not
                    name, a lockfile changed since the install, an override no longer needed or a denied
                    install script
-  lint             the ESLint of the project (lint and ci:lint run it): fails on an error, and on a warning
+  lint             the ESLint of the project (the script lint runs it): fails on an error, and on a warning
                    as on an error; --format and --fix as ESLint
   describe         one context as facts: use cases, routes, events, ports, policies, gateways, dependencies
   status           the next step of docs/architecture/plan.md, the rows of the plan (docs/architecture/slices/

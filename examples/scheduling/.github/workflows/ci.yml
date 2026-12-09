@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: npm run ci:typecheck
+      - run: npm run typecheck
 
   lint:
     name: Lint
@@ -56,11 +56,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: npm run ci:format
+      - run: npm run format:check
       - name: Lint (the contexts a pull request does not reach are left to the default branch)
         env:
           LINT: ${{ needs.install.outputs.lint }}
-        run: npm run ci:lint -- $LINT
+        run: npm run lint -- $LINT
 
   architecture:
     name: Architecture
@@ -71,9 +71,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - name: Architecture rules
-        run: npm run ci:arch:check -- --format github
+        run: npm run check:arch -- --format github
       - name: Dependency graph
-        run: npm run ci:arch:graph
+        run: npm run depcruise
 
   deadcode:
     name: Dead code
@@ -83,7 +83,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: npm run ci:deadcode
+      - run: npm run deadcode
 
   unit:
     name: Unit tests

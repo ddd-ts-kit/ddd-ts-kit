@@ -82,6 +82,15 @@ the declared style and reads `explicit.md`, `nest.md` and `earlier-layouts.md`;
 as `wc -w` counts them: `wiring` 1,200, `access-control` 1,900, `persistence` 1,200, `use-case`
 2,200.
 
+What one situation of the work needs is kept the same way, named in one line that says when to
+read it. The three bodies a conductor loads keep what every run needs: `parallel-work` reads
+`unattended.md` in a session nobody attends, `plan-slices` reads `rows-reference.md` when
+`plan-waves` refuses a row or a context has modules, `story` reads `headless.md` under
+`--headless`, and `parallel-work` and `story` read `quality-gate/merge-trunk.md` when a merge
+stops. The same test
+holds them: `parallel-work` 3,450, `plan-slices` 1,850, `story` 2,750
+([ADR-0013](../adr/0013-what-one-situation-needs-leaves-the-body-of-a-skill.md)).
+
 The hook is the part that makes the rest binding. In a project that has a
 `ddd-ts-kit.config.json` it reminds the workflow, [which way a change takes](commands.md#which-way-for-a-change) and the context map at session start, says
 when the installed packages are not the version the skills describe, refuses

@@ -1,7 +1,11 @@
 import type { Config } from './config';
 import { editConfigText } from './edit-config-text';
 import { isRecord } from './values/is-record';
+import { writtenCi } from './written-ci';
 import { writtenStack } from './written-stack';
+
+/** The keys of `ci` a run resolves: any other one is the team's, kept as written. */
+const CI_KEYS = ['extras', 'updates'];
 
 type Restacked = Pick<
   Config,
@@ -54,9 +58,20 @@ function keepRecorded(raw: Record<string, unknown>, { deviations, worker, ci, sd
     raw['sdk'] = { name: sdk.name };
   }
 
-  if (ci.extras.length > 0) {
-    raw['ci'] = { ...(isRecord(raw['ci']) ? raw['ci'] : {}), extras: ci.extras };
-  } else {
+  keepPipeline(raw, ci);
+}
+
+/** The extra jobs and the robot of the run, beside any other key the team wrote under `ci`; nothing once both are the defaults. */
+function keepPipeline(raw: Record<string, unknown>, ci: Restacked['ci']): void {
+  const resolved = writtenCi(ci)['ci'];
+
+  if (!isRecord(resolved)) {
     Reflect.deleteProperty(raw, 'ci');
+
+    return;
   }
+
+  const others = Object.entries(isRecord(raw['ci']) ? raw['ci'] : {}).filter(([key]) => !CI_KEYS.includes(key));
+
+  raw['ci'] = { ...Object.fromEntries(others), ...resolved };
 }

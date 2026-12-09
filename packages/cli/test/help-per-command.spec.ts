@@ -18,6 +18,14 @@ const HELPS = COMMANDS.map(({ spec }) => {
   return { command: spec.name, help: commandHelp(spec, purpose), data: commandHelpData(spec, purpose) };
 });
 
+/** What the config of a new project leaves out when nothing was asked for, by the flag that would write it. */
+const LEFT_OUT: Readonly<Record<string, string>> = {
+  'ci-extras': 'none',
+  'ci-updates': 'platform',
+  'agent-profile': 'none',
+  tenancy: 'none',
+};
+
 describe('<command> --help', () => {
   it('prints what that command is for, then its usage and its note alone', () => {
     const help = cli(tempDir('help-describe'), 'describe', '--help').stdout;
@@ -91,11 +99,8 @@ describe('<command> --help', () => {
     const config: unknown = JSON.parse(read(root, 'ddd-ts-kit.config.json'));
     const camel = (flag: string): string => flag.replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 
-    /** What the config leaves out when nothing was asked for. */
-    const leftOut: Readonly<Record<string, string>> = { 'ci-extras': 'none', 'agent-profile': 'none', tenancy: 'none' };
-
     const taken = (flag: string): unknown =>
-      jsonAt(config, 'stack', camel(flag)) ?? jsonAt(config, camel(flag)) ?? leftOut[flag];
+      jsonAt(config, 'stack', camel(flag)) ?? jsonAt(config, camel(flag)) ?? LEFT_OUT[flag];
 
     const lists = [...help.matchAll(/\[--([a-z-]+) ([\w-]+)\|[^\]]+\]/g)].map(([, flag = '', first]) => [flag, first]);
 

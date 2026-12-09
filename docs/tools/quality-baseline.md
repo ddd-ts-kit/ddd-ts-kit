@@ -23,7 +23,8 @@ architecture analyzers is in [Static analysis and the pipeline](static-analysis-
 
 `npm run verify` chains them all, in that order: types, lint, format, every spec with the
 coverage thresholds, end-to-end specs, architecture, graph, dead code, generated documents. The
-pipeline runs the same scripts under their `ci:*` names, on GitHub Actions and on GitLab CI.
+pipeline runs the same scripts on GitHub Actions and on GitLab CI, and a `ci:*` one where its
+command differs (the tests split by level, the documents compared from the build of the job).
 The list is written once, in the CLI (`BASELINE`, `packages/cli/src/init/manifest/baseline.ts`):
 `verify` is built from it and a test of the CLI holds the two pipelines, for several stacks and
 for the example application, to every gate of it, so a gate cannot leave one place silently.
@@ -117,17 +118,17 @@ Read from the files on 2026-10-13. "kit" is this repository, "example" is
 `examples/scheduling`, "project" is what `init` generates, on every stack. The cheapest gates run
 first and on what changed; the wider ones run later, on every file:
 
-![Five moments from left to right: at every write the editor hook runs ddd-ts-kit check on the file; at a commit lefthook runs ESLint, the formatter and ddd-ts-kit check on the staged files, the commit size and commitlint; at a push the type check and the unit specs; npm run verify chains the nine gates; the pipeline runs them under their ci names, with the production build](../assets/diagrams/quality-baseline-when-gates-run.svg)
+![Five moments from left to right: at every write the editor hook runs ddd-ts-kit check on the file; at a commit lefthook runs ESLint, the formatter and ddd-ts-kit check on the staged files, the commit size and commitlint; at a push the type check and the unit specs; npm run verify chains the nine gates; the pipeline runs the same scripts, the tests and the documents under their ci names, with the production build](../assets/diagrams/quality-baseline-when-gates-run.svg)
 
 | Gate | `verify` | GitHub and GitLab pipeline | Hooks |
 |---|---|---|---|
-| type check, sources | kit `ci:typecheck` (the build, then the checked samples of the documentation); example and project `typecheck` | kit, example, project: `ci:typecheck` | before a push |
+| type check, sources | kit `ci:typecheck` (the build, then the checked samples of the documentation); example and project `typecheck` | kit `ci:typecheck`; example and project `typecheck` | before a push |
 | type check, tests | kit `typecheck:tests` (every package, through `ci:typecheck`); example and project: `tsconfig.json` includes `test/` and the specs | same script | before a push |
-| lint | kit `ci:lint`; example and project `lint`, each with the cache of ESLint keyed by content, dropped when the rules as installed or the config changed | `ci:lint`, the cache written by the default branch and restored by a pull request | staged files, before a commit |
-| format | kit `ci:format`; example and project `format:check` | `ci:format`, in the lint job | staged files, before a commit |
-| dead code | kit `ci:deadcode`; example and project `deadcode` | `ci:deadcode` | no |
-| dependency graph | kit `depcruise` (in `ci:arch`); example and project `depcruise` | kit `ci:arch`; example and project `ci:arch:graph` | no |
-| architecture | kit `check:self`, the fixtures of every rule, and the tests of the hooks of the plugin, held to 100 percent of their lines, branches and functions (`test:plugin`, in `ci:arch`); example and project `check:arch` | kit `ci:arch`; example and project `ci:arch:check` | project and example: staged files, before a commit; at every write through the editor hook |
+| lint | kit `ci:lint`; example and project `lint`, each with the cache of ESLint keyed by content, dropped when the rules as installed or the config changed | kit `ci:lint`; example and project `lint`, the cache written by the default branch and restored by a pull request | staged files, before a commit |
+| format | kit `ci:format`; example and project `format:check` | kit `ci:format`; example and project `format:check`, in the lint job | staged files, before a commit |
+| dead code | kit `ci:deadcode`; example and project `deadcode` | kit `ci:deadcode`; example and project `deadcode` | no |
+| dependency graph | kit `depcruise` (in `ci:arch`); example and project `depcruise` | kit `ci:arch`; example and project `depcruise` | no |
+| architecture | kit `check:self`, the fixtures of every rule, and the tests of the hooks of the plugin, held to 100 percent of their lines, branches and functions (`test:plugin`, in `ci:arch`); example and project `check:arch` | kit `ci:arch`; example and project `check:arch` | project and example: staged files, before a commit; at every write through the editor hook |
 | families at parity | kit `check:parity`: the four ORM, the brokers and the loggers offer the same options and run their contracts with the same capabilities, or `pipeline/monorepo/families.mjs` says why not (in `ci:arch`) | kit `ci:arch` | no |
 | migrations on a real PostgreSQL | kit `ci:test:migrations`: a project with an audit trail on each of the four ORM, installed for real, runs the database lines of its README as written from an empty database (`DATABASE_URL` in `.env` alone, the audit guard added), runs its end-to-end specs twice at the same time on that server while the migrated database holds 80 MB of rows, each file on a copy of its tables, emptied, none left behind, a run the server has no connection for refused with its numbers, three files on 19 workers given the connections of three, once more under Jest, brings a second table with `db:generate` and `db:migrate`, builds a fresh database from the migrations alone and passes every gate; the support of those runs is also called as a global setup and a spec file call it (`test-databases-*.spec.ts`): a database that holds rows, tables the project keeps or another role owns, a role that has few connections left, the databases of a run that died and of one that lives, a session the server ends | the `migrations` job at night, on demand and on the pull request of a release, and the release | no |
 | pairs of capability values | kit `ci:test:pairwise`: stacks chosen to meet each value of a capability flag with each value of every other one that `init` accepts (`test/support/pairwise.ts`), generated whole and type-checked; the unit run proves that the pairs are all met | the `pairwise` job at night and on the pull request of a release, and the release | no |
@@ -147,7 +148,7 @@ jest the adapter specs run with the unit specs. The hooks never run coverage bef
 
 ## Warnings fail the lint
 
-In a generated project and in the example application, `lint` and `ci:lint` run
+In a generated project and in the example application, `lint` runs
 `ddd-ts-kit lint`, the ESLint of the project (its patterns, `--format` and `--fix` as ESLint
 takes them): one warning fails `npm run lint`, `verify` and the lint job of the pipeline, as an
 error does. The preset keeps its warnings as warnings (such as `complexity`,
@@ -165,7 +166,7 @@ so it shows a warning without stopping the commit; `verify` and the pipeline sto
 
 A project made by an earlier version keeps its own scripts: `init` adds a script a project
 lacks and leaves one it has, with a note naming what the kit expects, and `npx ddd-ts-kit
-doctor` lists `lint` and `ci:lint` as written otherwise, which `doctor --strict` does not fail
+doctor` lists `lint` as written otherwise, which `doctor --strict` does not fail
 on. Its lint stays as it was until it takes the new scripts: `npx ddd-ts-kit init --force`
 (which writes every file and script of the kit over the project's), or the two scripts
 set by hand to `ddd-ts-kit lint`. Before that, it settles each rule that warns, one of two

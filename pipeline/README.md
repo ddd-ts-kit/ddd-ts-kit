@@ -6,7 +6,7 @@ them in a project (`--ci github|gitlab|both|none` chooses the platform files), a
 stack. Three files of this directory are not what a project receives: the table says which.
 
 The rule of the whole directory: **CI logic lives in npm scripts**. The two platform files only
-orchestrate (order, caches, services, reports). They call the same `ci:*` scripts, so they stay
+orchestrate (order, caches, services, reports). They call the same scripts, so they stay
 equivalent and cannot drift, and every gate runs on a laptop with the same command.
 
 ## Where each file goes
@@ -20,10 +20,10 @@ equivalent and cannot drift, and every gate runs on a laptop with the same comma
 | `vitest.config.ts` | `vitest.config.ts` | `unit` and `integration` projects; what is measured and the thresholds are read from `coverage` in `ddd-ts-kit.config.json` (`governedCoverage` of `@ddd-ts-kit/testing/coverage`), per context and layer |
 | `lefthook.yml` | `lefthook.yml` | git hooks |
 | `commitlint.config.mjs` | `commitlint.config.mjs` | conventional commits, shared by the hook and both CI title checks |
-| `renovate.json` | `renovate.json` | dependency updates, on either platform; it extends `helpers:pinGitHubActionDigests`, so the actions of the GitHub workflows stay pinned by the digest of a commit, with the tag in a comment; the preset matches no file in a project without GitHub workflows (`--ci gitlab`) and is inert there. This repository's Dependabot scans `.github/` only, so a test of the CLI fails when an action used by both this repository's workflows and these files has another digest or tag, until the templates and sources follow |
-| `package-scripts.json` | merged into `package.json` | the `ci:*` scripts and the dev dependencies they need. In a project `ci:arch:graph` is `npm run depcruise`, that is `ddd-ts-kit depcruise-config --check && depcruise src --config .dependency-cruiser.cjs`; this file still names `depcruise-config.mjs` |
+| `renovate.json` | `renovate.json` | dependency updates, on either platform, written when the project has a GitLab pipeline or with `--ci-updates renovate`; it extends `helpers:pinGitHubActionDigests`, so the actions of the GitHub workflows stay pinned by the digest of a commit, with the tag in a comment; the preset matches no file in a project without GitHub workflows (`--ci gitlab`) and is inert there. This repository's Dependabot scans `.github/` only, so a test of the CLI fails when an action used by both this repository's workflows and these files has another digest or tag, until the templates and sources follow |
+| `package-scripts.json` | merged into `package.json` | the scripts of the gates and the dev dependencies they need: one script per gate, called by `verify` and by the pipeline alike, and a `ci:*` one where the command of the pipeline differs (`ci:test:unit`, `ci:test:integration`, `ci:test:e2e`, `ci:docs`, `ci:build`, `ci:audit`). In a project `depcruise` is `ddd-ts-kit depcruise-config --check && depcruise src --config .dependency-cruiser.cjs`; this file still names `depcruise-config.mjs` |
 | `github/workflows/*.yml` | `.github/workflows/` | `ci.yml`, `pr-title.yml` and `copilot-setup-steps.yml` (the environment of the Copilot cloud agent); `codeql.yml` with `--ci-extras codeql` only; `claude-review.yml` and `claude-triage.yml` with `--ci-extras claude-review` and `claude-triage` only; `intent-to-spec.yml` with `--ci-extras intent-to-spec` only (the headless design pass of the story skill on each intent a merge accepts, see the [story workflow](../docs/guides/story-workflow.md)). `ci.yml` here is the default: the CLI's template adds the dependency review step under `--ci-extras dependency-review` |
-| `github/dependabot.yml` | `.github/dependabot.yml` | GitHub-native alternative to Renovate |
+| `github/dependabot.yml` | `.github/dependabot.yml` | dependency updates by the robot of GitHub, written when the pipeline is GitHub alone (`--ci github`) and `--ci-updates renovate` is not asked: a project gets one robot, never both |
 | `github/branch-protection.md` | read once | the settings that make the workflow binding |
 | `gitlab/.gitlab-ci.yml` | `.gitlab-ci.yml` | the same pipeline for GitLab, without the opt-in templates of GitLab's scanners (`--ci-extras gitlab-sast,...` adds them). The installed file writes the architecture report with `ddd-ts-kit check --format gitlab`; the file here still converts a JSON report in two steps |
 | `gitlab/claude-review.gitlab-ci.yml` | `.gitlab/claude-review.gitlab-ci.yml` | with `--ci-extras claude-review` or `claude-triage` only: the two jobs that run Claude Code headless, included by `.gitlab-ci.yml`; the file here holds both, the CLI's template writes the ones asked for |
@@ -40,12 +40,12 @@ not a benchmark.
 
 | Order | Gate | Script | Catches | Cost |
 |---|---|---|---|---|
-| 1 | typecheck | `ci:typecheck` | everything the compiler knows, with the native TypeScript 7 | 0.4 s |
-| 1 | lint | `ci:lint` | layer and context imports, purity of the inner layers, stepdown order, function and file size, layout, comments, escape hatches, aggregate and value object shape, handler shape, ports and declarations, access control, events, jobs; typescript-eslint strict with types | 4.5 s |
-| 1 | format | `ci:format` (in the lint job) | a file that is not laid out the way the formatter prints it: Biome, line width 120 | 0.2 s |
-| 1 | architecture | `ci:arch:check` | the tree, `CONTEXT.md`, the glossary, names, required specs and builders, event declarations, the declarations barrel, where adapters are bound, the config and its deviations | 0.3 s |
-| 1 | architecture | `ci:arch:graph` | a `.dependency-cruiser.cjs` that no longer matches the config, then the resolved import graph: the same layer and context rules through barrels, cycles, orphans, dev dependencies and test files imported by production code, undeclared packages | 0.8 s |
-| 1 | dead code | `ci:deadcode` | unused files, exports, types and dependencies | 0.6 s |
+| 1 | typecheck | `typecheck` | everything the compiler knows, with the native TypeScript 7 | 0.4 s |
+| 1 | lint | `lint` | layer and context imports, purity of the inner layers, stepdown order, function and file size, layout, comments, escape hatches, aggregate and value object shape, handler shape, ports and declarations, access control, events, jobs; typescript-eslint strict with types | 4.5 s |
+| 1 | format | `format:check` (in the lint job) | a file that is not laid out the way the formatter prints it: Biome, line width 120 | 0.2 s |
+| 1 | architecture | `check:arch` | the tree, `CONTEXT.md`, the glossary, names, required specs and builders, event declarations, the declarations barrel, where adapters are bound, the config and its deviations | 0.3 s |
+| 1 | architecture | `depcruise` | a `.dependency-cruiser.cjs` that no longer matches the config, then the resolved import graph: the same layer and context rules through barrels, cycles, orphans, dev dependencies and test files imported by production code, undeclared packages | 0.8 s |
+| 1 | dead code | `deadcode` | unused files, exports, types and dependencies | 0.6 s |
 | 2 | unit tests | `ci:test:unit` | behaviour of the domain, the application and the routes; coverage thresholds of these three layers, per context (`--mode unit`); each spec file held to the time budget of its level | seconds |
 | 3 | integration tests | `ci:test:integration` | adapters against a real PostgreSQL; coverage threshold of `infrastructure/`, per context (`--mode integration`) | tens of seconds |
 | 4 | end-to-end tests | `ci:test:e2e` | the whole application through HTTP and the event bus | tens of seconds |
@@ -121,7 +121,7 @@ fails the commit instead of skipping the checks.
 | pre-commit | `ddd-ts-kit check` | staged sources under `src/` |
 | pre-commit | `ddd-ts-kit check --commit-size --staged` | the index: advice on the size of the commit, never a refusal |
 | pre-commit | `secrets`: `gitleaks git --pre-commit --staged --redact --no-banner` when the `gitleaks` binary is on the path (`gitleaks protect --staged` before 8.19) | the staged changes: a secret refuses the commit before it exists. Without the binary the job prints one line saying the staged changes are not scanned here, and passes: the `secrets` job of the pipeline scans the whole history anyway. After the AI-native SDLC playbook of Anthropic ([PDF](https://cdn.prod.website-files.com/6889473510b50328dbb70ae6/6aba736348bdf4f08183f463_AI%20Native%20SDLC%20Playbook_designv2%20(1).pdf)): a credential is kept out of the diff at the commit, not found in CI |
-| pre-push | `ci:typecheck`, `ci:test:unit` | the project |
+| pre-push | `typecheck`, `ci:test:unit` | the project |
 | pre-push | `ddd-ts-kit verify-merge --warn` | the merges since the trunk: what each lost, shown without blocking in this version; silent without a merge |
 | commit-msg | `commitlint` | the message |
 
@@ -136,10 +136,10 @@ title check (GitLab) run: with squash merges the title becomes the commit on the
 | Redundant runs | `concurrency` with `cancel-in-progress` | `workflow: auto_cancel: on_new_commit: interruptible`, `default: interruptible: true` |
 | Install and cache | `setup-node` with `cache: npm`, `npm ci` in each job | `.npm/` cache keyed on `package-lock.json`, written by `install`, read by the others |
 | Fast DAG | `needs:` between jobs | `needs:` between jobs, stages for the gate |
-| Typecheck, dead code, docs, audit, build | `npm run ci:*` | the same scripts |
+| Typecheck, dead code, docs, audit, build | `npm run typecheck`, `deadcode`, `ci:docs`, `ci:audit`, `ci:build` | the same scripts |
 | Lint report | annotations from the problem matcher of `setup-node` | `-- --format gitlab` (eslint-formatter-gitlab) into `artifacts:reports:codequality` |
 | Lint cache | `actions/cache/restore` on a pull request, `actions/cache/save` on the default branch and the night, keyed by the lockfile and the lint config | a second `cache:` entry of the lint job, `policy: pull` on a merge request and `pull-push` on the default branch (`LINT_CACHE_POLICY`, set by the workflow rules) |
-| Architecture report | `ci:arch:check -- --format github` annotations | `ci:arch:check -- --format gitlab` into `artifacts:reports:codequality`, in one step (the file of this directory still runs `--format json`, then `arch-to-codequality.mjs`) |
+| Architecture report | `check:arch -- --format github` annotations | `check:arch -- --format gitlab` into `artifacts:reports:codequality`, in one step (the file of this directory still runs `--format json`, then `arch-to-codequality.mjs`) |
 | Test reports | the GitHub Actions reporter of Vitest; coverage as an artifact | `-- --reporter=junit` into `artifacts:reports:junit`; `coverage:` regex; Cobertura into `artifacts:reports:coverage_report` |
 | PostgreSQL | `services: postgres`, reached on `localhost` | `services:` with the alias `postgres` |
 | Secrets | the gitleaks image through `docker run`, full history | the same image as the job image, `GIT_DEPTH: 0` |
@@ -147,7 +147,7 @@ title check (GitLab) run: with squash merges the title becomes the commit on the
 | Title check | `pr-title.yml`: commitlint on the pull request title | `merge-request-title` job: commitlint on `CI_MERGE_REQUEST_TITLE`, Draft prefix removed |
 | Gate | `gate` job, `if: always()`, fails unless every needed job succeeded | `gate` job alone in the last stage |
 | Making it binding | `github/branch-protection.md`: `gate` as required check | `gitlab/merge-request-settings.md`: pipelines must succeed |
-| Dependency updates | `renovate.json` or `dependabot.yml` | `renovate.json` |
+| Dependency updates | `dependabot.yml`, or `renovate.json` with `--ci-updates renovate` or `--ci both`: one of the two | `renovate.json` |
 
 The only step that is not an npm script is the image build: the builder is the platform's.
 Report formats are the only arguments the YAML adds to a script.
@@ -208,7 +208,7 @@ On one platform only, whatever the plan:
 
 | Platform | Piece | Note |
 |---|---|---|
-| GitHub | Dependabot | Renovate covers both platforms; keep one of the two |
+| GitHub | Dependabot | Renovate covers both platforms; `init` writes one of the two (`--ci-updates`) |
 | GitHub | a required check per job | GitLab requires the pipeline as a whole |
 | GitLab | Code Quality, JUnit and coverage widgets in the merge request | every tier; the inline view of Code Quality needs Ultimate |
 | GitLab | push rules for commit messages | Premium and Ultimate; the hook and the title check hold the rule elsewhere |

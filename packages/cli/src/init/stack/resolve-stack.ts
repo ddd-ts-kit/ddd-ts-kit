@@ -39,6 +39,7 @@ import { choose } from './choose';
 import { refuseUnusedNoOutbox } from './refuse-unused-no-outbox';
 import { recordedOptions } from './recorded-options';
 import { resolveCiExtras } from './resolve-ci-extras';
+import { resolveCiUpdates } from './resolve-ci-updates';
 import { resolvePersistence } from './resolve-persistence';
 import { resolveOperations } from './resolve-operations';
 import { resolvePersonalData } from './resolve-personal-data';
@@ -59,6 +60,9 @@ export type { StackOptions } from './stack-options';
 export function resolveStack(root: string, options: StackOptions): Config {
   const recorded = recordedConfig(root, options.force);
 
+  // Read before anything is kept or written: a robot no choice names is refused, as a value of the stack is.
+  resolveCiUpdates(options.ciUpdates, recorded);
+
   if (recorded !== undefined && !options.force) {
     refuseUnknownChoices(recorded, options);
 
@@ -75,7 +79,12 @@ export function resolveStack(root: string, options: StackOptions): Config {
   const stack = { ...fresh.stack, events };
 
   refuseUnusedNoOutbox(options.allowNoOutbox, stack);
-  const ci = { extras: resolveCiExtras(options.ciExtras, recorded, stack.ci) };
+
+  const ci = {
+    extras: resolveCiExtras(options.ciExtras, recorded, stack.ci),
+    updates: resolveCiUpdates(options.ciUpdates, recorded, stack.ci),
+  };
+
   const config = supportedAlias({ ...(recorded ?? fresh), importAlias, importExtension, stack, ci });
 
   return {

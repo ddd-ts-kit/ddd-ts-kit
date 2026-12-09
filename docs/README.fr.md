@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:38884a7f408d2c58 -->
+<!-- translation-of: README.md sha256:2c02e306f9b7fd9e -->
 
 # Documentation
 
@@ -51,6 +51,7 @@ détaille chaque commande.
 | [Un changement du plugin est essayé avant d'être gardé](adr/0010-a-change-of-the-plugin-is-trialled-before-it-is-kept.fr.md) | comment un *skill* ou un agent est essayé dans de vraies sessions, avant contre après, et ce que les premiers essais ont tranché |
 | [Le chef d'orchestre prépare une ligne avant que son agent ne démarre](adr/0011-the-conductor-prepares-a-row-before-its-worker-starts.fr.md) | `prepare-row` contre un périmètre élargi pour l'agent, mesuré sur l'exemple, et ce qui le renverserait |
 | [Le plan d'une story dans un fichier à lui](adr/0012-the-plan-of-a-story-in-a-file-of-its-own.fr.md) | les lignes de chaque story dans `docs/architecture/slices/<code>.md`, archivées par `story-check --archive` ; mesuré sur l'exemple : les lignes lues, et la fusion de deux stories |
+| [Ce dont une seule situation a besoin sort du corps d'une *skill*](adr/0013-what-one-situation-needs-leaves-the-body-of-a-skill.fr.md) | les trois corps que charge un chef d'orchestre, allégés et tenus sous un plafond ; essayé avant contre après : les faits gardés, les fichiers lus, les jetons |
 | [Pipeline](../pipeline/README.md) | les portes de qualité, les *hooks* git, GitHub et GitLab côte à côte |
 | README des packages sous [`packages/`](../packages) | ce que fait chaque *package*, ses limites et ce qui a été vérifié |
 

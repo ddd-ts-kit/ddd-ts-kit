@@ -1,5 +1,5 @@
 [English](quality-baseline.md) · **Français**
-<!-- translation-of: quality-baseline.md sha256:5e36bf297e719cc6 -->
+<!-- translation-of: quality-baseline.md sha256:51a199aa6eda83bd -->
 
 # Base de qualité
 
@@ -25,7 +25,9 @@ commandes ; la comparaison des analyseurs d'architecture est dans
 
 `npm run verify` les enchaîne tous, dans cet ordre : types, lint, format, chaque *spec* avec les
 seuils de couverture, *specs* de bout en bout, architecture, graphe, code mort, documents générés.
-Le *pipeline* lance les mêmes scripts sous leurs noms `ci:*`, sur GitHub Actions et sur GitLab CI.
+Le *pipeline* lance les mêmes scripts sur GitHub Actions et sur GitLab CI, et un script `ci:*` là
+où sa commande diffère (les tests répartis par niveau, les documents comparés à partir du build du
+*job*).
 La liste est écrite une seule fois, dans la CLI (`BASELINE`,
 `packages/cli/src/init/manifest/baseline.ts`) : `verify` est construit à partir d'elle et un test
 de la CLI tient les deux *pipelines*, pour plusieurs *stacks* et pour l'application d'exemple, à
@@ -123,17 +125,17 @@ Lu dans les fichiers le 2026-10-13. « kit » est ce dépôt, « exemple » est 
 « projet » est ce que génère `init`, sur chaque *stack*. Les portes les moins coûteuses tournent
 d'abord et sur ce qui a changé ; les plus larges tournent plus tard, sur tous les fichiers :
 
-![Cinq moments de gauche à droite : à chaque écriture, le hook d'éditeur lance ddd-ts-kit check sur le fichier ; à un commit, lefthook lance ESLint, le formateur et ddd-ts-kit check sur les fichiers indexés, la taille du commit et commitlint ; à un push, la vérification des types et les specs unitaires ; npm run verify enchaîne les neuf portes ; le pipeline les lance sous leurs noms ci, avec le build de production](../assets/diagrams/quality-baseline-when-gates-run.fr.svg)
+![Cinq moments de gauche à droite : à chaque écriture, le hook d'éditeur lance ddd-ts-kit check sur le fichier ; à un commit, lefthook lance ESLint, le formateur et ddd-ts-kit check sur les fichiers indexés, la taille du commit et commitlint ; à un push, la vérification des types et les specs unitaires ; npm run verify enchaîne les neuf portes ; le pipeline lance les mêmes scripts, les tests et les documents sous leurs noms ci, avec le build de production](../assets/diagrams/quality-baseline-when-gates-run.fr.svg)
 
 | Porte | `verify` | *Pipeline* GitHub et GitLab | *Hooks* |
 |---|---|---|---|
-| vérification des types, sources | kit `ci:typecheck` (le build, puis les exemples vérifiés de la documentation) ; exemple et projet `typecheck` | kit, exemple, projet : `ci:typecheck` | avant un *push* |
+| vérification des types, sources | kit `ci:typecheck` (le build, puis les exemples vérifiés de la documentation) ; exemple et projet `typecheck` | kit `ci:typecheck` ; exemple et projet `typecheck` | avant un *push* |
 | vérification des types, tests | kit `typecheck:tests` (chaque *package*, par `ci:typecheck`) ; exemple et projet : `tsconfig.json` inclut `test/` et les *specs* | même script | avant un *push* |
-| lint | kit `ci:lint` ; exemple et projet `lint`, chacun avec le cache d'ESLint indexé par contenu, abandonné quand les règles telles qu'installées ou la config ont changé | `ci:lint`, le cache écrit par la branche par défaut et restauré par une *pull request* | fichiers indexés, avant un *commit* |
-| format | kit `ci:format` ; exemple et projet `format:check` | `ci:format`, dans le *job* de lint | fichiers indexés, avant un *commit* |
-| code mort | kit `ci:deadcode` ; exemple et projet `deadcode` | `ci:deadcode` | non |
-| graphe des dépendances | kit `depcruise` (dans `ci:arch`) ; exemple et projet `depcruise` | kit `ci:arch` ; exemple et projet `ci:arch:graph` | non |
-| architecture | kit `check:self`, les *fixtures* de chaque règle, et les tests des *hooks* du plugin, tenus à 100 % de leurs lignes, branches et fonctions (`test:plugin`, dans `ci:arch`) ; exemple et projet `check:arch` | kit `ci:arch` ; exemple et projet `ci:arch:check` | projet et exemple : fichiers indexés, avant un *commit* ; à chaque écriture par le *hook* d'éditeur |
+| lint | kit `ci:lint` ; exemple et projet `lint`, chacun avec le cache d'ESLint indexé par contenu, abandonné quand les règles telles qu'installées ou la config ont changé | kit `ci:lint` ; exemple et projet `lint`, le cache écrit par la branche par défaut et restauré par une *pull request* | fichiers indexés, avant un *commit* |
+| format | kit `ci:format` ; exemple et projet `format:check` | kit `ci:format` ; exemple et projet `format:check`, dans le *job* de lint | fichiers indexés, avant un *commit* |
+| code mort | kit `ci:deadcode` ; exemple et projet `deadcode` | kit `ci:deadcode` ; exemple et projet `deadcode` | non |
+| graphe des dépendances | kit `depcruise` (dans `ci:arch`) ; exemple et projet `depcruise` | kit `ci:arch` ; exemple et projet `depcruise` | non |
+| architecture | kit `check:self`, les *fixtures* de chaque règle, et les tests des *hooks* du plugin, tenus à 100 % de leurs lignes, branches et fonctions (`test:plugin`, dans `ci:arch`) ; exemple et projet `check:arch` | kit `ci:arch` ; exemple et projet `check:arch` | projet et exemple : fichiers indexés, avant un *commit* ; à chaque écriture par le *hook* d'éditeur |
 | familles à parité | kit `check:parity` : les quatre ORM, les brokers et les loggers offrent les mêmes options et exécutent leurs contrats avec les mêmes capacités, ou `pipeline/monorepo/families.mjs` dit pourquoi non (dans `ci:arch`) | kit `ci:arch` | non |
 | migrations sur un vrai PostgreSQL | kit `ci:test:migrations` : un projet avec un journal d'audit sur chacun des quatre ORM, installé pour de vrai, exécute telles quelles les lignes de base de données de son README depuis une base vide (`DATABASE_URL` dans `.env` seulement, le garde d'audit ajouté), exécute ses *specs* de bout en bout deux fois en même temps sur ce serveur pendant que la base migrée contient 80 Mo de lignes, chaque fichier sur une copie de ses tables, vidées, sans en laisser aucune, une exécution pour laquelle le serveur n'a pas de connexion étant refusée avec ses nombres, trois fichiers sur 19 *workers* recevant les connexions de trois, une fois de plus sous Jest, amène une seconde table avec `db:generate` et `db:migrate`, construit une base neuve à partir des seules migrations et passe chaque porte ; le support de ces exécutions est aussi appelé comme le font une mise en place globale et un fichier de *spec* (`test-databases-*.spec.ts`) : une base qui contient des lignes, des tables que le projet garde ou qu'un autre rôle possède, un rôle à qui il reste peu de connexions, les bases d'une exécution morte et d'une exécution qui vit, une session que le serveur termine | le job `migrations` la nuit, à la demande et sur la pull request d'une release, et la release | non |
 | paires de valeurs de capacité | kit `ci:test:pairwise` : des *stacks* choisies pour faire rencontrer chaque valeur d'un flag de capacité à chaque valeur de tous les autres qu'`init` accepte (`test/support/pairwise.ts`), générées entières et typées ; l'exécution unitaire prouve que toutes les paires sont rencontrées | le job `pairwise` la nuit et sur la pull request d'une release, et la release | non |
@@ -154,7 +156,7 @@ lancent jamais la couverture avant un *commit*.
 
 ## Un avertissement fait échouer le lint
 
-Dans un projet généré et dans l'application d'exemple, `lint` et `ci:lint` lancent
+Dans un projet généré et dans l'application d'exemple, `lint` lance
 `ddd-ts-kit lint`, l'ESLint du projet (ses motifs, `--format` et `--fix` comme ESLint les prend) :
 un seul avertissement fait échouer `npm run lint`, `verify` et le *job* de lint du *pipeline*,
 comme une erreur. Le *preset* garde ses avertissements comme
@@ -175,7 +177,7 @@ l'arrêtent.
 
 Un projet fait par une version antérieure garde ses propres scripts : `init` ajoute un script
 qui manque au projet et laisse celui qu'il a, avec une note qui dit ce que le kit attend, et
-`npx ddd-ts-kit doctor` liste `lint` et `ci:lint` comme écrits autrement, ce sur quoi
+`npx ddd-ts-kit doctor` liste `lint` comme écrit autrement, ce sur quoi
 `doctor --strict` n'échoue pas. Son lint reste tel qu'il était jusqu'à ce qu'il prenne les
 nouveaux scripts : `npx ddd-ts-kit init --force` (qui écrit chaque fichier et chaque script du
 kit par-dessus ceux du projet), ou les deux scripts réglés à la main sur `ddd-ts-kit lint`. Avant

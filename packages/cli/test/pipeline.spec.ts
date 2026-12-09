@@ -79,8 +79,8 @@ describe('pipeline templates', () => {
 
   it('the GitLab pipeline differs only by the architecture report, which the checker now writes itself, by the line that installs pnpm and by the one that generates the Prisma client', () => {
     const expected = source('gitlab/.gitlab-ci.yml').replace(
-      '    - npm run --silent ci:arch:check -- --format json > reports/arch.json || true\n    - node .gitlab/arch-to-codequality.mjs reports/arch.json reports/gl-code-quality-arch.json\n',
-      '    - npm run --silent ci:arch:check -- --format gitlab > reports/gl-code-quality-arch.json\n',
+      '    - npm run --silent check:arch -- --format json > reports/arch.json || true\n    - node .gitlab/arch-to-codequality.mjs reports/arch.json reports/gl-code-quality-arch.json\n',
+      '    - npm run --silent check:arch -- --format gitlab > reports/gl-code-quality-arch.json\n',
     );
 
     expect(expected).not.toBe(source('gitlab/.gitlab-ci.yml'));
@@ -137,7 +137,7 @@ describe('pipeline templates', () => {
     // The documents are compared from the build the step before made: the pipeline of a project builds once.
     expect(textsAt(manifest, 'scripts')).toMatchObject({
       ...textsAt(shipped, 'scripts'),
-      'ci:arch:graph': 'npm run depcruise',
+      depcruise: 'ddd-ts-kit depcruise-config --check && depcruise src --config .dependency-cruiser.cjs',
       'ci:docs':
         'ddd-ts-kit docs --check && node dist/scripts/openapi.js --check && node dist/scripts/events.js --check',
     });
@@ -233,9 +233,11 @@ describe('init --ci', () => {
     '.github/workflows/copilot-setup-steps.yml',
     '.github/actions/setup/action.yml',
     '.github/scripts/start-postgres.sh',
-    '.github/dependabot.yml',
     '.github/branch-protection.md',
   ];
+
+  const DEPENDABOT = '.github/dependabot.yml';
+  const RENOVATE = 'renovate.json';
 
   const GITLAB = ['.gitlab-ci.yml', '.gitlab/merge-request-settings.md'];
 
@@ -252,7 +254,7 @@ describe('init --ci', () => {
     ['github', GITHUB, GITLAB],
     ['gitlab', GITLAB, GITHUB],
     ['both', [...GITHUB, ...GITLAB], []],
-    ['none', [], [...GITHUB, ...GITLAB, 'renovate.json']],
+    ['none', [], [...GITHUB, ...GITLAB]],
   ])('%s installs its pipeline and nothing of the other', (ci, present, absent) => {
     const root = initProject('--ci', ci);
     const usesGitlab = ci === 'gitlab' || ci === 'both';
@@ -265,7 +267,9 @@ describe('init --ci', () => {
       expect(exists(root, file), file).toBe(false);
     }
 
-    expect(exists(root, 'renovate.json')).toBe(ci !== 'none');
+    // One robot updates the dependencies: the one of GitHub where the pipeline is GitHub alone, Renovate anywhere else.
+    expect(exists(root, DEPENDABOT)).toBe(ci === 'github');
+    expect(exists(root, RENOVATE)).toBe(ci === 'gitlab' || ci === 'both');
     expect('eslint-formatter-gitlab' in textsAt(readJson(root, 'package.json'), 'devDependencies')).toBe(usesGitlab);
     expect(read(root, 'knip.json').includes('eslint-formatter-gitlab')).toBe(usesGitlab);
     expect(readJson(root, 'ddd-ts-kit.config.json')).toMatchObject({ stack: { ci, docsUi: 'swagger' } });
@@ -275,7 +279,7 @@ describe('init --ci', () => {
     const root = initProject('--docs-ui', 'redoc', '--package-manager', 'npm');
 
     expect(readJson(root, 'ddd-ts-kit.config.json')).toMatchObject({ stack: { ci: 'github', docsUi: 'redoc' } });
-    expect(read(root, '.github/workflows/ci.yml')).toContain('npm run ci:arch:check -- --format github');
+    expect(read(root, '.github/workflows/ci.yml')).toContain('npm run check:arch -- --format github');
   });
 
   it('writes no threshold in the runner config: vitest and jest read them from the config file', () => {
@@ -327,12 +331,12 @@ describe('pipeline mutation reading', () => {
 
 describe('the bots that update dependencies', () => {
   it('wait a week for a release of every ecosystem, and pin the digest of every image', () => {
-    const root = initProject('--ci', 'github');
-    const dependabot = read(root, '.github/dependabot.yml');
+    const dependabot = read(initProject('--ci', 'github'), '.github/dependabot.yml');
     const ecosystems = dependabot.split('package-ecosystem:').length - 1;
+    const renovate = readJson(initProject('--ci', 'github', '--ci-updates', 'renovate'), 'renovate.json');
 
     expect(ecosystems).toBe(3);
     expect(dependabot.split('cooldown:\n      default-days: 7\n').length - 1).toBe(ecosystems);
-    expect(jsonAt(readJson(root, 'renovate.json'), 'extends')).toContain('docker:pinDigests');
+    expect(jsonAt(renovate, 'extends')).toContain('docker:pinDigests');
   });
 });

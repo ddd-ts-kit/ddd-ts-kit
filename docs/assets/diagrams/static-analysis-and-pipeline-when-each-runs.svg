@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
   <title id="title">When each analyzer runs, from a file write to the merge</title>
-  <desc id="desc">Five moments. After each file write, the editor hook of a coding agent runs ddd-ts-kit check-file on that file. Before a commit, lefthook runs ESLint, the Biome format check and ddd-ts-kit check on the staged files, the advisory commit size check, and commitlint on the message. Before a push, the type check and the unit tests. On a pull or merge request, GitHub Actions or GitLab CI run the same ci scripts: type check, format, lint, the architecture check and the dependency graph, dead code, the tests, the build, the documents, the audit and gitleaks. One gate job, or pipelines must succeed, makes it binding at the merge. The feedback is faster on the left, the coverage wider on the right.</desc>
+  <desc id="desc">Five moments. After each file write, the editor hook of a coding agent runs ddd-ts-kit check-file on that file. Before a commit, lefthook runs ESLint, the Biome format check and ddd-ts-kit check on the staged files, the advisory commit size check, and commitlint on the message. Before a push, the type check and the unit tests. On a pull or merge request, GitHub Actions or GitLab CI run the same scripts: type check, format, lint, the architecture check and the dependency graph, dead code, the tests, the build, the documents, the audit and gitleaks. One gate job, or pipelines must succeed, makes it binding at the merge. The feedback is faster on the left, the coverage wider on the right.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#3d4449"/>
@@ -47,13 +47,13 @@
   <text x="222" y="328" font-size="13" fill="#1f2328">commitlint</text>
   <rect x="392" y="156" width="176" height="226" rx="10" fill="#ffffff" stroke="#5f6b73" stroke-width="1.5"/>
   <text x="406" y="180" font-size="13" font-weight="600" fill="#1f2328">pre-push:</text>
-  <text x="406" y="200" font-size="13" fill="#1f2328">npm run ci:typecheck</text>
+  <text x="406" y="200" font-size="13" fill="#1f2328">npm run typecheck</text>
   <text x="406" y="220" font-size="13" fill="#1f2328">npm run ci:test:unit</text>
   <rect x="592" y="156" width="176" height="226" rx="10" fill="#ffffff" stroke="#5f6b73" stroke-width="1.5"/>
-  <text x="606" y="180" font-size="13" font-weight="600" fill="#1f2328">the same ci:* scripts:</text>
+  <text x="606" y="180" font-size="13" font-weight="600" fill="#1f2328">the same scripts:</text>
   <text x="606" y="200" font-size="13" fill="#1f2328">typecheck, format, lint</text>
-  <text x="606" y="220" font-size="13" fill="#1f2328">arch:check (checker)</text>
-  <text x="606" y="240" font-size="13" fill="#1f2328">arch:graph</text>
+  <text x="606" y="220" font-size="13" fill="#1f2328">check:arch (checker)</text>
+  <text x="606" y="240" font-size="13" fill="#1f2328">depcruise</text>
   <text x="606" y="260" font-size="13" fill="#1f2328">(dependency-cruiser)</text>
   <text x="606" y="280" font-size="13" fill="#1f2328">deadcode (knip)</text>
   <text x="606" y="300" font-size="13" fill="#1f2328">unit, integration, e2e</text>

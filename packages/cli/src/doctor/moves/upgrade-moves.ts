@@ -1,3 +1,4 @@
+import { aliasScripts } from './alias-scripts';
 import { concurrencyErrorReason } from './concurrency-error-reason';
 import { contractOptions } from './contract-options';
 import { formerEventConstructor } from './former-event-constructor';
@@ -12,6 +13,7 @@ import { loadedVersion } from './rewrites/loaded-version';
 import { recordedEvents } from './rewrites/recorded-events';
 import { testSetupFiles } from './test-setup-files';
 import { unboundAuthorizer } from './unbound-authorizer';
+import { twoUpdateRobots } from './two-update-robots';
 import type { UpgradeMove } from './upgrade-move';
 import { valueObjectProps } from './value-object-props';
 import { verifyAffectedScript } from './verify-affected-script';
@@ -244,5 +246,23 @@ export const UPGRADE_MOVES: readonly UpgradeMove[] = [
     toMove:
       'add `.idea/` (and any other untracked folder of your tools) to `.gitignore`, so that `verify:affected` keeps to the contexts a correction reaches: an untracked file git does not ignore makes it run every spec',
     places: ignoredIdeFolder,
+  },
+  {
+    name: 'alias-scripts',
+    version: '0.127.0',
+    line: 'remove the scripts `ci:typecheck`, `ci:lint`, `ci:format`, `ci:arch:check`, `ci:arch:graph` and `ci:deadcode` from `package.json`',
+    compiles: true,
+    toMove:
+      'remove the scripts `ci:typecheck`, `ci:lint`, `ci:format`, `ci:arch:check`, `ci:arch:graph` and `ci:deadcode` from `package.json`, and call the script each one ran wherever a pipeline, a hook or another script names it: `typecheck`, `lint`, `format:check`, `check:arch`, `depcruise` and `deadcode`',
+    places: aliasScripts,
+  },
+  {
+    name: 'two-update-robots',
+    version: '0.127.0',
+    line: 'a project that holds both `renovate.json` and `.github/dependabot.yml` keeps one and deletes the other',
+    compiles: true,
+    toMove:
+      'a project that holds both `renovate.json` and `.github/dependabot.yml` keeps one and deletes the other: two robots open the same updates twice. The file named is the one `init` no longer writes for this pipeline. With a GitHub pipeline alone, a team that follows Renovate deletes `.github/dependabot.yml` instead and records `"ci": { "updates": "renovate" }` in `ddd-ts-kit.config.json`; with a GitLab pipeline (`gitlab`, `both`) Renovate is the one to keep, since `init --force` writes `renovate.json` again',
+    places: twoUpdateRobots,
   },
 ];

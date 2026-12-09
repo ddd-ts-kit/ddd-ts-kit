@@ -1,12 +1,12 @@
 import type { OpenInArchive, Progress, RemainingCount, SlicesProgress, StatusRow, UnclosedStory } from './progress';
+import { METHODOLOGY_URL } from '../methodology-url';
 import { namedPlan } from './plan-files/named-plan';
 import { SLICE_STATUS } from './slice';
 
 const STATUS_ORDER: readonly string[] = [SLICE_STATUS.inProgress, SLICE_STATUS.todo, SLICE_STATUS.done];
 
 /** Said when the project keeps no plan: where the recommended path starts. */
-const NO_PLAN =
-  'no docs/architecture/plan.md with a `Next:` line. The recommended path starts with step 1, discover the domain, before any code: `/ddd-ts-kit:start` conducts the steps and writes the plan (docs/guides/methodology.md of ddd-ts-kit)';
+const NO_PLAN = `no docs/architecture/plan.md with a \`Next:\` line. The recommended path starts with step 1, discover the domain, before any code: \`/ddd-ts-kit:start\` conducts the steps and writes the plan (${METHODOLOGY_URL})`;
 
 /** `status` for a reader: the next step, the slices that are not done by status, the count by owner, what is left to fill. */
 export function formatProgress(progress: Progress): string {

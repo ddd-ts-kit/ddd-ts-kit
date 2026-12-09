@@ -1,7 +1,7 @@
 import { readTemplate } from '../../templating';
 import { isRecord } from '../is-record';
 
-/** The `ci:*` scripts and the analyzers they need, as the pipeline ships them. */
+/** The scripts of the gates and the analyzers they need, as the pipeline ships them. */
 export interface PipelineManifest {
   readonly scripts: Record<string, string>;
   readonly devDependencies: Record<string, string>;
