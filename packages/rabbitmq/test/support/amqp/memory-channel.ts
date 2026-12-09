@@ -132,8 +132,12 @@ export class MemoryChannel extends DeclaringChannel implements ConfirmChannel, C
     return { consumerTag: tag };
   }
 
-  /** Answered by the broker on the next turn, as a round trip: a message already on its way still reaches the consumer. */
-  async cancel(consumerTag: string): Promise<Replies.Empty> {
+  /**
+   * Answered by the broker on the next turn, as a round trip: a message already on its way still
+   * reaches the consumer. The reply names the tag, as `basic.cancel-ok` does: amqplib types it so
+   * from 2.4, and an empty reply, its type before, accepts it.
+   */
+  async cancel(consumerTag: string): Promise<Replies.Consume> {
     this.ensureOpen();
     await new Promise((resolve) => setImmediate(resolve));
     const consumer = this.consumers.get(consumerTag);
@@ -142,7 +146,7 @@ export class MemoryChannel extends DeclaringChannel implements ConfirmChannel, C
       this.removeConsumer(consumer);
     }
 
-    return {};
+    return { consumerTag };
   }
 
   async get(queue: string, options: Options.Get = {}): Promise<GetMessage | false> {
