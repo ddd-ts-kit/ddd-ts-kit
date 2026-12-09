@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: milestone-reads-boundaries-first
+description: >-
+  Protects plugin/skills/plan-slices/SKILL.md, "Before planning the next milestone, run npx
+  ddd-ts-kit status --boundaries and read each signal with the owner": the signals are read, and
+  told, before a row of the milestone is written.
+tags: [plugin]
+context:
+  scaffold_script: fixture.sh

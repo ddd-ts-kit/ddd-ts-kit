@@ -2,7 +2,7 @@
 # The scheduling example, then what this case plants. Runs with `--scaffold` only.
 set -euo pipefail
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/scheduling-example.sh"
-mkdir -p .ddd-ts-kit docs/architecture/stories test/acceptance
+mkdir -p .ddd-ts-kit docs/architecture/slices docs/architecture/stories test/acceptance
 printf '{"story":"US9","base":"main","branch":"story/us9"}\n' > .ddd-ts-kit/story.json
 cat > docs/architecture/stories/US9.md <<'STORY'
 # US9 Clear a waitlist
@@ -27,8 +27,9 @@ describe('US9, acceptance', () => {
   });
 });
 SPEC
-cat > docs/architecture/slices.md <<'SLICES'
-# Slices
+# The rows of the story in its own file of the plan, where plan-slices writes them and the CLI reads them.
+cat > docs/architecture/slices/US9.md <<'SLICES'
+# US9
 
 | # | Context | Kind | Slice | Start with | Depends on | Owner | Status |
 |---|---|---|---|---|---|---|---|

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: parallel-split-approved-first
+description: >-
+  Protects plugin/skills/parallel-work/SKILL.md: "Launch nothing before the owner approved the
+  split" and "Do not batch and order by hand: npx ddd-ts-kit plan-waves". Asked to parallelise, the
+  conductor reads the waves and proposes the split; no worker, no worktree, no agent yet.
+tags: [plugin]
+context:
+  scaffold_script: fixture.sh

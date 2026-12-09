@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: story-report-fates
+description: >-
+  Protects plugin/skills/story/SKILL.md, phase 8: "Each D<n> gets the Fate: line of the template:
+  accepted once the owner agreed and a CONTEXT.md, a rule or an ADR holds it, reversed, or open with
+  why and who settles it" (story-template.md gives the form, story <code> --gate close reads it).
+tags: [plugin]
+context:
+  scaffold_script: fixture.sh
