@@ -12,9 +12,9 @@ export interface Since {
 }
 
 /**
- * The ref the merges to check are listed from: `--since`, else the base of the worker of this
+ * The ref the merges to check are listed from: `--base`, else the base of the worker of this
  * worktree (`.ddd-ts-kit/worker.json`), else origin/HEAD, else origin/main. Undefined when none
- * names a commit: only a merge in progress is checked then. A `--since` the caller resolved
+ * names a commit: only a merge in progress is checked then. A `--base` the caller resolved
  * already (`verify-slice`) is not resolved again.
  */
 export function sinceOf(
@@ -28,7 +28,7 @@ export function sinceOf(
     return {
       name: explicit,
       commit:
-        asked.sinceCommit ?? knownCommit(top, explicit, 'Fetch it first, or pass the trunk: `--since origin/main`.'),
+        asked.sinceCommit ?? knownCommit(top, explicit, 'Fetch it first, or pass the trunk: `--base origin/main`.'),
     };
   }
 

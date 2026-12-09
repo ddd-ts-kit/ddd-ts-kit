@@ -1,8 +1,10 @@
+import { storyFileOf } from '../acceptance/story-file-of';
 import { CliError } from '../cli-error';
 import { archiveStory } from '../story/archive-story';
 import { briefClosing } from '../story/brief-closing';
 import { formatStoryClosing } from '../story/format-story-closing';
 import { readStoryClosing } from '../story/read-story-closing';
+import { Workspace } from '../workspace';
 import { defineCommand } from './command';
 import { stdoutJson } from '../json/stdout-json';
 
@@ -32,7 +34,8 @@ export const storyCheckCommand = defineCommand({
 
     const read = readStoryClosing(args.projectRoot, story, args.flag('strict'));
     const archive = read.canClose && args.flag('archive') ? archiveStory(args.projectRoot, read.story) : undefined;
-    const closing = archive === undefined ? read : { ...read, archive };
+    const gate = gateOf(args.projectRoot, read.story);
+    const closing = { ...read, ...(archive === undefined ? {} : { archive }), ...(gate === undefined ? {} : { gate }) };
 
     const brief = args.flag('brief');
 
@@ -41,3 +44,10 @@ export const storyCheckCommand = defineCommand({
     return closing.canClose ? 0 : 1;
   },
 });
+
+/** The gate of the pull request of a story, `story --gate close`: none for a milestone, which has no specification. */
+function gateOf(root: string, story: string): string | undefined {
+  return storyFileOf(new Workspace(root, false), story) === undefined
+    ? undefined
+    : `npx ddd-ts-kit story ${story} --gate close`;
+}

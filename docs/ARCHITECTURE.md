@@ -377,7 +377,7 @@ the platform binds it at start-up. Why, and what each layer holds:
 | `test/no-mocks` | No `vi.mock`, `jest.mock`, `vi.fn`, `jest.fn`, `vi.spyOn`, `jest.spyOn` or mocking library in a context's `test/`. Use the fake of the port. The runner is read under an import alias too (`import { vi as mocks }`). Default severity `warn`. |
 | `test/builder-required` | An aggregate has a builder in `test/builders/`. Default severity `warn`. |
 | `test/helper-placed` | A file of a context's `test/unit/` or `test/integration/` is a spec (`*.spec.ts`, `*.test.ts`). A helper written among them is moved to the place of its kind: an arrangement several specs share to `test/worlds/*.world.ts`, test data to `test/builders/`, an in-memory port to `test/fakes/`. Default severity `warn`. |
-| `test/acceptance-black-box` | An acceptance spec (`test/acceptance/<story>.acceptance.spec.ts`) drives the application as a client does: it imports nothing from the source root but the builders of a context (`test/builders/`) and its `published-language/`. Its scenarios are written before the code of the story and assert what a client observes. Default severity `warn`. |
+| `test/acceptance-black-box` | An acceptance spec (`test/acceptance/<code>.acceptance.spec.ts`) drives the application as a client does: it imports nothing from the source root but the builders of a context (`test/builders/`) and its `published-language/`. Its scenarios are written before the code of the story and assert what a client observes. Default severity `warn`. |
 | `test/coverage-governed` | Coverage cannot be gamed by exclusion. The test runner config reads what it measures and its thresholds from the `coverage` key of `ddd-ts-kit.config.json` through `governedCoverage` (`governedJestCoverage` under jest) of `@ddd-ts-kit/testing/coverage`: the four layers of every context, the files no spec loads included, the ports aside (abstract members only, `ports/abstract-class`: nothing runs in them, and a module file that wires by hand never loads them), each context and layer held to its floor from its first source file, and each layer of a module of the model (`<module>/domain/`) to the same floor on its own. Refused: `include`, `exclude`, `thresholds` or `ignoreClassMethods` written by hand in a `coverage` block (`collectCoverageFrom`, `coveragePathIgnorePatterns`, `coverageThreshold` under jest), the same set by a flag in a script of `package.json`, and a `v8 ignore`, `c8 ignore` or `istanbul ignore` comment in a production source that does not end with `-- ADR-NNNN: <reason>` naming an existing decision record. |
 | `test/no-only-no-skip` | No `.only` or `.skip` on a test or a group, no `fit`, `xit` or `xdescribe`, no `.skipIf` or `.runIf` on a constant, in every test file of the project, the runner read under an import alias too (`import { it as scenario }`): every test runs, or runs wherever its condition holds (`describe.runIf(process.env['VARNISH_URL'])`). A behaviour not proven yet is an `it.todo` named after it, which `ddd-ts-kit todo` lists and `story --gate close` refuses while one belongs to the story. |
 | `test/title-states-a-rule` | The title of an `it` states the rule it proves: in lower case, what the subject does (`refuses to pay an invoice twice`), after the rows and the criterion it cites (`#US5.02 AC1 ...`); never `should`, `test`, `works`, `correctly`, nor the name of a method or a class (`execute()`, `issueInvoice`). The first word of a table-driven title may be its placeholder (`%s`, `$kind`); a title held in a variable is not judged. A `describe` names the unit under test, never `tests`, `spec` or `suite`. |
@@ -1688,13 +1688,13 @@ counted at the end. The title of a test states a rule
 regenerates it when a spec is committed and `docs --check` holds it current: the test is the proof,
 the page its reading, and no second language is kept in step with the code.
 
-An acceptance spec (`test/acceptance/<story>.acceptance.spec.ts`) is the contract of a story,
-written from the criteria of `docs/architecture/stories/<story>.md` before any of its code. Each
+An acceptance spec (`test/acceptance/<code>.acceptance.spec.ts`) is the contract of a story,
+written from the criteria of `docs/architecture/stories/<code>.md` before any of its code. Each
 scenario names the rows that make it pass and the criterion it proves (`#US5.02 AC1 ...`), and
 runs wrapped in `pending(...)` of `@ddd-ts-kit/testing/e2e`, which holds it while it fails on an
-assertion, until the slice that satisfies it removes the wrapper. `ddd-ts-kit acceptance <story>
+assertion, until the slice that satisfies it removes the wrapper. `ddd-ts-kit acceptance <code>
 --lock` records the fingerprint of each criterion and scenario: a locked scenario then changes
 only with its criterion; a changed criterion, or a scenario changed while its criteria were not,
 only with a verdict `amend` of the `acceptance-judge` agent on that very version, which the lock
 keeps for the owner to validate; `ddd-ts-kit acceptance` reports any other change. A story starts its code once
-`acceptance <story> --gate written` passes, and closes once `--gate passing` does.
+`acceptance <code> --gate written` passes, and closes once `--gate passing` does.

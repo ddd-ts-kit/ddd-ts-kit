@@ -7,7 +7,7 @@ import type { StoryAcceptance } from '../acceptance/story-acceptance';
 import { storyPlanOf } from '../progress/plan-files/story-plan-of';
 import type { Slice } from '../progress/slice';
 import type { Workspace } from '../workspace';
-import { readStoryClosing } from '../story/read-story-closing';
+import { builtPhase } from './built-phase';
 import { decisionsPhase } from './decisions-phase';
 import { originPhase } from './origin-phase';
 import { readStoryPlace } from './read-story-place';
@@ -175,56 +175,6 @@ function acceptancePhase({ story, acceptance }: StoryFacts, gate: 'written' | 'p
     next: next(story),
     gate: storyGate,
   };
-}
-
-/** Its rows done and no marker of its own left, as `story-check` says. */
-function builtPhase({ ws, story, rows, fix }: StoryFacts): PhaseReading {
-  const [next] = rows.filter((row) => row.status !== 'done');
-
-  if (fix && rows.length === 0) {
-    return {
-      ...BUILT,
-      met: true,
-      detail: 'no row, optional for a fix: the fix is built in its commits',
-      next: 'Build the fix behind its regression specs, one commit, then mark nothing: a fix without rows has no row to mark done.',
-    };
-  }
-
-  if (next !== undefined) {
-    const done = rows.filter((row) => row.status === 'done').length;
-
-    return {
-      ...BUILT,
-      met: false,
-      detail: `${done} of ${rows.length} done, next #${next.id} ${next.slice}`,
-      next: 'Build the next row: contracts and skeletons yourself, each slice with `npx ddd-ts-kit worker-scope <context> --here --rows <id>`, `npx ddd-ts-kit prepare-row <id>` and one context-builder agent; mark it done once verified and committed.',
-    };
-  }
-
-  const markers = rows.length === 0 ? 0 : markersLeft(ws, story);
-
-  const left =
-    markers === 0
-      ? ''
-      : `, ${markers} marker${markers === 1 ? '' : 's'} of its own left (\`npx ddd-ts-kit story-check ${story}\`)`;
-
-  return {
-    ...BUILT,
-    met: rows.length > 0 && markers === 0,
-    detail: `${rows.length} of ${rows.length} done${left}`,
-    next: `Settle each marker \`npx ddd-ts-kit story-check ${story}\` lists, as it says.`,
-  };
-}
-
-const BUILT = { id: 'built', title: 'rows done', gate: 'close' } as const;
-
-/** The markers that keep the story open; none when they cannot be read. */
-function markersLeft(ws: Workspace, story: string): number {
-  try {
-    return readStoryClosing(ws.root, story, false).markers.length;
-  } catch {
-    return 0;
-  }
 }
 
 /** The evidence of the verification, under the report: `### Verification` naming the whole gate, its result pasted; `verify:affected`, the check of a review loop, is not it. */

@@ -114,7 +114,7 @@ describe.runIf(SLOW)('merge-trunk on a copy of the example application', () => {
 
     expect(marked(opening, 'M1.11', 'done')).toBe(read(opening, SLICES));
     expect(marked(opening, 'M1.12', 'done')).toBe(read(opening, SLICES));
-    expect(cli(opening, 'verify-merge', '--since', 'main').code).toBe(0);
+    expect(cli(opening, 'verify-merge', '--base', 'main').code).toBe(0);
     expect(cli(opening, 'docs', '--check').code).toBe(0);
   }, 120_000);
 
@@ -141,7 +141,7 @@ describe.runIf(SLOW)('merge-trunk on a copy of the example application', () => {
       lostLines: { errors: [] },
     });
 
-    expect(cli(registering, 'verify-merge', '--since', 'main').code).toBe(0);
+    expect(cli(registering, 'verify-merge', '--base', 'main').code).toBe(0);
     expect(cli(registering, 'docs', '--check').code).toBe(0);
     expect(read(registering, GLOSSARY)).toContain('| Opening |');
     expect(read(registering, GLOSSARY)).toContain('| Invite |');

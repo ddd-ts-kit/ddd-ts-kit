@@ -32,9 +32,9 @@ const STORY = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
 /** What the caller asks for one story. */
 export interface StoryRequest {
   readonly story: string;
-  /** The worktree directory, relative to the project root; by default `.worktrees/<story>` in the project of the main checkout. */
+  /** The worktree directory, relative to the project root; by default `.worktrees/<code>` in the project of the main checkout. */
   readonly worktree?: string;
-  /** By default `story/<story>`, in lower case. One that only origin has is cut from its remote copy: the story resumes it. */
+  /** By default `story/<code>`, in lower case. One that only origin has is cut from its remote copy: the story resumes it. */
   readonly branch?: string;
   /** The ref the branch is cut from and merges back into; by default the branch the current one follows, else the current one. */
   readonly base?: string;
@@ -115,7 +115,7 @@ interface Target {
 }
 
 /**
- * The branch of the story, by default `story/<story>` in lower case, and where it starts. A kept
+ * The branch of the story, by default `story/<code>` in lower case, and where it starts. A kept
  * worktree must contain the base. A new one checks out a local branch as it is, the same person
  * resuming; else the code is refused when a branch of origin already uses it, and a branch asked
  * by name that only origin has starts from its remote copy, any other from the base.

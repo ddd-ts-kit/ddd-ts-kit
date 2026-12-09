@@ -14,7 +14,7 @@ describe('merge-trunk --to-land on a branch that already holds the trunk', () =>
       theirs: PAYMENTS,
     });
 
-    expect(cli(root, 'verify-merge', '--since', 'main').code).toBe(1);
+    expect(cli(root, 'verify-merge', '--base', 'main').code).toBe(1);
 
     const result = mergeTrunk(root, '--to-land');
     const [payments = '', invoices = ''] = names(root);
@@ -29,7 +29,7 @@ describe('merge-trunk --to-land on a branch that already holds the trunk', () =>
 
     expect(result.stdout).toContain('next: commit the migrations as they are now');
     expect(git(root, 'status', '--porcelain')).toContain(invoices);
-    expect(cli(root, 'verify-merge', '--since', 'main').code).toBe(0);
+    expect(cli(root, 'verify-merge', '--base', 'main').code).toBe(0);
   });
 
   it('gives a working migration its real name too, although it broke no order', () => {

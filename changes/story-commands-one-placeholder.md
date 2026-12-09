@@ -1,0 +1,3 @@
+**The commands of a story name it with one word, `<code>`.** `story`, `story-scope`, `acceptance` and `generate acceptance` wrote `<story>` where `story-check` and `measures --story` wrote `<code>`, and the paths of one story read `stories/<story>.md` on a page and `slices/<code>.md` on the next. The usage lines, the help, the refusals of the CLI and of the guard of the plugin, the skills, the agents, `AGENTS.md` and `REVIEW.md` of a generated project and the guides now write `<code>` everywhere: the code of the story or of the milestone, the start of the ids of its rows (`US5` for `US5.03`). Nothing is read otherwise.
+
+To move: nothing.

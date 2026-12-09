@@ -38,7 +38,7 @@ function billingSlice(orm: string): string {
 }
 
 function plan(root: string): { toStage: unknown; leftOut: unknown } {
-  const verification = cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json();
+  const verification = cli(root, 'verify-slice', 'billing', '--base', 'main', '--json').json();
 
   return { toStage: jsonAt(verification, 'toStage'), leftOut: jsonAt(verification, 'leftOut') };
 }

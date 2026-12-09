@@ -110,7 +110,7 @@ describe('verify-merge, a row id the merged slices carry twice', () => {
 
   it('holds the error while a later commit moves or rewords the rows, and reads it as renumbered once a row has its own number', () => {
     const root = sameNumberOnBothSides();
-    const since = ['--since', 'main'];
+    const since = ['--base', 'main'];
 
     mergeWith(root, { [SLICES]: table(ISSUE, PAY, CANCEL) });
     commit(root, { [SLICES]: table(row('US1.00', 'Open account'), ISSUE, PAY, CANCEL) }, 'docs: a row above');

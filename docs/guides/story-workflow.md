@@ -279,7 +279,7 @@ share. The pull requests merge one after the other, each on a green trunk.
 | a session that ends before its report | the guard, which refuses the first stop of each step; a story opened with `story-scope --headless` ends once its build gate is met |
 | a done row that departed from its design review, no compromise listed | `story-check`, which blocks on each name the section cites that the tree lacks; the guard, once at the stop of the session, without blocking |
 | a commit of the story that changes a migration or a container without its `Change: <id>` trailer | `story-check`, which lists it with its files, and blocks on it under `agents.profile: regulated` or with `--strict` |
-| the pull request: every row done, no scenario pending, the trunk merged in, the origin recorded, each `D<n>` with its fate, the report written with its verification | `story --gate close` |
+| the pull request: every row done and nothing `story-check` refuses left, no scenario pending, the trunk merged in, the origin recorded, each `D<n>` with its fate, the report written with its verification | `story --gate close`, whose phase `rows done` is met when `story-check` exits 0; each names the other as the step to run |
 
 ## The optional end state: the specification as a job
 

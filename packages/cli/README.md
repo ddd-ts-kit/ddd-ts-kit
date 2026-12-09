@@ -954,7 +954,7 @@ Next, in this order: the language of the context first, then the business decisi
 | `process` (`process-manager`) | `<context> <Name> [--module <module>]` | `application/processes/<name>.process.ts` (its state, `processName`, `timeoutJob`, `isState`, a first step that arms a deadline, a step that ends it in time, the step of the deadline), `application/background/<name>-timeout.background-job.ts`, which delivers its timeouts through `ProcessRunner`, and the specs of both (`givenProcess`, the queue of the test application on tsyringe, a queue and a runner in memory on the test buses otherwise); the spec of the process plans, as `it.todo`, its end arriving before its start, which the steps as generated leave waiting for the deadline |
 | `acl` | `<context> <upstreamOrSystemName> [--module <module>]` | translator in `infrastructure/anti-corruption/`, which refuses every record (`undecided`) until its mapping is written, spec |
 | `e2e` | `<context> <UseCaseName> [--event <eventType> \| --job <JobName>]` | `test/e2e/<use-case>.e2e.spec.ts` driving the route of the use case: 401 without a credential, 403 without the permission, the documented status with it (while the use case still refuses, as generated, the scenarios that reach it are held by `pending(...)` of `@ddd-ts-kit/testing/e2e`, which fails them once it is written: remove it then); for a command, one more test asserts the trace of the request, exact on names and structure, with `installTestTracing()` and `expectSpanTree(storyOf(trace), [...])` of `@ddd-ts-kit/tracing/testing` (`POST /invoices`, then `command IssueInvoiceCommand`, then `repository InvoiceRepository.save`, and after it, for a command that gives birth to an aggregate born with `--birth`, `unit-of-work before-commit` and `domain-event <name>` of its birth event, a note naming what already reacts to it). A use case no route reaches, started by an integration event handler of the context, gets a spec that publishes the upstream event, built from its declaration, with `application.publish([event])`, awaits `application.settled()` and leaves `it.todo` for what a client observes (the `GET` routes of the context, or the events it publishes with `collectEvents`); the handler that sends `<UseCase>Command` is found in `application/integration/handlers/`, and `--event billing.invoice.issued` names the event when handlers of several send it, or when the handler does not send it yet. A use case only a job sends the command of gets one test per job: `await application.runJob('<context>.<job>')` for a scheduled job (`application/scheduling/`), and, for a background job (`application/background/`), the request that enqueues it left to write, `const ran = await application.runDueJobs()`, which runs what is due on the queues as the worker would, and the assertion that the job is among `ran`; each then awaits `application.settled()`. `--job VoidInvoice` names one job, by its class or by the name it runs under (`billing.void-invoice`), also for a use case a route reaches, and writes `test/e2e/<use-case>-<job>.e2e.spec.ts`. Needs the route, that handler, or a job that sends the command |
-| `acceptance` | `<story> ["<title>"]` | `test/acceptance/<story>.acceptance.spec.ts`, written before the code: an `it.todo` per acceptance criterion of `docs/architecture/stories/<story>.md`, or per slice row of the story in `docs/architecture/slices/<story>.md` when it states none |
+| `acceptance` | `<code> ["<title>"]` | `test/acceptance/<code>.acceptance.spec.ts`, written before the code: an `it.todo` per acceptance criterion of `docs/architecture/stories/<code>.md`, or per slice row of the story in `docs/architecture/slices/<code>.md` when it states none |
 | `policy` | `<context> <Name> --permission <aggregate>.<action> [--module <module>]` | `application/authorization/<name>.policy.ts`, which refuses everybody until its rule is written, spec; the generated use cases of its permission are written again to ask it, the birth of an aggregate about the aggregate it builds, a query about what it read, a handler that still refuses by a `TODO(domain)` where it will ask; declared: the class carries `@Policy(permission, { name })` and nothing else is written; explicit: registration in `platform/auth/authorization/access-policies.ts` |
 | `gateway` | `<context> <upstreamContext> <Name> [--module <module>]` | the read contract in the upstream's published language (`<name>.contract.ts`, an abstract class and the token of the upstream value), the port `application/ports/<name>-gateway.port.ts`, an in-process adapter in `infrastructure/external/` bound `.as('gateway')`, a fake, one contract suite; the contract is bound to a refusal (`undecided`, under a `TODO(platform)` that `todo` lists) until the implementation of the upstream is bound; refused unless the upstream is declared |
 | `adapter` | `<context> <Port> [--kind external\|gateway\|simulated] [--decorators] [--module <module>]` | `infrastructure/external/remote-<port>.adapter.ts` for an existing port, its spec, and on tsyringe its binding `builder.bind(<Port>).toClass(Remote<Port>).as(<kind>).with(ownPolicy(retry(...), timeout(...)))`; with `--decorators`, on every stack, the class carries `@Retry` and `@Timeout` of `@ddd-ts-kit/aspects/decorators` on its one outbound method and is bound `.with(ownPolicy())`. Explicit: a port that is already bound, or hand wiring, gets a note instead of a binding. Declared: the class carries `@Adapter(<Port>, { kind, aspects })`, or `@Gateway(<Port>, { aspects })` in `remote-<port>.gateway.ts` with `--kind gateway`, and a port that already has a declared adapter is refused. With `--kind simulated`: `infrastructure/external/simulated-<port>.adapter.ts` and its spec, a class of production code that answers in the memory of the process the way the outside system would, for an environment whose provider is simulated; it carries no policy (`--decorators` is refused), is declared `@Adapter(<Port>, { kind: 'external' })` or bound `.toClass(Simulated<Port>).as('external')`, and takes turns with the remote adapter, one per port |
@@ -1781,17 +1781,17 @@ for does not show; `command`, `refusal`, `fix` and `prerequisite` are those of a
 ### acceptance
 
 ```
-ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
+ddd-ts-kit acceptance [<code>] [--gate written|passing] [--lock]
 ```
 
-The acceptance scenarios of each story (`test/acceptance/<story>.acceptance.spec.ts`, written by
-`generate acceptance <story>`) against its rows in `docs/architecture/slices/<code>.md` and the criteria
-of `docs/architecture/stories/<story>.md`: the rows and criteria each scenario names in its title
+The acceptance scenarios of each story (`test/acceptance/<code>.acceptance.spec.ts`, written by
+`generate acceptance <code>`) against its rows in `docs/architecture/slices/<code>.md` and the criteria
+of `docs/architecture/stories/<code>.md`: the rows and criteria each scenario names in its title
 (`#US5.02 AC1 ...`), the scenarios left to write (`it.todo`), those wrapped in `pending(...)` until
 their code is built, and what is inconsistent. `--gate written` holds a story before the code of
 its rows: every slice row and criterion has a written scenario, and the acceptance is locked;
 `--gate passing` before it closes: none is pending either. `--lock` writes
-`test/acceptance/<story>.acceptance.lock.json`, the fingerprint of each criterion and of each
+`test/acceptance/<code>.acceptance.lock.json`, the fingerprint of each criterion and of each
 scenario (`pending(...)`, layout and comments aside); after it, a scenario changes only with its
 criterion, and a criterion, or a scenario whose criteria stayed, only with a `Verdict: amend` of
 the `acceptance-judge` agent on that very version (`test/acceptance/verdicts/*.md`), which the lock
@@ -1805,7 +1805,7 @@ checked only when a removal is plausible (a lock file that holds nothing, or a v
 a first lock says nothing. It never runs a test. Exits 1 while a gate is not
 met, or, without one, on an inconsistency or a drift from the lock. A story without acceptance
 spec is not an inconsistency: without a gate it exits 0, and a `Next:` line under the story names
-what writes the spec (`npx ddd-ts-kit generate acceptance <story>`); with a gate, the problem
+what writes the spec (`npx ddd-ts-kit generate acceptance <code>`); with a gate, the problem
 listed says it. `--json` prints
 `{ gate, met, stories: [{ story, file?, specification?, rows, criteria, scenarios, regression?, lock?, amendments, problems }] }`.
 
@@ -1926,8 +1926,9 @@ delete the marker), then under why they are its own (`names #M1.01`,
 that share it, each with its `file:line` and its text, each name of its design the
 code lacks with its `file:line` in the review, each commit without its change reference, and 2
 on a code no row carries, the archive counted, or without a slices table. `--json` prints
-`{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose, archive? }`,
+`{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose, archive?, gate? }`,
 `archive` being `{ from, to, how: 'file' | 'rows' }` with `--archive` once it can close,
+`gate` the command of the gate of its pull request for a story with a specification,
 each marker being `{ kind, context, file, line, text, attribution: { by, rows, commit? } }`, with
 `why`, `sharedWith` and `fix` in `markers` and `unattributed`; `by` is `text`, `commit`, `worker`
 or `none`; each name of `design` being `{ row, document, line, cited, kind, why, fix }`; each
@@ -1976,7 +1977,7 @@ US5 cannot close: every row done, 0 markers of its own left, 1 name of its desig
 Departed from its design (1): update the section of the row in docs/architecture/reviews/US5.md to what it built, or list the name under `### Compromises` of `## Report` in docs/architecture/stories/US5.md with why
   docs/architecture/reviews/US5.md:12  `OrderNumberTaken`  (#US5.02, no class, interface, type or function OrderNumberTaken is declared or imported under the source root)
 
-Once each is settled: npx ddd-ts-kit story-check US5
+Once each is settled: npx ddd-ts-kit story-check US5, then npx ddd-ts-kit story US5 --gate close
 ```
 
 A migration commit of the story without its change reference, under the regulated profile:
@@ -2003,6 +2004,16 @@ Not blocking, unattributed (1): settle each, or name its row in the marker (`TOD
 
 Not blocking: 1 marker of these contexts belongs to rows of US2.
 ```
+
+`story-check` and [`story --gate close`](#story) are two steps of one close, and each names the
+other. `story-check` reads the rows, the markers, the design and the change references of a story
+or a milestone; `story <code> --gate close` is the gate of the pull request of a story: its phase
+`rows done` is met when `story-check <code>` exits 0, a marker, a name of the design or a commit
+it refuses being counted on its line with the command, and it reads the acceptance, the trunk,
+the origin, the decisions and the report as well. For a story with a specification
+(`docs/architecture/stories/<code>.md`), `story-check` therefore ends with the gate to run next,
+`Next:` once it can close and after `Once each is settled:` while it cannot; a milestone has no
+phases, and gets neither.
 
 ### measures
 
@@ -2249,12 +2260,12 @@ plugin refuses it to a sub-agent.
 ### story-scope
 
 ```
-ddd-ts-kit story-scope <story> [--from <file>] [--kind story|fix] [--base <ref>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
+ddd-ts-kit story-scope <code> [--from <file>] [--kind story|fix] [--base <ref>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
 ```
 
 Opens the worktree of one story, where one session takes it from its questions to its pull
-request while other sessions take other stories: `.worktrees/<story>` of the main checkout on the
-branch `story/<story>`, cut from `--base` (by default the branch the current one follows,
+request while other sessions take other stories: `.worktrees/<code>` of the main checkout on the
+branch `story/<code>`, cut from `--base` (by default the branch the current one follows,
 `origin/main` from the trunk; refused from the worktree of another story, whose branch would
 become the base), its clean install unless `--no-install`, and `.ddd-ts-kit/story.json`
 (`{ story, base, baseCommit, branch, kind, from }`). An existing worktree of the story is kept
@@ -2264,7 +2275,7 @@ creates, writes and installs nothing.
 
 A code that a branch of origin already uses is refused too, exit code 2, `--dry-run` included:
 two people starting `US5` on two machines would each number rows `US5.01` and meet at the merge.
-The branch is `story/<story>` in any case, among the remote branches as the last fetch left them
+The branch is `story/<code>` in any case, among the remote branches as the last fetch left them
 (the command fetches nothing: fetch first); a story whose worktree or local branch exists here is
 the same person resuming, never refused. Take the next code free in the plan, or, when that
 branch is yours, name it: `--branch story/us5`. A branch asked that only origin has is cut from its
@@ -2277,20 +2288,21 @@ it. `--from <file>` records where the story comes from: an intent,
 `docs/architecture/intents/<slug>.md`, refused unless its header says `Status: accepted`, or an
 incident record, `docs/architecture/incidents/<id>.md`, accepted as it is. Both are written to
 `story.json`, relative to the project root, and kept when the story resumes without them. While
-`docs/architecture/stories/<story>.md` does not exist, the `Next:` line says that the story skill
+`docs/architecture/stories/<code>.md` does not exist, the `Next:` line says that the story skill
 seeds its statement from the origin. `--json` prints `{ story, kind, from, seeds, dryRun,
 worktree, branch, base, created, install, others, notes }`.
 
 ### story
 
 ```
-ddd-ts-kit story [<story>] [--gate build|close]
+ddd-ts-kit story [<code>] [--gate build|close]
 ```
 
 Where a story stands, phase by phase, and the next step: its specification and criteria
-(`docs/architecture/stories/<story>.md`), its rows in `slices/<code>.md`, a design review section per
-row not done (`docs/architecture/reviews/<story>.md`, `## #<id>`), its acceptance written and
-locked, its rows done with no marker of its own left, its acceptance passing, its trunk merged
+(`docs/architecture/stories/<code>.md`), its rows in `slices/<code>.md`, a design review section per
+row not done (`docs/architecture/reviews/<code>.md`, `## #<id>`), its acceptance written and
+locked, its rows done with nothing [`story-check`](#story-check) refuses left (a marker of its own, a name of its design the
+code lacks, a commit held to a change reference without one), its acceptance passing, its trunk merged
 in, its `## Origin` (`From:` and `Built with:`), a fate for each decision taken without the owner,
 its `## Report` with `### Digest` (what `digest` prints) then `### Verification` naming
 `npm run verify`. A decision is a list item `D<n>` of the story file, under `## Decisions` or
@@ -2403,14 +2415,14 @@ Also cited: 4 present, 3 planned (silent).
 ### verify-merge
 
 ```
-ddd-ts-kit verify-merge [<commit>] [--since <ref>] [--theirs <ref>] [--merge-base <commit>] [--warn]
+ddd-ts-kit verify-merge [<commit>] [--base <ref>] [--theirs <ref>] [--merge-base <commit>] [--warn]
 ```
 
 Reports what the merges of a branch lost, read from git alone (no build, no config needed), in
-about a second. Without a commit it checks every merge commit of `<since>..HEAD` and the merge in
+about a second. Without a commit it checks every merge commit of `<base>..HEAD` and the merge in
 progress, whose result is the index plus the working tree, new untracked files included;
-`--since` defaults to the base of `.ddd-ts-kit/worker.json`, then `origin/HEAD`, then
-`origin/main`. With a commit it checks that one: a merge commit, or a squash commit with
+`--base` defaults to the base of `.ddd-ts-kit/worker.json`, then `origin/HEAD`, then
+`origin/main` (`--since`, its former name, is still read). With a commit it checks that one: a merge commit, or a squash commit with
 `--theirs <head of the branch it took in>`. A merge is compared with its base: `--merge-base`, else the
 `Merge-Base:` trailer of its message (a merge computed from the branch's own base after a squash
 has another base than git would find), else `git merge-base`.
@@ -2459,7 +2471,7 @@ by a later commit: listed too.
 Without a merge it prints nothing and exits 0; it exits 1 on an error. `--warn` prints the same
 report, adds that the errors do not block yet, and exits 0. In this version the pre-push hook of
 `init` runs `verify-merge --warn`, whose output lefthook shows, and `verify-slice` reports the
-merges since its `--since` without failing the slice; a later minor version makes both block.
+merges since its `--base` without failing the slice; a later minor version makes both block.
 The check is an estimate: on 150 merges that resolved conflicts in three public projects, one in
 five still reported an error, most of them a change of one branch dropped on purpose because the
 other branch had replaced the feature, which only a reader can tell from a loss. `--json` prints

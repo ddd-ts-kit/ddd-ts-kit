@@ -45,7 +45,7 @@ Read first, and only: src/contexts/<context>/CONTEXT.md above its `## Reference`
 `npx ddd-ts-kit describe <context>`. Then the `todos` places each generator prints.
 
 For each slice: generate with --local-only --json, fill the TODO(domain) markers, replace every it.todo
-by a test, then `npx ddd-ts-kit verify-slice <context> --since <main>` (regenerate, rules on your changed
+by a test, then `npx ddd-ts-kit verify-slice <context> --base <main>` (regenerate, rules on your changed
 files, tests of the context, files near the size limit; findings listed apart are the trunk's) until it passes,
 then stage the paths it lists,
 one by one, never one it leaves out, and commit with the command it prints:

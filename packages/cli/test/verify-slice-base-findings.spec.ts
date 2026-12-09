@@ -39,8 +39,8 @@ describe('verify-slice, on what the trunk already reported', () => {
 
     write(root, SERVICE, `// priced in cents\n${FLAGGED}`);
 
-    const result = cli(root, 'verify-slice', 'billing', '--since', 'main');
-    const verification = cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json();
+    const result = cli(root, 'verify-slice', 'billing', '--base', 'main');
+    const verification = cli(root, 'verify-slice', 'billing', '--base', 'main', '--json').json();
 
     expect(result.code).toBe(0);
 
@@ -63,7 +63,7 @@ describe('verify-slice, on what the trunk already reported', () => {
 
     write(root, SERVICE, `import { z } from 'zod';\n\nexport const schema = z;\n${FLAGGED}`);
 
-    const result = cli(root, 'verify-slice', 'billing', '--since', 'main');
+    const result = cli(root, 'verify-slice', 'billing', '--base', 'main');
 
     expect(result.code).toBe(1);
     expect(result.stdout).toContain('check (changed since main): 1 error(s), 1 finding(s) the base already had');

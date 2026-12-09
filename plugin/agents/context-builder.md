@@ -123,10 +123,10 @@ install of its package manager), never an install that names a package.
    `it.todo`. Fakes and builders, never mocks. Do not change what the generator structured,
    and never edit a `*.declarations.ts` (the one at the root of the context, nor the one of a
    layer): they are regenerated. When the story has an
-   acceptance spec, `npm run test:e2e -- test/acceptance/<story>` once the route answers: each
+   acceptance spec, `npm run test:e2e -- test/acceptance/<code>` once the route answers: each
    scenario of your row that now passes asks to remove its `pending(...)`; one that still fails
    on what your row should do means the slice is not done.
-4. `npx ddd-ts-kit verify-slice <context> --since <trunk>`: one run regenerates the derived
+4. `npx ddd-ts-kit verify-slice <context> --base <trunk>`: one run regenerates the derived
    files, checks the files changed since the trunk and runs the specs of the context, then
    names the files near the 350-line limit and the paths to stage. Run it again until it
    passes. Fix causes: no suppression, no skipped test, no lowered severity; the findings it lists

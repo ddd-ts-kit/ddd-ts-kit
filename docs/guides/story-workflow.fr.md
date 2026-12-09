@@ -1,5 +1,5 @@
 [English](story-workflow.md) · **Français**
-<!-- translation-of: story-workflow.md sha256:abf80f264b2d75c9 -->
+<!-- translation-of: story-workflow.md sha256:b25db4f425f50eae -->
 
 # Parcours d'une story : une session par user story
 
@@ -300,7 +300,7 @@ l'autre, chacune sur un tronc vert.
 | une session qui finit avant son rapport | la garde, qui refuse le premier arrêt de chaque étape ; une *story* ouverte avec `story-scope --headless` s'arrête dès que sa barrière de construction est tenue |
 | une ligne faite qui s'est écartée de sa revue de conception, sans compromis listé | `story-check`, qui bloque sur chaque nom que la section cite et que l'arbre n'a pas ; la garde, une fois à l'arrêt de la session, sans bloquer |
 | un *commit* de la *story* qui change une migration ou un conteneur sans son *trailer* `Change: <id>` | `story-check`, qui le liste avec ses fichiers, et bloque dessus sous `agents.profile: regulated` ou avec `--strict` |
-| la *pull request* : chaque ligne faite, aucun scénario en attente, le tronc fusionné, l'origine consignée, chaque `D<n>` avec son sort, le rapport écrit avec sa vérification | `story --gate close` |
+| la *pull request* : chaque ligne faite sans rien que `story-check` refuse, aucun scénario en attente, le tronc fusionné, l'origine consignée, chaque `D<n>` avec son sort, le rapport écrit avec sa vérification | `story --gate close`, dont la phase `rows done` est atteinte quand `story-check` sort avec 0 ; chacune nomme l'autre comme l'étape à lancer |
 
 ## L'état final optionnel : la spécification comme un job
 

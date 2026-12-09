@@ -63,7 +63,7 @@ describe('worker-scope --resume', () => {
     expect(resume.stdout).toContain('; do not start #M1.03.\nCommitted: #M1.01. Left modified by you: ');
 
     expect(resume.stdout).toContain(
-      'Next: finish #M1.02, `pnpm exec ddd-ts-kit verify-slice billing --since main` until it passes, commit with the command it prints',
+      'Next: finish #M1.02, `pnpm exec ddd-ts-kit verify-slice billing --base main` until it passes, commit with the command it prints',
     );
 
     const briefing = resume.stdout.split('launch a new context-builder with this briefing:\n---\n')[1] ?? '';

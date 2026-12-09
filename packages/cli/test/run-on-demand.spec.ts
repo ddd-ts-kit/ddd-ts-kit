@@ -53,7 +53,7 @@ describe('the executable, which loads the one command its line names', () => {
   });
 
   it('refuses on Windows a command that runs a script, before it does any work', async () => {
-    const line = ['verify-slice', 'billing', '--since', 'main', '--cwd', cwd];
+    const line = ['verify-slice', 'billing', '--base', 'main', '--cwd', cwd];
 
     expect((await onDemand(line, 'win32')).stderr).toContain('WSL 2');
     expect(await onDemand(line, 'win32')).toEqual(loaded(line, 'win32'));

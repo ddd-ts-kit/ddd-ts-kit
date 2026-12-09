@@ -14,7 +14,7 @@ function landed(root: string): { file: string; text: string; stamp: string } {
 }
 
 function reportedIn(root: string): unknown {
-  return cli(root, 'verify-merge', '--since', 'main', '--json').json();
+  return cli(root, 'verify-merge', '--base', 'main', '--json').json();
 }
 
 describe('merge-trunk --to-land without a merge, the class of a TypeORM migration', () => {

@@ -1,5 +1,5 @@
 [English](agent-sandbox.md) · **Français**
-<!-- translation-of: agent-sandbox.md sha256:38776153475f6a1c -->
+<!-- translation-of: agent-sandbox.md sha256:f38a67ece7c5b16c -->
 
 # Isoler les agents de code : sécurité et charge de la machine
 
@@ -242,7 +242,7 @@ aucune règle de refus `Edit` sur un fichier qu'écrit une commande du kit : les
 (`openapi/**`, `docs/integration/asyncapi.*`, `docs/integration/event-catalog.md`) et le verrou
 d'une acceptation (`test/acceptance/*.acceptance.lock.json`) sont des règles `ask`, et la garde du
 plugin refuse d'emblée leur modification par l'outil `Write` ou `Edit`. `npm run docs:generate`,
-la fusion d'une branche qui les a régénérés et `ddd-ts-kit acceptance <story> --lock` les écrivent
+la fusion d'une branche qui les a régénérés et `ddd-ts-kit acceptance <code> --lock` les écrivent
 dans le bac à sable.
 
 Les versions précédentes les refusaient : dans une session sous le bac à sable, `docs:generate`

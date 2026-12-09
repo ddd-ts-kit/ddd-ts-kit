@@ -123,8 +123,8 @@ path). A field of another type, the `readonly string[]` of the products for one,
 | `npx ddd-ts-kit digest --base <ref>` | what the branch changes, for its reviewer: per context the use cases, permissions and the roles that hold them, routes and their error codes, events and ports added, changed or removed since the merge base; the new spec titles; the files to review in reading order, the generated ones apart | at the close of a story, into `## Report`; at the top of its pull request | about thirty lines of Markdown, `--json` for data; exits 2 outside git or on an unknown ref | the reviewer reads it before the diff |
 | `/ddd-ts-kit:plan-slices` | the work as vertical slices, ordered, with their generator commands | step 6, after the bootstrap | `docs/architecture/slices/<code>.md` | `/ddd-ts-kit:use-case` |
 | `npx ddd-ts-kit cited --rows <id> --base origin/main` | the names the design of a row cites as code that the trunk does not have: removed by its history (with the commit and what replaced them), refused by the canonical tree, or close to a name it gained since the line was written; planned names stay silent | before building a row alone, before committing a design review | one line per name, `--json` for data; exits 0 | build on what the trunk has, and correct the document on the trunk |
-| `npx ddd-ts-kit generate acceptance <story>`, then `npx ddd-ts-kit acceptance <story> --lock` | the acceptance spec of a story, one `it.todo` per criterion of `docs/architecture/stories/<story>.md`, to write as scenarios wrapped in `pending(...)`; the lock records them, after which a scenario changes only with its criterion, and a criterion or a scenario whose criteria stayed only with a verdict of the `acceptance-judge` agent | before the first row of code of a story | `test/acceptance/<story>.acceptance.spec.ts` and its `.lock.json` | `npx ddd-ts-kit acceptance <story> --gate written`, then the rows |
-| `npx ddd-ts-kit acceptance [<story>] [--gate written\|passing]` | the scenarios of each story against its rows and criteria: left to write, pending, drifted from the lock, inconsistent, and the amendments to validate | before the code of a story (`written`), before closing it (`passing`) | a short text, `--json` for data; exits 1 while the gate is not met | write, lock, build, or report the amendments |
+| `npx ddd-ts-kit generate acceptance <code>`, then `npx ddd-ts-kit acceptance <code> --lock` | the acceptance spec of a story, one `it.todo` per criterion of `docs/architecture/stories/<code>.md`, to write as scenarios wrapped in `pending(...)`; the lock records them, after which a scenario changes only with its criterion, and a criterion or a scenario whose criteria stayed only with a verdict of the `acceptance-judge` agent | before the first row of code of a story | `test/acceptance/<code>.acceptance.spec.ts` and its `.lock.json` | `npx ddd-ts-kit acceptance <code> --gate written`, then the rows |
+| `npx ddd-ts-kit acceptance [<code>] [--gate written\|passing]` | the scenarios of each story against its rows and criteria: left to write, pending, drifted from the lock, inconsistent, and the amendments to validate | before the code of a story (`written`), before closing it (`passing`) | a short text, `--json` for data; exits 1 while the gate is not met | write, lock, build, or report the amendments |
 | `/ddd-ts-kit:use-case <UseCase>` | one slice end to end, test first | for each row of the slices | domain, handler, route and specs, filled | `npm run verify` |
 | `npx ddd-ts-kit generate <kind> ...` | one file of a role with its spec, fake and registration (list below); `--module <module>` writes into a module of the model, and is required in a context that declares modules | whenever a file of a role is needed, never by hand | the file and the `TODO(domain)` places, `--json` for the list | fill the places, then `todo` |
 | `npx ddd-ts-kit todo [<context>]` | each `TODO(domain)`, `TODO(platform)`, `it.todo` and `TODO(review)` left, in the code, the pages, the files of `prisma/schema/` (under the context of the file or of the model), the migrations and the configuration at the root | before closing a slice, a story or a milestone | `file:line` entries, with their first words only under `--brief` | write them, then `npm test`; settle each `TODO(review)` or dismiss it with `generate adr` before the story or milestone is closed |
@@ -157,7 +157,7 @@ path). A field of another type, the `readonly string[]` of the products for one,
 
 | Command or skill | Does | When | Produces | Then |
 |---|---|---|---|---|
-| `npx ddd-ts-kit verify-slice <context> --since <ref>` | in one run: `npm run regenerate`, the architecture rules on the files changed since the ref (new ones included; a finding the base already reported is listed apart and fails nothing), the tests of the context, the merges since the ref (as `verify-merge` checks them, reported without failing the slice in this version), the changed files near the 350-line limit | before the commit of a slice, again until it passes | each step with its cause, then the paths of the slice to stage (with the pages of `docs/behaviour/` and the schema of the ORM the generator changed for its context alone), every other changed path, left out and never staged with it, and the names the slice removes that the design of a row not done still cites (never a failure) | the commit of the slice, of the paths it lists to stage only; those names go to the conductor as notes |
+| `npx ddd-ts-kit verify-slice <context> --base <ref>` | in one run: `npm run regenerate`, the architecture rules on the files changed since the ref (new ones included; a finding the base already reported is listed apart and fails nothing), the tests of the context, the merges since the ref (as `verify-merge` checks them, reported without failing the slice in this version), the changed files near the 350-line limit | before the commit of a slice, again until it passes | each step with its cause, then the paths of the slice to stage (with the pages of `docs/behaviour/` and the schema of the ORM the generator changed for its context alone), every other changed path, left out and never staged with it, and the names the slice removes that the design of a row not done still cites (never a failure) | the commit of the slice, of the paths it lists to stage only; those names go to the conductor as notes |
 | `npx ddd-ts-kit check --changed-since <ref>` | the architecture rules on what changed, and on the findings a changed file causes in another (a handler no changed module file registers) | while iterating | violations with their fix; apart, under `Already reported before this change, by the base (not counted)`, those the base already had at the same rule, file and message (`before` in `--json`, a notice with `--format github`), which fail nothing (the rules then run on the whole base too when a finding sits on a file it held, so such a run takes about twice as long; a number of the message and a file the change renamed do not break the match); then, with `--explain`, the reason of each rule reported, once | `npx ddd-ts-kit explain <rule-id>` when one is unclear |
 | `npm run regenerate` (`npx ddd-ts-kit depcruise-config --write`, then `npm run docs:generate`, which runs `npx ddd-ts-kit docs`) | regenerate every derived file: `.dependency-cruiser.cjs`, the context map, the `CONTEXT.md` lists, the barrels and the contracts | after a change of a route, a schema, an event or the config | the generated files, committed with the code | `/ddd-ts-kit:commit-discipline` |
 | `/ddd-ts-kit:commit-discipline`, `npx ddd-ts-kit check --commit-size --staged` | one slice per commit, its size against the config | before `git commit` (the hook runs the check) | a message `<type>(<context>): ...` | the next slice |
@@ -338,21 +338,21 @@ Usage
   ddd-ts-kit drafts-check [--dir <path>]
   ddd-ts-kit plan-waves [<context>] [--ready]
   ddd-ts-kit story-check <code> [--strict] [--archive] [--brief]
-  ddd-ts-kit acceptance [<story>] [--gate written|passing] [--lock]
+  ddd-ts-kit acceptance [<code>] [--gate written|passing] [--lock]
   ddd-ts-kit worker-scope <context> [--base <ref>] [--rows <id,...>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
   ddd-ts-kit worker-scope <context> --resume [--worktree <path> | --branch <name>] [--fresh]
   ddd-ts-kit worker-scope <context> --here [--rows <id,...>] [--base <ref>] [--dry-run]
   ddd-ts-kit prepare-row <id> [--worktree <path>]
-  ddd-ts-kit story-scope <story> [--from <file>] [--kind story|fix] [--base <ref>] [--worktree <path>] [--branch <name>] [--headless] [--no-install] [--dry-run]
-  ddd-ts-kit story [<story>] [--gate build|close]
+  ddd-ts-kit story-scope <code> [--from <file>] [--kind story|fix] [--base <ref>] [--worktree <path>] [--branch <name>] [--headless] [--no-install] [--dry-run]
+  ddd-ts-kit story [<code>] [--gate build|close]
   ddd-ts-kit stories
   ddd-ts-kit digest --base <ref> [--json]
   ddd-ts-kit measures [--since <date>] [--story <code>] [--by-author] [--format text|json]
   ddd-ts-kit mutation [--report <file>] [--survivors] [--changed <ref>] [--json]
   ddd-ts-kit worktree <name> [--base <ref>] [--branch <name>] [--no-install] [--dry-run]
-  ddd-ts-kit verify-slice <context> --since <git-ref>
+  ddd-ts-kit verify-slice <context> --base <git-ref>
   ddd-ts-kit cited [<context>] [--rows <id,...>] [--base <ref>] [--removed-since <ref>]
-  ddd-ts-kit verify-merge [<commit>] [--since <git-ref>] [--theirs <git-ref>] [--merge-base <commit>] [--warn]
+  ddd-ts-kit verify-merge [<commit>] [--base <git-ref>] [--theirs <git-ref>] [--merge-base <commit>] [--warn]
   ddd-ts-kit merge-trunk [--trunk <git-ref>] [--since <commit>] [--to-land] [--dry-run]
   ddd-ts-kit merge-trunk --continue [--accept-lost] | --abort
   ddd-ts-kit docs [--check] [--dry-run] [--stored-events] [--behaviour]
@@ -652,9 +652,12 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    under agents.profile regulated or with --strict. Reads only; with --archive, once it can
                    close, moves the plan of the story to docs/architecture/slices/archive/<code>.md (git mv,
                    its translations with it, for your commit). Exits 0 when it can close, 1 listing what keeps
-                   it open, 2 on a code no row carries, the archive counted, or without a plan
-  acceptance       the acceptance scenarios of each story (test/acceptance/<story>.acceptance.spec.ts) against
-                   its rows in the plan and the criteria of docs/architecture/stories/<story>.md: the rows and
+                   it open, 2 on a code no row carries, the archive counted, or without a plan. For a story
+                   with a specification, it names story <code> --gate close as the step after it ("gate" in
+                   --json): the gate of its pull request, whose phase "rows done" is met when story-check
+                   exits 0, and which reads the other phases of its close
+  acceptance       the acceptance scenarios of each story (test/acceptance/<code>.acceptance.spec.ts) against
+                   its rows in the plan and the criteria of docs/architecture/stories/<code>.md: the rows and
                    criteria each scenario names (#US5.02 AC1 in its title), the scenarios left to write
                    (it.todo), those wrapped in pending(...) of @ddd-ts-kit/testing/e2e until their code is
                    built, and what is inconsistent (no row, an unknown row or criterion, a scenario skipped,
@@ -664,7 +667,7 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    pending either (before the story closes); exits 1 while a gate is not met, or, without
                    one, on an inconsistency; a story without acceptance spec gets a Next: line with the
                    command that writes it. Never runs a test. --lock writes
-                   test/acceptance/<story>.acceptance.lock.json, the fingerprint of each criterion and of
+                   test/acceptance/<code>.acceptance.lock.json, the fingerprint of each criterion and of
                    each scenario (pending(...), layout and comments aside), refused while a scenario is
                    left to write, or while a criterion changed, or a locked scenario changed while its
                    criteria did not, without a verdict "amend" of the acceptance-judge agent on that very
@@ -696,11 +699,11 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    .ddd-ts-kit/worker.json is missing or names another context or other rows, uncommitted
                    changes, and a cell that is not a list of generate commands between backquotes in the
                    context of the row (or with --cwd or --force)
-  story-scope      the worktree of one story, .worktrees/<story> on story/<story> cut from --base (by default
+  story-scope      the worktree of one story, .worktrees/<code> on story/<code> cut from --base (by default
                    origin/main from the trunk, else the current branch, refused from the worktree of a story),
                    its .ddd-ts-kit/story.json ({ story, base, baseCommit, branch, kind, from, headless }) and
                    its clean install; an existing one is kept and the story resumes there; refused when the
-                   story is open in another worktree, and when a branch of origin, story/<story> in any case as
+                   story is open in another worktree, and when a branch of origin, story/<code> in any case as
                    the last fetch left it, uses the code while the story has no worktree nor local branch here:
                    take the next free code, or name that branch with --branch when it is yours (a branch only
                    origin has is cut from its remote copy); names the other open stories and the contexts their
@@ -722,9 +725,11 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    a context in the main checkout of the trunk, and in a worktree of .worktrees/ without
                    its own node_modules
   story            where a story stands, phase by phase: its specification and criteria
-                   (docs/architecture/stories/<story>.md), its rows in the plan, a design review section
-                   per row not done (docs/architecture/reviews/<story>.md, ## #<id>), its acceptance written
-                   and locked, its rows done, its acceptance passing, its trunk merged in, its ## Origin
+                   (docs/architecture/stories/<code>.md), its rows in the plan, a design review section
+                   per row not done (docs/architecture/reviews/<code>.md, ## #<id>), its acceptance written
+                   and locked, its rows done with nothing story-check refuses left (a marker of its own, a
+                   name of its design the code lacks, a commit held to a change reference without one), its
+                   acceptance passing, its trunk merged in, its ## Origin
                    (From: and Built with:), a Fate: line under each D<n> decision (accepted where it now
                    lives, reversed by what undoes it, or open with why and its owner), its ## Report with
                    ### Digest (what digest prints) then ### Verification naming npm run verify; and the next
@@ -755,14 +760,15 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    (SendMessage) or the briefing of a new one; creates and rewrites nothing; --fresh asks for
                    a new agent whatever the last one did; several worktrees of the context need --worktree
   verify-slice     closes a slice before its commit, in one run: the regenerate script, check on the files
-                   changed since --since (new ones included), the test script for the context; then the
+                   changed since --base, the trunk of the slice (--since, its former name, is still read; new
+                   files included), the test script for the context; then the
                    changed files past 300 of the 350 lines, the paths of the slice to stage (its context, its
                    Prisma models, an end-to-end spec, a working migration, the pages of docs/behaviour/ but
                    those of other contexts, prisma/schema/schema.prisma when its one change is the context
                    joining the schemas of the datasource, the schema index of the platform and the list of the
                    read model tables when every line changed there is of the context, the derived files git
                    tracks) and every other
-                   changed path, left out and never to stage with it; the merges since --since, as
+                   changed path, left out and never to stage with it; the merges since --base, as
                    verify-merge checks them, reported without failing the slice in this version (a later
                    minor version fails it; a migration out of order is said apart, the push being refused
                    on it already); exits 1 while a step fails; then the names the slice removes
@@ -778,8 +784,9 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    line links to. Default: every row not done, of the context when given, at the current
                    branch. --removed-since <ref>: the names a change removes, from the merge base to the
                    working tree, that such a design cites. Reads only, exits 0
-  verify-merge     what the merges of a branch lost, read from git only: every merge commit since --since
-                   (by default the base of .ddd-ts-kit/worker.json, then origin/HEAD, then origin/main) and
+  verify-merge     what the merges of a branch lost, read from git only: every merge commit since --base
+                   (by default the base of .ddd-ts-kit/worker.json, then origin/HEAD, then origin/main;
+                   --since, its former name, is still read) and
                    the merge in progress (its result: the index and the working tree), or one <commit>; a
                    squash commit takes --theirs <head of the branch it took in>. Errors: a line one side
                    added or both kept missing from the result (whitespace, a line laid out again, a move
@@ -921,7 +928,7 @@ Kinds
   process <context> <Name> [--term "<Term>=<meaning>"]... [--module <module>]   (alias: process-manager)
   acl <context> <upstreamOrSystemName> [--module <module>]
   e2e <context> <UseCaseName> [--event <eventType> | --job <JobName>]
-  acceptance <story> ["<title>"]
+  acceptance <code> ["<title>"]
   policy <context> <Name> --permission <aggregate>.<action> [--term "<Term>=<meaning>"]... [--module <module>]
   gateway <context> <upstreamContext> <Name> [--module <module>]
   adapter <context> <Port> [--kind external|gateway|simulated] [--decorators] [--module <module>]

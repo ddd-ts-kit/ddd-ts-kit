@@ -8,7 +8,7 @@ import { stdoutJson } from '../json/stdout-json';
 /** Opens the worktree of one story, or finds it again, and names the other stories open in the repository. */
 export const storyScopeCommand = defineCommand({
   name: 'story-scope',
-  positionals: '<story>',
+  positionals: '<code>',
   options: {
     from: { type: 'string', value: '<file>' },
     kind: { type: 'string', values: STORY_KINDS },

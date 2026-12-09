@@ -225,7 +225,7 @@ const NOT_GENERATING = [
   'echo drizzle-kit generate',
   'npx drizzle-kit check',
   'npx other drizzle-kit generate',
-  'npx ddd-ts-kit verify-slice ordering --since main',
+  'npx ddd-ts-kit verify-slice ordering --base main',
 ];
 
 test('a context worker leaves its working migration to the conductor', () => {
@@ -321,7 +321,7 @@ test('a context worker installs the lockfile freely', () => {
 // a file of the project around the editor tools is refused.
 const WORKER_COMMANDS_ALLOWED = [
   'npx ddd-ts-kit generate value-object invoicing Money --json',
-  'npx ddd-ts-kit verify-slice invoicing --since main 2>&1 | tail -40',
+  'npx ddd-ts-kit verify-slice invoicing --base main 2>&1 | tail -40',
   'npx ddd-ts-kit check --changed-since main > /dev/null',
   'npm run format',
   'npm run lint:fix',

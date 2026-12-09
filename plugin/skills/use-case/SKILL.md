@@ -50,7 +50,7 @@ guess is a question for the user.
 ## 2. Generate the slice
 
 A row of a story whose acceptance exists starts once it is written and locked:
-`npx ddd-ts-kit acceptance <story> --gate written` passes. It names what is missing; writing the
+`npx ddd-ts-kit acceptance <code> --gate written` passes. It names what is missing; writing the
 scenarios is skill `ddd-ts-kit:testing`, never a step of the slice.
 
 Before generating a row of the plan, check its design against the trunk:
@@ -192,12 +192,12 @@ marker as you resolve it.
 ## 4. Prove and close
 
 ```bash
-npx ddd-ts-kit verify-slice <ctx> --since <trunk>   # regenerate, rules on the changed files, specs of <ctx>, paths to stage
+npx ddd-ts-kit verify-slice <ctx> --base <trunk>   # regenerate, rules on the changed files, specs of <ctx>, paths to stage
 npx ddd-ts-kit todo <ctx> --brief    # every TODO(domain) and it.todo left, as file:line, the Prisma file of <ctx> included
 npx ddd-ts-kit check --commit-size
 ```
 
-When the story has an acceptance spec, run `npm run test:e2e -- test/acceptance/<story>`: a
+When the story has an acceptance spec, run `npm run test:e2e -- test/acceptance/<code>`: a
 scenario naming this row that now passes fails the run, asking to remove its `pending(...)`;
 remove it, and nothing else of the scenario. One that still fails on what this row should do
 means the slice is not done. A scenario that seems wrong is never changed to pass: skill

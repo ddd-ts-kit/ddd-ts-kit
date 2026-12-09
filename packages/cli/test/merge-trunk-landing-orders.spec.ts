@@ -52,7 +52,7 @@ describe('merge-trunk --to-land and verify-merge, one order for both', () => {
         theirs: { [fileOf(theirs)]: 'SELECT 2;\n' },
       });
 
-      const reported = cli(root, 'verify-merge', '--since', 'main', '--json').json();
+      const reported = cli(root, 'verify-merge', '--base', 'main', '--json').json();
 
       mergeTrunk(root, '--to-land');
 
@@ -62,7 +62,7 @@ describe('merge-trunk --to-land and verify-merge, one order for both', () => {
         expect.stringMatching(renamed),
       ]);
 
-      expect(cli(root, 'verify-merge', '--since', 'main', '--json').json()).toMatchObject({ migrations: [] });
+      expect(cli(root, 'verify-merge', '--base', 'main', '--json').json()).toMatchObject({ migrations: [] });
     },
   );
 
@@ -72,7 +72,7 @@ describe('merge-trunk --to-land and verify-merge, one order for both', () => {
       theirs: PAYMENTS,
     });
 
-    const reported = cli(root, 'verify-merge', '--since', 'main', '--json').json();
+    const reported = cli(root, 'verify-merge', '--base', 'main', '--json').json();
 
     mergeTrunk(root, '--to-land');
 

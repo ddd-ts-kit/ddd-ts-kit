@@ -182,7 +182,7 @@ function herePlace(root: string, request: WorkerRequest): Place {
   if (story === undefined) {
     throw new CliError(
       `--here briefs a worker inside the worktree of a story, and ${root} holds no ${STORY_SCOPE_FILE}.`,
-      'Open the story first (`npx ddd-ts-kit story-scope <story>`), then run worker-scope --here from its worktree; elsewhere a worker gets its own worktree.',
+      'Open the story first (`npx ddd-ts-kit story-scope <code>`), then run worker-scope --here from its worktree; elsewhere a worker gets its own worktree.',
     );
   }
 

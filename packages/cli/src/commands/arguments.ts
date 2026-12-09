@@ -3,11 +3,14 @@ import { parseArgs } from 'node:util';
 import { CliError } from '../cli-error';
 import { ArgumentsError } from './arguments-error';
 import { findRoot } from './find-root';
+import { formerNames } from './former-names';
 import { type ParsedOptions, refusedOption } from './refused-option';
 
 /**
  * One option of a command: a switch, or a text. A text may be given several times; it says what
  * it takes as the usage writes it (`<ref>`), or the values it is one of, which the parser holds it to.
+ * A text renamed says the name it had (`formerly`): the command line may still write it, and the
+ * command reads it under the name of today, which alone the usage shows.
  */
 export type OptionSpec =
   | { readonly type: 'boolean' }
@@ -16,6 +19,7 @@ export type OptionSpec =
       readonly multiple?: true;
       readonly value?: string;
       readonly values?: readonly string[];
+      readonly formerly?: string;
     };
 
 /** The options of one command, each under the name it has on the command line, without its dashes. */
@@ -282,7 +286,9 @@ function read(
   options: OptionSpecs,
   refusing?: { readonly for: string | undefined },
 ): [Readonly<Record<string, unknown>>, readonly string[]] {
-  const declared: ParsedOptions = {
+  const former = formerNames(options);
+
+  const declared: ParsedOptions = former.declaredWith({
     ...COMMON,
     ...Object.fromEntries(
       Object.entries(options).map(([name, option]) => [
@@ -290,7 +296,7 @@ function read(
         { type: option.type, multiple: option.type === 'string' && option.multiple === true },
       ]),
     ),
-  };
+  });
 
   try {
     const { values, positionals } = parseArgs({
@@ -300,8 +306,12 @@ function read(
       strict: refusing !== undefined,
     });
 
-    return [values, positionals];
+    return [former.underTheirNames(values, { refusingBoth: refusing !== undefined }), positionals];
   } catch (error) {
+    if (error instanceof ArgumentsError) {
+      throw error;
+    }
+
     throw new ArgumentsError(
       refusedOption(args, declared, refusing?.for) ?? (error instanceof Error ? error.message : 'Invalid arguments.'),
       'Run `ddd-ts-kit <command> --help` for the options it accepts.',

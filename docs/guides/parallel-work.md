@@ -624,7 +624,7 @@ next: SendMessage to a389e09:
 ---
 Continue row #M1.14 (Pay an invoice) in .worktrees/billing; do not start #M1.15.
 Committed: #M1.07, #M1.12. Left modified by you: src/contexts/billing/... 3 TODO(domain) and 2 it.todo remain; your last verify-slice failed at tests.
-Next: finish #M1.14, `npx ddd-ts-kit verify-slice billing --since origin/main` until it passes, commit with the command it prints, end with your report as your final message.
+Next: finish #M1.14, `npx ddd-ts-kit verify-slice billing --base origin/main` until it passes, commit with the command it prints, end with your report as your final message.
 ---
 If SendMessage is refused, or the agent stops again without progress: launch a new context-builder with this briefing:
 ---

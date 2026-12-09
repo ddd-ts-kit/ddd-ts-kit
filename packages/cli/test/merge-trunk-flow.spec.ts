@@ -91,7 +91,7 @@ describe('merge-trunk: a merge left to a person, then --continue', () => {
     expect(parents(root)).toEqual([branch, git(root, 'rev-parse', 'main').trim()]);
     expect(lastMessage(root)).toContain(`Merge-Base: ${git(root, 'merge-base', branch, 'main').trim()}\nTrunk: `);
     expect(exists(root, STATE)).toBe(false);
-    expect(cli(root, 'verify-merge', '--since', 'main').code).toBe(0);
+    expect(cli(root, 'verify-merge', '--base', 'main').code).toBe(0);
   });
 
   it('stops on a hunk resolved by taking one side, then records the loss a person accepts', () => {
@@ -162,7 +162,7 @@ describe('merge-trunk: what the person does around the merge', () => {
       /^Merge main into build\/billing\n\nMerge-Base: [0-9a-f]{40}\nTrunk: [0-9a-f]{40}\n/,
     );
 
-    expect(cli(root, 'verify-merge', '--since', 'main', '--json').json()).toMatchObject({
+    expect(cli(root, 'verify-merge', '--base', 'main', '--json').json()).toMatchObject({
       ok: true,
       merges: [{ baseFrom: 'trailer' }],
     });

@@ -19,7 +19,7 @@ export const verifyMergeCommand = defineCommand({
   name: 'verify-merge',
   positionals: '[<commit>]',
   options: {
-    since: { type: 'string', value: '<git-ref>' },
+    base: { type: 'string', value: '<git-ref>', formerly: 'since' },
     theirs: { type: 'string', value: '<git-ref>' },
     'merge-base': { type: 'string', value: '<commit>' },
     warn: { type: 'boolean' },
@@ -31,7 +31,7 @@ export const verifyMergeCommand = defineCommand({
     const verification = verifyMerges({
       root: args.projectRoot,
       ...(commit === undefined ? {} : { commit }),
-      ...args.texts(['since', 'theirs']),
+      ...sinceAndTheirs(args.texts(['base', 'theirs'])),
       ...(mergeBase === undefined ? {} : { mergeBase }),
     });
 
@@ -47,3 +47,11 @@ export const verifyMergeCommand = defineCommand({
     return verification.ok || (warnOnly && verification.migrations.length === 0) ? 0 : 1;
   },
 });
+
+/** What `--base` and `--theirs` ask of the check: `--base` is the ref the merges are listed since. */
+function sinceAndTheirs({ base, theirs }: { readonly base?: string; readonly theirs?: string }): {
+  since?: string;
+  theirs?: string;
+} {
+  return { ...(base === undefined ? {} : { since: base }), ...(theirs === undefined ? {} : { theirs }) };
+}

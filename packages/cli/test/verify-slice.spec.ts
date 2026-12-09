@@ -33,7 +33,7 @@ describe('verify-slice', () => {
     git(root, 'switch', '--quiet', '--create', 'build/billing');
     write(root, SERVICE, IMPURE);
 
-    const result = cli(root, 'verify-slice', 'billing', '--since', 'main');
+    const result = cli(root, 'verify-slice', 'billing', '--base', 'main');
 
     expect(result.code).toBe(1);
     expect(result.stdout).toContain('regenerate: ok');
@@ -44,13 +44,13 @@ describe('verify-slice', () => {
     expect(result.stdout).toContain('next: fix the causes above, then run verify-slice again');
   });
 
-  it('reads --since once as the commit it names, a branch named -x included, for every step', () => {
+  it('reads --base once as the commit it names, a branch named -x included, for every step', () => {
     withScripts('node -e ""');
     git(root, 'update-ref', 'refs/heads/-x', 'main');
     git(root, 'switch', '--quiet', '--create', 'build/billing');
     write(root, SERVICE, IMPURE);
 
-    const result = cli(root, 'verify-slice', 'billing', '--since=-x', '--json');
+    const result = cli(root, 'verify-slice', 'billing', '--base=-x', '--json');
 
     expect(result.stderr).toBe('');
     expect(result.code).toBe(1);
@@ -61,7 +61,7 @@ describe('verify-slice', () => {
     });
   });
 
-  it('refuses a --since that names no commit before any step runs', () => {
+  it('refuses a --base that names no commit before any step runs', () => {
     const marker = path.join(root, 'regenerated.txt');
 
     withScripts('node -e ""');
@@ -70,7 +70,7 @@ describe('verify-slice', () => {
     manifest.scripts['regenerate'] = `node -e "require('node:fs').writeFileSync('regenerated.txt', '')"`;
     write(root, 'package.json', `${JSON.stringify(manifest, null, 2)}\n`);
 
-    const refused = cli(root, 'verify-slice', 'billing', '--since', 'origin/nowhere');
+    const refused = cli(root, 'verify-slice', 'billing', '--base', 'origin/nowhere');
 
     expect(refused.code).toBe(2);
     expect(refused.stderr).toContain('error: origin/nowhere is not a commit of this repository.');
@@ -85,7 +85,7 @@ describe('verify-slice', () => {
     write(root, SERVICE, `export const prices = [\n${prices}\n];\n`);
     write(root, SPEC, "import { it } from 'vitest';\n\nit('prices', () => undefined);\n");
 
-    const result = cli(root, 'verify-slice', 'billing', '--since', 'main', '--json');
+    const result = cli(root, 'verify-slice', 'billing', '--base', 'main', '--json');
     const verification = result.json();
 
     expect(result.code).toBe(0);
@@ -98,7 +98,7 @@ describe('verify-slice', () => {
 
     write(root, SPEC, `import { it } from 'vitest';\n\n${cases}\n`);
 
-    expect(jsonAt(cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json(), 'nearTheLimit')).toEqual([
+    expect(jsonAt(cli(root, 'verify-slice', 'billing', '--base', 'main', '--json').json(), 'nearTheLimit')).toEqual([
       { file: SPEC, lines: 328 },
       { file: SERVICE, lines: 320 },
     ]);
@@ -116,7 +116,7 @@ describe('verify-slice', () => {
     process.env['PATH'] = bin;
 
     try {
-      const result = cli(root, 'verify-slice', 'billing', '--since', 'main', '--json');
+      const result = cli(root, 'verify-slice', 'billing', '--base', 'main', '--json');
 
       expect(result.code).toBe(1);
 
@@ -137,8 +137,8 @@ describe('verify-slice', () => {
     write(root, 'Synthèse privée.md', '# Not for the repository\n');
     write(root, '.vscode/settings.json', '{}\n');
 
-    const result = cli(root, 'verify-slice', 'billing', '--since', 'main');
-    const verification = cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json();
+    const result = cli(root, 'verify-slice', 'billing', '--base', 'main');
+    const verification = cli(root, 'verify-slice', 'billing', '--base', 'main', '--json').json();
 
     expect(jsonAt(verification, 'toStage')).toEqual([SERVICE, SPEC]);
 
@@ -172,8 +172,8 @@ describe('verify-slice: the design of the rows and the merges of the branch', ()
     git(root, 'switch', '--quiet', '--create', 'build/billing');
     fs.rmSync(path.join(root, port));
 
-    const result = cli(root, 'verify-slice', 'billing', '--since', 'main');
-    const verification = cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json();
+    const result = cli(root, 'verify-slice', 'billing', '--base', 'main');
+    const verification = cli(root, 'verify-slice', 'billing', '--base', 'main', '--json').json();
 
     expect(result.code).toBe(0);
 
@@ -192,7 +192,7 @@ describe('verify-slice: the design of the rows and the merges of the branch', ()
 
     write(root, '.ddd-ts-kit/worker.json', JSON.stringify({ context: 'billing', rows: ['M4.02'] }));
 
-    expect(jsonAt(cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json(), 'citedRemovals')).toEqual(
+    expect(jsonAt(cli(root, 'verify-slice', 'billing', '--base', 'main', '--json').json(), 'citedRemovals')).toEqual(
       [],
     );
   });
@@ -216,9 +216,9 @@ describe('verify-slice, on the merges of the branch and what it asks for', () =>
     git(root, 'switch', '--quiet', 'build/billing');
     git(root, 'merge', '--quiet', '-X', 'theirs', 'main', '--message', 'Merge main into build/billing');
 
-    const result = cli(root, 'verify-slice', 'billing', '--since', 'main');
+    const result = cli(root, 'verify-slice', 'billing', '--base', 'main');
 
-    const answer = cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json();
+    const answer = cli(root, 'verify-slice', 'billing', '--base', 'main', '--json').json();
 
     expect(result.code).toBe(0);
     expect(result.stdout).toContain('merges since main: 1 error(s), not failing the slice in this version\n    merge ');
@@ -239,10 +239,10 @@ describe('verify-slice, on the merges of the branch and what it asks for', () =>
     delete manifest.scripts['regenerate'];
     write(root, 'package.json', JSON.stringify(manifest));
 
-    const noScript = cli(root, 'verify-slice', 'billing', '--since', 'main');
+    const noScript = cli(root, 'verify-slice', 'billing', '--base', 'main');
 
     expect(noTrunk.code).toBe(2);
-    expect(noTrunk.stderr).toContain('--since <branch, tag or commit>');
+    expect(noTrunk.stderr).toContain('--base <branch, tag or commit>');
     expect(noScript.code).toBe(2);
     expect(noScript.stderr).toContain('init --force');
   });
@@ -273,7 +273,7 @@ describe('verify-slice in the worktree of a worker', () => {
     write(root, SERVICE, "export const pricing = 'priced';\n");
     write(root, SPEC, "import { it } from 'vitest';\n\nit('prices', () => undefined);\n");
 
-    const first = cli(root, 'verify-slice', 'billing', '--since', 'main');
+    const first = cli(root, 'verify-slice', 'billing', '--base', 'main');
 
     expect(first.code).toBe(0);
     expect(first.stdout).toContain('next: stage these paths one by one, then commit the slice with this command:\n');
@@ -291,7 +291,7 @@ describe('verify-slice in the worktree of a worker', () => {
     git(root, 'add', SERVICE, SPEC);
     git(root, 'commit', '--quiet', '--message', 'feat(billing): price an invoice', '--message', 'Slice: M1.01');
 
-    const second = cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json();
+    const second = cli(root, 'verify-slice', 'billing', '--base', 'main', '--json').json();
 
     expect(jsonAt(second, 'row')).toBe('M1.02');
     expect(jsonAt(second, 'commit')).toBe('git commit -m "feat(billing): discount an invoice" -m "Slice: M1.02"');
@@ -300,7 +300,7 @@ describe('verify-slice in the worktree of a worker', () => {
     git(root, 'add', '--all');
     git(root, 'commit', '--quiet', '--message', 'feat(billing): discount an invoice', '--message', 'Slice: M1.02');
 
-    const third = cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json();
+    const third = cli(root, 'verify-slice', 'billing', '--base', 'main', '--json').json();
 
     expect(third).not.toHaveProperty('row');
     expect(third).not.toHaveProperty('commit');
@@ -310,11 +310,11 @@ describe('verify-slice in the worktree of a worker', () => {
     withScripts('node -e "process.exit(1)"');
     write(root, SERVICE, IMPURE);
 
-    expect(cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json()).not.toHaveProperty('row');
+    expect(cli(root, 'verify-slice', 'billing', '--base', 'main', '--json').json()).not.toHaveProperty('row');
     expect(fs.existsSync(path.join(root, '.ddd-ts-kit/verification.json'))).toBe(false);
 
     write(root, '.ddd-ts-kit/worker.json', JSON.stringify({ context: 'billing', rows: ['9'], base: 'main' }));
-    cli(root, 'verify-slice', 'billing', '--since', 'main');
+    cli(root, 'verify-slice', 'billing', '--base', 'main');
 
     expect(JSON.parse(read(root, '.ddd-ts-kit/verification.json'))).toMatchObject({
       row: '9',

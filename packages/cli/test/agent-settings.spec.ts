@@ -200,7 +200,7 @@ describe('agent settings under the sandbox of Claude Code', () => {
     const deny = permissions(root, 'deny');
     const ask = permissions(root, 'ask');
     // What docs:generate (openapi:generate, then events:generate) writes, in YAML or JSON, split
-    // into documents and with the form of a route, then the lock `acceptance <story> --lock` writes.
+    // into documents and with the form of a route, then the lock `acceptance <code> --lock` writes.
     const contracts = ['openapi/openapi.yaml', 'docs/integration/asyncapi.yaml', 'docs/integration/event-catalog.md'];
 
     const written = [
