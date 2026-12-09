@@ -179,6 +179,8 @@ describe('story-check', () => {
     );
 
     expect(check.stdout).toContain('Not blocking, unattributed (1)');
+    expect(check.stdout).not.toContain('--gate close');
+    expect(cli(root, 'story-check', 'M1', '--json').json()).not.toHaveProperty('gate');
     expect(cli(root, 'status').stdout).not.toContain('story M1');
   });
 
@@ -317,5 +319,15 @@ describe('story-check, the change reference of a migration commit', () => {
     expect(regulated.stdout).toContain('Without a change reference (2, agents.profile regulated): add the trailer');
     expect(jsonAt(cli(root, 'story-check', 'M1', '--json').json(), 'regulated')).toBe(true);
     expect(jsonAt(cli(root, 'story-check', 'M1', '--json').json(), 'canClose')).toBe(false);
+  });
+
+  it('holds the close gate of story on them where story-check refuses, the built phase naming it', () => {
+    const phases = jsonAt(cli(root, 'story', 'M1', '--json').json(), 'phases') as Array<Record<string, unknown>>;
+
+    expect(phases.find(({ id }) => id === 'built')).toMatchObject({
+      met: false,
+      detail: '3 of 3 done, 2 commits without a change reference (`npx ddd-ts-kit story-check M1`)',
+      next: 'Settle what `npx ddd-ts-kit story-check M1` lists, as it says: the phase is met once it exits 0.',
+    });
   });
 });

@@ -260,10 +260,22 @@ describe('story', () => {
     );
 
     expect(cli(story, 'story').stdout).toMatch(
-      /\[ \] rows done +2 of 2 done, \d+ markers? of its own left \(`pnpm exec ddd-ts-kit story-check US5`\)/,
+      /\[ \] rows done +2 of 2 done, \d+ markers? of its own left, 2 names of its design not in the code \(`pnpm exec ddd-ts-kit story-check US5`\)/,
     );
 
     settleMarkers(story, 'US5');
+
+    expect(cli(story, 'story').stdout).toMatch(
+      /\[ \] rows done +2 of 2 done, 2 names of its design not in the code \(`pnpm exec ddd-ts-kit story-check US5`\)/,
+    );
+
+    write(story, 'src/contexts/ordering/domain/aggregates/order.aggregate.ts', 'export class Order {}\n');
+
+    write(
+      story,
+      'src/contexts/ordering/application/commands/place-order/place-order.command.ts',
+      'export class PlaceOrderCommand {}\n',
+    );
 
     expect(cli(story, 'story').stdout).toContain('Next: Write `## Report` in docs/architecture/stories/US5.md');
 

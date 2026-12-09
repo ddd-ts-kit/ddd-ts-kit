@@ -160,7 +160,10 @@ export const READING_NOTES: readonly Note[] = [
       'under agents.profile regulated or with --strict. Reads only; with --archive, once it can',
       'close, moves the plan of the story to docs/architecture/slices/archive/<code>.md (git mv,',
       'its translations with it, for your commit). Exits 0 when it can close, 1 listing what keeps',
-      'it open, 2 on a code no row carries, the archive counted, or without a plan',
+      'it open, 2 on a code no row carries, the archive counted, or without a plan. For a story',
+      'with a specification, it names story <code> --gate close as the step after it ("gate" in',
+      '--json): the gate of its pull request, whose phase "rows done" is met when story-check',
+      'exits 0, and which reads the other phases of its close',
     ],
   },
   {

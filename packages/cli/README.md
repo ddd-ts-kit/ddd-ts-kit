@@ -1926,8 +1926,9 @@ delete the marker), then under why they are its own (`names #M1.01`,
 that share it, each with its `file:line` and its text, each name of its design the
 code lacks with its `file:line` in the review, each commit without its change reference, and 2
 on a code no row carries, the archive counted, or without a slices table. `--json` prints
-`{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose, archive? }`,
+`{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose, archive?, gate? }`,
 `archive` being `{ from, to, how: 'file' | 'rows' }` with `--archive` once it can close,
+`gate` the command of the gate of its pull request for a story with a specification,
 each marker being `{ kind, context, file, line, text, attribution: { by, rows, commit? } }`, with
 `why`, `sharedWith` and `fix` in `markers` and `unattributed`; `by` is `text`, `commit`, `worker`
 or `none`; each name of `design` being `{ row, document, line, cited, kind, why, fix }`; each
@@ -1976,7 +1977,7 @@ US5 cannot close: every row done, 0 markers of its own left, 1 name of its desig
 Departed from its design (1): update the section of the row in docs/architecture/reviews/US5.md to what it built, or list the name under `### Compromises` of `## Report` in docs/architecture/stories/US5.md with why
   docs/architecture/reviews/US5.md:12  `OrderNumberTaken`  (#US5.02, no class, interface, type or function OrderNumberTaken is declared or imported under the source root)
 
-Once each is settled: npx ddd-ts-kit story-check US5
+Once each is settled: npx ddd-ts-kit story-check US5, then npx ddd-ts-kit story US5 --gate close
 ```
 
 A migration commit of the story without its change reference, under the regulated profile:
@@ -2003,6 +2004,16 @@ Not blocking, unattributed (1): settle each, or name its row in the marker (`TOD
 
 Not blocking: 1 marker of these contexts belongs to rows of US2.
 ```
+
+`story-check` and [`story --gate close`](#story) are two steps of one close, and each names the
+other. `story-check` reads the rows, the markers, the design and the change references of a story
+or a milestone; `story <code> --gate close` is the gate of the pull request of a story: its phase
+`rows done` is met when `story-check <code>` exits 0, a marker, a name of the design or a commit
+it refuses being counted on its line with the command, and it reads the acceptance, the trunk,
+the origin, the decisions and the report as well. For a story with a specification
+(`docs/architecture/stories/<code>.md`), `story-check` therefore ends with the gate to run next,
+`Next:` once it can close and after `Once each is settled:` while it cannot; a milestone has no
+phases, and gets neither.
 
 ### measures
 
@@ -2290,7 +2301,8 @@ ddd-ts-kit story [<code>] [--gate build|close]
 Where a story stands, phase by phase, and the next step: its specification and criteria
 (`docs/architecture/stories/<code>.md`), its rows in `slices/<code>.md`, a design review section per
 row not done (`docs/architecture/reviews/<code>.md`, `## #<id>`), its acceptance written and
-locked, its rows done with no marker of its own left, its acceptance passing, its trunk merged
+locked, its rows done with nothing [`story-check`](#story-check) refuses left (a marker of its own, a name of its design the
+code lacks, a commit held to a change reference without one), its acceptance passing, its trunk merged
 in, its `## Origin` (`From:` and `Built with:`), a fate for each decision taken without the owner,
 its `## Report` with `### Digest` (what `digest` prints) then `### Verification` naming
 `npm run verify`. A decision is a list item `D<n>` of the story file, under `## Decisions` or

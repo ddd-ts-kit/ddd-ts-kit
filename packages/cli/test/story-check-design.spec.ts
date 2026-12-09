@@ -75,6 +75,13 @@ function designedProject(): string {
   return root;
 }
 
+/** The phase `rows done` of US5, as `story --json` reads it. */
+function builtPhaseOf(root: string): unknown {
+  const phases = jsonAt(cli(root, 'story', 'US5', '--json').json(), 'phases') as Array<Record<string, unknown>>;
+
+  return phases.find(({ id }) => id === 'built');
+}
+
 describe('story-check, the code against its design', () => {
   let root: string;
 
@@ -151,7 +158,19 @@ describe('story-check, the code against its design', () => {
 
     write(root, 'src/contexts/billing/application/invoice-order.handler.ts', 'export class InvoiceOrderHandler {}\n');
 
-    expect(cli(root, 'story-check', 'US5').code).toBe(0);
+    const closed = cli(root, 'story-check', 'US5');
+
+    expect(closed.code).toBe(0);
+
+    expect(closed.stdout).toContain(
+      'Next: `npx ddd-ts-kit story US5 --gate close`, the gate of its pull request, reads the other phases of its close (acceptance passing, trunk merged in, origin, decisions, report).',
+    );
+
+    expect(jsonAt(cli(root, 'story-check', 'US5', '--json').json(), 'gate')).toBe(
+      'npx ddd-ts-kit story US5 --gate close',
+    );
+
+    expect(builtPhaseOf(root)).toMatchObject({ met: true, detail: '3 of 3 done' });
 
     write(root, STORY, '# US5\n\n## Report\n\nDelivered.\n');
 
@@ -162,6 +181,17 @@ describe('story-check, the code against its design', () => {
     expect(reopened.stdout).toContain(
       'US5 cannot close: every row done, 0 markers of its own left, 2 names of its design not in the code.',
     );
+
+    expect(reopened.stdout).toContain(
+      'Once each is settled: npx ddd-ts-kit story-check US5, then npx ddd-ts-kit story US5 --gate close',
+    );
+
+    expect(builtPhaseOf(root)).toMatchObject({
+      met: false,
+      detail: '3 of 3 done, 2 names of its design not in the code (`npx ddd-ts-kit story-check US5`)',
+    });
+
+    expect(cli(root, 'story', 'US5', '--gate', 'close').code).toBe(1);
   });
 
   it('judges a member of a class the tree lacks as that class, and nothing when every name is recorded as dropped', () => {

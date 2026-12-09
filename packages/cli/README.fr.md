@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:74a7de95d926a771 -->
+<!-- translation-of: README.md sha256:037a164fff67f0e0 -->
 
 # ddd-ts-kit
 
@@ -2054,8 +2054,9 @@ marqueurs qui la partagent, chacun avec son `file:line` et son texte, chaque nom
 que le code n'a pas avec son `fichier:ligne` dans la revue, chaque *commit* sans sa référence de
 changement, et 2 sur un code qu'aucune ligne ne porte, l'archive comptée, ou sans tableau des tranches.
 `--json` affiche
-`{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose, archive? }`,
+`{ story, rows, contexts, unread, strict, open: [{ id, context, slice, status }], markers, unattributed, others, design, unreferenced, regulated, canClose, archive?, gate? }`,
 `archive` valant `{ from, to, how: 'file' | 'rows' }` avec `--archive` une fois qu'elle peut être close,
+`gate` la commande de la porte de sa *pull request* pour une story qui a une spécification,
 chaque marqueur valant `{ kind, context, file, line, text, attribution: { by, rows, commit? } }`,
 avec `why`, `sharedWith` et `fix` dans `markers` et `unattributed` ; `by` vaut `text`, `commit`,
 `worker` ou `none` ; chaque nom de `design` valant `{ row, document, line, cited, kind, why, fix }` ;
@@ -2106,7 +2107,7 @@ US5 cannot close: every row done, 0 markers of its own left, 1 name of its desig
 Departed from its design (1): update the section of the row in docs/architecture/reviews/US5.md to what it built, or list the name under `### Compromises` of `## Report` in docs/architecture/stories/US5.md with why
   docs/architecture/reviews/US5.md:12  `OrderNumberTaken`  (#US5.02, no class, interface, type or function OrderNumberTaken is declared or imported under the source root)
 
-Once each is settled: npx ddd-ts-kit story-check US5
+Once each is settled: npx ddd-ts-kit story-check US5, then npx ddd-ts-kit story US5 --gate close
 ```
 
 Un *commit* de migration de la story sans sa référence de changement, sous le profil réglementé :
@@ -2133,6 +2134,17 @@ Not blocking, unattributed (1): settle each, or name its row in the marker (`TOD
 
 Not blocking: 1 marker of these contexts belongs to rows of US2.
 ```
+
+`story-check` et [`story --gate close`](#story) sont deux étapes d'une même clôture, et chacune
+nomme l'autre. `story-check` lit les lignes, les marqueurs, la conception et les références de
+changement d'une story ou d'un jalon ; `story <code> --gate close` est la porte de la *pull
+request* d'une story : sa phase `rows done` est atteinte quand `story-check <code>` sort avec 0,
+un marqueur, un nom de la conception ou un *commit* qu'elle refuse étant compté sur sa ligne avec
+la commande, et elle lit aussi l'acceptation, le tronc, l'origine, les décisions et le rapport.
+Pour une story qui a une spécification (`docs/architecture/stories/<code>.md`), `story-check` se
+termine donc par la porte à lancer ensuite, `Next:` une fois qu'elle peut être close et après
+`Once each is settled:` tant qu'elle ne le peut pas ; un jalon n'a pas de phases, et n'a ni l'un
+ni l'autre.
 
 ### measures
 
@@ -2440,7 +2452,8 @@ ddd-ts-kit story [<code>] [--gate build|close]
 Où en est une story, phase par phase, et l'étape suivante : sa spécification et ses critères
 (`docs/architecture/stories/<code>.md`), ses lignes dans `slices/<code>.md`, une section de revue de
 conception par ligne non faite (`docs/architecture/reviews/<code>.md`, `## #<id>`), son
-acceptation écrite et verrouillée, ses lignes faites sans marqueur à elle, son acceptation qui
+acceptation écrite et verrouillée, ses lignes faites sans rien que [`story-check`](#story-check) refuse (un marqueur à
+elle, un nom de sa conception absent du code, un *commit* tenu à une référence de changement qui n'en a pas), son acceptation qui
 passe, son tronc fusionné, son `## Origin` (`From:` et `Built with:`), un sort pour chaque décision
 prise sans le responsable, son `## Report` avec `### Digest` (ce qu'imprime `digest`) puis
 `### Verification` nommant `npm run verify`. Une décision est un élément de liste `D<n>` du fichier

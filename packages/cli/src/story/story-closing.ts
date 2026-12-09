@@ -33,6 +33,11 @@ export interface StoryClosing {
   readonly canClose: boolean;
   /** With `--archive`, once it can close, the move of its plan to the archive; absent otherwise, or when it is archived already. */
   readonly archive?: StoryArchive;
+  /**
+   * For a story with a specification, the command of the gate of its pull request, which reads the
+   * other phases of its close; absent for a milestone, which has no phases.
+   */
+  readonly gate?: string;
 }
 
 /** A row of the story not done yet. */

@@ -652,7 +652,10 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    under agents.profile regulated or with --strict. Reads only; with --archive, once it can
                    close, moves the plan of the story to docs/architecture/slices/archive/<code>.md (git mv,
                    its translations with it, for your commit). Exits 0 when it can close, 1 listing what keeps
-                   it open, 2 on a code no row carries, the archive counted, or without a plan
+                   it open, 2 on a code no row carries, the archive counted, or without a plan. For a story
+                   with a specification, it names story <code> --gate close as the step after it ("gate" in
+                   --json): the gate of its pull request, whose phase "rows done" is met when story-check
+                   exits 0, and which reads the other phases of its close
   acceptance       the acceptance scenarios of each story (test/acceptance/<code>.acceptance.spec.ts) against
                    its rows in the plan and the criteria of docs/architecture/stories/<code>.md: the rows and
                    criteria each scenario names (#US5.02 AC1 in its title), the scenarios left to write
@@ -724,7 +727,9 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
   story            where a story stands, phase by phase: its specification and criteria
                    (docs/architecture/stories/<code>.md), its rows in the plan, a design review section
                    per row not done (docs/architecture/reviews/<code>.md, ## #<id>), its acceptance written
-                   and locked, its rows done, its acceptance passing, its trunk merged in, its ## Origin
+                   and locked, its rows done with nothing story-check refuses left (a marker of its own, a
+                   name of its design the code lacks, a commit held to a change reference without one), its
+                   acceptance passing, its trunk merged in, its ## Origin
                    (From: and Built with:), a Fate: line under each D<n> decision (accepted where it now
                    lives, reversed by what undoes it, or open with why and its owner), its ## Report with
                    ### Digest (what digest prints) then ### Verification naming npm run verify; and the next

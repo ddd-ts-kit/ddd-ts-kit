@@ -1,6 +1,7 @@
 import type { Remaining } from '../progress/remaining';
 import { gistOf } from '../workspace/gist-of';
 import type { StoryArchive } from './archive-story';
+import { holdsToChange } from './holds-to-change';
 import { ownersOf } from './owners-of';
 import { type MarkerGroup, markerGroups } from './marker-groups';
 import type { StoryClosing, StoryMarker } from './story-closing';
@@ -47,11 +48,6 @@ function verdictLine(closing: StoryClosing): string {
     : '';
 
   return `${story} cannot close: ${left}, ${plural(markers.length, 'marker')} of its own left${departed}${unreferenced}.`;
-}
-
-/** True when the commits without a change reference keep the story open: the regulated profile, or `--strict`. */
-function holdsToChange({ unreferenced, regulated, strict }: StoryClosing): boolean {
-  return unreferenced.length > 0 && (regulated || strict);
 }
 
 /** The commits of the story that change a migration or a container without a `Change:` trailer. */
@@ -163,9 +159,18 @@ function unattributedLines(groups: readonly MarkerGroup[], brief: boolean): stri
   ]);
 }
 
-function notes({ story, canClose, strict, unread, archive }: StoryClosing): string[] {
+function notes({ story, canClose, strict, unread, archive, gate }: StoryClosing): string[] {
   if (canClose) {
-    return archive === undefined ? [] : ['', archiveLine(archive)];
+    const lines = [
+      ...(archive === undefined ? [] : [archiveLine(archive)]),
+      ...(gate === undefined
+        ? []
+        : [
+            `Next: \`${gate}\`, the gate of its pull request, reads the other phases of its close (acceptance passing, trunk merged in, origin, decisions, report).`,
+          ]),
+    ];
+
+    return lines.length === 0 ? [] : ['', ...lines];
   }
 
   return [
@@ -176,7 +181,7 @@ function notes({ story, canClose, strict, unread, archive }: StoryClosing): stri
       : [
           `Not a context of the project: ${unread.join(', ')}; a marker outside the contexts is its own only when attributed to one of its rows.`,
         ]),
-    `Once each is settled: npx ddd-ts-kit story-check ${story}`,
+    `Once each is settled: npx ddd-ts-kit story-check ${story}${gate === undefined ? '' : `, then ${gate}`}`,
   ];
 }
 
