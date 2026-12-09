@@ -37,7 +37,7 @@ function shippingSlice(name: string, ...flags: readonly string[]): string {
 }
 
 function plan(root: string): { toStage: unknown; leftOut: unknown } {
-  const verification = cli(root, 'verify-slice', 'shipping', '--since', 'main', '--json').json();
+  const verification = cli(root, 'verify-slice', 'shipping', '--base', 'main', '--json').json();
 
   return { toStage: jsonAt(verification, 'toStage'), leftOut: jsonAt(verification, 'leftOut') };
 }

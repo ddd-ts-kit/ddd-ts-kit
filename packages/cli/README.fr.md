@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:90e896ba18c881f4 -->
+<!-- translation-of: README.md sha256:74a7de95d926a771 -->
 
 # ddd-ts-kit
 
@@ -2566,14 +2566,15 @@ Also cited: 4 present, 3 planned (silent).
 ### verify-merge
 
 ```
-ddd-ts-kit verify-merge [<commit>] [--since <ref>] [--theirs <ref>] [--merge-base <commit>] [--warn]
+ddd-ts-kit verify-merge [<commit>] [--base <ref>] [--theirs <ref>] [--merge-base <commit>] [--warn]
 ```
 
 Dit ce que les fusions d'une branche ont perdu, lu dans git seul (sans *build*, sans
 configuration), en une seconde environ. Sans *commit*, elle contrôle chaque *commit* de fusion de
-`<since>..HEAD` et la fusion en cours, dont le résultat est l'index plus l'arbre de travail,
-nouveaux fichiers non suivis compris ; `--since` vaut par défaut la base de
-`.ddd-ts-kit/worker.json`, puis `origin/HEAD`, puis `origin/main`. Avec un *commit*, elle contrôle
+`<base>..HEAD` et la fusion en cours, dont le résultat est l'index plus l'arbre de travail,
+nouveaux fichiers non suivis compris ; `--base` vaut par défaut la base de
+`.ddd-ts-kit/worker.json`, puis `origin/HEAD`, puis `origin/main` (`--since`, son ancien nom, est
+toujours lu). Avec un *commit*, elle contrôle
 celui-là : un *commit* de fusion, ou un *commit* de *squash* avec
 `--theirs <tête de la branche qu'il a intégrée>`. Une fusion est comparée à sa base : `--merge-base`,
 sinon le *trailer* `Merge-Base:` de son message (une fusion calculée depuis la base propre de la
@@ -2628,7 +2629,7 @@ montre plus a été réparé par un *commit* suivant : listé aussi.
 Sans fusion, elle n'affiche rien et sort avec 0 ; elle sort avec 1 sur une erreur. `--warn`
 affiche le même rapport, ajoute que les erreurs ne bloquent pas encore, et sort avec 0. Dans
 cette version, le *hook* de *pre-push* d'`init` lance `verify-merge --warn`, dont lefthook
-affiche la sortie, et `verify-slice` signale les fusions depuis son `--since` sans faire échouer
+affiche la sortie, et `verify-slice` signale les fusions depuis son `--base` sans faire échouer
 la tranche ; une version mineure ultérieure les fera bloquer toutes deux. Le contrôle est une
 estimation : sur 150 fusions qui ont résolu des conflits dans trois projets publics, une sur cinq
 signalait encore une erreur, le plus souvent un changement d'une branche abandonné exprès parce

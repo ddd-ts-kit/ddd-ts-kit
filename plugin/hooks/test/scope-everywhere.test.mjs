@@ -644,7 +644,7 @@ test('from the checkout of the conductor a builder runs the checks of the kit th
     'npx ddd-ts-kit lint src/contexts/billing',
     'npx ddd-ts-kit rules',
     'npx ddd-ts-kit docs --check',
-    'npx ddd-ts-kit verify-merge --since main',
+    'npx ddd-ts-kit verify-merge --base main',
     'npx ddd-ts-kit cited --base main',
     'npx ddd-ts-kit affected --base main',
     'npx ddd-ts-kit doctor --since 0.119.0',

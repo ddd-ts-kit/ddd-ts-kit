@@ -227,8 +227,8 @@ describe('verify-merge, refusals', () => {
       [cli(root, 'verify-merge', 'nothing-here'), 'nothing-here is not a commit of this repository'],
       [cli(root, 'verify-merge', '--theirs', 'main'), '--theirs names the branch a squash commit took in'],
       [cli(root, 'verify-merge', '--merge-base', 'main'), '--merge-base is the base of one merge'],
-      [cli(root, 'verify-merge', '--since', 'nothing-here'), 'Fetch it first, or pass the trunk'],
-      [cli(root, 'verify-merge', 'HEAD', '--base', 'main'), 'Unknown option --base for verify-merge.'],
+      [cli(root, 'verify-merge', '--base', 'nothing-here'), 'Fetch it first, or pass the trunk'],
+      [cli(root, 'verify-merge', 'HEAD', '--trunk', 'main'), 'Unknown option --trunk for verify-merge.'],
       [
         cli(root, 'verify-merge', 'HEAD', '--theirs', 'main', '--merge-base', 'nothing-here'),
         'nothing-here is not a commit of this repository',
@@ -266,7 +266,7 @@ describe('verify-merge, refusals', () => {
     mergeWith(root, BOTH_KEPT);
     git(root, 'update-ref', 'refs/heads/-x', 'main');
 
-    const since = cli(root, 'verify-merge', '--since=-x', '--json');
+    const since = cli(root, 'verify-merge', '--base=-x', '--json');
 
     expect(since.code).toBe(0);
     expect(since.json()).toMatchObject({ since: '-x', merges: [expect.anything()] });
@@ -279,7 +279,7 @@ describe('verify-merge, refusals', () => {
     const dashed = `--output=${output}`;
 
     for (const refused of [
-      cli(root, 'verify-merge', `--since=${dashed}`),
+      cli(root, 'verify-merge', `--base=${dashed}`),
       cli(root, 'verify-merge', 'main', `--theirs=${dashed}`),
       cli(root, 'verify-merge', 'HEAD', '--theirs', 'main', `--merge-base=${dashed}`),
     ]) {

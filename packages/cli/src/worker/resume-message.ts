@@ -20,7 +20,7 @@ export function resumeMessage(progress: WorkerProgress, place: ResumedPlace): st
   const current = rows[index];
   const after = rows[index + 1];
   const committed = rows.filter((row) => row.state === 'committed').map((row) => `#${row.id}`);
-  const verify = `\`npx ddd-ts-kit verify-slice ${place.context} --since ${place.base}\``;
+  const verify = `\`npx ddd-ts-kit verify-slice ${place.context} --base ${place.base}\``;
 
   const row =
     current === undefined

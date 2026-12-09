@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:f8a63dec76f5c749 -->
+<!-- translation-of: commands.md sha256:be5ec31fa36581eb -->
 
 # Quelle commande, quand
 
@@ -162,7 +162,7 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 
 | Commande ou *skill* | Fait | Quand | Produit | Ensuite |
 |---|---|---|---|---|
-| `npx ddd-ts-kit verify-slice <context> --since <ref>` | en une passe : `npm run regenerate`, les règles d'architecture sur les fichiers modifiés depuis la référence (nouveaux compris ; un constat que la base signalait déjà est listé à part et ne fait rien échouer), les tests du contexte, les fusions depuis la référence (contrôlées comme le fait `verify-merge`, signalées sans faire échouer la tranche dans cette version), les fichiers modifiés proches de la limite de 350 lignes | avant le commit d'une tranche, à relancer jusqu'à ce qu'elle passe | chaque étape avec sa cause, puis les chemins de la tranche à indexer (avec les pages de `docs/behaviour/` et le schéma de l'ORM que le générateur a modifié pour son seul contexte), tout autre chemin modifié, laissé de côté et jamais indexé avec elle, et les noms que la tranche retire et que la conception d'une ligne non terminée cite encore (jamais un échec) | le commit de la tranche, des seuls chemins qu'elle liste à indexer ; ces noms vont au chef d'orchestre, en notes |
+| `npx ddd-ts-kit verify-slice <context> --base <ref>` | en une passe : `npm run regenerate`, les règles d'architecture sur les fichiers modifiés depuis la référence (nouveaux compris ; un constat que la base signalait déjà est listé à part et ne fait rien échouer), les tests du contexte, les fusions depuis la référence (contrôlées comme le fait `verify-merge`, signalées sans faire échouer la tranche dans cette version), les fichiers modifiés proches de la limite de 350 lignes | avant le commit d'une tranche, à relancer jusqu'à ce qu'elle passe | chaque étape avec sa cause, puis les chemins de la tranche à indexer (avec les pages de `docs/behaviour/` et le schéma de l'ORM que le générateur a modifié pour son seul contexte), tout autre chemin modifié, laissé de côté et jamais indexé avec elle, et les noms que la tranche retire et que la conception d'une ligne non terminée cite encore (jamais un échec) | le commit de la tranche, des seuls chemins qu'elle liste à indexer ; ces noms vont au chef d'orchestre, en notes |
 | `npx ddd-ts-kit check --changed-since <ref>` | les règles d'architecture sur ce qui a changé, et sur les constats qu'un fichier changé cause dans un autre (un handler que le fichier de module changé n'enregistre pas) | pendant l'itération | des violations avec leur correction ; à part, sous `Already reported before this change, by the base (not counted)`, celles que la base avait déjà, même règle, même fichier, même message (`before` en `--json`, une notice avec `--format github`), qui ne font rien échouer (les règles passent alors aussi sur toute la base quand un constat porte sur un fichier qu'elle contenait : une telle passe prend environ deux fois plus de temps ; un nombre du message et un fichier que le changement renomme ne rompent pas la correspondance) ; puis, avec `--explain`, la raison de chaque règle signalée, une fois | `npx ddd-ts-kit explain <rule-id>` quand l'une n'est pas claire |
 | `npm run regenerate` (`npx ddd-ts-kit depcruise-config --write`, puis `npm run docs:generate`, qui lance `npx ddd-ts-kit docs`) | régénère tous les fichiers dérivés : `.dependency-cruiser.cjs`, la carte des contextes, les listes des `CONTEXT.md`, les *barrels* et les contrats | après un changement d'une route, d'un schéma, d'un événement ou de la configuration | les fichiers générés, commités avec le code | `/ddd-ts-kit:commit-discipline` |
 | `/ddd-ts-kit:commit-discipline`, `npx ddd-ts-kit check --commit-size --staged` | une tranche par *commit*, sa taille comparée à la configuration | avant `git commit` (le *hook* lance le contrôle) | un message `<type>(<context>): ...` | la tranche suivante |
@@ -360,9 +360,9 @@ Usage
   ddd-ts-kit measures [--since <date>] [--story <code>] [--by-author] [--format text|json]
   ddd-ts-kit mutation [--report <file>] [--survivors] [--changed <ref>] [--json]
   ddd-ts-kit worktree <name> [--base <ref>] [--branch <name>] [--no-install] [--dry-run]
-  ddd-ts-kit verify-slice <context> --since <git-ref>
+  ddd-ts-kit verify-slice <context> --base <git-ref>
   ddd-ts-kit cited [<context>] [--rows <id,...>] [--base <ref>] [--removed-since <ref>]
-  ddd-ts-kit verify-merge [<commit>] [--since <git-ref>] [--theirs <git-ref>] [--merge-base <commit>] [--warn]
+  ddd-ts-kit verify-merge [<commit>] [--base <git-ref>] [--theirs <git-ref>] [--merge-base <commit>] [--warn]
   ddd-ts-kit merge-trunk [--trunk <git-ref>] [--since <commit>] [--to-land] [--dry-run]
   ddd-ts-kit merge-trunk --continue [--accept-lost] | --abort
   ddd-ts-kit docs [--check] [--dry-run] [--stored-events] [--behaviour]
@@ -765,14 +765,15 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    (SendMessage) or the briefing of a new one; creates and rewrites nothing; --fresh asks for
                    a new agent whatever the last one did; several worktrees of the context need --worktree
   verify-slice     closes a slice before its commit, in one run: the regenerate script, check on the files
-                   changed since --since (new ones included), the test script for the context; then the
+                   changed since --base, the trunk of the slice (--since, its former name, is still read; new
+                   files included), the test script for the context; then the
                    changed files past 300 of the 350 lines, the paths of the slice to stage (its context, its
                    Prisma models, an end-to-end spec, a working migration, the pages of docs/behaviour/ but
                    those of other contexts, prisma/schema/schema.prisma when its one change is the context
                    joining the schemas of the datasource, the schema index of the platform and the list of the
                    read model tables when every line changed there is of the context, the derived files git
                    tracks) and every other
-                   changed path, left out and never to stage with it; the merges since --since, as
+                   changed path, left out and never to stage with it; the merges since --base, as
                    verify-merge checks them, reported without failing the slice in this version (a later
                    minor version fails it; a migration out of order is said apart, the push being refused
                    on it already); exits 1 while a step fails; then the names the slice removes
@@ -788,8 +789,9 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    line links to. Default: every row not done, of the context when given, at the current
                    branch. --removed-since <ref>: the names a change removes, from the merge base to the
                    working tree, that such a design cites. Reads only, exits 0
-  verify-merge     what the merges of a branch lost, read from git only: every merge commit since --since
-                   (by default the base of .ddd-ts-kit/worker.json, then origin/HEAD, then origin/main) and
+  verify-merge     what the merges of a branch lost, read from git only: every merge commit since --base
+                   (by default the base of .ddd-ts-kit/worker.json, then origin/HEAD, then origin/main;
+                   --since, its former name, is still read) and
                    the merge in progress (its result: the index and the working tree), or one <commit>; a
                    squash commit takes --theirs <head of the branch it took in>. Errors: a line one side
                    added or both kept missing from the result (whitespace, a line laid out again, a move

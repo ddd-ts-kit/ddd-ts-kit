@@ -210,7 +210,7 @@ describe('verify-slice, on the index of a slice that stores a table another cont
     git(root, 'switch', '--quiet', '--create', 'build/shipping');
     storeParcel(root, 'shipping');
 
-    const verification = cli(root, 'verify-slice', 'shipping', '--since', 'main', '--json').json();
+    const verification = cli(root, 'verify-slice', 'shipping', '--base', 'main', '--json').json();
 
     expect(jsonAt(verification, 'toStage')).toEqual(expect.arrayContaining([INDEX]));
     expect(jsonAt(verification, 'leftOut')).toEqual([]);

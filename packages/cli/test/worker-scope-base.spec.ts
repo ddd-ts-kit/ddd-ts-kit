@@ -119,7 +119,7 @@ describe('worker-scope --base', () => {
     expect(scope.code).toBe(0);
     expect(scope.json()).toMatchObject({ trunk: 'release', created: true });
     expect(git(worktree, 'rev-parse', 'HEAD')).toBe(git(root, 'rev-parse', 'release'));
-    expect(String(jsonAt(scope.json(), 'briefing'))).toContain('`npx ddd-ts-kit verify-slice billing --since release`');
+    expect(String(jsonAt(scope.json(), 'briefing'))).toContain('`npx ddd-ts-kit verify-slice billing --base release`');
   });
 
   it('reads a base whose name starts with a dash as the commit it names, never as an option of git', () => {

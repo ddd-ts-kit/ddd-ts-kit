@@ -33,7 +33,7 @@ describe('a shallow clone that holds no merge base', () => {
   });
 
   it('has verify-merge refuse instead of answering nothing', () => {
-    const refused = cli(shallowClone(), 'verify-merge', '--since', 'origin/main');
+    const refused = cli(shallowClone(), 'verify-merge', '--base', 'origin/main');
 
     expect(refused.code).toBe(2);
     expect(refused.stderr).toContain('shallow');

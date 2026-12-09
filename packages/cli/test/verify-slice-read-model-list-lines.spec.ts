@@ -35,7 +35,7 @@ function readModel(root: string, context: string, name: string): void {
 }
 
 function plan(root: string, context: string): { toStage: string[]; leftOut: string[] } {
-  const verification = cli(root, 'verify-slice', context, '--since', 'main', '--json').json();
+  const verification = cli(root, 'verify-slice', context, '--base', 'main', '--json').json();
 
   return {
     toStage: jsonAt(verification, 'toStage') as string[],

@@ -157,7 +157,7 @@ path). A field of another type, the `readonly string[]` of the products for one,
 
 | Command or skill | Does | When | Produces | Then |
 |---|---|---|---|---|
-| `npx ddd-ts-kit verify-slice <context> --since <ref>` | in one run: `npm run regenerate`, the architecture rules on the files changed since the ref (new ones included; a finding the base already reported is listed apart and fails nothing), the tests of the context, the merges since the ref (as `verify-merge` checks them, reported without failing the slice in this version), the changed files near the 350-line limit | before the commit of a slice, again until it passes | each step with its cause, then the paths of the slice to stage (with the pages of `docs/behaviour/` and the schema of the ORM the generator changed for its context alone), every other changed path, left out and never staged with it, and the names the slice removes that the design of a row not done still cites (never a failure) | the commit of the slice, of the paths it lists to stage only; those names go to the conductor as notes |
+| `npx ddd-ts-kit verify-slice <context> --base <ref>` | in one run: `npm run regenerate`, the architecture rules on the files changed since the ref (new ones included; a finding the base already reported is listed apart and fails nothing), the tests of the context, the merges since the ref (as `verify-merge` checks them, reported without failing the slice in this version), the changed files near the 350-line limit | before the commit of a slice, again until it passes | each step with its cause, then the paths of the slice to stage (with the pages of `docs/behaviour/` and the schema of the ORM the generator changed for its context alone), every other changed path, left out and never staged with it, and the names the slice removes that the design of a row not done still cites (never a failure) | the commit of the slice, of the paths it lists to stage only; those names go to the conductor as notes |
 | `npx ddd-ts-kit check --changed-since <ref>` | the architecture rules on what changed, and on the findings a changed file causes in another (a handler no changed module file registers) | while iterating | violations with their fix; apart, under `Already reported before this change, by the base (not counted)`, those the base already had at the same rule, file and message (`before` in `--json`, a notice with `--format github`), which fail nothing (the rules then run on the whole base too when a finding sits on a file it held, so such a run takes about twice as long; a number of the message and a file the change renamed do not break the match); then, with `--explain`, the reason of each rule reported, once | `npx ddd-ts-kit explain <rule-id>` when one is unclear |
 | `npm run regenerate` (`npx ddd-ts-kit depcruise-config --write`, then `npm run docs:generate`, which runs `npx ddd-ts-kit docs`) | regenerate every derived file: `.dependency-cruiser.cjs`, the context map, the `CONTEXT.md` lists, the barrels and the contracts | after a change of a route, a schema, an event or the config | the generated files, committed with the code | `/ddd-ts-kit:commit-discipline` |
 | `/ddd-ts-kit:commit-discipline`, `npx ddd-ts-kit check --commit-size --staged` | one slice per commit, its size against the config | before `git commit` (the hook runs the check) | a message `<type>(<context>): ...` | the next slice |
@@ -350,9 +350,9 @@ Usage
   ddd-ts-kit measures [--since <date>] [--story <code>] [--by-author] [--format text|json]
   ddd-ts-kit mutation [--report <file>] [--survivors] [--changed <ref>] [--json]
   ddd-ts-kit worktree <name> [--base <ref>] [--branch <name>] [--no-install] [--dry-run]
-  ddd-ts-kit verify-slice <context> --since <git-ref>
+  ddd-ts-kit verify-slice <context> --base <git-ref>
   ddd-ts-kit cited [<context>] [--rows <id,...>] [--base <ref>] [--removed-since <ref>]
-  ddd-ts-kit verify-merge [<commit>] [--since <git-ref>] [--theirs <git-ref>] [--merge-base <commit>] [--warn]
+  ddd-ts-kit verify-merge [<commit>] [--base <git-ref>] [--theirs <git-ref>] [--merge-base <commit>] [--warn]
   ddd-ts-kit merge-trunk [--trunk <git-ref>] [--since <commit>] [--to-land] [--dry-run]
   ddd-ts-kit merge-trunk --continue [--accept-lost] | --abort
   ddd-ts-kit docs [--check] [--dry-run] [--stored-events] [--behaviour]
@@ -755,14 +755,15 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    (SendMessage) or the briefing of a new one; creates and rewrites nothing; --fresh asks for
                    a new agent whatever the last one did; several worktrees of the context need --worktree
   verify-slice     closes a slice before its commit, in one run: the regenerate script, check on the files
-                   changed since --since (new ones included), the test script for the context; then the
+                   changed since --base, the trunk of the slice (--since, its former name, is still read; new
+                   files included), the test script for the context; then the
                    changed files past 300 of the 350 lines, the paths of the slice to stage (its context, its
                    Prisma models, an end-to-end spec, a working migration, the pages of docs/behaviour/ but
                    those of other contexts, prisma/schema/schema.prisma when its one change is the context
                    joining the schemas of the datasource, the schema index of the platform and the list of the
                    read model tables when every line changed there is of the context, the derived files git
                    tracks) and every other
-                   changed path, left out and never to stage with it; the merges since --since, as
+                   changed path, left out and never to stage with it; the merges since --base, as
                    verify-merge checks them, reported without failing the slice in this version (a later
                    minor version fails it; a migration out of order is said apart, the push being refused
                    on it already); exits 1 while a step fails; then the names the slice removes
@@ -778,8 +779,9 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    line links to. Default: every row not done, of the context when given, at the current
                    branch. --removed-since <ref>: the names a change removes, from the merge base to the
                    working tree, that such a design cites. Reads only, exits 0
-  verify-merge     what the merges of a branch lost, read from git only: every merge commit since --since
-                   (by default the base of .ddd-ts-kit/worker.json, then origin/HEAD, then origin/main) and
+  verify-merge     what the merges of a branch lost, read from git only: every merge commit since --base
+                   (by default the base of .ddd-ts-kit/worker.json, then origin/HEAD, then origin/main;
+                   --since, its former name, is still read) and
                    the merge in progress (its result: the index and the working tree), or one <commit>; a
                    squash commit takes --theirs <head of the branch it took in>. Errors: a line one side
                    added or both kept missing from the result (whitespace, a line laid out again, a move

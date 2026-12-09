@@ -2,7 +2,7 @@ import { CliError } from '../../cli-error';
 import { changedFiles } from '../../commit/changed-files';
 
 /**
- * The files `check --changed-since` and `verify-slice --since` judge: those changed since the branch
+ * The files `check --changed-since` and `verify-slice --base` judge: those changed since the branch
  * left `commit`, the commit a ref the caller checked names. Refused when git cannot list them.
  */
 export function changedSince(root: string, commit: string): ReadonlySet<string> {

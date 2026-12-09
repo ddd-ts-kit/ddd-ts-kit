@@ -240,7 +240,7 @@ commands, each with its own output to read: it regenerates, checks the changed f
 tests of one context and lists what to stage. Run `npm run verify` once at the end.
 
 ```bash
-npx ddd-ts-kit verify-slice ordering --since origin/main   # regenerate, the rules on the changed files, the tests of ordering
+npx ddd-ts-kit verify-slice ordering --base origin/main   # regenerate, the rules on the changed files, the tests of ordering
 npm run verify:affected                                    # after each correction of a review: verify but the end-to-end specs, on the contexts reached
 npm run verify                                             # the whole gate, once, before the pull request
 ```

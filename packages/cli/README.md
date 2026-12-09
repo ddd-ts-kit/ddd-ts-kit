@@ -2403,14 +2403,14 @@ Also cited: 4 present, 3 planned (silent).
 ### verify-merge
 
 ```
-ddd-ts-kit verify-merge [<commit>] [--since <ref>] [--theirs <ref>] [--merge-base <commit>] [--warn]
+ddd-ts-kit verify-merge [<commit>] [--base <ref>] [--theirs <ref>] [--merge-base <commit>] [--warn]
 ```
 
 Reports what the merges of a branch lost, read from git alone (no build, no config needed), in
-about a second. Without a commit it checks every merge commit of `<since>..HEAD` and the merge in
+about a second. Without a commit it checks every merge commit of `<base>..HEAD` and the merge in
 progress, whose result is the index plus the working tree, new untracked files included;
-`--since` defaults to the base of `.ddd-ts-kit/worker.json`, then `origin/HEAD`, then
-`origin/main`. With a commit it checks that one: a merge commit, or a squash commit with
+`--base` defaults to the base of `.ddd-ts-kit/worker.json`, then `origin/HEAD`, then
+`origin/main` (`--since`, its former name, is still read). With a commit it checks that one: a merge commit, or a squash commit with
 `--theirs <head of the branch it took in>`. A merge is compared with its base: `--merge-base`, else the
 `Merge-Base:` trailer of its message (a merge computed from the branch's own base after a squash
 has another base than git would find), else `git merge-base`.
@@ -2459,7 +2459,7 @@ by a later commit: listed too.
 Without a merge it prints nothing and exits 0; it exits 1 on an error. `--warn` prints the same
 report, adds that the errors do not block yet, and exits 0. In this version the pre-push hook of
 `init` runs `verify-merge --warn`, whose output lefthook shows, and `verify-slice` reports the
-merges since its `--since` without failing the slice; a later minor version makes both block.
+merges since its `--base` without failing the slice; a later minor version makes both block.
 The check is an estimate: on 150 merges that resolved conflicts in three public projects, one in
 five still reported an error, most of them a change of one branch dropped on purpose because the
 other branch had replaced the feature, which only a reader can tell from a loss. `--json` prints

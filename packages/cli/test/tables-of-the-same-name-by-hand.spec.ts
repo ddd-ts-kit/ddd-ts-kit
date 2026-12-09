@@ -142,7 +142,7 @@ describe('verify-slice, on an index whose import of the context is written on se
       `} from '${sourceOf('shipping')}';`,
     ]);
 
-    const verification = cli(root, 'verify-slice', 'shipping', '--since', 'main', '--json').json();
+    const verification = cli(root, 'verify-slice', 'shipping', '--base', 'main', '--json').json();
 
     expect(jsonAt(verification, 'toStage')).toEqual(expect.arrayContaining([INDEX]));
     expect(jsonAt(verification, 'leftOut')).toEqual([]);

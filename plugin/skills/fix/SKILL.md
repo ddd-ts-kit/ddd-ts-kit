@@ -87,7 +87,7 @@ contexts once the lock exists.
 ## 3. Fix
 
 Change the code until the locked specs pass and nothing else fails: `npm test -- <file>`, then
-`npx ddd-ts-kit verify-slice <context> --since <base>`. The locked specs do not change to make the code pass,
+`npx ddd-ts-kit verify-slice <context> --base <base>`. The locked specs do not change to make the code pass,
 and a sub-agent never writes them: the guard refuses it, and `npx ddd-ts-kit acceptance $0`
 reports a change since the lock as a drift that no verdict lets through. A spec that turns out
 wrong (a wrong expectation, or one that fails the lint) is not edited to pass: compare it with

@@ -111,7 +111,7 @@ describe('worker-scope', () => {
         '  test/e2e/support/billing/.',
     );
 
-    expect(briefing).toContain('`npx ddd-ts-kit verify-slice billing --since main`');
+    expect(briefing).toContain('`npx ddd-ts-kit verify-slice billing --base main`');
 
     expect(briefing).toContain(
       'one by one, never one it leaves out, and commit with the command it prints:\n`feat(billing): <slice in business words>` with the trailer `Slice: <row>`.',
@@ -121,7 +121,7 @@ describe('worker-scope', () => {
   it('asks the worker to regenerate the derived files with each slice and to keep its report in the worktree', () => {
     const briefing = String(jsonAt(cli(root, 'worker-scope', 'billing', '--json').json(), 'briefing'));
 
-    expect(briefing).toContain('`npx ddd-ts-kit verify-slice billing --since main` (regenerate, rules');
+    expect(briefing).toContain('`npx ddd-ts-kit verify-slice billing --base main` (regenerate, rules');
     expect(briefing).toContain("findings listed apart are the trunk's");
     expect(briefing).toContain('written by `npm run regenerate`, never by hand.');
 

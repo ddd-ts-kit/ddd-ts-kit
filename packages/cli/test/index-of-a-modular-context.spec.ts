@@ -181,7 +181,7 @@ describe.each(['drizzle', 'typeorm'])(
       git(root, 'switch', '--quiet', '--create', 'build/billing');
       storeInvoice(root);
 
-      const plan = cli(root, 'verify-slice', 'billing', '--since', 'main', '--json').json();
+      const plan = cli(root, 'verify-slice', 'billing', '--base', 'main', '--json').json();
       const changed = git(root, 'status', '--porcelain').includes(INDEX);
 
       // On Drizzle the `export *` of the tables file stands already: the slice changes nothing in the index.

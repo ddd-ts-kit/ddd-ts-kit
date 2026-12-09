@@ -27,9 +27,9 @@ function branches(
   return root;
 }
 
-/** What `verify-merge --since main --json` says of the migrations: kind, migration and last of the trunk, each. */
+/** What `verify-merge --base main --json` says of the migrations: kind, migration and last of the trunk, each. */
 function migrationsOf(root: string): unknown[] {
-  const found = jsonAt(cli(root, 'verify-merge', '--since', 'main', '--json').json(), 'migrations');
+  const found = jsonAt(cli(root, 'verify-merge', '--base', 'main', '--json').json(), 'migrations');
 
   return Array.isArray(found)
     ? found.map((finding) => [jsonAt(finding, 'kind'), jsonAt(finding, 'migration'), jsonAt(finding, 'trunkLast')])
@@ -61,7 +61,7 @@ describe('verify-merge, a migration of the branch that sorts before the last of 
   it('fails on a knex migration older than the last of the trunk, names both and the command that renames it', () => {
     const root = branches('knex', KNEX);
 
-    const result = cli(root, 'verify-merge', '--since', 'main');
+    const result = cli(root, 'verify-merge', '--base', 'main');
 
     expect(result.code).toBe(1);
     expect(result.stdout).toContain('migrations against main: 1 error(s)');
@@ -78,7 +78,7 @@ describe('verify-merge, a migration of the branch that sorts before the last of 
   it('still fails with --warn, which softens what a merge lost and never the order of the migrations', () => {
     const root = branches('knex', KNEX);
 
-    const result = cli(root, 'verify-merge', '--since', 'main', '--warn');
+    const result = cli(root, 'verify-merge', '--base', 'main', '--warn');
 
     expect(result.code).toBe(1);
     expect(result.stdout).not.toContain('warning only');
@@ -89,7 +89,7 @@ describe('verify-merge, a migration of the branch that sorts before the last of 
 
     mergeWith(root, {});
 
-    const result = cli(root, 'verify-merge', '--since', 'main');
+    const result = cli(root, 'verify-merge', '--base', 'main');
 
     expect(result.code).toBe(1);
     expect(result.stdout).toContain('main being merged already, it renames the migration');
@@ -118,7 +118,7 @@ describe('verify-merge, a migration of the branch that sorts before the last of 
     const root = branches(orm, histories);
 
     expect(migrationsOf(root)).toEqual([['before-trunk', mine, last]]);
-    expect(cli(root, 'verify-merge', '--since', 'main').stdout).toContain(`${tool} runs it after "${last}"`);
+    expect(cli(root, 'verify-merge', '--base', 'main').stdout).toContain(`${tool} runs it after "${last}"`);
   });
 
   it('says nothing of a working migration, whose place is decided when the branch lands', () => {
@@ -127,7 +127,7 @@ describe('verify-merge, a migration of the branch that sorts before the last of 
       theirs: KNEX.theirs,
     });
 
-    const result = cli(root, 'verify-merge', '--since', 'main');
+    const result = cli(root, 'verify-merge', '--base', 'main');
 
     expect(result.code).toBe(0);
     expect(result.stdout).toBe('');
@@ -182,7 +182,7 @@ describe('verify-merge, the journal of drizzle-kit against the trunk', () => {
   it('fails on an entry generated before the last of the trunk, which the migrator would skip, and names the merge that replays', () => {
     const root = branches('drizzle', DRIZZLE);
 
-    const result = cli(root, 'verify-merge', '--since', 'main');
+    const result = cli(root, 'verify-merge', '--base', 'main');
 
     expect(result.code).toBe(1);
     expect(migrationsOf(root)).toEqual([['before-trunk', '0001_add-invoices', '0001_add-payments']]);
@@ -199,7 +199,7 @@ describe('verify-merge, the journal of drizzle-kit against the trunk', () => {
 
     mergeWith(root, { [JOURNAL]: DRIZZLE.theirs[JOURNAL] });
 
-    const result = cli(root, 'verify-merge', '--since', 'main');
+    const result = cli(root, 'verify-merge', '--base', 'main');
 
     expect(result.code).toBe(1);
     expect(migrationsOf(root)).toEqual([['not-in-journal', '0001_add-invoices', undefined]]);

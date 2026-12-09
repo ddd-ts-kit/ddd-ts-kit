@@ -19,7 +19,7 @@ function repository(): string {
 const COMMANDS: readonly { name: string; argv: readonly string[]; example: (trunk: string) => string }[] = [
   { name: 'cited', argv: ['cited', '--base', 'nothing-here'], example: (trunk) => `--base ${trunk}` },
   { name: 'digest', argv: ['digest'], example: (trunk) => `digest --base ${trunk}` },
-  { name: 'verify-slice', argv: ['verify-slice', 'billing'], example: (trunk) => `--since ${trunk}` },
+  { name: 'verify-slice', argv: ['verify-slice', 'billing'], example: (trunk) => `--base ${trunk}` },
   { name: 'mutation', argv: ['mutation', '--changed', 'nothing-here'], example: (trunk) => `--changed ${trunk}` },
   { name: 'affected', argv: ['affected', '--base=-x'], example: (trunk) => `--base ${trunk}` },
 ];

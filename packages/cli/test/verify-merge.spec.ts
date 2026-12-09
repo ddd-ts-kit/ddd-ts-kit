@@ -167,7 +167,7 @@ describe('verify-merge, warnings and what it leaves out', () => {
 
   it('is silent and exits 0 without a merge to check', () => {
     const root = mergeRepository(PAY_AND_CANCEL);
-    const result = cli(root, 'verify-merge', '--since', 'main');
+    const result = cli(root, 'verify-merge', '--base', 'main');
 
     expect(result.code).toBe(0);
     expect(result.stdout).toBe('');

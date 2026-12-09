@@ -57,7 +57,7 @@ describe('merge-trunk --to-land on a drizzle branch that already holds the trunk
         'reset it, or add to `drizzle.__drizzle_migrations` a row whose `created_at` is the `when` of its new entry in the journal',
       );
 
-      expect(cli(root, 'verify-merge', '--since', 'main', '--json').json()).toMatchObject({ migrations: [] });
+      expect(cli(root, 'verify-merge', '--base', 'main', '--json').json()).toMatchObject({ migrations: [] });
     },
     REPLAY_TIMEOUT,
   );
