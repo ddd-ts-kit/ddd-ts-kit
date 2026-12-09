@@ -103,12 +103,14 @@ what to do instead, and, when `REVIEW.md` names passes, the pass it belongs to (
 
 ## Reviewing a design of rows still to build
 
-Launched on `docs/architecture/reviews/<code>.md` before any code (the story skill, phase 3),
-there is no diff: the design is the file, one section `## #<id> <slice>` per row.
+Launched on a design written before any code, `docs/architecture/reviews/<topic>.md` (for a
+story, `<topic>` is its code: the story skill, phase 3), there is no diff: the design is the
+file, one section `## #<id> <slice>` per row.
 
-1. Read the review file, the story it serves (`docs/architecture/stories/<code>.md`: its
-   `## Acceptance criteria`, its decisions `D<n>`, the `Policies in force:` line of `## Origin`),
-   the rows and their rule lines `- #<id>: ...` in `docs/architecture/slices/<code>.md`, then the
+1. Read the review file, the rows and their rule lines `- #<id>: ...` in the plan
+   (`docs/architecture/slices/<code>.md`, the code being the id without its last number), for a
+   story the file it serves (`docs/architecture/stories/<code>.md`: its `## Acceptance
+   criteria`, its decisions `D<n>`, the `Policies in force:` line of `## Origin`), then the
    `CONTEXT.md` and `npx ddd-ts-kit describe <context>` of each context a row names, once each.
    Run `npx ddd-ts-kit cited --rows <ids> --base <base>`: a name the trunk removed, refused or
    replaced is a blocking finding, with the name the trunk has. No `check`, no `todo`.
@@ -128,12 +130,14 @@ there is no diff: the design is the file, one section `## #<id> <slice>` per row
    and a law true for every value (an invariant, a symmetry, a round trip, an idempotence),
    never one case. A criterion that states such a law with no `Laws:` line in its row is a finding.
 
-Output: the verdict, then each finding as `docs/architecture/reviews/<code>.md:<line>`, its row
+Output: the verdict, then each finding as `docs/architecture/reviews/<topic>.md:<line>`, its row
 `#<id>`, what is wrong, what the section should say instead. Blocking: building it would break a
 rule, a criterion or a boundary. Non-blocking: the session settles it at once or records it as a
-decision `D<n>`; no `TODO(review)` line, there is no code to carry it.
+decision `D<n>` of the story (outside a story, a line of the section); no `TODO(review)` line,
+there is no code to carry it.
 
-Asked to write the design, write it to be saved as that file: one heading `## #<id> <slice>` per
+Asked to write the design, write it to be saved as `docs/architecture/reviews/<topic>.md` (the
+code of the story when it has one): one heading `## #<id> <slice>` per
 row, every class, method and path in backticks, so that `worker-scope` and `cited` find the
 design of each row.
 

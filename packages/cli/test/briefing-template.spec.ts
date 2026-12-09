@@ -41,11 +41,11 @@ function config(): Config {
     stack: { orm: 'prisma', packageManager: 'npm' },
   });
 
+  const upstreams = [{ context: '<upstream>', relationship: 'published-language' }];
+
   return {
     ...parsed,
-    contexts: {
-      '<context>': { classification: 'core', upstreams: [{ context: '<upstream>', pattern: 'published-language' }] },
-    },
+    contexts: Object.fromEntries(Object.values(parsed.contexts).map((entry) => ['<context>', { ...entry, upstreams }])),
   };
 }
 

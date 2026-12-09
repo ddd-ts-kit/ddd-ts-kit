@@ -9,6 +9,11 @@ row it holds close to 750 words, the ceiling a test of the CLI keeps it under, a
 reads the rest itself. Its sentences are those of the CLI, line for line (the same test suite
 holds the two together): change one here and in `briefingOf` at once.
 
+For a developer, who does not read the prompt of the agent, say two things beside it. A remark
+left for later is written `TODO(review): #<row id> <remark>`, its row first: `story-check` holds
+the story of that row open on it, and no other. And a shared file that inline code, a script or a
+test changed stops the work until it is put back as the guard says, with the command it names.
+
 ```text
 You build the bounded context <context> of <project>.
 

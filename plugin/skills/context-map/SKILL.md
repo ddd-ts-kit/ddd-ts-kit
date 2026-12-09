@@ -60,8 +60,9 @@ anti-corruption layer when its model is not yours.
 
 ## Arriving from a boundary signal
 
-`npx ddd-ts-kit status --boundaries` names this skill on `event-cycle`: contexts that each
-consume an integration event of the next, back to the first, so that none is upstream. It is a
+`npx ddd-ts-kit status --boundaries` names this skill on the line `integration events consumed
+in a cycle (...)` (`kind` `event-cycle` under `--json`): contexts that each consume an
+integration event of the next, back to the first, so that none is upstream. It is a
 fact to read with their owners, never a failure. Ask, in order: do they speak one language? Who
 knows each fact first, and is one event of the cycle a command or an answer in disguise? Is a
 concept missing, the process they all take part in? The outcomes: one context divided into

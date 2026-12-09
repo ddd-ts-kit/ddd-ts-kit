@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:7c98a7c7b4932f47 -->
+<!-- translation-of: parallel-work.md sha256:af5f016c59040ef1 -->
 
 # Travailler en parallèle sans collisions
 
@@ -469,12 +469,12 @@ Scope
 - You may not write anything else. Shared files (config, src/platform, src/main.ts,
   package.json, lockfile, migrations, docs/) and other contexts are refused by the guard:
   report the need, do not work around it. The shell writes inside your scope only, as the editor tools do:
-  a write outside it is refused, and the code you run that the guard cannot read (inline code, a script, your tests) is checked after it ran: a shared file it changed stops you until you put it back as the guard says. Never `db:generate`: a changed stored state is
+  inline code, a script or a test that wrote outside it stops you. Never `db:generate`: a changed stored state is
   a blocking need, and the conductor generates its working migration here. A decision taken in a slice is
   recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated
   documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.
 
-Slices, in this order (rows of docs/architecture/slices/<code>.md)
+Slices, in this order (rows of docs/architecture/slices/M1.md)
 - #M1.31 Contacts known from identity (projection): `@Projection` over `identity.person.registered` ; ...
 - #M1.32 Send a notification for a fact of an appointment: `port notification Mailer`; ...
 - #M1.33 Plan, withdraw and send reminders: `command notification PlanReminder --aggregate Reminder --permission reminder.plan`; ...

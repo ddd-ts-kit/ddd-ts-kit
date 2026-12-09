@@ -89,14 +89,15 @@ Once the owner agreed, `npx ddd-ts-kit generate module <context> <module> --purp
 ## Arriving from a boundary signal
 
 `npx ddd-ts-kit status --boundaries` names this skill on three signals, each a fact to read with
-the owner of the boundary, never a failure. Put the question, wait for the answer, and record it
-in one line under `## Why these boundaries` or `## Rejected cuts` (step 4).
+the owner of the boundary, never a failure. Its text prints the fact, `--json` its `kind`. Put the
+question, wait for the answer, and record it in one line under `## Why these boundaries` or
+`## Rejected cuts` (step 4).
 
-| Signal | The fact | Ask the owner | Outcomes |
+| The line says | `kind` | Ask the owner | Outcomes |
 |---|---|---|---|
-| `many-events` | a context consumes five or more integration events of another | do the two speak one language and change together? | one context divided into modules; or two, the events fewer and coarser; or kept, with the reason |
-| `shared-kernel` | the shared kernel holds more source files than the smallest context | which of its concepts has one owner, and is it a context nobody named? | concepts moved to their context; a new context; or kept, each concept co-owned on purpose |
-| `plan-rows` | a context holds three times the rows the others plan | is it one vocabulary, or two growing side by side? | split along the language seam; modules of the model; or kept: a core plans more |
+| `<consumer> consumes <n> integration events of <publisher> (5 or more)` | `many-events` | do the two speak one language and change together? | one context divided into modules; or two, the events fewer and coarser; or kept, with the reason |
+| `<n> source files, more than the smallest context (<context>, <n>)`, on the shared kernel, from ten files | `shared-kernel` | which of its concepts has one owner, and is it a context nobody named? | concepts moved to their context; a new context; or kept, each concept co-owned on purpose |
+| `<n> rows of the plan, the median of the other contexts is <m>`: from ten rows, three times that median or more | `plan-rows` | is it one vocabulary, or two growing side by side? | split along the language seam; modules of the model; or kept: a core plans more |
 
 ## 4. Write the artefact
 
