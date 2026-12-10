@@ -108,6 +108,28 @@ describe('worker-scope --standing-rules', () => {
     ).toMatchObject({ trunk: 'develop' });
   });
 
+  it('refuses the options of the other forms of worker-scope, which it would ignore', () => {
+    const beside = [
+      ['--resume'],
+      ['--here'],
+      ['--rows', '2'],
+      ['--worktree', '../elsewhere'],
+      ['--branch', 'feature/billing'],
+      ['--no-install'],
+      ['--dry-run'],
+      ['--fresh'],
+    ];
+
+    for (const [option = '', ...value] of beside) {
+      const refused = cli(root, 'worker-scope', 'billing', '--standing-rules', option, ...value);
+
+      expect(refused.code).toBe(2);
+      expect(refused.stderr).toContain(`--standing-rules and ${option} exclude each other.`);
+    }
+
+    expect(fs.existsSync(path.join(root, '.worktrees'))).toBe(false);
+  });
+
   it('leaves the line of the models out of a project on another ORM', () => {
     const drizzle = committedProject('desk', '--orm', 'drizzle', '--context', 'billing:core');
 

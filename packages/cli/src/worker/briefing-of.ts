@@ -1,3 +1,4 @@
+import type { Stack } from '../config';
 import { inDialect } from '../package-manager/in-dialect';
 import type { BriefedSlice } from './briefed-slice';
 import { designLine } from './design-line';
@@ -23,6 +24,7 @@ export function briefingOf(place: WorkerPlace): string {
     `Worktree: ${root}   Branch: ${place.branch}   Trunk: ${trunk}`,
     `Run every command from the worktree (\`cd ${root} && ...\` or \`--cwd ${root}\`).`,
     `Without node_modules: \`${inDialect('npm ci', place.config.stack.packageManager)}\`, never an install that names a package.`,
+    ...dialectLine(place.config.stack.packageManager),
     '',
     ...scopeLines(place, directory),
     '',
@@ -37,8 +39,26 @@ export function briefingOf(place: WorkerPlace): string {
     ...stepLines(place),
     '',
     'Not the `context-builder` agent (a developer, a session of another host)? The standing rules of a worker, which',
-    `that agent has in its instructions: \`npx ddd-ts-kit worker-scope ${context} --standing-rules\`. Read them first.`,
+    `that agent has in its instructions: \`npx ddd-ts-kit worker-scope ${context} --standing-rules --base ${trunk}\`. Read them first.`,
   ].join('\n');
+}
+
+/**
+ * The instructions of the agent name their commands for npm, and the briefing is where the package
+ * manager of the project is known: one line says how to read them, in a project on another one.
+ * It names `npm` and `npx` alone, which the dialect of a text output leaves as they are.
+ */
+function dialectLine(manager: Stack['packageManager']): string[] {
+  if (manager === 'npm') {
+    return [];
+  }
+
+  const script = inDialect('npm run <script>', manager);
+  const binary = inDialect('npx <bin>', manager);
+
+  return [
+    `This project runs on ${manager}, and your instructions are written for npm: where they write \`npm\`, run \`${manager}\` (\`${script}\`); where they write \`npx\`, \`${binary}\`.`,
+  ];
 }
 
 function stepLines({ context, trunk }: WorkerPlace): string[] {
@@ -59,7 +79,8 @@ function scopeLines({ config, context }: WorkerPlace, directory: string): string
     `  worlds in test/e2e/support/${context}/.`,
     ...(config.stack.orm === 'prisma'
       ? [
-          `- The models of your context are yours too: ${prismaSchemaOf(context)}; then \`${inDialect('npm run db:client', config.stack.packageManager)}\`.`,
+          `- The models of your context are yours too: ${prismaSchemaOf(context)}. A stored field changes its column there and`,
+          `  the mapper in the same commit; then \`${inDialect('npm run db:client', config.stack.packageManager)}\`.`,
         ]
       : []),
     `- Nothing else: shared files (config, ${config.platformDir}, ${config.sourceRoot}/main.ts, package.json, lockfile,`,

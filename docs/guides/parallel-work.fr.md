@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:200d83e1734c0aa5 -->
+<!-- translation-of: parallel-work.md sha256:b385dd45e1010456 -->
 
 # Travailler en parallèle sans collisions
 
@@ -486,11 +486,13 @@ Done when: every slice is committed, `npm run verify:affected` is green in the w
 Report: your final message, always, even when you stop early, in the form your instructions give.
 
 Not the `context-builder` agent (a developer, a session of another host)? The standing rules of a worker, which
-that agent has in its instructions: `npx ddd-ts-kit worker-scope notification --standing-rules`. Read them first.
+that agent has in its instructions: `npx ddd-ts-kit worker-scope notification --standing-rules --base main`. Read them first.
 ```
 
 La consigne tient ce qui varie d'un *worker* à l'autre, et les commandes qui portent son contexte
-et son tronc : moins de 250 mots pour une ligne, hors ses règles. Ce qui vaut pour tout *worker*
+et son tronc : moins de 250 mots pour une ligne, hors ses règles, plus, dans un projet qui n'est
+pas sur npm, une ligne qui dit comment lire les commandes des instructions de l'agent, écrites
+pour npm. Ce qui vaut pour tout *worker*
 (le périmètre en détail, les générateurs qu'un *worker* lance, les étapes d'une tranche, le
 formateur, une fusion qui s'arrête, le budget, le compte rendu) est dans les instructions de
 l'agent `context-builder`, qui les lit à chaque lancement
@@ -499,7 +501,7 @@ une session d'un hôte qui ne charge aucun agent du plugin, n'a pas ces instruct
 dernières lignes de la consigne les envoient à
 `npx ddd-ts-kit worker-scope <context> --standing-rules`, qui affiche les mêmes règles pour ce
 contexte et ne crée rien (`--base <ref>` nomme le tronc dans ses commandes ; dans le *worktree*
-d'un *worker*, elle lit la base du *worker*).
+d'un *worker*, elle lit la base du *worker* ; elle refuse les autres options de `worker-scope`).
 
 ### La conception d'une ligne, vérifiée contre le tronc
 

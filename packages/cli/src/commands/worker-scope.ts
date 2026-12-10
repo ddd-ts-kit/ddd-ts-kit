@@ -28,6 +28,16 @@ export const workerScopeCommand = defineCommand({
     'ddd-ts-kit worker-scope <context> --here [--rows <id,...>] [--base <ref>] [--dry-run]',
     'ddd-ts-kit worker-scope <context> --standing-rules [--base <ref>]',
   ],
+  exclusive: [
+    ['standing-rules', 'resume'],
+    ['standing-rules', 'here'],
+    ['standing-rules', 'rows'],
+    ['standing-rules', 'worktree'],
+    ['standing-rules', 'branch'],
+    ['standing-rules', 'no-install'],
+    ['standing-rules', 'dry-run'],
+    ['standing-rules', 'fresh'],
+  ],
   options: {
     worktree: { type: 'string' },
     branch: { type: 'string' },

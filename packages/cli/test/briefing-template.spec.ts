@@ -11,12 +11,28 @@ const TEMPLATE = 'plugin/skills/parallel-work/briefing-template.md';
 /** The one line the CLI fills with what git found, which the template can only describe. */
 const NAME_OF_THE_DESIGN = /^- <document>:/;
 
+/** The one line a project on npm does not get: the template shows it for pnpm, under this mark. */
+const ON_PNPM = /^On pnpm: this project/;
+
 /** The briefing as the parallel-work skill of the plugin gives it to fill by hand: the block of its page. */
 function templateLines(): string[] {
   const page = fs.readFileSync(path.join(REPO_ROOT, TEMPLATE), 'utf8');
   const [, block = ''] = /^```text\n([^]*?)\n```$/m.exec(page) ?? [];
 
-  return block.split('\n').map((line) => line.replace(/^- On Prisma: the models/, '- The models'));
+  return block
+    .split('\n')
+    .filter((line) => !ON_PNPM.test(line))
+    .map((line) => line.replace(/^- On Prisma: the models/, '- The models'));
+}
+
+/** The line a project on pnpm gets, as the template shows it. */
+function templateDialectLine(): string | undefined {
+  const page = fs.readFileSync(path.join(REPO_ROOT, TEMPLATE), 'utf8');
+
+  return page
+    .split('\n')
+    .find((line) => ON_PNPM.test(line))
+    ?.replace(ON_PNPM, 'This project');
 }
 
 /** A project on Prisma and npm, as the template says it, with one upstream to name a contract. */
@@ -94,6 +110,30 @@ describe('the briefing of a worker, in the CLI and in the plugin', () => {
     expect(template.length).toBeGreaterThan(25);
     expect(template.filter((line) => NAME_OF_THE_DESIGN.test(line))).toHaveLength(1);
     expect(constant(template)).toEqual(constant(printedLines()));
+  });
+
+  it('shows the line of a project on pnpm as the CLI prints it there', () => {
+    const parsed = parseConfig({
+      contexts: { billing: { classification: 'core' } },
+      stack: { packageManager: 'pnpm' },
+    });
+
+    const none = { base: 'main', commit: 'abc1234', counts: { present: 0, planned: 0 }, citations: [], notes: [] };
+
+    const printed = briefingOf({
+      config: parsed,
+      context: 'billing',
+      project: 'shop',
+      root: '/work/shop',
+      branch: 'build/billing',
+      trunk: 'main',
+      slices: [],
+      plans: [],
+      citations: none,
+    }).split('\n');
+
+    expect(templateDialectLine()).toBeDefined();
+    expect(printed).toContain(templateDialectLine());
   });
 
   it('names the file of the plan that holds the rows, and the form of its path while no row is briefed', () => {

@@ -73,7 +73,8 @@ install of its package manager), never an install that names a package.
   has its first adapter: the first one brings a helper to the platform), and `adr` without
   `--deviation` for a decision taken in one of your slices, committed with it. Another kind is
   yours when `--local-only` accepts it: it refuses, writing nothing, a command that would write a
-  shared file, and what it refuses is a need of your report. The conductor
+  shared file, and what it refuses is a need of your report; `npx ddd-ts-kit worker-scope
+  <context> --standing-rules` prints the whole list (the guard lets you run it). The conductor
   runs `context`, `repository`, `integration-event`, `job`, `gateway`, `policy`, the first
   `adapter` of the project, and adds dependencies. Before you start a row, it runs every
   `generate` command of the row on your branch, those that write shared files included

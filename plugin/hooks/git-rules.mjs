@@ -323,7 +323,7 @@ export function workerPlaceReason(input, commands) {
       (subcommand === 'story-scope' && !args.includes('--dry-run')),
   );
   return preparing
-    ? 'Only the conductor prepares the place of a worker or of a story: `worker-scope` and `story-scope` add a git worktree and a branch. A sub-agent reads a briefing with `worker-scope <context> --dry-run`, or where a worker stands with `--resume`, which create nothing; if a worker is missing, report it to the conductor.'
+    ? 'Only the conductor prepares the place of a worker or of a story: `worker-scope` and `story-scope` add a git worktree and a branch. A sub-agent reads a briefing with `worker-scope <context> --dry-run`, where a worker stands with `--resume`, or the standing rules of a worker with `--standing-rules`, which create nothing; if a worker is missing, report it to the conductor.'
     : undefined;
 }
 

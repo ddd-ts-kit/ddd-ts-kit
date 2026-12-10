@@ -454,11 +454,13 @@ Done when: every slice is committed, `npm run verify:affected` is green in the w
 Report: your final message, always, even when you stop early, in the form your instructions give.
 
 Not the `context-builder` agent (a developer, a session of another host)? The standing rules of a worker, which
-that agent has in its instructions: `npx ddd-ts-kit worker-scope notification --standing-rules`. Read them first.
+that agent has in its instructions: `npx ddd-ts-kit worker-scope notification --standing-rules --base main`. Read them first.
 ```
 
 The briefing holds what varies from one worker to the next, and the commands that carry its
-context and its trunk: under 250 words for one row before its rules. What holds for every worker
+context and its trunk: under 250 words for one row before its rules, plus, in a project that is
+not on npm, one line that says how to read the commands of the agent's instructions, written for
+npm. What holds for every worker
 (the scope in detail, the generators a worker runs, the steps of a slice, the formatter, a merge
 that stops, the budget, the report) is in the instructions of the `context-builder` agent, which
 reads them at every launch
@@ -466,7 +468,8 @@ reads them at every launch
 session of a host that loads no agent of the plugin, does not have those instructions: the last
 lines of the briefing send them to `npx ddd-ts-kit worker-scope <context> --standing-rules`,
 which prints the same rules for that context and creates nothing (`--base <ref>` names the trunk
-in its commands; in the worktree of a worker it reads the base of the worker).
+in its commands; in the worktree of a worker it reads the base of the worker; it refuses the
+other options of `worker-scope`).
 
 ### The design of a row, checked against the trunk
 

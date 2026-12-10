@@ -35,7 +35,8 @@ export const WORK_NOTES: readonly Note[] = [
       'worker runs, the steps of a slice, the formatter, a merge that stops, the budget, the',
       'report), for a developer or a session of a host without that agent, which the last lines',
       'of the briefing send here; creates nothing; the trunk it names is --base, else the base',
-      'of the worker of this worktree',
+      'of the worker of this worktree; beside it only --base and --json, the other options of',
+      'worker-scope are refused',
     ],
   },
   {

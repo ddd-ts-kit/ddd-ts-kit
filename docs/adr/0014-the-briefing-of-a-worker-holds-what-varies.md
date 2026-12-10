@@ -11,7 +11,8 @@ formatter, a merge that stops, the budget, the form of the report. The briefing 
 varies from one worker to the next, and the commands that carry its context and its trunk:
 
 - the context, the project, the worktree, the branch, the trunk and the clean install of the
-  package manager;
+  package manager, and, in a project that is not on npm, one line that says how to read the
+  commands of the instructions, which are written for npm;
 - the paths the worker may write (and, on Prisma, the models of its context), and in one
   sentence that everything else is refused and reported;
 - the rows, their commands, their rules, the documents of their design and the names that design
@@ -27,21 +28,28 @@ when `--local-only` accepts it.
 
 A briefing also reaches readers who do not have those instructions: a developer, and a session
 of a host that loads no agent of the plugin (Codex runs one session per worktree). For them the
-briefing ends with two lines that name `ddd-ts-kit worker-scope <context> --standing-rules`: it
-prints the rules the briefing used to carry, in the same words, with the context and the trunk
-filled in, and creates nothing. The guard lets a sub-agent run it, as it does `--dry-run` and
-`--resume`. A flag was chosen over a file of the plugin because the CLI is in every project and
+briefing ends with two lines that name
+`ddd-ts-kit worker-scope <context> --standing-rules --base <trunk>`: it prints the rules the
+briefing used to carry, in the same words, with the context and the trunk filled in, and creates
+nothing. It takes `--base` and `--json` and refuses the other options of `worker-scope`, which
+it would ignore. The guard lets a sub-agent run it, as it does `--dry-run` and `--resume`, and
+the instructions of the agent name it for the whole list of the generators.
+A flag was chosen over a file of the plugin because the CLI is in every project and
 the plugin is not, and over a longer briefing chosen by the conductor because a pointer in the
 text still works when the conductor forgets who reads it.
 
 | | Before | After |
 | --- | --- | --- |
-| Briefing of one row, in the fixture of the test that holds the ceiling, words | 749 | 242 |
+| Briefing of one row, in the fixture of the test that holds the ceiling, the line of pnpm apart, words | 749 | 244 |
 | Ceiling of that test, words | 750 | 250 |
-| Briefing of one row with its rules and its design, on Prisma, words | 812 | 291 |
-| Briefing of three such rows, words | 882 | 361 |
-| Instructions of `context-builder`, words | 2,260 | 2,333 |
-| What `--standing-rules` prints, words | | 805 |
+| The same briefing with the line of pnpm, words | 749 | 272 |
+| Briefing of one row with its rules and its design, on Prisma and pnpm, words | 812 | 335 |
+| Briefing of three such rows, words | 882 | 405 |
+| Instructions of `context-builder`, words | 2,260 | 2,348 |
+| What `--standing-rules` prints in that project on Prisma and pnpm, words | | 805 |
+
+The two briefings with rules were measured in the project of the trial below (one context on
+Prisma and pnpm, one upstream, rows with a rule line and a design review).
 
 `plugin/skills/parallel-work/briefing-template.md` stays the same text as the CLI prints, line
 for line, held by the same test.
@@ -64,14 +72,14 @@ where the arms differed was run twice more in both.
 
 | | Before | After, first wording | After, as kept |
 | --- | --- | --- | --- |
-| Facts stated, ten situations, first run (of 32) | 28 | 31 | 32 |
+| Facts stated, ten situations, first run (of 33) | 28 | 32 | 33 |
 | Facts stated, two controls (of 6) | 6 | 6 | 6 |
 | Input tokens, twelve sessions, cached ones included | 117,500 | 106,300 | |
 | Cost of twelve sessions, USD | 0.49 | 0.44 | |
 
-The four facts the long briefing missed on the first run are one answer: asked for its report,
-the session wrote two tool calls as text and nothing else; its two other runs stated the five
-facts, as the three runs of the short briefing did.
+The five facts the long briefing missed on the first run are one answer, which held none of the
+five it was asked: asked for its report, the session wrote two tool calls as text and nothing
+else; its two other runs stated the five facts, as the three runs of the short briefing did.
 
 The first wording lost one fact: that the conductor follows a `TODO(review)` line, said in one
 run of three against three of three before. The behaviour held in every run: the line is left
@@ -86,7 +94,16 @@ For the readers without the instructions of the agent, two sessions were given t
 alone and asked for their first three commands: both ran `--standing-rules` before reading the
 context. None of the nineteen sessions that had the instructions proposed to run it.
 
-The whole trial was 39 sessions and 1.77 USD.
+The trial was 37 sessions: 24 for the first run of the twelve situations in both arms, 8 for
+the two situations run twice more, 3 for the wording kept, 2 for the readers without the
+instructions. Two more settled the recipe, and the first of them, run with the connectors and
+the skills of the maintainer loaded, cost 0.37 USD alone. In all, 39 sessions and 1.77 USD.
+
+A review after the trial added to the briefing, untrialled: the line of a project that is not
+on npm (28 words on pnpm), the sentence of the Prisma line that says a stored field changes its
+column and the mapper in one commit, and `--base <trunk>` in the last line. The word counts
+above are the final ones; the briefings of the trial held 285 words for one row, 291 once the
+clause was back.
 
 ## What it costs
 

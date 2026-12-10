@@ -146,7 +146,7 @@ describe('worker-scope', () => {
 
     expect(briefing).toContain(
       'Not the `context-builder` agent (a developer, a session of another host)? The standing rules of a worker, which\n' +
-        'that agent has in its instructions: `npx ddd-ts-kit worker-scope billing --standing-rules`. Read them first.',
+        'that agent has in its instructions: `npx ddd-ts-kit worker-scope billing --standing-rules --base main`. Read them first.',
     );
   });
 });
@@ -223,10 +223,27 @@ describe('worker-scope, on slices, an existing worktree and other places', () =>
     );
   });
 
-  it('keeps the briefing of one row short: under 250 words, the standing rules left to the agent', () => {
+  it('keeps the briefing of one row short: under 250 words, the line of a package manager other than npm apart', () => {
     const briefing = String(jsonAt(cli(root, 'worker-scope', 'billing', '--rows', '2', '--json').json(), 'briefing'));
+    const dialect = briefing.split('\n').filter((line) => line.startsWith('This project runs on '));
+    const words = (text: string): number => text.split(/\s+/).length;
 
-    expect(briefing.split(/\s+/).length).toBeLessThan(250);
+    expect(dialect).toEqual([
+      'This project runs on pnpm, and your instructions are written for npm: where they write `npm`, run `pnpm` (`pnpm run <script>`); where they write `npx`, `pnpm exec <bin>`.',
+    ]);
+
+    expect(words(briefing) - words(dialect.join(' '))).toBeLessThan(250);
+    expect(words(briefing)).toBeLessThan(300);
+  });
+
+  it('prints the line of the package manager as it is, in the words of the project', () => {
+    const printed = cli(root, 'worker-scope', 'billing', '--rows', '2').stdout;
+
+    expect(printed).toContain(
+      'where they write `npm`, run `pnpm` (`pnpm run <script>`); where they write `npx`, `pnpm exec <bin>`.',
+    );
+
+    expect(printed).toContain('`pnpm exec ddd-ts-kit worker-scope billing --standing-rules --base main`');
   });
 
   it('keeps a worktree that exists: it only writes the scope again and prints', () => {
