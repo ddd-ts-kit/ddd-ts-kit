@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:5140ee159ef72d54 -->
+<!-- translation-of: commands.md sha256:690ac1fc7eea1b8e -->
 
 # Quelle commande, quand
 
@@ -139,6 +139,7 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 | `npx ddd-ts-kit prepare-row <id> --worktree <path>` | chaque commande `generate` de la cellule `Start with` d'une ligne `slice`, y compris les générateurs qu'un *worker* ne peut pas lancer (fichiers partagés), lancée dans le *worktree* du *worker* et commitée sur sa branche en un commit, `chore(<context>): prepare row #<id>, <slice>` | par le chef d'orchestre, après `worker-scope` et avant de lancer le *worker* sur cette ligne | le commit et ses fichiers ; relancée, « nothing left to generate » ; `--json` pour des données | lancer le *worker* ; quand il signale un changement de l'état stocké, générer sa migration de travail dans son *worktree* (`db:generate working-<what>`, `migrations/working-<what>` sous TypeORM) et la commiter |
 | `npx ddd-ts-kit status --workers` | le *worktree*, la branche, le contexte, les lignes et l'avance de chaque *worker*, son état (lignes commitées, ligne en cours, dernier verify-slice), les fichiers qu'il a changés, et ceux que deux *workers* changent | avant de confier une consigne à un second *worker* dans un contexte, avant chaque fusion | un texte court, `--json` pour des données | d'autres lignes pour le nouveau *worker*, l'ordre des fusions, ou `--resume` pour un *worker* arrêté |
 | `npx ddd-ts-kit worker-scope <context> --resume` | où en est un *worker* arrêté (lignes d'après leur *trailer* `Slice:`, fichiers de la ligne en cours, marqueurs, dernier verify-slice, rapport, agent), lu sans rien changer | sur une notification d'arrêt d'un `context-builder` (limite de tours, erreur, une personne) | le texte du SendMessage pour son agent, ou la consigne d'un nouvel agent | l'envoyer tel quel |
+| `npx ddd-ts-kit worker-scope <context> --standing-rules` | ce qui vaut pour tout *worker* du contexte et que sa consigne laisse aux instructions de l'agent `context-builder` : le périmètre en détail, les générateurs qu'un *worker* lance, les étapes d'une tranche, le formateur, une fusion qui s'arrête, le budget, le compte rendu ; elle ne crée rien | par un développeur, ou une session d'un hôte sans les agents du plugin, qui a reçu une consigne : ses dernières lignes nomment la commande | les règles, les commandes remplies avec le contexte et le tronc (`--base`, sinon la base du *worker* de ce *worktree*) ; `--json` pour des données | les lire, puis commencer les lignes de la consigne |
 
 ## Relier deux contextes
 
@@ -352,6 +353,7 @@ Usage
   ddd-ts-kit worker-scope <context> [--base <ref>] [--rows <id,...>] [--worktree <path>] [--branch <name>] [--no-install] [--dry-run]
   ddd-ts-kit worker-scope <context> --resume [--worktree <path> | --branch <name>] [--fresh]
   ddd-ts-kit worker-scope <context> --here [--rows <id,...>] [--base <ref>] [--dry-run]
+  ddd-ts-kit worker-scope <context> --standing-rules [--base <ref>]
   ddd-ts-kit prepare-row <id> [--worktree <path>]
   ddd-ts-kit story-scope <code> [--from <file>] [--kind story|fix] [--base <ref>] [--worktree <path>] [--branch <name>] [--headless] [--no-install] [--dry-run]
   ddd-ts-kit story [<code>] [--gate build|close]
@@ -699,6 +701,13 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
   --here           worker-scope in the worktree of a story (.ddd-ts-kit/story.json): writes the scope of the
                    next agent in place, its base the base of the story, and prints its briefing; no
                    worktree, branch or install of its own; the agents of a story run one after the other
+  --standing-rules worker-scope prints what holds for every worker of the context and its briefing leaves to
+                   the instructions of the context-builder agent (the scope in detail, the generators a
+                   worker runs, the steps of a slice, the formatter, a merge that stops, the budget, the
+                   report), for a developer or a session of a host without that agent, which the last lines
+                   of the briefing send here; creates nothing; the trunk it names is --base, else the base
+                   of the worker of this worktree; beside it only --base and --json, the other options of
+                   worker-scope are refused
   prepare-row      the conductor's step before a worker starts a slice row of the plan: runs every generate
                    command of its Start with cell, without --local-only, in the worktree of the worker
                    (--worktree <path>, by default the current checkout), the shared files they write included

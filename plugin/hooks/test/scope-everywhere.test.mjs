@@ -630,10 +630,13 @@ test('from the checkout of the conductor a builder reads, and whatever writes go
     `git -C ${worktree} status`,
     'npx ddd-ts-kit list',
     'npx ddd-ts-kit worker-scope billing --dry-run',
+    'npx ddd-ts-kit worker-scope billing --standing-rules',
     'npx ddd-ts-kit status --workers',
   ]) {
     assert.equal(run('pre-bash', bash(conductor, command, agent)).output, undefined, command);
   }
+  // The same line without the flag would add a worktree: only the flags that create nothing read.
+  assert.equal(decision(run('pre-bash', bash(conductor, 'npx ddd-ts-kit worker-scope billing', agent))), 'deny');
 });
 
 test('from the checkout of the conductor a builder runs the checks of the kit that write nothing', () => {

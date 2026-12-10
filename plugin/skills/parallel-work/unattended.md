@@ -14,7 +14,8 @@ build and whether the project has a remote. Then:
   `npx ddd-ts-kit merge-trunk --cwd <worktree>`, then launch a new `context-builder` on the same
   worktree with the `--fresh` resume briefing (the rows left, what the last one did).
 - **After two stops on one row without a new commit, finish the row yourself** in the worktree,
-  by the rules of its briefing; launch no third worker on it.
+  by its briefing and the rules `npx ddd-ts-kit worker-scope <context> --standing-rules` prints;
+  launch no third worker on it.
 - **Checkpoint.** With a remote and the owner's permission to push, after each merge of a worker
   push the integration branch (`git push origin work/<plan>`), never the main branch. A restart then
   loses one worker, not the run. Without that permission, commit after each merge and say in the

@@ -241,8 +241,8 @@ written, before the merge, as the `TODO(review)` line the review gives (skill
 branch only: a cycle, an unused export or a rule broken by what the trunk
 gained meanwhile shows only in `verify` on the whole tree. A host without the
 agents of the plugin (Codex) runs one session per worktree, its briefing as the first prompt:
-the guard does not hold that session to its context, the briefing and the review do. A person
-takes the same briefing and the same branch.
+no guard holds it to its context, the review does. A person takes the same briefing; its last
+lines send both to the agent's rules, `worker-scope <context> --standing-rules`.
 
 ## 6. Merge, in order
 

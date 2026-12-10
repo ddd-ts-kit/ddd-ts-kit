@@ -64,7 +64,7 @@ export function openWorkerScope(root: string, config: Config, request: WorkerReq
   const install = prepareWorktree(root, request, { ...place, rows, manager: config.stack.packageManager });
   const generators = workerGenerators(KINDS);
   const worker = { config, context, project, root: inside, branch, trunk };
-  const briefing = briefingOf({ ...worker, generators, slices, plans, citations });
+  const briefing = briefingOf({ ...worker, slices, plans, citations });
 
   return {
     dryRun,

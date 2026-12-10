@@ -106,44 +106,48 @@ describe('worker-scope', () => {
     expect(briefing).toMatch(/^Worktree: \/.*\.worktrees\/billing {3}Branch: build\/billing {3}Trunk: main$/m);
 
     expect(briefing).toContain(
-      '- You may write: src/contexts/billing/**, test/e2e/<use-case>.e2e.spec.ts of your slices (split by behaviour into\n' +
-        '  test/e2e/<use-case>-<behaviour>.e2e.spec.ts when one grows long), and their helpers and worlds in\n' +
-        '  test/e2e/support/billing/.',
+      '- You may write: src/contexts/billing/**, test/e2e/<use-case>.e2e.spec.ts of your slices, and their helpers and\n' +
+        '  worlds in test/e2e/support/billing/.',
+    );
+
+    expect(briefing).toContain(
+      '- Nothing else: shared files (config, src/platform, src/main.ts, package.json, lockfile,\n' +
+        '  migrations, docs/) and other contexts are refused by the guard. Report the need, do not work around it.',
     );
 
     expect(briefing).toContain('`npx ddd-ts-kit verify-slice billing --base main`');
 
     expect(briefing).toContain(
-      'one by one, never one it leaves out, and commit with the command it prints:\n`feat(billing): <slice in business words>` with the trailer `Slice: <row>`.',
+      'until it passes, then the commit it prints: `feat(billing): <slice in business words>`, trailer `Slice: <row>`.',
     );
   });
 
-  it('asks the worker to regenerate the derived files with each slice and to keep its report in the worktree', () => {
+  it('keeps what varies and the commands of this worker, and leaves the standing rules to the agent', () => {
     const briefing = String(jsonAt(cli(root, 'worker-scope', 'billing', '--json').json(), 'briefing'));
 
-    expect(briefing).toContain('`npx ddd-ts-kit verify-slice billing --base main` (regenerate, rules');
-    expect(briefing).toContain("findings listed apart are the trunk's");
-    expect(briefing).toContain('written by `npm run regenerate`, never by hand.');
-
-    expect(briefing).toContain(
-      'Your report is your final message, in the form of the report below; never write a report file.',
-    );
-
-    expect(briefing).toContain(
-      "Budget: one row is one agent's work, two at most. The guard counts your tool calls and warns you twice,",
-    );
-
-    expect(briefing).toContain('you leave and your report are read by `worker-scope --resume`.');
-    expect(briefing).toContain('Format with `npm run format`, then `npm run lint:fix`');
-    expect(briefing).toContain('never Prettier nor a bare `npx biome`');
     expect(briefing).toContain('Without node_modules: `pnpm install --frozen-lockfile`');
+    expect(briefing).toContain('`npm run verify:affected` is green in the worktree');
 
     expect(briefing).toContain(
-      '`npm run verify:affected` (the whole `verify` only where that script\nis missing) is green in the worktree',
+      '`npx ddd-ts-kit todo billing --brief` lists nothing but `TODO(review)` lines: the conductor follows those, leave them.',
     );
 
-    expect(briefing).not.toContain('`npm run verify`');
-    expect(briefing).toContain('each marked blocking (a slice cannot be finished');
+    expect(briefing).toContain(
+      'Report: your final message, always, even when you stop early, in the form your instructions give.',
+    );
+
+    for (const standing of ['Budget:', 'Generators you may run:', '`npm run format`', 'db:generate', '--continue']) {
+      expect(briefing).not.toContain(standing);
+    }
+  });
+
+  it('names, for a reader without the instructions of the agent, the command that prints the standing rules', () => {
+    const briefing = String(jsonAt(cli(root, 'worker-scope', 'billing', '--json').json(), 'briefing'));
+
+    expect(briefing).toContain(
+      'Not the `context-builder` agent (a developer, a session of another host)? The standing rules of a worker, which\n' +
+        'that agent has in its instructions: `npx ddd-ts-kit worker-scope billing --standing-rules --base main`. Read them first.',
+    );
   });
 });
 
@@ -188,22 +192,17 @@ describe('worker-scope, the generators of a worker', () => {
       'adr (without --deviation: a decision of its slices)',
     ]);
 
-    expect(String(jsonAt(scope, 'briefing'))).toContain(
+    expect(cli(root, 'worker-scope', 'billing', '--standing-rules').stdout).toContain(
       '- Generators you may run: aggregate, builder, test-world, entity, value-object (in its own context), property (once fast-check is installed), vocabulary,',
     );
   });
 });
 
 describe('worker-scope, on slices, an existing worktree and other places', () => {
-  it('asks the worker to bring the trunk in with merge-trunk only, and to resolve each hunk of a stop', () => {
+  it('asks the worker to bring the trunk in with merge-trunk only', () => {
     const briefing = String(jsonAt(cli(root, 'worker-scope', 'billing', '--json').json(), 'briefing'));
 
-    expect(briefing).toContain(
-      'To bring the trunk in: `npx ddd-ts-kit merge-trunk --trunk main` only, never `git merge` alone',
-    );
-
-    expect(briefing).toContain('`git add` it, then `npx ddd-ts-kit merge-trunk --continue`');
-    expect(briefing).toContain('that a change of this branch broke is adapted in this branch');
+    expect(briefing).toContain('To bring the trunk in: `npx ddd-ts-kit merge-trunk --trunk main` only.');
   });
 
   it('briefs the first batch of the context still to do, from every table of the file, and names the next', () => {
@@ -224,10 +223,27 @@ describe('worker-scope, on slices, an existing worktree and other places', () =>
     );
   });
 
-  it('keeps the briefing of one row short: its budget included, under 750 words', () => {
+  it('keeps the briefing of one row short: under 250 words, the line of a package manager other than npm apart', () => {
     const briefing = String(jsonAt(cli(root, 'worker-scope', 'billing', '--rows', '2', '--json').json(), 'briefing'));
+    const dialect = briefing.split('\n').filter((line) => line.startsWith('This project runs on '));
+    const words = (text: string): number => text.split(/\s+/).length;
 
-    expect(briefing.split(/\s+/).length).toBeLessThan(750);
+    expect(dialect).toEqual([
+      'This project runs on pnpm, and your instructions are written for npm: where they write `npm`, run `pnpm` (`pnpm run <script>`); where they write `npx`, `pnpm exec <bin>`.',
+    ]);
+
+    expect(words(briefing) - words(dialect.join(' '))).toBeLessThan(250);
+    expect(words(briefing)).toBeLessThan(300);
+  });
+
+  it('prints the line of the package manager as it is, in the words of the project', () => {
+    const printed = cli(root, 'worker-scope', 'billing', '--rows', '2').stdout;
+
+    expect(printed).toContain(
+      'where they write `npm`, run `pnpm` (`pnpm run <script>`); where they write `npx`, `pnpm exec <bin>`.',
+    );
+
+    expect(printed).toContain('`pnpm exec ddd-ts-kit worker-scope billing --standing-rules --base main`');
   });
 
   it('keeps a worktree that exists: it only writes the scope again and prints', () => {
@@ -277,9 +293,9 @@ describe('worker-scope, on slices, an existing worktree and other places', () =>
   it('asks the worker for what exists: describe as text, and the todos each generator prints', () => {
     const briefing = String(jsonAt(cli(root, 'worker-scope', 'shipping', '--dry-run', '--json').json(), 'briefing'));
 
-    expect(briefing).toContain('`npx ddd-ts-kit describe shipping`. Then the `todos` places each generator prints.');
+    expect(briefing).toContain('then `npx ddd-ts-kit describe shipping`.');
     expect(briefing).not.toContain('describe shipping --json');
-    expect(briefing).toContain('CONTEXT.md above its `## Reference`, then');
+    expect(briefing).toContain('src/contexts/shipping/CONTEXT.md above its `## Reference`, then');
   });
 
   it('says what to do outside a git repository', () => {

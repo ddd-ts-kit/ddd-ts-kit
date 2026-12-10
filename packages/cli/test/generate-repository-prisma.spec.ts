@@ -58,8 +58,8 @@ describe('generate repository on Prisma', () => {
     const briefing = String(jsonAt(cli(root, 'worker-scope', 'billing', '--dry-run', '--json').json(), 'briefing'));
 
     expect(briefing).toContain(
-      '- The models of your context are yours too: prisma/schema/billing.prisma. A stored field changes its\n' +
-        '  column there and the mapper in the same commit; then `npm run db:client`.',
+      '- The models of your context are yours too: prisma/schema/billing.prisma. A stored field changes its column there and\n' +
+        '  the mapper in the same commit; then `npm run db:client`.',
     );
   });
 });

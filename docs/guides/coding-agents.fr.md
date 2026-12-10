@@ -1,5 +1,5 @@
 [English](coding-agents.md) · **Français**
-<!-- translation-of: coding-agents.md sha256:43471817b9962967 -->
+<!-- translation-of: coding-agents.md sha256:fe8f9c9fe8b0edf4 -->
 
 # Le plugin pour agents de code : Claude Code, Codex, GitHub Copilot
 
@@ -294,7 +294,9 @@ ou une question de la garde s'ouvre sur l'identifiant de la règle qui l'a pris 
 
 Chaque agent reçoit ce que son hôte exécute. Les skills fonctionnent dans les trois. Les sept
 agents sont des sous-agents de Claude Code ; Codex ne charge aucun agent depuis un plugin, et une
-session par worktree tient le rôle de `context-builder`. Le hook tourne partout où l'hôte exécute
+session par worktree tient le rôle de `context-builder` : elle lit d'abord ce qu'affiche
+`npx ddd-ts-kit worker-scope <context> --standing-rules`, les règles que la consigne laisse aux
+instructions de cet agent. Le hook tourne partout où l'hôte exécute
 les hooks d'un plugin : il lit les patchs de Codex, les appels d'outils de Copilot et les outils
 d'édition de VS Code aussi bien que ceux de Claude Code. VS Code ne garde aucun *matcher* : chaque
 hook d'un événement y tourne sur chaque outil : un outil que la garde nomme lecteur (`read_file`,

@@ -49,8 +49,10 @@ losing correctness; the generators and the checker do the rest.
     another context: the agent `domain-explorer` answers "where is X", "what does context Y
     expose", "who consumes event Z" in a few lines, and its reading stays out of your context.
     Ask it one precise question. Do not delegate a lookup whose file you already know.
-12. **A briefing fits in a few hundred tokens**: scope, files, commands, definition of done,
-    what to report. The worker reads the rest itself, from the map.
+12. **A briefing fits in a few hundred tokens**: what varies for this worker (paths, rows and
+    their rules, contracts, the commands with its context and trunk, the definition of done).
+    What holds for every worker is in the instructions of its agent, not repeated at each launch;
+    the worker reads the rest itself, from the map.
 
 ## Rough budget
 
