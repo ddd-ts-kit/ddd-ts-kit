@@ -46,6 +46,7 @@ lines of [CHANGELOG.md](../CHANGELOG.md) it finds in the files of your project.
 | [The conductor prepares a row before its worker starts](adr/0011-the-conductor-prepares-a-row-before-its-worker-starts.md) | `prepare-row` against a wider scope for a worker, measured on the example, and what reverses it |
 | [The plan of a story in a file of its own](adr/0012-the-plan-of-a-story-in-a-file-of-its-own.md) | the rows of each story in `docs/architecture/slices/<code>.md`, archived by `story-check --archive`; measured on the example: the lines read, and the merge of two stories |
 | [What one situation needs leaves the body of a skill](adr/0013-what-one-situation-needs-leaves-the-body-of-a-skill.md) | the three bodies a conductor loads, slimmed and held under a ceiling; trialled before against after: the facts kept, the files read, the tokens |
+| [The briefing of a worker holds what varies](adr/0014-the-briefing-of-a-worker-holds-what-varies.md) | the briefing `worker-scope` prints, cut to what varies for one worker, the standing rules left to the agent and printed by `--standing-rules` for another reader; trialled before against after: the facts kept, the tokens |
 | [Pipeline](../pipeline/README.md) | the quality gates, the git hooks, GitHub and GitLab side by side |
 | Package READMEs under [`packages/`](../packages) | what each package does, its limits and what was verified |
 

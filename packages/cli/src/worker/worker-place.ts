@@ -11,7 +11,6 @@ export interface WorkerPlace {
   readonly root: string;
   readonly branch: string;
   readonly trunk: string;
-  readonly generators: readonly string[];
   readonly slices: readonly BriefedSlice[];
   /** The files of the plan that hold these rows; none when no row is briefed. */
   readonly plans: readonly string[];

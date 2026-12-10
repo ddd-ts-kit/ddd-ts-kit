@@ -1,5 +1,5 @@
 [English](parallel-work.md) · **Français**
-<!-- translation-of: parallel-work.md sha256:ea1afb88f1b1f34a -->
+<!-- translation-of: parallel-work.md sha256:200d83e1734c0aa5 -->
 
 # Travailler en parallèle sans collisions
 
@@ -366,8 +366,8 @@ un `--worktree` relatif sous `.worktrees/` est celui du checkout principal, donc
 `plan-waves` valent depuis n'importe quel *worktree*, et tout autre chemin relatif part du projet
 d'où l'on lance),
 à partir de `--base` (par défaut la branche courante), y écrit `.ddd-ts-kit/worker.json` qui
-nomme le contexte, avec les lignes de la consigne, la base et la branche, et affiche la consigne de ce *worker* : le répertoire qu'il peut écrire, les
-générateurs qu'il peut lancer, ses lignes de `docs/architecture/slices/<code>.md` avec les règles écrites
+nomme le contexte, avec les lignes de la consigne, la base et la branche, et affiche la consigne de ce *worker* : le répertoire qu'il peut écrire,
+ses lignes de `docs/architecture/slices/<code>.md` avec les règles écrites
 sous les tableaux (`- #M1.12: refuses a booking outside working hours`), les contrats qu'il consomme,
 et la base comme tronc de ses vérifications. `--rows` réduit la consigne à ces lignes, dans cet
 ordre, avec une note au-delà de deux, et sur un *worktree* qui existe une ligne que sa branche a
@@ -453,7 +453,7 @@ commit, message, next }`. La garde la refuse à un sous-agent.
 
 La consigne est remplie à partir du projet. Dans l'application d'exemple, un extrait de ce
 qu'affiche `npx ddd-ts-kit worker-scope notification --rows M1.31,M1.32,M1.33,M1.34 --dry-run` (le chemin raccourci, `main`
-comme tronc, et les générateurs, les étapes et le compte rendu omis) :
+comme tronc, et les lignes abrégées) :
 
 ```text
 You build the bounded context notification of scheduling.
@@ -463,16 +463,10 @@ Run every command from the worktree (`cd .worktrees/notification/ && ...` or `--
 Without node_modules: `npm ci`, never an install that names a package.
 
 Scope
-- You may write: src/contexts/notification/**, test/e2e/<use-case>.e2e.spec.ts of your slices (split by behaviour into
-  test/e2e/<use-case>-<behaviour>.e2e.spec.ts when one grows long), and their helpers and worlds in
-  test/e2e/support/notification/.
-- You may not write anything else. Shared files (config, src/platform, src/main.ts,
-  package.json, lockfile, migrations, docs/) and other contexts are refused by the guard:
-  report the need, do not work around it. The shell writes inside your scope only, as the editor tools do:
-  inline code, a script or a test that wrote outside it stops you. Never `db:generate`: a changed stored state is
-  a blocking need, and the conductor generates its working migration here. A decision taken in a slice is
-  recorded by `generate adr` (without --deviation), and committed with it. The derived files (generated
-  documents, barrels, context map, dependency rules) are written by `npm run regenerate`, never by hand.
+- You may write: src/contexts/notification/**, test/e2e/<use-case>.e2e.spec.ts of your slices, and their helpers and
+  worlds in test/e2e/support/notification/.
+- Nothing else: shared files (config, src/platform, src/main.ts, package.json, lockfile,
+  migrations, docs/) and other contexts are refused by the guard. Report the need, do not work around it.
 
 Slices, in this order (rows of docs/architecture/slices/M1.md)
 - #M1.31 Contacts known from identity (projection): `@Projection` over `identity.person.registered` ; ...
@@ -481,7 +475,31 @@ Slices, in this order (rows of docs/architecture/slices/M1.md)
 - #M1.34 Sent notifications of a person: `query notification SearchNotifications --permission notification.read --search` (`GET /notifications`) ; ...
 
 Contracts you consume (read-only): src/contexts/scheduling/published-language/, src/contexts/identity/published-language/
+
+Read first, and only: src/contexts/notification/CONTEXT.md above its `## Reference`, then `npx ddd-ts-kit describe notification`.
+
+Each slice: its commands with --local-only --json, then `npx ddd-ts-kit verify-slice notification --base main`
+until it passes, then the commit it prints: `feat(notification): <slice in business words>`, trailer `Slice: <row>`.
+To bring the trunk in: `npx ddd-ts-kit merge-trunk --trunk main` only.
+Done when: every slice is committed, `npm run verify:affected` is green in the worktree and
+`npx ddd-ts-kit todo notification --brief` lists nothing but `TODO(review)` lines: the conductor follows those, leave them.
+Report: your final message, always, even when you stop early, in the form your instructions give.
+
+Not the `context-builder` agent (a developer, a session of another host)? The standing rules of a worker, which
+that agent has in its instructions: `npx ddd-ts-kit worker-scope notification --standing-rules`. Read them first.
 ```
+
+La consigne tient ce qui varie d'un *worker* à l'autre, et les commandes qui portent son contexte
+et son tronc : moins de 250 mots pour une ligne, hors ses règles. Ce qui vaut pour tout *worker*
+(le périmètre en détail, les générateurs qu'un *worker* lance, les étapes d'une tranche, le
+formateur, une fusion qui s'arrête, le budget, le compte rendu) est dans les instructions de
+l'agent `context-builder`, qui les lit à chaque lancement
+([ADR-0014](../adr/0014-the-briefing-of-a-worker-holds-what-varies.fr.md)). Un développeur, ou
+une session d'un hôte qui ne charge aucun agent du plugin, n'a pas ces instructions : les
+dernières lignes de la consigne les envoient à
+`npx ddd-ts-kit worker-scope <context> --standing-rules`, qui affiche les mêmes règles pour ce
+contexte et ne crée rien (`--base <ref>` nomme le tronc dans ses commandes ; dans le *worktree*
+d'un *worker*, elle lit la base du *worker*).
 
 ### La conception d'une ligne, vérifiée contre le tronc
 

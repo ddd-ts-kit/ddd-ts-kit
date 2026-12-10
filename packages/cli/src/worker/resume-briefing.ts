@@ -2,14 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { staleNamesAt } from '../citations/stale-names-at';
 import type { Config } from '../config';
-import { KINDS } from '../generate/kinds';
 import { type BriefedRows, briefedRows } from './briefed-rows';
 import { briefingOf } from './briefing-of';
 import type { FoundWorker } from './find-worker';
 import { namedPaths } from './named-paths';
 import { REPORT_FILE } from './report-file';
 import { rowsOf } from './rows-source';
-import { workerGenerators } from './worker-generators';
 import type { WorkerProgress } from './worker-progress';
 
 /** What a new agent of a stopped worker is briefed from. */
@@ -46,7 +44,6 @@ export function resumeBriefing(progress: WorkerProgress, resumed: ResumedWorker)
     root: worker.project,
     branch: worker.branch ?? `build/${worker.scope.context}`,
     trunk,
-    generators: workerGenerators(KINDS),
     slices,
     plans,
     citations: staleNamesAt(worker.project, config, { ref: trunk, rows: slices.map((slice) => slice.id) }),

@@ -21,6 +21,10 @@ test('a sub-agent reads a briefing of worker-scope, and only the conductor prepa
     undefined,
   );
   assert.equal(
+    run('pre-bash', bash(root, 'npx ddd-ts-kit worker-scope ordering --standing-rules', reviewer)).output,
+    undefined,
+  );
+  assert.equal(
     run('pre-bash', bash(root, 'npx ddd-ts-kit worker-scope ordering --base origin/main')).output,
     undefined,
   );

@@ -27,6 +27,18 @@ export const WORK_NOTES: readonly Note[] = [
     ],
   },
   {
+    name: '--standing-rules',
+    command: 'worker-scope',
+    lines: [
+      'worker-scope prints what holds for every worker of the context and its briefing leaves to',
+      'the instructions of the context-builder agent (the scope in detail, the generators a',
+      'worker runs, the steps of a slice, the formatter, a merge that stops, the budget, the',
+      'report), for a developer or a session of a host without that agent, which the last lines',
+      'of the briefing send here; creates nothing; the trunk it names is --base, else the base',
+      'of the worker of this worktree',
+    ],
+  },
+  {
     name: 'prepare-row',
     command: 'prepare-row',
     lines: [

@@ -265,7 +265,8 @@ a question of the guard opens with the id of the rule that took it (`ddd-ts-kit 
 
 Each agent gets what its host runs. The skills work in all three. The seven agents are sub-agents
 of Claude Code; Codex loads no agent from a plugin, and one session per worktree takes the place
-of `context-builder`. The hook runs wherever the host runs the hooks of a plugin: it reads the
+of `context-builder`: it reads first what `npx ddd-ts-kit worker-scope <context> --standing-rules`
+prints, the rules the briefing leaves to the instructions of that agent. The hook runs wherever the host runs the hooks of a plugin: it reads the
 patches of Codex, the tool calls of Copilot and the editor tools of VS Code as well as those of
 Claude Code. VS Code keeps no matcher, so there each hook of an event runs on every tool: a tool
 the guard names a reader (`read_file`, `list_dir`, the searches, `memory` when it views) writes

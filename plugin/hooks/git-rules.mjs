@@ -306,7 +306,8 @@ function scriptCommands(project, { words, directory }) {
 }
 
 // `worker-scope` adds a worktree and a branch: the conductor's to place, from the trunk. A sub-agent
-// reads a briefing (`--dry-run`) or where a worker stands (`--resume`): both create nothing.
+// reads a briefing (`--dry-run`), where a worker stands (`--resume`) or the standing rules of a worker
+// (`--standing-rules`): none creates anything.
 // `prepare-row` runs the generators of a row that write shared files, on the branch of its worker:
 // the conductor's step before the worker starts.
 export function workerPlaceReason(input, commands) {
@@ -318,7 +319,7 @@ export function workerPlaceReason(input, commands) {
   }
   const preparing = kitInvocations(commands).some(
     ({ subcommand, args }) =>
-      (subcommand === 'worker-scope' && !args.some((arg) => /^--(?:dry-run|resume)\b/.test(arg))) ||
+      (subcommand === 'worker-scope' && !args.some((arg) => /^--(?:dry-run|resume|standing-rules)\b/.test(arg))) ||
       (subcommand === 'story-scope' && !args.includes('--dry-run')),
   );
   return preparing

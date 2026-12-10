@@ -2,9 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { type Config, parseConfig } from '../src/config';
-import { KINDS } from '../src/generate/kinds';
 import { briefingOf } from '../src/worker/briefing-of';
-import { workerGenerators } from '../src/worker/worker-generators';
 import type { WorkerPlace } from '../src/worker/worker-place';
 import { REPO_ROOT } from './helpers';
 
@@ -18,20 +16,7 @@ function templateLines(): string[] {
   const page = fs.readFileSync(path.join(REPO_ROOT, TEMPLATE), 'utf8');
   const [, block = ''] = /^```text\n([^]*?)\n```$/m.exec(page) ?? [];
 
-  return unwrapped(block.split('\n')).map((line) => line.replace(/^- On Prisma: the models/, '- The models'));
-}
-
-/** The list of generators on one line, as the CLI prints it: the page wraps it to stay readable. */
-function unwrapped(lines: readonly string[]): string[] {
-  const from = lines.findIndex((line) => line.startsWith('- Generators you may run:'));
-  const to = lines.findIndex((line) => line.startsWith('  The others the conductor ran'));
-
-  const list = lines
-    .slice(from, to)
-    .map((line) => line.trim())
-    .join(' ');
-
-  return [...lines.slice(0, from), list, ...lines.slice(to)];
+  return block.split('\n').map((line) => line.replace(/^- On Prisma: the models/, '- The models'));
 }
 
 /** A project on Prisma and npm, as the template says it, with one upstream to name a contract. */
@@ -58,7 +43,6 @@ function printedLines(): string[] {
     root: '<absolute path>',
     branch: 'build/<context>',
     trunk: '<main>',
-    generators: workerGenerators(KINDS),
     slices: [
       {
         id: '<n>',
@@ -107,7 +91,7 @@ describe('the briefing of a worker, in the CLI and in the plugin', () => {
 
     const template = templateLines();
 
-    expect(template.length).toBeGreaterThan(50);
+    expect(template.length).toBeGreaterThan(25);
     expect(template.filter((line) => NAME_OF_THE_DESIGN.test(line))).toHaveLength(1);
     expect(constant(template)).toEqual(constant(printedLines()));
   });
@@ -123,7 +107,6 @@ describe('the briefing of a worker, in the CLI and in the plugin', () => {
       root: '/work/shop',
       branch: 'build/billing',
       trunk: 'main',
-      generators: ['aggregate'],
       slices: [],
       plans: [],
       citations: none,

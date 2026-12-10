@@ -248,7 +248,7 @@ export function kitReads({ subcommand, args }) {
     return !args.includes('--lock');
   }
   if (['worker-scope', 'story-scope', 'generate', 'g'].includes(subcommand)) {
-    return args.some((arg) => /^--(?:dry-run|resume|help)\b/.test(arg));
+    return args.some((arg) => /^--(?:dry-run|resume|standing-rules|help)\b/.test(arg));
   }
   if (Object.hasOwn(KIT_SAYS_ONLY, subcommand)) {
     return args.some((arg) => KIT_SAYS_ONLY[subcommand].includes(arg));
