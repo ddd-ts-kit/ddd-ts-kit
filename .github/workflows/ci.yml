@@ -5,6 +5,7 @@ on:
     branches: [main]
   # The merge queue checks each pull request again on top of the trunk and of the pull requests queued before it,
   # as a pull request: the jobs and the scope of its change, the queued commit compared with its first parent.
+  # One family is left to the pull request and to the trunk: the unit specs on Node 22 (the unit-oldest job).
   merge_group:
     types: [checks_requested]
   pull_request:
@@ -300,6 +301,10 @@ jobs:
   unit-oldest:
     name: Unit tests (Node 22, shard ${{ matrix.shard }}/3)
     needs: install
+    # Not in the merge queue: the pull request ran these specs on Node 22 and the trunk runs them again on the merged
+    # commit, on every package. The queue proves the pull request merged with the trunk, on Node 26, the line of
+    # every other job. The gate job lets this job be skipped in the queue and nowhere else.
+    if: ${{ github.event_name != 'merge_group' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     strategy:
@@ -718,23 +723,28 @@ jobs:
         env:
           # Every job this one needs, read whole: a job added later is held without being listed here.
           NEEDS: ${{ toJSON(needs) }}
-          # A job is skipped without failing the gate only where the install job says its own `if:` skips it, and then only:
+          # A job is skipped without failing the gate only where the install job says its own `if:` skips it or, for the
+          # jobs of SKIP_IN_MERGE_QUEUE, in the merge queue, and then only:
           # `generates` is false for a draft, for a change of documents alone and for a change that touches nothing a project runs and no
           # generator; `whole` is false for a draft and for a change of documents alone.
           SKIP_WITHOUT_GENERATES: alias e2e managers
           SKIP_WITHOUT_WHOLE: example conformance
+          # The merge queue leaves these out by their own `if:`: skipped there they pass, skipped on any other event they fail.
+          SKIP_IN_MERGE_QUEUE: unit-oldest
+          EVENT: ${{ github.event_name }}
           GENERATES: ${{ needs.install.outputs.generates }}
           WHOLE: ${{ needs.install.outputs.whole }}
         run: |
           echo "Results: $(echo "$NEEDS" | jq -r 'to_entries | map("\(.key)=\(.value.result)") | join(" ")')"
-          failed=$(echo "$NEEDS" | jq -r --arg generating "$SKIP_WITHOUT_GENERATES" --arg whole "$SKIP_WITHOUT_WHOLE" --arg generates "$GENERATES" --arg wholly "$WHOLE" '
+          failed=$(echo "$NEEDS" | jq -r --arg generating "$SKIP_WITHOUT_GENERATES" --arg whole "$SKIP_WITHOUT_WHOLE" --arg queued "$SKIP_IN_MERGE_QUEUE" --arg generates "$GENERATES" --arg wholly "$WHOLE" --arg event "$EVENT" '
             ($generating | split(" ")) as $byGenerates
             | ($whole | split(" ")) as $byWhole
+            | ($queued | split(" ")) as $byQueue
             | to_entries[]
             | select(.value.result != "success")
             | select(
                 .value.result != "skipped"
-                or ((((.key | IN($byGenerates[])) and $generates != "true") or ((.key | IN($byWhole[])) and $wholly != "true")) | not)
+                or ((((.key | IN($byGenerates[])) and $generates != "true") or ((.key | IN($byWhole[])) and $wholly != "true") or ((.key | IN($byQueue[])) and $event == "merge_group")) | not)
               )
             | "\(.key)=\(.value.result)"')
           if [ -n "$failed" ]; then

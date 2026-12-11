@@ -331,7 +331,7 @@ gh pr merge --auto --squash
 
 Once these checks pass, auto-merge hands the pull request to the merge queue of `main`. The queue
 squashes it on top of the trunk and of the pull requests queued before it, and runs the same
-checks again on that commit (the `merge_group` event): a pull request that was green alone but
+checks again on that commit (the `merge_group` event), but for the unit specs on Node 22: a pull request that was green alone but
 breaks with another one never reaches `main`, and nobody updates a branch only because `main`
 moved. A failure in the queue takes the pull request out of it, with the run that failed.
 
@@ -350,6 +350,20 @@ configuration, generates a cover of 16 stacks in which every value of every flag
 appears. The trunk generates every stack, installs on npm and runs the alias on Node 26; the night and
 the pull request of a release (title `chore(release)` or branch `release/*`) add pnpm, Node 22 and 24, the
 intermediate states of the first minute, the coverage gate on ten stacks, the pairs and the migrations.
+
+A change is checked three times, and each time proves something of its own:
+
+| Run | Scope | What only it runs or leaves out |
+|---|---|---|
+| The pull request | the packages the change reaches, a cover of the stacks | Oxlint, the dependency review, the mutation score of the change |
+| The merge queue | the same, on the pull request squashed onto the trunk | ESLint on the whole tree, as the trunk; no unit specs on Node 22 (`unit-oldest`) |
+| The trunk, after the merge | every package, every stack | the unit specs on Node 22 again, the coverage sent to Codecov |
+
+The queue leaves the unit specs on Node 22 to the two other runs: it keeps those on Node 26 with their coverage
+floors and every other job. The `gate` job accepts `unit-oldest` skipped in the queue and nowhere else. The end-to-end
+specs of the generated stacks run on five runners, each file placed by the seconds it took on the trunk
+(`pipeline/monorepo/e2e-shards.mjs`, where a new spec file is added): the longest is the first-minute sweep on two
+contexts, alone on its runner, about 13 minutes on the trunk and 10 minutes for the longest runner of a pull request.
 
 Workflows pin each action to a commit, with its version in a comment; Dependabot proposes the
 updates. The Security job fails on an advisory of severity high or critical in a production
