@@ -137,7 +137,7 @@
     "@orpc/client": "^1.17.3",
     "@orpc/contract": "^1.17.3",
     "@orpc/server": "^1.17.3",
-    "@trpc/client": "^11.35.2",
+    "@trpc/client": "^11.36.6",
     "@trpc/server": "^11.28.3",
     "@types/busboy": "^1.5.5",
     "@types/express": "^5.0.0",
