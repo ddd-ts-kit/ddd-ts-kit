@@ -89,7 +89,7 @@
     "tsyringe": "^4.10.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.2.3",
     "@ddd-ts-kit/eslint-plugin": "^0.128.0",
@@ -98,8 +98,8 @@
     "@electric-sql/pglite-socket": "0.3.2",
     "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
-    "@opentelemetry/context-async-hooks": "^3.1.0",
-    "@opentelemetry/sdk-trace": "^3.1.0",
+    "@opentelemetry/context-async-hooks": "^3.1.2",
+    "@opentelemetry/sdk-trace": "^3.1.2",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/express": "^5.0.6",
@@ -113,7 +113,7 @@
     "eslint-formatter-gitlab": "^7.2.0",
     "fast-check": "^4.11.0",
     "knip": "^6.50.0",
-    "lefthook": "^2.2.4",
+    "lefthook": "^2.3.1",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
