@@ -49,6 +49,6 @@
   },
   "devDependencies": {
     "@ddd-ts-kit/testing": "0.128.0",
-    "amqplib": "^2.4.3"
+    "amqplib": "^2.4.4"
   }
 }

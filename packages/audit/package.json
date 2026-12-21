@@ -94,7 +94,7 @@
     "@ddd-ts-kit/knex": "0.128.0",
     "@ddd-ts-kit/drizzle": "0.128.0",
     "@ddd-ts-kit/testing": "0.128.0",
-    "typeorm": "^1.1.3",
+    "typeorm": "^1.1.4",
     "@prisma/client": "^7.10.1",
     "prisma": "^7.10.1",
     "@prisma/adapter-pg": "^7.10.1",
