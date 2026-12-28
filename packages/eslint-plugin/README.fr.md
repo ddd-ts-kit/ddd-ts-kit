@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:a47c00391e8a644f -->
+<!-- translation-of: README.md sha256:7af598e7895c1ef7 -->
 
 # @ddd-ts-kit/eslint-plugin
 
@@ -358,7 +358,7 @@ linter : c'est le formateur du projet, Biome, qui en décide (`clean/formatted`)
 
 ### Là où le kit et typescript-eslint strict divergent
 
-`dddTsKit()` change onze règles strictes, chacune pour une raison énoncée, pour que du code
+`dddTsKit()` change douze règles strictes, chacune pour une raison énoncée, pour que du code
 fraîchement généré ne soit pas signalé parce qu'il suit les conventions du kit :
 
 | Règle | Réglage | Raison |
@@ -372,6 +372,7 @@ fraîchement généré ne soit pas signalé parce qu'il suit les conventions du 
 | `dot-notation` | signatures d'index permises | `process.env['PORT']` |
 | `no-confusing-void-expression`, `restrict-template-expressions`, `restrict-plus-operands` | forme abrégée des fonctions fléchées, nombres et booléens permis | ce ne sont pas des bogues de coercition |
 | `no-unsafe-class-instance-assignment` | désactivée, là où le typescript-eslint installé la possède (8.73 et suivants) | un port est une classe abstraite que ses adaptateurs implémentent, et un *payload*, une réponse ou une ligne de modèle de lecture est une classe construite depuis un littéral : ni l'un ni l'autre n'est construit par le constructeur de sa classe, et la règle n'a aucune option. Ce qu'elle attraperait, un objet simple là où `instanceof` ou les métadonnées d'un décorateur sont attendus, n'est plus signalé |
+| `no-unnecessary-type-annotations` | désactivée, là où le typescript-eslint installé la possède (8.78 et suivants) | `const body: unknown = await response.json()` dit que rien n'a encore vérifié la valeur ; selon les typages installés, `json()` rend `unknown` ou `any`, et sans l'annotation le `any` se propage |
 
 ## Réglages
 
