@@ -37,7 +37,7 @@ export const EVENT_SOURCING_INJECTIONS: readonly Injection[] = [
     file: RECORD,
     changes: [
       { file: RECORD, from: `import { ${CREATED} }`, to: `import { ${CREATED} as ${RENAMED} }` },
-      { file: RECORD, from: `  | ${CREATED}\n`, to: `  | ${RENAMED}\n` },
+      { file: RECORD, from: `  ${CREATED} |`, to: `  ${RENAMED} |` },
       { file: RECORD, from: `new ${CREATED}(`, to: `new ${RENAMED}(` },
       { file: RECORD, from: `(event: ${CREATED})`, to: `(event: ${RENAMED})` },
       { file: RECORD, from: `[${CREATED}.eventName]`, to: `[${RENAMED}.eventName]` },

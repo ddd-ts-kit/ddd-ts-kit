@@ -4,8 +4,7 @@ import { higherVersion } from './higher-version';
 
 /** What a conflict on the package.json of a client settles to: the trunk's file at the kept version, or why a person decides. */
 export type ClientManifestMerge =
-  | { readonly content: string; readonly how: string }
-  | { readonly content?: undefined; readonly why: string };
+  { readonly content: string; readonly how: string } | { readonly content?: undefined; readonly why: string };
 
 /**
  * The package.json of a generated client is written by `sdk` but for its version, which the team

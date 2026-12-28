@@ -16,14 +16,7 @@ import type { MergeRepository } from './lost/merge-repository';
  * - `source`: anything else, settled by a person except the conflicts inside generated registries.
  */
 export type ConflictClass =
-  | 'derived'
-  | 'client-manifest'
-  | 'mixed'
-  | 'slices'
-  | 'drizzle-meta'
-  | 'lockfile'
-  | 'stored-events'
-  | 'source';
+  'derived' | 'client-manifest' | 'mixed' | 'slices' | 'drizzle-meta' | 'lockfile' | 'stored-events' | 'source';
 
 const LOCKFILES = new Set(['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock']);
 const DRIZZLE_META = /(?:^|\/)meta\/(?:_journal|\d+_snapshot)\.json$/;

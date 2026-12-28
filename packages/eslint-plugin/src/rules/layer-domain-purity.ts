@@ -9,13 +9,7 @@ import { judgePackage } from '../support/outside-concerns/judge-package';
 import { OUTER_ENTRY_MESSAGE } from '../support/outside-concerns/outer-entry-message';
 
 type MessageId =
-  | 'package'
-  | 'entry'
-  | 'declarations'
-  | 'outsideConcern'
-  | 'builtin'
-  | 'upstreamContract'
-  | 'outerLayer';
+  'package' | 'entry' | 'declarations' | 'outsideConcern' | 'builtin' | 'upstreamContract' | 'outerLayer';
 
 export const layerDomainPurity = defineRule<MessageId>({
   id: 'layer/domain-purity',

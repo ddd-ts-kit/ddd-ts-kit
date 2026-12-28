@@ -3,11 +3,4 @@
  * dependency injection modules and the aspects all read this one list.
  */
 export type DependencyKind =
-  | 'repository'
-  | 'gateway'
-  | 'external'
-  | 'use-case'
-  | 'publisher'
-  | 'consumer'
-  | 'domain-event-handler'
-  | 'job';
+  'repository' | 'gateway' | 'external' | 'use-case' | 'publisher' | 'consumer' | 'domain-event-handler' | 'job';

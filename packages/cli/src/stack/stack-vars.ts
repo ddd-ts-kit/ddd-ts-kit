@@ -150,12 +150,17 @@ function founded(config: Config): readonly string[] {
   ];
 }
 
-/** The `Founded` union as the formatter lays it out: one line while it fits the width of the project, one member per line beyond. */
+/** The `Founded` union as the formatter lays it out: on the line of its name, else on one line below it, else one member per line. */
 function foundedUnion(members: readonly string[]): string {
   const quoted = members.map((member) => `'${member}'`);
-  const oneLine = `type Founded = ${quoted.join(' | ')};`;
+  const union = `${quoted.join(' | ')};`;
+  const layouts = [`type Founded = ${union}`, `type Founded =\n  ${union}`];
 
-  return oneLine.length <= FORMATTED_WIDTH ? oneLine : `type Founded =\n${quoted.map((m) => `  | ${m}`).join('\n')};`;
+  return layouts.find(fitsTheWidth) ?? `type Founded =\n${quoted.map((member) => `  | ${member}`).join('\n')};`;
+}
+
+function fitsTheWidth(text: string): boolean {
+  return text.split('\n').every((line) => line.length <= FORMATTED_WIDTH);
 }
 
 /** Where the background jobs run and are kept. */

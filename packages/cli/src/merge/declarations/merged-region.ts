@@ -21,8 +21,7 @@ export interface HeldRegion {
 
 /** The lines a region of declarations is written again with, and what it leaves to a person. */
 export type RegionOutcome =
-  | { readonly lines: readonly string[] }
-  | { readonly lines: readonly string[] | undefined; readonly held: HeldRegion };
+  { readonly lines: readonly string[] } | { readonly lines: readonly string[] | undefined; readonly held: HeldRegion };
 
 /** What the merge of a region is given: the repository, the marker lines of its conflicts, how many it holds. */
 interface Given {
