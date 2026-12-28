@@ -251,6 +251,7 @@ const TYPED_RULES = [
   'restrict-template-expressions',
   'restrict-plus-operands',
   'no-unsafe-class-instance-assignment',
+  'no-unnecessary-type-annotations',
 ];
 
 function withoutTypedRules(rules: Rules): Rules {

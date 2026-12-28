@@ -75,6 +75,10 @@ export const KIT_CONVENTIONS: Rules = {
     // model is a class built from a literal: neither is built by the constructor of the class that types
     // it, and the rule has no option. It came to the strict preset with typescript-eslint 8.73.
     '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+    // `const body: unknown = await response.json()` says that nothing checked the value yet. Depending on
+    // the typings installed `json()` answers `unknown` or `any`: without the annotation, the `any` spreads.
+    // It came to the strict preset with typescript-eslint 8.78.
+    '@typescript-eslint/no-unnecessary-type-annotations': 'off',
   }),
 };
 
