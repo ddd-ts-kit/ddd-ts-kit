@@ -4,20 +4,32 @@ import type { DiskWrites } from '../workspace/disk-writes';
 import type { LockHolder } from './lock-holder';
 import { holderOf } from './holder-of';
 import { isSameHolder } from './is-same-holder';
+import { inTakeover } from './in-takeover';
+import { takeoverOf } from './takeover-of';
 
 /**
- * Removes a stale lock, if it is still the one judged stale. The lock is moved aside first, in one
- * step, and judged after: of two commands taking it over, one only gets it, and a lock another
- * command took meanwhile is seen where nobody else can remove it, then given back. `disk` moves
- * the lock aside, which a spec replaces to let a second command in at that very instant.
+ * Removes a stale lock, if it is still the one judged stale. One command at a time takes over from
+ * one holder, and looks at the lock again once it is the one: a command that judged before another
+ * took the lock over leaves the new one where it stands, so that no third command finds the place
+ * empty. A holder judged by its age alone may still release its lock at that instant: the lock is
+ * moved aside in one step and judged after, and one another command took meanwhile is given back.
+ * `disk` moves the lock aside, which a spec replaces to let a second command in at that instant.
  */
 export function removeStale(lock: string, judged: LockHolder, disk: Pick<DiskWrites, 'renameSync'> = fs): void {
+  inTakeover(takeoverOf(lock, judged), () => {
+    if (isSameHolder(holderOf(lock), judged)) {
+      moveAside(lock, judged, disk);
+    }
+  });
+}
+
+function moveAside(lock: string, judged: LockHolder, disk: Pick<DiskWrites, 'renameSync'>): void {
   const aside = `${lock}.${randomBytes(6).toString('hex')}.stale`;
 
   try {
     disk.renameSync(lock, aside);
   } catch {
-    // Released, or moved aside by another command first.
+    // Released by its holder since the last look.
     return;
   }
 
