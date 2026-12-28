@@ -349,7 +349,7 @@ that would fight it is enabled.
 
 ### Where the kit and typescript-eslint strict disagree
 
-`dddTsKit()` changes eleven strict rules, each for a stated reason, so that freshly generated code
+`dddTsKit()` changes twelve strict rules, each for a stated reason, so that freshly generated code
 is not reported for following the conventions of the kit:
 
 | Rule | Setting | Reason |
@@ -363,6 +363,7 @@ is not reported for following the conventions of the kit:
 | `dot-notation` | index signatures allowed | `process.env['PORT']` |
 | `no-confusing-void-expression`, `restrict-template-expressions`, `restrict-plus-operands` | arrow shorthand, numbers and booleans allowed | not coercion bugs |
 | `no-unsafe-class-instance-assignment` | off, where the installed typescript-eslint has it (8.73 and later) | a port is an abstract class its adapters implement, and a payload, an answer or a line of a read model is a class built from a literal: neither is built by the constructor of its class, and the rule has no option. What it would catch, a plain object where `instanceof` or the metadata of a decorator is expected, is no longer reported |
+| `no-unnecessary-type-annotations` | off, where the installed typescript-eslint has it (8.78 and later) | `const body: unknown = await response.json()` says that nothing checked the value yet; depending on the typings installed, `json()` answers `unknown` or `any`, and without the annotation the `any` spreads |
 
 ## Settings
 

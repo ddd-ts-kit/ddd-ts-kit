@@ -210,7 +210,7 @@ describe('the dddTsKit helper', () => {
 });
 
 describe('the conventions of the kit over typescript-eslint strict', () => {
-  it('lets a port be implemented where typescript-eslint has the rule (8.73), and names no rule the installed one lacks', () => {
+  it('turns off the rules newer versions of typescript-eslint add against the kit (8.73, 8.78), and names no rule the installed one lacks', () => {
     const held: unknown = Reflect.get(tseslint.plugin, 'rules');
 
     const installed = Object.keys(typeof held === 'object' && held !== null ? held : {}).map(
@@ -218,10 +218,17 @@ describe('the conventions of the kit over typescript-eslint strict', () => {
     );
 
     const conventions = Object.keys(standardRules.kitConventions);
-    const portsAsClasses = '@typescript-eslint/no-unsafe-class-instance-assignment';
+
+    const cameLater = [
+      '@typescript-eslint/no-unsafe-class-instance-assignment',
+      '@typescript-eslint/no-unnecessary-type-annotations',
+    ];
 
     expect(conventions.filter((rule) => !installed.includes(rule))).toEqual([]);
-    expect(standardRules.kitConventions[portsAsClasses]).toBe(installed.includes(portsAsClasses) ? 'off' : undefined);
+
+    for (const rule of cameLater) {
+      expect(standardRules.kitConventions[rule], rule).toBe(installed.includes(rule) ? 'off' : undefined);
+    }
   });
 });
 
