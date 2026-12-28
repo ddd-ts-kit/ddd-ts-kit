@@ -1,0 +1,47 @@
+name: Latest typescript-eslint
+
+# The helper of @ddd-ts-kit/eslint-plugin takes the rules REVIEWED_RULES names, and a spec fails when
+# typescript-eslint offers one nobody read. This repository stays on an older version of it (see the
+# `ignore` of dependabot.yml) while a new project installs the latest: the spec is run against that one
+# here, once a week. A failure says there is a rule to read, not that a project is broken: it goes to
+# REVIEWED_RULES, or to KIT_CONVENTIONS at off with its reason. Never a gate of another pull request.
+
+on:
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/latest-typescript-eslint.yml'
+      - 'packages/eslint-plugin/src/presets/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  reviewed:
+    name: Every rule of the latest typescript-eslint is reviewed
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Not the setup of the repository: it caches node_modules under the key of the lockfile, and this
+      # job puts another version there.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - run: npm ci
+      - run: npm run build
+      - name: The latest typescript-eslint, in place of the one of the lockfile
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --legacy-peer-deps typescript-eslint@latest
+          echo "typescript-eslint $(node -p "require('typescript-eslint/package.json').version")" >> "$GITHUB_STEP_SUMMARY"
+      - name: The specs of the preset against it
+        run: npx vitest run packages/eslint-plugin/test/presets/reviewed-rules.spec.ts packages/eslint-plugin/test/plugin.spec.ts

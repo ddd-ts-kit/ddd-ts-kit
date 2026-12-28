@@ -1,5 +1,5 @@
 [English](CONTRIBUTING.md) · **Français**
-<!-- translation-of: CONTRIBUTING.md sha256:d8cf04a9a63d9e2f -->
+<!-- translation-of: CONTRIBUTING.md sha256:8f840640c0b8d9ca -->
 
 # Contribuer
 
@@ -407,7 +407,11 @@ ligne n'est pas retirée ou renouvelée.
 L'OpenSSF Scorecard (`.github/workflows/scorecard.yml`) note la tenue de la chaîne
 d'approvisionnement du dépôt, à chaque push sur `main` et chaque semaine ; sa note est le badge du
 README et ses constats sont des alertes d'analyse de code. Ce n'est jamais une porte : une
-vérification qui baisse se reprend dans une pull request à part. Une vulnérabilité se signale en privé : voir
+vérification qui baisse se reprend dans une pull request à part.
+Un projet installe la dernière version de typescript-eslint alors que ce dépôt peut rester sur une plus
+ancienne : `.github/workflows/latest-typescript-eslint.yml` lance chaque lundi les specs du préréglage de lint sur la
+dernière. Quand il échoue, typescript-eslint propose une règle que personne n'a lue : ajoutez-la à
+`REVIEWED_RULES`, ou à `KIT_CONVENTIONS` à `off` avec sa raison. Une vulnérabilité se signale en privé : voir
 [SECURITY.fr.md](SECURITY.fr.md). Conduite : [CODE_OF_CONDUCT.fr.md](CODE_OF_CONDUCT.fr.md).
 
 ## Publier une version
