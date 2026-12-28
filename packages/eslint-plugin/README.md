@@ -37,7 +37,7 @@ export default dddTsKit({ tsconfigRootDir: import.meta.dirname });
 |---|---|
 | `ddd-ts-kit/ignores` | what is never linted: see `ignores` below |
 | `@eslint/js` recommended | the baseline of ESLint |
-| typescript-eslint `strictTypeChecked` and `stylisticTypeChecked` | with `projectService` (`ddd-ts-kit/type-information`), and without type checking on JavaScript files (`ddd-ts-kit/javascript`); `strict` and `stylistic` when `typeChecked` is `false` |
+| typescript-eslint `strictTypeChecked` and `stylisticTypeChecked` | with `projectService` (`ddd-ts-kit/type-information`), and without type checking on JavaScript files (`ddd-ts-kit/javascript`); `strict` and `stylistic` when `typeChecked` is `false`. Only the rules the kit has reviewed: see below |
 | `ddd-ts-kit/clean-code` | the standard rules backing section 6 of the architecture reference (below) |
 | `ddd-ts-kit/architecture` | every rule of this plugin, at the severity of `rules.<id>` in `ddd-ts-kit.config.json`, else at its default, the two layout rules of `@stylistic/eslint-plugin` at the severity of `rules."clean/blank-lines"` and `curly` at the severity of `rules."clean/braces"` (default `error`) |
 | `ddd-ts-kit/scripts` | `curly` on `.js`, `.mjs` and `.cjs` files, at the severity of `rules."clean/braces"`: a branch reads the same in a script |
@@ -51,6 +51,11 @@ export default dddTsKit({ tsconfigRootDir: import.meta.dirname });
 | `typeChecked` | `true` | add the rules that read types; `false` is faster and needs no tsconfig |
 | `allowDefaultProject` | `['*.config.ts', '*.config.mts']` | files outside the tsconfig still linted with types |
 | `ignores` | none | added to `dist`, `coverage`, `node_modules`, `reports`, `*.d.ts`, and `clients/*/src` when `ddd-ts-kit.config.json` has `"sdk"` (the clients the CLI generates) |
+
+A minor version of typescript-eslint may add a rule to its strict or stylistic set. `dddTsKit()` leaves
+it out until a version of the kit has reviewed it, so updating typescript-eslint alone never adds a
+rule to your project. To take one sooner, name it in a block of your own. The options of a rule
+already taken stay those of the installed version.
 
 Blocks are applied in this order, and a later block wins for the files it matches. A block of
 your own goes after the helper:
