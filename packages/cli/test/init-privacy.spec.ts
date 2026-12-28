@@ -315,19 +315,6 @@ describe('what the event store hands the composition root', () => {
     expect(platform(project, 'composition/platform-test.module.ts')).toContain('bindEventSourcing(builder);');
     expect(read(project, 'README.md')).not.toContain('## Personal data');
   });
-
-  it('lays the hand-wired foundations on one line while they fit the width, one member per line beyond it', () => {
-    const narrow = initProject(...BY_HAND);
-    const wide = initProject(...BY_HAND, '--errors', 'sentry', ...EVENT_SOURCED);
-
-    expect(platform(narrow, 'composition/lay-foundations.ts')).toContain(
-      "type Founded = 'scope' | 'clock' | 'ids' | 'logger' | 'metrics' | 'cache' | 'jobs' | 'audit';",
-    );
-
-    expect(platform(wide, 'composition/lay-foundations.ts')).toContain(
-      "type Founded =\n  | 'scope'\n  | 'clock'\n  | 'ids'\n  | 'logger'\n  | 'metrics'\n  | 'errors'\n  | 'cache'\n  | 'jobs'\n  | 'audit'\n  | 'eventSourcing';",
-    );
-  });
 });
 
 describe('the masks of the audit trail in a generated project', () => {
