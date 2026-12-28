@@ -374,6 +374,10 @@ The OpenSSF Scorecard (`.github/workflows/scorecard.yml`) scores how the supply 
 repository is held, on each push to `main` and every week; its score is the badge of the README and
 its findings are code scanning alerts. It is never a gate: a check that drops is taken up in a pull
 request of its own.
+A project installs the latest typescript-eslint while this repository may stay on an older one:
+`.github/workflows/latest-typescript-eslint.yml` runs the specs of the lint preset against the latest every
+Monday. When it fails, typescript-eslint offers a rule nobody read: add it to `REVIEWED_RULES`, or to
+`KIT_CONVENTIONS` at `off` with its reason.
 A vulnerability is reported privately: see [SECURITY.md](SECURITY.md). Conduct:
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
