@@ -14,7 +14,7 @@ export class ObjectLiteral {
   constructor(
     private readonly source: ReadSource,
     private readonly name: string,
-    private readonly open: number,
+    open: number,
     private readonly close: number,
   ) {
     this.entries = partsBetween(source.code, open, close);
