@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:7af598e7895c1ef7 -->
+<!-- translation-of: README.md sha256:42e9c69446af5920 -->
 
 # @ddd-ts-kit/eslint-plugin
 
@@ -52,6 +52,11 @@ export default dddTsKit({ tsconfigRootDir: import.meta.dirname });
 | `typeChecked` | `true` | ajoute les règles qui lisent les types ; `false` est plus rapide et n'a besoin d'aucun tsconfig |
 | `allowDefaultProject` | `['*.config.ts', '*.config.mts']` | fichiers hors du tsconfig tout de même analysés avec les types |
 | `ignores` | aucun | ajoutés à `dist`, `coverage`, `node_modules`, `reports`, `*.d.ts`, et `clients/*/src` quand `ddd-ts-kit.config.json` a `"sdk"` (les clients que génère la CLI) |
+
+Une version mineure de typescript-eslint peut ajouter une règle à son ensemble `strict` ou `stylistic`.
+`dddTsKit()` la laisse de côté jusqu'à ce qu'une version du kit l'ait examinée : mettre à jour
+typescript-eslint seul n'ajoute donc jamais de règle à votre projet. Pour en prendre une plus tôt,
+nommez-la dans un bloc à vous. Les options d'une règle déjà reprise restent celles de la version installée.
 
 Les blocs s'appliquent dans cet ordre, et un bloc ultérieur l'emporte pour les fichiers qu'il
 couvre. Un bloc à vous se place après l'utilitaire :
