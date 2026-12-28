@@ -1,5 +1,5 @@
 [English](quality-baseline.md) · **Français**
-<!-- translation-of: quality-baseline.md sha256:51a199aa6eda83bd -->
+<!-- translation-of: quality-baseline.md sha256:5e80bebaf2898608 -->
 
 # Base de qualité
 
@@ -287,7 +287,7 @@ ne peuvent pas dériver (la moitié droite du dessin en haut de cette page) :
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "root": false,
   "extends": "//"
 }

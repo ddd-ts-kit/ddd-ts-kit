@@ -4,10 +4,7 @@ import { expressionRole } from './entry-role';
 type PropertyValue = TSESTree.Property['value'];
 
 type NotAnExpression =
-  | TSESTree.AssignmentPattern
-  | TSESTree.ArrayPattern
-  | TSESTree.ObjectPattern
-  | TSESTree.TSEmptyBodyFunctionExpression;
+  TSESTree.AssignmentPattern | TSESTree.ArrayPattern | TSESTree.ObjectPattern | TSESTree.TSEmptyBodyFunctionExpression;
 
 /**
  * Whether an object literal answered by a function is a value of the model written as a record:

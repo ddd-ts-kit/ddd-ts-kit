@@ -81,8 +81,8 @@
     }
   },
   "devDependencies": {
-    "awilix": "^14.0.1",
-    "inversify": "^8.3.0",
+    "awilix": "^14.0.2",
+    "inversify": "^8.3.1",
     "reflect-metadata": "^0.2.2",
     "tsyringe": "^4.10.0"
   }

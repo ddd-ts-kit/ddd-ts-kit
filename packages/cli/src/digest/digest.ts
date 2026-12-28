@@ -92,13 +92,7 @@ export interface SpecTitle {
 
 /** Where a file is read in a review: the language and rights of a context first, the tests last. */
 export type ReadingPart =
-  | 'context'
-  | 'domain'
-  | 'application'
-  | 'presentation'
-  | 'infrastructure'
-  | 'tests'
-  | 'elsewhere';
+  'context' | 'domain' | 'application' | 'presentation' | 'infrastructure' | 'tests' | 'elsewhere';
 
 export interface ReviewedFile {
   readonly path: string;

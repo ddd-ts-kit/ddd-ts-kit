@@ -22,8 +22,7 @@ export interface ReadDocument {
 
 /** What a write requires of the document it replaces: none yet, or the one that was read. */
 export type WriteCondition =
-  | { readonly kind: 'absent' }
-  | { readonly kind: 'read'; readonly seqNo: number; readonly primaryTerm: number };
+  { readonly kind: 'absent' } | { readonly kind: 'read'; readonly seqNo: number; readonly primaryTerm: number };
 
 export interface SearchedDocuments {
   readonly sources: readonly Source[];

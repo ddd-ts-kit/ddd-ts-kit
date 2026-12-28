@@ -55,6 +55,11 @@ updates:
         patterns:
           - 'typescript'
           - '@typescript/native'
+      # Some packages of OpenTelemetry are runtime dependencies of the example, others development ones:
+      # the two groups by update type moved half of them each, on two versions of one SDK.
+      opentelemetry:
+        patterns:
+          - '@opentelemetry/*'
       # A dependency two groups hold goes to the one Dependabot scores the most specific, not to the
       # first: a name written in full wins, then a group without patterns, then a pattern with a
       # wildcard (`pattern_specificity_calculator.rb` of dependabot-core). So the two groups below
@@ -73,6 +78,7 @@ updates:
           - 'dependency-cruiser'
           - '@electric-sql/pglite'
           - '@electric-sql/pglite-*'
+          - '@opentelemetry/*'
           - 'vitest'
           - '@vitest/*'
           - '@faker-js/faker'
@@ -90,6 +96,7 @@ updates:
           - 'dependency-cruiser'
           - '@electric-sql/pglite'
           - '@electric-sql/pglite-*'
+          - '@opentelemetry/*'
           - 'vitest'
           - '@vitest/*'
           - '@faker-js/faker'

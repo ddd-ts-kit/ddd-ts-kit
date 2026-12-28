@@ -4,8 +4,7 @@ import { mediaTypeOf } from '../representation/media-type-of';
 import { bodyTooLarge, type EdgeRefusal, MALFORMED_BODY } from '../error/edge-refusal';
 
 export type ReadBody =
-  | { readonly read: true; readonly value: unknown }
-  | { readonly read: false; readonly refusal: EdgeRefusal };
+  { readonly read: true; readonly value: unknown } | { readonly read: false; readonly refusal: EdgeRefusal };
 
 /**
  * The JSON body of the request, `undefined` when there is none; a body in a media type the route

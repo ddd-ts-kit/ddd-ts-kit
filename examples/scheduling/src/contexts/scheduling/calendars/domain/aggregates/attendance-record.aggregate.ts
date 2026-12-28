@@ -5,9 +5,7 @@ import { AttendanceRecordCreated } from '@/contexts/scheduling/calendars/domain/
 import { AttendanceRecordNoShowNoted } from '@/contexts/scheduling/calendars/domain/events/attendance-record-no-show-noted.event';
 
 export type AttendanceRecordEvent =
-  | AttendanceRecordCreated
-  | AttendanceRecordNoShowNoted
-  | AttendanceRecordCancellationNoted;
+  AttendanceRecordCreated | AttendanceRecordNoShowNoted | AttendanceRecordCancellationNoted;
 
 export interface AttendanceRecordState {
   readonly registeredAt: Date;
