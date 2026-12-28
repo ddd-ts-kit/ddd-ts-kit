@@ -10,6 +10,7 @@ import { docsOf, type DddRule } from '../support/rule/docs-of';
 import { eslintName } from '../support/rule/define-rule';
 import { bracesRules } from './braces-rules';
 import { layoutRules } from './layout-rules';
+import { onlyReviewed } from './only-reviewed';
 import {
   AGGREGATE_RULES,
   CLEAN_CODE_RULES,
@@ -60,7 +61,7 @@ const JAVASCRIPT_FILES = ['**/*.js', '**/*.mjs', '**/*.cjs'];
 const DEFAULT_PROJECT_FILES = ['*.config.ts', '*.config.mts'];
 
 /**
- * A complete flat config: typescript-eslint strict and stylistic, the standard rules backing
+ * A complete flat config: the reviewed rules of typescript-eslint strict and stylistic, the standard rules backing
  * the clean code section of the architecture reference, and the rules of this plugin at the
  * severities of `ddd-ts-kit.config.json`.
  */
@@ -104,8 +105,7 @@ interface StandardRules {
 function typed(root: string, allowDefaultProject: readonly string[]): StandardRules {
   return {
     presets: [
-      ...tseslint.configs.strictTypeChecked,
-      ...tseslint.configs.stylisticTypeChecked,
+      ...onlyReviewed([...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked]),
       ...typeInformation(root, allowDefaultProject),
     ],
     rules: { ...CLEAN_CODE_RULES, ...ESCAPE_HATCH_RULES, ...TYPED_CLEAN_CODE_RULES, ...KIT_CONVENTIONS },
@@ -116,7 +116,7 @@ function typed(root: string, allowDefaultProject: readonly string[]): StandardRu
 
 function untyped(): StandardRules {
   return {
-    presets: [...tseslint.configs.strict, ...tseslint.configs.stylistic],
+    presets: onlyReviewed([...tseslint.configs.strict, ...tseslint.configs.stylistic]),
     rules: withoutTypedRules({ ...CLEAN_CODE_RULES, ...ESCAPE_HATCH_RULES, ...KIT_CONVENTIONS }),
     aggregateRules: {},
     testRules: withoutTypedRules(TEST_RULES),
