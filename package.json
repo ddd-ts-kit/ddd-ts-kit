@@ -83,7 +83,7 @@
     "eslint-formatter-gitlab": "^7.2.0",
     "globals": "^17.15.1",
     "jest": "^30.5.2",
-    "knip": "^6.56.0",
+    "knip": "^6.57.0",
     "lefthook": "^2.3.3",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
