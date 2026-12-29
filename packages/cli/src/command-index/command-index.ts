@@ -21,6 +21,11 @@ export const COMMAND_INDEX: readonly Moment[] = [
         purpose: 'checks the drafts of the method, before any project exists',
         load: async () => (await import('../commands/drafts-check')).draftsCheckCommand,
       },
+      {
+        name: 'survey',
+        purpose: 'where the boundaries of an existing project leak, without a config and without a write',
+        load: async () => (await import('../commands/survey')).surveyCommand,
+      },
     ],
   },
   {

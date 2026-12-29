@@ -1,5 +1,5 @@
 [English](commands.md) · **Français**
-<!-- translation-of: commands.md sha256:690ac1fc7eea1b8e -->
+<!-- translation-of: commands.md sha256:d40a49cc3a604014 -->
 
 # Quelle commande, quand
 
@@ -99,6 +99,7 @@ exemple, reste un `TODO(domain)` du schéma et de l'appel.
 | `/ddd-ts-kit:start` | conduit les étapes 1 à 7 de la méthode, une par tour, et reprend à partir du plan | en premier, avant tout code ; de nouveau pour reprendre | `docs/architecture/plan.md` et l'artefact de chaque étape | l'étape que nomme sa ligne `Next:` |
 | `/ddd-ts-kit:bootstrap` | choisit la *stack* selon des critères, lance `init`, crée les contextes | étape 5, une fois la carte des contextes esquissée | le projet et un `CONTEXT.md` par contexte | `/ddd-ts-kit:plan-slices` |
 | `npx ddd-ts-kit init [flags]` | écrit la configuration, la plateforme, le *pipeline*, les règles de l'agent ; relancé, il garde la *stack* enregistrée : une valeur de drapeau invalide est refusée, un drapeau qui diffère de l'enregistré est noté et gardé (`init --force` le change) | l'amorçage ; `--dry-run` d'abord pour lire ce qu'il écrit | un projet qui passe `npm run verify` | `npm install`, `npm run verify` |
+| `npx ddd-ts-kit@latest survey [<directory>] [--modules <path>] [--all]` | lit un projet existant tel qu'il est, sans configuration : les modules qui ont besoin l'un de l'autre, les imports du modèle ou du stockage d'un autre module, un domaine qui importe vers l'extérieur, l'horloge, l'aléa et l'environnement lus dans le code métier ; dit ce qu'il n'a pas pu juger | avant d'adopter le kit dans du code existant | des constats par règle en `file:line`, `--json` pour des données ; n'écrit rien, sort en 0 | `npx ddd-ts-kit explain <rule>`, puis `init` pour le code à venir |
 | `npx ddd-ts-kit init --preset identity`, `generate context <name> --preset identity` | écrit un contexte générique en entier au lieu d'un contexte vide : les comptes venus du fournisseur d'identité, les organisations, les membres et les rôles, les invitations, les délégations ([pourquoi et lesquels](bootstrap-with-well-designed-contexts.fr.md)) | quand `contexts.md` contient un contexte générique d'identité | le contexte, ses *specs*, ses adaptateurs et son glossaire, verts d'emblée | lire sa section `## Design`, puis les tranches du cœur |
 | `npx ddd-ts-kit status` | la prochaine étape du plan, les tranches par statut et par responsable, ce qui reste par contexte | au début de chaque session | un texte court, `--json` pour des données ; un *merge* laissé en cours est sa première ligne | l'étape ou la tranche qu'il nomme, ou `merge-trunk --continue` ou `--abort` |
 
@@ -347,6 +348,7 @@ Usage
   ddd-ts-kit doctor [--strict] [--since <version>]
   ddd-ts-kit todo [<context>] [--brief]
   ddd-ts-kit drafts-check [--dir <path>]
+  ddd-ts-kit survey [<directory>] [--modules <path>] [--all]
   ddd-ts-kit plan-waves [<context>] [--ready]
   ddd-ts-kit story-check <code> [--strict] [--archive] [--brief]
   ddd-ts-kit acceptance [<code>] [--gate written|passing] [--lock]
@@ -601,6 +603,17 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    whatever the scores, a reading for a change in progress. Runs no test: npm run
                    test:mutation runs Stryker, then this; the pipeline runs it every night and, with
                    the variable set to the merge base of the change, on a pull request
+  survey           an existing TypeScript project read as it is, without a config, an install nor a write: the
+                   files git sees of <directory> (the working directory by default), specs, declarations and
+                   generated files left out. It recognises the modules (the folders of modules/, contexts/,
+                   domains/ or features/, the directories named after their Nest module file, or those of
+                   --modules <path>), the layers by the name of their folder, and *.service.ts for the business
+                   code of a project without layers, then reports modules that need each other, imports of the
+                   model or the storage of another module, a domain that imports outwards, and the clock, the
+                   randomness and the environment read in business code, each with the rule of the kit that
+                   refuses it. Five findings a rule unless --all; what it could not recognise is said as not
+                   judged, since no finding there proves nothing. Exits 0 whatever it finds: it is a reading,
+                   check is the gate; 2 when the directory holds no TypeScript source
   drafts-check     the drafts of steps 1 to 4 before the bootstrap, which need no project: discovery.md,
                    contexts.md, glossary.md and context-map.md of docs/architecture/ (or of --dir <path>),
                    those that exist, each check run when the drafts it reads are there, their columns found

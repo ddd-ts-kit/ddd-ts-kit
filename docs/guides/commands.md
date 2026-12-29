@@ -94,6 +94,7 @@ path). A field of another type, the `readonly string[]` of the products for one,
 | `/ddd-ts-kit:start` | conducts steps 1 to 7 of the method, one per turn, and resumes from the plan | first, before any code; again to resume | `docs/architecture/plan.md` and the artefact of each step | the step its `Next:` line names |
 | `/ddd-ts-kit:bootstrap` | chooses the stack by criteria, runs `init`, creates the contexts | step 5, once the context map is drafted | the project and one `CONTEXT.md` per context | `/ddd-ts-kit:plan-slices` |
 | `npx ddd-ts-kit init [flags]` | writes the config, the platform, the pipeline, the agent rules; run again, it keeps the recorded stack: an invalid flag value is refused, a flag that differs from the record is noted and kept (`init --force` changes it) | the bootstrap; `--dry-run` first to read what it writes | a project that passes `npm run verify` | `npm install`, `npm run verify` |
+| `npx ddd-ts-kit@latest survey [<directory>] [--modules <path>] [--all]` | reads an existing project as it is, without a config: modules that need each other, imports of the model or the storage of another module, a domain that imports outwards, the clock, the randomness and the environment read in business code; says what it could not judge | before adopting the kit in existing code | findings by rule as `file:line`, `--json` for data; writes nothing, exits 0 | `npx ddd-ts-kit explain <rule>`, then `init` for the code to come |
 | `npx ddd-ts-kit init --preset identity`, `generate context <name> --preset identity` | writes a generic context whole instead of an empty one: accounts from the identity provider, organisations, members and roles, invitations, delegations ([why and which](bootstrap-with-well-designed-contexts.md)) | when `contexts.md` holds a generic identity context | the context, its specs, its adapters and its glossary, green at once | read its `## Design`, then the slices of the core |
 | `npx ddd-ts-kit status` | the next step of the plan, the slices by status and owner, what is left per context | at the start of every session | a short text, `--json` for data; a merge left in progress is its first line | the step or slice it names, or `merge-trunk --continue` or `--abort` |
 
@@ -337,6 +338,7 @@ Usage
   ddd-ts-kit doctor [--strict] [--since <version>]
   ddd-ts-kit todo [<context>] [--brief]
   ddd-ts-kit drafts-check [--dir <path>]
+  ddd-ts-kit survey [<directory>] [--modules <path>] [--all]
   ddd-ts-kit plan-waves [<context>] [--ready]
   ddd-ts-kit story-check <code> [--strict] [--archive] [--brief]
   ddd-ts-kit acceptance [<code>] [--gate written|passing] [--lock]
@@ -591,6 +593,17 @@ ddd-ts-kit <command> --help prints the usage and the notes of that command alone
                    whatever the scores, a reading for a change in progress. Runs no test: npm run
                    test:mutation runs Stryker, then this; the pipeline runs it every night and, with
                    the variable set to the merge base of the change, on a pull request
+  survey           an existing TypeScript project read as it is, without a config, an install nor a write: the
+                   files git sees of <directory> (the working directory by default), specs, declarations and
+                   generated files left out. It recognises the modules (the folders of modules/, contexts/,
+                   domains/ or features/, the directories named after their Nest module file, or those of
+                   --modules <path>), the layers by the name of their folder, and *.service.ts for the business
+                   code of a project without layers, then reports modules that need each other, imports of the
+                   model or the storage of another module, a domain that imports outwards, and the clock, the
+                   randomness and the environment read in business code, each with the rule of the kit that
+                   refuses it. Five findings a rule unless --all; what it could not recognise is said as not
+                   judged, since no finding there proves nothing. Exits 0 whatever it finds: it is a reading,
+                   check is the gate; 2 when the directory holds no TypeScript source
   drafts-check     the drafts of steps 1 to 4 before the bootstrap, which need no project: discovery.md,
                    contexts.md, glossary.md and context-map.md of docs/architecture/ (or of --dir <path>),
                    those that exist, each check run when the drafts it reads are there, their columns found

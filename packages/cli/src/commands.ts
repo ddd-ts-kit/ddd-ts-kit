@@ -7,6 +7,7 @@ import { statusCommand } from './commands/status';
 import { doctorCommand } from './commands/doctor';
 import { todoCommand } from './commands/todo';
 import { draftsCheckCommand } from './commands/drafts-check';
+import { surveyCommand } from './commands/survey';
 import { planWavesCommand } from './commands/plan-waves';
 import { storyCheckCommand } from './commands/story-check';
 import { acceptanceCommand } from './commands/acceptance';
@@ -61,6 +62,7 @@ export const COMMANDS: readonly Command[] = [
   doctorCommand,
   todoCommand,
   draftsCheckCommand,
+  surveyCommand,
   planWavesCommand,
   storyCheckCommand,
   acceptanceCommand,

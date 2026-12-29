@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:3bc6b1b45f94ffe6 -->
+<!-- translation-of: README.md sha256:56a3436fd7c0ed76 -->
 
 # ddd-ts-kit
 
@@ -64,7 +64,7 @@ l'installe pour de vrai et l'exécute, avec les deux gestionnaires de paquets et
 
 ## Référence
 
-Chaque commande dans le détail, dans l'ordre de cette page : [init](#init), [generate (alias g)](#generate-alias-g), [docs](#docs), [sdk](#sdk), [depcruise-config](#depcruise-config), [value-objects](#value-objects), [kernel-entries](#kernel-entries), [apply-moves](#apply-moves), [controllers](#controllers), [error-factories](#error-factories), [build-aliases](#build-aliases), [list](#list), [describe](#describe), [status, todo](#status-todo), [drafts-check](#drafts-check), [plan-waves](#plan-waves), [acceptance](#acceptance), [story-check](#story-check), [measures](#measures), [doctor](#doctor), [worker-scope](#worker-scope), [prepare-row](#prepare-row), [story-scope](#story-scope), [story](#story), [digest](#digest), [cited](#cited), [verify-merge](#verify-merge), [merge-trunk](#merge-trunk), [affected](#affected), [check](#check), [check-file](#check-file), [lint](#lint), [rules, explain](#rules-explain).
+Chaque commande dans le détail, dans l'ordre de cette page : [init](#init), [generate (alias g)](#generate-alias-g), [docs](#docs), [sdk](#sdk), [depcruise-config](#depcruise-config), [value-objects](#value-objects), [kernel-entries](#kernel-entries), [apply-moves](#apply-moves), [controllers](#controllers), [error-factories](#error-factories), [build-aliases](#build-aliases), [list](#list), [describe](#describe), [status, todo](#status-todo), [drafts-check](#drafts-check), [survey](#survey), [plan-waves](#plan-waves), [acceptance](#acceptance), [story-check](#story-check), [measures](#measures), [doctor](#doctor), [worker-scope](#worker-scope), [prepare-row](#prepare-row), [story-scope](#story-scope), [story](#story), [digest](#digest), [cited](#cited), [verify-merge](#verify-merge), [merge-trunk](#merge-trunk), [affected](#affected), [check](#check), [check-file](#check-file), [lint](#lint), [rules, explain](#rules-explain).
 [Quelle commande, quand](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/commands.fr.md) les range par moment d'un projet.
 
 Chaque commande accepte `--json` (sortie lisible par une machine, erreurs comprises, affichée
@@ -1794,6 +1794,48 @@ suivante ; `--json` le donne en
 Lecture seule. Code de sortie 1 sur une erreur, 0 avec des avertissements seuls, 2 quand le dossier
 ne contient aucun des brouillons. Le chef d'orchestre de `/ddd-ts-kit:start` le lance avant la
 question de clôture des étapes 1 à 4.
+
+### survey
+
+```
+ddd-ts-kit survey [<directory>] [--modules <path>] [--all]
+```
+
+Lit un projet TypeScript existant que le kit ne tient pas et dit où ses frontières fuient. Il ne
+demande ni `ddd-ts-kit.config.json` ni installation, et n'écrit rien : lancez-le en
+`npx ddd-ts-kit@latest survey` depuis le projet, ou donnez son répertoire. Il lit les fichiers `.ts`
+que git voit (tous hors de git), sans les *specs*, les tests, les déclarations, les migrations ni les
+fichiers générés, et rien de ce qu'un lien symbolique atteint hors du répertoire.
+
+Ce qu'il reconnaît est dit en premier, puisque chaque constat en dépend :
+
+- **les modules** : les dossiers de `modules/`, `contexts/`, `bounded-contexts/`, `domains/` ou
+  `features/` ; à défaut, les répertoires nommés comme leur fichier de module Nest
+  (`billing/billing.module.ts`) ; `--modules <path>` nomme le dossier qui les contient. `shared`,
+  `common`, `core` et leurs semblables ne sont pas des modules, et un module seul ne trace aucune
+  frontière ;
+- **les couches** : `domain/`, `application/` ou `use-cases/`, `infrastructure/`, `infra/`,
+  `database/` ou `repositories/`, `presentation/` ou `controllers/`, dans un module ou côte à côte ;
+  `commands/` et `queries/` dans un module ; un `*.port.ts` et une interface rangée dans
+  l'infrastructure sont des ports ;
+- **le code métier d'un projet sans couches** : ses fichiers `*.service.ts`.
+
+| Signalé | Règle du kit |
+|---|---|
+| deux modules qui s'importent l'un l'autre, une fois par paire | `context/no-cycle` |
+| un import du domaine, du stockage, d'une entité, d'un agrégat ou d'un *repository* d'un autre module ; ses événements et ses services ne sont pas signalés | `context/published-language-only` |
+| un fichier du domaine qui importe l'application, l'infrastructure, la présentation, un ORM ou un *framework* web | `layer/domain-purity` |
+| du code métier qui lit l'horloge | `purity/no-system-clock` |
+| du code métier qui tire une valeur aléatoire | `purity/no-ambient-randomness` |
+| le domaine ou un cas d'usage qui atteint l'environnement, la console, les fichiers ou le réseau ; un service hors de toute couche n'est pas jugé là-dessus | `purity/no-environment` |
+
+Il affiche cinq constats par règle, tous avec `--all`. Ce qu'il n'a pas pu juger est listé sous
+`Not judged` : l'absence de constat n'y dit rien du projet. Il lit des chemins et du texte, pas des
+types : l'import d'un autre paquet d'un *workspace* par son nom de paquet n'est pas suivi, et un
+dossier nommé autrement n'est pas reconnu. `--json` donne tous les constats :
+`{ directory, files, modules: [{ directory, files }], recognised: { domain, application, services }, notJudged, findings: [{ rule, file, line, message }] }`.
+Sort en 0 quoi qu'il trouve, puisque c'est une lecture et que [check](#check) est la barrière ; en 2
+quand il n'y a aucune source TypeScript à lire.
 
 ### plan-waves
 

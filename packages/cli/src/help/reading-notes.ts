@@ -82,6 +82,23 @@ export const READING_NOTES: readonly Note[] = [
     ],
   },
   {
+    name: 'survey',
+    command: 'survey',
+    lines: [
+      'an existing TypeScript project read as it is, without a config, an install nor a write: the',
+      'files git sees of <directory> (the working directory by default), specs, declarations and',
+      'generated files left out. It recognises the modules (the folders of modules/, contexts/,',
+      'domains/ or features/, the directories named after their Nest module file, or those of',
+      '--modules <path>), the layers by the name of their folder, and *.service.ts for the business',
+      'code of a project without layers, then reports modules that need each other, imports of the',
+      'model or the storage of another module, a domain that imports outwards, and the clock, the',
+      'randomness and the environment read in business code, each with the rule of the kit that',
+      'refuses it. Five findings a rule unless --all; what it could not recognise is said as not',
+      'judged, since no finding there proves nothing. Exits 0 whatever it finds: it is a reading,',
+      'check is the gate; 2 when the directory holds no TypeScript source',
+    ],
+  },
+  {
     name: 'drafts-check',
     command: 'drafts-check',
     lines: [

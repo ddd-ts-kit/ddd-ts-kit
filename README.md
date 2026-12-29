@@ -106,6 +106,14 @@ commands that run a script of the project refuse; Docker only to run the applica
 (`infra:up` starts its database), the tests of the default stack running on an in-process
 PostgreSQL.
 
+**You already have a codebase?** See where its boundaries leak before deciding anything: this reads
+the project as it is, installs nothing in it and writes nothing
+([what it reports](packages/cli/README.md#survey)).
+
+```bash
+npx ddd-ts-kit@latest survey
+```
+
 **It is for** backends in TypeScript, **and not for** a throwaway prototype or a three-table CRUD
 tool, where the first four steps cost more than they return
 ([limits](docs/guides/methodology.md#limits-and-when-not-to-use-it)).
