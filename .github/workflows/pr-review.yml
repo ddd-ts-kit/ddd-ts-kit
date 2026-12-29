@@ -57,8 +57,8 @@ jobs:
           OPENAI__API_BASE: https://integrate.api.nvidia.com/v1
           # Here and not in .pr_agent.toml, which PR-Agent reads on the default branch: the model
           # goes with the endpoint, and a pull request does not choose what the key pays for.
-          config.model: openai/nvidia/nemotron-3.5-lightning-30b-a3b
-          config.fallback_models: '[]'
+          config.model: openai/nvidia/nemotron-3.5-super-vl-120b-a12b
+          config.fallback_models: '["openai/nvidia/nemotron-3.5-lightning-30b-a3b"]'
           # The models are not in the token table of PR-Agent, and it caps every model at 32000:
           # a diff is clipped to 128000 tokens.
           config.custom_model_max_tokens: '128000'
