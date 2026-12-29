@@ -265,6 +265,8 @@ prints the two commands in the words of the package manager chosen, and the bare
 the whole gate before its first context). An existing project is adopted: existing files are skipped
 unless `--force` is given, which replaces only what git holds (commit first), and the notes of its first `init --dry-run` name each dependency of
 its `package.json` the chosen flags contradict, with the flag that keeps it.
+To have the boundaries of existing code checked without that whole project, follow
+[Adopt the kit on an existing codebase](adopt-an-existing-codebase.md) instead.
 
 A `generic` context the kit has a preset for is written whole at this step rather than built
 slice by slice: `--preset identity` writes accounts from the identity provider, organisations,

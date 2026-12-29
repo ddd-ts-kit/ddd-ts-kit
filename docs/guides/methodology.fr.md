@@ -1,5 +1,5 @@
 [English](methodology.md) · **Français**
-<!-- translation-of: methodology.md sha256:df5031c56d92c6a1 -->
+<!-- translation-of: methodology.md sha256:218bb22c1363b451 -->
 
 # Méthodologie : d'une expression des besoins au code qui tourne
 
@@ -283,6 +283,8 @@ paquets choisi, et le projet nu passe toute la porte avant son premier contexte)
 existant est adopté : les fichiers existants sont laissés de côté, sauf si `--force` est donné,
 qui ne remplace que ce que git détient (*commitez* d'abord), et les notes de son premier `init --dry-run` nomment chaque dépendance de son `package.json` que
 les options choisies contredisent, avec l'option qui la garde.
+Pour faire contrôler les frontières d'un code existant sans ce projet entier, suivez plutôt
+[Adopter le kit sur du code existant](adopt-an-existing-codebase.fr.md).
 
 Un contexte `generic` pour lequel le kit a un *preset* est écrit en entier à cette étape plutôt
 que construit tranche par tranche : `--preset identity` écrit les comptes venus du fournisseur
