@@ -10,6 +10,26 @@ finds in the files of your project, and `npx ddd-ts-kit apply-moves --since <the
 makes those whose new form is certain. It looks for the moves a pattern finds exactly: the others
 are here alone.
 
+## 0.128.2
+
+**A generated project installs Node with `actions/setup-node` 7.2.0 and scans its code with `github/codeql-action` 4.39.7.** The setup action `init` writes for GitHub pins `actions/setup-node` to the commit of 7.2.0, and the workflow of `--ci-extras codeql` pins `github/codeql-action/init` and `github/codeql-action/analyze` to the commit of 4.39.7, as the workflows of the kit do.
+
+To move: nothing is required, a project that stays on these versions keeps working. To follow, replace `949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0` by `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0` in `.github/actions/setup/action.yml`, and, in a project with `.github/workflows/codeql.yml`, `915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5` by `536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7` on both lines.
+
+**Generators started together over a lock left behind no longer lose what one of them wrote.** A command that found `.ddd-ts-kit/lock` held by a process that had ended could, when another command took the lock over first, move the new lock aside for an instant: a third command then found the place empty, and two generators wrote the same shared file at once, a glossary row or a registration of one of them lost without a word. One command at a time now takes over from one holder, and it looks at the lock again before it touches it.
+
+**An update of typescript-eslint alone no longer adds a rule to your project.** Its minor versions add rules to the strict set (8.73 and 8.78 did), and `dddTsKit()` took them as they came: the lint of a project could fail with no line changed, a new project included. The helper of `@ddd-ts-kit/eslint-plugin` now takes the rules the kit has reviewed, those of typescript-eslint 8.78, and leaves a later one out until a version of the kit adds it. No rule your project applies today goes away. The options of a rule still come from the version you install.
+
+To move: nothing. To take a new rule before the kit does, name it in a block of your own after the helper.
+
+**A generated project is formatted by Biome 2.6.11.** `init` pins `@biomejs/biome` 2.6.11, the version the kit and the example run, and the `$schema` of the `biome.json` it writes names it. This version writes a type alias on several lines only when it does not fit the line width: a union of a few short members goes back on one line.
+
+To move: nothing is required, a project that stays on 2.6.9 keeps working; to follow, `npm i -D -E @biomejs/biome@2.6.11` and set the `$schema` of `biome.json` to `https://biomejs.dev/schemas/2.6.11/schema.json`, then `npm run format`.
+
+**A generated project starts on OpenTelemetry 0.303 and 3.2.** `init` and `generate` write `^0.303.0` for the packages of the SDK whose versions start with 0, `^0.85.0` for the automatic instrumentations and `^3.2.0` for the stable ones, all of one release, where they wrote 0.301, 0.83 and 3.1. The peer ranges of `@ddd-ts-kit/tracing` do not change: a project already on 0.301 goes on as it is.
+
+To move: nothing. A project that wants the new release raises its `@opentelemetry/*` ranges together.
+
 ## 0.128.1
 
 **A freshly installed project lints again: `dddTsKit()` turns off `@typescript-eslint/no-unnecessary-type-annotations`, which typescript-eslint 8.78.0 added to its strict preset.** The rule reports the annotation of a variable whose type is the one TypeScript infers, `const address: AddressInfo | string | null = server.address()` in the HTTP server `init` writes for one. The kit writes `const body: unknown = await response.json()` on purpose: depending on the typings installed, `json()` answers `unknown` or `any`, and without the annotation the `any` spreads. The rule is off only where the installed typescript-eslint has it.
