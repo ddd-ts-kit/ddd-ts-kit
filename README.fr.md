@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:69157c1efcb2d780 -->
+<!-- translation-of: README.md sha256:70a280c1a8f9a484 -->
 
 <div align="center">
 
@@ -121,6 +121,10 @@ le projet tel qu'il est, n'y installe rien et n'écrit rien
 ```bash
 npx ddd-ts-kit@latest survey
 ```
+
+Puis [adoptez le kit sur du code existant](docs/guides/adopt-an-existing-codebase.fr.md) : une
+configuration de quelques lignes, une *baseline* pour ce qui ne va pas aujourd'hui, et une nouvelle
+fuite est refusée.
 
 **Il est fait pour** des backends en TypeScript, **et pas pour** un prototype jetable ou un outil
 CRUD de trois tables, où les quatre premières étapes coûtent plus qu'elles ne rapportent

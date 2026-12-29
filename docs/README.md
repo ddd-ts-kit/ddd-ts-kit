@@ -130,6 +130,7 @@ limits, and a recommendation by situation.
 |---|---|
 | [Methodology](guides/methodology.md) | the end-to-end path from a statement of needs to running code, step by step: the supported path |
 | [For the owner](guides/for-the-owner.md) | the owner who is not a developer: what the agent asks, the yes that closes each step, the criteria to read before they are locked, the decisions `D<n>` and their fate, what is never asked |
+| [Adopt the kit on an existing codebase](guides/adopt-an-existing-codebase.md) | boundaries checked on code you already have, without `init`: a short config, the architecture rules first, a baseline for the past, and what this path does not give yet |
 | [Which command, when](guides/commands.md) | the command or skill for each moment of a project, a first feature from zero, and the reference of every command and flag |
 | [Troubleshooting](guides/troubleshooting.md) | symptom, cause, command: what stops a first hour (the hooks of the plugin, git, WSL 2, Node, pnpm, Docker, the sandbox of the agent), each row from a refusal of the kit or a fix of the changelog |
 | [One slice, end to end](guides/first-slice.md) | the request `POST /orders` through the four layers of a generated slice, and its domain and application code once filled |
@@ -170,6 +171,7 @@ limits, and a recommendation by situation.
 | Where does this file go, and what may it import? | the [architecture reference](ARCHITECTURE.md), [2. Canonical tree](ARCHITECTURE.md#2-canonical-tree) and [3. Dependency rules](ARCHITECTURE.md#3-dependency-rules) |
 | Why was this reported, and how do I fix it? | `npx ddd-ts-kit explain <rule-id>`, then [When something is refused](guides/commands.md#when-something-is-refused) |
 | I own the project and I am not a developer: what will I be asked? | [For the owner](guides/for-the-owner.md) |
+| I already have a codebase: where do I start? | [Adopt the kit on an existing codebase](guides/adopt-an-existing-codebase.md) |
 | The install, the hooks, git, Docker or the sandbox stops me | [Troubleshooting](guides/troubleshooting.md) |
 | Which command, or which skill, now? | [Which command, when](guides/commands.md) |
 | Does this rule belong in the aggregate, the handler or the schema? | [Invariants, permissions, validation](concepts/invariants-permissions-validation.md) |

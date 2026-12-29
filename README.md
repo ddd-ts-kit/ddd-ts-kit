@@ -114,6 +114,9 @@ the project as it is, installs nothing in it and writes nothing
 npx ddd-ts-kit@latest survey
 ```
 
+Then [adopt the kit on an existing codebase](docs/guides/adopt-an-existing-codebase.md): a config of a
+few lines, a baseline for what is wrong today, and a new leak is refused.
+
 **It is for** backends in TypeScript, **and not for** a throwaway prototype or a three-table CRUD
 tool, where the first four steps cost more than they return
 ([limits](docs/guides/methodology.md#limits-and-when-not-to-use-it)).
