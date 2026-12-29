@@ -1,7 +1,7 @@
 asyncapi: '3.0.0'
 info:
   title: scheduling
-  version: '0.128.2'
+  version: '0.128.3'
 channels:
   identity.delegation.granted:
     address: identity.delegation.granted

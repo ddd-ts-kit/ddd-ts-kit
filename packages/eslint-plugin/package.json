@@ -1,6 +1,6 @@
 {
   "name": "@ddd-ts-kit/eslint-plugin",
-  "version": "0.128.2",
+  "version": "0.128.3",
   "description": "AST-accurate ESLint rules for DDD and Clean Architecture in TypeScript: layer and context isolation, domain purity, clean code ordering.",
   "keywords": [
     "ddd",
@@ -50,7 +50,7 @@
     "typescript-eslint": "^8.71.0"
   },
   "dependencies": {
-    "@ddd-ts-kit/architecture": "0.128.2",
+    "@ddd-ts-kit/architecture": "0.128.3",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@typescript-eslint/utils": "^8.72.1"
   },
