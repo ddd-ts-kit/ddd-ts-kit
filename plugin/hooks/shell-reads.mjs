@@ -205,6 +205,7 @@ const KIT_READS = new Set([
   'affected',
   'doctor',
   'drafts-check',
+  'survey',
 ]);
 // The commands of an upgrade that write unless one of these options is given, each as the kit reads it.
 const KIT_SAYS_ONLY = { init: ['--diff', '--dry-run'], 'apply-moves': ['--dry-run'], 'kernel-entries': ['--dry-run'] };

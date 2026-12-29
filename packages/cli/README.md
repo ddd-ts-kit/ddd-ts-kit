@@ -59,7 +59,7 @@ CLI is the one the project pins: `pnpm exec ddd-ts-kit <command>`, or `npx ddd-t
 
 ## Reference
 
-Each command in detail, in the order of this page: [init](#init), [generate (alias g)](#generate-alias-g), [docs](#docs), [sdk](#sdk), [depcruise-config](#depcruise-config), [value-objects](#value-objects), [kernel-entries](#kernel-entries), [apply-moves](#apply-moves), [controllers](#controllers), [error-factories](#error-factories), [build-aliases](#build-aliases), [list](#list), [describe](#describe), [status, todo](#status-todo), [drafts-check](#drafts-check), [plan-waves](#plan-waves), [acceptance](#acceptance), [story-check](#story-check), [measures](#measures), [doctor](#doctor), [worker-scope](#worker-scope), [prepare-row](#prepare-row), [story-scope](#story-scope), [story](#story), [digest](#digest), [cited](#cited), [verify-merge](#verify-merge), [merge-trunk](#merge-trunk), [affected](#affected), [check](#check), [check-file](#check-file), [lint](#lint), [rules, explain](#rules-explain).
+Each command in detail, in the order of this page: [init](#init), [generate (alias g)](#generate-alias-g), [docs](#docs), [sdk](#sdk), [depcruise-config](#depcruise-config), [value-objects](#value-objects), [kernel-entries](#kernel-entries), [apply-moves](#apply-moves), [controllers](#controllers), [error-factories](#error-factories), [build-aliases](#build-aliases), [list](#list), [describe](#describe), [status, todo](#status-todo), [drafts-check](#drafts-check), [survey](#survey), [plan-waves](#plan-waves), [acceptance](#acceptance), [story-check](#story-check), [measures](#measures), [doctor](#doctor), [worker-scope](#worker-scope), [prepare-row](#prepare-row), [story-scope](#story-scope), [story](#story), [digest](#digest), [cited](#cited), [verify-merge](#verify-merge), [merge-trunk](#merge-trunk), [affected](#affected), [check](#check), [check-file](#check-file), [lint](#lint), [rules, explain](#rules-explain).
 [Which command, when](https://github.com/ddd-ts-kit/ddd-ts-kit/blob/main/docs/guides/commands.md) sorts them by moment of a project.
 
 Every command accepts `--json` (machine-readable output, errors included, printed on one line
@@ -1691,6 +1691,60 @@ severity and what is wrong, its fix on the next line; `--json` gives
 `{ directory, read, errors, warnings, findings: [{ severity, check, file, line, message, fix }] }`.
 Reads only. Exits 1 on an error, 0 with warnings alone, 2 when the folder holds none of the drafts.
 The conductor of `/ddd-ts-kit:start` runs it before the closing question of steps 1 to 4.
+
+### survey
+
+```
+ddd-ts-kit survey [<directory>] [--modules <path>] [--all]
+```
+
+Reads an existing TypeScript project the kit does not hold and says where its boundaries leak. It
+needs no `ddd-ts-kit.config.json` and no install, and writes nothing: run it as
+`npx ddd-ts-kit@latest survey` from the project, or give its directory. It reads the `.ts` files git
+sees (every one outside git), and leaves out the specs and their helpers, the declarations, the
+folders named `test`, `tests`, `e2e`, `migrations`, `generated`, `dist`, `build` or `coverage` (a
+module of that name is read), and what a symbolic link leads to outside the directory.
+
+What it recognises is said first, since every finding depends on it:
+
+- **the modules**: the folders of `modules/`, `contexts/`, `bounded-contexts/`, `domains/` or
+  `features/`; in an application without one, the directories named after their Nest module file
+  (`billing/billing.module.ts`); `--modules <path>` names instead the folder that holds them.
+  `shared`, `common`, `core` and the like are no module, nor is a folder named after a layer, and
+  one module alone draws no boundary;
+- **the layers**, inside a module or beside a `domain/`: `domain`; `application`, `use-cases`;
+  `infrastructure`, `infra`, `persistence`, `database`, `repositories`, `repos`, `adapters`;
+  `presentation`, `controllers`, `http`; and inside a module `commands` and `queries`, which are
+  application. An outer layer is recognised anywhere (`shared/infrastructure/`). A `*.port.ts`, and
+  an interface kept in the infrastructure, are ports;
+- **the business code outside any layer**: `*.use-case.ts`, and `*.service.ts` but those of a user
+  interface and those named after a technical trade (`config.service.ts`, `logger.service.ts`).
+
+An import is followed by its path, by the `paths` and `baseUrl` of the tsconfig files (their
+`extends` included) and by the `imports` of package.json, those above the directory included, up to
+the top of its git repository.
+
+| Reported | Rule of the kit |
+|---|---|
+| two modules that import each other, once per pair, and the longer cycles that hold no such pair, a module being named in one alone | `context/no-cycle` |
+| an import of the domain, the storage, an entity, an aggregate or a repository of another module; its events and its services are not reported, nor what a Nest module file or an `index.ts` imports | `context/published-language-only` |
+| a file of the domain that imports the application, the infrastructure, the presentation, an ORM or a web framework | `layer/domain-purity` |
+| business code that reads the clock | `purity/no-system-clock` |
+| business code that draws a random value | `purity/no-ambient-randomness` |
+| the domain or a use case that reaches the environment, the console, the files or the network; a `*.service.ts` outside any layer is not judged on it, nor on `performance.now()` | `purity/no-environment` |
+
+A finding says what the line does, not how much it matters: a date read for a log is reported as one
+read for a decision. It prints five findings of each rule, every one under `--all`.
+
+What it could not judge is listed as `Not judged`: no modules or no layers recognised, a module
+without business code it knows, imports no file nor package.json explains (an alias declared
+elsewhere, another package of the workspace), `.tsx` files, nested git repositories, and what the
+system refuses to open. It reads paths and text, not types, and a folder named otherwise is not
+recognised: the summary counts the files whose path does not say what they are. `--json` gives every
+finding:
+`{ directory, files, modules: [{ directory, files }], recognised: { domain, application, services, outer, unknown }, notJudged, findings: [{ rule, file, line, message }] }`.
+Exits 0 whatever it finds, since it is a reading and [check](#check) is the gate; 2 when there is no
+`.ts` source to read.
 
 ### plan-waves
 

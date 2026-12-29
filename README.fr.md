@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:5d01dd0503e8bc5a -->
+<!-- translation-of: README.md sha256:69157c1efcb2d780 -->
 
 <div align="center">
 
@@ -113,6 +113,14 @@ lancé dans le répertoire avant l'amorçage, qui ne crée pas de dépôt ; sous
 lui, les commandes qui lancent un script du projet refusent ; Docker seulement pour lancer
 l'application (`infra:up` démarre sa base de données), les tests de la stack par défaut tournant
 sur un PostgreSQL en processus.
+
+**Vous avez déjà du code ?** Voyez où ses frontières fuient avant de rien décider : cette commande lit
+le projet tel qu'il est, n'y installe rien et n'écrit rien
+([ce qu'elle signale](packages/cli/README.fr.md#survey)).
+
+```bash
+npx ddd-ts-kit@latest survey
+```
 
 **Il est fait pour** des backends en TypeScript, **et pas pour** un prototype jetable ou un outil
 CRUD de trois tables, où les quatre premières étapes coûtent plus qu'elles ne rapportent

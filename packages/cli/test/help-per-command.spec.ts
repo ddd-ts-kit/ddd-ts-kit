@@ -303,7 +303,7 @@ describe('a refused option', () => {
 
   it('names the alias g among the commands when the command is unknown', () => {
     expect(cli(tempDir('unknown-command'), 'nothing-of-the-kind').stderr).toMatch(
-      /fix: Use one of: init, drafts-check, generate, .*kernel-entries\. g is generate\./,
+      /fix: Use one of: init, drafts-check, survey, generate, .*kernel-entries\. g is generate\./,
     );
   });
 

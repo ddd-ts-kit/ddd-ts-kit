@@ -26,7 +26,7 @@ function contentOf(root: string): string {
   } catch {
     throw new CliError(
       `No ${CONFIG_FILE} in ${root}.`,
-      'Run `ddd-ts-kit init` at the project root, or pass --cwd <project root>.',
+      'Run `ddd-ts-kit init` at the project root, or pass --cwd <project root>. `ddd-ts-kit survey` reads a project that has none.',
     );
   }
 }
