@@ -10,6 +10,10 @@ finds in the files of your project, and `npx ddd-ts-kit apply-moves --since <the
 makes those whose new form is certain. It looks for the moves a pattern finds exactly: the others
 are here alone.
 
+## 0.128.3
+
+**`ddd-ts-kit survey` reads an existing project and says where its boundaries leak, without a config and without writing.** Until now the first command to run in existing code was `init`, which writes a whole project, and `check` refused a directory without `ddd-ts-kit.config.json`. `npx ddd-ts-kit@latest survey [<directory>]` recognises the modules (`modules/`, `contexts/`, `domains/`, `features/`, Nest module files, or `--modules <path>`) and the layers from the names of the folders, then reports, each as `file:line` with the rule of the kit that refuses it: modules that import each other, imports of the model or the storage of another module, a domain that imports an outer layer, an ORM or a web framework, and business code that reads the clock, a random value or the environment. Code outside any layer is read through its `*.use-case.ts` and `*.service.ts` files. It follows the aliases of the tsconfig files and of package.json, and lists what it could not recognise, resolve or read, so that no finding is not taken for a clean project, prints five findings of a rule (`--all` for the others, `--json` for data) and exits 0 whatever it finds: `check` stays the gate, and its refusal without a config now names `survey`. The guard of the plugin counts it among the commands that only read.
+
 ## 0.128.2
 
 **A generated project installs Node with `actions/setup-node` 7.2.0 and scans its code with `github/codeql-action` 4.39.7.** The setup action `init` writes for GitHub pins `actions/setup-node` to the commit of 7.2.0, and the workflow of `--ci-extras codeql` pins `github/codeql-action/init` and `github/codeql-action/analyze` to the commit of 4.39.7, as the workflows of the kit do.
