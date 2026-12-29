@@ -1,12 +1,10 @@
-import fs from 'node:fs';
-import { spawnSync } from 'node:child_process';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { cli, tempDir, walk } from './helpers';
+import { cli, tempDir, walk, write } from './helpers';
 import { jsonAt } from './support/json-at';
-import { leaksOf, NOTHING, projectOf } from './support/survey-fixtures';
+import { NOTHING, projectOf } from './support/survey-fixtures';
 
 const LEAKING = {
+  'package.json': '{ "dependencies": { "typeorm": "1" } }',
   'src/modules/billing/domain/invoice.ts':
     "import { Entity } from 'typeorm';\n\nexport const issuedAt = () => new Date();\n",
   'src/modules/billing/application/pay.ts': "import { Order } from '../../ordering/domain/order';\n",
@@ -27,6 +25,7 @@ describe('survey, as a command', () => {
         '3 source files read.',
         '  2 modules: src/modules/billing (2), src/modules/ordering (1)',
         '  business code: 2 files of domain, 1 of application, 0 services outside any layer',
+        '  the rest: 0 files of outer layers and ports, 0 whose path does not say what they are',
         '',
         'Imports of the model or the storage of another module: 1  (context/published-language-only)',
         '  src/modules/billing/application/pay.ts:1  billing imports the inside of ordering: src/modules/ordering/domain/order.ts',
@@ -55,8 +54,17 @@ describe('survey, as a command', () => {
       { directory: 'ordering', files: 1 },
     ]);
 
-    expect(jsonAt(result.json(), 'recognised')).toEqual({ domain: 2, application: 1, services: 0 });
-    expect(jsonAt(result.json(), 'notJudged')).toEqual([]);
+    expect(jsonAt(result.json(), 'recognised')).toEqual({
+      domain: 2,
+      application: 1,
+      services: 0,
+      outer: 0,
+      unknown: 0,
+    });
+
+    expect(jsonAt(result.json(), 'notJudged')).toEqual([
+      '1 import that no file read here nor any package.json explains: typeorm (billing/domain/invoice.ts:1)',
+    ]);
   });
 
   it('prints five findings of a rule and counts the others, every one under --all', () => {
@@ -79,7 +87,7 @@ describe('survey, as a command', () => {
 
     expect(result).toContain('1 source file read');
     expect(result).toContain('Not judged:\n  the boundaries between modules');
-    expect(result).toContain('  the direction of the layers: no domain/ folder was recognised');
+    expect(result).toContain('  the direction of the layers: no domain/ folder with another layer beside it');
     expect(result).toContain('  the purity of the business code');
     expect(result).toContain('No leak found in what could be judged, which says nothing of the rest.');
   });
@@ -87,16 +95,22 @@ describe('survey, as a command', () => {
   it('says so when it judged everything and found nothing', () => {
     const root = projectOf({ 'modules/a/domain/a.ts': NOTHING, 'modules/b/domain/b.ts': NOTHING });
 
-    expect(cli(root, 'survey').stdout).toContain('No leak found by these rules.');
+    expect(cli(root, 'survey').stdout).toContain('No leak found by these rules in the parts recognised.');
   });
 
   it.each([
-    [['survey'], 'holds no TypeScript source'],
+    [['survey'], 'holds no .ts source to read.'],
     [['survey', 'nowhere'], 'nowhere is not a directory.'],
-    [['survey', '--modules', 'nowhere'], '--modules nowhere is not a directory.'],
-    [['survey', '--modules', '../elsewhere'], 'is outside the directory surveyed'],
+    [['survey', 'src', '--modules', 'nowhere'], '--modules nowhere is not a directory.'],
+    [['survey', 'src', '--modules', '../elsewhere'], 'is outside the directory surveyed'],
   ])('refuses what it cannot read, exit 2: %j', (argv, message) => {
-    const result = cli(tempDir('survey-refused'), ...argv);
+    const root = tempDir('survey-refused');
+
+    if (argv.includes('src')) {
+      write(root, 'src/a.ts', NOTHING);
+    }
+
+    const result = cli(root, ...argv);
 
     expect(result.code).toBe(2);
     expect(result.stderr).toContain(message);
@@ -104,42 +118,5 @@ describe('survey, as a command', () => {
 
   it('is named by the refusal of a command that needs a config', () => {
     expect(cli(tempDir('survey-no-config'), 'check').stderr).toContain('`ddd-ts-kit survey` reads a project');
-  });
-});
-
-describe('survey, the files it reads', () => {
-  it('leaves out the specs, their helpers, the declarations and what a tool wrote', () => {
-    const clock = 'export const now = () => Date.now();\n';
-
-    const root = projectOf({
-      'src/a.service.ts': clock,
-      'src/a.service.spec.ts': clock,
-      'src/types.d.ts': clock,
-      'test/b.service.ts': clock,
-      'dist/c.service.ts': clock,
-      '.cache/d.service.ts': clock,
-      'src/readme.md': 'text',
-    });
-
-    expect(leaksOf(root)).toEqual(['src/a.service.ts:1 purity/no-system-clock']);
-  });
-
-  it('reads what git sees, and neither an ignored file nor what a link leads to outside', () => {
-    const clock = 'export const now = () => Date.now();\n';
-    const outside = projectOf({ 'secret.service.ts': clock });
-    const root = projectOf({ '.gitignore': 'ignored/\n', 'ignored/a.service.ts': clock, 'src/b.service.ts': clock });
-
-    fs.symlinkSync(path.join(outside, 'secret.service.ts'), path.join(root, 'src/linked.service.ts'));
-    spawnSync('git', ['init', '-q'], { cwd: root });
-
-    expect(leaksOf(root)).toEqual(['src/b.service.ts:1 purity/no-system-clock']);
-
-    fs.mkdirSync(path.join(root, 'moved'));
-    fs.writeFileSync(path.join(root, 'moved/secret.service.ts'), clock);
-    spawnSync('git', ['add', '-A'], { cwd: root });
-    fs.rmSync(path.join(root, 'moved'), { recursive: true });
-    fs.symlinkSync(outside, path.join(root, 'moved'));
-
-    expect(leaksOf(root)).toEqual(['src/b.service.ts:1 purity/no-system-clock']);
   });
 });

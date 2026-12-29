@@ -11,8 +11,12 @@ export interface SurveyReport {
   readonly recognised: {
     readonly domain: number;
     readonly application: number;
-    /** Files of no layer whose name says they hold a use case: `*.service.ts`. */
+    /** Files of no layer whose name says they hold use cases: `*.service.ts`. */
     readonly services: number;
+    /** The outer layers and the ports. */
+    readonly outer: number;
+    /** Files whose path says nothing of their part: they are judged as members of their module alone. */
+    readonly unknown: number;
   };
   /** What could not be judged, and why: no finding there says nothing of the project. */
   readonly notJudged: readonly string[];

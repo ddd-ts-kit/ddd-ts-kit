@@ -28,5 +28,7 @@ function applies({ scope, prefix, exact }: PathMapping, from: string, specifier:
 function fileAt(files: ReadonlySet<string>, named: string): string | undefined {
   const bare = named.replace(/\/$/, '').replace(/\.(?:js|mjs|cjs)$/, '');
 
-  return [named, `${bare}.ts`, `${bare}.mts`, `${bare}.cts`, `${bare}/index.ts`].find((file) => files.has(file));
+  return [named, `${bare}.ts`, `${bare}.mts`, `${bare}.cts`, path.posix.join(bare, 'index.ts')].find((file) =>
+    files.has(file),
+  );
 }

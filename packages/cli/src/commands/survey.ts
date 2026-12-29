@@ -3,6 +3,8 @@ import path from 'node:path';
 import { CliError } from '../cli-error';
 import { stdoutJson } from '../json/stdout-json';
 import { formatSurvey } from '../survey/format-survey';
+import { listSources } from '../survey/list-sources';
+import type { Listing } from '../survey/listing';
 import { surveyProject } from '../survey/survey-project';
 import { defineCommand } from './command';
 
@@ -22,24 +24,40 @@ export const surveyCommand = defineCommand({
 
     assertDirectory(root, directory);
 
+    const listing = listSources(root);
+
+    assertSources(listing, directory);
+
     const report = surveyProject({
       root,
       directory,
+      listing,
       ...(modules === undefined ? {} : { modules: folderOfModules(root, modules) }),
     });
-
-    if (report.files === 0) {
-      throw new CliError(
-        `${directory} holds no TypeScript source.`,
-        'Give the directory of the project: ddd-ts-kit survey <directory>.',
-      );
-    }
 
     io.out(args.json ? stdoutJson(report) : formatSurvey(report, args.flag('all')));
 
     return 0;
   },
 });
+
+function assertSources({ sources, withJsx, repositories }: Listing, directory: string): void {
+  if (sources.length > 0) {
+    return;
+  }
+
+  const [repository] = repositories;
+
+  const fix =
+    repository === undefined
+      ? 'Give the directory of the project: ddd-ts-kit survey <directory>.'
+      : `It holds a git repository, to survey apart: ddd-ts-kit survey ${path.posix.join(directory, repository)}.`;
+
+  throw new CliError(
+    `${directory} holds no .ts source to read${withJsx === 0 ? '' : ', and files with JSX are not read'}.`,
+    fix,
+  );
+}
 
 /** The folder of `--modules`, from the directory surveyed, which must hold it. */
 function folderOfModules(root: string, given: string): string {

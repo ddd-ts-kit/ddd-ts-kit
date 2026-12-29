@@ -1,32 +1,17 @@
+import { type Layer, layerNamed } from './layer-named';
 import type { Role } from './role';
 
-type Layer = Exclude<Role, 'port' | 'service'>;
-
-/** The layer a folder is, by the names projects give it. */
-const LAYERS: Readonly<Record<string, Layer>> = {
-  domain: 'domain',
-  application: 'application',
-  'use-cases': 'application',
-  usecases: 'application',
-  infrastructure: 'infrastructure',
-  infra: 'infrastructure',
-  persistence: 'infrastructure',
-  database: 'infrastructure',
-  repositories: 'infrastructure',
-  repos: 'infrastructure',
-  presentation: 'presentation',
-  controllers: 'presentation',
-  http: 'presentation',
-};
-
 /** The folders that are a layer only inside a module: at the root of a project `commands/` is a command line. */
-const LAYERS_OF_A_MODULE: Readonly<Record<string, Layer>> = { commands: 'application', queries: 'application' };
+const LAYER_OF_A_MODULE = /^(?:commands|queries)$/;
 
 const PORT = /(?:[.-]port|\.interface)\.ts$/;
 const EDGE = /[.-](?:controller|resolver)\.ts$|(?:Controller|Resolver)\.ts$/;
-const SERVICE = /(?:\.service|\.use-?case)\.ts$|(?:Service|UseCase)\.ts$/;
+const USE_CASE = /\.use-?case\.ts$|UseCase\.ts$/;
+const SERVICE = /\.service\.ts$|Service\.ts$/;
+
 /** A service that reads the outside world by trade: configuration, logs, time. */
-const TECHNICAL = /(?:config|configuration|env|environment|logger|logging|clock|time|crypto|hash)[.-]?service\.ts$/i;
+const TECHNICAL =
+  /(?:^|[/.-])(?:config|configuration|env|environment|logger|logging|clock|time|crypto|hash)(?:[.-]service|service)\.ts$/i;
 
 /** Where a file stands: `root` is the directory its layers are read from, a module or a folder that holds layers. */
 interface Place {
@@ -34,36 +19,46 @@ interface Place {
   readonly isModule: boolean;
 }
 
-/** The role of a file, read from its path: its suffix when it says more than its folder, then the first layer it is under. */
+/** The role of a file, read from its path: the first layer it is under, then its suffix when it says more. */
 export function roleOf(file: string, place: Place | undefined): Role | undefined {
-  const layer = place === undefined ? undefined : layerUnder(file, place);
+  const layer = place === undefined ? outerLayerOf(file) : layerUnder(file, place);
+
+  if (layer === 'domain') {
+    return layer;
+  }
 
   if (EDGE.test(file)) {
     return 'presentation';
   }
 
-  if (layer !== 'domain' && PORT.test(file)) {
+  if (PORT.test(file)) {
     return 'port';
   }
 
-  return layer ?? (SERVICE.test(file) && !TECHNICAL.test(file) ? 'service' : undefined);
+  return layer ?? businessRoleOf(file);
 }
 
 function layerUnder(file: string, { root, isModule }: Place): Layer | undefined {
-  const folders = file
-    .slice(root === '' ? 0 : root.length + 1)
-    .split('/')
-    .slice(0, -1);
-
-  return folders.map((folder) => layerNamed(folder, isModule)).find((layer) => layer !== undefined);
+  return foldersOf(file.slice(root === '' ? 0 : root.length + 1))
+    .map((folder) => (isModule && LAYER_OF_A_MODULE.test(folder) ? 'application' : layerNamed(folder)))
+    .find((layer) => layer !== undefined);
 }
 
-function layerNamed(folder: string, isModule: boolean): Layer | undefined {
-  const name = folder.replace(/[A-Z]/g, (letter, at: number) => `${at === 0 ? '' : '-'}${letter.toLowerCase()}`);
+/** What is shared around the modules, `shared/infrastructure/`, is an outer layer to every domain; no domain is read from there. */
+function outerLayerOf(file: string): Layer | undefined {
+  return foldersOf(file)
+    .map(layerNamed)
+    .find((layer) => layer === 'infrastructure' || layer === 'presentation');
+}
 
-  if (Object.hasOwn(LAYERS, name)) {
-    return LAYERS[name];
+function businessRoleOf(file: string): Role | undefined {
+  if (USE_CASE.test(file)) {
+    return 'application';
   }
 
-  return isModule && Object.hasOwn(LAYERS_OF_A_MODULE, name) ? LAYERS_OF_A_MODULE[name] : undefined;
+  return SERVICE.test(file) && !TECHNICAL.test(file) ? 'service' : undefined;
+}
+
+function foldersOf(file: string): string[] {
+  return file.split('/').slice(0, -1);
 }

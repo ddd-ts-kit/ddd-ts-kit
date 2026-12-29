@@ -1,7 +1,7 @@
 import { PURITY_TABLES, type PurityTable } from '@ddd-ts-kit/architecture';
 import { forbiddenNamedImports } from '../check/purity/forbidden-named-imports';
 import { forbiddenUses } from '../check/purity/forbidden-uses';
-import type { Source } from './source';
+import type { Source, SourceImport } from './source';
 import type { SurveyFinding } from './survey-finding';
 
 /** What is said of business code that names one of these, by the rule that refuses it. */
@@ -13,6 +13,9 @@ const SAYS = {
 
 /** What a service of a user interface imports: it is no business code of the backend. */
 const BROWSER = /^(?:@angular\/|react|vue|svelte|\$app\/|\$lib\/)/;
+
+/** What an id library exports that reads or checks an id and draws none. */
+const DRAWS_NOTHING = new Set(['validate', 'version', 'parse', 'stringify', 'NIL', 'MAX', 'isValid', 'decodeTime']);
 
 const RULES = ['purity/no-system-clock', 'purity/no-ambient-randomness', 'purity/no-environment'] as const;
 
@@ -49,7 +52,7 @@ function usesIn({ scan, imports, role }: Source, table: PurityTable): { line: nu
   const named = forbiddenNamedImports(scan, table).filter(({ what }) => !uses.some((use) => isCallOf(use.what, what)));
 
   const packages = imports.filter(
-    ({ specifier, target }) => target === undefined && table.modules.includes(specifier.replace(/^node:/, '')),
+    (imported) => imported.target === undefined && table.modules.includes(packageOf(imported)) && isUsed(imported),
   );
 
   return [
@@ -61,4 +64,15 @@ function usesIn({ scan, imports, role }: Source, table: PurityTable): { line: nu
 /** Whether a use, `randomUUID()`, calls what an import names, `randomUUID of "node:crypto"`. */
 function isCallOf(use: string, imported: string): boolean {
   return use === `${imported.split(' ')[0]}()`;
+}
+
+function packageOf({ specifier }: SourceImport): string {
+  return specifier.replace(/^node:/, '').split('/')[0] ?? '';
+}
+
+/** Whether an import takes from a package more than its types and what draws nothing. */
+function isUsed({ typeOnly, names, typeNames }: SourceImport): boolean {
+  const taken = names.filter((name) => !typeNames.includes(name));
+
+  return !typeOnly && (names.length === 0 || taken.some((name) => !DRAWS_NOTHING.has(name)));
 }

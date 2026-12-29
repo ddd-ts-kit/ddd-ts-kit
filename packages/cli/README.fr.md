@@ -1,5 +1,5 @@
 [English](README.md) · **Français**
-<!-- translation-of: README.md sha256:56a3436fd7c0ed76 -->
+<!-- translation-of: README.md sha256:a63e80f0da91c2f7 -->
 
 # ddd-ts-kit
 
@@ -1804,38 +1804,51 @@ ddd-ts-kit survey [<directory>] [--modules <path>] [--all]
 Lit un projet TypeScript existant que le kit ne tient pas et dit où ses frontières fuient. Il ne
 demande ni `ddd-ts-kit.config.json` ni installation, et n'écrit rien : lancez-le en
 `npx ddd-ts-kit@latest survey` depuis le projet, ou donnez son répertoire. Il lit les fichiers `.ts`
-que git voit (tous hors de git), sans les *specs*, les tests, les déclarations, les migrations ni les
-fichiers générés, et rien de ce qu'un lien symbolique atteint hors du répertoire.
+que git voit (tous hors de git), et laisse de côté les *specs* et leurs aides, les déclarations, les
+dossiers nommés `test`, `tests`, `e2e`, `migrations`, `generated`, `dist`, `build` ou `coverage` (un
+module de ce nom est lu), et ce qu'un lien symbolique atteint hors du répertoire.
 
 Ce qu'il reconnaît est dit en premier, puisque chaque constat en dépend :
 
 - **les modules** : les dossiers de `modules/`, `contexts/`, `bounded-contexts/`, `domains/` ou
-  `features/` ; à défaut, les répertoires nommés comme leur fichier de module Nest
-  (`billing/billing.module.ts`) ; `--modules <path>` nomme le dossier qui les contient. `shared`,
-  `common`, `core` et leurs semblables ne sont pas des modules, et un module seul ne trace aucune
-  frontière ;
-- **les couches** : `domain/`, `application/` ou `use-cases/`, `infrastructure/`, `infra/`,
-  `database/` ou `repositories/`, `presentation/` ou `controllers/`, dans un module ou côte à côte ;
-  `commands/` et `queries/` dans un module ; un `*.port.ts` et une interface rangée dans
-  l'infrastructure sont des ports ;
-- **le code métier d'un projet sans couches** : ses fichiers `*.service.ts`.
+  `features/` ; dans une application qui n'en a pas, les répertoires nommés comme leur fichier de
+  module Nest (`billing/billing.module.ts`) ; `--modules <path>` nomme à leur place le dossier qui
+  les contient. `shared`, `common`, `core` et leurs semblables ne sont pas des modules, un dossier
+  nommé comme une couche non plus, et un module seul ne trace aucune frontière ;
+- **les couches**, dans un module ou à côté d'un `domain/` : `domain` ; `application`, `use-cases` ;
+  `infrastructure`, `infra`, `persistence`, `database`, `repositories`, `repos`, `adapters` ;
+  `presentation`, `controllers`, `http` ; et dans un module `commands` et `queries`, qui sont de
+  l'application. Une couche externe est reconnue partout (`shared/infrastructure/`). Un `*.port.ts`,
+  et une interface rangée dans l'infrastructure, sont des ports ;
+- **le code métier hors de toute couche** : `*.use-case.ts`, et `*.service.ts` sauf ceux d'une
+  interface utilisateur et ceux nommés d'après un métier technique (`config.service.ts`,
+  `logger.service.ts`).
+
+Un import est suivi par son chemin, par les `paths` et le `baseUrl` des fichiers tsconfig (leurs
+`extends` compris) et par les `imports` de package.json, ceux au-dessus du répertoire compris,
+jusqu'au sommet de son dépôt git.
 
 | Signalé | Règle du kit |
 |---|---|
-| deux modules qui s'importent l'un l'autre, une fois par paire | `context/no-cycle` |
-| un import du domaine, du stockage, d'une entité, d'un agrégat ou d'un *repository* d'un autre module ; ses événements et ses services ne sont pas signalés | `context/published-language-only` |
+| deux modules qui s'importent l'un l'autre, une fois par paire, et les cycles plus longs qui ne contiennent pas une telle paire, un module n'étant nommé que dans un seul | `context/no-cycle` |
+| un import du domaine, du stockage, d'une entité, d'un agrégat ou d'un *repository* d'un autre module ; ses événements et ses services ne sont pas signalés, ni ce qu'importe un fichier de module Nest ou un `index.ts` | `context/published-language-only` |
 | un fichier du domaine qui importe l'application, l'infrastructure, la présentation, un ORM ou un *framework* web | `layer/domain-purity` |
 | du code métier qui lit l'horloge | `purity/no-system-clock` |
 | du code métier qui tire une valeur aléatoire | `purity/no-ambient-randomness` |
-| le domaine ou un cas d'usage qui atteint l'environnement, la console, les fichiers ou le réseau ; un service hors de toute couche n'est pas jugé là-dessus | `purity/no-environment` |
+| le domaine ou un cas d'usage qui atteint l'environnement, la console, les fichiers ou le réseau ; un `*.service.ts` hors de toute couche n'est pas jugé là-dessus, ni sur `performance.now()` | `purity/no-environment` |
 
-Il affiche cinq constats par règle, tous avec `--all`. Ce qu'il n'a pas pu juger est listé sous
-`Not judged` : l'absence de constat n'y dit rien du projet. Il lit des chemins et du texte, pas des
-types : l'import d'un autre paquet d'un *workspace* par son nom de paquet n'est pas suivi, et un
-dossier nommé autrement n'est pas reconnu. `--json` donne tous les constats :
-`{ directory, files, modules: [{ directory, files }], recognised: { domain, application, services }, notJudged, findings: [{ rule, file, line, message }] }`.
+Un constat dit ce que fait la ligne, pas combien elle compte : une date lue pour un journal est
+signalée comme une date lue pour décider. Il affiche cinq constats par règle, tous avec `--all`.
+
+Ce qu'il n'a pas pu juger est listé sous `Not judged` : aucun module ou aucune couche reconnus, un
+module sans code métier qu'il connaisse, des imports qu'aucun fichier ni package.json n'explique (un
+alias déclaré ailleurs, un autre paquet du *workspace*), les fichiers `.tsx`, les dépôts git
+imbriqués, et ce que le système refuse d'ouvrir. Il lit des chemins et du texte, pas des types, et un
+dossier nommé autrement n'est pas reconnu : le résumé compte les fichiers dont le chemin ne dit pas
+ce qu'ils sont. `--json` donne tous les constats :
+`{ directory, files, modules: [{ directory, files }], recognised: { domain, application, services, outer, unknown }, notJudged, findings: [{ rule, file, line, message }] }`.
 Sort en 0 quoi qu'il trouve, puisque c'est une lecture et que [check](#check) est la barrière ; en 2
-quand il n'y a aucune source TypeScript à lire.
+quand il n'y a aucune source `.ts` à lire.
 
 ### plan-waves
 

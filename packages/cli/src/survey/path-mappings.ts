@@ -1,62 +1,61 @@
-import fs from 'node:fs';
 import path from 'node:path';
-import { parseJsonc } from '../check/alias/parse-jsonc';
+import { compilerOptions } from './compiler-options';
+import { readJsonFile } from './read-json-file';
+import { recordOf } from './record-of';
 
 const CONFIGS = ['tsconfig.json', 'tsconfig.base.json'];
 
 /** One way a project names its own files: what an import starts with, and the directory it stands for. */
 export interface PathMapping {
-  /** The directory of the tsconfig that declares it, for the files below it. */
+  /** The directory that declares it, for the files below it; one above the sources holds for all of them. */
   readonly scope: string;
   readonly prefix: string;
+  /** From the directory surveyed: it starts with `..` when it leads outside. */
   readonly target: string;
   /** Whether the prefix is a whole specifier, which names one file. */
   readonly exact: boolean;
 }
 
-/**
- * The aliases of a project, from `paths` and `baseUrl` of each tsconfig above its files, the
- * closest first. A tsconfig that cannot be read declares none.
- */
-export function pathMappings(root: string, files: readonly string[]): PathMapping[] {
-  const scopes = new Set(files.flatMap(directoriesAbove));
+/** The aliases these directories declare, in their order: `paths` and `baseUrl` of a tsconfig, `imports` of a package.json. */
+export function pathMappings(root: string, directories: readonly string[]): PathMapping[] {
+  return directories.flatMap((directory) => {
+    const scope = directory.startsWith('..') ? '' : directory;
+    const at = path.join(root, directory);
 
-  return [...scopes]
-    .sort((one, other) => other.length - one.length)
-    .flatMap((scope) => CONFIGS.flatMap((name) => declaredIn(root, scope, name)));
-}
-
-function directoriesAbove(file: string): string[] {
-  const parts = file.split('/').slice(0, -1);
-
-  return ['', ...parts.map((_, at) => parts.slice(0, at + 1).join('/'))];
-}
-
-function declaredIn(root: string, scope: string, name: string): PathMapping[] {
-  const options = recordOf(readConfig(path.join(root, scope, name))?.['compilerOptions']);
-  const baseUrl = typeof options['baseUrl'] === 'string' ? options['baseUrl'] : undefined;
-  const base = path.posix.join(scope, baseUrl ?? '.');
-
-  const mapped = Object.entries(recordOf(options['paths'])).flatMap(([pattern, targets]) =>
-    (Array.isArray(targets) ? targets : [])
-      .filter((target) => typeof target === 'string')
-      .map((target) => ({
+    return [...CONFIGS.flatMap((name) => ofCompiler(path.join(at, name))), ...ofManifest(at)].map(
+      ({ pattern, target }) => ({
         scope,
         prefix: pattern.replace(/\*$/, ''),
-        target: path.posix.join(base, target.replace(/\*$/, '')),
+        target: path.relative(root, target.replace(/\*$/, '')).split(path.sep).join('/'),
         exact: !pattern.endsWith('*'),
-      })),
+      }),
+    );
+  });
+}
+
+interface Declared {
+  readonly pattern: string;
+  /** Absolute, with the `*` of the pattern when it has one. */
+  readonly target: string;
+}
+
+function ofCompiler(file: string): Declared[] {
+  const { baseUrl, paths } = compilerOptions(file);
+
+  return [
+    ...(paths === undefined ? [] : declaredIn(paths.entries, paths.from)),
+    ...(baseUrl === undefined ? [] : [{ pattern: '*', target: `${baseUrl}/*` }]),
+  ];
+}
+
+function ofManifest(directory: string): Declared[] {
+  return declaredIn(recordOf(readJsonFile(path.join(directory, 'package.json'))?.['imports']), directory);
+}
+
+function declaredIn(entries: Record<string, unknown>, from: string): Declared[] {
+  return Object.entries(entries).flatMap(([pattern, targets]) =>
+    (Array.isArray(targets) ? targets : [targets])
+      .filter((target) => typeof target === 'string')
+      .map((target) => ({ pattern, target: path.resolve(from, target) })),
   );
-
-  return baseUrl === undefined ? mapped : [...mapped, { scope, prefix: '', target: base, exact: false }];
-}
-
-function readConfig(file: string): Record<string, unknown> | undefined {
-  return fs.lstatSync(file, { throwIfNoEntry: false })?.isFile() === true
-    ? parseJsonc(fs.readFileSync(file, 'utf8'))
-    : undefined;
-}
-
-function recordOf(value: unknown): Record<string, unknown> {
-  return typeof value === 'object' && value !== null ? { ...value } : {};
 }

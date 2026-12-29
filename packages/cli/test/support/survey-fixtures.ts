@@ -25,4 +25,13 @@ export function modulesOf(root: string, ...args: string[]): unknown {
   return jsonAt(cli(root, 'survey', '--json', ...args).json(), 'modules');
 }
 
+/** What a survey says it did not judge. */
+export function unjudgedIn(root: string, ...args: string[]): string {
+  const said = jsonAt(cli(root, 'survey', '--json', ...args).json(), 'notJudged');
+
+  return Array.isArray(said) ? said.join('\n') : '';
+}
+
+export const CLOCK = 'export const now = () => Date.now();\n';
+export const CLASS = 'export class Thing {}\n';
 export const NOTHING = 'export const nothing = 1;\n';

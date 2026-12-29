@@ -27,12 +27,13 @@ export function formatSurvey(report: SurveyReport, all: boolean): string {
 }
 
 function recognisedIn({ files, directory, modules, recognised }: SurveyReport): string {
-  const { domain, application, services } = recognised;
+  const { domain, application, services, outer, unknown } = recognised;
 
   return [
     `${plural(files, 'source file')} read${directory === '.' ? '' : ` in ${directory}`}.`,
     ...(modules.length === 0 ? [] : [`  ${modules.length} modules: ${namesOf(modules)}`]),
     `  business code: ${plural(domain, 'file')} of domain, ${application} of application, ${plural(services, 'service')} outside any layer`,
+    `  the rest: ${plural(outer, 'file')} of outer layers and ports, ${unknown} whose path does not say what they are`,
   ].join('\n');
 }
 
@@ -63,7 +64,7 @@ function verdictOf({ findings, notJudged }: SurveyReport): string {
   }
 
   return notJudged.length === 0
-    ? 'No leak found by these rules.'
+    ? 'No leak found by these rules in the parts recognised.'
     : 'No leak found in what could be judged, which says nothing of the rest.';
 }
 

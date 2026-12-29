@@ -1,3 +1,4 @@
+import type { ImportRecord } from '../check/scan/import-record';
 import type { Scan } from '../check/scan/scan';
 import type { Role } from './role';
 
@@ -11,9 +12,9 @@ export interface Source {
   readonly imports: readonly SourceImport[];
 }
 
-export interface SourceImport {
-  readonly specifier: string;
-  readonly line: number;
+export interface SourceImport extends ImportRecord {
   /** The file of the project it names; undefined for a package, and for a path that leads to no file read. */
   readonly target: string | undefined;
+  /** Whether it seems to name a file of the project that was not found. */
+  readonly isLost: boolean;
 }

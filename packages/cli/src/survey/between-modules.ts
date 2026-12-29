@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { cyclesIn } from '../check/support/cycles-in';
 import type { Source, SourceImport } from './source';
 import type { SurveyFinding } from './survey-finding';
 
@@ -11,93 +12,150 @@ const EVENT = /(?:^|\/)events?\/|[.-]event\.ts$|Event\.ts$/;
 
 /** An import by which a module reaches a file of another one. */
 interface Crossing {
-  readonly from: Source;
-  readonly to: Source;
+  readonly from: Inside;
+  readonly to: Inside;
   readonly by: SourceImport;
 }
 
+type Inside = Source & { readonly module: string };
+
 /** The modules that need each other, and the imports of the model or the storage of another module. */
 export function betweenModules(sources: readonly Source[]): SurveyFinding[] {
-  const crossings = crossingsOf(sources);
+  const crossings = crossingsOf(sources.filter(isInModule));
 
-  return [...mutual(crossings), ...reachingIn(crossings)];
+  return [...cycles(crossings), ...reachingIn(crossings)];
 }
 
-function crossingsOf(sources: readonly Source[]): Crossing[] {
+function isInModule(source: Source): source is Inside {
+  return source.module !== undefined;
+}
+
+function crossingsOf(sources: readonly Inside[]): Crossing[] {
   const byFile = new Map(sources.map((source) => [source.file, source]));
 
-  return sources
-    .filter(({ file, module }) => module !== undefined && !COMPOSES.test(file))
-    .flatMap((from) =>
-      from.imports.flatMap((by) => {
-        const to = by.target === undefined ? undefined : byFile.get(by.target);
+  return sources.flatMap((from) =>
+    from.imports.flatMap((by) => {
+      const to = by.target === undefined ? undefined : byFile.get(by.target);
 
-        return to?.module === undefined || to.module === from.module ? [] : [{ from, to, by }];
-      }),
-    );
+      return to === undefined || to.module === from.module ? [] : [{ from, to, by }];
+    }),
+  );
 }
 
-/** Each pair of modules that import each other, once, at the first import of the side that imports the least. */
-function mutual(crossings: readonly Crossing[]): SurveyFinding[] {
-  return crossings.filter(opens(crossings)).flatMap((first) => {
-    const there = crossings.filter((other) => goes(other, first.from, first.to));
-    const back = crossings.filter((other) => goes(other, first.to, first.from));
+/** The ways between modules: the imports from one to another. */
+type WayTo = (from: string, to: string) => readonly Crossing[];
 
-    if (back.length === 0 || !isTheThinSide(there, back)) {
-      return [];
-    }
+/** The cycles of modules: each pair, then the longer ones that hold no pair, the shortest first and a module in one alone. */
+function cycles(crossings: readonly Crossing[]): SurveyFinding[] {
+  const ways = waysOf(crossings);
+  const wayTo: WayTo = (from, to) => ways.get(from)?.get(to) ?? [];
+  const from = (module: string): string[] => [...(ways.get(module)?.keys() ?? [])];
 
-    const [one, other] = [nameOf(first.from), nameOf(first.to)];
-
-    return [
-      {
-        rule: 'context/no-cycle' as const,
-        file: first.from.file,
-        line: first.by.line,
-        message: `${one} and ${other} need each other: ${plural(there.length)} from ${one} to ${other}, ${back.length} back`,
-      },
-    ];
-  });
+  return [
+    ...[...ways.keys()].flatMap((one) => from(one).flatMap((other) => pairOf(one, other, wayTo))),
+    ...apart(cyclesIn([...ways.keys()], from).filter((cycle) => !holdsAPair(cycle, wayTo))).flatMap((cycle) =>
+      longCycleOf(cycle, wayTo),
+    ),
+  ];
 }
 
-/** Whether a crossing is the first one between its two modules in its direction. */
-function opens(crossings: readonly Crossing[]): (crossing: Crossing) => boolean {
-  const firsts = new Map([...crossings].reverse().map((crossing) => [directionOf(crossing), crossing]));
+/** Two modules that import each other, reported at the side that imports the least. */
+function pairOf(one: string, other: string, wayTo: WayTo): SurveyFinding[] {
+  const there = wayTo(one, other);
+  const back = wayTo(other, one);
 
-  return (crossing) => firsts.get(directionOf(crossing)) === crossing;
+  if (!isTheThinSide(there, back)) {
+    return [];
+  }
+
+  const [first, second] = namesOf([one, other]);
+
+  return closing(
+    there,
+    `${first} and ${second} need each other: ${plural(there.length)} from ${first} to ${second}, ${back.length} back`,
+  );
 }
 
-function directionOf({ from, to }: Crossing): string {
-  return `${from.module} ${to.module}`;
+function holdsAPair(cycle: readonly string[], wayTo: WayTo): boolean {
+  return cycle.some((module, at) => wayTo(cycle[(at + 1) % cycle.length] ?? module, module).length > 0);
 }
 
-function goes(crossing: Crossing, from: Source, to: Source): boolean {
-  return crossing.from.module === from.module && crossing.to.module === to.module;
+/** The cycles that share no module, the shortest first: modules tangled together would give one for each way around. */
+function apart(cycles: readonly string[][]): string[][] {
+  const taken = new Set<string>();
+
+  return [...cycles]
+    .sort((one, other) => one.length - other.length)
+    .filter((cycle) => {
+      const isApart = !cycle.some((module) => taken.has(module));
+
+      cycle.forEach((module) => isApart && taken.add(module));
+
+      return isApart;
+    });
 }
 
+function longCycleOf(cycle: readonly string[], wayTo: WayTo): SurveyFinding[] {
+  const [first = '', second = ''] = cycle;
+  const names = namesOf(cycle);
+
+  return closing(wayTo(first, second), `modules need each other in a cycle: ${[...names, names[0]].join(' -> ')}`);
+}
+
+/** How the modules of one finding are named: by their folder, by their whole path when two of them have the same. */
+function namesOf(modules: readonly string[]): string[] {
+  const folders = modules.map((module) => path.posix.basename(module));
+
+  return new Set(folders).size === modules.length ? folders : [...modules];
+}
+
+/** The imports between modules, by the module they leave then by the one they reach. */
+function waysOf(crossings: readonly Crossing[]): Map<string, Map<string, Crossing[]>> {
+  const ways = new Map<string, Map<string, Crossing[]>>();
+
+  for (const crossing of crossings) {
+    const from = ways.get(crossing.from.module) ?? new Map<string, Crossing[]>();
+
+    ways.set(crossing.from.module, from);
+    from.set(crossing.to.module, [...(from.get(crossing.to.module) ?? []), crossing]);
+  }
+
+  return ways;
+}
+
+/** Whether this side of a pair is the one to report: the lesser, the first by name when they are equal. */
 function isTheThinSide(there: readonly Crossing[], back: readonly Crossing[]): boolean {
-  return there.length === back.length
-    ? String(there[0]?.from.module) < String(back[0]?.from.module)
-    : there.length < back.length;
+  const [first] = there;
+
+  if (first === undefined || back.length === 0) {
+    return false;
+  }
+
+  return there.length === back.length ? first.from.module < first.to.module : there.length < back.length;
+}
+
+/** The finding of a cycle, at the first of the imports that close it. */
+function closing(imports: readonly Crossing[], message: string): SurveyFinding[] {
+  return imports
+    .slice(0, 1)
+    .map(({ from, by }) => ({ rule: 'context/no-cycle', file: from.file, line: by.line, message }));
 }
 
 function reachingIn(crossings: readonly Crossing[]): SurveyFinding[] {
   return crossings
-    .filter(({ to }) => isInside(to))
+    .filter(({ from, to }) => !COMPOSES.test(from.file) && isInner(to))
     .map(({ from, to, by }) => ({
       rule: 'context/published-language-only',
       file: from.file,
       line: by.line,
-      message: `${nameOf(from)} imports the inside of ${nameOf(to)}: ${to.file}`,
+      message: `${namesOf([from.module, to.module]).join(' imports the inside of ')}: ${to.file}`,
     }));
 }
 
-function isInside({ file, role }: Source): boolean {
-  return (role === 'domain' || role === 'infrastructure' || MODEL_FILE.test(file)) && !EVENT.test(file);
-}
+function isInner({ file, module, role }: Inside): boolean {
+  const isLayer = role === 'domain' || role === 'infrastructure';
 
-function nameOf({ module = '' }: Source): string {
-  return path.posix.basename(module);
+  return MODEL_FILE.test(file) || (isLayer && !EVENT.test(file.slice(module.length + 1)));
 }
 
 function plural(count: number): string {
