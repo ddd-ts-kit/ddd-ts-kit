@@ -50,7 +50,7 @@
     "drizzle-orm": ">=0.40.0"
   },
   "devDependencies": {
-    "drizzle-orm": "latest",
+    "drizzle-orm": "^0.45.4",
     "@electric-sql/pglite": "0.6.3",
     "@ddd-ts-kit/testing": "0.128.2",
     "pg": "^8.23.1",
