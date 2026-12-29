@@ -90,7 +90,7 @@
     "publint": "^0.3.25",
     "reflect-metadata": "^0.2.2",
     "tsx": "^4.23.16",
-    "typebox": "^1.4.10",
+    "typebox": "^1.4.11",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
     "vitest": "^5.1.2",
