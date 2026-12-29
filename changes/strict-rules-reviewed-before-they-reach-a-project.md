@@ -1,3 +1,0 @@
-**An update of typescript-eslint alone no longer adds a rule to your project.** Its minor versions add rules to the strict set (8.73 and 8.78 did), and `dddTsKit()` took them as they came: the lint of a project could fail with no line changed, a new project included. The helper of `@ddd-ts-kit/eslint-plugin` now takes the rules the kit has reviewed, those of typescript-eslint 8.78, and leaves a later one out until a version of the kit adds it. No rule your project applies today goes away. The options of a rule still come from the version you install.
-
-To move: nothing. To take a new rule before the kit does, name it in a block of your own after the helper.
