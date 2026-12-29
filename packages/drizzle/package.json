@@ -51,7 +51,7 @@
   },
   "devDependencies": {
     "drizzle-orm": "^0.45.4",
-    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite": "0.6.4",
     "@ddd-ts-kit/testing": "0.128.3",
     "pg": "^8.23.1",
     "@types/pg": "^8.23.1"
